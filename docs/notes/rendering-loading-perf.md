@@ -5914,6 +5914,39 @@ between `/*EW-FP-BEGIN*/` and `/*EW-FP-END*/` (right under the meter). The maste
 - **His PC before** (rows 285-290, 12-19, cap OFF): a VS CPU fight 33 to 39 FPS settled, middle gap 25 to 28 ms, 1 % worst 37 to 71 ms,
   2,213 of 2,345 pictures late for a 60 Hz target; DOOR HQ Central Egress 19 to 31 FPS. No cap 30 row exists from before this build.
 
+## THE ONE TWIN (2026-12-21, the master plan's job 03: a unit's twin draws joined, same look)
+Every mesh piece of a unit's model was drawn three times (body, see-through twin, outline twin: "WHOSE DRAWS" below). On mondo's PC a
+draw costs about 0.13 ms of JS, so the count is the lever. three-renderer.js `_oneTwinWear(m, o)` (called where the twins were built,
+`_buildUnitEntry`'s model attach) now lays a body's twins:
+- the pieces that CAN share a draw (`_oneTwinCan`: position + normal, no shape keys, not instanced, an attached bind) wear ONE x-ray twin
+  and ONE outline twin: `_oneTwinMerge` lays their vertices end to end in one geometry (position, normal, skinIndex, skinWeight, a 32-bit
+  index) and draws it as ONE SkinnedMesh under the model root. A skinned piece keeps its bones + weights; several skeletons / bind poses
+  sit side by side in one bone list (each inverse = the piece's boneInverse x its bindMatrix, the joined mesh's bind = identity). A loose
+  piece is weighted whole to ITSELF as a bone (inverse = identity), so it follows its node exactly. One skeleton + one bind + nothing
+  loose = the pieces' own Skeleton is used as it is (no second bone texture). A mirrored piece's triangles are turned.
+- the rest keep a pair a piece exactly as before (`_oneTwinPiece`): shape keys (`_twinFollowParent`), a one-piece body, `def.neon`.
+- the same materials (`_makeModelSilhouetteMaterial` / `_makeModelOutlineMaterial`), renderOrder 1 and 3, flags `_ew_silhouette` /
+  `_ew_teamOutline` (+ `_ew_oneTwin` = the record), all in `entry.modelSilMats` / `modelOutlineMats`: every recolour, re-stamp, fade,
+  hide sweep and the rig carry-over work unchanged. A new material is made "as the unit's others stand now" (`_oneTwinMat`).
+- per drawn frame (`_oneTwinHook`, the joined mesh's onBeforeRender, once a frame): each piece's geometry / position attribute /
+  skeleton / can-join is compared with what was laid (changed = laid again next task, one body a task, `_oneTwinAsk`), and each
+  piece's shown-ness up to the model root (hidden = its triangles folded to index 0 in the joined index, `_oneTwinIndexPart`). N pieces
+  a unit, never a scene walk (RULE #1e).
+- LAZY: `_oneTwinWear` only adds two empty stand-in meshes; the first DRAW of one asks for the real pair. Walkers, townspeople, crowd
+  bodies (their twins are hidden) never build it.
+- the Last Stand aura (`_lsAuraBuild`) hangs its shells on the joined hull (3 a unit); a re-lay (`rec.gen`) makes the aura rebuild.
+- owned: the joined geometry (`_ew_shared`, so a clone's sweep leaves it) + a bone list made here; freed in `_oneTwinDrop` from
+  `_disposeModelRig`. The record rides the rig (`rig.oneTwin`) and the model root (`m._ew_oneTw`).
+- `window._ewOneTwinStat` = { units, joined, own, lays, verts, ms, fails, old(on) }: `old(true)` lays every standing body the old way
+  NOW, `old(false)` joins them again (the proof's switch). `?twins=old` / `window.EW_TWINS_OLD` = the old way from the start.
+- A NEW PIECE-WISE TWIN (anything that hangs a shell on each piece of a unit): hang it on the joined hull when `o._ew_oneTwin`, as the
+  aura does. A model whose code swaps one piece's twin geometry by hand: set `piece._ew_noOneTwin = true` before the unit is built.
+- Probe: `EW_PROBE_GL=webgpu RACES="honda civic,boltzmann brain,succubus:female,demiurge" node playtest_onetwin.js`, then
+  `python3 -I playtest_onetwin_diff.py shots/onetwin`: the same held frame joined / old / joined, the draws of each, the pixels apart.
+  Measured 12-21: 262.8 draws a picture -> 159.6 (twins 112.8 -> 9.6); the board 0 px apart joined twice, 44-231 px joined vs old (where
+  two pieces' rims cross: the old order among pieces followed the camera on WebGPU, the joined order is the pieces' own).
+- Not done: the BODY pieces (the Sedan's 36), the mask passes' unit draws. Master plan "Job 03, the one twin".
+
 ## WHOSE DRAWS + THE TWINS TEST (2026-12-19, the master plan's job 03, first pass; measurement only)
 His PC's cap 30 fights (rows 295-307) run 16 to 24 FPS by themselves: JS 26-49 ms a picture and `gw` 60-90 ms, both following
 `gq.dc` (115 draws = 39 FPS, 170-260 = 16-24). Cloud count of a standing fight: every mesh piece of a unit is drawn three times

@@ -152,7 +152,7 @@ const ThreeRenderer = (function () {
         }
     })();
     /* THE BUILD LINE (the perf lens): bump the stamp in every PR that changes this file's walk / fight drawing */
-    var _EW_TR_STAMP = '12-20 who the groups are';
+    var _EW_TR_STAMP = '12-21 the one twin';
     function _ewBuildTok() {
         var sc = document.querySelectorAll('script[src*="three-renderer.js"]'), t = '';
         for (var i = 0; i < sc.length; i++) { var m = /[?&]v=([^&#]+)/.exec(sc[i].src || ''); if (m) { t = m[1]; break; } }
@@ -1878,6 +1878,254 @@ const ThreeRenderer = (function () {
         mat.stencilRef = stencilRef || 0;
         mat.stencilFunc = THREE.NotEqualStencilFunc;
         return mat;
+    }
+
+    /* ══ THE ONE TWIN (2026-12-21, the master plan's job 03: "cut the draws a unit costs, same look") ══════════════════════════
+       Every mesh piece of a unit's model was drawn three times: its body, its see-through twin (the hologram behind cover) and
+       its team-outline twin. The Sedan's 31 loose panels were 62 twin draws, a creator body (skin, clothes, hair, weapon) the
+       same way, and on mondo's PC (Firefox, WebGPU) a draw costs about 0.13 ms of the game's own time.
+       Now the pieces of one body that CAN share a draw wear one see-through twin and one outline twin between them: their
+       vertices laid end to end in one geometry, drawn as ONE skinned mesh. A skinned piece keeps its own bones and weights
+       (several skeletons / bind poses sit side by side in one bone list, each inverse carrying its piece's bind matrix); a loose
+       piece (a car panel, a held weapon) is weighted whole to ITSELF as a bone, so it follows its own node exactly as before.
+       The two materials, their colours, stencil, depth rules and draw order are the ones a piece's own twins had: the picture is
+       the same, a body of N pieces costs N + 2 draws in place of 3N.
+       - What stays a piece's own pair (drawn as before): a piece with shape keys (a face that blinks, the Goo's shapes: the twin
+         follows them every draw, _twinFollowParent), one with no normals, an instanced one, a detached bind, a body of one piece
+         (nothing to join), THE NEON SIGN GIRL (her layers ride each piece's own rim).
+       - A hidden piece (a form put away, a holstered weapon) leaves the joined twins: its triangles are folded to nothing in the
+         joined index, and unfolded when it shows again. Read once a drawn frame off the pieces themselves (N pieces, no scene walk).
+       - A piece whose geometry / skeleton changes, or that gains shape keys later (creator eyes), is seen the same way: the unit's
+         twins are laid again (off the frame, next task).
+       - LAZY: a body nobody draws the twins of (a walker, a townsperson, a crowd body: theirs are hidden) holds two empty
+         stand-ins and never builds the joined geometry; the first draw of a stand-in asks for the real pair.
+       - The Last Stand aura hangs its shells on the joined hull (3 a unit, not 3 a piece); a re-lay makes it hang them again.
+       Owned + freed: the joined geometry and its bone list (_oneTwinDrop, from _disposeModelRig). Count: window._ewOneTwinStat.
+       The old way: window.EW_TWINS_OLD = true before a body is built, or ?twins=old. */
+    var _oneTwinStat = { units: 0, joined: 0, pieces: 0, own: 0, lays: 0, verts: 0, ms: 0, fails: 0 };
+    try { window._ewOneTwinStat = _oneTwinStat; } catch (e) {}
+    var _oneTwinHoldGeo = null, _oneTwinQ = [], _oneTwinQOn = false, _oneTwinAll = new Set();
+    /* the proof's switch (a probe, the console): every standing body's twins laid the old way (true) or joined (false), now */
+    _oneTwinStat.old = function (on) { var k = 0; _oneTwinAll.forEach(function (rec) { if (rec.dead || rec.neon) return; rec.off = !!on; _oneTwinReal(rec); k++; }); return k; };
+    function _oneTwinOff() { try { return !!window.EW_TWINS_OLD || /[?&]twins=old\b/.test(location.search); } catch (e) { return false; } }
+    function _oneTwinCan(n) {
+        var g = n.geometry, a = g && g.attributes;
+        if (!a || !a.position || !a.normal || a.position.count < 3 || a.normal.count !== a.position.count) return false;
+        if (n.isInstancedMesh || n.isBatchedMesh || n._ew_noOneTwin) return false;
+        var ma = g.morphAttributes; if (ma) for (var k in ma) if (ma[k] && ma[k].length) return false;
+        if (n.isSkinnedMesh && (!n.skeleton || !n.bindMatrix || !a.skinIndex || !a.skinWeight || (n.bindMode && n.bindMode !== 'attached'))) return false;
+        return true;
+    }
+    function _oneTwinShown(n, m) { for (var o = n, i = 0; o && i < 64; o = o.parent, i++) { if (!o.visible) return false; if (o === m) return true; } return false; }
+    /* the piece's own place in the model's frame (its local matrices, model root down) */
+    function _oneTwinRel(n, m, out) {
+        var ch = [], o; out.identity();
+        for (o = n; o && o !== m; o = o.parent) ch.push(o);
+        for (var i = ch.length - 1; i >= 0; i--) { o = ch[i]; if (o.matrixAutoUpdate) o.updateMatrix(); out.multiply(o.matrix); }
+        return out;
+    }
+    /* a new twin material of the unit: as the unit's others stand NOW (a recolour, a re-stamped stencil, a rescaled rim, a hidden rim) */
+    function _oneTwinMat(rec, kind, skinned) {
+        var L = kind ? rec.olMats : rec.silMats, like = L[0];
+        var mat = kind ? _makeModelOutlineMaterial(rec.olColor, skinned, rec.ts, rec.st) : _makeModelSilhouetteMaterial(rec.silColor, skinned);
+        mat._ew_shared = true;   // rig-cache owned — disposed in _disposeModelRig
+        if (like && like.uniforms) {
+            ['uColor', 'uOpacity', 'uOutline'].forEach(function (k) { var a = like.uniforms[k], b = mat.uniforms[k]; if (!a || !b) return; if (b.value && b.value.isColor) b.value.copy(a.value); else b.value = a.value; });
+            mat.visible = like.visible; if (kind) mat.stencilRef = like.stencilRef;
+        }
+        L.push(mat);
+        return mat;
+    }
+    function _oneTwinMatOut(rec, kind, mat) { var L = kind ? rec.olMats : rec.silMats, i = L.indexOf(mat); if (i >= 0) L.splice(i, 1); try { mat.dispose(); } catch (e) {} }
+    function _oneTwinTag(x, rec, outline) {
+        x.frustumCulled = false;
+        x.renderOrder = outline ? 3 : 1;   // the x-ray: after terrain/props (≤0), before the model (2); the rim: AFTER every body (2), the stencil stamps must all be down before the rim tests against them
+        x.raycast = function () {};        // never block unit picking
+        x._ew_silhouette = true;           // skipped by shadow flags / dispose sweeps / cine gate
+        if (outline) { x._ew_teamOutline = true; x._ew_shadowFlagged = true; }
+        return x;
+    }
+    /* a piece's own pair, as every piece had before */
+    function _oneTwinPiece(rec, n) {
+        if (n._ew_tw) return;
+        var sk = !!n.isSkinnedMesh, pair = [];
+        for (var kind = 0; kind < 2; kind++) {
+            var mat = _oneTwinMat(rec, kind, sk), x;
+            if (sk) { x = new THREE.SkinnedMesh(n.geometry, mat); x.bind(n.skeleton, n.bindMatrix); }
+            else x = new THREE.Mesh(n.geometry, mat);
+            x.onBeforeRender = _twinFollowParent;   // THE TWIN MORPHS: the parent's face shapes, every draw
+            n.add(_oneTwinTag(x, rec, !!kind));     // rides the parent mesh's transform
+            pair.push(x);
+        }
+        n._ew_tw = { sil: pair[0], ol: pair[1] };
+        _oneTwinStat.own++;
+    }
+    function _oneTwinUnpiece(rec, n) {
+        var t = n._ew_tw; if (!t) return;
+        [t.sil, t.ol].forEach(function (x, kind) { if (x.parent) x.parent.remove(x); _oneTwinMatOut(rec, kind, x.material); });
+        n._ew_tw = null; _oneTwinStat.own--;
+    }
+    var _OT_KEEP = ['visible', '_ew_occHidSil', '_ew_fadeHidSil'];
+    function _oneTwinKeep(from, to) { if (from && to) _OT_KEEP.forEach(function (k) { if (from[k] !== undefined) to[k] = from[k]; }); }
+    function _oneTwinCopy3(attr, out, v0, cnt) {
+        if (!attr.isInterleavedBufferAttribute && !attr.normalized && attr.itemSize === 3 && attr.array instanceof Float32Array) { out.set(attr.array.subarray(0, cnt * 3), v0 * 3); return; }
+        for (var i = 0, o = v0 * 3; i < cnt; i++) { out[o++] = attr.getX(i); out[o++] = attr.getY(i); out[o++] = attr.getZ(i); }
+    }
+    /* one piece's triangles into the joined index (folded to nothing while the piece is hidden) */
+    function _oneTwinIndexPart(p, ind) {
+        var o = p.i0, end = p.i0 + p.ic, j;
+        if (!p.vis) { for (; o < end; o++) ind[o] = 0; return; }
+        var idx = p.n.geometry.index, s = p.s, v0 = p.v0;
+        for (j = 0; j < p.ic; j += 3) {
+            var a = idx ? idx.getX(s + j) : s + j, b = idx ? idx.getX(s + j + 1) : s + j + 1, c = idx ? idx.getX(s + j + 2) : s + j + 2;
+            ind[o++] = v0 + a; if (p.flip) { ind[o++] = v0 + c; ind[o++] = v0 + b; } else { ind[o++] = v0 + b; ind[o++] = v0 + c; }
+        }
+    }
+    function _oneTwinHook(r, sc, cam) {
+        var rec = this._ew_oneTwin, one = rec && rec.one;
+        if (!one || rec.dead || (this !== one.sil && this !== one.ol)) return;
+        if (!one.real || rec.dirty) { _oneTwinAsk(rec); return; }
+        var f = (r && r.info && r.info.render && r.info.render.frame != null) ? r.info.render.frame : -1;
+        if (f >= 0 && f === rec.frame) return; rec.frame = f;
+        var T = rec.targets, i, n;
+        for (i = 0; i < T.length; i++) {
+            n = T[i]; var g = n.geometry;
+            if (g !== n._ew_twGeo || ((g && g.attributes && g.attributes.position) || null) !== n._ew_twPos || (n.skeleton || null) !== n._ew_twSk || _oneTwinCan(n) !== n._ew_twRaw) { rec.dirty = true; _oneTwinAsk(rec); return; }
+        }
+        var P = one.parts, ch = false, ind = one.geo.index;
+        for (i = 0; i < P.length; i++) { var p = P[i], v = _oneTwinShown(p.n, rec.m); if (v !== p.vis) { p.vis = v; _oneTwinIndexPart(p, ind.array); ch = true; } }
+        if (ch) ind.needsUpdate = true;
+    }
+    /* the re-lay, off the frame that asked: one body a task */
+    function _oneTwinAsk(rec) {
+        if (rec.pend || rec.dead) return; rec.pend = true; _oneTwinQ.push(rec);
+        if (!_oneTwinQOn) { _oneTwinQOn = true; setTimeout(_oneTwinDrain, 0); }
+    }
+    function _oneTwinDrain() {
+        var rec = _oneTwinQ.shift();
+        if (rec) { rec.pend = false; if (!rec.dead) _oneTwinReal(rec); }
+        if (_oneTwinQ.length) setTimeout(_oneTwinDrain, 0); else _oneTwinQOn = false;
+    }
+    function _oneTwinReal(rec) {
+        try { _oneTwinLay(rec, true); }
+        catch (e) {
+            _oneTwinStat.fails++; console.warn('[ThreeRenderer] the one twin could not be joined; this body keeps a pair a piece', e);
+            rec.off = true; try { _oneTwinLay(rec, true); } catch (e2) {}
+        }
+    }
+    function _oneTwinDropOne(one) {
+        if (!one) return;
+        [one.sil, one.ol].forEach(function (x) { if (x && x.parent) x.parent.remove(x); });
+        if (one.geo) { try { one.geo.dispose(); } catch (e) {} }
+        if (one.skel) { try { one.skel.dispose(); } catch (e) {} }   // (only a bone list made here; a piece's own skeleton stays the piece's)
+        if (one.real) _oneTwinStat.joined--;
+    }
+    /* the rig is disposed: what was made here goes (the materials are in the rig's own lists) */
+    function _oneTwinDrop(rec) {
+        if (!rec || rec.dead) return; rec.dead = true;
+        _oneTwinDropOne(rec.one); rec.one = null; _oneTwinStat.units--; _oneTwinAll.delete(rec);
+    }
+    /* the two empty stand-ins of a body whose joined twins nobody has drawn yet */
+    function _oneTwinHold(rec) {
+        if (!_oneTwinHoldGeo) {
+            _oneTwinHoldGeo = new THREE.BufferGeometry();
+            _oneTwinHoldGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3));
+            _oneTwinHoldGeo.setAttribute('normal', new THREE.BufferAttribute(new Float32Array([0, 1, 0, 0, 1, 0, 0, 1, 0]), 3));
+            _oneTwinHoldGeo._ew_shared = true;
+        }
+        var one = { real: false, geo: null, skel: null, parts: null, sil: null, ol: null };
+        for (var kind = 0; kind < 2; kind++) {
+            var x = _oneTwinTag(new THREE.Mesh(_oneTwinHoldGeo, kind ? rec.oneOl : rec.oneSil), rec, !!kind);
+            x.onBeforeRender = _oneTwinHook; x._ew_oneTwin = rec; rec.m.add(x);
+            if (kind) one.ol = x; else one.sil = x;
+        }
+        return one;
+    }
+    /* the joined pair: every piece of `can` end to end in one geometry, on one bone list */
+    function _oneTwinMerge(rec, can) {
+        var t0 = performance.now(), V = 0, I = 0, i, j, c, n, g, a, parts = [], blocks = {}, nBlocks = 0, bones = [], invs = [], rigid = 0, lastBlk = null;
+        var M = new THREE.Matrix4();
+        for (i = 0; i < can.length; i++) {
+            n = can[i]; g = n.geometry; a = g.attributes;
+            var idx = g.index, total = idx ? idx.count : a.position.count, dr = g.drawRange || null;
+            var s = dr ? Math.max(0, dr.start | 0) : 0, ic = Math.max(0, Math.min(total - s, (dr && isFinite(dr.count)) ? dr.count : total)); ic -= ic % 3;
+            var p = { n: n, v0: V, vn: a.position.count, i0: I, ic: ic, s: s, vis: true, b0: 0, flip: false, rel: null };
+            if (n.isSkinnedMesh) {
+                var key = n.skeleton.uuid + ':' + n.bindMatrix.elements.join(','), blk = blocks[key];
+                if (!blk) {
+                    blk = blocks[key] = { sk: n.skeleton, bind: n.bindMatrix, b0: bones.length }; nBlocks++;
+                    for (j = 0; j < n.skeleton.bones.length; j++) { bones.push(n.skeleton.bones[j]); invs.push((n.skeleton.boneInverses[j] ? n.skeleton.boneInverses[j].clone() : new THREE.Matrix4()).multiply(n.bindMatrix)); }
+                }
+                p.b0 = blk.b0; lastBlk = blk;
+            } else { p.b0 = bones.length; bones.push(n); invs.push(new THREE.Matrix4()); rigid++; }
+            p.rel = _oneTwinRel(n, rec.m, M).clone(); p.flip = p.rel.determinant() < 0;
+            parts.push(p); V += p.vn; I += ic;
+        }
+        var share = nBlocks === 1 && !rigid;   // one skeleton, one bind pose, nothing loose: the pieces' own bone list serves as it is
+        var pos = new Float32Array(V * 3), nor = new Float32Array(V * 3), si = new Uint16Array(V * 4), sw = new Float32Array(V * 4), ind = new Uint32Array(I);
+        var box = new THREE.Box3(), pb = new THREE.Box3();
+        for (i = 0; i < parts.length; i++) {
+            p = parts[i]; n = p.n; g = n.geometry; a = g.attributes;
+            _oneTwinCopy3(a.position, pos, p.v0, p.vn); _oneTwinCopy3(a.normal, nor, p.v0, p.vn);
+            var o4 = p.v0 * 4, b0 = share ? 0 : p.b0;
+            if (n.isSkinnedMesh) {
+                var SI = a.skinIndex, SW = a.skinWeight, ni = Math.min(4, SI.itemSize), nw = Math.min(4, SW.itemSize);
+                for (j = 0; j < p.vn; j++, o4 += 4) { for (c = 0; c < ni; c++) si[o4 + c] = b0 + SI.getComponent(j, c); for (c = 0; c < nw; c++) sw[o4 + c] = SW.getComponent(j, c); }
+            } else for (j = 0; j < p.vn; j++, o4 += 4) { si[o4] = b0; sw[o4] = 1; }
+            p.vis = _oneTwinShown(n, rec.m);
+            _oneTwinIndexPart(p, ind);
+            if (!g.boundingBox) g.computeBoundingBox();
+            if (g.boundingBox && !g.boundingBox.isEmpty()) box.union(pb.copy(g.boundingBox).applyMatrix4(p.rel));
+        }
+        var geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+        geo.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4)); geo.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4));
+        geo.setIndex(new THREE.BufferAttribute(ind, 1));
+        geo._ew_shared = true;   // the rig's own: a clone's dispose sweep leaves it (freed in _oneTwinDropOne)
+        /* its bounds in the model's frame, rest pose (never three's slow skinned read; nothing culls or picks a twin) */
+        if (box.isEmpty()) box.set(new THREE.Vector3(-1, -1, -1), new THREE.Vector3(1, 1, 1));
+        geo.boundingBox = box.clone(); geo.boundingSphere = box.getBoundingSphere(new THREE.Sphere());
+        var skel = share ? lastBlk.sk : new THREE.Skeleton(bones, invs), bind = share ? lastBlk.bind : new THREE.Matrix4();
+        var one = { real: true, geo: geo, skel: share ? null : skel, parts: parts, sil: null, ol: null };
+        for (var kind = 0; kind < 2; kind++) {
+            var x = _oneTwinTag(new THREE.SkinnedMesh(geo, kind ? rec.oneOl : rec.oneSil), rec, !!kind);
+            x.bind(skel, bind); x.boundingBox = geo.boundingBox.clone(); x.boundingSphere = geo.boundingSphere.clone();
+            x.onBeforeRender = _oneTwinHook; x._ew_oneTwin = rec; rec.m.add(x);
+            if (kind) one.ol = x; else one.sil = x;
+        }
+        _oneTwinStat.joined++; _oneTwinStat.pieces = can.length; _oneTwinStat.verts = V; _oneTwinStat.ms += performance.now() - t0;
+        return one;
+    }
+    /* lay (or lay again) a body's twins by what its pieces are NOW: `real` = the joined geometry, else the stand-ins */
+    function _oneTwinLay(rec, real) {
+        var T = rec.targets, can = [], i, n;
+        for (i = 0; i < T.length; i++) {
+            n = T[i]; n._ew_twRaw = _oneTwinCan(n); n._ew_twGeo = n.geometry; n._ew_twPos = (n.geometry && n.geometry.attributes && n.geometry.attributes.position) || null; n._ew_twSk = n.skeleton || null;
+            if (!rec.off && n._ew_twRaw) can.push(n);
+        }
+        if (can.length < 2) can = [];   // one piece alone: nothing to join
+        for (i = 0; i < T.length; i++) if (can.indexOf(T[i]) < 0) _oneTwinPiece(rec, T[i]);
+        var old = rec.one, kS = old ? old.sil : null, kO = old ? old.ol : null, one = null;
+        if (!old) for (i = 0; i < can.length && !kS; i++) if (can[i]._ew_tw) { kS = can[i]._ew_tw.sil; kO = can[i]._ew_tw.ol; }
+        if (can.length) {
+            if (!rec.oneSil) { rec.oneSil = _oneTwinMat(rec, 0, true); rec.oneOl = _oneTwinMat(rec, 1, true); }
+            one = real ? _oneTwinMerge(rec, can) : _oneTwinHold(rec);
+            _oneTwinKeep(kS, one.sil); _oneTwinKeep(kO, one.ol);
+        }
+        for (i = 0; i < can.length; i++) _oneTwinUnpiece(rec, can[i]);
+        _oneTwinDropOne(old);
+        if (!one && rec.oneSil) { _oneTwinMatOut(rec, 0, rec.oneSil); _oneTwinMatOut(rec, 1, rec.oneOl); rec.oneSil = rec.oneOl = null; }
+        rec.one = one; rec.dirty = false; rec.gen++; _oneTwinStat.lays++;
+    }
+    /* a unit's model puts its twins on. o = { silColor, olColor, ts, st, silMats, olMats (the entry's own lists, filled here), off } */
+    function _oneTwinWear(m, o) {
+        var rec = { m: m, silColor: o.silColor, olColor: o.olColor, ts: o.ts, st: o.st, silMats: o.silMats, olMats: o.olMats, off: !!o.off || _oneTwinOff(),
+            targets: [], one: null, oneSil: null, oneOl: null, dirty: false, pend: false, dead: false, frame: -2, gen: 0, neon: !!o.off };
+        m.traverse(function (n) { if (n.isMesh && !n._ew_silhouette && !n._ew_noTwin) rec.targets.push(n); });
+        m._ew_oneTw = rec; _oneTwinStat.units++; _oneTwinAll.add(rec);
+        try { _oneTwinLay(rec, false); }
+        catch (e) { _oneTwinStat.fails++; console.warn('[ThreeRenderer] the one twin could not be laid; a pair a piece', e); rec.off = true; _oneTwinLay(rec, false); }
+        return rec;
     }
 
     /* 💗 THE NEON SIGN GIRL (2026-12-03, thread "Design the Neon Sign Girl"; mondo picked look 8A, "alright looks good, continue"):
@@ -12487,14 +12735,16 @@ const ThreeRenderer = (function () {
         rec.shells.length = 0; rec.mats.length = 0;
     }
     function _lsAuraBuild(unit, entry) {
-        var hulls = [];
-        entry.group.traverse(function (o) { if (o.isMesh && o._ew_teamOutline && !o._ew_lsAura && o.parent && o.parent.isMesh && o.material && o.material.uniforms && o.material.uniforms.uOutline) hulls.push(o); });
+        var hulls = [], otw = null;
+        entry.group.traverse(function (o) { if (!otw && o._ew_oneTw) otw = o._ew_oneTw; });
+        if (otw && otw.one && !otw.one.real) _oneTwinReal(otw);   // THE ONE TWIN: its joined hull, made now (the aura hangs on it)
+        entry.group.traverse(function (o) { if (o.isMesh && o._ew_teamOutline && !o._ew_lsAura && o.parent && (o.parent.isMesh || (o._ew_oneTwin && o.isSkinnedMesh)) && o.material && o.material.uniforms && o.material.uniforms.uOutline) hulls.push(o); });
         if (!hulls.length) return _lsAuraBuildSprite(unit, entry);
         var ts = CONFIG.tileSize || BASE_TILE, st = _unitStencilRef(unit.id), seed = _auraSeed(unit.id);
         var topY = entry.group._ew_spriteTopY != null ? (entry.group._ew_spriteTopY - entry.group.position.y) : ts;
-        var rec = { root: entry.group, host: hulls[0], shells: [], mats: [], fade: 0, want: true, h: Math.max(ts * 0.9, topY), seed: seed, st: st, ts: ts };
+        var rec = { root: entry.group, host: hulls[0], shells: [], mats: [], fade: 0, want: true, h: Math.max(ts * 0.9, topY), seed: seed, st: st, ts: ts, otw: otw, otg: otw ? otw.gen : 0 };
         hulls.forEach(function (hull) {
-            var n = hull.parent;
+            var n = hull._ew_oneTwin ? hull : hull.parent;   // THE ONE TWIN: a joined hull wears the unit's shells itself (3 a unit, not 3 a piece)
             LS_AURA_SHELLS.forEach(function (L, li) {
                 var mat = new THREE.ShaderMaterial({
                     uniforms: {
@@ -12530,7 +12780,7 @@ const ThreeRenderer = (function () {
     function _lsAuraWear(unit, entry, now, kind) {
         if (_lsAuraOff() || !entry || !entry.group) return false;
         var rec = _lsAuras.get(unit.id);
-        if (rec && (rec.root !== entry.group || !_lsAuraUnder(rec.host, entry.group) || rec.st !== _unitStencilRef(unit.id))) {
+        if (rec && (rec.root !== entry.group || !_lsAuraUnder(rec.host, entry.group) || rec.st !== _unitStencilRef(unit.id) || (rec.otw && rec.otw.gen !== rec.otg))) {
             var keep = rec.fade; _lsAuraDrop(rec); _lsAuras.delete(unit.id); rec = null;
             entry._ew_lsKeep = keep;   // the body was rebuilt under a lit aura: no fade-in again
         }
@@ -18846,6 +19096,7 @@ const ThreeRenderer = (function () {
         try { if (rig.mixer) { rig.mixer.stopAllAction(); rig.mixer.uncacheRoot(rig.mixer.getRoot()); } } catch (_e) {}
         var mats = (rig.modelMats || []).concat(rig.silMats || []).concat(rig.outlineMats || []).concat(rig.neonMats || []);
         for (var i = 0; i < mats.length; i++) { try { mats[i].dispose(); } catch (_e) {} }
+        if (rig.oneTwin) { try { _oneTwinDrop(rig.oneTwin); } catch (_e) {} }   // THE ONE TWIN: its joined geometry + bone list are the rig's own
         // Geometry stays untouched: every clone shares the base GLB's buffers
         // (flagged _ew_shared at load time).
     }
@@ -29288,58 +29539,17 @@ const ThreeRenderer = (function () {
             // silhouette: same geometry + same skeleton with the GreaterDepth
             // ghost material, so the unit's animated outline shows through
             // terrain/props whenever it's occluded (blue = own, red = enemy).
-            entry.modelSilMats = [];
-            var _silColor = (unit.player === _viewerPlayerNum())
-                ? SILHOUETTE_OWN_COLOR : SILHOUETTE_ENEMY_COLOR;
-            var _silTargets = [];
-            m.traverse(function (n) { if (n.isMesh && !n._ew_silhouette && !n._ew_noTwin) _silTargets.push(n); });
-            _silTargets.forEach(function (n) {
-                var silMat = _makeModelSilhouetteMaterial(_silColor, !!n.isSkinnedMesh);
-                silMat._ew_shared = true;   // rig-cache owned
-                var sil;
-                if (n.isSkinnedMesh) {
-                    sil = new THREE.SkinnedMesh(n.geometry, silMat);
-                    sil.bind(n.skeleton, n.bindMatrix);
-                } else {
-                    sil = new THREE.Mesh(n.geometry, silMat);
-                }
-                sil.frustumCulled = false;
-                sil.onBeforeRender = _twinFollowParent;   // THE TWIN MORPHS: the parent's face shapes, every draw
-                sil.renderOrder = 1;        // after terrain/props (≤0), before the model (2)
-                sil.raycast = function () {};   // never block unit picking
-                sil._ew_silhouette = true;      // skipped by shadow flags / dispose sweeps
-                n.add(sil);                     // rides the parent mesh's transform
-                entry.modelSilMats.push(silMat);
-            });
-
             // Team-colour outline — inverted-hull twins (see the material's
             // comment block). Depth-tested like the body, so terrain still
             // occludes the rim and the model's own front faces cover
             // everything but the thin edge.
+            // THE ONE TWIN (job 03): a body of several pieces wears ONE x-ray twin and ONE outline twin, not two a piece (_oneTwinWear).
+            entry.modelSilMats = [];
             entry.modelOutlineMats = [];
-            var _olColor = (unit.player === _viewerPlayerNum())
-                ? TEAM_OUTLINE_ALLY_COLOR : TEAM_OUTLINE_ENEMY_COLOR;
-            _silTargets.forEach(function (n) {
-                var olMat = _makeModelOutlineMaterial(_olColor, !!n.isSkinnedMesh, ts, _stRef);
-                olMat._ew_shared = true;   // rig-cache owned — disposed in _disposeModelRig
-                var ol;
-                if (n.isSkinnedMesh) {
-                    ol = new THREE.SkinnedMesh(n.geometry, olMat);
-                    ol.bind(n.skeleton, n.bindMatrix);
-                } else {
-                    ol = new THREE.Mesh(n.geometry, olMat);
-                }
-                ol.frustumCulled = false;
-                ol.onBeforeRender = _twinFollowParent;    // THE TWIN MORPHS
-                ol.renderOrder = 3;             // AFTER every body (2) — the stencil
-                                                // stamps must all be down before the
-                                                // rim tests against them
-                ol.raycast = function () {};    // never block unit picking
-                ol._ew_silhouette = true;       // skipped by shadow flags / dispose sweeps / cine gate
-                ol._ew_teamOutline = true;
-                ol._ew_shadowFlagged = true;
-                n.add(ol);                      // rides the parent mesh's transform
-                entry.modelOutlineMats.push(olMat);
+            var _oneTw = _oneTwinWear(m, {
+                silColor: (unit.player === _viewerPlayerNum()) ? SILHOUETTE_OWN_COLOR : SILHOUETTE_ENEMY_COLOR,
+                olColor: (unit.player === _viewerPlayerNum()) ? TEAM_OUTLINE_ALLY_COLOR : TEAM_OUTLINE_ENEMY_COLOR,
+                ts: ts, st: _stRef, silMats: entry.modelSilMats, olMats: entry.modelOutlineMats, off: !!def.neon   // (💗 her layers ride each piece's own rim)
             });
 
             entry.modelNeonMats = def.neon ? _nsWear(m, def, ts, _stRef) : null;   // 💗 THE NEON SIGN GIRL (after the twins: her rim widens)
@@ -29349,7 +29559,7 @@ const ThreeRenderer = (function () {
                 url: def.model, ts: ts, bodyK: UNIT_SPRITE_SIZE_RATIO, inner: inner, mixer: null, actions: null,
                 appearanceKey: appearanceKey, appearanceRig: appearanceRig, sway: entry._ew_sway || null, hairSweep: appearanceRig ? _hairSweep : null,
                 modelMats: entry.modelMats, silMats: entry.modelSilMats,
-                outlineMats: entry.modelOutlineMats, neonMats: entry.modelNeonMats
+                outlineMats: entry.modelOutlineMats, neonMats: entry.modelNeonMats, oneTwin: _oneTw
             };
             if (def.foldFx && !def.foldBot) { try { entry._ew_carIdle = _rigRec.carIdle = _sbotIdleWireRoot(m); } catch (_ci) {} }   // THE SEDAN'S IDLES (the car form)
             _unitModelRigs.set(unit.id, _rigRec);
