@@ -2420,6 +2420,20 @@ function HeroViewer3D({ race, gender, cls, focus, appearance }) {
       h(Sprite, { race, gender, cls, size: '100%', glow: true, style: { width: '100%', height: '97%' } })),
     supported ? h('div', { className: 'pb-hero3d-hint' }, '⟲ DRAG · ⌕ SCROLL · ✕2 RESET') : null);
 }
+function ElemTypeChip({ race, size }) {
+  /* THE ELEMENT TYPES (mondo 12-21): the unit's element type beside its type badge(s); null for a race without one */
+  const el = (race && typeof raceElementType === 'function') ? raceElementType(race) : null;
+  if (!el) return null;
+  const c = (typeof ELEMENT_TYPE_COLORS !== 'undefined' && ELEMENT_TYPE_COLORS[el]) || '#cfd6ea';
+  const fs = size || 10;
+  const url = (typeof elementIconUrl === 'function') ? elementIconUrl(el) : null;
+  const emoji = (typeof ELEMENT_ICONS !== 'undefined' && ELEMENT_ICONS[el]) || '';
+  return h('span', { className: 'ew-eltype-chip', title: 'Element type: ' + el + ' (its own element spells get STAB on the element part)',
+    style: { display:'inline-flex', alignItems:'center', gap:3, fontFamily:'DotGothic16, monospace', fontSize:fs, fontWeight:700, letterSpacing:'0.12em', textTransform:'uppercase', lineHeight:1.3, color:c, padding: fs >= 11 ? '3px 9px 3px 6px' : '2px 7px 2px 5px', border:`1px solid ${c}aa`, background:`linear-gradient(${c}22,${c}22), rgba(9,11,17,0.82)`, textShadow:'0 1px 2px rgba(0,0,0,0.85)', clipPath:'polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px)' } },
+    url ? h('img', { src: url, alt: '', draggable: false, style: { width: fs + 4, height: fs + 4, objectFit: 'contain' },
+      onError: (e) => { const sp = document.createElement('span'); sp.textContent = emoji; e.target.replaceWith(sp); } }) : emoji,
+    el);
+}
 function TypeChip({ type, size }) {
   const c = getTypeColor(type);
   const text = TYPE_TEXT_C[(type || '').toLowerCase()] || c;
@@ -5438,7 +5452,7 @@ function PartyBuilder(props) {
       h('b', null, unitName),
       h('span', null, raceLabelTxt.toUpperCase(), ' · ', pbRoleLabel(unitRace),
         ''),
-      h('div', { className: 'pb-ident-types' }, ...unitTypes.map((t,i)=>h(TypeChip,{key:i,type:t,size:9})))),
+      h('div', { className: 'pb-ident-types' }, ...unitTypes.map((t,i)=>h(TypeChip,{key:i,type:t,size:9})), h(ElemTypeChip, { key: 'el', race: unitRace, size: 9 }))),
     h('div', { style:{ flex:1, minHeight:0, display:'flex', flexDirection:'column', gap:6, overflowY:'auto', overflowX:'hidden', paddingTop:4 } },
       h('div', { style:{ display:'flex', flexDirection:'column', gap:3, flexShrink:0, paddingBottom:6, marginBottom:2, borderBottom:`1px solid ${EW.panelEdge}` } },
         VITAL_KEYS.map(k => {
@@ -5477,7 +5491,7 @@ function PartyBuilder(props) {
     h('div', { style:{ display:'flex', alignItems:'baseline', gap:8, minWidth:0 } },
       h('span', { style:{ fontFamily:'Cormorant SC, serif', fontSize:15, fontWeight:600, color:'#f1e9cf', whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis', minWidth:0 } }, stageEntry ? stageLabel : unitName),
       h('span', { style:{ fontSize:8, color:EW.inkDim, letterSpacing:'0.14em', flexShrink:0, textTransform:'uppercase' } }, pbRoleLabel(stageEntry ? stageEntry.race : unitRace))),
-    h('div', { style:{ display:'flex', alignItems:'center', gap:4, flexWrap:'wrap' } }, ...qTypes.map((t,i)=>h(TypeChip,{key:i,type:t,size:9}))),
+    h('div', { style:{ display:'flex', alignItems:'center', gap:4, flexWrap:'wrap' } }, ...qTypes.map((t,i)=>h(TypeChip,{key:i,type:t,size:9})), h(ElemTypeChip, { key: 'el', race: stageRace, size: 9 })),
     /* ALL THE MAIN STATS (mondo 2026-10-20: "it needs all the main stats, 2 columns to fit them"): the race editor's set
        and names, paired row by row (HP|MP, ATK|M ATK, DEF|M DEF, SPD|VISION, CRT|EVA, MOV|JUMP, RNG) */
     h('div', { className: 'pb-stage-stats' },
@@ -5913,7 +5927,7 @@ function PartyBuilder(props) {
               onKeyDown: (e) => { if (e.key === 'Enter') e.target.blur(); else if (e.key === 'Escape') { e.preventDefault(); setNameEdit(false); } } })
           : h('b', { className: 'pb-lo-name', role: 'button', title: 'Rename', onClick: () => setNameEdit(true) }, unitName, h('i', null, '✎')),
         h('span', null, raceLabelTxt.toUpperCase() + ' · ' + pbRoleLabel(unitRace))),
-      h('div', { className: 'pb-lo-types' }, ...unitTypes.map((t, i) => h(TypeChip, { key: i, type: t, size: 9 }))),
+      h('div', { className: 'pb-lo-types' }, ...unitTypes.map((t, i) => h(TypeChip, { key: i, type: t, size: 9 })), h(ElemTypeChip, { key: 'el', race: unitRace, size: 9 })),
       lookEditable ? h('button', { type: 'button', className: 'ms-tty-btn sm pb-lo-look' + (creatorOpen ? ' on' : ''), title: 'Character creator',
         onClick: () => { setCreatorOpen(!creatorOpen); sfx('uiCursorMove'); } }, creatorOpen ? '◂ ABILITIES' : '✎ LOOK') : null,
       h('div', { style: { flex: 1 } }),

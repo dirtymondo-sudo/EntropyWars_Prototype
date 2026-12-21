@@ -3976,8 +3976,9 @@
             absorb: { word: 'Drinks', color: '#7de08a', tip: 'This element HEALS the unit instead of hurting it' },
         };
         function _elemAffinityRows(race) {
-            const t = (typeof RACE_ELEMENT_AFFINITY !== 'undefined' && race) ? RACE_ELEMENT_AFFINITY[race] : null;
-            if (!t) return [];
+            const t = (typeof raceElementAffinityRow === 'function' && race) ? raceElementAffinityRow(race)   // the ring + hand rows (THE ELEMENT TYPES, 12-21)
+                : ((typeof RACE_ELEMENT_AFFINITY !== 'undefined' && race) ? RACE_ELEMENT_AFFINITY[race] : null);
+            if (!t || !Object.keys(t).length) return [];
             const order = { weak: 0, resist: 1, immune: 2, absorb: 3 };
             return Object.keys(t).map(el => {
                 const tier = t[el];
@@ -15474,7 +15475,7 @@
                 // all-element hit — weak / resist (ELEMENT_AFFINITY_MULT) on the whole. Keep in lockstep with ai.js estDamage.
                 if (_esShare > 0 && _esShare < 1 && typeof elemSplitFactor === 'function') {
                     const _esStab = (spell.spellType && (caster.types || []).includes(spell.spellType)) ? ((typeof STAB_MULTIPLIER !== 'undefined') ? STAB_MULTIPLIER : 1.25) : 1;
-                    offMult = _esStab * elemSplitFactor(offMult / _esStab, _esAff, _esShare);
+                    offMult = _esStab * elemSplitFactor(offMult / _esStab, _esAff, _esShare, (typeof unitElementStab === 'function') ? unitElementStab(caster, _esEl) : 1);
                 } else if (_esAff === 'weak') offMult *= ELEMENT_AFFINITY_MULT.weak;
                 else if (_esAff === 'resist') offMult *= ELEMENT_AFFINITY_MULT.resist;
 

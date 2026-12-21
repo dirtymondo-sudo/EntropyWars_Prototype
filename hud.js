@@ -4217,6 +4217,20 @@ function _hrlgMpPreviewChip(u, cls) {
    badges on every unit card (mine and the opponent's). `u.ulv` is stamped at the match's start (battle.js _mlStampUnit)
    and rides the host's snapshots; a unit without one (a CPU's) draws nothing. An <em>, so the UI Maker's type-badge
    part (`> span`) leaves it alone. */
+function ElemTypeChip({ race, size }) {
+  /* THE ELEMENT TYPES (mondo 12-21): the unit's element type beside its type badge(s); null for a race without one */
+  const el = (race && typeof raceElementType === 'function') ? raceElementType(race) : null;
+  if (!el) return null;
+  const c = (typeof ELEMENT_TYPE_COLORS !== 'undefined' && ELEMENT_TYPE_COLORS[el]) || '#cfd6ea';
+  const fs = size || 10;
+  const url = (typeof elementIconUrl === 'function') ? elementIconUrl(el) : null;
+  const emoji = (typeof ELEMENT_ICONS !== 'undefined' && ELEMENT_ICONS[el]) || '';
+  return h('span', { className: 'ew-eltype-chip', title: 'Element type: ' + el + ' (its own element spells get STAB on the element part)',
+    style: { display:'inline-flex', alignItems:'center', gap:3, fontFamily:'DotGothic16, monospace', fontSize:fs, fontWeight:700, letterSpacing:'0.12em', textTransform:'uppercase', lineHeight:1.3, color:c, padding: fs >= 11 ? '3px 9px 3px 6px' : '2px 7px 2px 5px', border:`1px solid ${c}aa`, background:`linear-gradient(${c}22,${c}22), rgba(9,11,17,0.82)`, textShadow:'0 1px 2px rgba(0,0,0,0.85)', clipPath:'polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px)' } },
+    url ? h('img', { src: url, alt: '', draggable: false, style: { width: fs + 4, height: fs + 4, objectFit: 'contain' },
+      onError: (e) => { const sp = document.createElement('span'); sp.textContent = emoji; e.target.replaceWith(sp); } }) : emoji,
+    el);
+}
 function _mlChipEl(u) {
   /* THE STORY LEVEL PLATE (mondo 2026-11-25): a story fight shows the unit's level here, mastery is PvP only */
   if (u && typeof ewStoryBattle === 'function' && ewStoryBattle()) {
@@ -5703,7 +5717,7 @@ function HorologeMenu({ view, panels, fc, roman, unitName, subLine, unitTypes, p
       /* the unit's TYPE badge(s) — same canonical chips the target rows
          wear, so the player's own matchup profile reads at a glance */
       ((unitTypes && unitTypes.length) || _mlChipEl(apUnit)) ? h('div', { className: 'hrlg-typerow' },
-        (unitTypes || []).map(t => h(TypeChip, { key: t, name: t })), _mlChipEl(apUnit),
+        (unitTypes || []).map(t => h(TypeChip, { key: t, name: t })), h(ElemTypeChip, { key: 'el', race: apUnit && apUnit.race, size: 8 }), _mlChipEl(apUnit),
       ) : null,
       /* HP/MP vitals directly under the portrait, then AP under those —
          the reading order the player actually wants. */
