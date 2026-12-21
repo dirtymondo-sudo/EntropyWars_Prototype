@@ -63061,6 +63061,7 @@ const ThreeRenderer = (function () {
         if (st && st.parts) for (var id in st.parts) { var E = st.parts[id]; if (E && E.attached && E.P) { var PN = NM.parts[id] || (NM.parts[id] = [id + ' shell', id + ' props', id + ' doors']); add(E.P.shellGroup, PN[0]); add(E.P.propGroup, PN[1]); add(E.P.doorGroup, PN[2]); } }
         if (H.inst && H.inst.cells) { for (var ic in H.inst.cells) add(H.inst.cells[ic], 'instance pass'); }   // THE CHUNKS: a cell of the pass, a bundle of its own
         else if (H.inst && H.inst.group) add(H.inst.group, 'instance pass');
+        if (_ckf && _ckf.H === H && !window.EW_CHUNKS_NO_BUNDLE) { for (var cfi = 0; cfi < _ckf.bun.length; cfi++) add(_ckf.bun[cfi], 'chunk files'); }   // THE CITY FROM CHUNK FILES: each file's group a recording of its own
         if (H.cover) { for (var cvk in H.cover.cells) add(H.cover.cells[cvk], 'ground cover'); }   // THE GROUND COVER RECORDED: a holder of grass / plant / litter / stone cells, a bundle of its own
         return out;
     }
@@ -83448,16 +83449,25 @@ const ThreeRenderer = (function () {
                    body's height, so the head sat against the top edge, a hat was cut off and most of the photo was coat. It is
                    aimed off the Head bone now, like the portrait studio's photo (PT_BUST): the head's middle a little above the
                    frame's middle, room for a hat, the shoulders along the bottom. */
-                if (opts.bust !== false) {
+                if (opts.bust !== false && !opts.span) {
                     v.model.updateMatrixWorld(true);
                     var shp = _cvHeadPoint(v);
                     if (shp) {
                         cx = shp.x; cz = shp.z; cy = shp.y - v.h * PT_BUST.drop;
                         dist = v.h * PT_BUST.frame * 0.5 / Math.tan((22 * Math.PI / 180) / 2);
+                        /* THE PICK PICTURES (2026-12-21, bake-creator-thumbs.js): opts.frame = how much of the body's height the photo
+                           spans (an eye close-up 0.07, a head with long hair 0.46), opts.drop = how far under the head's middle it aims */
+                        if (opts.frame > 0) { cy = shp.y - v.h * (opts.drop || 0); dist = v.h * opts.frame * 0.5 / Math.tan((22 * Math.PI / 180) / 2); }
                     }
                 }
-                cam.position.set(cx, cy + (shp ? 0 : 0.02 * v.h), cz + dist);
-                cam.lookAt(cx, cy - (shp ? 0 : 0.01 * v.h), cz);
+                /* THE PICK PICTURES: opts.span = [low, high] of the body's height (0 = the feet, 1 = the top of the head): a piece of
+                   clothing's photo frames that band of the body, straight on */
+                if (opts.span && opts.span.length === 2) {
+                    cy = v.h * (opts.span[0] + opts.span[1]) * 0.5;
+                    dist = v.h * Math.max(0.05, opts.span[1] - opts.span[0]) * 0.5 / Math.tan((22 * Math.PI / 180) / 2);
+                }
+                cam.position.set(cx, cy + (shp || opts.span ? 0 : 0.02 * v.h), cz + dist);
+                cam.lookAt(cx, cy - (shp || opts.span ? 0 : 0.01 * v.h), cz);
                 var blobVis = v.blob.visible, circVis = v.circle.visible;
                 v.blob.visible = false; v.circle.visible = false;
                 r.setPixelRatio(1); r.setSize(w, hgt, false);
@@ -114506,6 +114516,7 @@ const ThreeRenderer = (function () {
         }
         if (cat.sway && !_polishOff('sway', 'EW_HQ_NO_SWAY')) _hqSwayArm(grp, cat, o);
         if (o.kick) grp._ew_mover = true;   // THE FREEZE: the walker knocks it along
+        if (o.kick) grp._ew_kick = true;   // (THE CITY FROM CHUNK FILES: a body the walker knocks along is never baked into a square)
         if (o.kick) H.kicks.push({ key: p.key, grp: grp, disc: o.disc || null, rad: Math.max(0.12, cat.foot || 0.15), y0: o.y, x: grp.position.x / U, z: grp.position.z / U, y: o.y, vx: 0, vz: 0, vy: 0, spin: 0, tilt: 0, cool: 0, h: cat.h || 0.5 });
         /* (2026-11-18, the Colosseum's thrones: a seat that stands on a raised floor, `p.y`, is a seat too; `floor` = what it stands on, where the sitter gets up) */
         var raisedSeat = cat.seat != null && !floorProp && p.y > 0.5 && !o.onWall && !o.onCeil && !o.flip && !o.tabletop && !cat.float && !cat.hover && !cat.wall && !cat.ceil;
@@ -116262,13 +116273,16 @@ const ThreeRenderer = (function () {
         try { _hqRewarmTick(H); } catch (eRw) { H.rewarmDone = true; }   // THE SECOND WARM
         if (!H.ready) _hqGateTick(H, now);
         _lt = _lensMark('tick: ripples + wind + gate', _lt);
+        var ckfHold = false;   // THE CITY FROM CHUNK FILES: the instance pass and the merge wait for the sort (which pieces a file draws)
+        if (_ckf || H._ckfAsk !== false) { try { ckfHold = _ckfTick(H, now); } catch (eCk) { console.warn('[CHUNKS] the loader failed — the city is drawn the old way', eCk); H._ckfAsk = false; try { _ckfDrop(H, true); } catch (eCk2) {} } }
+        _lt = _lensMark('tick: chunk files', _lt);
         if (_hqPassOk(H)) { try { _hqPropChunkSweep(H, now); } catch (e) { if (!H._pcWarned) { H._pcWarned = true; console.warn('[HQ] the prop chunks failed — the props stay in one group', e); } try { _hqPropChunkHome(H); } catch (e2) {} } }   // THE PROP CHUNKS: before the instance pass reads where each copy stands
         _lt = _lensMark('tick: prop chunk sweep', _lt);
-        if (_hqPassOk(H)) _hqInstTick(H, now);   // THE INSTANCE PASS (OPEN_WORLD_PLAN Phase 0): the repeated props draw as batches once the room has landed
+        if (_hqPassOk(H) && !ckfHold) _hqInstTick(H, now);   // THE INSTANCE PASS (OPEN_WORLD_PLAN Phase 0): the repeated props draw as batches once the room has landed
         _lt = _lensMark('tick: instance pass', _lt);
         if (_hqPassOk(H)) { try { _hqLodTick(H, now); } catch (e) { if (!H._lodWarned) { H._lodWarned = true; console.warn('[HQ] the LOD tick failed — the props keep their full meshes', e); } try { _hqLodReset(H); } catch (e2) {} } }   // THE LOD LEVELS (Phase 10)
         _lt = _lensMark('tick: LOD', _lt);
-        if (_hqPassOk(H)) { try { _hqBatchTick(H, now); } catch (e) { if (!H._batchWarned) { H._batchWarned = true; console.warn('[HQ] the static batch failed — the pieces draw one by one', e); } try { _hqBatchDropAll(H); } catch (e2) {} } }   // THE STATIC BATCH (Phase 11)
+        if (_hqPassOk(H) && !ckfHold) { try { _hqBatchTick(H, now); } catch (e) { if (!H._batchWarned) { H._batchWarned = true; console.warn('[HQ] the static batch failed — the pieces draw one by one', e); } try { _hqBatchDropAll(H); } catch (e2) {} } }   // THE STATIC BATCH (Phase 11)
         _lt = _lensMark('tick: static batch', _lt);
         try { _hqChunkTick(H, now); } catch (e) { if (!H._ckWarned) { H._ckWarned = true; console.warn('[HQ] the chunk tick failed — every chunk drawn', e); } try { _hqChunkHome(H); } catch (e2) {} }   // THE CHUNKS: after the camera, before the draw
         _lt = _lensMark('tick: chunks', _lt);
@@ -117834,6 +117848,7 @@ const ThreeRenderer = (function () {
                 var bs = c.geometry.boundingSphere; if (!bs || !(bs.radius >= 0)) continue;
                 c.updateWorldMatrix(true, false);
                 v.copy(bs.center).applyMatrix4(c.matrixWorld); r = bs.radius * c.matrixWorld.getMaxScaleOnAxis();
+            } else if (c.isSprite && g._ew_ckf) { c.updateWorldMatrix(true, false); v.setFromMatrixPosition(c.matrixWorld); r = Math.max(c.scale.x, c.scale.y);   // (THE CITY FROM CHUNK FILES: a file's glows are culled with their group)
             } else continue;
             box.min.x = Math.min(box.min.x, v.x - r); box.min.y = Math.min(box.min.y, v.y - r); box.min.z = Math.min(box.min.z, v.z - r);
             box.max.x = Math.max(box.max.x, v.x + r); box.max.y = Math.max(box.max.y, v.y + r); box.max.z = Math.max(box.max.z, v.z + r);
@@ -117928,6 +117943,409 @@ const ThreeRenderer = (function () {
         if (H.doorGroup) { var dch = H.doorGroup.children; for (var di = 0; di < dch.length; di++) if (dch[di]._ew_dChunk) { dch[di]._ew_dChunk = false; dch[di]._ew_ckFar = null; dch[di]._ew_ckSph = null; dch[di]._ew_ckOut = false; dch[di].visible = true; dch[di].matrixWorldAutoUpdate = true; } }   // THE DOOR CHUNKS: plain doors again
         H._dckN = -1;
         H.ckList = null; H.ckDrawn = 0;
+    }
+    /* ══ THE CITY FROM CHUNK FILES, THE LOADER (2026-12-21, mondo: "are we on disaster city chunks ... which one should continue"; the root
+       plan's steps 1-3: the city drawn from files baked offline, a ring of squares by distance, behind a switch) ══
+       `bake-city-chunks.js` wrote the city as 96 m squares: a NEAR file a square (everything the game draws there, already merged), a
+       FAR file (what is still drawn from 150 m, each model at its lowest level) and ONE table for the room (`taken.bin`): every piece
+       the game builds that a square's file draws in its place, by where it stands and its point count.
+       With the switch on (`?chunks=1` on the address, `window.EW_CHUNKS`, or localStorage `ew_chunks` = 1) and the room's files on the
+       CDN (`Assets/chunks/<room>/index.json` in the asset manifest; a room with none is left alone):
+         · THE PICTURE COMES FROM THE FILES. The room is still built by the game's own builders (its walking, doors, lamps, cars and people
+           are theirs), but every built piece a square's file replaces is found by its place (`_ckfSee`) and never drawn: it is not
+           merged, not copied by the instance pass, never sent to the graphics card. The merge and the instance pass wait for that sort
+           (`_ckfTick` says hold) and then work on what is left: the pieces no file holds (movers, doors, people, anything live).
+         · THE LOOK IS THE GAME'S OWN. A file's mesh wears the very material object of a built piece that wore it at the bake (a "witness":
+           the piece's own look, or the game's one-paint copy of it, `_hqBatchVcMat`). Nothing is rebuilt from a recipe, no picture is
+           loaded twice, a look the game changes later (a lit window at night) changes on the file's mesh too.
+         · A RING BY DISTANCE (`CKF`): a square's near file within nearM of the camera, its far file beyond, out to farM; files are asked
+           for nearest first, read and stood a few ms a frame, and let go (their shapes freed) when the walk leaves them behind. Each
+           file's meshes hang in groups by how far the game drew them (a prop to 40 m, a wall for ever) and are registered with THE
+           CHUNKS (`_hqChunkReg`): the frame's own cull shows and hides them, the node renderer records each group once.
+         · THE CARD waits for the sort and for the ring around the entry point (`_ckfBusy`, the settle's "props" step).
+       A square whose look finds no witness is REFUSED: its built pieces draw as before and its files are not read (`refused` below).
+       What this stage does not do (the plan's step 4, said to mondo): a fight in the walked room does not cut a file's walls, and a
+       piece of a file cannot be knocked over or hidden one by one.   Read: ThreeRenderer.chunks().   Off: no switch. */
+    var CKF = { minMatch: 0.85, classInM: 12, classOutM: 50, nearM: 150, nearOutM: 190, farM: 700, farOutM: 800, entryFarM: 400, sortMs: 30, liveMs: 5, cardMs: 60, flights: 4, auditN: 400, indexWaitMs: 20000, filesWaitMs: 90000 };
+    var _ckf = null, _ckfV = null, _ckfM = null, _ckfLast = null;
+    var _CKF_ARR = { 5126: Float32Array, 5121: Uint8Array, 5120: Int8Array, 5123: Uint16Array, 5122: Int16Array, 5125: Uint32Array }, _CKF_NC = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT3: 9, MAT4: 16 };
+    function _ckfWanted() {
+        if (typeof window === 'undefined') return false;
+        if (window.EW_CHUNKS != null) return !!window.EW_CHUNKS;
+        try { var q = /[?&]chunks=([^&#]*)/.exec(location.search || ''); if (q) return q[1] !== '0' && q[1] !== 'off'; } catch (e) {}
+        try { return localStorage.getItem('ew_chunks') === '1'; } catch (e2) {}
+        return false;
+    }
+    /* THE STAMP: what the room is built from, as one number (its shell, ground, doors and every prop's place). The bake writes it in the index;
+       a city that changed since the bake is drawn the old way until it is baked again (never an old building from a file over a new one) */
+    function _ckfStamp(room) {
+        var D = _hqData(), R = D && D.rooms && D.rooms[room]; if (!R) return '';
+        var h = 2166136261 >>> 0, n = 0, eat = function (t) { if (t === undefined) t = '-'; n += t.length; for (var i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } };
+        ['shell', 'parti', 'terrain', 'doors', 'counters', 'dc144'].forEach(function (k) { eat(JSON.stringify(R[k])); });
+        (R.props || []).forEach(function (p) { eat(p.key + '|' + p.x + '|' + p.z + '|' + (p.y || 0) + '|' + (p.h || 0) + '|' + (p.face || 0) + '|' + (p.mount ? JSON.stringify(p.mount) : '') + '|' + (p.paint ? JSON.stringify(p.paint) : '') + '|' + (p.color ? JSON.stringify(p.color) : '')); });
+        return n + ':' + h.toString(16);
+    }
+    var _CKF_LIVE = { _ew_mover: 1, _ew_bunOut: 1, _ew_animal: 1, _ew_hqCar: 1, _ew_hqSignal: 1, _ew_pd: 1, _ew_hqDoor: 1, _ew_cover: 1, _ew_flora: 1, _ew_facingSprite: 1, _ew_text: 1, _ew_hqMarker: 1, _ew_fieldPick: 1, _ew_botInst: 1, _ew_kick: 1 };   // (the bake's own list: a piece under one of these is the game's, never a file's)
+    function _ckfLive(o) { if (o.name && o.name.charCodeAt(0) === 104 && /^hq_hq-/.test(o.name)) return true; for (var k in o) if (_CKF_LIVE[k] === 1 && o[k]) return true; return false; }
+    function _ckfBusy(H) { var C = _ckf; return !!(C && C.H === H && (C.st === 'index' || C.st === 'sort' || C.st === 'load')); }
+    function _ckfUrl(C, file, sha) { var u = C.base + file; return C.local ? u + '?s=' + (sha || C.t0) : _asNetUrl(u); }
+    function _ckfOff(C, why) { C.st = 'off'; C.why = why; console.warn('[CHUNKS] ' + C.room + ': the city is drawn the old way — ' + why); }
+    function _ckfStart(H) {
+        var W = window, room = (H.opts && H.opts.room) || '';
+        var C = _ckf = { H: H, room: room, st: 'index', why: '', prog: 0, t0: Math.round(performance.now()), at0: performance.now(), local: !!W.EW_CHUNKS_BASE, base: '', index: null, cells: [], byKey: {}, at: null, dup: null, keys: null, cellOf: null,
+            need: new Map(), fzSet: new Set(), coarse: new Map(), nvIx: new Map(), hit: null, loose: [], looseP: [], fz: 0, looks: {}, vc: { vcMats: {} }, hidN: 0, unfound: 0, looksMissing: 0, sort: null, sortMs: 0, sorts: 0, Q: null, root: null, flying: 0, builds: [], bun: [], ckL: null, mo: false, noLook: 0, reshown: 0, refused: 0, late: 0, fails: 0, files: 0, bytes: 0, geoBytes: 0, ai: 0, aj: 0, readyMs: 0, popIns: 0 };
+        C.base = (C.local ? String(W.EW_CHUNKS_BASE).replace(/\/?$/, '/') : AS_BASE + 'Assets/chunks/') + room + '/';
+        try { if (typeof MeshoptDecoder !== 'undefined' && MeshoptDecoder && MeshoptDecoder.ready) MeshoptDecoder.ready.then(function () { C.mo = true; }); } catch (eM) {}
+        _asManReady().then(function () {
+            if (_ckf !== C || C.st !== 'index') return null;
+            if (!C.local && !_asManEntry(C.base + 'index.json')) { C.st = 'off'; C.why = 'no chunk files for this room'; return null; }
+            return fetch(_ckfUrl(C, 'index.json'), { mode: 'cors' }).then(function (r) { if (!r.ok) throw new Error('index.json ' + r.status); return r.json(); }).then(function (ix) {
+                if (!ix || !ix.cells || !ix.taken || !ix.taken.file) throw new Error('the index has no table of the pieces it replaces (an old bake)');
+                if (!ix.complete && !C.local && !W.EW_CHUNKS_PART) throw new Error('the bake on the CDN is not the whole room');
+                if (ix.stamp && !W.EW_CHUNKS_STALE_OK) { var stp = _ckfStamp(room); if (stp !== ix.stamp) throw new Error('the city changed since the bake (stamp ' + stp + ', the bake has ' + ix.stamp + '): run bake-city-chunks.js again'); }
+                C.index = ix;
+                return fetch(_ckfUrl(C, ix.taken.file, ix.taken.sha), { mode: 'cors' }).then(function (r) { if (!r.ok) throw new Error(ix.taken.file + ' ' + r.status); return r.arrayBuffer(); });
+            }).then(function (buf) { if (_ckf !== C || C.st !== 'index') return; _ckfTakenRead(C, buf); C.st = 'sort'; C.prog++; });
+        }).catch(function (e) { if (_ckf === C && C.st === 'index') _ckfOff(C, String((e && e.message) || e)); });
+        return C;
+    }
+    /* the room's table: 'EWTK', the head's length, the head { q, cells: [[cx, cz, n, { look id: [[piece, material index, kind]] }]] }, then four int32 a piece */
+    function _ckfKeyAt(K, e) { var i = e * 4; return K[i] + ',' + K[i + 1] + ',' + K[i + 2] + ',' + K[i + 3]; }
+    function _ckfTakenRead(C, buf) {
+        var dv = new DataView(buf); if (dv.getUint32(0, true) !== 0x4B545745) throw new Error('taken.bin is not a table');
+        var jl = dv.getUint32(4, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 8, jl))), K = new Int32Array(buf.slice(8 + jl)), n = K.length >> 2;
+        var at = new Map(), dup = new Set(), cellOf = new Uint16Array(n), e = 0, ix = C.index;
+        C.q = head.q || 4; C.keys = K;
+        head.cells.forEach(function (row) {
+            var key = row[0] + ',' + row[1], R = ix.cells[key], cell = { key: key, cx: row[0], cz: row[1], e0: e, n: row[2], wit: row[3] || {}, row: R || null, off: !R || !R.near, hid: [], d: 1e9, near: { st: 0, holder: null, groups: null, buf: null, fails: 0, retryAt: 0, bytes: 0, geo: 0, draws: 0 }, far: { st: 0, holder: null, groups: null, buf: null, fails: 0, retryAt: 0, bytes: 0, geo: 0, draws: 0 } };
+            var ci = C.cells.length; C.cells.push(cell); C.byKey[key] = cell;
+            for (var i = 0; i < row[2]; i++, e++) { var k = _ckfKeyAt(K, e); if (at.has(k)) dup.add(k); else at.set(k, e); cellOf[e] = ci;
+                var ck = _ckfCoarse(C, K[e * 4] * C.q, K[e * 4 + 1] * C.q, K[e * 4 + 2] * C.q, K[e * 4 + 3], 0, 0, 0, true), cl = C.coarse.get(ck); if (cl) cl.push(e); else C.coarse.set(ck, [e]); }
+            if (!cell.off) for (var id in cell.wit) cell.wit[id].forEach(function (w) { var f = at.get(_ckfKeyAt(K, cell.e0 + w[0])); if (f != null && !C.need.has(f)) C.need.set(f, null); });
+        });
+        if (e !== n) throw new Error('taken.bin: ' + n + ' pieces in the file, ' + e + ' in its head');
+        C.at = at; C.dup = dup; C.cellOf = cellOf; C.hit = new Uint8Array(n);
+    }
+    /* a place in steps of 1.5 m + the point count, as one number (the loose match's net) */
+    var CKF_G = 110;
+    function _ckfCoarse(C, x, y, z, nv, dx, dy, dz, make) {
+        var ni = C.nvIx.get(nv); if (ni === undefined) { if (!make) return -1; ni = C.nvIx.size; C.nvIx.set(nv, ni); }
+        return ((Math.floor(x / CKF_G) + dx) & 2047) + ((Math.floor(z / CKF_G) + dz) & 2047) * 2048 + ((Math.floor(y / CKF_G) + dy) & 63) * 4194304 + ni * 268435456;
+    }
+    function _ckfHide(C, e, o) {
+        var cell = C.cells[C.cellOf[e]]; if (cell.off) return false;
+        if (!C.hit[e]) { C.hit[e] = 1; cell.hits = (cell.hits | 0) + 1; }
+        o._ew_ckHid = true; o._ew_ckVis = o.visible; o._ew_ckIH = o._ew_instHidden === true; o.visible = false; o._ew_instHidden = true;
+        cell.hid.push(o); C.hidN++; _hqInstHoldN++;
+        return true;
+    }
+    /* one built object against the table: a piece a square's file draws is never drawn itself. A piece that stands where the bake saw it is found at
+       once; one the room builds a little differently each time (a tree's turn and size, a scatter of small pieces) is kept for the loose match */
+    function _ckfSee(C, o, inv) {
+        if (o._ew_ckHid || !(o.isMesh || o.isSprite) || o._ew_hqBatch || o._ew_hqInst) return;
+        var v = _ckfV || (_ckfV = new THREE.Vector3()), nv = -1;
+        if (o.isSprite) v.setFromMatrixPosition(o.matrixWorld);
+        else {
+            var g = o.geometry; if (!g || !g.attributes || !g.attributes.position) return;
+            g = g._ew_lodBase || g; if (!g.boundingSphere) g.computeBoundingSphere();
+            v.copy(g.boundingSphere.center).applyMatrix4(o.matrixWorld); nv = g.attributes.position.count; if (o.isInstancedMesh) nv = -(2 + nv);
+        }
+        if (C.nvIx.get(nv) === undefined) return;
+        v.applyMatrix4(inv);
+        var Q = C.q, k = Math.round(v.x / Q) + ',' + Math.round(v.y / Q) + ',' + Math.round(v.z / Q) + ',' + nv, e = C.at.get(k);
+        if (e !== undefined) {
+            if (C.hit[e] && C.dup.has(k)) { var L = C.coarse.get(_ckfCoarse(C, C.keys[e * 4] * Q, C.keys[e * 4 + 1] * Q, C.keys[e * 4 + 2] * Q, nv, 0, 0, 0, false)), K = C.keys; if (L) for (var i = 0; i < L.length; i++) { var e2 = L[i]; if (!C.hit[e2] && K[e2 * 4] === K[e * 4] && K[e2 * 4 + 1] === K[e * 4 + 1] && K[e2 * 4 + 2] === K[e * 4 + 2] && K[e2 * 4 + 3] === nv) { C.hit[e2] = 1; var c2 = C.cells[C.cellOf[e2]]; c2.hits = (c2.hits | 0) + 1; break; } } }
+            if (_ckfHide(C, e, o) && C.need.get(e) === null) C.need.set(e, o);
+            return;
+        }
+        if (o.visible === false) return;   // (a piece the game hides was never baked)
+        for (var dx = -1; dx <= 1; dx++) for (var dy = -1; dy <= 1; dy++) for (var dz = -1; dz <= 1; dz++) if (C.coarse.has(_ckfCoarse(C, v.x, v.y, v.z, nv, dx, dy, dz, false))) { C.loose.push(o); C.looseP.push(v.x, v.y, v.z, nv); return; }
+    }
+    /* THE LOOSE MATCH: what found no piece at its exact place takes the nearest piece of the same shape within 1.5 m that nothing else took */
+    function _ckfLoose(C) {
+        var Lo = C.loose, P = C.looseP, K = C.keys, Q = C.q, T2 = CKF_G * CKF_G;
+        for (var i = 0; i < Lo.length; i++) {
+            var o = Lo[i], x = P[i * 4], y = P[i * 4 + 1], z = P[i * 4 + 2], nv = P[i * 4 + 3], best = -1, bd = T2;
+            if (o._ew_ckHid || !o.parent) continue;
+            for (var dx = -1; dx <= 1; dx++) for (var dy = -1; dy <= 1; dy++) for (var dz = -1; dz <= 1; dz++) {
+                var L = C.coarse.get(_ckfCoarse(C, x, y, z, nv, dx, dy, dz, false)); if (!L) continue;
+                for (var j = 0; j < L.length; j++) { var e = L[j]; if (C.hit[e] || K[e * 4 + 3] !== nv) continue; var ax = K[e * 4] * Q - x, ay = K[e * 4 + 1] * Q - y, az = K[e * 4 + 2] * Q - z, d = ax * ax + ay * ay + az * az; if (d < bd) { bd = d; best = e; } }
+            }
+            if (best < 0) continue;
+            if (_ckfHide(C, best, o)) { C.fz++; var fe = C.at.get(_ckfKeyAt(K, best)); if (C.need.get(fe) === null) { C.need.set(fe, o); C.fzSet.add(fe); } }
+        }
+        C.loose = []; C.looseP = [];
+    }
+    /* the whole room read ONCE, in slices (a room being built; an overflowed desk): true when done */
+    function _ckfSortStep(C, H, ms) {
+        var S = C.sort, t0 = performance.now();
+        if (!S) {
+            var roots = []; H.scene.children.forEach(function (c) { if (/^hq_part/.test(c.name) || c.name === 'hq_edge') roots.push(c); });
+            roots.forEach(function (r) { r.updateMatrixWorld(true); });
+            if (!C.Q) C.Q = _ewDeskQueue(); _ewDeskTake(C.Q);   // what joins from here on is read as it arrives
+            S = C.sort = { stack: roots, inv: new THREE.Matrix4().copy(H.partRoot.matrixWorld).invert(), seen: 0 }; C.sorts++;
+        }
+        var st = S.stack, n = 0;
+        while (st.length) {
+            var o = st.pop(); if (o._ew_ckf || _ckfLive(o)) continue;   // (a live piece and everything under it is the game's)
+            _ckfSee(C, o, S.inv); S.seen++;
+            var ch = o.children; for (var i = 0; i < ch.length; i++) st.push(ch[i]);
+            if ((++n & 255) === 0 && performance.now() - t0 > ms) { C.sortMs += performance.now() - t0; return false; }
+        }
+        _ckfLoose(C);
+        C.sortMs += performance.now() - t0; C.seen = S.seen; C.sort = null;
+        return true;
+    }
+    /* a look of a square: the material of a built piece that wore it at the bake */
+    function _ckfLook(C, cell, id) {
+        /* (a look is found per SQUARE: two squares' grounds have the same recipe and each its own paint map, which a recipe only names) */
+        var CL = cell.looks || (cell.looks = {}), m = CL[id]; if (m) return m;
+        var W = cell.wit[id], amb = null; if (!W) { m = C.looks[id] || null; if (m) CL[id] = m; return m; }
+        for (var i = 0; i < W.length && !m; i++) {
+            var k = _ckfKeyAt(C.keys, cell.e0 + W[i][0]), o = C.need.get(C.at.get(k)); if (!o) continue;
+            var mat = Array.isArray(o.material) ? o.material[W[i][1]] : o.material; if (!mat) continue;
+            if (W[i][2] === 1) mat = _hqBatchVcMat(C.vc, mat);
+            if (C.dup.has(k) || C.fzSet.has(C.at.get(k))) { amb = amb || mat; continue; }
+            m = mat;
+        }
+        m = m || amb || C.looks[id] || null; if (m) { CL[id] = m; if (!C.looks[id]) C.looks[id] = m; }
+        return m;
+    }
+    function _ckfShow(cell) { var L = cell.hid; for (var i = 0; i < L.length; i++) { var o = L[i]; if (!o._ew_ckHid) continue; o.visible = o._ew_ckVis !== false; o._ew_instHidden = o._ew_ckIH === true; delete o._ew_ckHid; delete o._ew_ckVis; delete o._ew_ckIH; } cell.hid = []; _hqInstHoldN++; }
+    /* after the sort: every square's looks found, or the square is the game's own again */
+    function _ckfSorted(C) {
+        C.cells.forEach(function (cell) {
+            if (cell.off) return;
+            /* a square the room no longer builds as the bake saw it (under 85 % of its pieces found) is the game's own again */
+            if ((cell.hits | 0) < cell.n * CKF.minMatch) { cell.off = true; cell.why = (cell.hits | 0) + ' of ' + cell.n + ' pieces found'; C.refused++; C.hidN -= cell.hid.length; _ckfShow(cell); return; }
+            C.unfound += cell.n - (cell.hits | 0);
+        });
+        for (var pass = 0; pass < 2; pass++) C.cells.forEach(function (cell) { if (cell.off) return; var miss = 0; for (var id in cell.wit) if (!_ckfLook(C, cell, id)) miss++; cell.miss = miss; });   // (twice: a look one square cannot dress, another may)
+        C.cells.forEach(function (cell) { if (!cell.off) C.looksMissing += cell.miss | 0; });
+        if (C.refused) console.warn('[CHUNKS] ' + C.refused + ' square(s) keep the built pieces (the room builds them differently now): ' + C.cells.filter(function (c) { return c.why; }).slice(0, 8).map(function (c) { return c.key + ' ' + c.why; }).join(' · '));
+    }
+    function _ckfFetch(C, cell, half) {
+        var F = cell[half], row = cell.row[half]; F.st = 1; C.flying++;
+        fetch(_ckfUrl(C, row.file, row.sha), { mode: 'cors' }).then(function (r) { if (!r.ok) throw new Error(row.file + ' ' + r.status); return r.arrayBuffer(); }).then(function (buf) {
+            C.flying--; if (_ckf !== C || F.st !== 1) return;
+            F.buf = buf; F.bytes = buf.byteLength; C.files++; C.bytes += buf.byteLength; C.prog++; C.builds.push({ cell: cell, half: half, F: F, i: -1 });
+        }, function (e) { C.flying--; if (F.st === 1) { F.st = 0; F.fails++; F.retryAt = performance.now() + Math.min(60000, 4000 * F.fails); } C.fails++; C.fail = String((e && e.message) || e); });
+    }
+    function _ckfAcc(J, i) {
+        var a = J.json.accessors[i], T = _CKF_ARR[a.componentType], n = a.count * _CKF_NC[a.type], vi = a.bufferView, v = J.views[vi];
+        if (!v) { var bv = J.json.bufferViews[vi], x = bv.extensions && bv.extensions.EXT_meshopt_compression;
+            if (!x) v = J.bin.subarray(bv.byteOffset || 0, (bv.byteOffset || 0) + bv.byteLength);
+            else { v = new Uint8Array(x.count * x.byteStride); MeshoptDecoder.decodeGltfBuffer(v, x.count, x.byteStride, J.bin.subarray(x.byteOffset || 0, (x.byteOffset || 0) + x.byteLength), x.mode, x.filter); }
+            J.views[vi] = v; }
+        var off = a.byteOffset || 0, bytes = n * T.BYTES_PER_ELEMENT, copy = new Uint8Array(bytes); copy.set(v.subarray(off, off + bytes));
+        J.geo += bytes;
+        return { arr: new T(copy.buffer), size: _CKF_NC[a.type], norm: !!a.normalized };
+    }
+    function _ckfDress(o, x) { o.castShadow = x.cs; o.receiveShadow = x.rs; o.renderOrder = x.ro; o.layers.mask = x.ly; o.frustumCulled = x.fc; for (var k in x.f) o[k] = x.f[k]; o._ew_ckF = x.f; o._ew_ckX = x._s || (x._s = JSON.stringify(x)); o._ew_noBatch = true; o._ew_noInstance = true; o._ew_ckf = true; o.raycast = function () {}; o.matrixAutoUpdate = false; }
+    function _ckfGroupOf(J, x) {
+        var k = (x.sorted ? 's' : 'b') + (x.far == null ? '' : x.far), g = J.groups[k];
+        if (!g) { g = J.groups[k] = new THREE.Group(); g.name = 'hq_ckf'; g._ew_ckf = true; g._ew_noBatch = true; g._ew_noInstance = true; g._ew_ckfFar = x.far == null ? 1e12 : x.far * _hqUnits(); g._ew_ckfSorted = !!x.sorted; g.matrixAutoUpdate = false; J.holder.add(g); }
+        return g;
+    }
+    /* THE JOINED FILE DRAWS (2026-12-21, mondo: "okay continue"; the count on WebGPU: 5,400 pieces in the scene at the city's entry, 4,500 of them
+       the files', because a file keeps every look apart as the bake saw them on WebGL). The bake ran where THE SHEET STACK is off. Here, on WebGPU,
+       the files' looks get the game's own stacks (_hqStackPrep over the witness looks, before a file stands, so a stacked sheet is never sent to the
+       card twice), and inside one group of a file the meshes whose looks differ only by sheet, colour or glow become ONE mesh, by the stack's own
+       rules (_hqStackOf, _hqBatchMatKey, _hqStackMat; the points carry colour, glow and layer exactly as _hqBatchMerge writes them). Tables of
+       copies, see-through pieces and dressed looks (the ground, water) stay as they are. Off: window.EW_CHUNKS_NO_JOIN before the room. */
+    function _ckfJoinOff() { return _hqStackOff() || (typeof window !== 'undefined' && !!window.EW_CHUNKS_NO_JOIN); }
+    function _ckfStackPrep(C, now) {
+        if (_ckfJoinOff()) return;
+        try {
+            var seen = new Set(), cands = [];
+            C.cells.forEach(function (cell) { if (cell.off || !cell.looks) return; for (var id in cell.looks) { var m = cell.looks[id]; if (m && !seen.has(m)) { seen.add(m); cands.push({ m: m }); } } });
+            var a0 = _hqStk.arrays.length; _hqStackPrep({ field: true }, { cands: cands, grp: 'ckf' }, now); C.stacks = _hqStk.arrays.length - a0; C.stackLooks = cands.length;
+        } catch (e) { console.warn('[CHUNKS] the stacks were not made, the files keep a look a sheet', e); }
+    }
+    function _ckfGeoBytes(g) { var by = 0, at = g.attributes; for (var an in at) by += at[an].array.byteLength; if (g.index) by += g.index.array.byteLength; return by; }
+    /* one group of a file: its stackable meshes joined by look. Returns the bytes the shapes grew by. */
+    function _ckfJoin(C, G) {
+        if (_ckfJoinOff()) return 0;
+        var t0 = performance.now(), by = {}, ch = G.children, grew = 0;
+        for (var i = 0; i < ch.length; i++) {
+            var o = ch[i], m = o.material, g = o.geometry; if (!o.isMesh || o.isInstancedMesh || !m || Array.isArray(m) || !g || !g.index || !g.attributes.position || !g.attributes.uv || g.attributes.ewSk || g.morphAttributes.position || !(g.attributes.uv.array instanceof Float32Array) || (g.attributes.color && !(g.attributes.color.array instanceof Float32Array))) continue;
+            var e = _hqStackOf(m); if (!e) continue;
+            var k = _hqBatchMatKey(m, true, e) + '|' + (o._ew_ckX || '');
+            for (var an in g.attributes) { var a = g.attributes[an]; k += '|' + an + a.itemSize + (a.normalized ? 'n' : '') + a.array.constructor.name; }
+            (by[k] || (by[k] = [])).push(o);
+        }
+        for (var kk in by) {
+            var L = by[kk]; if (L.length < 2) continue;
+            var o0 = L[0], g0 = o0.geometry, names = Object.keys(g0.attributes), nV = 0, nI = 0, was = 0;
+            L.forEach(function (q) { nV += q.geometry.attributes.position.count; nI += q.geometry.index.count; was += _ckfGeoBytes(q.geometry); });
+            var vcOwn = !!g0.attributes.color, vcSz = vcOwn ? g0.attributes.color.itemSize : 3, arrs = {}, vcArr = new Float32Array(nV * vcSz), skArr = new Float32Array(nV * 4), idx = nV > 65535 ? new Uint32Array(nI) : new Uint16Array(nI), vo = 0, io = 0;
+            names.forEach(function (nm) { if (nm !== 'color') { var a0 = g0.attributes[nm]; arrs[nm] = new a0.array.constructor(nV * a0.itemSize); } });
+            L.forEach(function (q) {
+                var g1 = q.geometry, n = g1.attributes.position.count, qm = q.material, mc = qm.color, ca = (vcOwn && qm.vertexColors) ? g1.attributes.color : null, cb = vo * vcSz;
+                for (var ci = 0; ci < n; ci++) { vcArr[cb + ci * vcSz] = mc.r * (ca ? ca.getX(ci) : 1); vcArr[cb + ci * vcSz + 1] = mc.g * (ca ? ca.getY(ci) : 1); vcArr[cb + ci * vcSz + 2] = mc.b * (ca ? ca.getZ(ci) : 1); if (vcSz === 4) vcArr[cb + ci * 4 + 3] = ca ? ca.getW(ci) : 1; }
+                var se = _hqStackOf(qm), em = qm.emissive, ei = qm.emissiveIntensity, er = em.r * ei, eg = em.g * ei, eb = em.b * ei, sw = se.layer * 2 + (qm.emissiveMap ? 1 : 0), sb = vo * 4, skT = null;
+                for (var si = 0; si < n; si++) { skArr[sb + si * 4] = er; skArr[sb + si * 4 + 1] = eg; skArr[sb + si * 4 + 2] = eb; skArr[sb + si * 4 + 3] = sw; }
+                if (qm.map) { qm.map.updateMatrix(); skT = qm.map.matrix.elements; }
+                names.forEach(function (nm) {
+                    if (nm === 'color') return;
+                    var a1 = g1.attributes[nm], dst = arrs[nm], base = vo * a1.itemSize;
+                    if (skT && nm === 'uv') { for (var ui = 0; ui < n; ui++) { var uu = a1.getX(ui), uv = a1.getY(ui); dst[base + ui * 2] = skT[0] * uu + skT[3] * uv + skT[6]; dst[base + ui * 2 + 1] = skT[1] * uu + skT[4] * uv + skT[7]; } }
+                    else dst.set(a1.array.length === n * a1.itemSize ? a1.array : a1.array.subarray(0, n * a1.itemSize), base);   // (a file's mesh stands in the square's own frame: no matrix to go through)
+                });
+                var ia = g1.index.array, ic = g1.index.count; for (var t = 0; t < ic; t++) idx[io++] = ia[t] + vo;
+                vo += n;
+            });
+            var geo = new THREE.BufferGeometry();
+            names.forEach(function (nm) { if (nm !== 'color') geo.setAttribute(nm, new THREE.BufferAttribute(arrs[nm], g0.attributes[nm].itemSize, g0.attributes[nm].normalized)); });
+            geo.setAttribute('color', new THREE.BufferAttribute(vcArr, vcSz)); geo.setAttribute('ewSk', new THREE.BufferAttribute(skArr, 4)); geo.setIndex(new THREE.BufferAttribute(idx, 1));
+            geo.computeBoundingSphere(); geo.computeBoundingBox();
+            var mesh = new THREE.Mesh(geo, _hqStackMat(C.vc, o0.material, _hqStackOf(o0.material)));
+            mesh.castShadow = o0.castShadow; mesh.receiveShadow = o0.receiveShadow; mesh.renderOrder = o0.renderOrder; mesh.layers.mask = o0.layers.mask; mesh.frustumCulled = o0.frustumCulled;
+            if (o0._ew_ckF) for (var fk in o0._ew_ckF) mesh[fk] = o0._ew_ckF[fk];
+            mesh._ew_noBatch = true; mesh._ew_noInstance = true; mesh._ew_ckf = true; mesh._ew_ckJoin = L.length; mesh.raycast = function () {}; mesh.matrixAutoUpdate = false;
+            L.forEach(function (q) { G.remove(q); try { q.geometry.dispose(); } catch (eD) {} });
+            G.add(mesh); mesh.updateMatrixWorld(true);
+            grew += _ckfGeoBytes(geo) - was; C.joinIn = (C.joinIn | 0) + L.length; C.joinOut = (C.joinOut | 0) + 1;
+        }
+        var dt = performance.now() - t0; C.joinMs = (C.joinMs || 0) + dt; if (dt > (C.joinMax || 0)) C.joinMax = dt;
+        return grew;
+    }
+    /* stand one file, a slice at a time: true when it stands */
+    function _ckfBuildStep(C, H, J, end) {
+        var F = J.F, cell = J.cell;
+        if (J.i < 0) {
+            var buf = F.buf, dv = new DataView(buf), jl = dv.getUint32(12, true);
+            J.json = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 20, jl))); J.bin = new Uint8Array(buf, 20 + jl + 8, dv.getUint32(20 + jl, true));
+            J.ew = J.json.extras.ew; J.views = []; J.groups = {}; J.geo = 0; J.draws = 0; J.i = 0; J.nodes = J.json.nodes;
+            /* BY HOW FAR THE GAME DREW IT: a file holds what is drawn to 40 m (a building's inside), 100 m (small props), 120 m, 260 m and for ever. Only
+               the classes within their distance of the camera are stood (their shapes sent to the card); the others wait in the file's bytes until the
+               walk comes near (`top`), and leave again behind it (_ckfClassDrop). */
+            if (!F.cls) { F.cls = {}; F.classes = []; var seenC = {}, noteC = function (f) { if (f != null && !seenC[f]) { seenC[f] = 1; F.classes.push(f); } };
+                J.json.meshes.forEach(function (me) { noteC(me.primitives[0].extras.ew.far); }); (J.ew.sprites || []).forEach(function (sp0) { noteC(sp0.far); }); }
+            J.only = {}; J.any = false; F.classes.forEach(function (f) { if (!F.cls[f] && cell.d < f + CKF.classInM) { J.only[f] = 1; J.any = true; } });
+            if (J.top) { J.holder = F.holder; if (!J.any) { J.i = J.nodes.length; J.none = true; } return false; }
+            J.holder = new THREE.Group(); J.holder.name = 'hq_ckf_' + J.half + ' ' + cell.key; J.holder._ew_ckf = true; J.holder._ew_noBatch = true; J.holder._ew_noInstance = true; J.holder.position.set(J.ew.origin[0], 0, J.ew.origin[2]); J.holder.matrixAutoUpdate = false; J.holder.updateMatrix(); J.holder.visible = false;
+            return false;
+        }
+        while (J.i < J.nodes.length) {
+            var nd = J.nodes[J.i++]; if (nd.mesh == null) continue;
+            var prim = J.json.meshes[nd.mesh].primitives[0], x = prim.extras.ew;
+            if (x.far != null ? !J.only[x.far] : J.top) continue;   // (not its distance yet; the for-ever pieces stand with the file)
+            var m = _ckfLook(C, cell, x.look);
+            if (!m) { C.noLook++; continue; }
+            var g = new THREE.BufferGeometry(), nm = x.attr;
+            for (var gn in prim.attributes) { var a = _ckfAcc(J, prim.attributes[gn]); g.setAttribute(nm[gn], new THREE.BufferAttribute(a.arr, a.size, a.norm)); }
+            g.setIndex(new THREE.BufferAttribute(_ckfAcc(J, prim.indices).arr, 1)); g.computeBoundingSphere(); g.computeBoundingBox();
+            var o, cp = nd.extras && nd.extras.ew && nd.extras.ew.copies;
+            if (cp) { o = new THREE.InstancedMesh(g, m, cp.count); o.instanceMatrix.array.set(_ckfAcc(J, cp.matrix).arr); o.instanceMatrix.needsUpdate = true; if (cp.color != null) o.instanceColor = new THREE.InstancedBufferAttribute(_ckfAcc(J, cp.color).arr, 3); o.computeBoundingSphere(); }
+            else o = new THREE.Mesh(g, m);
+            _ckfDress(o, x.obj); _ckfGroupOf(J, x).add(o); J.draws++;
+            if (performance.now() > end) return false;
+        }
+        if (J.none) { F.job = false; return true; }
+        (J.ew.sprites || []).forEach(function (s) { if (s.far != null ? !J.only[s.far] : J.top) return; var sm = _ckfLook(C, cell, s.look); if (!sm) { C.noLook++; return; } var sp = new THREE.Sprite(sm); sp.position.set(s.p[0], s.p[1], s.p[2]); sp.scale.set(s.s[0], s.s[1], 1); sp.center.set(s.c[0], s.c[1]); _ckfDress(sp, s.obj); sp.updateMatrix(); _ckfGroupOf(J, { far: s.far, sorted: true }).add(sp); J.draws++; });
+        /* into the room: under the loader's own root, each group a chunk of the frame's cull */
+        if (!C.root) { C.root = new THREE.Group(); C.root.name = 'hq_ckf'; C.root._ew_ckf = true; C.root._ew_noBatch = true; C.root._ew_noInstance = true; H.partRoot.add(C.root); }
+        if (!J.top) C.root.add(J.holder); J.holder.updateMatrixWorld(true);
+        var jw = (C.joinIn | 0) - (C.joinOut | 0);
+        var L = J.top ? F.groups : []; for (var k in J.groups) { var G = J.groups[k]; L.push(G); if (!G._ew_ckfSorted) J.geo += _ckfJoin(C, G);
+            for (var c = 0; c < G.children.length; c++) { var im = G.children[c]; if (im.isInstancedMesh && im.boundingSphere) im._ew_ckRec = { C: im.boundingSphere.center.clone().applyMatrix4(im.matrixWorld), R: im.boundingSphere.radius * im.matrixWorld.getMaxScaleOnAxis() }; }
+            _hqChunkReg(H, G, G._ew_ckfFar); if (!G._ew_ckfSorted) C.bun.push(G); }
+        C.ckL = H.ckList; J.draws -= ((C.joinIn | 0) - (C.joinOut | 0)) - jw;
+        for (var oc in J.only) F.cls[oc] = true;
+        F.holder = J.holder; F.groups = L; F.geo = (J.top ? F.geo : 0) + J.geo; F.draws = (J.top ? F.draws : 0) + J.draws; F.st = 2; F.job = false; C.geoBytes += J.geo;
+        if (!F.classes.length) F.buf = null;   // (nothing waits in it)
+        return true;
+    }
+    function _ckfGroupDrop(C, G) { var bi = C.bun.indexOf(G), by = 0; if (bi >= 0) C.bun.splice(bi, 1); G.children.forEach(function (o) { try { if (o.geometry) { var at = o.geometry.attributes; for (var an in at) by += at[an].array.byteLength; if (o.geometry.index) by += o.geometry.index.array.byteLength; o.geometry.dispose(); } if (o.isInstancedMesh) { by += o.instanceMatrix.array.byteLength; if (o.dispose) o.dispose(); } } catch (e) {} }); if (G.parent) G.parent.remove(G); return by; }   // (a group with no parent leaves the frame's cull list by itself)
+    function _ckfClassDrop(C, F, f) {
+        var far = f * _hqUnits(), keep = [], n = 0;
+        F.groups.forEach(function (G) { if (G._ew_ckfFar === far) { n += G.children.length; var by = _ckfGroupDrop(C, G); F.geo -= by; C.geoBytes -= by; } else keep.push(G); });
+        F.groups = keep; F.draws -= n; F.cls[f] = false;
+    }
+    function _ckfUnload(C, F) {
+        if (F.st === 2) {
+            (F.groups || []).forEach(function (G) { _ckfGroupDrop(C, G); });
+            if (F.holder && F.holder.parent) F.holder.parent.remove(F.holder);
+            C.geoBytes -= F.geo;
+        }
+        F.st = 0; F.holder = null; F.groups = null; F.buf = null; F.geo = 0; F.draws = 0; F.cls = null; F.classes = null; F.job = false;
+    }
+    /* which files the camera wants, what is shown; true while the ring around the camera still misses a file */
+    function _ckfRing(C, H, now) {
+        var cam = H.camera, M = _ckfM || (_ckfM = new THREE.Matrix4()), v = _ckfV || (_ckfV = new THREE.Vector3());
+        M.copy(H.partRoot.matrixWorld).invert(); v.setFromMatrixPosition(cam.matrixWorld).applyMatrix4(M);
+        var U = _hqUnits(), cm = (C.index.cellM || 96), px = v.x / U, pz = v.z / U, best = null, bestD = 1e9, bestHalf = '', missing = 0, pend = 0, entry = C.st === 'load';
+        for (var i = 0; i < C.cells.length; i++) {
+            var cell = C.cells[i]; if (cell.off) continue;
+            var x0 = cell.cx * cm, z0 = cell.cz * cm, dx = px < x0 ? x0 - px : px > x0 + cm ? px - x0 - cm : 0, dz = pz < z0 ? z0 - pz : pz > z0 + cm ? pz - z0 - cm : 0, d = Math.sqrt(dx * dx + dz * dz);
+            cell.d = d;
+            var N = cell.near, F = cell.far, hasFar = !!cell.row.far;
+            var wantN = d < (N.st ? CKF.nearOutM : CKF.nearM), wantF = hasFar && d < (F.st ? CKF.farOutM : CKF.farM);
+            if (wantN && N.st === 0 && now >= N.retryAt && d < bestD) { best = cell; bestD = d; bestHalf = 'near'; }
+            if (wantF && F.st === 0 && now >= F.retryAt && d + 1000 < bestD && !(wantN && N.st === 2)) { best = cell; bestD = d + 1000; bestHalf = 'far'; }
+            if ((wantN && N.st !== 2 && N.fails < 3) || (wantF && F.st !== 2 && F.fails < 3 && !(wantN && N.st === 2))) pend++;
+            if (entry) { if (d < CKF.nearM && N.st !== 2 && N.fails < 3) missing++; else if (hasFar && d >= CKF.nearM && d < CKF.entryFarM && F.st !== 2 && F.fails < 3) missing++; }
+            /* what is shown: the near file where it is wanted and stands; else the far file; a near file is kept until its far file stands */
+            var nearOn = N.st === 2 && (wantN || (wantF && F.st !== 2));
+            if (N.st === 2 && N.holder.visible !== nearOn) { N.holder.visible = nearOn; if (nearOn && !entry) C.popIns++; }
+            if (F.st === 2) { var farOn = !nearOn && wantF; if (F.holder.visible !== farOn) F.holder.visible = farOn; }
+            for (var hf = 0; hf < 2; hf++) { var X = hf ? F : N; if (X.st !== 2 || !X.classes || !X.classes.length || !X.holder.visible) continue;
+                for (var ci = 0; ci < X.classes.length; ci++) { var cf = X.classes[ci]; if (X.cls[cf]) { if (d > cf + CKF.classOutM) _ckfClassDrop(C, X, cf); } else if (d < cf + CKF.classInM && !X.job && X.buf) { X.job = true; C.builds.push({ cell: cell, half: hf ? 'far' : 'near', F: X, i: -1, top: true }); } } }
+            if (N.st === 2 && !nearOn && !wantN) _ckfUnload(C, N);
+            if (F.st === 2 && !wantF) _ckfUnload(C, F);
+        }
+        C.pend = pend;
+        if (best && C.flying < CKF.flights && C.builds.length < 6) _ckfFetch(C, best, bestHalf);
+        return missing > 0;
+    }
+    /* the frame's tick, before the instance pass and the merge: true = they wait (the sort has not said which pieces are theirs) */
+    function _ckfTick(H, now) {
+        var C = _ckf;
+        if (C && C.H !== H) { if (C.H.gone || !C.H.scene) _ckf = null; return false; }   // (a parked room keeps its own)
+        if (!C) { if (!_hqPassOk(H)) return false; if (H._ckfAsk == null) H._ckfAsk = _ckfWanted() && _hqChunkBig(H); if (!H._ckfAsk) return false; C = _ckfStart(H); }
+        if (C.st === 'off') return false;
+        if (C.st === 'index') { if (now - C.at0 > CKF.indexWaitMs) _ckfOff(C, 'the index did not arrive'); return C.st !== 'off'; }
+        var end = performance.now() + (H.ready ? CKF.liveMs : CKF.cardMs);
+        if (C.st === 'sort') {
+            if (_alPending() > 0 && now - C.at0 < CKF.filesWaitMs) return true;   // the room's own files first: a piece is found when it stands
+            if (!_ckfSortStep(C, H, H.ready ? CKF.sortMs : CKF.cardMs)) { C.prog++; return true; }
+            _ckfSorted(C); _ckfStackPrep(C, now); C.st = 'load'; C.prog++; C.sortedAt = now;
+            console.log('[CHUNKS] ' + C.room + ': ' + C.hidN + ' built pieces are drawn from files (' + C.seen + ' read in ' + Math.round(C.sortMs) + ' ms, ' + C.cells.length + ' squares, ' + C.refused + ' refused)');
+        }
+        if (H.ckList !== C.ckL) { C.cells.forEach(function (cell) { [cell.near, cell.far].forEach(function (F) { if (F.st === 2) F.groups.forEach(function (G) { _hqChunkReg(H, G, G._ew_ckfFar); }); }); }); C.ckL = H.ckList || null; }   // (the chunks went home and came back: a crossing, a way back)
+        /* the arrivals since the last frame (a model that landed late, a prop swept into its chunk): read as they come, never the room again */
+        if (C.Q && !C.sort) {
+            var A = _ewDeskTake(C.Q);
+            if (A.over) { C.sort = null; C.resort = true; }
+            else if (A.list.length) { if (!C.inv) C.inv = new THREE.Matrix4(); C.inv.copy(H.partRoot.matrixWorld).invert(); for (var ai = 0; ai < A.list.length; ai++) { var r = A.list[ai]; if (!r || r._ew_ckf || !r.parent || r._ew_hqBatch || r._ew_hqInst) continue; var lv = false; for (var rq = r; rq && !lv; rq = rq.parent) lv = !!rq._ew_ckf || _ckfLive(rq); if (lv) continue; var h0 = C.hidN; r.updateWorldMatrix(true, true); r.traverse(function (o) { _ckfSee(C, o, C.inv); }); _ckfLoose(C); C.late += C.hidN - h0; } }
+        }
+        if (C.resort) { if (_ckfSortStep(C, H, 3)) C.resort = false; }
+        /* a hidden piece something showed again is hidden again (and counted: a number above 0 names a writer to look at) */
+        for (var an = 0; an < CKF.auditN && C.cells.length; an++) {
+            var ac = C.cells[C.ai], ah = ac.hid;
+            if (C.aj >= ah.length) { C.ai = (C.ai + 1) % C.cells.length; C.aj = 0; if (C.ai === 0) break; continue; }
+            var ao = ah[C.aj++]; if (ao.visible && ao._ew_ckHid) { ao.visible = false; C.reshown++; }
+        }
+        var miss = _ckfRing(C, H, now);
+        while (C.builds.length && C.mo && performance.now() < end) { var J = C.builds[0]; if (J.F.st !== (J.top ? 2 : 1) || (J.top && !J.F.buf)) { C.builds.shift(); continue; } if (_ckfBuildStep(C, H, J, end)) { C.builds.shift(); C.prog++; } else { C.prog++; break; } }
+        if (C.st === 'load' && !miss && !C.builds.length && !C.flying) { C.st = 'live'; C.readyMs = Math.round(now - C.at0); var s = _ckfStats(); console.log('[CHUNKS] ' + C.room + ': the ring stands in ' + C.readyMs + ' ms — ' + s.near + ' near + ' + s.far + ' far files, ' + s.draws + ' meshes, ' + Math.round(C.bytes / 1048576) + ' MB read'); }
+        if (C.st === 'load' && now - (C.sortedAt || now) > 120000) { C.st = 'live'; C.why = 'the ring was not whole after 120 s: ' + (C.fail || ''); console.warn('[CHUNKS] ' + C.why); }
+        return false;
+    }
+    /* the files leave (their shapes freed); show = the built pieces draw again (a room handed to a fight's copy; a failure) */
+    function _ckfDrop(H, show) {
+        var C = _ckf; if (!C || (H && C.H !== H)) return;
+        _ckf = null; _ckfLast = { room: C.room, st: 'dropped', why: C.why };
+        C.cells.forEach(function (cell) { _ckfUnload(C, cell.near); _ckfUnload(C, cell.far); if (show) _ckfShow(cell); else cell.hid = []; });
+        if (C.root && C.root.parent) C.root.parent.remove(C.root);
+        C.builds = []; C.bun = []; C.st = 'off';
+    }
+    function _ckfStats() {
+        var C = _ckf; if (!C) return { on: false, wanted: _ckfWanted(), last: _ckfLast };
+        var o = { on: C.st !== 'off', st: C.st, why: C.why || undefined, room: C.room, squares: C.cells.length, refused: C.refused, hidden: C.hidN, loose: C.fz, unfound: C.unfound, looksMissing: C.looksMissing, late: C.late, reshown: C.reshown, noLook: C.noLook, near: 0, far: 0, nearShown: 0, farShown: 0, draws: 0, drawsShown: 0, files: C.files, mbRead: Math.round(C.bytes / 104857.6) / 10, shapesMb: Math.round(C.geoBytes / 104857.6) / 10, pending: C.pend | 0, flying: C.flying, waiting: C.builds.length, fails: C.fails, fail: C.fail, sortMs: Math.round(C.sortMs), readyMs: C.readyMs, popIns: C.popIns, stacks: C.stacks, joined: C.joinIn | 0, joinedTo: C.joinOut | 0, joinMs: Math.round(C.joinMs || 0), joinMax: Math.round(C.joinMax || 0) };
+        C.cells.forEach(function (cell) { [cell.near, cell.far].forEach(function (F, fi) { if (F.st !== 2) return; o[fi ? 'far' : 'near']++; o.draws += F.draws; if (!F.holder.visible) return; o[fi ? 'farShown' : 'nearShown']++; F.groups.forEach(function (G) { if (!G._ew_ckOut) o.drawsShown += G.children.length; }); }); });
+        return o;
     }
     var _ewSunFr = null, _ewSunM = null, _ewSunStat = { seen: 0, hid: 0 };   // THE SUN'S OWN CHUNKS
     function _hqChunkStats(H) {
@@ -118405,7 +118823,7 @@ const ThreeRenderer = (function () {
         H.scene.traverseVisible(function (o) { if (o.isLight) now.push(o); });
         W.lights = now;
         var rigL = _ewRigLamps(); if (rigL) W.lights = rigL;
-        H.scene.traverse(function (o) { if (o.material) W.objs.push(o); });
+        H.scene.traverse(function (o) { if (o.material && !o._ew_ckHid) W.objs.push(o); });   // (THE CITY FROM CHUNK FILES: a piece a file draws is never sent to the card; its look is warmed on the file's mesh)
         W.fake = _hqWarmFake(H, W);
         return W;
     }
@@ -118453,6 +118871,7 @@ const ThreeRenderer = (function () {
         S.ticks++;
         try { if (_ns.H === H && H.camera) _nsTick(null, H.camera); } catch (eNsC) {}   // THE NEAR SHEETS under the card (no frame is drawn there: the settle's own tick asks)
         if (_alPending() > 0) why = 'files';   // the population's rigs, a warm: nothing is still on the pipe when the card drops
+        else if (_ckfBusy(H)) why = 'props';   // THE CITY FROM CHUNK FILES: the sort, then the ring of files around the entry point
         else if (!_hqInstOff() && !H._instTried) why = 'props';
         else if (_hqSeatBusy(H) && !(typeof window !== 'undefined' && window.EW_HQ_SEAT_GRID_NEW)) why = 'props';   // (THE SEAT PASS IN SLICES: every tabletop asked before the card drops)
         else if ((!walk || _hqMergeFirst(H)) && !_hqBatchesLive(H)) why = 'props';   // a walk through a door keeps its blink: the batch follows in the room (a BIG room is merged under its cover: _hqMergeFirst)
@@ -118464,7 +118883,7 @@ const ThreeRenderer = (function () {
         }
         if (why !== S.why && (why === 'props' || why === 'shaders')) S.capAt = now;   // (a step that begins has moved)
         if (why === 'props') {   // the merge's own progress (the settle's cap never drops the cover on a merge that still moves)
-            var ps = (H._instTried ? 'i' : '') + _hqStk.fills + '/' + _hqStk.sheets + '/' + (_hqSeatSG ? _hqSeatSG.rays : 0);
+            var ps = (H._instTried ? 'i' : '') + _hqStk.fills + '/' + _hqStk.sheets + '/' + (_hqSeatSG ? _hqSeatSG.rays : 0) + (_ckf ? '/ck' + _ckf.prog : '');
             for (var pb = 0; pb < 2; pb++) { var PB = pb ? H.batchP : H.batch; ps += PB ? '|' + PB.phase + '.' + PB.batches.length + '.' + PB.cands.length + '.' + PB.stats.scanned + '.' + PB.stats.pieces + '.' + (PB.work | 0) : '|-'; }
             if (ps !== S.propSig) { S.propSig = ps; S.capAt = now; }
         } else if (why === 'shaders') {   // a look that landed is progress too (the cap dropped the card the moment a long warm-up ended, its looks still compiling)
@@ -118509,7 +118928,7 @@ const ThreeRenderer = (function () {
         return n;
     }
     function _hqGateProgress(H, now) {
-        var G = H.gate, st = H.stage, S = H.settle, a = [G ? G.done + '/' + G.total : '', H.playerAttached ? 1 : 0, _alPending(), _hqCharsAnimWaiting(H)];
+        var G = H.gate, st = H.stage, S = H.settle, a = [G ? G.done + '/' + G.total : '', H.playerAttached ? 1 : 0, _alPending(), _hqCharsAnimWaiting(H), _ckf ? _ckf.prog : 0];
         if (st) for (var id in st.parts) { var E = st.parts[id]; a.push(id, E.gate ? E.gate.done + '/' + E.gate.total : '', E.built ? 'b' : (E.slice ? E.slice.frames : 0), E.warm ? E.warm.i + '.' + E.warm.ti : '', E.attached ? 'a' : ''); }
         if (S) a.push(S.warms, S.warm ? S.warm.i + '.' + S.warm.ti : '', (S.why === 'files' || S.why === 'warm') ? '' : 's');
         var sig = a.join('|');
@@ -123582,7 +124001,7 @@ const ThreeRenderer = (function () {
        at once, like a `visible` write. Off: window.EW_HQ_NO_PROP_BATCH (props only) / EW_HQ_NO_BATCH (all). */
     var _hqBatchDraw = 0;   // > 0 while a renderer.render runs
     var _HQ_BATCH_FLAG_OFF = { _ew_hqInst: 1, _ew_hqCar: 1, _ew_hqSea: 1, _ew_hqOuter: 1, _ew_hqGround: 1, _ew_hqOuterSideIds: 1, _ew_hqTerrain: 1,
-                               _ew_leaf: 1, _ew_reflect: 1, _ew_reflectOld: 1, _ew_decal: 1, _ew_shaft: 1, _ew_lods: 1, _ew_hqMarker: 1, _ew_fieldPick: 1, _ew_hqBatch: 1, _ew_text: 1, _ew_hqSignal: 1, _ew_pd: 1, _ew_noBatch: 1 };
+                               _ew_leaf: 1, _ew_reflect: 1, _ew_reflectOld: 1, _ew_decal: 1, _ew_shaft: 1, _ew_lods: 1, _ew_hqMarker: 1, _ew_fieldPick: 1, _ew_hqBatch: 1, _ew_text: 1, _ew_hqSignal: 1, _ew_pd: 1, _ew_noBatch: 1, _ew_ckHid: 1 };
     var _HQ_BATCH_MAPS = ['map', 'emissiveMap', 'alphaMap', 'normalMap', 'bumpMap', 'specularMap', 'aoMap', 'lightMap', 'envMap'];
     var _hqBatchIds = null, _hqBatchIdN = 0, _hqBatchM = null, _hqBatchM2 = null, _hqBatchN3 = null, _hqBatchV = null;
     function _hqBatchOff() { return typeof window !== 'undefined' && !!window.EW_HQ_NO_BATCH; }
@@ -124933,6 +125352,7 @@ const ThreeRenderer = (function () {
            same and nothing is rebuilt. A chunked room (its cells keyed on world squares) drops it as before. Old: EW_HQ_INST_SWAP_DROP. */
         var instKeep = !!(H.inst && !H.inst.cells && !(typeof window !== 'undefined' && window.EW_HQ_INST_SWAP_DROP));
         if (!instKeep) { try { _hqInstDrop(H); } catch (e) {} H._instTried = false; }
+        try { _ckfDrop(H, true); } catch (eCk) {}   // THE CITY FROM CHUNK FILES (a crossing: the built pieces draw again)
         try { _hqChunkHome(H); } catch (e) {}   // THE CHUNKS: the part you leave is a neighbour now, drawn whole
         /* the part you leave: its people stand down (the walker stays), its record becomes a neighbour's */
         var Q = { id: fromId, P: {}, extra: null, opts: Object.assign({}, H.opts, { room: fromId }), gate: null, step: _HQ_STAGE_STEPS.length, built: true, attached: true, t0: t0, rel: null };
@@ -126575,6 +126995,7 @@ const ThreeRenderer = (function () {
     function _hqParkDrop() {
         var P = _hqParked; _hqParked = null; if (!P) return;
         var H = P.H;
+        try { _ckfDrop(H, false); } catch (eCk) {}   // THE CITY FROM CHUNK FILES: its files leave with the room
         try { _fwLeave(); } catch (eFw) { console.warn('[HQ] the walked room could not go home', eFw); }   // THE FIGHT IN THE WALKED ROOM
         try { if (_hqGG && _hqGG.H === H) _hqGrassDrop(); } catch (e) {}
         try { if (typeof _hqFF !== 'undefined' && _hqFF && _hqFF.H === H) _hqFloraDrop(); } catch (e) {}
@@ -126681,6 +127102,7 @@ const ThreeRenderer = (function () {
     }
     function _hqHandoverStash(H, opts) {
         _hqHandoverDrop();
+        try { _ckfDrop(H, !!(opts && opts.handover)); } catch (eCk) {}   // THE CITY FROM CHUNK FILES: a room handed to a fight's copy is its built pieces again
         try { _hqChunkHome(H); } catch (e) {}   // THE CHUNKS: the fences ride in the shell group again
         try { _hqBatchDropAll(H); } catch (e) {}   // THE STATIC BATCH (Phase 11): the fight takes the pieces themselves (its keep radius, its wall fade)
         if (!opts || !opts.handover || !_hqHandoverRules().handover || !H || !H.scene) return false;
@@ -129375,6 +129797,7 @@ const ThreeRenderer = (function () {
         texFails: function () { return { refused: _asTexFail.n, healed: _asTexFail.healed, lost: _asTexFail.lost, why: _asTexFail.why }; },   // THE SECOND TRY
         oneSheet: function () { return _osStats(); },   // THE ONE SHEET
         sheetCopies: function () { return _shcStats(); },   // THE SHEET COPIES
+        chunks: function (raw) { return raw === 'raw' ? _ckf : raw === 'stamp' ? _ckfStamp((_hq && _hq.opts && _hq.opts.room) || '') : _ckfStats(); },   // THE CITY FROM CHUNK FILES: what the loader holds
         nearSheets: function (on) {
             if (on === 'spots') {   // (the proof probe: where the sheets held lowest stand, in metres)
                 var U = _hqUnits(), out = [];

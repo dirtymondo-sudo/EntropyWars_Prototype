@@ -113,16 +113,43 @@ not the loader: it shows the file holds everything.
 Result on main 94ff7fb (12-19, cloud WebGL), six views: live vs live again 0 to 0.08 % of pixels, live vs chunk files 0.02 to 0.12 %,
 the squares' pieces taken out 0.8 to 17 %. Pictures: project files `dc-chunks/proof/`, the four trial files + the whole city's `index.json`: `dc-chunks/trial/`.
 
-## What the loader half must do (not built)
+## The table of replaced pieces + the stamp (12-21, with the loader)
 
-1. Read `index.json`, load the ring of `c_` files round the player and `f_` files beyond; never build those squares from rows.
-2. Make each look from its recipe ONCE per id across squares (ids are content hashes, the same look has the same id in every
-   square), each picture once per `src` id, through the game's own asset store (so near sheets, one copy a picture, sheet
-   parking keep working). The sheet stack: the recipes carry single sheets; build the stack from the ring's looks.
-3. Still build the `live` list the old way (doors, cars, residents, signals) and the square's rules from data.js.
-4. Collision + nav: `walk` is a first cut. Decide whether the loader keeps reading data.js for blockers (cheap, no meshes) or
-   the bake writes the full grid.
-5. Upload: chunk files are NOT on R2. They go up only when the loader exists, with a manifest row each.
+- `taken.bin`, one file for the room: `EWTK`, a uint32 = the length of a JSON head, the head
+  `{ v, q, room, cells: [[cx, cz, n, { lookId: [[piece, materialIndex, kind], ...] }], ...] }` (space padded to 4), then four int32 a piece
+  in the head's order: the piece's place (the centre of its shape in the room's frame, in steps of `q` = 4 units, 5.5 cm) and its point
+  count (`-(2 + n)` for a table of copies the game itself made, `-1` for a sprite). A merged mesh is listed as the pieces it was merged
+  from, an instance-pass table as the props it copies. Each square's own half is kept in `taken/<cx>_<cz>.json|.bin` so a part bake can
+  put the room's file together again.
+- The witnesses (the `{ lookId: [...] }` part): up to six pieces that WORE that look at the bake. `kind` 0 = the piece's own material,
+  1 = the game's one-paint copy of it (`_hqBatchVcMat`). A far file's look the near table does not know (a glow whose strength moved
+  between the two bakes) is found in the near table by its place.
+- `index.stamp`: one number for what the room is built from (shell, ground, doors, counters, every prop's key + place; the game's
+  `_ckfStamp`). `index.complete` = `--cells=all` ran; on it the tool drops the rows and files of squares that left the room.
+
+## The loader (three-renderer.js "THE CITY FROM CHUNK FILES, THE LOADER", `_ckf*`; 12-21)
+
+Behind a switch: `?chunks=1`, `window.EW_CHUNKS`, or localStorage `ew_chunks` = 1. A room with no `Assets/chunks/<room>/index.json` row in the
+asset manifest is left alone. `ThreeRenderer.chunks()` reads what it holds.
+
+1. The room is still BUILT by the game (walking, doors, lamps, cars, people are its own). Before the instance pass and the merge run, every
+   built piece is looked up in `taken.bin` (`_ckfSee`: exact place first; then THE LOOSE MATCH, the nearest unclaimed piece of the same point
+   count within 1.5 m, because the room turns its trees and scatters some small pieces at random each load). A found piece is never drawn,
+   merged, copied or sent to the card (`_ew_ckHid`). What is under a live flag (the bake's own LIVE list) is never looked up.
+2. A file's mesh wears the material OBJECT of a witness piece. No look is rebuilt from its recipe and no picture is loaded for a file: the
+   recipes in the files are the record, not what the game reads.
+3. The ring (`CKF`): near file inside 150 m of the camera (kept to 190 m), far file beyond, to 700 m (kept to 800 m). Inside a file, what the
+   game drew only to 40 / 100 / 120 / 260 m is stood when the camera is that near and let go 50 m later (`classInM`, `classOutM`). Each
+   group is registered with THE CHUNKS (`_hqChunkReg`) with its own distance and recorded once on the node renderer.
+4. Guards: the index's stamp against the game's (`the city changed since the bake`), a square with under 85 % of its pieces found is the
+   game's own again (`refused`), a hidden piece something shows again is hidden again and counted (`reshown`).
+5. THE JOINED FILE DRAWS (WebGPU only): a file's meshes that differ only by sheet, colour or glow are joined at load by the game's own sheet stack
+   (`_ckfStackPrep`, `_ckfJoin`); the files do not change. Off: `window.EW_CHUNKS_NO_JOIN`.
+6. Not in this stage: the room's rows are still read and built (the load time and the JS memory of the built pieces stay), a fight in the
+   walked room does not cut a file's walls, a single piece of a file cannot be hidden or knocked over.
+
+Tooling: `node bake-city-chunks.js --out=<dir> --play=on|off [--views=<json>]` stands the game on the files of `<dir>` (or the old way) and
+takes each view's picture + `ThreeRenderer.chunks()`; with `--serve` the page stays open for `cmd.js` files.
 
 ## Open points
 
@@ -134,4 +161,4 @@ the squares' pieces taken out 0.8 to 17 %. Pictures: project files `dc-chunks/pr
   The ring must be one square wider than the view needs, or the far file of a neighbour covers it.
 - A page that ran the proof is never baked from (the proof's switching makes the game mark the pieces as changers, `_ew_bunOut`,
   and they fall to the live list: a square lost 253 of 258 copies that way). The tool bakes first and proves after; `CK.bake` refuses the other order.
-- Rebake after any city bake (`bake-disaster-city.js`): about 3.5 min to stand the city, then a few seconds a square.
+- Rebake after any city bake (`bake-disaster-city.js`): about 3.5 min to stand the city, then a few seconds a square. The loader refuses an old bake by the stamp, so a city change without a rebake means the old way, never a wrong picture.

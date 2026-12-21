@@ -6341,3 +6341,53 @@ data rows and merged in the browser at every load. Step 1 of the plan is a tool 
 ## THE FIGHT'S HEAD COUNT (2026-12-19, master plan job 03)
 Beacon `hc`, fights only: one read of the fight's scene a report (a minute apart, ~1,500 objects; never the walk's room, RULE #1e) = [objects, meshes seen, unit pieces seen, twins seen, aura shells seen, lights lit, point lights lit, sprites seen, particles, top-level groups]. Why: mondo's self test fight (rows 314-318) ran 30 FPS at its start and 17 a minute in on the same settings; the rows of one fight side by side now say what grew (units in view, aura shells, lights, left-over effect groups).
 Beacon `hk` (12-20, same read): the fight's top-level groups by name, the ten most numerous = [name, groups, groups shown, meshes seen in them]; an unnamed group is named by its first child. Why: rows 319-323 showed the groups going 37 -> 208 in two rounds and staying, with the draws going 87 -> 364.
+
+## THE CITY FROM CHUNK FILES, the loader (2026-12-21, mondo: "are we on disaster city chunks and job 04? which one of those should continue being worked on now?")
+The second half of "THE CITY IN CHUNK FILES" (the root plan's steps 2 and 3): the game now READS the baked squares, behind a switch. Format + rules: `docs/plans/dc-chunks/FORMAT.md`.
+- **The switch:** `?chunks=1` on the address (or `window.EW_CHUNKS`, or localStorage `ew_chunks` = 1). Off by default. A room with no `Assets/chunks/<room>/index.json`
+  row in ASSET_MANIFEST.json is left alone, so only Disaster City (`site_prebuilt_downtown_streets`) answers. Read: `ThreeRenderer.chunks()`.
+- **What it does** (three-renderer.js "THE CITY FROM CHUNK FILES, THE LOADER", `_ckf*`, after `_hqChunkHome`): the room is still built by the game (walking, doors, lamps,
+  cars, people stay its own). Before the instance pass and the merge run (`_ckfTick` says hold), every built piece a square's file draws is found in `taken.bin` by its place
+  and never drawn, merged, copied or sent to the card (`_ew_ckHid`; the batch, the instance pass, the LOD tick, the card's warm-up all skip it). A file's mesh wears the
+  material OBJECT of a built piece that wore it at the bake (a witness), so the look is the game's own and no picture is loaded twice. The ring: near file within 150 m,
+  far file to 700 m; inside a file what the game drew to 40 / 100 / 120 / 260 m is only stood when the camera is that near. Each group is a chunk of THE CHUNKS
+  (`_hqChunkReg`) and a recording of its own on the node renderer (`_ewBunTargets`). The card waits for the sort and the ring round the entry (`_ckfBusy`, the "props" step).
+- **Two things the first run taught.** (1) The room is NOT built the same twice: trees are turned and sized at random, some roofs scatter small pieces at random (28 per roof,
+  a few cm apart). A piece that is not where the bake saw it is taken by THE LOOSE MATCH (`_ckfLoose`: nearest unclaimed piece of the same point count within 1.5 m);
+  without it 10 of 12 trial squares were refused. (2) A look is found per SQUARE, never per id for the room: two squares' grounds have the same recipe and each its own
+  paint map (a recipe only names it); with one look per id the road wore the next square's grass.
+- **Guards:** the stamp (`_ckfStamp`: shell, ground, doors, counters, every prop's key + place; the bake writes it in the index, a city that changed is drawn the old way
+  with a console line until `node bake-city-chunks.js --cells=all` runs again); a square with under 85 % of its pieces found is the game's own again; a hidden piece shown
+  again by anything is hidden again and counted (`reshown`, 0 in every run).
+- **The bake tool, same PR:** the two review findings of PR #3019 fixed (the proof's stand-in table is built from the union of taken copies; `--cells=all` drops the rows and
+  files of squares that left the room), `taken.bin` + witnesses + the stamp written, the game held still during the bake (its frames starved the page: 0.6 squares a
+  minute became 5), `--play=on|off` = the loader's probe. Whole city 12-21: 141 squares, near 523 MB (1,212 MB decoded), far 113 MB (320 MB decoded), 43,391 pieces listed, 0 errors.
+- **Measured in the cloud (HEAD 66e6bcc + this PR, whole city on files, 0 squares refused, 42,200 built pieces drawn from files, 4,600 of them by the loose match):**
+  draws a picture on WebGL, files against the old way: marina 438 / 891, the street from above 1,606 / 3,695 and 1,872 / 3,949, on foot downtown 4,136 / 11,169, the entry
+  view 3,390 / 8,239. The ring stands 9-12 s after the room's own files. Shapes held by the loader 376 MB at entry, up to 465 MB after moving round. On WebGPU (Chromium,
+  the game's own count `ThreeRenderer.vram`): 0.96 GB at entry (pictures 728 MB, buffers 236 MB), 1.3 GB peak after moving. The old way on the same WebGPU run: 1.49 GB at entry
+  (pictures 1,193 MB, buffers 297 MB) and 11,271 draws against 2,677 on files. Pictures: `/mnt/project-files/dc-chunk-loader/`.
+- **NOT done / not measured (said to mondo):** (a) his PC: nothing here ran on it; (b) the draws are about half, NOT the plan's 400: every look is still its own draw
+  (the sheet stack's join is not in the bake) and each of ~110 far files is 30-60 draws; next step = join looks by sheet stack + merge far squares; (c) the room's rows are
+  still built, so the load is not shorter (it is 9-12 s longer) and the JS memory of the built pieces stays, plus the files' shapes; (d) a fight in the walked room does not
+  cut a file's walls, a piece of a file cannot be knocked over or hidden one by one (the plan's step 4); (e) 1,200 baked pieces found no built piece (random scatter with a
+  different count): they are drawn from the file beside the room's own; (f) no walk across squares was timed for hitches (a near file is stood 5 ms a frame; `popIns` counts).
+
+### THE JOINED FILE DRAWS (2026-12-21, mondo: "okay continue"; PR after #3028)
+
+The count first (cloud, WebGPU, `?chunks=1`, the probe's new `who` list = the pieces standing in the scene by owner): 5,400 pieces at the
+city's entry, 4,500 of them the files'. A file kept every look apart because the bake ran on WebGL, where THE SHEET STACK is off.
+
+Now, on WebGPU only (where the stack lives): after the sort the loader hands every witness look to the game's own `_hqStackPrep`
+(`_ckfStackPrep`), and when a file's group stands, its meshes whose looks differ only by sheet, colour or glow become one mesh
+(`_ckfJoin`: the keys are the stack's own, `_hqStackOf` + `_hqBatchMatKey`; the points carry colour, glow and layer as `_hqBatchMerge`
+writes them; the mesh wears `_hqStackMat`). Tables of copies, see-through pieces and dressed looks (ground, water) are left. No rebake:
+the files are the same. Off: `window.EW_CHUNKS_NO_JOIN` before the room; the probe's `--nojoin`.
+
+Cloud numbers (Chromium WebGPU, same build, join off / on): the files' pieces in the scene at the entry 4,543 -> 2,650, downtown on foot
+5,263 -> 3,162 (all pieces in the scene on foot about 6,280 -> 4,180); 3,912 meshes became 723; the join took 288 ms in all, 17 ms the worst
+file. The price: 86 stacks, graphics memory at the entry 0.96 -> 1.12 GB, on foot 1.35 -> 1.50 GB (a stacked sheet still worn by a table of
+copies or a live prop is on the card twice). Picture: the same but cars, clouds and the trees' sway (4.2 % of pixels, none on a wall or road).
+
+What is left in the scene on foot (4,180): far files 1,600 (111 squares in view, each its own draws: the next cut is joining far squares
+into blocks), near files' walls 630, tables of copies about 850, the game's own live pieces 670 + 300. Still not the plan's 400.
