@@ -52529,7 +52529,7 @@
         function resolvePressOutcome(ctx) {
             const hits = Array.isArray(ctx) ? ctx : [ctx];
             let anyMiss = false, anyBlock = false, anyDrain = false, anyResist = false;
-            let best = null, bestR = -Infinity;
+            let best = null, bestR = -Infinity, bestOwnRes = 0;
             for (const h of hits) {
                 if (!h) continue;
                 if (h.evaded) { anyMiss = true; continue; }
@@ -52538,12 +52538,14 @@
                 if (i.block) anyBlock = true;
                 if (o === PRESS_OUTCOME.RESIST) anyDrain = true;
                 if (i.resists > 0) anyResist = true;
-                if (!i.block && i.nSrc && i.r > bestR) { bestR = i.r; best = o; }
+                if (!i.block && i.nSrc && i.r > bestR) { bestR = i.r; best = o; bestOwnRes = i.resists; }
             }
             if (anyMiss) return PRESS_OUTCOME.MISS;                                   // penalty dominates
             if (anyBlock) return anyDrain ? PRESS_OUTCOME.RESIST : PRESS_OUTCOME.NORMAL;   // an absorb blocks every refund
             if (best) {
-                const refund = anyResist ? Math.min(bestR, 1) : bestR;
+                /* a resistance anywhere in the cast takes 1 off, once (the paying hit's own is already in bestR); a type-only
+                   +1 with a resister elsewhere in the blast pays nothing (THE TYPE PAYS +1, 12-20) */
+                const refund = (anyResist && !bestOwnRes) ? Math.max(0, bestR - 1) : bestR;
                 if (refund >= PRESS_REFUND_AP) return best;
                 if (refund === 1) return PRESS_OUTCOME.HALF;
             }
@@ -85045,7 +85047,7 @@
                     spendAP(unit, AP_COST_ACTION);
                     // Press Turn: a super-effective bane grants a free action,
                     // just like hitting a weakness with an attack or spell.
-                    const _banePressRes = applyPressTurn(unit, isBaneEffective ? PRESS_OUTCOME.WEAK : PRESS_OUTCOME.NORMAL,
+                    const _banePressRes = applyPressTurn(unit, isBaneEffective ? PRESS_OUTCOME.HALF : PRESS_OUTCOME.NORMAL,   /* a bane presses on the type alone: +1 (THE TYPE PAYS +1) */
                         { cost: AP_COST_ACTION, hits: isBaneEffective ? [{ effSummary: { hasStrong: true, hasWeak: false } }] : null });
                     _showPressFeedback(unit, _banePressRes);
                     if (!unit._itemLog) unit._itemLog = {};

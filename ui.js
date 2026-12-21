@@ -16560,7 +16560,7 @@
                 if (h.nexusBurn > 0) push(`⬡ NEXUS −${h.nexusBurn} AT ROUND END`, 'intent-status intent-status-debuff', 14);
                 const primary = !h.tags.some(t => _FC_SECONDARY[t]);
                 if (isEnemyUnit(caster, target) && h.dmg > 0 && primary) {
-                    if (_bane ? h.superEff : h.press) { _seIds.push(target.id); if (!_bane && plan.pressAp === 1) _seHalf.push(target.id); }
+                    if (_bane ? h.superEff : h.press) { _seIds.push(target.id); if (_bane || plan.pressAp === 1) _seHalf.push(target.id);   /* a bane presses on the type alone: +1 (12-20) */ }
                     const typeEff = _bane ? (h.superEff ? { text: (_head ? '' : _SE_CIRCLE_HTML) + 'SUPER EFFECTIVE', cls: 'super-effective' } : null)
                         : _getTypeEffLabel(caster, target, spell, (h.press && !_head) ? h.pressBy : null, plan.pressAp === 1);
                     if (typeEff) push(typeEff.text, `intent-type-eff ${typeEff.cls}`, 14);
