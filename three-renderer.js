@@ -118089,8 +118089,9 @@ const ThreeRenderer = (function () {
     }
     /* a look of a square: the material of a built piece that wore it at the bake */
     function _ckfLook(C, cell, id) {
-        var m = C.looks[id]; if (m) return m;
-        var W = cell.wit[id], amb = null; if (!W) return null;
+        /* (a look is found per SQUARE: two squares' grounds have the same recipe and each its own paint map, which a recipe only names) */
+        var CL = cell.looks || (cell.looks = {}), m = CL[id]; if (m) return m;
+        var W = cell.wit[id], amb = null; if (!W) { m = C.looks[id] || null; if (m) CL[id] = m; return m; }
         for (var i = 0; i < W.length && !m; i++) {
             var k = _ckfKeyAt(C.keys, cell.e0 + W[i][0]), o = C.need.get(C.at.get(k)); if (!o) continue;
             var mat = Array.isArray(o.material) ? o.material[W[i][1]] : o.material; if (!mat) continue;
@@ -118098,8 +118099,8 @@ const ThreeRenderer = (function () {
             if (C.dup.has(k) || C.fzSet.has(C.at.get(k))) { amb = amb || mat; continue; }
             m = mat;
         }
-        m = m || amb; if (m) C.looks[id] = m;
-        return m || null;
+        m = m || amb || C.looks[id] || null; if (m) { CL[id] = m; if (!C.looks[id]) C.looks[id] = m; }
+        return m;
     }
     function _ckfShow(cell) { var L = cell.hid; for (var i = 0; i < L.length; i++) { var o = L[i]; if (!o._ew_ckHid) continue; o.visible = o._ew_ckVis !== false; o._ew_instHidden = o._ew_ckIH === true; delete o._ew_ckHid; delete o._ew_ckVis; delete o._ew_ckIH; } cell.hid = []; _hqInstHoldN++; }
     /* after the sort: every square's looks found, or the square is the game's own again */
