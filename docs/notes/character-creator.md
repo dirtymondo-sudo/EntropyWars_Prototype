@@ -2074,3 +2074,19 @@ Plan + mock-ups first, his OK 12-21 ("yeah let's do all of that"): pictures on e
   (`creatorWide`, `.pb-body[data-creator="1"]`; the stage centres at `PB_CREATOR_CX`).
 - THE REAL NAMES: the pack names that said nothing ("Hair 01", "Harvey 1") were renamed at their sprites.js rows by what the photo
   shows; ids unchanged, his own renames (THE RENAMED PICKS) still win.
+
+## THE GAME FACE (2026-12-21, mondo with a picture of a soft stylised female head: "can you try making a face like this in the character creator? just a standard general attractive video game face. its hard for me to achieve with the mpfb bodies and current sliders, need to see if its even possible")
+- THE ANSWER: not with the sliders alone. All 49 face sliders were fitted by least squares to landmarks measured off his picture: the
+  distances land close, but the lips stay thick, the skull narrow and the fitted face looks wrong. With a sculpted head shape and its own skin it works.
+- WHAT SHIPS: FACE > PRESETS > "Game face" (female). One click = the female default sliders + the head shape `gameFace` (0..1, also on
+  OUTFIT > Head) + the skin `ew_game_face` (1024 + 2048) + brows, eyes, lashes. The sliders still work on top.
+- A PRESET MAY CARRY A `look` now (sprites.js EW_MPFB_FACE_PRESETS row, beside `face`): party-builder.js `facePresetPatch`. Any other
+  preset / DEFAULT / NEUTRAL FACE takes the gameFace shape and its skin off again (lid line and lips are painted for that shape).
+- HOW: `docs/creator/game-face/` (numpy + scipy; run inside a copy of that folder, `python3 sc2.py x`, `skin.py`, `paint.py`, then
+  `node bake-custom-shape.js`): the eyes grown 1.3x WITH their eyeballs, a feature-masked smooth of cheeks / forehead, then a
+  warp of the landmarks onto the target; paint.py colours the skin by where a texel lands on the face. No pixel of his picture is used.
+- STOCK EYE COLOURS (Blue ... Light blue) have a chopped, ~20 px iris in the skin sheet; on bigger eyes it shows. Use the eye packs (own eye mesh).
+- CHECKED in Chromium WebGL2: front / turned / side, blink shuts, smile + open mouth, two hairs, the preset clicked in the real
+  creator. Not checked: WebGPU, other female bodies. Shots: project files creator-game-face/.
+- AFTER `bake-custom-shape.js`: mpfb_shapes.glb has an optimized copy the game loads INSTEAD: `find-unoptimized.js --fix --redo`. Without
+  the gltf-transform packages installed that tool says "0 problems" and files the GLB as kept while the stale copy stays: install them first.
