@@ -87,7 +87,7 @@ const CAM = {
       // (a <b> with the name), modes .ms-tty-row, FILE is .ms-tty-btn.primary. Fallback:
       // the render-mirrored selection globals + _msConfirm (the launch contract).
       const picked = await page.evaluate((label) => {
-        const cards = [...document.querySelectorAll('.ms-tty-card, .ms-map-card')];
+        const cards = [...document.querySelectorAll('.ms-tty-siterow, .ms-tty-card, .ms-map-card')];
         const c = cards.find(b => { const t = b.querySelector('b'); return ((t && t.textContent) || b.textContent || '').trim() === label || (b.textContent || '').includes(label); });
         if (c) { c.click(); return (c.textContent || '').slice(0, 60); }
         return null;
