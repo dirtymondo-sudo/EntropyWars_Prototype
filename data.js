@@ -793,9 +793,93 @@ const RACE_ELEMENT_AFFINITY = {
     // everyone else: elementally neutral (deliberately no row)
 };
 
+/* ═══ THE ELEMENT TYPES (mondo 2026-12-21, THE FAIR MATCHUPS step 2; plan https://claude.ai/artifact/FiZBMgZW8ft9y2wHAtGwGn) ═══
+   A unit keeps its one or two TYPES and gains ONE ELEMENT TYPE: the 114 races with a clear main element (two or more damage
+   spells of it; a tie = the first listed, his pick). The ELEMENT RING, built like the type chart: each element beats the next
+   one and wraps (earth > lightning). A unit of element E is WEAK to the element that beats E and RESISTS E and the element E
+   beats (the mirrored resist he kept). HAND ROWS WIN: a row in RACE_ELEMENT_AFFINITY for that element (an immune, an absorb,
+   a signature weakness) replaces the ring's verdict for that element only. ELEMENT STAB: a spell of the caster's own element
+   lands ×ELEMENT_STAB_MULT on its ELEMENT SHARE (elemSplitFactor), the way type STAB rides the whole hit.
+   Races with no row here have no element type (the rest; he picks theirs later). Read only through raceElementType /
+   getRaceElementAffinity / raceElementAffinityRow / unitElementStab. */
+const ELEMENT_RING = ['lightning', 'water', 'fire', 'ice', 'wind', 'poison', 'metal', 'nature', 'blood', 'psychic', 'sonic', 'earth'];
+const ELEMENT_STAB_MULT = 1.25;
+// the element type chip's colour (party builder, battle panel, unit card)
+const ELEMENT_TYPE_COLORS = { fire: '#ff6a3d', ice: '#8fe3ff', lightning: '#ffe24a', water: '#3fa0ff', poison: '#9be04a', earth: '#c08a4a',
+    wind: '#b8f0d8', nature: '#4fc65a', psychic: '#d070ff', sonic: '#ff8fd0', blood: '#e0304a', metal: '#b8c0cc' };
+const RACE_ELEMENT_TYPE = {
+    // lightning
+    'men in black': 'lightning', 'glitch': 'lightning', 'droid': 'lightning', 'hacker': 'lightning',
+    'jellyfish ufo': 'lightning', 'interface': 'lightning', 'neon sign girl': 'lightning',
+    // water
+    'pirate': 'water', 'siren': 'water', 'mermaid': 'water', 'atlantean': 'water',
+    'kraken': 'water', 'loch ness monster': 'water', 'jellyfish': 'water', 'starfish': 'water',
+    'swamp monster': 'water', 'sewer gator': 'water', 'deep sea diver': 'water', 'janitor': 'water',
+    'octopus girl': 'water',
+    // fire
+    'cherub': 'fire', 'seraph': 'fire', 'martian': 'fire', 'seraphim': 'fire',
+    'orb of light': 'fire', 'demon': 'fire', 'cyborg': 'fire', 'demon prince': 'fire',
+    'superhero': 'fire', 'general': 'fire', 'dragon': 'fire', 'kaiju': 'fire',
+    'chef': 'fire',
+    // ice
+    'yeti': 'ice', 'ice queen': 'ice', 'santa clause': 'ice', 'snowman': 'ice',
+    'sorcerer': 'ice',
+    // wind
+    'djinn': 'wind', 'fallen angel': 'wind', 'quarterback': 'wind', 'robinhood': 'wind',
+    'valkraye': 'wind', 'eagleman': 'wind',
+    // poison
+    'mad scientist': 'poison', 'reptilian': 'poison', 'antperson': 'poison', 'demon princess': 'poison',
+    'voidweaver': 'poison', 'ghoul': 'poison', 'black goo': 'poison', 'symbiote': 'poison',
+    'bee queen': 'poison', 'medic': 'poison',
+    // metal
+    'swordfighter': 'metal', 'cowboy': 'metal', 'marksman': 'metal', 'robot': 'metal',
+    'goatman': 'metal', 'gnome': 'metal', 'juggernaut': 'metal', 'gangster': 'metal',
+    'police officer': 'metal', 'astronaut': 'metal', 'spy': 'metal', 'gladiator': 'metal',
+    'demiurge': 'metal', 'leprechaun': 'metal', 'janus': 'metal', 'archon': 'metal',
+    'barbarian': 'metal', 'amazon': 'metal',
+    // nature
+    'werewolf': 'nature', 'dinosaur': 'nature', 'minotaur': 'nature', 'rider': 'nature',
+    'topiary': 'nature',
+    // blood
+    'nephilim': 'blood', 'vampire': 'blood', 'sharkman': 'blood', 'undead': 'blood',
+    'flesheater': 'blood',
+    // psychic
+    'shaman': 'psychic', 'telepath': 'psychic', 'grey': 'psychic', 'ghost': 'psychic',
+    'machine elves': 'psychic', 'dreameater': 'psychic', 'occulus': 'psychic', 'door agent': 'psychic',
+    'boltzmann brain': 'psychic', 'haunted doll': 'psychic', 'monarch': 'psychic', 'hollow': 'psychic',
+    'moth queen': 'psychic', 'saturn': 'psychic', 'venus': 'psychic',
+    // sonic
+    'barbarella': 'sonic', 'popstar': 'sonic', 'weatherman': 'sonic', 'music producer': 'sonic',
+    // earth
+    'giant': 'earth', 'bigfoot': 'earth', 'annunaki': 'earth', 'gargoyle': 'earth',
+    'cyclops': 'earth', 'golem': 'earth', 'king kong': 'earth', 'crystal guardian': 'earth',
+    'chess piece': 'earth', 'mole man': 'earth', 'centaur': 'earth', 'nutcracker': 'earth',
+    'hourglass girl': 'earth',
+};
+function raceElementType(race) { return (race && RACE_ELEMENT_TYPE[race]) || null; }
+// the ring's verdict for an element hitting an element type: 'weak' | 'resist' | null
+function elementRingAffinity(elType, element) {
+    const i = ELEMENT_RING.indexOf(elType), j = ELEMENT_RING.indexOf(element);
+    if (i < 0 || j < 0) return null;
+    const n = ELEMENT_RING.length;
+    if (j === (i + n - 1) % n) return 'weak';                 // the element that beats ours
+    if (j === i || j === (i + 1) % n) return 'resist';        // our own + the one we beat
+    return null;
+}
 function getRaceElementAffinity(race, element) {
     const t = race ? RACE_ELEMENT_AFFINITY[race] : null;
-    return (t && t[element]) || null;
+    if (t && t[element]) return t[element];                   // the hand row wins
+    return elementRingAffinity(raceElementType(race), element);
+}
+// the whole row as a unit meets it (ring + hand rows), {element: tier}: the readouts' one read
+function raceElementAffinityRow(race) {
+    const out = {};
+    for (const el of COMBAT_ELEMENTS) { const v = getRaceElementAffinity(race, el); if (v) out[el] = v; }
+    return out;
+}
+// ELEMENT STAB: the caster's own element type on the spell's element → ×ELEMENT_STAB_MULT on the element share
+function unitElementStab(unit, element) {
+    return (unit && element && raceElementType(unit.race) === element) ? ELEMENT_STAB_MULT : 1;
 }
 /* Live per-hit read (same pattern as unitPassiveValue): nothing is stamped
    on the unit instance, so serialization/state-sync is untouched and a
@@ -982,9 +1066,9 @@ function elemShareMult(aff) {
     return 1;
 }
 // The whole hit's matchup factor (STAB left out): (1 − share) × type + share × element.
-function elemSplitFactor(typeEff, aff, share) {
+function elemSplitFactor(typeEff, aff, share, elStab) {
     const r = Math.max(0, Math.min(1, share || 0));
-    return (1 - r) * (typeEff == null ? 1 : typeEff) + r * elemShareMult(aff);
+    return (1 - r) * (typeEff == null ? 1 : typeEff) + r * elemShareMult(aff) * (elStab || 1);   // elStab = THE ELEMENT TYPES' element STAB (unitElementStab)
 }
 /* THE PRESS VERDICT OF A HIT (mondo 2026-10-17). HISTORY since 2026-10-23: battle.js THE PRESS SUM
    (_pressHitInfo) and ai.js pressEV replaced it — kept for anything still reading it. typeTier = the SPELL's type vs the target
@@ -31367,7 +31451,7 @@ Object.assign(window, {
   TRAINING_PASSIVES, FAMILY_PASSIVES, ADAPTABLE_ROW_ID, loadoutBorrows, unitPassiveSum, unitPassiveMult, unitPassiveMax, CONFIG, EQUIP_DEFS, RACE_PROFILES, AVAILABLE_RACES, MAX_UNIT_PASSIVES, PASSIVE_DEFS, RACE_PASSIVES,
   getUnitPassives, unitIsBroken, unitHasPassive, unitPassiveValue, unitPassiveBlocksStatus,
   /* type chart + the Entropy Strike's six apocalypses (2026-09-07) */
-  TYPE_CHART, STAB_MULTIPLIER, ENTROPY_STRIKE_TYPE_ORDER, ENTROPY_STRIKE_TYPES,
+  TYPE_CHART, STAB_MULTIPLIER, TYPE_WEAK_MULT, TYPE_RESIST_MULT, ENTROPY_STRIKE_TYPE_ORDER, ENTROPY_STRIKE_TYPES,
   /* THE FINISHERS — the executions (2026-09-19) */
   FINISHER_RULES, FINISHER_TYPE_DEFAULTS, FINISHERS, getFinisherDefForRace,
   /* elemental affinity system (2026-09-01, ELEMENTAL_TYPES_PLAN.md) */
@@ -31375,6 +31459,7 @@ Object.assign(window, {
   ELEMENT_ICONS, ELEMENT_ICON_BASE, ELEMENT_ICON_FILES, elementIconUrl, elementIconHtml,
   ELEMENTAL_STATUS, ELEMENT_RIDER_STATUS, statusAffinityElement,
   RACE_ELEMENT_AFFINITY, getRaceElementAffinity, unitElementAffinity,
+  ELEMENT_RING, ELEMENT_STAB_MULT, ELEMENT_TYPE_COLORS, RACE_ELEMENT_TYPE, raceElementType, elementRingAffinity, raceElementAffinityRow, unitElementStab,   /* THE ELEMENT TYPES (12-21) */
   /* THE ELEMENT BOX + THE ELEMENT KNOWLEDGE (2026-09-23) */
   ELEM_KNOWLEDGE_KEY, ELEM_REACTION_UI, elemSeenRecord, elemSeenMark, elemSeenFold,
   elemAffinityKnown, elemAffinityBox, elemAffinityBoxHtml, ELEM_BOX_BAND, elemBoxBands,

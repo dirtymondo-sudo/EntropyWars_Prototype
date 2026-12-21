@@ -44278,7 +44278,7 @@
                     const _stS = opts.spellType || null;
                     _stabMult = (!typeEffectOverride && _stS && (sourceUnit.types || []).includes(_stS))
                         ? ((typeof STAB_MULTIPLIER !== 'undefined') ? STAB_MULTIPLIER : 1.25) : 1;
-                    _splitEff = (typeof elemSplitFactor === 'function') ? elemSplitFactor(_typeMult / _stabMult, _affinity, _eShare) : (_typeMult / _stabMult);
+                    _splitEff = (typeof elemSplitFactor === 'function') ? elemSplitFactor(_typeMult / _stabMult, _affinity, _eShare, (!typeEffectOverride && typeof unitElementStab === 'function') ? unitElementStab(sourceUnit, _affEl) : 1) : (_typeMult / _stabMult);
                     _offMult *= _stabMult * _splitEff;
                     _splitFolded = true;
                 } else {

@@ -559,7 +559,7 @@
         // splits — the main part rides the type matchup, the element part (spellElemShare) the target's affinity
         // (weak ×1.25 / resist ×0.75 from ELEMENT_AFFINITY_MULT / immune 0 / absorb heals). Thermal Regen (healedByElement) drinks like absorb.
         // Mirrors battle.js _hitDamageMath, so the AI hunts weaknesses and still uses a resisted element's main part.
-        let _elAff = null, _elShare = 0, _elSurge = false, _elTerrain = 1;
+        let _elAff = null, _elShare = 0, _elSurge = false, _elTerrain = 1, _elOwnStab = 1;
         if (sp && !opts.noElement) {
             try {
                 const _el = (typeof getSpellElement === 'function') ? getSpellElement(sp) : null;
@@ -575,6 +575,7 @@
                 if (_el && typeof COMBAT_ELEMENTS !== 'undefined' && COMBAT_ELEMENTS.includes(_el)) {
                     _elShare = (typeof spellElemShare === 'function') ? spellElemShare(sp) : 0.5;
                     _elAff = (typeof unitElementAffinity === 'function') ? unitElementAffinity(tg, _el) : null;
+                    _elOwnStab = (typeof unitElementStab === 'function') ? unitElementStab(unit, _el) : 1;   // THE ELEMENT TYPES' element STAB
                     const _drink = (typeof unitPassiveValue === 'function') ? unitPassiveValue(tg, 'healedByElement') : null;
                     if (_drink && typeof classifySpellElement === 'function' && classifySpellElement(sp) === _drink) _elAff = 'absorb';
                 }
@@ -622,7 +623,7 @@
         if (_elSplit) {
             // STAB rides the whole hit; the matchup splits (data.js elemSplitFactor)
             _elStab = (sp.spellType && (unit.types || []).includes(sp.spellType)) ? ((typeof STAB_MULTIPLIER !== 'undefined') ? STAB_MULTIPLIER : 1.25) : 1;
-            offMult *= _elStab * ((typeof elemSplitFactor === 'function') ? elemSplitFactor(_tm / _elStab, _elAff, _elShare) : _tm / _elStab);
+            offMult *= _elStab * ((typeof elemSplitFactor === 'function') ? elemSplitFactor(_tm / _elStab, _elAff, _elShare, _elOwnStab) : _tm / _elStab);
         } else {
             offMult *= _tm;
             // an all-element hit: weak / resist (ELEMENT_AFFINITY_MULT) on the whole of it
