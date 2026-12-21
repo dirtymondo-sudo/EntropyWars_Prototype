@@ -7968,3 +7968,18 @@ it (blue); `HOVER=1` puts the real mouse on its middle and prints the lit square
 ray meets at a miss. It also prints THE DEAD ZONES: every page element over the board that takes the pointer, by area. A unit that
 animates on its own clock (the Tangram) reads as noise in its neighbours' rows ("other"). Bat form in a probe: lift the Vampire's `z`
 over its floor and `ThreeRenderer.invalidateUnits()`.
+
+## THE FAIR MATCHUPS, STEP 1: THE TYPE PAYS +1 (2026-12-20, mondo)
+mondo: "too many battles are determined by the 6 types from the type chart and ap refund". The 11-08 labs (8,418 matches): a big type
+edge won 64%, a big deficit 36%; the type chart was ~78% of every press source. Plan doc (options, the element ring, the 114
+element-type units): https://claude.ai/artifact/FiZBMgZW8ft9y2wHAtGwGn. His answers: elements become a unit type (step 2, the 114
+units with a clear main element, a 12-element ring: lightning > water > fire > ice > wind > poison > metal > nature > blood > psychic >
+sonic > earth > lightning, resist own + prey, hand rows win); KEEP the mirrored type resist; no hidden PvP picks; the light/shadow
+affinity rows go.
+- STEP 1 (built): battle.js `PRESS_TYPE_AP = 1`. `_pressHitInfo` adds a hit's worth (type 1, element weak / combo / crit 2 each), the
+  press = min(2, worth) − resistances; a type-only hit is PRESS_OUTCOME.HALF (+1, the hollow !). Worth past +2 vents 8 Entropy a point
+  (`_pressBestExtraAp`, result.extraAp; was 16 per extra source). The AP tally hands each source its own worth (type +1, element +1 of
+  its 2, the rest to the gauge). ai.js `pressEV` prices the same worth. Tutorial THE PRESS copy says +{{TYPE_AP}} / +{{PRESS_AP}};
+  its press goal takes 'half'.
+- NOTE: +1 AP still buys one more 1-AP strike after a damaging action (spendAllAP leaves 0, +1 = 1); what it takes away is the move
+  before that strike. The lab measures whether that is enough; the fallback is D (gentler 1.30 / 0.75) in the plan doc.
