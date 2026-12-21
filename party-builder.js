@@ -3712,9 +3712,12 @@ function PbNotes({ notes, seed, paper, onOpen }) {
    Six round type icons; for the vessel's OWN types the ring reads the
    INCOMING matchups the way state.js getTypeDamageMultiplier judges a hit
    of type A on this vessel: TYPE_CHART[A].strongVs meets a type of ours
-   (and weakVs does not) → WEAK, it takes ×1.30; TYPE_CHART[A].weakVs meets
-   ours (and strongVs does not) → RESIST, ×0.75; else neutral. (The chart's
+   (and weakVs does not) → WEAK, it takes ×TYPE_WEAK_MULT (1.2); TYPE_CHART[A].weakVs meets
+   ours (and strongVs does not) → RESIST, ×TYPE_RESIST_MULT (0.8); else neutral. (The chart's
    `resists` field is documentation — the engine reads strongVs / weakVs.) */
+/* the chart's two factors live in data.js (THE SOFTER CHART, 12-21) */
+const PB_TYPE_WEAK = () => (typeof window.TYPE_WEAK_MULT === 'number' ? window.TYPE_WEAK_MULT : (typeof TYPE_WEAK_MULT !== 'undefined' ? TYPE_WEAK_MULT : 1.2));
+const PB_TYPE_RESIST = () => (typeof window.TYPE_RESIST_MULT === 'number' ? window.TYPE_RESIST_MULT : (typeof TYPE_RESIST_MULT !== 'undefined' ? TYPE_RESIST_MULT : 0.8));
 function pbAffinities(unitTypes) {
   const chart = window.TYPE_CHART || {};
   const mine = (unitTypes || []).map(t => String(t).toLowerCase());
@@ -3724,7 +3727,7 @@ function pbAffinities(unitTypes) {
     const strong = (row.strongVs || []).some(t => mine.includes(t));
     const weak = (row.weakVs || []).some(t => mine.includes(t));
     const verdict = strong && !weak ? 'weak' : weak && !strong ? 'resist' : 'neutral';
-    return { type: a, verdict, own: mine.includes(a), mult: verdict === 'weak' ? 1.3 : verdict === 'resist' ? 0.75 : 1 };
+    return { type: a, verdict, own: mine.includes(a), mult: verdict === 'weak' ? PB_TYPE_WEAK() : verdict === 'resist' ? PB_TYPE_RESIST() : 1 };
   });
 }
 function PbAffinityRing({ types }) {
@@ -3732,8 +3735,8 @@ function PbAffinityRing({ types }) {
   return h('div', { className: 'pb-affinity' },
     ...rows.map(r => {
       const c = TYPE_C[r.type] || EW.inkMute;
-      const tip = r.verdict === 'weak' ? `takes 1.3× from ${r.type.toUpperCase()}`
-        : r.verdict === 'resist' ? `takes 0.75× from ${r.type.toUpperCase()}`
+      const tip = r.verdict === 'weak' ? `takes ${PB_TYPE_WEAK()}× from ${r.type.toUpperCase()}`
+        : r.verdict === 'resist' ? `takes ${PB_TYPE_RESIST()}× from ${r.type.toUpperCase()}`
         : `takes 1× from ${r.type.toUpperCase()}`;
       return h('div', { key: r.type, className: 'pb-aff ' + r.verdict + (r.own ? ' own' : ''), style: { '--tc': c }, title: tip + (r.own ? ' · its own type: STAB on its own casts' : '') },
         h('span', { className: 'pb-aff-disc' }, PB_TYPE_GLYPH[r.type] || '?'),

@@ -7983,3 +7983,11 @@ affinity rows go.
   its press goal takes 'half'.
 - NOTE: +1 AP still buys one more 1-AP strike after a damaging action (spendAllAP leaves 0, +1 = 1); what it takes away is the move
   before that strike. The lab measures whether that is enough; the fallback is D (gentler 1.30 / 0.75) in the plan doc.
+- STEP 1 LAB (12-21): 382 matches vs 387 before. A big type edge won 69.6% (was 63.4%, inside noise); AP refunded a match 34.1 -> 22.6
+  but presses a match 18.2 -> 18.1. The refund was not the lever; the 1.30 / 0.75 damage swing is.
+
+## THE FAIR MATCHUPS, STEP 1b: THE SOFTER CHART, x1.2 / x0.8 (2026-12-21, mondo: "those numbers are ugly, just do 1.2 and 0.8")
+- data.js `TYPE_WEAK_MULT = 1.2`, `TYPE_RESIST_MULT = 0.8` (was 1.30 / 0.75) next to STAB_MULTIPLIER. Every reader takes them from
+  there: state.js getTypeDamageMultiplier, the tutorial (TUTORIAL_MECHANICS.types.mults, the copy shows 1.2 / 0.8 not 1.20), the
+  bane's forced 'super' callout (battle.js), the party builder's type ring tips. The element share (ELEMENT_AFFINITY_MULT 1.25 / 0.75)
+  is NOT changed. The +1 type press (step 1) stays.
