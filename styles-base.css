@@ -7760,6 +7760,10 @@ html.ew-mobile .pause-card { max-height: calc(100dvh - 16px); }
 .ms-tty-shotnone { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
 .ms-tty-shot { position: absolute; inset: 0; background-size: cover; background-position: center; opacity: 0; transition: opacity 0.18s; pointer-events: none; }
 .ms-tty-shot.on { opacity: 1; }
+.ms-tty-shotwrap { position: absolute; inset: 0; }
+.ms-tty-shotload { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: #000; pointer-events: none; }
+.ms-tty-shotload > i { width: 54px; height: 54px; border-radius: 50%; border: 5px solid rgba(255,255,255,0.18); border-top-color: #fff; animation: msShotSpin 0.8s linear infinite; }
+@keyframes msShotSpin { to { transform: rotate(360deg); } }
 .ms-tty-band.ms-tty-fileover { position: absolute; inset: 0; height: auto; background: rgba(0,0,0,0.9); border: none; overflow: auto; }
 .ms-tty-plate { display: flex; align-items: center; gap: 22px; flex-shrink: 0; padding: 10px 16px; border-top: 2px solid #fff; background: #000; }
 .ms-tty-platename { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 6px; }

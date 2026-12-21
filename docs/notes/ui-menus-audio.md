@@ -1092,6 +1092,8 @@ right side and it changes based on what map you are hovered over/selected". He p
     board, a SITE FILE chip). The picture and the plate show the row UNDER THE POINTER (`hoverIdx`), else the picked site.
   - The site file (stamp, summary, the stabilization checklist, the crossings) was the middle band; it now opens over the
     picture from the plate's SITE FILE chip (`.ms-tty-band.ms-tty-fileover`, so the theme's hidden words stay hidden).
+- THE LOADING CIRCLE (12-21, token mapsteps-02; mondo: not the board's grid while it loads): `MapShot` box mode shows `.ms-tty-shotload` (a
+  turning circle) until `EWCine.mapShotUrl` answers; the grid `.ms-tty-shotnone` stands only for a site with NO picture on file.
 - Foot: the summary line is the SITE variant's only (the plate carries it); NEXT: MODE ▸ / NEXT: SETTINGS ▸ walks the tabs;
   CONFIRM works from any tab.
 - UI Maker: the selected site row wears a bar (blue, as the battle COMMAND menu) and the theme's "Selected grows" still
