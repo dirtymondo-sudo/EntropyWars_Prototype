@@ -1,6 +1,6 @@
 # Entropy Wars · Master implementation plan
 
-**14 December 2026 · updated 19 December 2026 · Job 01 done (PR #2997) · Job 02 built and live 19 Dec · Job 03 started 19 Dec: the stall is named, the cut is not built yet**
+**14 December 2026 · updated 21 December 2026 · Job 01 done (PR #2997) · Job 02 built and live 19 Dec · Job 03 built 21 Dec: the leak fixed, a unit's twin draws joined (the PC's rows on that build are pending)**
 
 The first milestone is a match that feels steady while you think, move the camera, attack and wait for the other player. Keep the PvP demo small. Give the story a separate weekly session in the Story Planner. Finish Orientation and one trip to the Bayside Mall entrance before expanding the campaign.
 
@@ -16,7 +16,7 @@ Start one implementation conversation on the latest main branch. Point it to `do
 | --- | --- | --- |
 | 01 · Make the frame numbers trustworthy | **Done 15 Dec 2026**, PR #2997. **Checked again 18 Dec** against the PC's own report rows: two faults of the meter found and fixed (a hidden tab in Firefox, the screen's rate on a slow page). Nothing of job 01 is left to build. | [Job 01 record](#job-01-record), [the 18 Dec check](#job-01-the-18-december-check) |
 | 02 · Pace the frames | **Built and live 19 Dec 2026.** One timing rule for the fight and the walk; the walk obeys the cap. Proven on the clock and in the cloud browser. The PC's cap 30 fights (rows 300 to 307) ran under 30 by themselves, so the cap had nothing to skip there: no harm, no proof. **Pending:** a cap 30 walk row from the PC, and mondo's yes or no on cap 30 as his default. | [Job 02 record](#job-02-record) |
-| 03 · Remove the worst repeatable stall | **Started 19 Dec 2026. The stall is named (a fight's frame costs too much: the units' draws), the counters and a test switch are live, the cut is NOT built.** | [Job 03, the first pass](#job-03-the-first-pass) |
+| 03 · Remove the worst repeatable stall | **Built and live 21 Dec 2026.** The stall: a fight's frame costs too much on the PC (15 to 26 FPS), and it follows the draw count. Shipped: the counters, the self test, the effect-batch leak fixed (PR #3023), each unit's see-through and outline twins joined into one pair (THE ONE TWIN). **Pending:** the PC's fight rows on that build. "Steady 30" is NOT met yet; another pass of job 03 is recommended before job 04. | [Job 03 record](#job-03-record), [the first pass](#job-03-the-first-pass) |
 | 04 to 12 | Not started. | |
 
 ### Prompt for the first thread (job 01, done)
@@ -225,6 +225,52 @@ WHO THE GROUPS ARE (beacon `hk`, fights only): the ten most numerous top-level g
 mondo's next match (rows 324-328, Olympus Summit, another party; his read: "a general memory leak", not the team or the map). `hk` names the groups: `fxBatch` 8, 28, 53, 57, 57 by minute, of which 0 to 12 shown. three-vfx.js makes one instanced group per effect picture (`_batchGroup`) and kept every one for the whole match. FIX: a group empty for 20 s leaves the scene and frees its own GPU things; the next particle of that picture makes it again (off `window.EW_FX_KEEP_BATCHES`). Cloud, every spell of the default party cast twice: 37 groups left at the end before, 10 after, no error.
 
 HONEST SIZE: the empty groups are hidden, so they were never drawn; this fixes the leak, it is not expected to move the FPS by itself. What the same rows say about the FPS: the fight ran 15 FPS from its first minute at 95 draws, `scene: classic draws` 13.8 ms, 26.5 ms at 207 draws: about 0.13 ms of JS A DRAW on his Firefox (the cloud's slow CPU does a draw in a third of that), and the graphics side waits 110 to 140 ms. On his browser every draw costs, so the draw count is the lever: the merged twins (3 draws a piece to 1 + 2 a unit), the aura shells (21 by minute 3), the mask passes (each redraws the unit pieces, up to 3 a picture). That is the next build.
+
+## Job 03, the one twin (12-21)
+
+**Start** main `26dc0b3`. **Result** the PR of 21 Dec, page token `?v=20261221-onetwin-01-cors`, renderer stamp `12-21 the one twin`.
+
+THE ONE TWIN (three-renderer.js `_oneTwinWear`, notes rendering-loading-perf.md "THE ONE TWIN"): the pieces of one body that can share a draw wear ONE see-through twin and ONE outline twin between them, drawn as one skinned mesh (a skinned piece keeps its bones and weights; a loose piece, a car panel or a held weapon, is weighted whole to itself as a bone). Same two materials, colours, stencil, depth rules and draw order as before. A body of N pieces costs N + 2 draws in place of 3N. A piece with shape keys, a one-piece body and the Neon Sign Girl keep a pair a piece, as before. A hidden piece leaves the joined twins; a piece that changes is seen and the twins are laid again. The Last Stand aura hangs on the joined hull (3 shells a unit, not 3 a piece). Lazy: a body whose twins nobody draws (a walker, a townsperson) never builds the joined geometry. The old way: `?twins=old`.
+
+Verification (cloud, Chromium WebGPU, `playtest_onetwin.js`: one page, the clock held, the SAME standing frame joined / old way / joined again):
+
+| Fight (Training Room, 4 v 4) | draws a picture, old way | joined | twin draws, old way | joined |
+| --- | --- | --- | --- | --- |
+| Bigfoot, Catgirl, Sedan, Door Agent (the cloud's own party) | 201.6 | 129.2 | 81.6 | 9.4 |
+| Sedan, Floating Brain, Succubus, Demiurge | 262.8 | 159.6 | 112.8 | 9.6 |
+
+Firefox WebGPU (his browser, cloud, `EW_PROBE_GL=firefox`), the same party, the Sedan and the Demiurge half behind a wall: 253.2 draws a picture the old way, 150 joined; the see-through hologram through the wall and the rim are the same (proof picture: project files `job03-merged-twins/before_after_firefox_webgpu.png`).
+
+By unit, twin draws a picture: Sedan (31 pieces) 74.4 to 2.4, Demiurge (9) 21.6 to 2.4, Floating Brain (5) 12 to 2.4, Succubus (2) 4.8 to 2.4; a one-piece unit 2.4 both ways. The pictures: joined twice = 0 pixels apart on the board; joined against the old way = 44 to 231 pixels of 921,600, all on a rim where two pieces' rims cross (which rim is drawn first; the old order followed the camera, the joined order is fixed). Not visible at any zoom tried.
+
+Cost: the joined geometry is a copy of the pieces' positions, normals and weights (the Demiurge 132,000 vertices, about 7 MB; the Sedan 92,000, about 5 MB), made only for a body whose twins are drawn, freed with the rig. Joining one body took about 12 ms on the cloud's CPU, one body a task, off the frame.
+
+What it is worth on the PC, from his own rows (not measured there yet): rows 319 to 328 had 33 to 74 twin draws of 95 to 364 a picture with ten units in view. Joined, ten units are about 24 plus the few that keep their own, so 10 to 50 draws fewer a picture: at his 0.13 ms a draw, 1 to 6 ms of the game's JS, and the same number fewer for the graphics side.
+
+## Job 03 record
+
+- **Status:** built and live 21 Dec 2026. PRs #3018, #3020, #3021, #3022, #3023 and the one twin's PR.
+- **The stall:** every settled frame of a fight costs too much on the PC (Firefox, WebGPU, RX 470): 15 to 26 FPS at cap 30, the game's JS 24 to 40 ms a picture, the graphics side answering 52 to 140 ms later. Both follow the draw count (about 0.13 ms of JS a draw there, three times the cloud's).
+- **Findings:** (1) every unit piece was drawn three times (body, see-through twin, outline twin); (2) a real leak: one effect batch per effect picture was kept all match (8 to 57 groups in four minutes), hidden so not drawn; (3) the pace (job 02) holds 30 when the machine can (30.4 FPS, 33 ms gaps, in a fight's first 30 s); (4) half resolution gave back 10 FPS in a heavy fight, post effects off gave nothing: the card's per-pixel work in the scene pass is a second blocker, not named yet.
+- **Changes:** the counters (`gq.tw`, `ub`, `sk`, `hc`, `hk`, `arena`, `party`), the test switches (`?twins=off`, `?bench=1`), THE IDLE BATCH LEAVES (PR #3023), THE ONE TWIN.
+- **Verification:** above (cloud). On the PC: twins off entirely was +1 to +2 FPS (rows 308 to 318); the one twin removes about two thirds of those draws for many-piece units, so expect about +1 FPS, more for parties of many-piece units. NOT yet read on the PC.
+- **Steady 30 numbers** (99 % of gaps at or below 35 ms, fewer than three over 50 ms a minute, none over 100 ms): **not met.** His last fights ran 11 to 16 FPS.
+- **Outstanding / unexplained:** (a) the PC's rows on this build; (b) the per-pixel cost of the scene pass (half size +10 FPS); (c) the body pieces themselves (the Sedan's 36 body draws; pieces sharing one material could be joined the same way); (d) the mask passes redraw the unit pieces (6 to 8 draws a picture in the cloud, small); (e) fight-start freezes of 2 to 5.7 s (rows 287, 295, 300), never looked at; (f) from job 02: a cap 30 walk row and his yes or no on cap 30 as default. (g) seen in the proof, not looked into: on the WebGL 2 fallback (`GPU=webgl2`, Firefox) the probe's player 1 units were not drawn at all, the old way and joined alike (`?twins=old` from the start gave the same), so it is not the one twin's; mondo plays WebGPU.
+- **Verdict:** another pass of job 03 before job 04, aimed at (b) then (c) and (e). Prompt below.
+
+## Prompt for job 03, the next pass
+
+> ENTROPY WARS — JOB 03, NEXT PASS — the fight's frame on my PC
+>
+> Read `docs/plans/implementation/README.md` in full, above all the Job 03 record and "Job 03, the one twin". Read `CLAUDE.md`, the project rules and `docs/notes/rendering-loading-perf.md` "THE FRAME METER", "THE PACE", "THE PERF BEACON", "WHOSE DRAWS" and "THE ONE TWIN". Start from the latest main. My machine is the Windows PC (Firefox, WebGPU, Radeon RX 470 4 GB, 60 Hz).
+>
+> First read my rows: D1 `perf_beacons`, rows after 328 with `tok` `onetwin-01` or newer. Per fight write FPS, `gq.dc`, `gq.tw`, `gq.ub`, the JS a picture, `gw`, `hc`, `hk`, and compare with rows 319 to 328 (same kind of party). Say what the one twin bought on my PC. If there are no rows, ask me for one normal VS CPU fight of three minutes at cap 30, and one on `?bench=1`.
+>
+> Then take ONE of these, the one my rows point to, as the smallest independently reversible change with the same picture: (1) the scene pass's per-pixel cost in a fight (half size gave back 10 FPS, post off nothing: time the lights reaching each pixel, the fog, the unit shader, with a test switch each, measured by the self test); (2) the unit BODY pieces that share one material joined into one draw, the way the twins were (THE ONE TWIN is the pattern, `playtest_onetwin.js` the proof); (3) the freeze of 2 to 5.7 s at a fight's start.
+>
+> Do not change rendering quality, graphics settings, camera behaviour, gameplay rules or content. Do not touch the pacing rule or the meter except to read them. Disaster City is another thread's.
+>
+> Follow the repository delivery rules. Add the pass to the Job 03 record. When finished say in plain English what changed, whether the steady 30 numbers are met, and whether we move to job 04. Do not start it.
 
 ## Prompt for job 03 (started, see the first pass above)
 
