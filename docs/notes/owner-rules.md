@@ -115,8 +115,10 @@ then tough shit. The player experience should be the same"): no weak-PC cut may 
 
 ## 4. Combat rules he set
 
-- **AP:** a damaging spell and a basic attack cost 1 AP. Every extra AP source pays 16 Entropy gauge. Super effective,
-  element weak, combo and crit each give +2 AP once per hit and turn; each resist takes 1; absorb / immune block the refund.
+- **AP:** a damaging spell and a basic attack cost 1 AP. Super effective TYPE gives +1 AP (12-20); element weak, combo and
+  crit each give +2; a hit's sources add up to +2 (type + element weak = +2), once per turn; every AP of worth past +2 pays
+  8 Entropy a point; each resist takes 1; absorb / immune block the refund. Mirrored type resist stays (no one-way chart).
+  Fair-matchups plan (elements as unit types, the element ring): https://claude.ai/artifact/FiZBMgZW8ft9y2wHAtGwGn
 - **Status:** lasts until the caster's next turn ends. A killing hit applies no status. 0 HP = down. Charm: can't move but
   acts. Minimized: -2 ATK + 25% dodge. Marked: the next physical hit. Move-spells are blocked while Rooted, Charmed,
   Roped or Frozen. Possessed stays on its own team. Blind cuts own vision only.

@@ -777,7 +777,12 @@
         const block = aff === 'immune' || aff === 'absorb';
         const resists = (tier < 0 ? 1 : 0) + (aff === 'resist' ? 1 : 0);
         const hasSrc = tier > 0 || aff === 'weak' || combo;
-        const size = Math.max(0, 2 - resists) / 2;   // share of a full +2 press
+        /* THE TYPE PAYS +1 (battle.js _pressHitInfo, mondo 2026-12-20): a super effective type alone is worth +1, an element
+           weakness / status combo +2; they add up to the +2 press. A crit on a type-only hit fills it to +2. */
+        const worth = Math.min(2, (tier > 0 ? 1 : 0) + (aff === 'weak' ? 2 : 0) + (combo ? 2 : 0));
+        const critP0 = (opts.canCrit && typeof g.getCritChance === 'function') ? (g.getCritChance(unit) || 0) : 0;
+        const worthC = (hasSrc && worth < 2) ? worth + critP0 * (2 - worth) : (hasSrc ? worth : 2);
+        const size = Math.max(0, worthC - resists) / 2;   // share of a full +2 press
         const critP = (opts.canCrit && typeof g.getCritChance === 'function')
             ? (g.getCritChance(unit) || 0) : 0;
         const landP = opts.landP != null ? opts.landP : 1;
