@@ -2112,6 +2112,15 @@ const ThreeVFX = (function () {
 
     var _rainDropMeshes = [];
     var _rainSplashMeshes = [];
+    /* THE RAIN IN ONE DRAW (2026-12-21, the master plan's job 03): every drop and every splash was its own Mesh with its own material,
+       and a see-through two-sided material is drawn twice by three (back faces, then front): a storm was up to 114 pieces and 210 draws
+       a picture for as long as it lasted (mondo's PC, rows 331-339: 22 FPS dry, 18 to 21 in the rain, 23.6 when it stopped). The slots stay
+       (the simulation, the sizes, the spin, the colours and the opacity are untouched), but a slot's `mesh` is a pose only, and
+       _rainFlush() writes each live one into an InstancedMesh per (sprite, blend): a thunderstorm is two draws. The old way (needs a
+       reload, with every other particle): window.EW_NO_FX_BATCH. */
+    var _rainBatched = false;
+    var _rainGroups = {}, _rainGroupList = [], _rainShown = 0;
+    var _rainFwd = null, _rainP = null;
 
     var _rainDrops = [];
     var _rainSplashes = [];
@@ -2234,6 +2243,7 @@ const ThreeVFX = (function () {
             depthWrite: false, depthTest: true,
             blending: add ? THREE.AdditiveBlending : THREE.NormalBlending,
             alphaTest: 0.01, side: THREE.DoubleSide,
+            forceSinglePass: true,   // THE ONE SIDE (12-21): flat cards that all face one way; three drew every group twice (back faces, then front)
         });
         mat.onBeforeCompile = _batchHook;   // one function: every group shares one program
         mat._ewNode = { k: 'fxop' };        // WEBGPU W1: three-renderer.js gives the node renderer the same per-instance opacity
@@ -3658,6 +3668,7 @@ const ThreeVFX = (function () {
         if (!_initialized) return;
 
         _rainTick(dt);
+        _rainFlush(_rainActive && !_attached);
         _ambientTick(dt);
         _fxLightsTick(dt);
         _qkTick(dt);
@@ -4062,8 +4073,17 @@ const ThreeVFX = (function () {
 
     function _rainInitPools() {
         if (_rainDropMeshes.length > 0) return;
+        _rainBatched = _batched;
+        if (_rainBatched) {
+            _rainFwd = new THREE.Vector3(); _rainP = new THREE.Vector3();
+            var rainSlot = function () { return { mesh: new THREE.Object3D(), material: { map: null, blending: THREE.NormalBlending, color: new THREE.Color(1, 1, 1), opacity: 0 }, inUse: false, _d: 0 }; };
+            for (var bi = 0; bi < _RAIN_POOL_DROPS; bi++) _rainDropMeshes.push(rainSlot());
+            for (var bj = 0; bj < _RAIN_POOL_SPLASHES; bj++) _rainSplashMeshes.push(rainSlot());
+            for (var bk = 0; bk < _rainDropMeshes.length; bk++) _rainDropMeshes[bk].mesh.visible = false;
+            for (var bl = 0; bl < _rainSplashMeshes.length; bl++) _rainSplashMeshes[bl].mesh.visible = false;
+        }
 
-        for (var i = 0; i < _RAIN_POOL_DROPS; i++) {
+        for (var i = 0; !_rainBatched && i < _RAIN_POOL_DROPS; i++) {
             var dMat = new THREE.MeshBasicMaterial({
                 map: null,
                 color: 0xffffff,
@@ -4083,7 +4103,7 @@ const ThreeVFX = (function () {
             _rainDropMeshes.push({ mesh: dMesh, material: dMat, inUse: false });
         }
 
-        for (var j = 0; j < _RAIN_POOL_SPLASHES; j++) {
+        for (var j = 0; !_rainBatched && j < _RAIN_POOL_SPLASHES; j++) {
             var sMat = new THREE.MeshBasicMaterial({
                 map: null,
                 color: 0xffffff,
@@ -4118,6 +4138,95 @@ const ThreeVFX = (function () {
                 life: 0, ml: 250, size0: 4, size1: 20,
                 spriteKey: 'rain-splash', slotIdx: jj,
             });
+        }
+    }
+
+    /* one InstancedMesh a (sprite, blend); not a particle batch by its marks (no _ew_fxBatch / _ew_fxPool): the rain goes with the world
+       through the void stage and the Shadow Realm, as its drops always did */
+    function _rainGroup(tex, add) {
+        var key = (add ? '+' : '-') + (tex ? tex.uuid : 'none'), g = _rainGroups[key];
+        if (g) return g;
+        var cap = _RAIN_POOL_DROPS + _RAIN_POOL_SPLASHES;
+        var geo = new THREE.BufferGeometry();
+        geo.setIndex(_sharedPlaneGeo.index);
+        geo.setAttribute('position', _sharedPlaneGeo.attributes.position);
+        geo.setAttribute('normal', _sharedPlaneGeo.attributes.normal);
+        geo.setAttribute('uv', _sharedPlaneGeo.attributes.uv);
+        var op = new THREE.InstancedBufferAttribute(new Float32Array(cap), 1);
+        op.setUsage(THREE.DynamicDrawUsage);
+        geo.setAttribute('aEwOp', op);
+        var mesh = new THREE.InstancedMesh(geo, _batchMaterial(tex, add), cap);
+        mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+        mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(cap * 3), 3);
+        mesh.instanceColor.setUsage(THREE.DynamicDrawUsage);
+        mesh.count = 0;
+        mesh.visible = false;
+        mesh.frustumCulled = false;
+        mesh.renderOrder = 103;
+        mesh.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e6);
+        mesh.raycast = function () {};
+        mesh.name = 'fxRain:' + key;
+        if (_scene) _scene.add(mesh);
+        g = { key: key, add: add, mesh: mesh, op: op, list: [], idleAt: 0 };
+        _rainGroups[key] = g; _rainGroupList.push(g);
+        return g;
+    }
+    function _rainGroupFree(g) {
+        var mesh = g.mesh, geo = mesh.geometry;
+        if (mesh.parent) mesh.parent.remove(mesh);
+        mesh.material.dispose();
+        geo.setIndex(null); geo.deleteAttribute('position'); geo.deleteAttribute('normal'); geo.deleteAttribute('uv'); geo.dispose();   // its own aEwOp only: the plane is shared
+        if (mesh.dispose) mesh.dispose();
+        delete _rainGroups[g.key];
+    }
+    function _rainFarFirst(a, b) { return b._d - a._d; }
+    function _rainCollect(slots) {
+        for (var i = 0; i < slots.length; i++) {
+            var e = slots[i], m = e.material;
+            if (!e.inUse || !e.mesh.visible || !(m.opacity > 0.001)) continue;
+            _rainGroup(m.map, m.blending === THREE.AdditiveBlending).list.push(e);
+        }
+    }
+    /* the live drops and splashes -> their groups: matrix, colour, opacity (the poses _rainTick gave the slots). `live` false = hide all */
+    function _rainFlush(live) {
+        if (!_rainBatched) return;
+        if (!live && !_rainShown && !_rainGroupList.length) return;
+        var i, k, g, now = performance.now();
+        for (i = 0; i < _rainGroupList.length; i++) _rainGroupList[i].list.length = 0;
+        if (live) {
+            _rainCollect(_rainDropMeshes); _rainCollect(_rainSplashMeshes);
+            var cam = _vfxCam();
+            if (cam) _rainFwd.setFromMatrixColumn(cam.matrixWorld, 2).negate(); else _rainFwd.set(0, 0, 0);
+        }
+        _rainShown = 0;
+        for (i = 0; i < _rainGroupList.length; i++) {
+            g = _rainGroupList[i];
+            var L = g.list, n = L.length, mesh = g.mesh;
+            if (!n) {
+                if (mesh.visible) { mesh.visible = false; mesh.count = 0; }
+                if (!g.idleAt) g.idleAt = now;
+                else if (now - g.idleAt > 20000) { _rainGroupFree(g); _rainGroupList.splice(i, 1); i--; }   // the storm is over: nothing kept (THE IDLE BATCH LEAVES)
+                continue;
+            }
+            g.idleAt = 0;
+            if (!g.add && n > 1) { for (k = 0; k < n; k++) L[k]._d = L[k].mesh.position.dot(_rainFwd); L.sort(_rainFarFirst); }
+            var mA = mesh.instanceMatrix.array, cA = mesh.instanceColor.array, oA = g.op.array;
+            _rainP.set(0, 0, 0);
+            for (k = 0; k < n; k++) {
+                var o = L[k].mesh, c = L[k].material.color;
+                o.updateMatrix(); o.matrix.toArray(mA, k * 16);
+                cA[k * 3] = c.r; cA[k * 3 + 1] = c.g; cA[k * 3 + 2] = c.b;
+                oA[k] = L[k].material.opacity;
+                _rainP.add(o.position);
+            }
+            mesh.boundingSphere.center.copy(_rainP).multiplyScalar(1 / n);
+            mesh.count = n;
+            mesh.instanceMatrix.clearUpdateRanges(); mesh.instanceMatrix.addUpdateRange(0, n * 16); mesh.instanceMatrix.needsUpdate = true;
+            mesh.instanceColor.clearUpdateRanges(); mesh.instanceColor.addUpdateRange(0, n * 3); mesh.instanceColor.needsUpdate = true;
+            g.op.clearUpdateRanges(); g.op.addUpdateRange(0, n); g.op.needsUpdate = true;
+            mesh.visible = true;
+            _rainShown++;
+            L.length = 0;
         }
     }
 
@@ -4191,7 +4300,7 @@ const ThreeVFX = (function () {
                 entry.material.blending = THREE.NormalBlending;
                 entry.material.color.setRGB(1, 1, 1);
             }
-            entry.material.needsUpdate = true;
+            if (!_rainBatched) entry.material.needsUpdate = true;
             entry.inUse = true;
         }
     }
@@ -4228,7 +4337,7 @@ const ThreeVFX = (function () {
                 entry.material.blending = THREE.NormalBlending;
                 entry.material.color.setRGB(1, 1, 1);
             }
-            entry.material.needsUpdate = true;
+            if (!_rainBatched) entry.material.needsUpdate = true;
             entry.inUse = true;
         }
     }
@@ -4443,8 +4552,11 @@ const ThreeVFX = (function () {
         if (_qk.root) out.push(_qk.root);
         for (i = 0; i < _globPool.length; i++) if (_globPool[i].mesh) out.push(_globPool[i].mesh);
         if (_globBatch) for (i = 0; i < _globBatch.length; i++) out.push(_globBatch[i].mesh);
-        for (i = 0; i < _rainDropMeshes.length; i++) out.push(_rainDropMeshes[i].mesh);
-        for (i = 0; i < _rainSplashMeshes.length; i++) out.push(_rainSplashMeshes[i].mesh);
+        if (_rainBatched) { for (i = 0; i < _rainGroupList.length; i++) out.push(_rainGroupList[i].mesh); }   // (batched slots are poses, never in a scene)
+        else {
+            for (i = 0; i < _rainDropMeshes.length; i++) out.push(_rainDropMeshes[i].mesh);
+            for (i = 0; i < _rainSplashMeshes.length; i++) out.push(_rainSplashMeshes[i].mesh);
+        }
         if (_ambMotes && _ambMotes.points) out.push(_ambMotes.points);
         if (_ambFlies && _ambFlies.points) out.push(_ambFlies.points);
         for (i = 0; i < _fxLights.length; i++) out.push(_fxLights[i].light);
@@ -4476,6 +4588,7 @@ const ThreeVFX = (function () {
         for (i = 0; i < _rainSplashMeshes.length; i++) { _rainSplashMeshes[i].mesh.visible = false; _rainSplashMeshes[i].inUse = false; }
         for (i = 0; i < _rainDrops.length; i++) _rainDrops[i].alive = false;
         for (i = 0; i < _rainSplashes.length; i++) _rainSplashes[i].alive = false;
+        _rainFlush(false);
         if (_ambMotes && _ambMotes.points) _ambMotes.points.visible = false;
         if (_ambFlies && _ambFlies.points) _ambFlies.points.visible = false;
         return true;
@@ -4554,12 +4667,16 @@ const ThreeVFX = (function () {
         _qkN = { by: {}, list: [] };
         _qk.root = null; _qk.br = null;
 
+        for (var rg = 0; rg < _rainGroupList.length; rg++) _rainGroupFree(_rainGroupList[rg]);
+        _rainGroupList = []; _rainGroups = {}; _rainShown = 0;
         for (var ri = 0; ri < _rainDropMeshes.length; ri++) {
+            if (_rainBatched) break;   // (poses only)
             if (_scene) _scene.remove(_rainDropMeshes[ri].mesh);
             _rainDropMeshes[ri].material.dispose();
         }
         _rainDropMeshes = [];
         for (var rj = 0; rj < _rainSplashMeshes.length; rj++) {
+            if (_rainBatched) break;
             if (_scene) _scene.remove(_rainSplashMeshes[rj].mesh);
             _rainSplashMeshes[rj].material.dispose();
         }
