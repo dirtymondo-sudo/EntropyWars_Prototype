@@ -1,7 +1,7 @@
 // bake-city-chunks.page.js — the half of bake-city-chunks.js that runs IN THE GAME'S PAGE (injected by the tool; never loaded by the game).
 (function () {
   var CK = window.__ck = window.__ck || {};
-  CK.U = 73;
+  CK.U = 73; CK.Q = 4;   // (Q: a piece's place is named in steps of 4 units, 5.5 cm: THE PIECES A SQUARE REPLACES)
   /* a small content hash of a file's bytes (the tool makes the same one of every file it serves: a texture inside a GLB is named by its file) */
   CK.hash = function (buf) {
     var u = new Uint8Array(buf), n = u.length, h = 2166136261 >>> 0, W = 16384;
@@ -33,7 +33,7 @@
 (function () {
   var CK = window.__ck, U = CK.U;
   var BOOK = /^_ew_(addHookR|bvhRaycast|sphRaycast|shadowFlagged|occSkip|mwSum|mwN|mwT|mwStale|seatG|seatT|ckRec|ckFar|ckOut|ckN|ckAt|ckSph|ckAdd|ckDirty|ckSmall|bv|bp|bRec|bAnc|lodRoot|lodL|lodCull|instSeen|instK|instSrc|instHidden|hqBatch|bSingle|hqInst|sh[A-Z]\w*|fz\w*|bun\w*|mm|pcNo|chunk|sCell|pChunk|dChunk|instCell|imSph|mcKeep|mc\w*|hqProp|trunkR|onTrunk)$/;
-  var LIVE = /^_ew_(mover|bunOut|animal|hqCar|hqSignal|pd|hqDoor|cover|flora|facingSprite|text|hqMarker|fieldPick|botInst)$/;
+  var LIVE = /^_ew_(mover|bunOut|animal|hqCar|hqSignal|pd|hqDoor|cover|flora|facingSprite|text|hqMarker|fieldPick|botInst|kick)$/;
   var _v = null, _m = null, _m2 = null, _n3 = null;
   CK.env = function () {
     var sc = ThreeRenderer.hq.dev.hqScene(), part = null, roots = [];
@@ -51,9 +51,9 @@
   function flagsOf(o) { var f = {}; for (var k in o) if (k.indexOf('_ew_') === 0 && !BOOK.test(k)) { var v = o[k]; if (v === null || v === undefined || v === false) continue; f[k] = (typeof v === 'object' || typeof v === 'function') ? '@' : v; } return f; }
   /* every piece the renderer draws, with what its ancestors say about it: { o, far (metres: hidden beyond), live (why it is not baked), path } */
   CK.collect = function () {
-    var E = CK.env(), items = [], live = [], lights = [];
+    var E = CK.env(), items = [], live = [], lights = [], recs = new Map();
     var walk = function (o, far, why, path) {
-      if (o._ew_bRec) return;                                   // a merged piece: its batch draws it
+      if (o._ew_bRec) { if (o._ew_bRec.mesh && !recs.has(o._ew_bRec.mesh)) recs.set(o._ew_bRec.mesh, o._ew_bRec); return; }   // a merged piece: its batch draws it (the record is kept: THE PIECES A SQUARE REPLACES)
       if (o.visible === false && !o._ew_ckOut) return;          // hidden by the game (a chunk's distance cull is not "hidden")
       if (o._ew_ckFar > 0 && o._ew_ckFar < far) far = o._ew_ckFar;
       if (!why) { if (/^hq_hq-/.test(o.name)) why = 'person'; else for (var k in o) if (o[k] && LIVE.test(k)) { why = k.slice(4); break; } }
@@ -70,7 +70,7 @@
       var ch = o.children; for (var i = 0; i < ch.length; i++) walk(ch[i], far, why, p2);
     };
     E.roots.forEach(function (r) { walk(r, Infinity, null, []); });
-    return { E: E, items: items, live: live, lights: lights };
+    return { E: E, items: items, live: live, lights: lights, recs: recs };
   };
 
   /* ── THE LOOK'S RECIPE: everything a material is, as data ── */
@@ -252,9 +252,38 @@
       var bl = D.blockersNear(x0 + cmM / 2, z0 + cmM / 2, cmM).filter(function (b) { return Math.floor(b.x / cmM) === cx && Math.floor(b.z / cmM) === cz; });
       walk = { step: step, n: nG, ground: put(gy), blockers: bl };
     } catch (eW) { walk = { error: String(eW && eW.message) }; } }
+    /* THE PIECES A SQUARE REPLACES (the loader half's list): every piece the game BUILDS that this square's file draws in its place, by where it
+       stands (the centre of its shape in the room's frame, in steps of CK.Q units) and its point count; a merged mesh is listed as the pieces it was
+       merged from, a table of the instance pass as the props it copies. And, per look, a piece that WEARS it (a witness): the loader takes the look
+       from that piece itself, never from a recipe. kind 0 = the piece's own look, 1 = the game's one-paint copy of it (_hqBatchVcMat). */
+    var takenT = null;
+    {   // (the far version lists its own too: a look that differs from the near file's, a glow whose strength moves, finds its piece by the same place)
+      var keys = [], eOf = new Map(), wit = {}, tk = { noRec: 0, partial: 0, noWit: 0 }, Q = CK.Q;
+      var add = function (o2) { var i2 = eOf.get(o2); if (i2 != null) return i2; var nv = -1; o2.updateWorldMatrix(true, false);
+        if (o2.isSprite) o2.getWorldPosition(v).applyMatrix4(E.inv);
+        else { var g2 = o2.geometry._ew_lodBase || o2.geometry; if (!g2.boundingSphere) g2.computeBoundingSphere(); v.copy(g2.boundingSphere.center).applyMatrix4(o2.matrixWorld).applyMatrix4(E.inv); nv = g2.attributes.position.count; if (o2.isInstancedMesh) nv = -(2 + nv); }
+        i2 = keys.length / 4; keys.push(Math.round(v.x / Q), Math.round(v.y / Q), Math.round(v.z / Q), nv); eOf.set(o2, i2); return i2; };
+      var see = function (m, e2, mi, kind) { var lk = B.lookOf.get(m); if (lk == null) return; var W = wit[lk] || (wit[lk] = []); if (W.length < 6) W.push([e2, mi, kind]); };
+      taken.forEach(function (t) {
+        var ob = t.im || t, ms = Array.isArray(ob.material) ? ob.material : [ob.material];
+        if (t.im && ob._ew_hqInst) {   // the instance pass's table: the props it copies
+          var rc = ob._ew_ckRec; if (!rc || !rc.copies) { tk.noRec++; return; }
+          var first = -1; t.keep.forEach(function (ix) { var c2 = rc.copies[ix]; if (!c2 || !c2.geometry) return; var e3 = add(c2); if (first < 0) first = e3; });
+          if (first >= 0) ms.forEach(function (m, mi) { if (m) see(m, first, mi, 0); });
+        } else if (ob._ew_hqBatch) {   // a merged mesh: the pieces it was merged from
+          var rb = C.recs.get(ob); if (!rb || !rb.cs || !rb.cs.length) { tk.noRec++; return; }
+          var es = rb.cs.map(function (c3) { return add(c3.o); });
+          ms.forEach(function (m, mi) { if (!m) return; var hit = -1; for (var q2 = 0; q2 < rb.cs.length && hit < 0; q2++) { var cm = rb.cs[q2].m; if (Array.isArray(cm) ? cm[mi] === m : cm === m) hit = q2; }
+            if (hit >= 0) see(m, es[hit], mi, 0); else if (m._ew_onePaint && !Array.isArray(rb.cs[0].m)) see(m, es[0], 0, 1); });
+        } else { if (t.im && t.keep.length < ob.count) tk.partial++; var e4 = add(ob); ms.forEach(function (m, mi) { if (m) see(m, e4, mi, 0); }); }
+      });
+      var used = {}; acc.forEach(function (A) { used[A.look] = 1; }); inst.forEach(function (R) { used[R.look] = 1; }); sprites.forEach(function (s2) { used[s2.look] = 1; });
+      for (var ul in used) if (!wit[ul]) tk.noWit++;
+      takenT = { n: keys.length / 4, q: Q, keys: put(new Int32Array(keys)), wit: wit, stats: tk }; stats.taken = takenT.n; stats.noWit = tk.noWit; stats.noRec = tk.noRec;
+    }
     var bin = new Uint8Array(size), at = 0; bufs.forEach(function (b) { bin.set(b, at); at += b.length; });
     stats.ms = Math.round(performance.now() - t0); stats.prims = prims.length; stats.insts = insts.length; stats.sprites = sprites.length; stats.looks = B.looks.length; stats.pictures = B.src.length; stats.unknownPictures = B.unknown; stats.bytes = size;
-    var meta = { v: 1, room: ThreeRenderer.hq.room(), cell: [cx, cz], cellM: o.cellM || 96, units: U, far: far, farM: far ? farM : undefined, origin: [org.x, 0, org.z], prims: prims, insts: insts, sprites: sprites, lights: lights, live: live, walk: walk, looks: B.looks, tex: B.tex, src: B.src, stats: stats };
+    var meta = { v: 1, room: ThreeRenderer.hq.room(), cell: [cx, cz], cellM: o.cellM || 96, units: U, far: far, farM: far ? farM : undefined, origin: [org.x, 0, org.z], prims: prims, insts: insts, sprites: sprites, lights: lights, live: live, walk: walk, taken: takenT, looks: B.looks, tex: B.tex, src: B.src, stats: stats };
     CK.last = { meta: meta, bin: bin, book: B, taken: taken, far: far };
     return stats;
   };
@@ -343,10 +372,17 @@
     var T = CK.books[tag].taken, n = 0, M = new THREE.Matrix4();
     T.forEach(function (t) {
       var o = t.im || t;
-      if (on) { if (o._ck_mask != null) { o.layers.mask = o._ck_mask; o._ck_mask = null; } if (o._ck_rest) { o._ck_rest.parent && o._ck_rest.parent.remove(o._ck_rest); o._ck_rest = null; } }
-      else { if (o._ck_mask == null) { o._ck_mask = o.layers.mask; o.layers.mask = 0; }
-        if (t.im && t.keep.length < o.count && !o._ck_rest) { var kp = new Set(t.keep), r = new THREE.InstancedMesh(o.geometry, o.material, o.count - t.keep.length), k = 0; for (var i = 0; i < o.count; i++) if (!kp.has(i)) { o.getMatrixAt(i, M); r.setMatrixAt(k, M); if (o.instanceColor) { var c = new THREE.Color(); o.getColorAt(i, c); r.setColorAt(k, c); } k++; }
-          r.castShadow = o.castShadow; r.receiveShadow = o.receiveShadow; r.renderOrder = o.renderOrder; r.frustumCulled = false; r._ew_noBatch = r._ew_noInstance = true; r.raycast = function () {}; r.matrixAutoUpdate = false; r.matrix.copy(o.matrix); o.parent.add(r); r.updateMatrixWorld(true); o._ck_rest = r; } }
+      if (!t.im) { if (on) { if (o._ck_mask != null) { o.layers.mask = o._ck_mask; o._ck_mask = null; } } else if (o._ck_mask == null) { o._ck_mask = o.layers.mask; o.layers.mask = 0; } n++; return; }
+      /* A TABLE OF COPIES THAT STANDS IN SEVERAL PROVED SQUARES (review of PR 3019): the copies still drawn are the ones NO square out of the picture took.
+         Each square's own copies are noted by its tag; the stand-in table is made again from the union every time one goes out or comes back. */
+      var K = o._ck_took || (o._ck_took = new Map());
+      if (on) K.delete(tag); else K.set(tag, t.keep);
+      if (o._ck_rest) { o._ck_rest.parent && o._ck_rest.parent.remove(o._ck_rest); o._ck_rest = null; }
+      if (!K.size) { if (o._ck_mask != null) { o.layers.mask = o._ck_mask; o._ck_mask = null; } n++; return; }
+      if (o._ck_mask == null) { o._ck_mask = o.layers.mask; o.layers.mask = 0; }
+      var out = new Set(); K.forEach(function (kp) { for (var q = 0; q < kp.length; q++) out.add(kp[q]); });
+      if (out.size < o.count) { var r = new THREE.InstancedMesh(o.geometry, o.material, o.count - out.size), k = 0, c = new THREE.Color(); for (var i = 0; i < o.count; i++) if (!out.has(i)) { o.getMatrixAt(i, M); r.setMatrixAt(k, M); if (o.instanceColor) { o.getColorAt(i, c); r.setColorAt(k, c); } k++; }
+        r.layers.mask = o._ck_mask; r.castShadow = o.castShadow; r.receiveShadow = o.receiveShadow; r.renderOrder = o.renderOrder; r.frustumCulled = false; r._ew_noBatch = r._ew_noInstance = true; r.raycast = function () {}; r.matrixAutoUpdate = false; r.matrix.copy(o.matrix); o.parent.add(r); r.updateMatrixWorld(true); o._ck_rest = r; }
       n++; });
     ThreeRenderer.hq.dev.hqScene().traverse(function (x) { if (x._ew_bunDirty !== undefined) { x._ew_bunDirty = true; x._ew_bunFree = true; } });
     return n;

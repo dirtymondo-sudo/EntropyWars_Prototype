@@ -288,6 +288,14 @@ What it is worth on the PC, from his own rows (not measured there yet): rows 319
 >
 > Follow the repository delivery rules. Update the master plan's status board with a Job 03 record (status, findings, changes, verification, outstanding). When finished, summarize in plain English, say whether the "steady 30 FPS first" numbers are met (99 % of gaps at or below 35 ms, fewer than three over 50 ms a minute, none over 100 ms), whether another pass of job 03 is needed or we move to job 04, and give me the prompt for that thread. Do not start it.
 
+## Beside the jobs: Disaster City from chunk files, the loader (12-21)
+
+Not a numbered job (the city's root rebuild, plan https://claude.ai/artifact/PZZ5gBgQjg2oZZYfejXuCC, steps 2-3). Built and live behind `?chunks=1`:
+the whole city is baked (141 squares on the CDN) and the game draws it from those files in a ring by distance, the look taken from the game's own
+materials. Cloud: draws about half of the old way (on foot downtown 4,136 against 11,169), graphics memory 0.96-1.3 GB on WebGPU, same picture.
+Not measured on the PC. Still open: the plan's 400 draws (join looks by sheet stack, merge the far squares), skipping the room's own build (load time),
+fights and single pieces on files (step 4). Record: `docs/notes/rendering-loading-perf.md` "THE CITY FROM CHUNK FILES, the loader".
+
 ## Implementation order
 
 Use the rows as priorities. Where a row has several changes, ship the smallest independently reversible piece, compare it to the preceding build and continue from that result. Fix a confirmed progression blocker, incorrect match outcome or hidden-information leak as soon as it appears.

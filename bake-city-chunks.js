@@ -51,7 +51,7 @@ async function open(o) {
   page.on('response', (r) => { try { const u = r.url(); if (/cdn\.entropywars\.net\/Assets\//.test(u)) { SERVED.n++; r.body().then(b => { SERVED.bytes += b.length; }).catch(() => {}); } } catch (e) {} });
   page.on('crash', () => console.log('PAGE CRASHED — last logs:', JSON.stringify(logs.slice(-6))));
   page.on('pageerror', e => errs.push(String(e && e.message || e).slice(0, 300)));
-  page.on('console', m => { const t = m.text(); if (/\[CHUNK\]/.test(t)) console.log(t.slice(0, 2000)); else if (/\[HQ\]|\[FREEZE\]|error/i.test(t)) logs.push(t.slice(0, 300)); });
+  page.on('console', m => { const t = m.text(); if (/\[CHUNKS?\]/.test(t)) console.log(t.slice(0, 2000)); else if (/\[HQ\]|\[FREEZE\]|error/i.test(t)) logs.push(t.slice(0, 300)); });
   await page.addInitScript((fl) => { fl.forEach(k => { window[k] = true; }); }, ['EW_HQ_NO_SURVEY'].concat(String(flag('flags', '')).split(',').filter(Boolean)));
   if (o.init) await page.addInitScript(o.init);
   if (o.expose) for (const k in o.expose) await page.exposeFunction(k, o.expose[k]);
@@ -200,34 +200,92 @@ async function writeChunk(got, file) {
   const jh = Buffer.alloc(8); jh.writeUInt32LE(jb.length, 0); jh.writeUInt32LE(0x4E4F534A, 4); const bh = Buffer.alloc(8); bh.writeUInt32LE(binChunk.length, 0); bh.writeUInt32LE(0x004E4942, 4);
   const glb = Buffer.concat([head, jh, jb, bh, binChunk]); fs.writeFileSync(file, glb);
   const kinds = {}; Object.values(srcT).forEach(o => { kinds[o.kind] = (kinds[o.kind] || 0) + 1; });
-  return { file: path.basename(file), bytes: glb.length, raw: bin.length, gz: zlib.gzipSync(glb, { level: 6 }).length, sha: sha(glb).slice(0, 8), draws: meta.prims.length + meta.insts.length, pieces: meta.stats.pieces, copies: meta.stats.copies, tris: Math.round(meta.stats.tris), lean: leanStat.from ? [Math.round(leanStat.from), Math.round(leanStat.to)] : undefined, looks: Object.keys(lookT).length, pictures: kinds, sprites: meta.sprites.length, lights: meta.lights.length, live: meta.stats.liveIn, bad, ids: { looks: lookId, tex: texId, src: srcId } };
+  /* THE PIECES A SQUARE REPLACES: the keys as they came, the witnesses by the looks' content ids (the same look has the same id in every square) */
+  let takenOut = null;
+  if (meta.taken) { const wit = {}; for (const lk in meta.taken.wit) { const id = lookId[lk], W = wit[id] || (wit[id] = []); meta.taken.wit[lk].forEach(w => { if (W.length < 6) W.push(w); }); }
+    takenOut = { n: meta.taken.n, q: meta.taken.q, keys: Buffer.from(bin.subarray(meta.taken.keys.at, meta.taken.keys.at + meta.taken.keys.bytes)), wit, stats: meta.taken.stats };
+    const need = new Set(); meta.prims.forEach(P => need.add(lookId[P.look])); meta.insts.forEach(P => need.add(lookId[P.look])); meta.sprites.forEach(P => need.add(lookId[P.look]));
+    need.forEach(id => { if (!wit[id]) bad.push('no piece wears look ' + id + ' (' + (lookT[id].name || lookT[id].type) + ')'); }); }
+  const lookIds = Array.from(new Set(meta.prims.map(P => lookId[P.look]).concat(meta.insts.map(P => lookId[P.look]), meta.sprites.map(P => lookId[P.look]))));
+  return { file: path.basename(file), bytes: glb.length, raw: bin.length, gz: zlib.gzipSync(glb, { level: 6 }).length, sha: sha(glb).slice(0, 8), draws: meta.prims.length + meta.insts.length, pieces: meta.stats.pieces, copies: meta.stats.copies, tris: Math.round(meta.stats.tris), lean: leanStat.from ? [Math.round(leanStat.from), Math.round(leanStat.to)] : undefined, looks: Object.keys(lookT).length, pictures: kinds, sprites: meta.sprites.length, lights: meta.lights.length, live: meta.stats.liveIn, bad, taken: takenOut, lookIds, ids: { looks: lookId, tex: texId, src: srcId } };
 }
 
 (async () => {
   const GOT = {};   // what the page hands over, by tag
   const MIME = { '.glb': 'model/gltf-binary', '.png': 'image/png', '.json': 'application/json', '.bin': 'application/octet-stream' };
-  const local = (u) => { if (u.hostname !== 'ewchunk.test') return null; const f = path.join(OUT, decodeURIComponent(u.pathname.slice(1))); return fs.existsSync(f) ? { contentType: MIME[path.extname(f)] || 'application/octet-stream', body: fs.readFileSync(f) } : { status: 404, body: '' }; };
-  const S = await open({ local, expose: { __ckFile: (tag, kind, i, b64) => { const g = GOT[tag] || (GOT[tag] = { canvas: [], data: [], bin: [], meta: null }); const b = Buffer.from(b64, 'base64'); if (kind === 'meta') g.meta = b; else g[kind][i] = b; return true; } } });
+  const local = (u) => { if (u.hostname !== 'ewchunk.test') return null; const f = path.join(OUT, decodeURIComponent(u.pathname.slice(1)).replace(ROOM + '/', '')); return fs.existsSync(f) ? { contentType: MIME[path.extname(f)] || 'application/octet-stream', body: fs.readFileSync(f) } : { status: 404, body: '' }; };
+  /* --play=on|off: THE LOADER'S PROBE. The game itself reads <out>'s files (on) or draws the city the old way (off); each view's picture + what the loader holds */
+  const PLAY = flag('play', false);
+  const S = await open({ local, init: PLAY === 'on' ? "window.EW_CHUNKS = true; window.EW_CHUNKS_BASE = 'https://ewchunk.test/';" : PLAY ? 'window.EW_CHUNKS = false;' : undefined, expose: { __ckFile: (tag, kind, i, b64) => { const g = GOT[tag] || (GOT[tag] = { canvas: [], data: [], bin: [], meta: null }); const b = Buffer.from(b64, 'base64'); if (kind === 'meta') g.meta = b; else g[kind][i] = b; return true; } } });
   const run = async (code) => { PAGE_LIB = fs.readFileSync(PAGE_FILE, 'utf8'); await S.page.evaluate(PAGE_LIB); return S.page.evaluate(code); };
+  if (PLAY && !flag('serve', false)) {
+    const PD = path.join(OUT, 'play'); fs.mkdirSync(PD, { recursive: true }); const views = JSON.parse(fs.readFileSync(String(flag('views', path.join(REPO, 'docs/plans/dc-chunks/trial-views.json'))), 'utf8'));
+    const read = `(() => { const r = ThreeRenderer.hq.dev.renderer(), i = r.info || {}, rd = i.render || {}; let v = null; try { v = ThreeRenderer.vram(0); } catch (e) {} return { calls: rd.drawCalls != null ? rd.drawCalls : rd.calls, tris: rd.triangles, geos: i.memory && i.memory.geometries, ck: ThreeRenderer.chunks(), vram: v && [v.texMB, v.bufMB, v.peakMB], build: window.EW_BUILD && window.EW_BUILD.head }; })()`;
+    console.log('ENTRY', JSON.stringify(await run(read)));
+    for (const v of views) {
+      await run(`window.__ck.view(${JSON.stringify(v)}, 20)`);
+      for (let i = 0; i < 240; i++) { const c = await run('ThreeRenderer.chunks()'); if (!c.on || (c.st === 'live' && !c.pending && !c.flying && !c.waiting)) break; await sleep(500); }
+      await run(`window.__ck.view(${JSON.stringify(v)}, 40)`);
+      await S.page.screenshot({ path: path.join(PD, v.name + '_' + PLAY + '.png'), timeout: 240000 });
+      console.log('VIEW', v.name, JSON.stringify(await run(read)));
+    }
+    lap('play ' + PLAY); console.log('ERRORS', JSON.stringify(S.errs.slice(0, 12))); await S.browser.close(); return;
+  }
   if (flag('census', false)) { const c = await S.page.evaluate(pageCensus); fs.writeFileSync(path.join(OUT, 'census.json'), JSON.stringify(c, null, 1)); console.log('census →', path.join(OUT, 'census.json')); }
   /* bake squares: --cells "3,-1;2,-1" (or `all`) */
-  const bakeCells = async (list) => {
+  /* THE PIECES A SQUARE REPLACES, one file for the room (`taken.bin`): 'EWTK', the length of a JSON head, the head
+     { v, q, cells: [[cx, cz, n, { lookId: [[piece, material index, kind], …] }], …] }, then every square's keys (4 x int32 a piece) in the head's order */
+  const TKD = path.join(OUT, 'taken');
+  const writeTaken = (index) => {
+    const cells = [], bufs = []; let n = 0;
+    Object.keys(index.cells).forEach((k) => { const jf = path.join(TKD, k.replace(',', '_') + '.json'), bf = path.join(TKD, k.replace(',', '_') + '.bin'); if (!index.cells[k].near || !fs.existsSync(jf) || !fs.existsSync(bf)) return;
+      const J = JSON.parse(fs.readFileSync(jf, 'utf8')), b = fs.readFileSync(bf); if (b.length !== J.n * 16) { console.log('taken table of', k, 'is not whole: left out'); return; }
+      const c = k.split(',').map(Number); cells.push([c[0], c[1], J.n, J.wit]); bufs.push(b); n += J.n; });
+    let jb = Buffer.from(JSON.stringify({ v: 1, q: 4, room: ROOM, cells }), 'utf8'); const pj = (4 - (jb.length % 4)) % 4; if (pj) jb = Buffer.concat([jb, Buffer.alloc(pj, 0x20)]);
+    const head = Buffer.alloc(8); head.write('EWTK', 0, 'latin1'); head.writeUInt32LE(jb.length, 4);
+    const out = Buffer.concat([head, jb].concat(bufs)); fs.writeFileSync(path.join(OUT, 'taken.bin'), out);
+    index.taken = { file: 'taken.bin', bytes: out.length, sha: sha(out).slice(0, 8), pieces: n, cells: cells.length };
+  };
+  const bakeCells = async (list, all) => {
     await run(`window.__ck.snap()`); await sleep(5000);
     const index = fs.existsSync(path.join(OUT, 'index.json')) ? JSON.parse(fs.readFileSync(path.join(OUT, 'index.json'), 'utf8')) : { v: 1, room: ROOM, cellM: 96, cells: {} };
+    fs.mkdirSync(TKD, { recursive: true });
+    /* A SQUARE THAT IS EMPTY NOW LEAVES (review of PR 3019): its row and its files go, so a rebake never keeps what the room no longer holds */
+    const drop = (k, why) => { const t = k.replace(',', '_'); let n = 0; ['c_' + t + '.glb', 'f_' + t + '.glb', 'taken/' + t + '.json', 'taken/' + t + '.bin'].forEach(f => { const a = path.join(OUT, f); if (fs.existsSync(a)) { fs.unlinkSync(a); n++; } }); if (index.cells[k] || n) console.log('square', k, 'left the index (' + why + ', ' + n + ' file(s) removed)'); delete index.cells[k]; };
+    const dropHalf = (k, far, why) => { const f = path.join(OUT, (far ? 'f_' : 'c_') + k.replace(',', '_') + '.glb'); if (fs.existsSync(f)) fs.unlinkSync(f); if (index.cells[k] && index.cells[k][far ? 'far' : 'near']) { delete index.cells[k][far ? 'far' : 'near']; console.log('square', k, far ? 'far' : 'near', 'left the index (' + why + ')'); } if (!far) ['json', 'bin'].forEach(x => { const t = path.join(TKD, k.replace(',', '_') + '.' + x); if (fs.existsSync(t)) fs.unlinkSync(t); }); if (index.cells[k] && !index.cells[k].near && !index.cells[k].far) delete index.cells[k]; };
+    if (all) { const want = new Set(list.map(c => c[0] + ',' + c[1])); Object.keys(index.cells).forEach(k => { if (!want.has(k)) drop(k, 'nothing stands in it any more'); }); }
+    /* THE GAME STANDS STILL FOR THE BAKE (12-21): its frames (seconds each in the cloud) starved the page between two squares; the probe's own hold parks them */
+    await run(`(() => { if (typeof window.__ewRelease === 'function') window.__ewHold = true; })()`);
     for (const [cx, cz] of list) for (const far of [false, true]) {
-      const tag = (far ? 'f_' : 'c_') + cx + '_' + cz; delete GOT[tag];
+      const tag = (far ? 'f_' : 'c_') + cx + '_' + cz, ck = cx + ',' + cz; delete GOT[tag];
       const st = await run(`(async () => { const s = window.__ck.bake({ cx: ${cx}, cz: ${cz}, far: ${far} }); const r = await window.__ck.send(${JSON.stringify(tag)}); return s; })()`);
       if (!GOT[tag] || !GOT[tag].meta) { console.log('NOTHING ARRIVED for', tag); continue; }
-      if (!st.prims && !st.insts && !st.sprites) { console.log(tag, 'empty'); delete GOT[tag]; continue; }
+      if (!st.prims && !st.insts && !st.sprites) { console.log(tag, 'empty'); delete GOT[tag]; dropHalf(ck, far, 'baked empty'); continue; }
       const r = await writeChunk(GOT[tag], path.join(OUT, tag + '.glb')); delete GOT[tag];
       await S.page.evaluate(([tag, ids]) => { window.__ck.keep(tag); window.__ck.ids[tag] = ids; }, [tag, r.ids]); delete r.ids;
-      (index.cells[cx + ',' + cz] || (index.cells[cx + ',' + cz] = {}))[far ? 'far' : 'near'] = r;
+      if (r.taken && !far) { const base = path.join(TKD, cx + '_' + cz); fs.writeFileSync(base + '.bin', r.taken.keys); fs.writeFileSync(base + '.json', JSON.stringify({ n: r.taken.n, q: r.taken.q, wit: r.taken.wit })); r.pieces1 = r.taken.n; r.takenStats = r.taken.stats; }
+      /* a far look no near piece wears could not be dressed by the loader (the far file is made of the near file's own pieces: never expected) */
+      if (far) { const nj = path.join(TKD, cx + '_' + cz + '.json'), NJ = fs.existsSync(nj) ? JSON.parse(fs.readFileSync(nj, 'utf8')) : null, W = NJ ? NJ.wit : {};
+        /* a far look the near table does not know (a glow whose strength moved between the two bakes): its piece is found in the near table by its place */
+        if (NJ && r.taken && r.lookIds.some(id => !W[id])) { const nb = fs.readFileSync(path.join(TKD, cx + '_' + cz + '.bin')), nk = new Int32Array(Uint8Array.from(nb).buffer), at = new Map(); for (let i = NJ.n - 1; i >= 0; i--) at.set(nk[i * 4] + ',' + nk[i * 4 + 1] + ',' + nk[i * 4 + 2] + ',' + nk[i * 4 + 3], i);
+          const fk = new Int32Array(Uint8Array.from(r.taken.keys).buffer); let add = 0;
+          r.lookIds.forEach(id => { if (W[id] || !r.taken.wit[id]) return; r.taken.wit[id].forEach(w => { const e = at.get(fk[w[0] * 4] + ',' + fk[w[0] * 4 + 1] + ',' + fk[w[0] * 4 + 2] + ',' + fk[w[0] * 4 + 3]); if (e != null) { (W[id] || (W[id] = [])).push([e, w[1], w[2]]); add++; } }); });
+          if (add) fs.writeFileSync(nj, JSON.stringify(NJ)); }
+        const miss = r.lookIds.filter(id => !W[id]); if (miss.length) r.bad = (r.bad || []).concat(miss.map(id => 'far look ' + id + ' has no piece in the near table')); }
+      delete r.taken; delete r.lookIds;
+      (index.cells[ck] || (index.cells[ck] = {}))[far ? 'far' : 'near'] = r;
       console.log(tag, JSON.stringify(r));
     }
+    await run(`(() => { if (typeof window.__ewRelease === 'function') window.__ewRelease(); })()`);
+    writeTaken(index);
+    /* THE STAMP: what the room was built from at this bake (the game's loader compares it: a city that changed is drawn the old way until baked again) */
+    { const stp = await run(`ThreeRenderer.chunks('stamp')`); if (index.stamp && index.stamp !== stp && !all) console.log('THE CITY CHANGED SINCE THE OTHER SQUARES WERE BAKED (stamp ' + index.stamp + ' -> ' + stp + '): bake --cells=all'); index.stamp = stp; }
+    if (all) index.complete = true; else if (!index.complete) index.complete = false;
     index.at = new Date().toISOString(); fs.writeFileSync(path.join(OUT, 'index.json'), JSON.stringify(index, null, 1));
+    console.log('index:', Object.keys(index.cells).length, 'squares ·', JSON.stringify(index.taken), index.complete ? '· the whole room' : '· PART of the room');
   };
   const parseCells = async (s) => s === 'all' ? run(`window.__ck.cells()`) : String(s).split(';').filter(Boolean).map(c => c.split(',').map(Number));
-  let baked = []; if (flag('cells', false)) { baked = await parseCells(flag('cells', '')); await bakeCells(baked); }
+  let baked = []; if (flag('cells', false)) { baked = await parseCells(flag('cells', '')); await bakeCells(baked, flag('cells', '') === 'all'); }
   /* --proof [--views=<file.json>]: each view four times (the live city, the baked squares' pieces taken out, the chunk FILES read back in their place, the live
      city again), the clock held; then the count of pixels that differ and a side-by-side picture a view (live | chunk | where they differ) */
   const proof = async (cells, views) => {
@@ -254,7 +312,7 @@ async function writeChunk(got, file) {
     for (;;) {
       if (fs.existsSync(path.join(OUT, 'stop'))) { fs.unlinkSync(path.join(OUT, 'stop')); break; }
       if (fs.existsSync(cf)) { const code = fs.readFileSync(cf, 'utf8'); fs.unlinkSync(cf); let r;
-        try { const bk = /^\/\/ bake (\S+)/.exec(code); if (bk) { await bakeCells(await parseCells(bk[1])); r = 'baked'; } else r = await run(code); } catch (e) { r = { error: String(e && e.stack || e).slice(0, 2000) }; }
+        try { const bk = /^\/\/ bake (\S+)/.exec(code); if (bk) { await bakeCells(await parseCells(bk[1]), bk[1] === 'all'); r = 'baked'; } else r = await run(code); } catch (e) { r = { error: String(e && e.stack || e).slice(0, 2000) }; }
         const m = /^\/\/ shot (\S+)/.exec(code); if (m) { try { await S.page.screenshot({ path: path.join(OUT, m[1]), timeout: 180000 }); } catch (e) { r = { r, shotError: String(e.message).slice(0, 200) }; } }
         fs.writeFileSync(path.join(OUT, 'cmd.out.json'), JSON.stringify(r === undefined ? null : r, null, 1)); console.log('ran cmd', JSON.stringify(r === undefined ? null : r).slice(0, 300)); }
       await sleep(400);

@@ -16205,7 +16205,7 @@
             const fill = half ? 'rgba(6,19,10,0.88)' : 'var(--ew-se-fill, #2ecc71)';
             const mark = half ? 'var(--ew-se-fill, #2ecc71)' : 'var(--ew-se-mark, #06130a)';
             const ring = half ? `calc(${lw} + 1px) solid var(--ew-se-fill, #2ecc71)` : `${lw} solid var(--ew-se-line, #ffffff)`;
-            return `<span class="ew-se-bang${half ? ' ew-se-half' : ''}" title="${half ? '+1 AP back (a resistance takes 1 off the press)' : '+2 AP back (the press)'}" style="display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;`
+            return `<span class="ew-se-bang${half ? ' ew-se-half' : ''}" title="${half ? '+1 AP back (a super effective type alone, or a resistance takes 1 off the press)' : '+2 AP back (the press)'}" style="display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;`
                 + `width:${sz};height:${sz};border-radius:var(--ew-se-rad, 50%);background:${fill};color:${mark};`
                 + `border:${ring};font-family:Inter,system-ui,sans-serif;font-weight:900;font-size:calc(${sz} * 0.72);line-height:1;`
                 + 'vertical-align:middle;flex:none;text-shadow:none;'
@@ -18002,7 +18002,7 @@
                     const ev = _tutSince('attack', e => (!uid || e.uid === uid) && (!g.target || e.tid === _tutId(g.target)) && (!g.arc || e.arc === g.arc));
                     return !!ev && !busy;
                 }
-                case 'press': return !!_tutSince('press', e => (!uid || e.uid === uid) && (!g.outcome || e.outcome === g.outcome || (g.outcome === 'weak' && e.outcome === 'weakCrit'))) && !busy;
+                case 'press': return !!_tutSince('press', e => (!uid || e.uid === uid) && (!g.outcome || e.outcome === g.outcome || (g.outcome === 'weak' && (e.outcome === 'weakCrit' || e.outcome === 'half')))) && !busy;
                 case 'spell': return !!_tutSince('spell', e => (!uid || e.uid === uid) && (!g.spellId || e.spellId === g.spellId)) && !busy;
                 case 'item': return !!_tutSince('item', e => !uid || e.uid === uid) && !busy;
                 case 'inspect': return !!_tutSince('inspect', e => !uid || e.uid === uid) && !busy;

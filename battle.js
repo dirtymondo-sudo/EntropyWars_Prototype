@@ -51372,6 +51372,7 @@
            applyPressTurn below; turn termination stays owned by
            unitFinished/endUnitIfDone. */
         const PRESS_REFUND_AP       = 2;   // AP one press grants (a weakness, a status combo — mondo 2026-10-23)
+        const PRESS_TYPE_AP         = 1;   // AP a super effective TYPE alone is worth (mondo 2026-12-20: +1; type + element weak = +2)
         const PRESS_CRIT_REFUND_AP  = 2;   // AP a critical hit grants (mondo 2026-10-23: "lets make crits allow 2 ap instead of 1"; was +1 since 2026-10-21)
         const PRESS_MISS_PENALTY_AP = 1;   // extra AP drained on miss/dodge (post-press swings)
         const PRESS_MAX_BONUS_AP    = 2;   // total press AP per unit per turn → ONE +2 press; extras vent to entropy
@@ -52500,9 +52501,14 @@
             const typeRes = typeTier < 0;
             const srcCrit = !!(hit && hit.isCrit);
             const nSrc = (typeTier > 0 ? 1 : 0) + (aff === 'weak' ? 1 : 0) + (hit && hit.combo ? 1 : 0) + (srcCrit ? 1 : 0);
+            /* THE TYPE PAYS +1 (mondo 2026-12-20, the fair matchups plan: "+1 ap is fine, but that means if a spell is double
+               super effective, it will give back 2 right?"): a super effective TYPE is worth +1 AP, an element weakness, a
+               status combo and a crit +2 each. A hit's sources add up to the +2 press (type + element weak = +2); every AP
+               of worth past +2 vents to the Entropy Gauge (applyPressTurn). Resistances come off the press as before. */
+            const worth = (typeTier > 0 ? PRESS_TYPE_AP : 0) + ((nSrc - (typeTier > 0 ? 1 : 0)) * PRESS_REFUND_AP);
             const resists = (typeRes ? 1 : 0) + (aff === 'resist' ? 1 : 0);
-            const r = nSrc ? Math.max(0, PRESS_REFUND_AP - resists) : (typeRes ? -1 : 0);
-            return { typeTier, block, typeRes, srcCrit, nSrc, resists, r };
+            const r = nSrc ? Math.max(0, Math.min(PRESS_REFUND_AP, worth) - resists) : (typeRes ? -1 : 0);
+            return { typeTier, block, typeRes, srcCrit, nSrc, worth, resists, r };
         }
         function _pressOutcomeForHit(hit) {
             if (!hit) return PRESS_OUTCOME.NORMAL;
@@ -52545,6 +52551,17 @@
             return PRESS_OUTCOME.NORMAL;
         }
 
+        /* the AP of worth past the +2 press on the hit that pays it (THE TYPE PAYS +1): vents to the Entropy Gauge */
+        function _pressBestExtraAp(ctx) {
+            const hits = Array.isArray(ctx) ? ctx : [ctx];
+            let bestR = -Infinity, x = 0;
+            for (const h of hits) {
+                if (!h || h.evaded) continue;
+                const i = _pressHitInfo(h);
+                if (!i.block && i.nSrc && i.r > bestR) { bestR = i.r; x = Math.max(0, i.worth - PRESS_REFUND_AP); }
+            }
+            return x;
+        }
         /* how many sources the hit that pays the press carries (the best non-blocked hit; resolvePressOutcome's pick) */
         function _pressBestSources(ctx) {
             const hits = Array.isArray(ctx) ? ctx : [ctx];
@@ -52593,6 +52610,8 @@
                weakness, status combo, crit) vents a press's worth of AP (PRESS_REFUND_AP) into the gauge. Was: only a
                crit on top of another source did (WEAK_CRIT). opts.hits = the judged hits (the tally reads them too). */
             const _extraSrc = (opts.hits ? Math.max(0, _pressBestSources(opts.hits) - 1) : (outcome === PRESS_OUTCOME.WEAK_CRIT ? 1 : 0));
+            /* THE TYPE PAYS +1 (12-20): what vents is the AP of worth past the +2 press (a type source is worth 1, the rest 2) */
+            const _extraAp = (opts.hits ? _pressBestExtraAp(opts.hits) : _extraSrc * PRESS_REFUND_AP);
             let want = 0;
             if (outcome === PRESS_OUTCOME.WEAK_CRIT) want = PRESS_REFUND_AP;   // its second source is one of the extras
             else if (outcome === PRESS_OUTCOME.WEAK) want = PRESS_REFUND_AP;
@@ -52650,12 +52669,13 @@
                Banked refunds trickle a little charge too. Refunds forfeited to
                an earlier miss/resist (the penalty lockout above) do NOT vent —
                a sloppy turn shouldn't farm entropy off its own mistakes. */
-            const overflow = (want - _refundIfPerfect) + _extraSrc * PRESS_REFUND_AP;
+            const overflow = (want - _refundIfPerfect) + _extraAp;
             if (overflow > 0) {
                 const _g0 = getEntropyGauge(unit.player);
                 addEntropy(unit.player, overflow * ENTROPY_PTS.pressOverflowAP, 'pressOverflow', unit);
                 result.entropyOverflow = overflow;
                 result.extraSources = _extraSrc;
+                result.extraAp = _extraAp;
                 result.entropyGained = Math.max(0, getEntropyGauge(unit.player) - _g0);   // what the gauge took (it pins when full)
             }
             if (refund > 0) {
@@ -52742,18 +52762,30 @@
                 if (typeRes) rows.push({ k: 'typeRes', label: 'RESISTED', mult: nm('typeRes'), ap: ap < 0 ? ap : 0 });
             } else if (src.length) {
                 const resN = (typeRes ? 1 : 0) + (elemResHit ? 1 : 0);
-                const expected = Math.max(0, PRESS_REFUND_AP - resN);
-                const perSrc = _AP_TALLY_ENT_PER_SRC();
-                const vented = !res.pressed && !res.pressDenied && (res.entropyOverflow || 0) > (res.extraSources || 0) * PRESS_REFUND_AP;
+                /* THE TYPE PAYS +1 (12-20): each source shows its own worth (type 1, the rest 2) until the +2 press is full;
+                   the worth past it pays Entropy (8 a point) */
+                const worthOf = (r) => r.k === 'type' ? PRESS_TYPE_AP : PRESS_REFUND_AP;
+                const press = Math.min(PRESS_REFUND_AP, src.reduce((a, r) => a + worthOf(r), 0));
+                const expected = Math.max(0, press - resN);
+                const extraAp = (res.extraAp != null) ? res.extraAp : (res.extraSources || 0) * PRESS_REFUND_AP;
+                const vented = !res.pressed && !res.pressDenied && (res.entropyOverflow || 0) > extraAp;
+                let room = press;   // the AP the press pays, handed out in reading order
                 src.forEach((r, k) => {
-                    if (k === 0) {
-                        if (vented) { r.ent = entTake(Math.max(0, expected) * ENTROPY_PTS.pressOverflowAP); if (!r.ent) r.note = 'GAUGE FULL'; }
-                        else if (res.pressDenied && !res.pressed) r.note = 'NO PRESS';
-                        else r.ap = PRESS_REFUND_AP;
-                    } else { r.ent = entTake(perSrc); if (!r.ent) r.note = (res.pressDenied && !res.entropyOverflow) ? 'NO PRESS' : 'GAUGE FULL'; }
+                    const w = worthOf(r);
+                    if (vented || (res.pressDenied && !res.pressed)) {
+                        if (k === 0) {
+                            if (vented) { r.ent = entTake(Math.max(0, expected) * ENTROPY_PTS.pressOverflowAP); if (!r.ent) r.note = 'GAUGE FULL'; }
+                            else r.note = 'NO PRESS';
+                        } else { r.ent = entTake(w * ENTROPY_PTS.pressOverflowAP); if (!r.ent) r.note = (res.pressDenied && !res.entropyOverflow) ? 'NO PRESS' : 'GAUGE FULL'; }
+                    } else {
+                        const give = Math.min(w, room);
+                        room -= give;
+                        if (give > 0) r.ap = give;
+                        if (w - give > 0) { r.ent = entTake((w - give) * ENTROPY_PTS.pressOverflowAP); if (!r.ent && !give) r.note = 'GAUGE FULL'; }
+                    }
                     rows.push(r);
                 });
-                const shown0 = rows[0] && rows[0].ap ? rows[0].ap : 0;
+                const shown0 = rows.reduce((a, r) => a + (r.ap > 0 ? r.ap : 0), 0);   // the press the rows hand out (type +1 + element +1 = +2)
                 let run = shown0;
                 if (shown0) {
                     if (typeRes) { rows.push({ k: 'typeRes', label: 'RESISTED', mult: nm('typeRes'), ap: -1 }); run -= 1; }
