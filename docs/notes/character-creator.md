@@ -2092,8 +2092,8 @@ Plan + mock-ups first, his OK 12-21 ("yeah let's do all of that"): pictures on e
   lids, so they follow the sliders, a sculpted head and the blink. Sharp rigs only; elsewhere the drawn layer as before. Colour = vertex colours
   (black, or the lash colour pick). Off: `window.EW_NO_REAL_LASHES`. The preset wears Mesh lashes 4.
 - THE SMALL MOUTH: talk and emote moves of the mouth and jaw are worn at 60 % on this shape (`gmF` in faceLabTick), else the lower lip pulls into a V.
-- KNOWN: a fully shut lid shows a dark fold for the blink's 40 ms; a wide open mouth is still pointed. CHECKED in Chromium WebGL2 only: front, turned,
-  side, blink, mild smile, two hairs, the default female. Not checked: WebGPU, the other bodies.
+- KNOWN: a fully shut lid shows a dark fold for the blink's 40 ms; a wide open mouth is still pointed. CHECKED in Chromium WebGL2 and once in Firefox WebGPU (cloud): front, turned,
+  side, blink, mild smile, two hairs, the default female and male. Not checked: the other bodies.
 
 ## THE GAME FACE, PASS 2 (2026-12-21, mondo: "let's do another pass, looks too uncanny" + a side picture: "side profile too")
 - WHY IT WAS UNCANNY: pass 1 was fitted from the front only. From the side the nose stood 8 mm off a flat face, the mouth and chin were
