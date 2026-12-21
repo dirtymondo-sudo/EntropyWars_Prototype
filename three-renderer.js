@@ -71977,6 +71977,21 @@ const ThreeRenderer = (function () {
         };
         fetch(_asNetUrl(url)).then(function (r) { return r.ok ? r.json() : null; }).then(done, function () { done(null); });
     }
+    /* THE REAL LASHES (2026-12-21): the "Mesh lashes" as hairs (lash_mesh.json, bake-lash-mesh.py), loaded once. cb(data | null) */
+    var _ccLashMesh = null, _ccLashMeshWait = null;
+    function _ccLoadLashMesh(url, cb) {
+        if (_ccLashMesh) { cb(_ccLashMesh); return; }
+        if (_ccLashMesh === false || typeof fetch !== 'function') { cb(null); return; }
+        if (_ccLashMeshWait) { _ccLashMeshWait.push(cb); return; }
+        _ccLashMeshWait = [cb];
+        var done = function (d) {
+            _ccLashMesh = d && d.eyes && d.styles ? d : false;
+            if (!_ccLashMesh) console.warn('[ThreeRenderer] lash mesh failed', url);
+            var w = _ccLashMeshWait; _ccLashMeshWait = null;
+            for (var i = 0; i < w.length; i++) { try { w[i](_ccLashMesh || null); } catch (e) { console.warn('[ThreeRenderer] lash mesh', e); } }
+        };
+        fetch(_asNetUrl(url)).then(function (r) { return r.ok ? r.json() : null; }).then(done, function () { done(null); });
+    }
     /* THE LID LASHES (2026-11-03): an MPFB body's stock sheet with its own lashes drawn on the eyelids (sprites.js
        getMhOwnLashLayer: [url, box in the 1024 sheet]), made once per stock map + lash and shared by every unit wearing it (never
        disposed). cb(texture | null): null = the stock sheet stays (no image to draw from, the PNG failed). */
@@ -73683,7 +73698,7 @@ const ThreeRenderer = (function () {
     /* THE DRESSED REVEAL (2026-11-05, mondo: "the mpfb bodies load naked before the clothes come on. Wtf is the point of the
        manifesting loading symbol if youre just gonna flash a god damn naked body"): the shared loaders, kept here so the rig
        below can count every load it starts (its own loaders of the same names wrap these). */
-    var _ccShared = { wear: _ccLoadWear, hair: _ccLoadHair, wings: _ccLoadWings, image: _ccLoadImage, fabric: _ccLoadFabric, eye: _ccLoadEyeProxy, lash: _ccOwnLashMap };
+    var _ccShared = { wear: _ccLoadWear, hair: _ccLoadHair, wings: _ccLoadWings, image: _ccLoadImage, fabric: _ccLoadFabric, eye: _ccLoadEyeProxy, lash: _ccOwnLashMap, lashMesh: _ccLoadLashMesh };
     var CC_DRESS_MAX_MS = 20000;   // a load that never answers still lets the body show after this
     function _createAppearanceRig(root, initial, unmanagedColor, rigOpts) {
         var rigSharp = !!(rigOpts && rigOpts.sharp);   // THE SHARP FACES (12-14): the 2048 px look from the first sheet on
@@ -73726,6 +73741,7 @@ const ThreeRenderer = (function () {
         function _ccLoadImage(url, cb) { return _ccShared.image(url, dressHold(cb)); }
         function _ccLoadFabric(url, unmanaged, cb) { return _ccShared.fabric(url, unmanaged, dressHold(cb)); }
         function _ccLoadEyeProxy(url, cb) { return _ccShared.eye(url, dressHold(cb)); }
+        function _ccLoadLashMesh(url, cb) { return _ccShared.lashMesh(url, dressHold(cb)); }
         function _ccOwnLashMap(S, lash, cb) { return _ccShared.lash(S, lash, dressHold(cb)); }
         var targets = [];
         /* THE MPFB BODIES (2026-11-01, mondo: "base the character creator around these models"): an MPFB body (bake-mpfb.py,
@@ -74403,6 +74419,9 @@ const ThreeRenderer = (function () {
                 shells.eyes = shell('eyes', material({ roughness: 0.3, side: THREE.FrontSide, vertexColors: true, alphaTest: 0.5 }));
                 shells.eyes.geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(0), 3));
                 shells.eyes.visible = false;
+                shells.lash = shell('lash', material({ roughness: 1, side: THREE.DoubleSide, vertexColors: true }));   // THE REAL LASHES (lashWrite)
+                shells.lash.geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(0), 3));
+                shells.lash.visible = false;
             }
             var part = { jig: jig, faceMorph: faceMorph, fmAll: fmAll, fmDict0: fmAll ? fmDict : null, stock: !!stockSkin, stockMap: stockSkin, mpfbBody: stockSkin ? mesh.name.replace(/^mpfb_/, '').replace(/[._]\d+$/, '') : null, tw: TW, body: mesh, top: shells.top, bottom: shells.bottom, face: shells.face, shells: shells,
                 shell: shell, src: src, ids: ids, count: pos.count, Q: Q, weld: weld, repCount: repCount, adjOff: adjOff, adjIdx: adjIdx, triNbr: triNbr, height: H, minY: minY, headTris: headTris, headMask: headMask, faceUv: _ccFaceUv(Q, pos.count), landmarks: face, headBone: headBone,
@@ -76873,12 +76892,15 @@ const ThreeRenderer = (function () {
             part.buffers = buffers;
             LAYERS.forEach(function (L, index) {
                 var mesh = index === 0 ? part.body : part.shells[L.name], b = buffers[index], n = L.base;
+                var smooth = null;
+                if (index === 0 && part.stock && (rigSharp || part.sharp) && !part.headOff) { try { smooth = headSmooth(part, b, n, (L.uv || (L.fr || FR0).uv), P, si, sw); } catch (e) { console.warn('[ThreeRenderer] smooth head failed', e); } }   // THE SMOOTH HEAD
                 writeGeometry(mesh.geometry, b, n, L.uv || (L.fr || FR0).uv, si, sw);
                 mesh._ewColBase = n;   // THE CLOTH COLLISION: vertex i < n is skin vertex i stood off
-                if (index === 0 && part.faceMorph) faceMorphWrite(mesh, part.faceMorph, n, b.xCount);   // THE IDLE FACE
+                if (index === 0 && part.faceMorph) faceMorphWrite(mesh, part.faceMorph, n, b.xCount, smooth);   // THE IDLE FACE
                 mesh.visible = b.index.length > 0;
             });
             try { eyePackWrite(part, P, si, sw, eyeOn); } catch (e) { console.warn('[ThreeRenderer] eye pack mesh failed', e); }   // THE EYE PACK
+            try { lashWrite(part, P, si, sw); } catch (e) { console.warn('[ThreeRenderer] real lashes failed', e); }   // THE REAL LASHES
             /* rev 12: A COAT HANGS FROM THE HIPS — a shell that stops at the hips (a coat, a trench, a parka) rode the skin's own
                weights down to its hem, so in a walk (and the idle stance) its back wrapped each buttock as the thigh swung it and
                its hem stood out over the tail (a lathe hanging from the hips) as a shelf. The shell's weights — and its buttons'
@@ -77841,6 +77863,106 @@ const ThreeRenderer = (function () {
             } else { mesh.morphTargetInfluences = undefined; mesh.morphTargetDictionary = undefined; }
             mesh.visible = true;
         }
+        /* THE REAL LASHES (2026-12-21, mondo on the game face: "there ARE separate eyelash models in the character creator"): the
+           "Mesh lashes" picks are Mindfront's modelled hairs, but they were only ever drawn flat on the lids (an eye is ~55 texels
+           wide). On a rig whose face fills the screen (`sharp`: the creator's stage, the portraits) the hairs themselves stand on
+           the lids: lash_mesh.json holds each hair's root, middle and tip in the frame of the lid's front edge (along the rim,
+           away from the eyeball, across), so they follow the face sliders, a sculpted face and, through the same face shapes
+           worked out hair by hair, the blink. A small rig keeps the drawn ones. Kill-switch: window.EW_NO_REAL_LASHES = true. */
+        function lashFrames(part, P, E) {   // the lid's front edge on this skin: points, frames, the eye's size against MakeHuman's
+            var m = E.vi.length, L = new Float32Array(m * 3), F = new Float32Array(m * 9), C = [0, 0, 0], lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9], i, k;
+            for (i = 0; i < E.bi.length; i++) for (k = 0; k < 3; k++) { var bv = P[E.bi[i] * 3 + k]; if (bv < lo[k]) lo[k] = bv; if (bv > hi[k]) hi[k] = bv; }
+            for (k = 0; k < 3; k++) C[k] = (lo[k] + hi[k]) / 2;
+            for (i = 0; i < m; i++) for (k = 0; k < 3; k++) L[i * 3 + k] = P[E.vi[i] * 3 + k];
+            for (i = 0; i < m; i++) {
+                var a = (i + m - 1) % m * 3, b = (i + 1) % m * 3, tx = L[b] - L[a], ty = L[b + 1] - L[a + 1], tz = L[b + 2] - L[a + 2], tl = Math.sqrt(tx * tx + ty * ty + tz * tz) || 1;
+                tx /= tl; ty /= tl; tz /= tl;
+                var rx = L[i * 3] - C[0], ry = L[i * 3 + 1] - C[1], rz = L[i * 3 + 2] - C[2], d = rx * tx + ry * ty + rz * tz; rx -= d * tx; ry -= d * ty; rz -= d * tz;
+                var rl = Math.sqrt(rx * rx + ry * ry + rz * rz) || 1; F.set([tx, ty, tz, rx / rl, ry / rl, rz / rl], i * 9);
+            }
+            return { L: L, F: F, s: Math.max(0.5, Math.min(2, (hi[0] - lo[0]) / 2 / E.r)) };
+        }
+        function lashPoints(D, S, W, out, scale) {   // every hair's points: root, 1/3, 2/3, tip along its curve, three corners each
+            var u = D.unit, n = S.n, at = S.at, p = S.p, q = 0;
+            for (var h = 0; h < n; h++) {
+                var e = at[h * 2] / 100 | 0, i = at[h * 2] - e * 100, t = at[h * 2 + 1] / 100, w = W[e], L = w.L, F = w.F, m = L.length / 3, j = (i + 1) % m, k, c, s = w.s * u, o = [0, 0, 0], T = [0, 0, 0], R = [0, 0, 0];
+                for (k = 0; k < 3; k++) { o[k] = L[i * 3 + k] * (1 - t) + L[j * 3 + k] * t; T[k] = F[i * 9 + k] * (1 - t) + F[j * 9 + k] * t; R[k] = F[i * 9 + 3 + k] * (1 - t) + F[j * 9 + 3 + k] * t; }
+                var l = Math.sqrt(T[0] * T[0] + T[1] * T[1] + T[2] * T[2]) || 1; T[0] /= l; T[1] /= l; T[2] /= l;
+                var dd = R[0] * T[0] + R[1] * T[1] + R[2] * T[2]; R[0] -= dd * T[0]; R[1] -= dd * T[1]; R[2] -= dd * T[2]; l = Math.sqrt(R[0] * R[0] + R[1] * R[1] + R[2] * R[2]) || 1; R[0] /= l; R[1] /= l; R[2] /= l;
+                var B = [T[1] * R[2] - T[2] * R[1], T[2] * R[0] - T[0] * R[2], T[0] * R[1] - T[1] * R[0]], a = h * 9, X = [];
+                for (c = 0; c < 3; c++) for (k = 0; k < 3; k++) X.push(o[k] + s * (p[a + c * 3] * T[k] + p[a + c * 3 + 1] * R[k] + p[a + c * 3 + 2] * B[k]));
+                var dx = X[6] - X[0], dy = X[7] - X[1], dz = X[8] - X[2], dl = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1;   // the hair's own cross-section: along the rim + square to both
+                var vx = dy * T[2] - dz * T[1], vy = dz * T[0] - dx * T[2], vz = dx * T[1] - dy * T[0], vl = Math.sqrt(vx * vx + vy * vy + vz * vz) || 1; vx /= vl; vy /= vl; vz /= vl;
+                for (c = 0; c < 4; c++) {
+                    var f = c / 3, f0 = (1 - f) * (1 - 2 * f), f1 = 4 * f * (1 - f), f2 = f * (2 * f - 1), rad = [0.13, 0.115, 0.08, 0.012][c] * 1e-3 * w.s * scale;   // (a parabola through the three points)
+                    for (var g = 0; g < 3; g++) { var ca = Math.cos(g * 2.0944) * rad, sa = Math.sin(g * 2.0944) * rad; for (k = 0; k < 3; k++) out[q++] = X[k] * f0 + X[3 + k] * f1 + X[6 + k] * f2 + ca * T[k] + sa * (k === 0 ? vx : k === 1 ? vy : vz); }
+                }
+            }
+        }
+        function lashWrite(part, P, si, sw) {
+            var mesh = part.shells && part.shells.lash, D = _ccLashMesh, S = D && part.lashStyle && D.styles[part.lashStyle];
+            if (!mesh) return;
+            var ba = part.src.attributes._base_index;
+            if (!S || !ba || part.headOff) { mesh.visible = false; return; }
+            if (!part.lashEyes) {
+                var at = new Map(), i0; for (i0 = 0; i0 < part.count; i0++) if (!at.has(ba.array[i0])) at.set(ba.array[i0], i0);
+                part.lashEyes = D.eyes.map(function (E) { return { vi: E.rim.map(function (b) { return at.get(b); }), bi: E.ball.map(function (b) { return at.get(b); }).filter(function (v) { return v !== undefined; }), r: E.r }; });
+                if (part.lashEyes.some(function (E) { return E.vi.some(function (v) { return v === undefined; }) || !E.bi.length; })) { console.warn('[ThreeRenderer] real lashes: this body does not fit'); part.lashEyes = false; }
+            }
+            if (!part.lashEyes) { mesh.visible = false; return; }
+            var n = S.n, nv = n * 12, pos = new Float32Array(nv * 3), sIdx = new Uint16Array(nv * 4), sWgt = new Float32Array(nv * 4), nrm = new Float32Array(nv * 3), ix = new Uint32Array(n * 54), h, c, g, k, q = 0;
+            var W0 = part.lashEyes.map(function (E) { return lashFrames(part, P, E); });
+            lashPoints(D, S, W0, pos, 1);
+            for (h = 0; h < n; h++) {
+                var E = part.lashEyes[S.at[h * 2] / 100 | 0], v = E.vi[S.at[h * 2] % 100], b = h * 12;
+                for (c = 0; c < 12; c++) {
+                    for (k = 0; k < 4; k++) { sIdx[(b + c) * 4 + k] = si[v * 4 + k]; sWgt[(b + c) * 4 + k] = sw[v * 4 + k]; }
+                    var r0 = c - c % 3, mx = (pos[(b + r0) * 3] + pos[(b + r0 + 1) * 3] + pos[(b + r0 + 2) * 3]) / 3, my = (pos[(b + r0) * 3 + 1] + pos[(b + r0 + 1) * 3 + 1] + pos[(b + r0 + 2) * 3 + 1]) / 3, mz = (pos[(b + r0) * 3 + 2] + pos[(b + r0 + 1) * 3 + 2] + pos[(b + r0 + 2) * 3 + 2]) / 3;
+                    var ex = pos[(b + c) * 3] - mx, ey = pos[(b + c) * 3 + 1] - my, ez = pos[(b + c) * 3 + 2] - mz, el = Math.sqrt(ex * ex + ey * ey + ez * ez) || 1; nrm[(b + c) * 3] = ex / el; nrm[(b + c) * 3 + 1] = ey / el; nrm[(b + c) * 3 + 2] = ez / el;
+                }
+                for (c = 0; c < 3; c++) for (g = 0; g < 3; g++) { var g1 = (g + 1) % 3, a0 = b + c * 3; ix[q++] = a0 + g; ix[q++] = a0 + g1; ix[q++] = a0 + 3 + g1; ix[q++] = a0 + g; ix[q++] = a0 + 3 + g1; ix[q++] = a0 + 3 + g; }
+            }
+            var G = mesh.geometry;
+            if (G.attributes.position) G.dispose();
+            G.morphAttributes = {};
+            G.setAttribute('position', new THREE.BufferAttribute(pos, 3)); G.setAttribute('normal', new THREE.BufferAttribute(nrm, 3)); G.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(nv * 2), 2));
+            G.setAttribute('skinIndex', new THREE.BufferAttribute(sIdx, 4)); G.setAttribute('skinWeight', new THREE.BufferAttribute(sWgt, 4));
+            G.setIndex(new THREE.BufferAttribute(ix, 1)); G.computeBoundingBox(); G.computeBoundingSphere();
+            lashPaint(part);
+            var fm = part.faceMorph;
+            if (fm) {
+                // the face's own shapes on the hairs: the lid's edge as each shape leaves it, the hairs stood on it again
+                G.morphAttributes.position = fm.arrays.map(function (A, m) {
+                    var f = new Float32Array(nv * 3), moved = false, PM = null;
+                    part.lashEyes.forEach(function (E) { E.vi.concat(E.bi).forEach(function (v) { for (var k2 = 0; k2 < 3; k2++) { var dv = fm.rel ? A[v * 3 + k2] : A[v * 3 + k2] - part.src.attributes.position.array[v * 3 + k2]; if (Math.abs(dv) > 1e-6) moved = true; } }); });
+                    if (moved) {
+                        PM = { };   // (only the rim moves the hairs: a glance turns the ball, not the lid's frame, so the ball stays at rest)
+                        part.lashEyes.forEach(function (E) { E.vi.forEach(function (v) { for (var k3 = 0; k3 < 3; k3++) PM[v * 3 + k3] = P[v * 3 + k3] + (fm.rel ? A[v * 3 + k3] : A[v * 3 + k3] - part.src.attributes.position.array[v * 3 + k3]); }); E.bi.forEach(function (v) { for (var k4 = 0; k4 < 3; k4++) if (PM[v * 3 + k4] === undefined) PM[v * 3 + k4] = P[v * 3 + k4]; }); });
+                        lashPoints(D, S, part.lashEyes.map(function (E) { return lashFrames(part, PM, E); }), f, 1);
+                        if (fm.rel) for (var z = 0; z < f.length; z++) f[z] -= pos[z];
+                    } else if (!fm.rel) f.set(pos);
+                    var at2 = new THREE.BufferAttribute(f, 3); at2.name = fm.names[m]; return at2;
+                });
+                G.morphTargetsRelative = fm.rel;
+                mesh.updateMorphTargets();
+                if (part.body.morphTargetInfluences && part.body.morphTargetInfluences.length === fm.names.length) mesh.morphTargetInfluences = part.body.morphTargetInfluences;
+            } else { mesh.morphTargetInfluences = undefined; mesh.morphTargetDictionary = undefined; }
+            mesh.visible = true;
+        }
+        function lashPaint(part) {   // (the colour on the vertices: a stage's own material copy keeps those, see THE COLOURS ON THE VERTICES)
+            var g = part.shells.lash.geometry, n = g.attributes.position.count, at = g.attributes.color, c = color(part.lashTint || '#0d0908');
+            if (!at || at.count !== n) { at = new THREE.BufferAttribute(new Float32Array(n * 3), 3); g.setAttribute('color', at); }
+            for (var i = 0; i < n; i++) { at.array[i * 3] = c.r; at.array[i * 3 + 1] = c.g; at.array[i * 3 + 2] = c.b; }
+            at.needsUpdate = true;
+        }
+        /* the pick: part.lashStyle (read by the shape key and rebuildGeometry); true = the hairs are worn, so the sheet leaves the drawn ones out */
+        function setLashMesh(part, a) {
+            var row = part.stock && part.sharp && part.shells.lash && !(typeof window !== 'undefined' && window.EW_NO_REAL_LASHES) && typeof getMhLashMesh === 'function' ? getMhLashMesh(a) : null;
+            part.lashStyle = row ? row.id : null;
+            if (row && !_ccLashMesh && _ccLashMesh !== false) _ccLoadLashMesh(row.url, function (d) { if (d && alive && part.lashStyle && !state.inUpdate && state.last) { state.shapeKey = null; update(state.last); } });
+            if (row) { part.lashTint = a.lashTint === 'pick' && a.lashColor ? a.lashColor : '#0d0908'; lashPaint(part); }
+            return !!(row && _ccLashMesh && _ccLashMesh.styles[row.id] && part.lashEyes !== false);
+        }
         /* the pick: part.eyePack (read by the shape key and rebuildGeometry, so the mesh comes and goes with it); the mesh JSON on
            first use (then the geometry pass again); the PNGs onto the eye mesh's CURRENT material (the board may have swapped ours
            for its Lambert copy: that one glows with the body's emissive, so the eyes do too) */
@@ -77869,10 +77991,126 @@ const ThreeRenderer = (function () {
             _ccLoadImage(_asNetUrl(ep.map), function (img) { imgs.map = img; apply(); });
             if (ep.normal) _ccLoadImage(_asNetUrl(ep.normal), function (img) { imgs.normal = img; apply(); });
         }
-        function faceMorphWrite(mesh, fm, N, extra) {
-            var g = mesh.geometry, total = N + (extra || 0);
+        /* THE SMOOTH HEAD (2026-12-21, mondo on the game face: "it still looks really rough and chunky"): an MPFB head is ~5,000
+           vertices, 3-4 mm apart on the face and up to 2 cm on the skull, so close up its outline and its lips were straight
+           pieces. On a rig whose face fills the screen (the creator's stage, the portraits: `sharp`) every head triangle is cut
+           finer: each edge's middle is put on the curve its two ends' normals describe (the cubic of a PN triangle), so the
+           shape's own vertices stay where they are and the hair, the hats, the eyes and the sliders need no change. The new
+           vertices go on the end of the body's own buffers (`b.x*`), their skin weights and face shapes are their two ends'
+           mean; an edge is cut on both sides or on neither (no cracks at the neck or at a cut collar). The normals of the
+           head are then the fine mesh's own. Kill-switch: window.EW_NO_SMOOTH_HEAD = true. Returns { A, B, n0 } (a new vertex's
+           two parents, in order) for faceMorphWrite. */
+        function headSmooth(part, b, N, uvA, P, si, sw) {
+            if (typeof window !== 'undefined' && window.EW_NO_SMOOTH_HEAD) return null;
+            var Q = part.Q, weld = part.weld, RC = part.repCount, ix = b.index, nt = ix.length / 3, i, k, f, FROM = 0.80, H1 = part.height / 1.7;
+            var isHead = function (v) { return v < N && Q[v * 3 + 1] > FROM && !(part.arm && part.arm[v] > 0.05); };
+            var tris = [], keep = [], bad = new Set(), EK = function (a, c) { return a < c ? a * 4194304 + c : c * 4194304 + a; };
+            for (f = 0; f < nt; f++) {
+                var v0 = ix[f * 3], v1 = ix[f * 3 + 1], v2 = ix[f * 3 + 2];
+                if (isHead(v0) && isHead(v1) && isHead(v2)) tris.push(v0, v1, v2);
+                else {
+                    keep.push(v0, v1, v2);
+                    if (v0 < N && v1 < N) bad.add(EK(weld[v0], weld[v1])); if (v1 < N && v2 < N) bad.add(EK(weld[v1], weld[v2])); if (v2 < N && v0 < N) bad.add(EK(weld[v2], weld[v0]));
+                }
+            }
+            if (!tris.length) return null;
+            var n0 = N + b.xCount, GN = new Float32Array(N * 3);
+            surfaceNormals(P, part.ids, GN, weld, RC);
+            // growable copies: the head's vertices by index (base ones read through), welded ids for the new ones
+            var X = [], Y = [], Z = [], NX = [], NY = [], NZ = [], WD = [], PA = [], PB = [], U = [], V = [], G = [], SI = [], SW = [], nextW = RC, cnt = 0;
+            var px = function (v, c) { return v < N ? P[v * 3 + c] : (c === 0 ? X : c === 1 ? Y : Z)[v - n0]; };
+            var nx = function (v, c) { return v < N ? GN[v * 3 + c] : (c === 0 ? NX : c === 1 ? NY : NZ)[v - n0]; };
+            var wd = function (v) { return v < N ? weld[v] : WD[v - n0]; };
+            var gv = [0, 0, 0, 0, 0, 0, 0, 0], gw = [0, 0, 0, 0, 0, 0, 0, 0];
+            var middle = function (a, c, w) {
+                var ax = px(a, 0), ay = px(a, 1), az = px(a, 2), cx = px(c, 0), cy = px(c, 1), cz = px(c, 2), dx = cx - ax, dy = cy - ay, dz = cz - az;
+                var n1x = nx(a, 0), n1y = nx(a, 1), n1z = nx(a, 2), n2x = nx(c, 0), n2y = nx(c, 1), n2z = nx(c, 2), dd = dx * dx + dy * dy + dz * dz || 1e-12;
+                var dot = n1x * n2x + n1y * n2y + n1z * n2z, ease = sstepH((dot - 0.1) / 0.5);   // (a fold's edge, the lid's rim, the nostril: left straight)
+                var w12 = (dx * n1x + dy * n1y + dz * n1z) * ease, w21 = -(dx * n2x + dy * n2y + dz * n2z) * ease;
+                var ox = -(w12 * n1x + w21 * n2x) / 8, oy = -(w12 * n1y + w21 * n2y) / 8, oz = -(w12 * n1z + w21 * n2z) / 8, ol = Math.sqrt(ox * ox + oy * oy + oz * oz), lim = 0.12 * Math.sqrt(dd), s = ol > lim ? lim / ol : 1;
+                X.push((ax + cx) / 2 + ox * s); Y.push((ay + cy) / 2 + oy * s); Z.push((az + cz) / 2 + oz * s);
+                var hv = 2 * (dx * (n1x + n2x) + dy * (n1y + n2y) + dz * (n1z + n2z)) / dd * ease, mx = n1x + n2x - hv * dx, my = n1y + n2y - hv * dy, mz = n1z + n2z - hv * dz, ml = Math.sqrt(mx * mx + my * my + mz * mz) || 1;
+                NX.push(mx / ml); NY.push(my / ml); NZ.push(mz / ml);
+                WD.push(w); PA.push(a); PB.push(c); 
+                U.push(((a < N ? uvA[a * 2] : U[a - n0]) + (c < N ? uvA[c * 2] : U[c - n0])) / 2); V.push(((a < N ? uvA[a * 2 + 1] : V[a - n0]) + (c < N ? uvA[c * 2 + 1] : V[c - n0])) / 2);
+                G.push(((a < N ? b.gainBase[a] : G[a - n0]) + (c < N ? b.gainBase[c] : G[c - n0])) / 2);
+                // the skin weights: both ends' shares halved and joined, the four largest kept
+                var m = 0, j, q, hit;
+                [a, c].forEach(function (e) {
+                    for (j = 0; j < 4; j++) {
+                        var bo = e < N ? si[e * 4 + j] : SI[(e - n0) * 4 + j], bw = (e < N ? sw[e * 4 + j] : SW[(e - n0) * 4 + j]) / 2; if (!(bw > 0)) continue;
+                        for (hit = -1, q = 0; q < m; q++) if (gv[q] === bo) { hit = q; break; }
+                        if (hit < 0) { gv[m] = bo; gw[m++] = bw; } else gw[hit] += bw;
+                    }
+                });
+                for (j = 0; j < 4; j++) for (q = j + 1; q < m; q++) if (gw[q] > gw[j]) { var t0 = gw[j]; gw[j] = gw[q]; gw[q] = t0; t0 = gv[j]; gv[j] = gv[q]; gv[q] = t0; }
+                var sum = 0; for (j = 0; j < 4 && j < m; j++) sum += gw[j];
+                for (j = 0; j < 4; j++) { SI.push(j < m ? gv[j] : 0); SW.push(j < m && sum ? gw[j] / sum : 0); }
+                return n0 + cnt++;
+            };
+            [0.0012, 0.0036, 0.0064].forEach(function (longer) {
+                var cut = new Map(), mids = new Map(), out = [], L2 = longer * longer * H1 * H1, nT = tris.length / 3;
+                var mid = function (a, c) {
+                    var wa = wd(a), wc = wd(c), ek = EK(wa, wc), w = cut.get(ek);
+                    if (w === undefined) {
+                        w = -1;
+                        if (wa !== wc && !bad.has(ek)) { var dx = px(a, 0) - px(c, 0), dy = px(a, 1) - px(c, 1), dz = px(a, 2) - px(c, 2); if (dx * dx + dy * dy + dz * dz > L2) w = nextW++; }
+                        cut.set(ek, w);
+                    }
+                    if (w < 0) return -1;
+                    var vk = EK(a, c), v = mids.get(vk);
+                    if (v === undefined) { v = middle(a, c, w); mids.set(vk, v); }
+                    return v;
+                };
+                for (var t = 0; t < nT; t++) {
+                    var a = tris[t * 3], c = tris[t * 3 + 1], d = tris[t * 3 + 2], mac = mid(a, c), mcd = mid(c, d), mda = mid(d, a), nm = (mac >= 0) + (mcd >= 0) + (mda >= 0);
+                    if (nm === 3) out.push(a, mac, mda, mac, c, mcd, mda, mcd, d, mac, mcd, mda);
+                    else if (!nm) out.push(a, c, d);
+                    else {
+                        // turn the triangle so the uncut edge (two cut) / the cut edge (one cut) is a-c
+                        if (nm === 2) { while (mac >= 0) { var s1 = a, s2 = mac; a = c; c = d; d = s1; mac = mcd; mcd = mda; mda = s2; } out.push(mda, mcd, d, a, c, mcd, a, mcd, mda); }
+                        else { while (mac < 0) { var s3 = a, s4 = mac; a = c; c = d; d = s3; mac = mcd; mcd = mda; mda = s4; } out.push(a, mac, d, mac, c, d); }
+                    }
+                }
+                tris = out;
+            });
+            // the fine head's own normals, by welded vertex; eased into the body's at the neck
+            var acc = new Float32Array(nextW * 3);
+            for (f = 0; f < tris.length; f += 3) {
+                var p0 = tris[f], p1 = tris[f + 1], p2 = tris[f + 2], ux = px(p1, 0) - px(p0, 0), uy = px(p1, 1) - px(p0, 1), uz = px(p1, 2) - px(p0, 2), wx = px(p2, 0) - px(p0, 0), wy = px(p2, 1) - px(p0, 1), wz = px(p2, 2) - px(p0, 2);
+                var ax2 = uy * wz - uz * wy, ay2 = uz * wx - ux * wz, az2 = ux * wy - uy * wx;
+                for (k = 0; k < 3; k++) { var w3 = wd(tris[f + k]) * 3; acc[w3] += ax2; acc[w3 + 1] += ay2; acc[w3 + 2] += az2; }
+            }
+            var NS = b.NS = Float32Array.from(b.NS), seen = new Uint8Array(N), soft = new Float32Array(cnt * 3), qt = new Float32Array(cnt);
+            for (i = 0; i < cnt; i++) {
+                var pa = PA[i], pb = PB[i], na = function (v, c) { return v < N ? NS[v * 3 + c] : soft[(v - n0) * 3 + c]; };   // (the parents come first)
+                for (k = 0; k < 3; k++) soft[i * 3 + k] = (na(pa, k) + na(pb, k)) / 2;
+                qt[i] = ((pa < N ? Q[pa * 3 + 1] : qt[pa - n0]) + (pb < N ? Q[pb * 3 + 1] : qt[pb - n0])) / 2;
+            }
+            var blendN = function (w, t, sx, sy, sz) {
+                var x = acc[w * 3], y = acc[w * 3 + 1], z = acc[w * 3 + 2], l = Math.sqrt(x * x + y * y + z * z), g = l > 0 ? sstepH((t - 0.82) / 0.03) : 0; l = l || 1;
+                x = sx + (x / l - sx) * g; y = sy + (y / l - sy) * g; z = sz + (z / l - sz) * g; l = Math.sqrt(x * x + y * y + z * z) || 1; return [x / l, y / l, z / l];
+            };
+            for (f = 0; f < tris.length; f++) { var vb = tris[f]; if (vb >= N || seen[vb]) continue; seen[vb] = 1; var r = blendN(weld[vb], Q[vb * 3 + 1], NS[vb * 3], NS[vb * 3 + 1], NS[vb * 3 + 2]); NS[vb * 3] = r[0]; NS[vb * 3 + 1] = r[1]; NS[vb * 3 + 2] = r[2]; }
+            for (i = 0; i < cnt; i++) {
+                var rn = blendN(WD[i], qt[i], soft[i * 3], soft[i * 3 + 1], soft[i * 3 + 2]);
+                b.xPos.push(X[i], Y[i], Z[i]); b.xNrm.push(rn[0], rn[1], rn[2]); b.xUv.push(U[i], V[i]); b.xGain.push(G[i]);
+                b.xSi.push(SI[i * 4], SI[i * 4 + 1], SI[i * 4 + 2], SI[i * 4 + 3]); b.xSw.push(SW[i * 4], SW[i * 4 + 1], SW[i * 4 + 2], SW[i * 4 + 3]);
+            }
+            b.xCount += cnt;
+            for (f = 0; f < tris.length; f++) keep.push(tris[f]);
+            b.index = keep;
+            return { A: PA, B: PB, n0: n0, xPos: b.xPos };
+        }
+        function sstepH(u) { u = u < 0 ? 0 : u > 1 ? 1 : u; return u * u * (3 - 2 * u); }
+        function faceMorphWrite(mesh, fm, N, extra, smooth) {
+            var g = mesh.geometry, total = N + (extra || 0), bp = g.attributes.position.array;
             g.morphAttributes.position = fm.arrays.map(function (a, k) {
                 var f = new Float32Array(total * 3); f.set(a.subarray(0, N * 3));
+                if (smooth) for (var i = 0, o = smooth.n0 * 3, n = smooth.A.length; i < n; i++, o += 3) {   // THE SMOOTH HEAD: a new vertex moves by its two parents' mean
+                    var p = smooth.A[i] * 3, q = smooth.B[i] * 3;
+                    for (var c = 0; c < 3; c++) f[o + c] = fm.rel ? (f[p + c] + f[q + c]) / 2 : bp[o + c] + (f[p + c] - bp[p + c] + f[q + c] - bp[q + c]) / 2;
+                }
                 var at = new THREE.BufferAttribute(f, 3); at.name = fm.names[k]; return at;
             });
             g.morphTargetsRelative = fm.rel;
@@ -77943,8 +78181,11 @@ const ThreeRenderer = (function () {
                0 .. 1 maps onto rest .. 1, so a pause between syllables shuts the mouth and a full open still reaches 1 */
             var jawJ = D.jawOpen, jawRest = (jawJ != null && L.idle && !(typeof window !== 'undefined' && window.EW_DISABLE_FACE_IDLE)) ? Math.min(0, _faceJawRest()) : 0;
             var jawIdle = jawJ != null ? I[jawJ] : 0, jawMv = 0;
+            /* THE GAME FACE's mouth is about two thirds as wide as MakeHuman's, so a talk / emote move made for the wide mouth pulls its lower
+               lip into a V: its mouth and jaw moves are worn that much smaller (the raw sliders of the lab are not touched) */
+            var gmF = state.last && state.last.gameFace > 0 ? 1 - 0.4 * Math.min(1, state.last.gameFace) : 1;
             for (k in L.base) { j = D[k]; if (j != null) { if (j === jawJ) jawMv += L.base[k]; else I[j] += L.base[k]; } }
-            for (k in S.v) { j = D[k]; if (j != null) { if (j === jawJ) jawMv += S.v[k]; else I[j] += S.v[k]; } }
+            for (k in S.v) { j = D[k]; if (j != null) { var mvV = S.v[k] * (gmF < 1 && /^(mouth|viseme|jaw)/.test(k) ? gmF : 1); if (j === jawJ) jawMv += mvV; else I[j] += mvV; } }
             if (jawJ != null) I[jawJ] = (jawRest < 0 ? jawIdle + (1 - keep) * jawRest : jawIdle) + jawMv * (1 - jawRest);
             for (j = 0; j < I.length; j++) { var lo = j === jawJ ? jawRest : 0; I[j] = I[j] < lo ? lo : I[j] > 1 ? 1 : I[j]; }
             L.live = { D: D, I: I };
@@ -81376,7 +81617,8 @@ const ThreeRenderer = (function () {
         function setLook(part, a) {
             if (!part.stock || !part.stockMap || typeof getMhLookLayers !== 'function') return;
             try { setEyePack(part, a); } catch (e) { console.warn('[ThreeRenderer] eye pack failed', e); }   // THE EYE PACK
-            var layers = getMhLookLayers(Object.assign({}, a, { body: 'mpfb_' + part.mpfbBody }), !!part.sharp);   // THE SHARP FACES: 2048 on a rig whose face fills the screen
+            var realLash = false; try { realLash = setLashMesh(part, a); } catch (e) { console.warn('[ThreeRenderer] real lashes failed', e); }   // THE REAL LASHES
+            var layers = getMhLookLayers(Object.assign({}, a, { body: 'mpfb_' + part.mpfbBody }, realLash ? { mhLashes: 'none' } : {}), !!part.sharp);   // THE SHARP FACES: 2048 on a rig whose face fills the screen
             var key = layers ? layers.map(function (l) { return l[0] + (l[2] ? '-' + l[2].join(',') : ''); }).join('|') + (layers.smooth ? '|smooth' : '') + (layers.lips ? '|lips' + layers.lips.color : '') + (layers.makeup ? '|mk' + [layers.makeup.liner, layers.makeup.shadow, layers.makeup.blush].join(',') : '') + (layers.tint ? '|tint' + JSON.stringify(layers.tint) : '') : '';   // (+ THE CHEST + THE LIP COLOUR + THE LOOK COLOURS)
             if (part.lookKey === key) return;
             part.lookKey = key;
@@ -81611,7 +81853,7 @@ const ThreeRenderer = (function () {
             state.last = a;
             state.inUpdate = true;
             try { parts.forEach(function (p) { ensureShapes(p, a); setWear(p, a); setLook(p, a); }); } finally { state.inUpdate = false; }   // THE PACK CLOTHES (a cached garment builds now) + THE BODY SLIDERS' offsets
-            var shapeKey = parts.map(function (p) { return (p.wearHideKey || '') + (p.shapeT ? '+s' : '') + (p.bustT ? '+b' : '') + (p.eyePack && _ccEyeProxy ? '+e' : '') + (p.faceLab ? '+f' : ''); }).join(',') + '|' + [a.bust, a.width, a.chest, a.waist, a.hips, a.head, a.jaw, a.nose, a.cheeks, FACE_KEYS.concat(BODY_KEYS).map(function (k) { return a[k]; }).join(','), a.outfit, a.bottoms, a.outer, a.feet, a.gloves, a.belt, a.neckwear, a.glasses, a.outfit2, a.bottoms2, a.beard, a.outer2, a.outerFront, a.outer2Front, a.beltHeight, a.pantsTuck].join('|');   // rev 10: + the extra layers, the beard (its volume); + the second outer layer
+            var shapeKey = parts.map(function (p) { return (p.wearHideKey || '') + (p.shapeT ? '+s' : '') + (p.bustT ? '+b' : '') + (p.eyePack && _ccEyeProxy ? '+e' : '') + (p.lashStyle && _ccLashMesh ? '+l' + p.lashStyle : '') + (p.sharp ? '+h' : '') + (p.faceLab ? '+f' : ''); }).join(',') + '|' + [a.bust, a.width, a.chest, a.waist, a.hips, a.head, a.jaw, a.nose, a.cheeks, FACE_KEYS.concat(BODY_KEYS).map(function (k) { return a[k]; }).join(','), a.outfit, a.bottoms, a.outer, a.feet, a.gloves, a.belt, a.neckwear, a.glasses, a.outfit2, a.bottoms2, a.beard, a.outer2, a.outerFront, a.outer2Front, a.beltHeight, a.pantsTuck].join('|');   // rev 10: + the extra layers, the beard (its volume); + the second outer layer
             var shapeChanged = shapeKey !== state.shapeKey;
             if (shapeChanged) { state.shapeKey = shapeKey; parts.forEach(function (p) { rebuildGeometry(p, a); }); }
             parts.forEach(function (p) { if (p.fitLater) wearFits(p); });   // THE QUICK PICKS: a garment set built in this update, no body rebuild after it
