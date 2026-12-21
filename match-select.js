@@ -180,7 +180,7 @@ function MapPreview({ mp, size, mini }) {
 
 /* THE MAP SHOT (2026-10-06): the selected site's picture behind the tube's text — the cinematic camera's MAP SHOT
    (three-camera.js EWCine.mapShotUrl: this browser's own, else R2 Assets/ui/mapshots/<site>.jpg); no picture = nothing drawn */
-function MapShot({ mp }) {
+function MapShot({ mp, box }) {
   const site = mp ? ((typeof window.hqSiteId === 'function') ? window.hqSiteId(mp.modeId) : String(mp.modeId || '').replace(/_delta$/, '')) : '';
   const [shot, setShot] = useState({ site: '', url: null });
   useEffect(() => {
@@ -191,7 +191,7 @@ function MapShot({ mp }) {
     return () => { live = false; };
   }, [site]);
   const on = !!(shot.url && shot.site === site);
-  return h('div', { className: 'ms-crt-shot' + (on ? ' on' : ''), style: on ? { backgroundImage: 'url("' + shot.url + '")' } : undefined });
+  return h('div', { className: (box ? 'ms-tty-shot' : 'ms-crt-shot') + (on ? ' on' : ''), style: on ? { backgroundImage: 'url("' + shot.url + '")' } : undefined });
 }
 
 /* ── the parts ─────────────────────────────────────────────────────── */
@@ -212,6 +212,17 @@ function MapCard({ mp, selected, onClick, sizeLabel }) {
       h('span', null, h('em', null, sizeLabel || mp.size), h('span', { style: { color: sf ? (STAMP_INK[sf.tone] || undefined) : undefined, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }, sf ? sf.status : (mp.isPrebuilt ? 'PRESET' : 'RANDOM'))),
       h('small', null, (mp.team || 4) + ' SPAWNS')
     )
+  );
+}
+
+/* THE THREE STEPS (2026-12-21): a site is one line of the LOCATION list (the name, the cut a click would play);
+   pointing at it shows its picture on the right */
+function SiteRow({ mp, selected, onClick, onHover, sizeLabel }) {
+  const sf = siteFileFor(mp);
+  return h('div', { className: 'ms-tty-row ms-tty-siterow' + (selected ? ' sel' : ''), onClick: onClick, onMouseEnter: onHover, title: sf ? sf.status + ' · ' + sf.juris : undefined },
+    h('em', null, '▸'),
+    h('b', null, mp.name),
+    h('span', null, sizeLabel || mp.size)
   );
 }
 
@@ -411,6 +422,12 @@ function MatchSelect(props) {
   /* THE ARENA SIZES: the first board the desk opens on is the squad's size (a squad of 5 lands on its site's 11) */
   useEffect(() => { if (isSite) return; const r = resolveIdx(mapIdx, arenaSize); if (r !== mapIdx) setMapIdx(r); }, []);
   const [query, setQuery] = useState('');
+  /* THE THREE STEPS (2026-12-21, mondo: "locations on the left side in a single column list, and that map's screenshot ... on the
+     right side and it changes based on what map you are hovered over/selected"): the left column is one of three tabs
+     (LOCATION · MODE · SETTINGS), the picture stays on the right. hoverIdx = the site row under the pointer (-1 = none). */
+  const [step, setStep] = useState('site');
+  const [hoverIdx, setHoverIdx] = useState(-1);
+  const [fileOpen, setFileOpen] = useState(false);
   const [teamSize, setTeamSize] = useState(() => (pre && pre.teamSize > 0) ? pre.teamSize : 0);
   const squad = (pre && pre.squad && pre.squad.n > 0) ? pre.squad : null;   // THE SQUAD DESK: the team picked before the desk
   /* THE ARENA SIZES (2026-10-17, mondo: "add 9x9, 10x10, and 11x11 maps ... an option to play 5v5"): a site's 9 / 10 / 11 cuts are
@@ -764,48 +781,69 @@ function MatchSelect(props) {
     );
   } else {
     const presets = (pre && Array.isArray(pre.presets)) ? pre.presets : null;
-    body = h('div', { className: 'ms-tty-body ms-tty-full' },
-      h('div', { className: 'ms-tty-col ms-tty-modes' },
-        h('div', { className: 'ms-tty-h' }, 'GAME MODE'),
-        h('div', { className: 'ms-tty-list' },
-          ...gameModes.filter(modeOk).map(m => h(ModeRow, { key: m.id, m: m, selected: m.id === gm.id, onClick: () => selectMode(m) }))
-        )
-      ),
-      h('div', { className: 'ms-tty-col' },
-        h('div', { className: 'ms-tty-band' },
-          h(MapPreview, { mp: mp, size: 220 }),
-          h(SiteFile, { mp: mp, variant: 'full', pre: pre, gameModes: gameModes, multiplayerModes: multiplayerModes, gmId: gm.id })
+    /* the picture shows the site under the pointer, else the picked one (the cut a click would play) */
+    const hovOn = step === 'site' && hoverIdx >= 0 && filteredMaps.indexOf(hoverIdx) >= 0 && hoverIdx !== baseIdxOf(mapIdx);
+    const shownMp = hovOn ? (mapList[resolveIdx(hoverIdx, arenaSize)] || mp) : mp;
+    const shownSf = siteFileFor(shownMp);
+    const shownSize = shownMp.size || (shownMp.w + '×' + shownMp.h);
+    const STEPS = [['site', '1 LOCATION'], ['mode', '2 MODE'], ['conf', '3 SETTINGS']];
+    const sizeField = (() => {   // THE ARENA SIZES: the site's cuts as chips (one cut = the read-only line as before)
+      const zs = sizesFor(mapIdx);
+      if (zs.length < 2) return h(Field, { label: 'BOARD SIZE' }, h('div', { className: 'ms-tty-ro' }, h('span', null, boardSizeLabel), h('em', null, 'FROM SITE')));
+      return h(Field, { label: 'BOARD SIZE', hint: squadTeam >= 5 ? '5v5 BOARDS' : squadTeam ? '4v4 BOARDS' : 'THE TEAM FOLLOWS THE BOARD' },
+        h('div', { className: 'ms-tty-chips' },
+          ...zs.map(z => h(Chip, { key: z.S, on: z.idx === mapIdx, onClick: () => pickSize(z), title: z.S + '×' + z.S + ' cut of the site’s own room, ' + z.team + 'v' + z.team }, z.S + '×' + z.S + ' · ' + z.team + 'v' + z.team))));
+    })();
+    body = h('div', { className: 'ms-tty-body ms-tty-full ms-tty-steps' },
+      h('div', { className: 'ms-tty-col ms-tty-stepcol' + (step === 'mode' ? ' ms-tty-modes' : '') },
+        h('div', { className: 'ms-tty-tabs' },
+          ...STEPS.map(([id, label]) => h('div', { key: id, className: step === id ? 'on' : '', onClick: () => { if (step !== id) { playUi(); setStep(id); setHoverIdx(-1); } } }, label))
         ),
-        presets && presets.length > 0 && h('div', { className: 'ms-tty-presets' }, 'PRESETS ▸',
+        step === 'site' && presets && presets.length > 0 && h('div', { className: 'ms-tty-presets' }, 'PRESETS ▸',
           ...presets.map(p => h(Chip, { key: p.id || p.launchId, teal: true, on: mp.modeId === p.launchId, onClick: () => pickPreset(p), title: p.title }, p.label))
         ),
-        h('div', { className: 'ms-tty-filters' },
-          h('div', { className: 'ms-tty-h' }, 'SITES', h('span', null, filteredMaps.length + '/' + compatibleMapIndices.length)),
+        step === 'site' && h('div', { className: 'ms-tty-filters' },
           h('div', { className: 'ms-tty-input' }, h('span', null, '⌕'),
             h('input', { value: query, onChange: e => setQuery(e.target.value), placeholder: 'search sites', spellCheck: false })),
+          h('span', { className: 'ms-tty-note ms-tty-count' }, filteredMaps.length + '/' + compatibleMapIndices.length),
           h(Chip, { on: deltaOnly, onClick: () => { setDeltaOnly(d => !d); playUi(); }, title: 'The arena maps: the 12×12 arenas cut from each site’s own room, the Δ boards of the sites with no room for one, the facility boards' }, 'ARENA MAPS'),
           h('span', { className: 'ms-tty-note', style: { letterSpacing: '0.18em' } }, 'SIZE'),
           ...([['sm', '4–8'], ['md', '10–14'], ['lg', '16+']]).map(([k, l]) => h(Chip, { key: k, on: sizeFilter === k, onClick: () => setSizeFilter(sizeFilter === k ? null : k) }, l))
         ),
-        h('div', { className: 'ms-tty-cards' },
-          /* the card names the cut a click would play — the picked BOARD SIZE, not the site's 12 (Cube playtest 2026-10-23) */
-          ...filteredMaps.map(i => h(MapCard, { key: mapList[i].modeId, mp: mapList[i], selected: i === baseIdxOf(mapIdx), onClick: () => selectMap(i),
+        /* the list names the cut a click would play — the picked BOARD SIZE, not the site's 12 (Cube playtest 2026-10-23) */
+        step === 'site' && h('div', { className: 'ms-tty-cards ms-tty-sitelist', onMouseLeave: () => setHoverIdx(-1) },
+          ...filteredMaps.map(i => h(SiteRow, { key: mapList[i].modeId, mp: mapList[i], selected: i === baseIdxOf(mapIdx), onClick: () => selectMap(i), onHover: () => setHoverIdx(i),
             sizeLabel: (() => { const r = mapList[i === baseIdxOf(mapIdx) ? mapIdx : resolveIdx(i, arenaSize)]; return r ? (r.size || (r.w + '×' + r.h)) : null; })() })),
           filteredMaps.length === 0 && h('div', { className: 'ms-tty-empty' }, 'NO SITES MATCH FILTERS')
-        )
+        ),
+        step === 'mode' && h('div', { className: 'ms-tty-list' },
+          ...gameModes.filter(modeOk).map(m => h(ModeRow, { key: m.id, m: m, selected: m.id === gm.id, onClick: () => selectMode(m) }))
+        ),
+        step === 'conf' && h('div', { className: 'ms-tty-form' }, teamField, sizeField, reservesField, roundsField, winField, tempoField, assignBlock)
       ),
-      h('div', { className: 'ms-tty-col' },
-        h('div', { className: 'ms-tty-h' }, 'CONFIGURATION'),
-        h('div', { className: 'ms-tty-form' },
-          teamField,
-          (() => {   // THE ARENA SIZES: the site's cuts as chips (one cut = the read-only line as before)
-            const zs = sizesFor(mapIdx);
-            if (zs.length < 2) return h(Field, { label: 'BOARD SIZE' }, h('div', { className: 'ms-tty-ro' }, h('span', null, boardSizeLabel), h('em', null, 'FROM SITE')));
-            return h(Field, { label: 'BOARD SIZE', hint: squadTeam >= 5 ? '5v5 BOARDS' : squadTeam ? '4v4 BOARDS' : 'THE TEAM FOLLOWS THE BOARD' },
-              h('div', { className: 'ms-tty-chips' },
-                ...zs.map(z => h(Chip, { key: z.S, on: z.idx === mapIdx, onClick: () => pickSize(z), title: z.S + '×' + z.S + ' cut of the site’s own room, ' + z.team + 'v' + z.team }, z.S + '×' + z.S + ' · ' + z.team + 'v' + z.team))));
-          })(),
-          reservesField, roundsField, winField, tempoField, assignBlock
+      h('div', { className: 'ms-tty-col ms-tty-shotcol' },
+        h('div', { className: 'ms-tty-shotbox' },
+          h('div', { className: 'ms-tty-shotview' },
+            h('div', { className: 'ms-tty-shotnone' }, h(MapPreview, { mp: shownMp, size: 260 })),
+            h(MapShot, { mp: shownMp, box: true }),
+            /* the site file (the stamp, the checklist, the crossings) opens over the picture */
+            fileOpen && h('div', { className: 'ms-tty-band ms-tty-fileover' },
+              h(SiteFile, { mp: shownMp, variant: 'full', pre: pre, gameModes: gameModes, multiplayerModes: multiplayerModes, gmId: gm.id }))
+          ),
+          h('div', { className: 'ms-tty-plate' },
+            h('div', { className: 'ms-tty-platename' },
+              h('div', { className: 'ms-tty-title' }, h('h1', null, shownMp.name)),
+              shownSf && h('div', { className: 'ms-tty-line' }, h('span', { style: { color: STAMP_INK[shownSf.tone] || undefined } }, shownSf.status))
+            ),
+            h('div', { className: 'ms-tty-platekv' },
+              h('span', null, 'MODE'), h('b', null, gm.label),
+              h('span', null, isFFA ? 'PLAYERS' : 'TEAM'), h('b', null, teamDisplay),
+              h('span', null, 'BOARD'), h('b', null, shownSize),
+              h('span', null, 'ROUNDS'), h('b', null, rounds + (training ? ' · ⚡' : ''))
+            ),
+            h(MapPreview, { mp: shownMp, size: 96, mini: true }),
+            h(Chip, { on: fileOpen, onClick: () => { playUi(); setFileOpen(o => !o); }, title: 'The site file' }, 'SITE FILE')
+          )
         )
       )
     );
@@ -814,7 +852,8 @@ function MatchSelect(props) {
   /* ── the foot: the summary line + the buttons ── */
   const foot = h('div', { className: 'ms-tty-foot' },
     h('button', { className: 'ms-tty-btn danger', onClick: handleBack, title: frame === 'room' ? 'Back into the room' : 'Back' }, frame === 'room' ? '◂ STEP AWAY' : '◂ BACK'),
-    h('div', { className: 'ms-tty-sum' },
+    /* the full desk's summary stands on the picture's plate (THE THREE STEPS); a site console keeps the line */
+    isSite && h('div', { className: 'ms-tty-sum' },
       h('small', null, 'CROSSING ON FILE'),
       h('b', null, gm.label + ' ', h('i', null, '· on '), mp.name),
       h('span', null,
@@ -828,6 +867,7 @@ function MatchSelect(props) {
     h('span', { className: 'ms-tty-prompt' }, '> ', h('b', null, 'file ' + (isSite ? '--site' : '--any') + ' --mode ' + gm.id + (mp.isDelta ? ' --delta' : '')), h('span', { className: 'ms-tty-cursor' })),
     !isSite && h('button', { className: 'ms-tty-btn', onClick: handleRandomMap, title: 'A random site from the deck — the mode and the config stand', disabled: filteredMaps.length < 2 }, '🎲 RANDOM SITE'),
     !isSite && h('button', { className: 'ms-tty-btn', onClick: handleRandomize, title: 'Let the Department assign the mode and the site' }, 'RANDOMIZE'),
+    !isSite && step !== 'conf' && h('button', { className: 'ms-tty-btn ms-tty-next', onClick: () => { playUi(); setHoverIdx(-1); setStep(step === 'site' ? 'mode' : 'conf'); } }, step === 'site' ? 'NEXT: MODE ▸' : 'NEXT: SETTINGS ▸'),
     h('button', { className: 'ms-tty-btn primary' + (filed ? ' filed' : ''), onClick: handleConfirm, title: DOOR ? 'File the crossing' : undefined },
       h('b', null, isSite ? 'FILE THE CROSSING' : 'CONFIRM'), h('i', null, '↵'),
       /* the FILED stamp thunks onto the form (styles-base.css .door-stamp.thunk) */
@@ -839,7 +879,7 @@ function MatchSelect(props) {
   return h('div', { ref: _msFitRef, className: 'ms-crt ms-crt-' + frame + ' ms-crt-' + variant },
     h('div', { className: 'ms-crt-bezel' },
       h('div', { className: 'ms-crt-glass' },
-        h(MapShot, { mp: mp }),
+        isSite && h(MapShot, { mp: mp }),   // the full desk shows the picture in its own box on the right (THE THREE STEPS)
         h('div', { className: 'ms-crt-screen' }, h('div', { className: 'ms-tty' }, head, body, foot)),
         h('div', { className: 'ms-crt-scan' }),
         h('div', { className: 'ms-crt-glare' })

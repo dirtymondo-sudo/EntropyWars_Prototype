@@ -1078,6 +1078,28 @@ React-heavy; a keyframe path on three's own CatmullRomCurve3 does the pans and z
   `Assets/MapShots/<site>.jpg` so every player sees it. match-select.js `MapShot` = `.ms-crt-shot` inside the tube's
   glass at 0.42 opacity (styles-base.css), fetched with the ?v= token; none = nothing drawn.
 
+## THE THREE STEPS, the map selection (2026-12-21, token 20261221-mapsteps-01-cors)
+mondo: "the locations on the left side in a single column list, and that map's screenshot (currently in the background) on the
+right side and it changes based on what map you are hovered over/selected". He picked mock-up D of four
+(`/mnt/project-files/map-select-layouts/`).
+- match-select.js FULL variant only (the SITE variant, a site's own console, is unchanged and keeps the faint picture behind
+  the tube). Body = `.ms-tty-full.ms-tty-steps`, two columns:
+  - left `.ms-tty-stepcol`: tabs `.ms-tty-tabs` (1 LOCATION · 2 MODE · 3 SETTINGS; state `step` = site / mode / conf). LOCATION =
+    presets, the search + ARENA MAPS + SIZE filters, then one line a site (`SiteRow` = `.ms-tty-row.ms-tty-siterow` inside
+    `.ms-tty-cards.ms-tty-sitelist`: the name, the cut a click would play). MODE = the old mode rows. SETTINGS = the old form.
+  - right `.ms-tty-shotbox`: the picture (`MapShot` with `box` = `.ms-tty-shot`, full brightness; no picture on file = the
+    board's own grid, `.ms-tty-shotnone`) and the plate `.ms-tty-plate` (name, status, MODE / TEAM / BOARD / ROUNDS, the mini
+    board, a SITE FILE chip). The picture and the plate show the row UNDER THE POINTER (`hoverIdx`), else the picked site.
+  - The site file (stamp, summary, the stabilization checklist, the crossings) was the middle band; it now opens over the
+    picture from the plate's SITE FILE chip (`.ms-tty-band.ms-tty-fileover`, so the theme's hidden words stay hidden).
+- Foot: the summary line is the SITE variant's only (the plate carries it); NEXT: MODE ▸ / NEXT: SETTINGS ▸ walks the tabs;
+  CONFIRM works from any tab.
+- UI Maker: the selected site row wears a bar (blue, as the battle COMMAND menu) and the theme's "Selected grows" still
+  applies: the list pads each side by half the growth (`--uim-sel-grow`) so a grown row is never cut. Pieces `msites` /
+  `mcards` now point at the list, `mmodes` at the left column while its MODE tab is open; `mband` = the site file overlay.
+  The UI Maker's own still sample of this screen (hud.js `match:` markup) is the OLD three-column layout, not redrawn yet.
+- Harnesses click `.ms-tty-siterow` for a site; a mode row exists only while tab 2 is open (they fall back to the mirrors).
+
 ## THE SHOT RECORDER (2026-10-18, token 20261018-shotrec-01-cors)
 mondo: "a tool that snapshots/records the current camera orientation for clicking on a unit and facing towards them ...
 frame the shot myself for different scenarios like being in the air and the target on the ground or vice versa or far
