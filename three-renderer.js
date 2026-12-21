@@ -77916,7 +77916,8 @@ const ThreeRenderer = (function () {
             set('eyeLookOutLeft', gx); set('eyeLookInRight', gx); set('eyeLookInLeft', -gx); set('eyeLookOutRight', -gx);
             set('eyeLookUpLeft', f.gy * 0.3); set('eyeLookUpRight', f.gy * 0.3); set('eyeLookDownLeft', down); set('eyeLookDownRight', down);
             set('browInnerUp', drift + f.lift * 0.6); set('browOuterUpLeft', f.lift); set('browOuterUpRight', f.lift * 0.9);
-            set('mouthSmileLeft', f.smile); set('mouthSmileRight', f.smile * 0.9);
+            var soft = f.smile * (state.last && state.last.gameFace > 0 ? 1 - 0.55 * Math.min(1, state.last.gameFace) : 1);   // (THE GAME FACE's small mouth: a full smile stretched it into a smirk)
+            set('mouthSmileLeft', soft); set('mouthSmileRight', soft * 0.9);
             /* THE JAW AT REST (2026-12-14, from the Fantasy Mansion creator): the MPFB face is modelled with the lips a little apart, so a
                jawOpen of 0 never shuts the mouth. A small NEGATIVE jawOpen closes it past the modelled rest (-0.5 presses the lips in,
                -0.22 just meets them); the breath rides on top of it. Talk / emotes add to this rest (THE FACE LAB keeps it as its floor).

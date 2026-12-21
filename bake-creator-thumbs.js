@@ -140,7 +140,7 @@ async function openPage() {
   const done = () => { net.open = Math.max(0, net.open - 1); net.last = Date.now(); };
   page.on('requestfinished', done); page.on('requestfailed', done);
   page.on('pageerror', e => console.log('  pageerror', String(e && e.message || e).slice(0, 200)));
-  await page.addInitScript(() => { window.EW_NO_OPT_ASSETS = true; window.EW_DISABLE_DOOR_IDENT = true; window.EW_DISABLE_INTRO_CINE = true; window.EW_DISABLE_FACE_IDLE = true; window.EW_DISABLE_JIGGLE = true; window.EW_NO_TITLE_WARM = true; window.EW_NO_PARTY_WARM = true; window.EW_NO_WEAPON_WARM = true; window.EW_NO_MENU_SCENE = true;
+  await page.addInitScript(() => { window.EW_NO_OPT_ASSETS = true; window.EW_DISABLE_DOOR_IDENT = true; window.EW_DISABLE_INTRO_CINE = true; window.EW_DISABLE_JIGGLE = true; window.EW_NO_TITLE_WARM = true; window.EW_NO_PARTY_WARM = true; window.EW_NO_WEAPON_WARM = true; window.EW_NO_MENU_SCENE = true;
     try { localStorage.setItem('ew_hq', 'off'); localStorage.setItem('ew_menu3d', 'off'); } catch (e) {} });
   await page.goto('http://localhost:' + PORT + '/?nohq&nomenu3d', { waitUntil: 'commit', timeout: 90000 });
   const t0 = Date.now();
@@ -195,6 +195,8 @@ async function shoot() {
          middle is cut out */
       const url = await page.evaluate(async ([v, w, h]) => {
         const z = v.zoom > 1 ? v.zoom : 1;
+        // the lips at the game's rest (no blink, glance or smile in a picture; without the face morphs the body's own parted mouth showed)
+        try { const st = window.EWCharViewer.dev.state(); st.model.traverse(o => { const d = o.morphTargetDictionary; if (d && d.jawOpen != null) { o.morphTargetInfluences.fill(0); o.morphTargetInfluences[d.jawOpen] = -0.22; } }); } catch (e) {}
         const u = window.EWCharViewer.snapshot(Object.assign({ w: Math.round(w * 2 * z), h: Math.round(h * 2 * z), quality: 0.95, bg: 0x16130f }, v));
         if (z === 1 || !u) return u;
         const im = new Image(); im.src = u; await im.decode();
