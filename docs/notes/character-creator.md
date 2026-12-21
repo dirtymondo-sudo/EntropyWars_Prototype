@@ -2075,6 +2075,19 @@ Plan + mock-ups first, his OK 12-21 ("yeah let's do all of that"): pictures on e
 - THE REAL NAMES: the pack names that said nothing ("Hair 01", "Harvey 1") were renamed at their sprites.js rows by what the photo
   shows; ids unchanged, his own renames (THE RENAMED PICKS) still win.
 
+## THE GAME FACE, PASS 2 (2026-12-21, mondo: "let's do another pass, looks too uncanny" + a side picture: "side profile too")
+- WHY IT WAS UNCANNY: pass 1 was fitted from the front only. From the side the nose stood 8 mm off a flat face, the mouth and chin were
+  13 mm too far forward, the brow was a flat shelf 9 mm over the eyes (the stern look) and the eyes sat too deep.
+- THE PROFILE (`sc2.py` MIDL): the outline of his side picture, read off as depth by height; the front of the face is moved onto it, the
+  nose set as a height field (no nostril pits), the chin melted to a ball, the underside of the jaw lifted flat to the neck, the brow bone turned
+  away to the sides, the eyes moved 4 mm forward (ball + lids as one), the lids laid as clean planes (only front skin: the fold behind stays, the blink needs it).
+- THREE NEW PICKS, drawn in code in the face's own units: brows `ew_soft_brows` (Soft arch), lashes `ew_soft_lashes` (Soft winged; an eye is ~55
+  texels wide on the 2048 sheet, so a clean line and a wing, no hairs), eyes `ew_soft_eyes` (Soft grey violet: `eyes.py`, a lid shade + catch light painted in).
+- THE SKIN (`paint.py`): skin that faces down is painted lighter, since the stage lights from above and his picture is lit flat.
+- THE IDLE SMILE is 45 % on this shape (three-renderer.js, `soft`): a full smile stretched the small mouth into a smirk.
+- PICK PICTURES: the tool now keeps the face morphs and sets the closed-mouth rest (they had been off, so mouths stood open).
+- CHECKED in Chromium WebGL2 (cloud): front, turned, side, blink, smile, live idle, two hairs. Not checked: WebGPU, the other female bodies.
+
 ## THE GAME FACE (2026-12-21, mondo with a picture of a soft stylised female head: "can you try making a face like this in the character creator? just a standard general attractive video game face. its hard for me to achieve with the mpfb bodies and current sliders, need to see if its even possible")
 - THE ANSWER: not with the sliders alone. All 49 face sliders were fitted by least squares to landmarks measured off his picture: the
   distances land close, but the lips stay thick, the skull narrow and the fitted face looks wrong. With a sculpted head shape and its own skin it works.
