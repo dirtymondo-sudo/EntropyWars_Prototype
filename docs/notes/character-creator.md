@@ -2075,6 +2075,24 @@ Plan + mock-ups first, his OK 12-21 ("yeah let's do all of that"): pictures on e
 - THE REAL NAMES: the pack names that said nothing ("Hair 01", "Harvey 1") were renamed at their sprites.js rows by what the photo
   shows; ids unchanged, his own renames (THE RENAMED PICKS) still win.
 
+## THE GAME FACE IS THE FEMALE DEFAULT (2026-12-21, mondo: "can you make this the default female face and have the sliders and stuff work for it? and any female units that have a mpfb creator body, use this face or some variation of it?")
+- THE DEFAULT: a new female look (CREATE APPEARANCE, RESET, a female body picked over an untouched face, DEFAULT FACE) wears `EW_GAME_FACE_LOOK`: head shape
+  `gameFace` + its skin, brows, eyes, lashes, every slider at 0. The old default's sliders are baked into the shape (`sliders/rezero.py`), so 0 = the face.
+  `mpfbFacePatch` (sprites.js) puts it on, `gameFaceOffPatch` / `gameFaceOnPatch` take it off / put it on with its own picks only (a pick the player made
+  stays). A male or classic body, NEUTRAL FACE, another preset or another shaped head takes it off. The old default = the preset "Sculpted".
+- RANDOM on a female body = this face, the sliders moved up to 21 %, a random skin tone (`randomFacePatch`).
+- THE SLIDERS: MakeHuman's offsets are drawn for MakeHuman's face; on this one about 20 of the 49 tore or went lumpy at the ends (nose width, nose height,
+  mouth height, jaw width, face fat, cheeks). three-renderer.js `gfCarry`: each slider's offset is turned and scaled by how the game face stretched the skin
+  there (shapes `gameFaceJx/Jy/Jz` = the local 3 x 3 minus 1, by column; `gameFaceEyes` = the eyeball + lid rim points), then evened out over the skin
+  (`GF_SMOOTH` steps a slider), the eyeballs go where the lids went, and the ends that still broke are held in (`GF_GAIN`). Only on this head; other faces
+  as before. Off: `window.EW_NO_GAME_FACE_SLIDERS`. Tools `docs/creator/game-face/sliders/` (jac.py fits it, cmp.py / cmp2.py draw old / new in clay,
+  bakej.py writes the custom shapes, shots.js + sl.py photograph every slider). A NEW gameFace.json = run jac.py + bakej.py again, then `node bake-custom-shape.js`.
+- THE UNITS: `EW_GAME_FACE_UNITS` (sprites.js) = one row a race: skin tone, iris, lips, make-up, 3 to 5 slider moves. `ewGameFaceUnitLook` lays it over every
+  female look on an MPFB body (saved, remade, extra), hair / ears / horns / clothes untouched. The zombie and the mummy keep their own painted skin (`own`), the
+  catgirl and the demon their own eyes. A look saved since carries `gameFace` itself (0 or 1) and is left alone. A NEW female unit look gets a row here.
+  The unit faces + skins made before stay in the creator (Head > Unit faces, the skins).
+- The pick pictures of the female skins, eyes, brows, lashes are on this face; the hair, clothes pictures still show the older one.
+
 ## THE GAME FACE, PASS 3: THE SMOOTH HEAD + THE REAL LASHES (2026-12-21, mondo on pass 2: "no it still looks really rough and chunky, not natural at all. and there ARE separate eyelash models in the character creator, what are you even talking about? Try again")
 - WHY IT WAS CHUNKY, three causes: the MPFB head is ~5,000 vertices and was drawn as flat facets on the big stage; passes 1 + 2 pushed those
   vertices about by hand-written rules; the lashes were painted on the skin, where an eye is ~55 texels wide.

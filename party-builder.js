@@ -1417,6 +1417,11 @@ function ccPicHover(e) {
   _ccPicPop.style.left = x + 'px'; _ccPicPop.style.top = y + 'px'; _ccPicPop.style.display = 'block';
 }
 function ccPicHide() { if (_ccPicPop) _ccPicPop.style.display = 'none'; }
+/* RANDOM: the random look on the body kept; a woman's random face stays near the default face (sprites.js randomFacePatch) */
+function _ccRandomLook(o) {
+  const r = window.randomCharacterAppearance ? window.randomCharacterAppearance() : {};
+  return Object.assign(r, window.randomFacePatch ? window.randomFacePatch(r, o.body) : null, o);
+}
 function CreatorControls({ appearance, gender, disabled, onChange, footer, name, onName, onLoad, histKey }) {
   /* THE UNDO (2026-12-21, mondo approved: undo, redo and "back to last saved"): every change files the look before it (a slider
      drag or a colour drag = one step: changes under half a second apart share a step); UNDO / REDO walk the steps (Ctrl+Z / Ctrl+Y
@@ -1809,9 +1814,11 @@ function CreatorControls({ appearance, gender, disabled, onChange, footer, name,
     h('div', { className: 'pb-cc-tiles pb-cc-hair', role: 'group', 'aria-label': name, 'data-cc-cam-own': cam },
       list.map(([k, label]) => picTile('shape', k, label, { key: k, className: 'pb-cc-tile pb-hair-tile', 'aria-pressed': shapeHeadOn(k), title: label + tip,
         onClick: () => {
-          if (shapeHeadOn(k)) { changeAppearance({ [k]: 0 }); return; }
+          if (shapeHeadOn(k)) { changeAppearance(Object.assign({ [k]: 0 }, k === 'gameFace' && window.gameFaceOffPatch ? window.gameFaceOffPatch(appearance) : null)); return; }
           const patch = { [k]: 1, wear: worn.filter(x => (g === 'heads' ? shelfOf(x) : groupOf(x)) !== g) };
           list.forEach(([o]) => { if (o !== k && shapeHeadOn(o)) patch[o] = 0; });
+          /* THE GAME FACE comes with its own skin, brows, eyes and lashes, and takes them with it */
+          if (g === 'heads' && window.gameFaceOnPatch) Object.assign(patch, k === 'gameFace' ? window.gameFaceOnPatch(appearance) : window.gameFaceOffPatch(appearance));
           changeAppearance(patch);
         } }, h('span', null, label)))),
     list.filter(([k]) => shapeHeadOn(k)).length ? h('div', { className: 'pb-creator-grid', 'data-cc-cam-own': cam },
@@ -2186,10 +2193,11 @@ function CreatorControls({ appearance, gender, disabled, onChange, footer, name,
                 })) : null,
     null);
   /* THE GAME FACE (2026-12-21): a preset may carry a `look` beside its sliders (the gameFace head shape + its painted skin, brows, eyes).
-     Any other face pick takes that head shape and its skin off again (the lid lines and lips are painted for that shape only) */
+     Any other face pick takes that head shape and its skin off again (the lid lines and lips are painted for that shape only).
+     Since 2026-12-21 it is also the FEMALE DEFAULT: DEFAULT FACE on a female body = this face, every slider at 0 */
   const facePresetPatch = (p) => Object.assign(Object.fromEntries((window.EW_FACE_RESET_KEYS || window.EW_MPFB_FACE_KEYS || []).map(k => [k, 0])), gameFaceOff(), p.face || {},
     p.look ? Object.assign(Object.fromEntries((window.EW_SHAPE_HEADS || []).map(([k]) => [k, 0])), p.look) : null);
-  const gameFaceOff = () => Object.assign({}, +appearance.gameFace ? { gameFace: 0 } : null, appearance.mhSkin === 'ew_game_face' ? { mhSkin: 'own' } : null);
+  const gameFaceOff = () => window.gameFaceOffPatch ? window.gameFaceOffPatch(appearance) : {};
   const facePresetPics = !!window.mpfbFacePatch && (window.EW_MPFB_FACE_PRESETS || []).some(p => ccPicOf('facePreset', p.id, picSide));
   const ccFaceTab = () => h(React.Fragment, null,
               /* THE FACE SLIDERS (2026-11-02, mondo: "a standard AAA video game character creator where you can control the size of
@@ -2199,7 +2207,7 @@ function CreatorControls({ appearance, gender, disabled, onChange, footer, name,
                 /* THE DEFAULT FACES (2026-11-03, mondo: good-looking male + female default faces): the body gender's default face
                    (sprites.js EW_MPFB_DEFAULT_FACES) or MakeHuman's own neutral face (every face slider at 0), in one click */
                 window.mpfbFacePatch ? h('div', { className: 'pb-creator-options', role: 'group', 'aria-label': 'Face preset', 'data-cc-cam-own': 'face' },
-                  h('button', { className: 'ms-tty-btn', title: 'Every face slider at this body\u2019s default face', onClick: () => changeAppearance(Object.assign({}, window.mpfbFacePatch(appearance, appearance.body, true), gameFaceOff())) }, 'DEFAULT FACE'),
+                  h('button', { className: 'ms-tty-btn', title: 'Every face slider at this body\u2019s default face', onClick: () => changeAppearance(Object.assign(femaleBody ? Object.fromEntries((window.EW_SHAPE_HEADS || []).map(([k]) => [k, 0])) : {}, window.mpfbFacePatch(appearance, appearance.body, true))) }, 'DEFAULT FACE'),
                   h('button', { className: 'ms-tty-btn', title: 'Every face slider at 0 (MakeHuman\u2019s own face)', onClick: () => changeAppearance(facePresetPatch({})) }, 'NEUTRAL FACE'),
                   /* THE FACE PRESETS (2026-11-03): MakeHuman community faces baked by bake-faces.js (sprites.js EW_MPFB_FACE_PRESETS);
                      a pick sets every face slider (the ones the preset leaves out go to 0) */
@@ -5667,7 +5675,7 @@ function PartyBuilder(props) {
                 raceRemadeLook ? h('button', { className: 'ms-tty-btn' + (raceSavedLook ? '' : ' primary'), disabled: isWaitingOnline, title: 'The ' + unitRaceLabel + '\u2019s own clothes, remade as separate pieces on the new body: a face that talks and emotes', onClick: () => setSlotLook(raceRemadeLook) }, 'USE THE REMADE ' + String(unitRaceLabel).toUpperCase() + ' LOOK') : null,   // THE REMADE LOOKS (sprites.js RACE_REMADE_LOOKS)
                 raceRemadeAlts.map((alt) => h('button', { key: 'alt-' + alt.label, className: 'ms-tty-btn', disabled: isWaitingOnline, title: 'Another remade ' + unitRaceLabel + ' look: the ' + alt.label, onClick: () => setSlotLook(alt.look) }, 'USE THE REMADE ' + String(alt.label).toUpperCase() + ' LOOK')),   // THE REMADE ALTS (sprites.js RACE_REMADE_ALTS)
                 h('button', { className: 'ms-tty-btn' + (raceSavedLook ? '' : ' primary'), disabled: isWaitingOnline, onClick: () => changeAppearance(Object.assign({ body: mpfbDefaultBody, model: 'creator' }, window.mpfbFacePatch ? window.mpfbFacePatch(null, mpfbDefaultBody) : {})) }, 'CREATE APPEARANCE'),
-                h('button', { className: 'ms-tty-btn', disabled: isWaitingOnline, onClick: () => changeAppearance(Object.assign(window.randomCharacterAppearance ? window.randomCharacterAppearance() : {}, { body: mpfbDefaultBody, model: 'creator' })) }, '\u2684 RANDOM')),
+                h('button', { className: 'ms-tty-btn', disabled: isWaitingOnline, onClick: () => changeAppearance(_ccRandomLook({ body: mpfbDefaultBody, model: 'creator' })) }, '\u2684 RANDOM')),
               (unitRace !== 'door agent' && unitRace !== 'homosapien') ? h(AssignedLooks, { race: unitRace, raceLabel: unitRaceLabel, gender: identity.gender || 'male', appearance: null, disabled: isWaitingOnline, onNote: pbNote, onLoad: loadAssignedLook }) : null)
         : !appearance
           ? h(React.Fragment, null,
@@ -5675,14 +5683,14 @@ function PartyBuilder(props) {
               h('div', { className: 'pb-creator-options' },
                 // creator step 5 (2026-11-01): a new look starts on the MPFB body of the slot's gender (the classic bases stay one click away)
                 h('button', { className: 'ms-tty-btn primary', disabled: isWaitingOnline, onClick: () => changeAppearance(Object.assign({ body: mpfbDefaultBody }, window.mpfbFacePatch ? window.mpfbFacePatch(null, mpfbDefaultBody) : {})) }, 'CREATE APPEARANCE'),   // + THE DEFAULT FACES
-                h('button', { className: 'ms-tty-btn', disabled: isWaitingOnline, onClick: () => changeAppearance(Object.assign(window.randomCharacterAppearance ? window.randomCharacterAppearance() : {}, { body: mpfbDefaultBody })) }, '⚄ RANDOM')))
+                h('button', { className: 'ms-tty-btn', disabled: isWaitingOnline, onClick: () => changeAppearance(_ccRandomLook({ body: mpfbDefaultBody })) }, '⚄ RANDOM')))
           : h(React.Fragment, null,
             !viewerLoads ? h('p', { className: 'pb-creator-note' }, 'The 3D stage is unavailable here — changes still save with the team.') : null,
             h(CreatorControls, { appearance, gender: identity.gender || 'male', disabled: isWaitingOnline, onChange: changeAppearance, histKey: player + ':' + slot,
               name: unitCustomName, onName: (v) => { handleNameChange(v); refresh(); },
               onLoad: (e) => { changeAppearance(e.appearance, e.gender); handleNameChange(e.name); refresh(); }, footer: h(React.Fragment, null,
               h('div', { className: 'pb-creator-options' },
-                h('button', { className: 'ms-tty-btn', onClick: () => changeAppearance(Object.assign(window.randomCharacterAppearance ? window.randomCharacterAppearance() : {}, { body: (appearance && appearance.body) || mpfbDefaultBody })) }, '⚄ RANDOMIZE'),   // (keeps the body picked)
+                h('button', { className: 'ms-tty-btn', onClick: () => changeAppearance(_ccRandomLook({ body: (appearance && appearance.body) || mpfbDefaultBody })) }, '⚄ RANDOMIZE'),   // (keeps the body picked)
                 raceSavedLook
                   ? h('button', { className: 'ms-tty-btn', title: 'Back to the saved ' + unitRaceLabel + ' look', onClick: () => setSlotLook(raceSavedLook) }, 'RESET TO SAVED LOOK')
                   : h('button', { className: 'ms-tty-btn', onClick: () => changeAppearance(window.normalizeCharacterAppearance(Object.assign({ body: mpfbDefaultBody }, window.mpfbFacePatch ? window.mpfbFacePatch(null, mpfbDefaultBody) : {}))) }, 'RESET'),   // + THE DEFAULT FACES
@@ -6320,7 +6328,7 @@ function OfficerCreator() {
           h(CreatorControls, { appearance, gender, disabled: !profile, onChange: change,
             name: lookName, onName: (v) => { setLookName(v); setDirty(true); }, onLoad: (e) => { change(e.appearance, e.gender); setLookName(e.name); }, footer:
             h('div', { className: 'pb-creator-options' },
-              h('button', { className: 'ms-tty-btn', onClick: () => change(Object.assign(window.randomCharacterAppearance ? window.randomCharacterAppearance() : {}, { body: (appearance && appearance.body) || 'mpfb_male' })) }, '⚄ RANDOMIZE'),   // (keeps the body picked)
+              h('button', { className: 'ms-tty-btn', onClick: () => change(_ccRandomLook({ body: (appearance && appearance.body) || 'mpfb_male' })) }, '⚄ RANDOMIZE'),   // (keeps the body picked)
               h('button', { className: 'ms-tty-btn', onClick: () => change(window.normalizeCharacterAppearance ? window.normalizeCharacterAppearance(Object.assign({ body: gender === 'female' ? 'mpfb_female' : 'mpfb_male' }, window.mpfbFacePatch ? window.mpfbFacePatch(null, gender === 'female' ? 'mpfb_female' : 'mpfb_male') : {})) : {}) }, 'RESET')) })))),
     h('div', { className: 'pb-officer-foot' },
       photo ? h('img', { className: 'pb-officer-photo', src: photo, alt: 'Your card photo', draggable: false }) : h('div', { className: 'pb-officer-photo pending' }, 'PHOTO PENDING'),

@@ -74779,6 +74779,98 @@ const ThreeRenderer = (function () {
             var t = (w && typeof w === 'object') ? w : MOUTH_REST;
             return +t[k] || 0;
         }
+        /* THE GAME FACE'S SLIDERS (2026-12-21, mondo: "make this the default female face and have the sliders and stuff work for it"): a face
+           slider's offsets are drawn for MakeHuman's own face; the game face's smaller, closer features tore and went lumpy under them (nose
+           width, jaw width, face fat, mouth height ...). On that head every face slider's offset is first turned and scaled by how the game
+           face stretched the skin at that spot (gameFaceJx / Jy / Jz, baked by docs/creator/game-face/sliders/), then evened out over the
+           skin (GF_SMOOTH steps a slider: few for a crease, more for a broad change), and the eyeballs go where their lids went. The ends
+           that still broke are held in (GF_GAIN, [+, -]). The resting face (every slider 0) is untouched. Off: window.EW_NO_GAME_FACE_SLIDERS. */
+        var FACE_ALL = {}; (typeof EW_FACE_RESET_KEYS !== 'undefined' ? EW_FACE_RESET_KEYS : []).forEach(function (k) { FACE_ALL[k] = 1; });
+        var GF_SMOOTH = { earPoint: 1, earSize: 1, earLobe: 1, earOut: 2, cheekbones: 6, eyelid: 1, eyeBags: 1, epicanthus: 2, chinCleft: 2, cupidsBow: 2, upperLip: 2, lowerLip: 2, eyeOpen: 2, nostrils: 3, eyeSize: 3, eyeTilt: 3, eyeDepth: 4, eyeSpacing: 5, eyeHeight: 5 };
+        var GF_PLAIN = { head: 1, headHeight: 1, headDepth: 1, headSize: 1, neckThick: 1, foreheadHeight: 1 };   // the whole head moves: no turning
+        var GF_GAIN = { chinLength: [0.75, 1], noseDepth: [0.9, 0.45], noseLength: [1, 0.7], noseTip: [1, 0.6], noseWidth: [1, 0.75], browRidge: [0.6, 1], mouthWidth: [1, 0.6], mouthHeight: [0.8, 0.7], mouthCorners: [0.7, 0.7], nostrils: [0.6, 1], eyeHeight: [0.6, 1], eyeSpacing: [0.8, 0.8], eyeDepth: [0.6, 1], faceAge: [1, 0.5], head: [0.7, 0.7], headDepth: [0.7, 0.7], epicanthus: [1, 0.6] };
+        function gfRig(part, T, hs) {
+            if (part.gfRig !== undefined) return part.gfRig;
+            var J = [T.gameFaceJx, T.gameFaceJy, T.gameFaceJz], E = T.gameFaceEyes, G = T.gameFace, N = part.count, i, k;
+            if (!J[0] || !J[1] || !J[2] || !E || !G || !part.weld || !part.adjOff) return (part.gfRig = null);
+            var M = new Float32Array(N * 9), inn = new Uint8Array(N), W = part.weld, X = Float32Array.from(part.src.attributes.position.array);
+            for (i = 0; i < N; i++) M[i * 9] = M[i * 9 + 4] = M[i * 9 + 8] = 1;
+            for (k = 0; k < 3; k++) for (i = 0; i < J[k][0].length; i += 4) { var o = J[k][0][i] * 9; M[o + k] += J[k][0][i + 1]; M[o + 3 + k] += J[k][0][i + 2]; M[o + 6 + k] += J[k][0][i + 3]; inn[J[k][0][i]] = 1; }
+            for (i = 0; i < G[0].length; i += 4) { var q = G[0][i] * 3; X[q] += G[0][i + 1] * hs; X[q + 1] += G[0][i + 2] * hs; X[q + 2] += G[0][i + 3] * hs; }
+            var eye = [[], []], rim = [[], []], isEye = new Uint8Array(N);
+            for (i = 0; i < E[0].length; i += 4) { var v = E[0][i], sd = E[0][i + 2] > 0.5 ? 1 : 0; if (E[0][i + 1] > 0.5) rim[sd].push(v); else { eye[sd].push(v); isEye[v] = 1; } }
+            /* the welded skin round the head: each spot's neighbours, near ones weigh more */
+            var RP = part.repCount, rv = new Int32Array(RP).fill(-1), list = [], ao = part.adjOff, ai = part.adjIdx, wt = new Float32Array(ai.length);
+            for (i = 0; i < N; i++) if (rv[W[i]] < 0) rv[W[i]] = i;
+            for (var r = 0; r < RP; r++) {
+                var a0 = rv[r]; if (a0 < 0 || !inn[a0] || isEye[a0]) continue;
+                var sum = 0;
+                for (k = ao[r]; k < ao[r + 1]; k++) { var b0 = rv[ai[k]]; if (b0 < 0) continue; var d = Math.hypot(X[a0 * 3] - X[b0 * 3], X[a0 * 3 + 1] - X[b0 * 3 + 1], X[a0 * 3 + 2] - X[b0 * 3 + 2]) / (0.004 * hs); sum += (wt[k] = Math.exp(-d * d) + 1e-3); }
+                if (!sum) continue;
+                for (k = ao[r]; k < ao[r + 1]; k++) wt[k] /= sum;
+                list.push(r);
+            }
+            return (part.gfRig = { M: M, eye: eye, rim: rim, rv: rv, list: Int32Array.from(list), wt: wt });
+        }
+        function gfCarry(part, T, P, a, hs) {
+            var w = shapeVal(a, 'gameFace');
+            if (!(w > 0) || (typeof window !== 'undefined' && window.EW_NO_GAME_FACE_SLIDERS)) return null;
+            var R = gfRig(part, T, hs); if (!R) return null;
+            var keys = [], N = part.count, i, k, e, s;
+            Object.keys(FACE_ALL).forEach(function (key) { var v = shapeVal(a, key); if (Math.abs(v) > 1e-4 && T[key]) keys.push([key, v]); });
+            if (!keys.length) return R;
+            var RP = part.repCount, W = part.weld, D = new Float32Array(N * 3), M = R.M, DR = new Float32Array(RP * 3), D2 = new Float32Array(RP * 3);
+            var eAdd = [[0, 0, 0], [0, 0, 0]], eM = [0, 1].map(function (sd) { var m = new Float32Array(9); R.eye[sd].forEach(function (v) { for (var j = 0; j < 9; j++) m[j] += M[v * 9 + j] / R.eye[sd].length; }); return m; });
+            var raw = new Float32Array(N * 3);
+            var most = 0; keys.forEach(function (K) { K[2] = GF_SMOOTH[K[0]] === undefined ? 8 : GF_SMOOTH[K[0]]; if (K[2] > most) most = K[2]; });
+            for (s = most; s >= 0; s--) {
+                keys.forEach(function (K) {
+                    if (K[2] !== s) return;
+                    var key = K[0], r0 = mouthRest(key), gk = SHAPE_GAIN[key], hg = GF_GAIN[key] ? 1 + (GF_GAIN[key][K[1] > 0 ? 0 : 1] - 1) * w : 1, plain = GF_PLAIN[key];
+                    raw.fill(0);
+                    [[r0 + K[1], 1], [r0, -1]].forEach(function (c) {
+                        if (Math.abs(c[0]) < 1e-4) return;
+                        var arr = T[key][c[0] > 0 ? 0 : 1]; if (!arr) return;
+                        var g = c[1] * Math.abs(c[0]) * (Array.isArray(gk) ? gk[c[0] > 0 ? 0 : 1] : (gk || 1)) * hs * hg;
+                        for (var j = 0; j < arr.length; j += 4) { var o = arr[j] * 3; raw[o] += arr[j + 1] * g; raw[o + 1] += arr[j + 2] * g; raw[o + 2] += arr[j + 3] * g; }
+                    });
+                    var inc = new Float32Array(N * 3);
+                    for (var i2 = 0; i2 < N; i2++) {
+                        var x = raw[i2 * 3], y = raw[i2 * 3 + 1], z = raw[i2 * 3 + 2]; if (!x && !y && !z) continue;
+                        var m = i2 * 9, o2 = i2 * 3;
+                        inc[o2] = plain ? x : x + w * ((M[m] - 1) * x + M[m + 1] * y + M[m + 2] * z);
+                        inc[o2 + 1] = plain ? y : y + w * (M[m + 3] * x + (M[m + 4] - 1) * y + M[m + 5] * z);
+                        inc[o2 + 2] = plain ? z : z + w * (M[m + 6] * x + M[m + 7] * y + (M[m + 8] - 1) * z);
+                        D[o2] += inc[o2]; D[o2 + 1] += inc[o2 + 1]; D[o2 + 2] += inc[o2 + 2];
+                    }
+                    for (var r2 = 0; r2 < RP; r2++) { var v2 = R.rv[r2]; if (v2 < 0) continue; DR[r2 * 3] += inc[v2 * 3]; DR[r2 * 3 + 1] += inc[v2 * 3 + 1]; DR[r2 * 3 + 2] += inc[v2 * 3 + 2]; }
+                    for (e = 0; e < 2; e++) {   // what the eyeball would do with the lids' own (unevened) move
+                        var q = [0, 0, 0], n = R.rim[e].length || 1, em = eM[e];
+                        R.rim[e].forEach(function (v3) { q[0] += raw[v3 * 3] / n; q[1] += raw[v3 * 3 + 1] / n; q[2] += raw[v3 * 3 + 2] / n; });
+                        for (k = 0; k < 3; k++) eAdd[e][k] -= plain ? q[k] : q[k] * (1 - w) + w * (em[k * 3] * q[0] + em[k * 3 + 1] * q[1] + em[k * 3 + 2] * q[2]);
+                    }
+                });
+                if (s > 0) {
+                    var L = R.list, ao = part.adjOff, ai = part.adjIdx, wt = R.wt, f = 0.6 * w;
+                    D2.set(DR);
+                    for (i = 0; i < L.length; i++) {
+                        var r3 = L[i], sx = 0, sy = 0, sz = 0;
+                        for (k = ao[r3]; k < ao[r3 + 1]; k++) { var t = ai[k] * 3, u = wt[k]; sx += DR[t] * u; sy += DR[t + 1] * u; sz += DR[t + 2] * u; }
+                        D2[r3 * 3] += f * (sx - DR[r3 * 3]); D2[r3 * 3 + 1] += f * (sy - DR[r3 * 3 + 1]); D2[r3 * 3 + 2] += f * (sz - DR[r3 * 3 + 2]);
+                    }
+                    var tmp = DR; DR = D2; D2 = tmp;
+                }
+            }
+            var isIn = new Uint8Array(RP); for (i = 0; i < R.list.length; i++) isIn[R.list[i]] = 1;
+            for (i = 0; i < N; i++) { var wi = W[i]; if (isIn[wi]) { D[i * 3] = DR[wi * 3]; D[i * 3 + 1] = DR[wi * 3 + 1]; D[i * 3 + 2] = DR[wi * 3 + 2]; } }
+            for (e = 0; e < 2; e++) {
+                var nr = R.rim[e].length || 1, ad = eAdd[e];
+                R.rim[e].forEach(function (v4) { ad[0] += D[v4 * 3] / nr; ad[1] += D[v4 * 3 + 1] / nr; ad[2] += D[v4 * 3 + 2] / nr; });
+                R.eye[e].forEach(function (v5) { D[v5 * 3] += ad[0]; D[v5 * 3 + 1] += ad[1]; D[v5 * 3 + 2] += ad[2]; });
+            }
+            for (i = 0; i < N * 3; i++) P[i] += D[i];
+            return R;
+        }
         var EAR_KEYS = (typeof EW_SHAPE_EARS !== 'undefined' ? EW_SHAPE_EARS : []).map(function (r) { return r[0]; });
         function shapeBody(part, P, a) {
             var N = part.count, i, k;
@@ -74786,10 +74878,12 @@ const ThreeRenderer = (function () {
             if (part.stock) {
                 var T = part.shapeT; if (!T) return;
                 var hs = part.height > 0.5 ? part.height / SHAPE_REF_H : 1;
+                var gfC = gfCarry(part, T, P, a, hs);   // THE GAME FACE's sliders
                 SHAPE_KEYS.forEach(function (key) {
                     if ((key === 'bust' || BODY_FEMALE[key]) && !bustBody(part)) return;   // THE BUST: female bodies only (mondo 2026-11-01)
                     var v = shapeVal(a, key) + mouthRest(key); if (Math.abs(v) < 1e-4) return;
                     var tk = BODY_GENDERED[key] ? key + (bustBody(part) ? '_f' : '_m') : key;   // THE BODY DETAILS: the macro of the body's gender
+                    if (gfC && FACE_ALL[key]) { v = mouthRest(key); if (Math.abs(v) < 1e-4) return; }   // (gfCarry adds the slider's own part)
                     var arr = T[tk] && T[tk][v > 0 ? 0 : 1]; if (!arr) return;
                     var gk = SHAPE_GAIN[key], g = Math.abs(v) * (Array.isArray(gk) ? gk[v > 0 ? 0 : 1] : (gk || 1)) * hs;   // [the + end, the - end] where one side tears first
                     for (i = 0; i < arr.length; i += 4) { var o = arr[i] * 3; P[o] += arr[i + 1] * g; P[o + 1] += arr[i + 2] * g; P[o + 2] += arr[i + 3] * g; }
