@@ -5914,6 +5914,26 @@ between `/*EW-FP-BEGIN*/` and `/*EW-FP-END*/` (right under the meter). The maste
 - **His PC before** (rows 285-290, 12-19, cap OFF): a VS CPU fight 33 to 39 FPS settled, middle gap 25 to 28 ms, 1 % worst 37 to 71 ms,
   2,213 of 2,345 pictures late for a 60 Hz target; DOOR HQ Central Egress 19 to 31 FPS. No cap 30 row exists from before this build.
 
+## THE RAIN IN ONE DRAW + THE ONE SIDE (2026-12-21, the master plan's job 03)
+mondo's fight of 12-21 (D1 rows 329-340, Bermuda, 5v5, cap 30): 22 to 24 FPS dry, 18 to 21 from round 2 on, 23.6 in the minute the storm had
+stopped. `hk` named it: 114 loose top-level `Mesh` = three-vfx.js's rain pool (90 drops + 24 splashes), each its own Mesh and material. The
+same jump of ~130 groups stands in rows 321-323 (unnamed there).
+- **THE RAIN IN ONE DRAW** (three-vfx.js `_rainGroup` / `_rainFlush`): the slots keep the simulation, sizes, spin, colour and opacity; a
+  slot's `mesh` is a pose (an Object3D in no scene) and every live one is written into an InstancedMesh per (sprite, blend), named
+  `fxRain:…`, renderOrder 103, far drops first. No `_ew_fxBatch` / `_ew_fxPool` mark: the rain goes with the world in the void stage and
+  the Shadow Realm, as before. A group empty for 20 s is freed. Off (reload): `window.EW_NO_FX_BATCH`.
+- **THE ONE SIDE** (three-renderer.js `_ewOneSide` / `_ewFlatGeo`, used in the `renderObject` wrap): three draws every see-through two-sided
+  material TWICE (`material.transparent && side === DoubleSide && !forceSinglePass`: back faces, then front). A flat shape shows one side
+  only and light that only adds (AdditiveBlending, no depth written) sums the same in any order: both are drawn once now. Not taken:
+  skinned pieces, shape keys, own vertex code, instances (unless they only add), stencil writers. Live switch: `window.EW_TWO_SIDES = true`.
+  The effect batches (`_batchMaterial`) say `forceSinglePass: true` themselves, so the classic renderer gains it too.
+- **So `gq.dc` under-counted**: it counts pieces asked for, and a two-sided see-through piece was two draws. `gq.os` = pieces drawn once by
+  this rule, `gq.db` = still drawn twice, a picture.
+- A NEW SEE-THROUGH TWO-SIDED MATERIAL on flat cards or instances of cards that all face the camera: give it `forceSinglePass: true`.
+- Proof `playtest_oneside.js` (one held frame, new / old / new; compare with `playtest_onetwin_diff.py shots/oneside`), Firefox WebGPU, Proving
+  Grounds, real GPU draws a picture: thunderstorm 553 -> 322, tesseract storm 611 -> 329, blood rain 563 -> 336, blizzard 576 -> 349. Pixels
+  apart new vs old 1,250-1,627 of 921,600; new vs new 1,162-1,786 (the HUD's own motion): no difference beyond the noise.
+
 ## THE ONE TWIN (2026-12-21, the master plan's job 03: a unit's twin draws joined, same look)
 Every mesh piece of a unit's model was drawn three times (body, see-through twin, outline twin: "WHOSE DRAWS" below). On mondo's PC a
 draw costs about 0.13 ms of JS, so the count is the lever. three-renderer.js `_oneTwinWear(m, o)` (called where the twins were built,

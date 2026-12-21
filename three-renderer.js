@@ -152,7 +152,7 @@ const ThreeRenderer = (function () {
         }
     })();
     /* THE BUILD LINE (the perf lens): bump the stamp in every PR that changes this file's walk / fight drawing */
-    var _EW_TR_STAMP = '12-21 the one twin';
+    var _EW_TR_STAMP = '12-21 the one side';
     function _ewBuildTok() {
         var sc = document.querySelectorAll('script[src*="three-renderer.js"]'), t = '';
         for (var i = 0; i < sc.length; i++) { var m = /[?&]v=([^&#]+)/.exec(sc[i].src || ''); if (m) { t = m[1]; break; } }
@@ -63559,6 +63559,40 @@ const ThreeRenderer = (function () {
     function _ewInfoCalls(inf) { var r = inf && inf.render; return !r ? 0 : (r.drawCalls != null ? r.drawCalls : r.calls); }
     /* a ShaderMaterial (or any material the node library cannot translate) → a plain one with the same depth / stencil /
        side / blend state, so the draw still happens and still costs what a draw costs */
+    /* ══ THE ONE SIDE (2026-12-21, the master plan's job 03) ═══════════════════════════════════════════════════════════════════════════
+       three draws a see-through material that shows both sides TWICE: the back faces, then the front faces, so that a bottle's far wall
+       lies under its near one. Most of a fight's see-through pieces cannot need it: a flat card (a rain drop, a marker, a plate, a wall
+       of light) has only one side turned to the camera, so one of its two draws paints nothing; and light that only ADDS (no depth
+       written) sums to the same picture in any order. Both kinds are drawn once. A shape is flat when every triangle lies in one plane
+       and turns the same way (read once a shape, kept on it). Not taken: a piece bent by its bones, shape keys or its own vertex
+       code (unless it only adds light), instances of a card at different turns (unless they only add), anything that writes the
+       stencil. Old way, live: window.EW_TWO_SIDES = true. The beacon's `gq.os` = drawn once, `gq.db` = still twice. */
+    function _ewOneSide(object, geometry, m) {
+        if (window.EW_TWO_SIDES || m.stencilWrite) return false;
+        if (m.blending === THREE.AdditiveBlending && m.depthWrite === false) return true;
+        if (object.isInstancedMesh || object.isBatchedMesh || object.isSkinnedMesh || m.positionNode || m.vertexNode || m.displacementMap || m.isShaderMaterial || m._ewNode) return false;
+        return _ewFlatGeo(geometry);
+    }
+    function _ewFlatGeo(g) {
+        var p = g && g.attributes && g.attributes.position; if (!p) return false;
+        var K = g._ewFlat; if (K && K.p === p && K.v === p.version && K.i === g.index) return K.is;
+        if (!K) K = g._ewFlat = { p: null, v: 0, i: null, n: 0, is: false };
+        K.p = p; K.v = p.version; K.i = g.index; K.is = false;
+        if (++K.n > 4 || p.count > 600 || p.isInterleavedBufferAttribute || g.isInstancedBufferGeometry || (g.morphAttributes && g.morphAttributes.position)) return false;   // (a shape rewritten again and again is not read each time)
+        var A = p.array, st = p.itemSize, ix = g.index ? g.index.array : null, n = ix ? g.index.count : p.count, nx = 0, ny = 0, nz = 0, d = 0, size = 0, got = false, i;
+        for (i = 0; i < p.count * st; i++) { var av = Math.abs(A[i]); if (av > size) size = av; }
+        for (i = 0; i + 2 < n; i += 3) {
+            var a = (ix ? ix[i] : i) * st, b = (ix ? ix[i + 1] : i + 1) * st, c = (ix ? ix[i + 2] : i + 2) * st;
+            var ux = A[b] - A[a], uy = A[b + 1] - A[a + 1], uz = A[b + 2] - A[a + 2], vx = A[c] - A[a], vy = A[c + 1] - A[a + 1], vz = A[c + 2] - A[a + 2];
+            var x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx, l = Math.sqrt(x * x + y * y + z * z);
+            if (!(l > size * size * 1e-10)) continue;   // (an empty triangle)
+            x /= l; y /= l; z /= l;
+            if (!got) { got = true; nx = x; ny = y; nz = z; d = x * A[a] + y * A[a + 1] + z * A[a + 2]; continue; }
+            if (x * nx + y * ny + z * nz < 0.99999 || Math.abs(nx * A[a] + ny * A[a + 1] + nz * A[a + 2] - d) > size * 1e-4) return false;
+        }
+        K.is = got;
+        return got;
+    }
     var _EW_GPU_NODE_TYPES = { MeshBasicMaterial: 1, MeshLambertMaterial: 1, MeshPhongMaterial: 1, MeshStandardMaterial: 1, MeshPhysicalMaterial: 1,
         MeshToonMaterial: 1, MeshMatcapMaterial: 1, MeshNormalMaterial: 1, LineBasicMaterial: 1, LineDashedMaterial: 1, PointsMaterial: 1,
         SpriteMaterial: 1, ShadowMaterial: 1 };
@@ -65324,6 +65358,17 @@ const ThreeRenderer = (function () {
                 }
             }
             if (material && material._ew_occSrc && sc && sc.overrideMaterial && sc.overrideMaterial.isShadowPassMaterial && !window.EW_FADE_OWN_SHADOW) material = material._ew_occSrc;
+            /* THE ONE SIDE (2026-12-21, master plan job 03): see _ewOneSide. The mark is on for this one draw only (a material can be shared
+               with a shape that needs both), and always the same for one piece and one look, so nothing is built twice. */
+            if (material && material.transparent === true && material.side === THREE.DoubleSide && material.forceSinglePass === false) {
+                if (_ewOneSide(object, geometry, material)) {
+                    _ewGq.os = (_ewGq.os | 0) + 1;
+                    material.forceSinglePass = true;
+                    try { return rawRO.call(this, object, sc, cam, geometry, material, group, lightsNode, clippingContext, passId); }
+                    finally { material.forceSinglePass = false; }
+                }
+                if (!(sc && sc.overrideMaterial)) _ewGq.db = (_ewGq.db | 0) + 1;   // drawn twice still
+            }
             return rawRO.call(this, object, sc, cam, geometry, material, group, lightsNode, clippingContext, passId);
         };
         /* every draw: the shader-material stand-in, the shadow pulse onto the frame's lights, and the lens's counter */
@@ -69143,7 +69188,7 @@ const ThreeRenderer = (function () {
     /* THE DRAWS IN THE BEACON (2026-12-05, the steady 60 thread, piece 17; mondo's fight in Bohemian Grove: 41 ms a frame with 12 ms of
        game JS, the rest waiting): what the frame asks of the GPU, a frame: `dc` draws three was asked for (all passes, the recorded
        groups' pieces not counted), `bn` recorded groups replayed, `shS` sun shadow renders, `shL` lamp shadow cube sides drawn. */
-    function _perfBeaconGq() { var U = _ewUbo; return [_ewGq.wb, _ewGq.kb, _ewGq.sub, _ewGq.cb, U ? U.writes : 0, U ? U.upd : 0, U ? U.made : 0, _ewGq.dc | 0, _ewGq.bn | 0, _ewGq.shS | 0, _ewGq.shL | 0, _ewGq.tw | 0, _ewGq.ub | 0, _ewGq.sk | 0]; }
+    function _perfBeaconGq() { var U = _ewUbo; return [_ewGq.wb, _ewGq.kb, _ewGq.sub, _ewGq.cb, U ? U.writes : 0, U ? U.upd : 0, U ? U.made : 0, _ewGq.dc | 0, _ewGq.bn | 0, _ewGq.shS | 0, _ewGq.shL | 0, _ewGq.tw | 0, _ewGq.ub | 0, _ewGq.sk | 0, _ewGq.os | 0, _ewGq.db | 0]; }
     /* early = the window ends before its minute (the play changed, the tab went away): sent when it holds 8 s of play or more */
     function _perfBeaconSend(early) {
         var B = _pb, D = _dip; if (!B.t0) return;
@@ -69206,7 +69251,7 @@ const ThreeRenderer = (function () {
             if (B.gw0) { var gwN = _pbGpu.n - B.gw0[1]; if (gwN) out.gw = [Math.round((_pbGpu.sum - B.gw0[0]) / gwN * 10) / 10, gwN, Math.round(_pbGpu.worst)]; }   // THE GPU'S SIDE
             /* THE LAMP'S REASONS (piece 19): over the window, the hero lamp's frames, held, drawn, and why it drew (moving / changed / drift), its sides drawn, the last reason */
             if (B.hs0) { var HS = _heroStat, h0 = B.hs0; if (HS.frames - h0[0] > 0) out.hero = [HS.frames - h0[0], HS.held - h0[1], HS.drawn - h0[2], HS.moving - h0[3], HS.changed - h0[4], HS.drift - h0[5], HS.sidesDrawn - h0[6], String(HS.why || '').slice(0, 80)]; }
-            if (B.g0) { var g1 = _perfBeaconGq(), gF = B.frames, gd = function (gi) { return Math.round((g1[gi] - B.g0[gi]) / gF * 10) / 10; }; out.gq = { wb: gd(0), kb: gd(1), sub: gd(2), cb: gd(3), runs: gd(4), upd: gd(5), made: gd(6), slab: _ewUbo ? _ewUbo.slabs.length : 0, dc: gd(7), bn: gd(8), shS: gd(9), shL: gd(10), tw: gd(11), ub: gd(12), sk: gd(13) }; }
+            if (B.g0) { var g1 = _perfBeaconGq(), gF = B.frames, gd = function (gi) { return Math.round((g1[gi] - B.g0[gi]) / gF * 10) / 10; }; out.gq = { wb: gd(0), kb: gd(1), sub: gd(2), cb: gd(3), runs: gd(4), upd: gd(5), made: gd(6), slab: _ewUbo ? _ewUbo.slabs.length : 0, dc: gd(7), bn: gd(8), shS: gd(9), shL: gd(10), tw: gd(11), ub: gd(12), sk: gd(13), os: gd(14), db: gd(15) };   /* os / db: two-sided see-through pieces drawn once (THE ONE SIDE) / still twice */ }
             /* THE FIGHT'S BOARD AND PARTY (job 03): which arena room the fight stands in and which races fight, so a heavy row names its fight */
             if (_ewTwinsOff) out.two = 1;
             if (_bn && _bn.out.length) { out.bench = _bn.out; if (!_bn.done) out.benchRun = 1; }   // THE SELF TEST
