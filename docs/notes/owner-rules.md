@@ -119,6 +119,10 @@ then tough shit. The player experience should be the same"): no weak-PC cut may 
   crit each give +2; a hit's sources add up to +2 (type + element weak = +2), once per turn; every AP of worth past +2 pays
   8 Entropy a point; each resist takes 1; absorb / immune block the refund. Mirrored type resist stays (no one-way chart).
   Fair-matchups plan (elements as unit types, the element ring): https://claude.ai/artifact/FiZBMgZW8ft9y2wHAtGwGn
+- **TYPES + ELEMENT TYPES (12-21):** the type chart is x1.2 super effective / x0.8 resisted (he: "those numbers are ugly": keep
+  round numbers). 114 units also have ONE ELEMENT TYPE (data.js RACE_ELEMENT_TYPE) on a 12-element ring (lightning > water >
+  fire > ice > wind > poison > metal > nature > blood > psychic > sonic > earth > lightning): weak to the one that beats it,
+  resists its own + the one it beats; hand rows in RACE_ELEMENT_AFFINITY win; own-element spells get x1.25 on the element share.
 - **Status:** lasts until the caster's next turn ends. A killing hit applies no status. 0 HP = down. Charm: can't move but
   acts. Minimized: -2 ATK + 25% dodge. Marked: the next physical hit. Move-spells are blocked while Rooted, Charmed,
   Roped or Frozen. Possessed stays on its own team. Blind cuts own vision only.

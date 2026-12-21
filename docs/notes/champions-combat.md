@@ -7991,3 +7991,17 @@ affinity rows go.
   there: state.js getTypeDamageMultiplier, the tutorial (TUTORIAL_MECHANICS.types.mults, the copy shows 1.2 / 0.8 not 1.20), the
   bane's forced 'super' callout (battle.js), the party builder's type ring tips. The element share (ELEMENT_AFFINITY_MULT 1.25 / 0.75)
   is NOT changed. The +1 type press (step 1) stays.
+- STEP 1b LAB (12-21): 382 matches (4v4 + 5v5 mixed): a big type edge won 60.9% (before 63.4%, step 1 69.6%): a little better, inside noise.
+
+## THE FAIR MATCHUPS, STEP 2: THE ELEMENT TYPES (2026-12-21, mondo: "hurry")
+- data.js `RACE_ELEMENT_TYPE` (114 races: the clear main element = 2+ damage spells of it; a tie = the first listed, his pick:
+  bigfoot earth, werewolf nature, cyborg fire, nephilim blood, superhero fire, dinosaur nature, dragon fire, gnome metal,
+  sorcerer ice). `ELEMENT_RING` (each beats the next, earth > lightning). `getRaceElementAffinity` = the hand row, else the ring:
+  weak to the element before ours, resist ours + the one after (`elementRingAffinity`). Every reader already went through
+  unitElementAffinity, so the hit, the forecast, the press, the green !, the AI and the element box all follow;
+  `raceElementAffinityRow` feeds the inspect card's affinity rows (ui.js _elemAffinityRows).
+- ELEMENT STAB: `unitElementStab(unit, el)` = ELEMENT_STAB_MULT 1.25 on the ELEMENT SHARE only (elemSplitFactor's 4th arg) in
+  battle.js _hitDamageMath, ui.js's preview, ai.js estDamage.
+- The chip: `ElemTypeChip` (element icon + name, ELEMENT_TYPE_COLORS) beside the type badges in the party builder (ident, stage
+  card, locker name bar) and the battle panel (hud.js hrlg-typerow). Races without a row show none (he picks theirs later).
+- Not done yet: the Data Panel race editor field for the element type (edit RACE_ELEMENT_TYPE in data.js for now).
