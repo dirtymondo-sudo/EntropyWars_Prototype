@@ -5548,7 +5548,7 @@ html.ew-hq-cover #startOverlay > .title-page:not(.active):not(#hqPage) * { anima
 .pb-cc-pic { display: block; flex: none; width: 100%; background-color: #16130f; background-repeat: no-repeat; border-bottom: 1px solid #6f5d3d; margin-bottom: 4px; image-rendering: auto; }
 .pb-cc-pic.sq { aspect-ratio: 1 / 1; } .pb-cc-pic.eye { aspect-ratio: 320 / 120; } .pb-cc-pic.tall { aspect-ratio: 192 / 256; }
 .pb-cc-tile.has-pic span { padding: 0 3px; }
-.pb-cc-tiles.pb-cc-eyes { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+.pb-cc-tiles.pb-cc-hair.pb-cc-eyes, .pb-cc-tiles.pb-cc-eyes { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
 .pb-cc-tiles.pb-cc-mixed > .ms-tty-btn { align-self: end; }
 .pb-cc-picpop { position: fixed; z-index: 2147483000; display: none; pointer-events: none; padding: 6px; background: #000; border: 2px solid #fff; box-shadow: 0 6px 28px rgba(0,0,0,.8); font-family: 'DotGothic16', monospace; }
 .pb-cc-picpop b { display: block; margin-top: 6px; color: #fff; font-size: 12px; font-weight: normal; letter-spacing: .08em; text-transform: uppercase; text-align: center; overflow-wrap: anywhere; }
