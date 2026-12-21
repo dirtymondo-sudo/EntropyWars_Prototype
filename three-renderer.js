@@ -118132,11 +118132,74 @@ const ThreeRenderer = (function () {
         J.geo += bytes;
         return { arr: new T(copy.buffer), size: _CKF_NC[a.type], norm: !!a.normalized };
     }
-    function _ckfDress(o, x) { o.castShadow = x.cs; o.receiveShadow = x.rs; o.renderOrder = x.ro; o.layers.mask = x.ly; o.frustumCulled = x.fc; for (var k in x.f) o[k] = x.f[k]; o._ew_noBatch = true; o._ew_noInstance = true; o._ew_ckf = true; o.raycast = function () {}; o.matrixAutoUpdate = false; }
+    function _ckfDress(o, x) { o.castShadow = x.cs; o.receiveShadow = x.rs; o.renderOrder = x.ro; o.layers.mask = x.ly; o.frustumCulled = x.fc; for (var k in x.f) o[k] = x.f[k]; o._ew_ckF = x.f; o._ew_ckX = x._s || (x._s = JSON.stringify(x)); o._ew_noBatch = true; o._ew_noInstance = true; o._ew_ckf = true; o.raycast = function () {}; o.matrixAutoUpdate = false; }
     function _ckfGroupOf(J, x) {
         var k = (x.sorted ? 's' : 'b') + (x.far == null ? '' : x.far), g = J.groups[k];
         if (!g) { g = J.groups[k] = new THREE.Group(); g.name = 'hq_ckf'; g._ew_ckf = true; g._ew_noBatch = true; g._ew_noInstance = true; g._ew_ckfFar = x.far == null ? 1e12 : x.far * _hqUnits(); g._ew_ckfSorted = !!x.sorted; g.matrixAutoUpdate = false; J.holder.add(g); }
         return g;
+    }
+    /* THE JOINED FILE DRAWS (2026-12-21, mondo: "okay continue"; the count on WebGPU: 5,400 pieces in the scene at the city's entry, 4,500 of them
+       the files', because a file keeps every look apart as the bake saw them on WebGL). The bake ran where THE SHEET STACK is off. Here, on WebGPU,
+       the files' looks get the game's own stacks (_hqStackPrep over the witness looks, before a file stands, so a stacked sheet is never sent to the
+       card twice), and inside one group of a file the meshes whose looks differ only by sheet, colour or glow become ONE mesh, by the stack's own
+       rules (_hqStackOf, _hqBatchMatKey, _hqStackMat; the points carry colour, glow and layer exactly as _hqBatchMerge writes them). Tables of
+       copies, see-through pieces and dressed looks (the ground, water) stay as they are. Off: window.EW_CHUNKS_NO_JOIN before the room. */
+    function _ckfJoinOff() { return _hqStackOff() || (typeof window !== 'undefined' && !!window.EW_CHUNKS_NO_JOIN); }
+    function _ckfStackPrep(C, now) {
+        if (_ckfJoinOff()) return;
+        try {
+            var seen = new Set(), cands = [];
+            C.cells.forEach(function (cell) { if (cell.off || !cell.looks) return; for (var id in cell.looks) { var m = cell.looks[id]; if (m && !seen.has(m)) { seen.add(m); cands.push({ m: m }); } } });
+            var a0 = _hqStk.arrays.length; _hqStackPrep({ field: true }, { cands: cands, grp: 'ckf' }, now); C.stacks = _hqStk.arrays.length - a0; C.stackLooks = cands.length;
+        } catch (e) { console.warn('[CHUNKS] the stacks were not made, the files keep a look a sheet', e); }
+    }
+    function _ckfGeoBytes(g) { var by = 0, at = g.attributes; for (var an in at) by += at[an].array.byteLength; if (g.index) by += g.index.array.byteLength; return by; }
+    /* one group of a file: its stackable meshes joined by look. Returns the bytes the shapes grew by. */
+    function _ckfJoin(C, G) {
+        if (_ckfJoinOff()) return 0;
+        var t0 = performance.now(), by = {}, ch = G.children, grew = 0;
+        for (var i = 0; i < ch.length; i++) {
+            var o = ch[i], m = o.material, g = o.geometry; if (!o.isMesh || o.isInstancedMesh || !m || Array.isArray(m) || !g || !g.index || !g.attributes.position || !g.attributes.uv || g.attributes.ewSk || g.morphAttributes.position || !(g.attributes.uv.array instanceof Float32Array) || (g.attributes.color && !(g.attributes.color.array instanceof Float32Array))) continue;
+            var e = _hqStackOf(m); if (!e) continue;
+            var k = _hqBatchMatKey(m, true, e) + '|' + (o._ew_ckX || '');
+            for (var an in g.attributes) { var a = g.attributes[an]; k += '|' + an + a.itemSize + (a.normalized ? 'n' : '') + a.array.constructor.name; }
+            (by[k] || (by[k] = [])).push(o);
+        }
+        for (var kk in by) {
+            var L = by[kk]; if (L.length < 2) continue;
+            var o0 = L[0], g0 = o0.geometry, names = Object.keys(g0.attributes), nV = 0, nI = 0, was = 0;
+            L.forEach(function (q) { nV += q.geometry.attributes.position.count; nI += q.geometry.index.count; was += _ckfGeoBytes(q.geometry); });
+            var vcOwn = !!g0.attributes.color, vcSz = vcOwn ? g0.attributes.color.itemSize : 3, arrs = {}, vcArr = new Float32Array(nV * vcSz), skArr = new Float32Array(nV * 4), idx = nV > 65535 ? new Uint32Array(nI) : new Uint16Array(nI), vo = 0, io = 0;
+            names.forEach(function (nm) { if (nm !== 'color') { var a0 = g0.attributes[nm]; arrs[nm] = new a0.array.constructor(nV * a0.itemSize); } });
+            L.forEach(function (q) {
+                var g1 = q.geometry, n = g1.attributes.position.count, qm = q.material, mc = qm.color, ca = (vcOwn && qm.vertexColors) ? g1.attributes.color : null, cb = vo * vcSz;
+                for (var ci = 0; ci < n; ci++) { vcArr[cb + ci * vcSz] = mc.r * (ca ? ca.getX(ci) : 1); vcArr[cb + ci * vcSz + 1] = mc.g * (ca ? ca.getY(ci) : 1); vcArr[cb + ci * vcSz + 2] = mc.b * (ca ? ca.getZ(ci) : 1); if (vcSz === 4) vcArr[cb + ci * 4 + 3] = ca ? ca.getW(ci) : 1; }
+                var se = _hqStackOf(qm), em = qm.emissive, ei = qm.emissiveIntensity, er = em.r * ei, eg = em.g * ei, eb = em.b * ei, sw = se.layer * 2 + (qm.emissiveMap ? 1 : 0), sb = vo * 4, skT = null;
+                for (var si = 0; si < n; si++) { skArr[sb + si * 4] = er; skArr[sb + si * 4 + 1] = eg; skArr[sb + si * 4 + 2] = eb; skArr[sb + si * 4 + 3] = sw; }
+                if (qm.map) { qm.map.updateMatrix(); skT = qm.map.matrix.elements; }
+                names.forEach(function (nm) {
+                    if (nm === 'color') return;
+                    var a1 = g1.attributes[nm], dst = arrs[nm], base = vo * a1.itemSize;
+                    if (skT && nm === 'uv') { for (var ui = 0; ui < n; ui++) { var uu = a1.getX(ui), uv = a1.getY(ui); dst[base + ui * 2] = skT[0] * uu + skT[3] * uv + skT[6]; dst[base + ui * 2 + 1] = skT[1] * uu + skT[4] * uv + skT[7]; } }
+                    else dst.set(a1.array.length === n * a1.itemSize ? a1.array : a1.array.subarray(0, n * a1.itemSize), base);   // (a file's mesh stands in the square's own frame: no matrix to go through)
+                });
+                var ia = g1.index.array, ic = g1.index.count; for (var t = 0; t < ic; t++) idx[io++] = ia[t] + vo;
+                vo += n;
+            });
+            var geo = new THREE.BufferGeometry();
+            names.forEach(function (nm) { if (nm !== 'color') geo.setAttribute(nm, new THREE.BufferAttribute(arrs[nm], g0.attributes[nm].itemSize, g0.attributes[nm].normalized)); });
+            geo.setAttribute('color', new THREE.BufferAttribute(vcArr, vcSz)); geo.setAttribute('ewSk', new THREE.BufferAttribute(skArr, 4)); geo.setIndex(new THREE.BufferAttribute(idx, 1));
+            geo.computeBoundingSphere(); geo.computeBoundingBox();
+            var mesh = new THREE.Mesh(geo, _hqStackMat(C.vc, o0.material, _hqStackOf(o0.material)));
+            mesh.castShadow = o0.castShadow; mesh.receiveShadow = o0.receiveShadow; mesh.renderOrder = o0.renderOrder; mesh.layers.mask = o0.layers.mask; mesh.frustumCulled = o0.frustumCulled;
+            if (o0._ew_ckF) for (var fk in o0._ew_ckF) mesh[fk] = o0._ew_ckF[fk];
+            mesh._ew_noBatch = true; mesh._ew_noInstance = true; mesh._ew_ckf = true; mesh._ew_ckJoin = L.length; mesh.raycast = function () {}; mesh.matrixAutoUpdate = false;
+            L.forEach(function (q) { G.remove(q); try { q.geometry.dispose(); } catch (eD) {} });
+            G.add(mesh); mesh.updateMatrixWorld(true);
+            grew += _ckfGeoBytes(geo) - was; C.joinIn = (C.joinIn | 0) + L.length; C.joinOut = (C.joinOut | 0) + 1;
+        }
+        var dt = performance.now() - t0; C.joinMs = (C.joinMs || 0) + dt; if (dt > (C.joinMax || 0)) C.joinMax = dt;
+        return grew;
     }
     /* stand one file, a slice at a time: true when it stands */
     function _ckfBuildStep(C, H, J, end) {
@@ -118175,10 +118238,11 @@ const ThreeRenderer = (function () {
         /* into the room: under the loader's own root, each group a chunk of the frame's cull */
         if (!C.root) { C.root = new THREE.Group(); C.root.name = 'hq_ckf'; C.root._ew_ckf = true; C.root._ew_noBatch = true; C.root._ew_noInstance = true; H.partRoot.add(C.root); }
         if (!J.top) C.root.add(J.holder); J.holder.updateMatrixWorld(true);
-        var L = J.top ? F.groups : []; for (var k in J.groups) { var G = J.groups[k]; L.push(G);
+        var jw = (C.joinIn | 0) - (C.joinOut | 0);
+        var L = J.top ? F.groups : []; for (var k in J.groups) { var G = J.groups[k]; L.push(G); if (!G._ew_ckfSorted) J.geo += _ckfJoin(C, G);
             for (var c = 0; c < G.children.length; c++) { var im = G.children[c]; if (im.isInstancedMesh && im.boundingSphere) im._ew_ckRec = { C: im.boundingSphere.center.clone().applyMatrix4(im.matrixWorld), R: im.boundingSphere.radius * im.matrixWorld.getMaxScaleOnAxis() }; }
             _hqChunkReg(H, G, G._ew_ckfFar); if (!G._ew_ckfSorted) C.bun.push(G); }
-        C.ckL = H.ckList;
+        C.ckL = H.ckList; J.draws -= ((C.joinIn | 0) - (C.joinOut | 0)) - jw;
         for (var oc in J.only) F.cls[oc] = true;
         F.holder = J.holder; F.groups = L; F.geo = (J.top ? F.geo : 0) + J.geo; F.draws = (J.top ? F.draws : 0) + J.draws; F.st = 2; F.job = false; C.geoBytes += J.geo;
         if (!F.classes.length) F.buf = null;   // (nothing waits in it)
@@ -118237,7 +118301,7 @@ const ThreeRenderer = (function () {
         if (C.st === 'sort') {
             if (_alPending() > 0 && now - C.at0 < CKF.filesWaitMs) return true;   // the room's own files first: a piece is found when it stands
             if (!_ckfSortStep(C, H, H.ready ? CKF.sortMs : CKF.cardMs)) { C.prog++; return true; }
-            _ckfSorted(C); C.st = 'load'; C.prog++; C.sortedAt = now;
+            _ckfSorted(C); _ckfStackPrep(C, now); C.st = 'load'; C.prog++; C.sortedAt = now;
             console.log('[CHUNKS] ' + C.room + ': ' + C.hidN + ' built pieces are drawn from files (' + C.seen + ' read in ' + Math.round(C.sortMs) + ' ms, ' + C.cells.length + ' squares, ' + C.refused + ' refused)');
         }
         if (H.ckList !== C.ckL) { C.cells.forEach(function (cell) { [cell.near, cell.far].forEach(function (F) { if (F.st === 2) F.groups.forEach(function (G) { _hqChunkReg(H, G, G._ew_ckfFar); }); }); }); C.ckL = H.ckList || null; }   // (the chunks went home and came back: a crossing, a way back)
@@ -118270,7 +118334,7 @@ const ThreeRenderer = (function () {
     }
     function _ckfStats() {
         var C = _ckf; if (!C) return { on: false, wanted: _ckfWanted(), last: _ckfLast };
-        var o = { on: C.st !== 'off', st: C.st, why: C.why || undefined, room: C.room, squares: C.cells.length, refused: C.refused, hidden: C.hidN, loose: C.fz, unfound: C.unfound, looksMissing: C.looksMissing, late: C.late, reshown: C.reshown, noLook: C.noLook, near: 0, far: 0, nearShown: 0, farShown: 0, draws: 0, drawsShown: 0, files: C.files, mbRead: Math.round(C.bytes / 104857.6) / 10, shapesMb: Math.round(C.geoBytes / 104857.6) / 10, pending: C.pend | 0, flying: C.flying, waiting: C.builds.length, fails: C.fails, fail: C.fail, sortMs: Math.round(C.sortMs), readyMs: C.readyMs, popIns: C.popIns };
+        var o = { on: C.st !== 'off', st: C.st, why: C.why || undefined, room: C.room, squares: C.cells.length, refused: C.refused, hidden: C.hidN, loose: C.fz, unfound: C.unfound, looksMissing: C.looksMissing, late: C.late, reshown: C.reshown, noLook: C.noLook, near: 0, far: 0, nearShown: 0, farShown: 0, draws: 0, drawsShown: 0, files: C.files, mbRead: Math.round(C.bytes / 104857.6) / 10, shapesMb: Math.round(C.geoBytes / 104857.6) / 10, pending: C.pend | 0, flying: C.flying, waiting: C.builds.length, fails: C.fails, fail: C.fail, sortMs: Math.round(C.sortMs), readyMs: C.readyMs, popIns: C.popIns, stacks: C.stacks, joined: C.joinIn | 0, joinedTo: C.joinOut | 0, joinMs: Math.round(C.joinMs || 0), joinMax: Math.round(C.joinMax || 0) };
         C.cells.forEach(function (cell) { [cell.near, cell.far].forEach(function (F, fi) { if (F.st !== 2) return; o[fi ? 'far' : 'near']++; o.draws += F.draws; if (!F.holder.visible) return; o[fi ? 'farShown' : 'nearShown']++; F.groups.forEach(function (G) { if (!G._ew_ckOut) o.drawsShown += G.children.length; }); }); });
         return o;
     }

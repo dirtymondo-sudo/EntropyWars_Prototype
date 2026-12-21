@@ -143,7 +143,9 @@ asset manifest is left alone. `ThreeRenderer.chunks()` reads what it holds.
    group is registered with THE CHUNKS (`_hqChunkReg`) with its own distance and recorded once on the node renderer.
 4. Guards: the index's stamp against the game's (`the city changed since the bake`), a square with under 85 % of its pieces found is the
    game's own again (`refused`), a hidden piece something shows again is hidden again and counted (`reshown`).
-5. Not in this stage: the room's rows are still read and built (the load time and the JS memory of the built pieces stay), a fight in the
+5. THE JOINED FILE DRAWS (WebGPU only): a file's meshes that differ only by sheet, colour or glow are joined at load by the game's own sheet stack
+   (`_ckfStackPrep`, `_ckfJoin`); the files do not change. Off: `window.EW_CHUNKS_NO_JOIN`.
+6. Not in this stage: the room's rows are still read and built (the load time and the JS memory of the built pieces stay), a fight in the
    walked room does not cut a file's walls, a single piece of a file cannot be hidden or knocked over.
 
 Tooling: `node bake-city-chunks.js --out=<dir> --play=on|off [--views=<json>]` stands the game on the files of `<dir>` (or the old way) and
