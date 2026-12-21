@@ -83448,16 +83448,25 @@ const ThreeRenderer = (function () {
                    body's height, so the head sat against the top edge, a hat was cut off and most of the photo was coat. It is
                    aimed off the Head bone now, like the portrait studio's photo (PT_BUST): the head's middle a little above the
                    frame's middle, room for a hat, the shoulders along the bottom. */
-                if (opts.bust !== false) {
+                if (opts.bust !== false && !opts.span) {
                     v.model.updateMatrixWorld(true);
                     var shp = _cvHeadPoint(v);
                     if (shp) {
                         cx = shp.x; cz = shp.z; cy = shp.y - v.h * PT_BUST.drop;
                         dist = v.h * PT_BUST.frame * 0.5 / Math.tan((22 * Math.PI / 180) / 2);
+                        /* THE PICK PICTURES (2026-12-21, bake-creator-thumbs.js): opts.frame = how much of the body's height the photo
+                           spans (an eye close-up 0.07, a head with long hair 0.46), opts.drop = how far under the head's middle it aims */
+                        if (opts.frame > 0) { cy = shp.y - v.h * (opts.drop || 0); dist = v.h * opts.frame * 0.5 / Math.tan((22 * Math.PI / 180) / 2); }
                     }
                 }
-                cam.position.set(cx, cy + (shp ? 0 : 0.02 * v.h), cz + dist);
-                cam.lookAt(cx, cy - (shp ? 0 : 0.01 * v.h), cz);
+                /* THE PICK PICTURES: opts.span = [low, high] of the body's height (0 = the feet, 1 = the top of the head): a piece of
+                   clothing's photo frames that band of the body, straight on */
+                if (opts.span && opts.span.length === 2) {
+                    cy = v.h * (opts.span[0] + opts.span[1]) * 0.5;
+                    dist = v.h * Math.max(0.05, opts.span[1] - opts.span[0]) * 0.5 / Math.tan((22 * Math.PI / 180) / 2);
+                }
+                cam.position.set(cx, cy + (shp || opts.span ? 0 : 0.02 * v.h), cz + dist);
+                cam.lookAt(cx, cy - (shp || opts.span ? 0 : 0.01 * v.h), cz);
                 var blobVis = v.blob.visible, circVis = v.circle.visible;
                 v.blob.visible = false; v.circle.visible = false;
                 r.setPixelRatio(1); r.setSize(w, hgt, false);

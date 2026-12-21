@@ -2039,3 +2039,38 @@ jiggle still at the old body's default to the new body's default. three-renderer
   put-together 4 MB sheet per rig). Skins "with makeup" are NOT labelled: which pack skins carry it could not be told reliably.
 - Item 7 (face preset buttons): EW already has them (FACE > DEFAULT FACE / NEUTRAL FACE / the bake-faces.js presets); FM's version
   also cleared the shaped ears, which EW keeps on by rule (THE SHAPED EARS). Not ported. Item 9 is Fantasy Mansion only.
+
+## THE PICK PICTURES (2026-12-21, mondo: "can we make preview images of all the stuff like the hair and the eyes? otherwise im just playing a complete guessing game and clicking through them one at a time")
+Plan + mock-ups first, his OK 12-21 ("yeah let's do all of that"): pictures on every pick, one eye list, and seven extras.
+- THE PICTURES: every pick tile wears a photo of that pick on the creator's own default body. They are baked OFFLINE by
+  `bake-creator-thumbs.js` (repo tooling): it opens the game, mounts `EWCharViewer` with the default look + the one pick, and saves
+  `EWCharViewer.snapshot` (new opts `frame` + `drop` = a tighter bust frame, `span: [lo, hi]` = a band of the body's height, with
+  `yaw`). `--pack` lays the photos in sheets (8 x 8 cells; shapes `sq` 224, `eye` 320 x 120, `tall` 192 x 256), writes the index
+  `ccp_<stamp>.json` and sets party-builder.js `CC_PICS_INDEX`; it prints the `sync-zip.js --put` line (R2 `Assets/ui/creator-picks/`).
+  Each sheet also has four corner files at twice the size (`<sheet>_L0..3.webp`): THE LARGE PHOTO, fetched only on hover.
+  The game never renders a pick live for its tile (his 4 GB card): a tile is a CSS background cut from a sheet, the sheets load
+  with the creator. Off: `window.EW_NO_PICK_PICTURES = true` (the text tiles of before).
+- What is photographed: hair (both bodies, in a chestnut brown so the shape reads on the dark backdrop), hair colours, eyes / brows /
+  lashes (a close band of the face), skins and face presets (a bald face), base bodies, head + ear shapes, the coded coats, shoes,
+  capes and wings (from behind), and every pack piece on the body it was made for (`@f` / `@m` where both). Clothes are shot over
+  plain sport underwear, never on a bare body. A tile shows the photo on the body like the player's (`ccPicOf(kind, id, side)`).
+- A NEW PICK GETS ITS PICTURE IN THE SAME PR: `node bake-creator-thumbs.js --out shots/ccp` (it shoots only what is missing), then
+  `--pack`, the printed `--put` line, commit party-builder.js (`CC_PICS_INDEX`), bump the token. The cloud box holds TWO shoot
+  browsers at most (`--shard i/n`); a third runs it out of memory.
+- THE ONE EYE LIST (mondo: "it seems like they are separated by what pack they come from, i dont want that. If it changes the eyes
+  then it just needs to be all in one group"): FACE > EYES is one list `eyeList` (stock colours + the texture pack + the three
+  material packs, same saved key `mhEyes`, nothing removed): natural eyes, then bloodshot, cat, creature, the rest.
+- THE ONE HAIR LIST: "More hair styles" is gone as a header; one list, short to long (`index.hairOrder`, measured by the pack step
+  from each hair photo against the bald head's).
+- THE PICKS FIRST: on every face tab the picture picks and colours come before the sliders. The face presets are photo tiles on a
+  feature tab of their own, PRESETS (first in the row).
+- THE HOVER PHOTO: pointing at a tile shows its large photo beside the list (`.pb-cc-picpop`, one element on the page); a click
+  wears the pick, as before.
+- THE UNDO: ↶ UNDO / ↷ REDO / LAST SAVED above the tabs (Ctrl+Z, Ctrl+Y); every change files the look before it (a slider drag is
+  one step), kept per team slot while the builder is open. LAST SAVED = the look when the creator opened or was last saved.
+- THE WEARING NOW strip (`ccWornStrip`, `.pb-cc-wearing`): one chip per worn piece; its name jumps to the tab it is picked on, its
+  ✕ takes it off.
+- THE WIDE CREATOR: while the creator is open the combat stats panel is not drawn and the pick list takes its room
+  (`creatorWide`, `.pb-body[data-creator="1"]`; the stage centres at `PB_CREATOR_CX`).
+- THE REAL NAMES: the pack names that said nothing ("Hair 01", "Harvey 1") were renamed at their sprites.js rows by what the photo
+  shows; ids unchanged, his own renames (THE RENAMED PICKS) still win.
