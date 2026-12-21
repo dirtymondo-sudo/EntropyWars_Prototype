@@ -6372,3 +6372,22 @@ The second half of "THE CITY IN CHUNK FILES" (the root plan's steps 2 and 3): th
   still built, so the load is not shorter (it is 9-12 s longer) and the JS memory of the built pieces stays, plus the files' shapes; (d) a fight in the walked room does not
   cut a file's walls, a piece of a file cannot be knocked over or hidden one by one (the plan's step 4); (e) 1,200 baked pieces found no built piece (random scatter with a
   different count): they are drawn from the file beside the room's own; (f) no walk across squares was timed for hitches (a near file is stood 5 ms a frame; `popIns` counts).
+
+### THE JOINED FILE DRAWS (2026-12-21, mondo: "okay continue"; PR after #3028)
+
+The count first (cloud, WebGPU, `?chunks=1`, the probe's new `who` list = the pieces standing in the scene by owner): 5,400 pieces at the
+city's entry, 4,500 of them the files'. A file kept every look apart because the bake ran on WebGL, where THE SHEET STACK is off.
+
+Now, on WebGPU only (where the stack lives): after the sort the loader hands every witness look to the game's own `_hqStackPrep`
+(`_ckfStackPrep`), and when a file's group stands, its meshes whose looks differ only by sheet, colour or glow become one mesh
+(`_ckfJoin`: the keys are the stack's own, `_hqStackOf` + `_hqBatchMatKey`; the points carry colour, glow and layer as `_hqBatchMerge`
+writes them; the mesh wears `_hqStackMat`). Tables of copies, see-through pieces and dressed looks (ground, water) are left. No rebake:
+the files are the same. Off: `window.EW_CHUNKS_NO_JOIN` before the room; the probe's `--nojoin`.
+
+Cloud numbers (Chromium WebGPU, same build, join off / on): the files' pieces in the scene at the entry 4,543 -> 2,650, downtown on foot
+5,263 -> 3,162 (all pieces in the scene on foot about 6,280 -> 4,180); 3,912 meshes became 723; the join took 288 ms in all, 17 ms the worst
+file. The price: 86 stacks, graphics memory at the entry 0.96 -> 1.12 GB, on foot 1.35 -> 1.50 GB (a stacked sheet still worn by a table of
+copies or a live prop is on the card twice). Picture: the same but cars, clouds and the trees' sway (4.2 % of pixels, none on a wall or road).
+
+What is left in the scene on foot (4,180): far files 1,600 (111 squares in view, each its own draws: the next cut is joining far squares
+into blocks), near files' walls 630, tables of copies about 850, the game's own live pieces 670 + 300. Still not the plan's 400.
