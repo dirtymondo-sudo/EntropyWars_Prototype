@@ -5933,6 +5933,8 @@ same jump of ~130 groups stands in rows 321-323 (unnamed there).
 - Proof `playtest_oneside.js` (one held frame, new / old / new; compare with `playtest_onetwin_diff.py shots/oneside`), Firefox WebGPU, Proving
   Grounds, real GPU draws a picture: thunderstorm 553 -> 322, tesseract storm 611 -> 329, blood rain 563 -> 336, blizzard 576 -> 349. Pixels
   apart new vs old 1,250-1,627 of 921,600; new vs new 1,162-1,786 (the HUD's own motion): no difference beyond the noise.
+- **TRIED, DROPPED (12-21): THE NEAR FIRST.** The held room bundles replayed nearest first in place of arrival order: same picture, no gain (ten pairs in turn, 1,280 ms against 1,287 on the
+  software card). Found on the way: most of a room's groups are empty recordings in the other passes. Patch: project files `job03-near-first/`. `playtest_fill.js` = what each part of a fight costs the card.
 
 ## THE ONE TWIN (2026-12-21, the master plan's job 03: a unit's twin draws joined, same look)
 Every mesh piece of a unit's model was drawn three times (body, see-through twin, outline twin: "WHOSE DRAWS" below). On mondo's PC a
