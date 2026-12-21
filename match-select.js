@@ -191,7 +191,17 @@ function MapShot({ mp, box }) {
     return () => { live = false; };
   }, [site]);
   const on = !!(shot.url && shot.site === site);
-  return h('div', { className: (box ? 'ms-tty-shot' : 'ms-crt-shot') + (on ? ' on' : ''), style: on ? { backgroundImage: 'url("' + shot.url + '")' } : undefined });
+  /* the picture box (THE THREE STEPS): a loading circle while the picture comes in (mondo 2026-12-21: not the board's grid);
+     the grid stands only for a site with no picture on file */
+  if (box) {
+    const loading = !!site && shot.site !== site;
+    return h('div', { className: 'ms-tty-shotwrap' },
+      !on && !loading && h('div', { className: 'ms-tty-shotnone' }, h(MapPreview, { mp: mp, size: 260 })),
+      h('div', { className: 'ms-tty-shot' + (on ? ' on' : ''), style: on ? { backgroundImage: 'url("' + shot.url + '")' } : undefined }),
+      loading && h('div', { className: 'ms-tty-shotload' }, h('i', null))
+    );
+  }
+  return h('div', { className: 'ms-crt-shot' + (on ? ' on' : ''), style: on ? { backgroundImage: 'url("' + shot.url + '")' } : undefined });
 }
 
 /* ── the parts ─────────────────────────────────────────────────────── */
@@ -824,7 +834,6 @@ function MatchSelect(props) {
       h('div', { className: 'ms-tty-col ms-tty-shotcol' },
         h('div', { className: 'ms-tty-shotbox' },
           h('div', { className: 'ms-tty-shotview' },
-            h('div', { className: 'ms-tty-shotnone' }, h(MapPreview, { mp: shownMp, size: 260 })),
             h(MapShot, { mp: shownMp, box: true }),
             /* the site file (the stamp, the checklist, the crossings) opens over the picture */
             fileOpen && h('div', { className: 'ms-tty-band ms-tty-fileover' },
