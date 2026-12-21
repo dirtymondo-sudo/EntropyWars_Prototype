@@ -6634,6 +6634,19 @@ const EW_FACE_RESET_KEYS = EW_MPFB_FACE_KEYS.filter(k => EW_SHAPE_PICK_KEYS.inde
    bow, the lips set back so the profile does not pout, a slimmer neck. Keys left out stay 0. A NEW look on an MPFB body starts on
    its gender's face (CREATE APPEARANCE, the mirror, a body switch while the face is untouched); FACE > DEFAULT FACE / NEUTRAL FACE
    swap it any time. Never applied by normalize, so every saved look and every baked race look (RACE_CREATOR_LOOKS) keeps its face. */
+/* THE GAME FACE IS THE FEMALE DEFAULT (2026-12-21, mondo: "can you make this the default female face and have the sliders and stuff work
+   for it?"): a new look on a female MPFB body wears this head shape, its skin, brows, eyes and lashes, every slider at 0. The face she had
+   before is the "Sculpted" preset (EW_MPFB_FEMALE_FACE_1). */
+const EW_GAME_FACE_LOOK = { gameFace: 1, mhSkin: 'ew_game_face', skinTint: 'own', mhBrows: 'ew_soft_brows', browTint: 'pick', browColor: '#2e1e1a', mhEyes: 'ew_soft_eyes', eyeTint: 'own', eyeColor: '#6a5058', mhLashes: 'mindfront_eyelashes_04', lipTint: 'own' };
+const EW_MPFB_FEMALE_FACE_1 = {
+    eyeSize: 0.15, eyeTilt: 0.35, eyeOpen: -0.3, eyelid: 0.3, eyeBags: -0.3,
+    browHeight: -0.3, browAngle: 0.15, browRidge: -0.15,
+    nose: -0.35, noseWidth: -0.25, noseLength: -0.3, noseBridge: -0.25, noseTip: 0.12, noseDepth: -0.35, nostrils: -0.3,   // THE SOFTER NOSE (12-14, Fantasy Mansion): less pointed in profile
+    mouthHeight: 0.1, upperLip: 0.1, lowerLip: 0.15, cupidsBow: 0.3, mouthCorners: 0.15, mouthDepth: -0.6,
+    jaw: -0.4, jawAngle: -0.1, chinLength: -0.15, chinJut: 0.4,
+    cheekbones: 0.35, cheekHeight: 0.25, faceFat: -0.05,
+    head: -0.25, headHeight: -0.15, faceAge: -0.5, neckThick: -0.2
+  };
 const EW_MPFB_DEFAULT_FACES = {
   male: {
     eyeSize: 0.1, eyeTilt: 0.25, eyeOpen: -0.05, eyelid: 0.15, eyeDepth: -0.1, eyeBags: -0.3,
@@ -6644,15 +6657,7 @@ const EW_MPFB_DEFAULT_FACES = {
     cheeks: -0.15, cheekbones: 0.45, cheekHeight: 0.2, faceFat: -0.35,
     faceAge: -0.2, neckThick: 0.3
   },
-  female: {
-    eyeSize: 0.15, eyeTilt: 0.35, eyeOpen: -0.3, eyelid: 0.3, eyeBags: -0.3,
-    browHeight: -0.3, browAngle: 0.15, browRidge: -0.15,
-    nose: -0.35, noseWidth: -0.25, noseLength: -0.3, noseBridge: -0.25, noseTip: 0.12, noseDepth: -0.35, nostrils: -0.3,   // THE SOFTER NOSE (12-14, Fantasy Mansion): less pointed in profile
-    mouthHeight: 0.1, upperLip: 0.1, lowerLip: 0.15, cupidsBow: 0.3, mouthCorners: 0.15, mouthDepth: -0.6,
-    jaw: -0.4, jawAngle: -0.1, chinLength: -0.15, chinJut: 0.4,
-    cheekbones: 0.35, cheekHeight: 0.25, faceFat: -0.05,
-    head: -0.25, headHeight: -0.15, faceAge: -0.5, neckThick: -0.2
-  }
+  female: {}   // THE GAME FACE is the female default (EW_GAME_FACE_LOOK): its shape holds the old default's sliders, so every slider starts at 0
 };
 /* THE FACE PRESETS (2026-11-03, mondo: "can you point me to some resources or websites or asset packs where i can get makehuman
    face presets?"): MakeHuman characters (.mhm from the community asset repository, or MPFB human presets) turned into FACE slider
@@ -6661,7 +6666,8 @@ const EW_MPFB_DEFAULT_FACES = {
    Only the face carries: a .mhm's body macros (gender / age / ethnic mix) stay with our fixed MPFB bodies. */
 // EW_MPFB_FACE_PRESETS:BEGIN (written by bake-faces.js)
 const EW_MPFB_FACE_PRESETS = [
-  {"id":"ew_game_face","label":"Game face","gender":"female","author":"","license":"","source":"","face":{"eyeSize":0.15,"eyeTilt":0.35,"eyeOpen":-0.3,"eyelid":0.3,"eyeBags":-0.3,"browHeight":-0.3,"browAngle":0.15,"browRidge":-0.15,"nose":-0.35,"noseWidth":-0.25,"noseLength":-0.3,"noseBridge":-0.25,"noseTip":0.12,"noseDepth":-0.35,"nostrils":-0.3,"mouthHeight":0.1,"upperLip":0.1,"lowerLip":0.15,"cupidsBow":0.3,"mouthCorners":0.15,"mouthDepth":-0.6,"jaw":-0.4,"jawAngle":-0.1,"chinLength":-0.15,"chinJut":0.4,"cheekbones":0.35,"cheekHeight":0.25,"faceFat":-0.05,"head":-0.25,"headHeight":-0.15,"faceAge":-0.5,"neckThick":-0.2},"look":{"gameFace":1,"mhSkin":"ew_game_face","skinTint":"own","mhBrows":"ew_soft_brows","browTint":"pick","browColor":"#2e1e1a","mhEyes":"ew_soft_eyes","eyeTint":"own","eyeColor":"#6a5058","mhLashes":"mindfront_eyelashes_04","lipTint":"own"}},
+  {"id":"ew_game_face","label":"Game face","gender":"female","author":"","license":"","source":"","face":{},"look":{"gameFace":1,"mhSkin":"ew_game_face","skinTint":"own","mhBrows":"ew_soft_brows","browTint":"pick","browColor":"#2e1e1a","mhEyes":"ew_soft_eyes","eyeTint":"own","eyeColor":"#6a5058","mhLashes":"mindfront_eyelashes_04","lipTint":"own"}},
+  {"id":"ew_female_1","label":"Sculpted","gender":"female","author":"","license":"","source":"","face":{"eyeSize":0.15,"eyeTilt":0.35,"eyeOpen":-0.3,"eyelid":0.3,"eyeBags":-0.3,"browHeight":-0.3,"browAngle":0.15,"browRidge":-0.15,"nose":-0.35,"noseWidth":-0.25,"noseLength":-0.3,"noseBridge":-0.25,"noseTip":0.12,"noseDepth":-0.35,"nostrils":-0.3,"mouthHeight":0.1,"upperLip":0.1,"lowerLip":0.15,"cupidsBow":0.3,"mouthCorners":0.15,"mouthDepth":-0.6,"jaw":-0.4,"jawAngle":-0.1,"chinLength":-0.15,"chinJut":0.4,"cheekbones":0.35,"cheekHeight":0.25,"faceFat":-0.05,"head":-0.25,"headHeight":-0.15,"faceAge":-0.5,"neckThick":-0.2}},
   {"id":"mh_warrior","label":"Warrior","gender":"female","author":"DREAM_SEARCH_REPEAT","license":"CC0","source":"https://opengameart.org/content/warrior-female-3d-model","face":{"jaw":0.05,"cheeks":0.01,"eyeOpen":0.03,"eyeDepth":0.09,"eyeBags":0.06,"browHeight":-0.2,"noseWidth":-0.4,"noseLength":0.2,"mouthWidth":0.1,"faceAge":0.1,"neckThick":-0.21}},
   {"id":"mh_gnome","label":"Gnome","gender":"male","author":"Cheb Gonaz","license":"CC0","source":"https://opengameart.org/content/gnome-0","face":{"faceFat":-0.83,"faceAge":0.33}},
   {"id":"mh_face_f01","label":"Face F01","gender":"female","author":"","license":"","source":"","face":{"head":-0.11,"jaw":-0.16,"nose":0.17,"cheeks":-0.35,"eyeSize":0.12,"eyeSpacing":-0.13,"eyeOpen":0.1,"eyelid":0.28,"eyeBags":0.13,"epicanthus":0.16,"browRidge":-0.25,"noseLength":-0.15,"noseDepth":0.29,"noseBridge":0.14,"mouthWidth":0.27,"lowerLip":-0.19,"cupidsBow":0.09,"chinJut":0.25,"cheekbones":0.18,"faceFat":-0.36,"faceAge":-0.13,"foreheadHeight":-0.12,"neckThick":0.26}},
@@ -6697,14 +6703,40 @@ const EW_MPFB_FACE_PRESETS = [
    (all 0) or still another default face; all 0 when it goes back to a classic base wearing a default face (head / jaw / nose /
    cheeks / eye size shape the classic head too); {} when the player has made the face their own. `force` = FACE > DEFAULT FACE. */
 /* the female default face before THE SOFTER NOSE (12-14): a look still wearing it counts as a default face (a body swap moves it on) */
-const EW_MPFB_DEFAULT_FACES_OLD = [Object.assign({}, EW_MPFB_DEFAULT_FACES.female, { nose: -0.25, noseWidth: -0.3, noseLength: -0.15, noseBridge: -0.2, noseTip: 0.1, noseDepth: 0 })];
+const EW_MPFB_DEFAULT_FACES_OLD = [EW_MPFB_FEMALE_FACE_1, Object.assign({}, EW_MPFB_FEMALE_FACE_1, { nose: -0.25, noseWidth: -0.3, noseLength: -0.15, noseBridge: -0.2, noseTip: 0.1, noseDepth: 0 })];
+/* the picks THE GAME FACE brings (its skin, brows, eyes, lashes) go back to the body's own when the face goes; a pick the player made stays */
+function gameFaceOffPatch(a) {
+  const cur = a || {}, o = {};
+  if (+cur.gameFace) o.gameFace = 0;
+  for (const k of ['mhSkin', 'mhBrows', 'mhEyes', 'mhLashes']) if (+cur.gameFace && cur[k] === EW_GAME_FACE_LOOK[k] || (k === 'mhSkin' && cur[k] === 'ew_game_face')) o[k] = 'own';
+  if (o.mhBrows && cur.browTint === 'pick' && cur.browColor === EW_GAME_FACE_LOOK.browColor) o.browTint = 'own';
+  return o;
+}
+/* ... and come on with it: every one the player has not picked ('own' or never set); `force` = all of them */
+function gameFaceOnPatch(a, force) {
+  const cur = a || {}, un = k => force || !cur[k] || cur[k] === 'own', o = { gameFace: 1 };
+  for (const k of ['mhSkin', 'mhBrows', 'mhEyes', 'mhLashes']) if (un(k)) o[k] = EW_GAME_FACE_LOOK[k];
+  if (o.mhBrows && un('browTint')) { o.browTint = 'pick'; o.browColor = EW_GAME_FACE_LOOK.browColor; }
+  return o;
+}
 function mpfbFacePatch(a, body, force) {
   const cur = a || {}, row = EW_MPFB_BODIES.find(b => b.id === body);
   const same = (d) => EW_FACE_RESET_KEYS.every(k => Math.abs((+cur[k] || 0) - ((d && d[k]) || 0)) < 0.004);
   const isDefault = same(EW_MPFB_DEFAULT_FACES.male) || same(EW_MPFB_DEFAULT_FACES.female) || EW_MPFB_DEFAULT_FACES_OLD.some(same);
   const full = (d) => { const o = {}; EW_FACE_RESET_KEYS.forEach(k => { o[k] = (d && d[k]) || 0; }); return o; };
-  if (!row) return isDefault ? full(null) : {};
-  return (force || same(null) || isDefault) ? full(EW_MPFB_DEFAULT_FACES[row.gender]) : {};
+  if (!row) return Object.assign(isDefault ? full(null) : {}, gameFaceOffPatch(cur));
+  if (row.gender !== 'female') return Object.assign((force || same(null) || isDefault) ? full(EW_MPFB_DEFAULT_FACES.male) : {}, gameFaceOffPatch(cur));
+  if (!force && !(same(null) || isDefault)) return {};
+  /* a shaped head the player put on (a unit's face, a wolf head) keeps its place: only the sliders are reset */
+  const head = !+cur.gameFace && EW_SHAPE_HEADS.some(r => +cur[r[0]]);
+  return Object.assign(full(EW_MPFB_DEFAULT_FACES.female), head ? null : gameFaceOnPatch(cur, force));
+}
+/* RANDOM on a body: a woman's random face is a small move off THE GAME FACE (its sliders at 60 %), in a random skin tone */
+function randomFacePatch(look, body) {
+  const row = EW_MPFB_BODIES.find(b => b.id === body), o = { body: body };
+  if (!row || row.gender !== 'female') return o;
+  EW_FACE_RESET_KEYS.forEach(k => { o[k] = Math.round((+look[k] || 0) * 60) / 100; });
+  return Object.assign(o, EW_GAME_FACE_LOOK, { skinTint: 'pick', browColor: look.hairColor || EW_GAME_FACE_LOOK.browColor });
 }
 // enum fields: allowed values (first = default)
 /* THE IDLE POSE (2026-11-01, mondo: "can we also add an option to change their idle pose in the character creator?"): the
@@ -7699,6 +7731,76 @@ const RACE_REMADE_ALTS = {
     { label: 'female officer', look: {"outfit":"none","bottoms":"none","outer":"none","outer2":"none","outfit2":"none","bottoms2":"none","feet":"none","gloves":"none","belt":"none","neckwear":"none","glasses":"none","wings":"none","cape":"none","beard":"none","model":"creator","version":2,"idle":"Idle_11","body":"mpfb_female","mhSkin":"toigo_light_skin_with_natural_makeup","mhBrows":"eyebrow010","mhEyes":"brown","jaw":-0.4,"head":-0.2,"nose":-0.3,"noseWidth":-0.4,"eyeSize":0.15,"browRidge":-0.6,"mouthCorners":0.25,"mhLashes":"mindfront_eyelashes_04","lipTint":"pick","lipColor":"#b03a48","browTint":"pick","browColor":"#121012","bust":0.35,"waist":-0.25,"hips":0.2,"linerTint":"pick","linerColor":"#151012","shadowTint":"pick","shadowColor":"#3a2a30","hair":"mh_long01","hairColor":"#2a1a10","wear":["ewm_t2policeofficerf_outfit","ewm_policebadge"],"height":0.97} },
   ] },
 };
+/* THE GAME FACE ON THE UNITS (2026-12-21, mondo: "any female units that have a mpfb creator body, use this face or some variation of it"):
+   every female unit look on an MPFB body (the saved, the remade and the extra looks) wears THE GAME FACE's head, skin, brows and lashes
+   with her own row here: skin = her skin's tone (null = the face's own), eyes = her iris colour ('keep' = the look's own eyes, a cat's /
+   a demon's), lips / liner / shadow / blush = her make-up, own = keep her own painted skin (a zombie's rot, a mummy, a mime), f = a few
+   small slider moves that make her herself. Her hair, ears, horns, clothes and body are the look's own; the old unit faces + skins stay
+   in the creator's Head picks. A look saved since then says itself whether it wears the face and is left as it is. Off: EW_GAME_FACE_UNITS = {}. */
+const EW_GAME_FACE_UNITS = {
+  'catgirl': { skin: '#dba694', eyes: 'keep', lips: '#c4646c', f: { eyeTilt: -0.49, eyeSize: 0.28, noseWidth: -0.28, noseTip: 0.35, mouthCorners: 0.42, chinLength: -0.21 } },
+  'cowboy': { skin: '#d89d86', eyes: '#5a4630', lips: '#b8635c', f: { cheekbones: 0.35, jaw: 0.21, mouthCorners: 0.21, noseWidth: 0.14 } },
+  'demon': { skin: '#a41427', eyes: 'keep', lips: '#2f070b', liner: '#14060a', f: { eyeTilt: -0.56, browAngle: -0.35, cheekbones: 0.56, faceFat: -0.35, chinLength: 0.21 } },
+  'halfdemon': { skin: '#dba58e', eyes: '#5a3a2a', lips: '#b02a3a', liner: '#1a0e14', f: { eyeTilt: -0.35, browAngle: -0.21, cheekbones: 0.28, chinLength: 0.14 } },
+  'mad scientist': { skin: '#d49e88', eyes: '#4a3a30', lips: '#b06a70', f: { eyeSize: 0.35, faceFat: -0.28, chinLength: 0.21, noseLength: 0.21 } },
+  'superhero': { skin: '#dba48d', eyes: '#3a5a78', lips: '#c04450', f: { jaw: 0.28, cheekbones: 0.42, chinLength: 0.14, upperLip: 0.14 } },
+  'telepath': { skin: '#d1a794', eyes: '#46653f', lips: '#a86a74', f: { eyeSize: 0.28, eyeSpacing: 0.21, faceFat: -0.28, foreheadHeight: 0.28 } },
+  'vampire': { skin: '#e6cec6', eyes: '#7a2424', lips: '#7a1522', liner: '#120c10', shadow: '#4a2030', f: { eyeTilt: -0.42, cheekbones: 0.49, faceFat: -0.35, browAngle: -0.21 } },
+  'streamer': { skin: '#dba692', eyes: '#5a4038', lips: '#8a2a3c', liner: '#18121a', f: { eyeSize: 0.35, cheeks: 0.21, chinLength: -0.21 } },
+  'vtuber': { skin: '#deaa98', eyes: '#466f9c', lips: '#d46a8a', blush: '#e88a90', f: { eyeSize: 0.63, noseWidth: -0.35, nose: -0.28, chinLength: -0.28, mouthWidth: -0.21 } },
+  'barbarian': { skin: '#cd927b', eyes: '#5f4a30', lips: '#8a3a3a', f: { jaw: 0.42, jawAngle: 0.35, cheekbones: 0.42, browHeight: -0.28, noseWidth: 0.28 } },
+  'amazon': { skin: '#b37c5e', eyes: '#4a3424', lips: '#9a4a44', f: { cheekbones: 0.49, jawAngle: 0.28, upperLip: 0.35, lowerLip: 0.35, noseWidth: 0.35 } },
+  'knight': { skin: '#d29d8c', eyes: '#5a4434', lips: '#b87882', f: { jaw: 0.14, browHeight: -0.14, chinLength: 0.14 } },
+  'zombie': { own: 1, eyes: 'keep', f: { faceFat: -0.56, cheeks: -0.49, eyeBags: 0.42 } },
+  'mummy': { own: 1, eyes: 'keep', f: { faceFat: -0.49, cheeks: -0.35 } },
+  'angel': { skin: '#d09c8a', eyes: '#4f6a80', lips: '#c08a8a', f: { eyeSize: 0.21, cheeks: 0.21, mouthCorners: 0.21 } },
+  'hippie': { skin: '#d49b86', eyes: '#44627a', lips: '#b87882', f: { cheeks: 0.28, mouthWidth: 0.28, eyeSpacing: 0.21, noseWidth: 0.14 } },
+  'ice queen': { skin: '#dac6cf', eyes: '#8fb6d8', lips: '#9aa8c8', shadow: '#7f96c4', f: { cheekbones: 0.56, faceFat: -0.28, chinLength: 0.21, eyeTilt: -0.21 } },
+  'ki fighter': { skin: '#d29a81', eyes: '#3a2820', lips: '#b87882', f: { epicanthus: 0.49, eyeOpen: -0.21, noseBridge: -0.21, cheeks: 0.14 } },
+  'marksman': { skin: '#d8a491', eyes: '#4a3a34', lips: '#b03a48', f: { eyeOpen: -0.21, cheekbones: 0.35, faceFat: -0.21 } },
+  'mime': { skin: '#eee5e1', eyes: '#3c3230', lips: '#7a1f1f', liner: '#0e0c10', f: { mouthWidth: -0.21, eyeSize: 0.28, browHeight: 0.35 } },
+  'mushroom girl': { skin: '#d59e8a', eyes: '#6a4a2e', lips: '#b87882', blush: '#d87a70', f: { faceFat: 0.42, cheeks: 0.49, eyeSize: 0.42, chinLength: -0.35, noseLength: -0.21 } },
+  'necromancer': { skin: '#d1a99a', eyes: '#6a5a78', lips: '#6a1a2a', liner: '#120e14', shadow: '#4a3858', f: { faceFat: -0.42, cheekbones: 0.42, eyeTilt: -0.21, browAngle: -0.14 } },
+  'orb of light': { skin: '#f2b23a', eyes: '#e0a83a', lips: '#f0b040', f: { eyeSize: 0.21, foreheadHeight: 0.21 } },
+  'pirate': { skin: '#cb9380', eyes: '#4f3c2a', lips: '#9a2a35', liner: '#1a1210', f: { jaw: 0.21, mouthCorners: 0.35, browAngle: -0.21, noseLength: 0.14 } },
+  'popstar': { skin: '#dba58f', eyes: '#41708f', lips: '#d2527a', liner: '#1c1420', shadow: '#b07aa0', f: { eyeSize: 0.35, upperLip: 0.35, lowerLip: 0.35, noseWidth: -0.28 } },
+  'priest': { skin: '#d4a38d', eyes: '#5f4a38', f: { faceFat: 0.21, eyeSize: 0.07, browHeight: 0.14 } },
+  'shaman': { skin: '#b37c5e', eyes: '#465a34', lips: '#96504a', f: { cheekbones: 0.56, epicanthus: 0.28, noseWidth: 0.28, noseBridge: 0.21 } },
+  'spy': { skin: '#d7a58f', eyes: '#4a3a32', lips: '#a81e30', liner: '#141014', f: { eyeTilt: -0.28, cheekbones: 0.42, faceFat: -0.21 } },
+  'succubus': { skin: '#a7255a', eyes: '#d9a63a', lips: '#4a0a22', liner: '#1c0610', f: { eyeTilt: -0.49, upperLip: 0.42, lowerLip: 0.42, cheekbones: 0.42 } },
+  'swordfighter': { skin: '#dba791', eyes: '#352620', lips: '#b0525a', f: { epicanthus: 0.56, eyeOpen: -0.28, noseBridge: -0.21, jaw: -0.14 } },
+  'symbiote': { skin: '#645f75', eyes: '#a8c8e0', lips: '#3a3548', f: { eyeSize: 0.42, faceFat: -0.28, cheekbones: 0.42 } },
+  'valkraye': { skin: '#d29a86', eyes: '#4f6a80', lips: '#a8545a', f: { jaw: 0.35, cheekbones: 0.35, browHeight: -0.21, noseLength: 0.14 } },
+  'witch': { skin: '#d7a08a', eyes: '#52662f', lips: '#6a2440', liner: '#171016', f: { noseLength: 0.35, chinLength: 0.28, cheekbones: 0.28, eyeTilt: -0.28 } },
+  'gladiator': { skin: '#ce937c', eyes: '#5a4028', lips: '#a8504c', f: { jaw: 0.42, jawAngle: 0.28, noseBridge: 0.35, cheekbones: 0.28 } },
+  'ninja': { skin: '#d8a38c', eyes: '#2f2420', lips: '#a8484e', f: { epicanthus: 0.63, eyeOpen: -0.28, eyeTilt: -0.21, faceFat: -0.14 } },
+  'demon princess': { skin: '#d8b1a3', eyes: '#8c2a32', lips: '#5a0e20', liner: '#120a0e', shadow: '#5a2034', f: { eyeSize: 0.42, eyeTilt: -0.35, chinLength: -0.14, mouthCorners: -0.14 } },
+  'fairy': { skin: '#dba493', eyes: '#4f7049', lips: '#cc7078', blush: '#e08a88', f: { eyeSize: 0.49, eyeTilt: -0.21, nose: -0.28, noseTip: 0.35, chinLength: -0.28, earPoint: 0.8 } },
+  'fallen angel': { skin: '#d9b1a2', eyes: '#6f6a78', lips: '#7a3a48', liner: '#141016', shadow: '#5a5060', f: { faceFat: -0.28, cheekbones: 0.35, mouthCorners: -0.21, browAngle: 0.21 } },
+  'fortune teller': { skin: '#b38264', eyes: '#3a5a44', lips: '#8a2f38', liner: '#17100e', shadow: '#5a3a68', f: { noseLength: 0.21, cheekbones: 0.35, lowerLip: 0.28, browHeight: 0.21 } },
+  'barbarella': { skin: '#daa38a', eyes: '#41647a', lips: '#c8566a', liner: '#1c1614', f: { upperLip: 0.35, lowerLip: 0.42, eyeTilt: -0.14, cheekbones: 0.28 } },
+  'bunny girl': { skin: '#dca796', eyes: '#8a4a58', lips: '#d06a7c', blush: '#e89898', f: { eyeSize: 0.42, cheeks: 0.28, chinLength: -0.21, noseTip: 0.28 } },
+  'ghost': { skin: '#c9cfca', eyes: '#9cc4c4', lips: '#8aa8a8', shadow: '#6a8a8e', f: { faceFat: -0.35, eyeSize: 0.28, mouthCorners: -0.21, eyeDepth: -0.28 } },
+  'police officer': { skin: '#d59d87', eyes: '#5a4a38', lips: '#b06a68', f: { jaw: 0.21, faceFat: 0.14, browHeight: -0.14 } },
+};
+function ewGameFaceUnitLook(race, look) {
+  const row = EW_GAME_FACE_UNITS[race], b = look && EW_MPFB_BODIES.find(x => x.id === look.body);
+  if (!row || !b || b.gender !== 'female' || look.gameFace !== undefined) return look;   // (a look saved since the game face carries the key, 0 or 1: his pick stands)
+  const hex = v => typeof v === 'string' && v[0] === '#', o = { gameFace: 1 };
+  EW_FACE_RESET_KEYS.forEach(k => { o[k] = 0; });
+  EW_SHAPE_HEADS.forEach(r => { if (r[0] !== 'gameFace' && look[r[0]]) o[r[0]] = 0; });
+  Object.assign(o, row.f);
+  if (!row.own) { o.mhSkin = EW_GAME_FACE_LOOK.mhSkin; o.skinTint = row.skin ? 'pick' : 'own'; if (row.skin) o.skin = row.skin; }
+  if (row.eyes !== 'keep') { o.mhEyes = EW_GAME_FACE_LOOK.mhEyes; o.eyeTint = hex(row.eyes) ? 'pick' : 'own'; if (hex(row.eyes)) o.eyeColor = row.eyes; }
+  o.mhBrows = EW_GAME_FACE_LOOK.mhBrows;
+  if (look.browTint !== 'pick' || !hex(look.browColor)) { o.browTint = 'pick'; o.browColor = hex(look.hairColor) ? look.hairColor : EW_GAME_FACE_LOOK.browColor; }
+  if (!look.mhLashes || look.mhLashes === 'own' || look.mhLashes !== 'mindfront_eyelashes_05') o.mhLashes = EW_GAME_FACE_LOOK.mhLashes;
+  if (row.lips) { o.lipTint = 'pick'; o.lipColor = row.lips; } else o.lipTint = 'own';
+  [['liner', 'linerTint', 'linerColor'], ['shadow', 'shadowTint', 'shadowColor'], ['blush', 'blushTint', 'blushColor']].forEach(m => { if (row[m[0]]) { o[m[1]] = 'pick'; o[m[2]] = row[m[0]]; } });
+  return Object.assign({}, look, o);
+}
+for (const set of [RACE_CREATOR_LOOKS, RACE_REMADE_LOOKS]) for (const race in set) for (const g in set[race]) set[race][g] = ewGameFaceUnitLook(race, set[race][g]);
+for (const race in RACE_REMADE_ALTS) for (const g in RACE_REMADE_ALTS[race]) RACE_REMADE_ALTS[race][g].forEach(r => { r.look = ewGameFaceUnitLook(race, r.look); });
 const _ewRemadeAltCache = {};
 function getRaceRemadeAlts(race, gender) {
   if (typeof window !== 'undefined' && window.EW_DISABLE_RACE_LOOKS) return [];
@@ -7803,7 +7905,7 @@ if (typeof window !== 'undefined') {
   window.creatorNamesList = creatorNamesList; window.creatorNamesReset = creatorNamesReset; window.creatorPickLabel = creatorPickLabel;
   window.EW_APPEARANCE_LIMITS = EW_APPEARANCE_LIMITS;
   window.ewPickSwitchedOff = ewPickSwitchedOff; window.EW_MPFB_FACE_SLIDERS = EW_MPFB_FACE_SLIDERS; window.EW_SHAPE_HEADS = EW_SHAPE_HEADS; window.EW_SHAPE_EARS = EW_SHAPE_EARS; window.EW_FACE_RESET_KEYS = EW_FACE_RESET_KEYS; window.EW_MPFB_BODY_SLIDERS = EW_MPFB_BODY_SLIDERS; window.EW_MPFB_FACE_KEYS = EW_MPFB_FACE_KEYS;   // THE FACE SLIDERS
-  window.EW_MPFB_DEFAULT_FACES = EW_MPFB_DEFAULT_FACES; window.mpfbFacePatch = mpfbFacePatch; window.mpfbJiggleOf = mpfbJiggleOf; window.mpfbJigglePatch = mpfbJigglePatch; window.mpfbJiggleDefault = mpfbJiggleDefault;   // THE JIGGLE DEFAULT   // THE DEFAULT FACES
+  window.EW_MPFB_DEFAULT_FACES = EW_MPFB_DEFAULT_FACES; window.mpfbFacePatch = mpfbFacePatch; window.gameFaceOffPatch = gameFaceOffPatch; window.gameFaceOnPatch = gameFaceOnPatch; window.randomFacePatch = randomFacePatch; window.EW_GAME_FACE_LOOK = EW_GAME_FACE_LOOK; window.mpfbJiggleOf = mpfbJiggleOf; window.mpfbJigglePatch = mpfbJigglePatch; window.mpfbJiggleDefault = mpfbJiggleDefault;   // THE JIGGLE DEFAULT   // THE DEFAULT FACES
   window.EW_MPFB_FACE_PRESETS = EW_MPFB_FACE_PRESETS;   // THE FACE PRESETS (bake-faces.js)
   window.EW_APPEARANCE_ENUMS = EW_APPEARANCE_ENUMS;
   window.EW_IDLE_POSES = EW_IDLE_POSES;   // THE IDLE POSE
