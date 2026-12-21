@@ -16,7 +16,7 @@
 //      anything real beats it naturally.
 //   2. Engine-true damage oracle — estDamage() mirrors applyDamageToUnit
 //      / calcDamageResolution: spellPower 0.35×stat_at_cap, the CAPPED
-//      offensive product (type 1.30/0.75 × STAB 1.25 × downhill × range
+//      offensive product (type 1.2/0.8 × STAB 1.25 × downhill × range
 //      profile × bonusVsStatus, cap ×3.0), marked +40, offenseScale
 //      (level magnitude × 1.75 pace × gap), real armor × defenseScale,
 //      height soak, Bulwark soak, status damage-taken mults. Kill checks

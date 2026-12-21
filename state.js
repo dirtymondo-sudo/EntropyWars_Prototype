@@ -3739,8 +3739,8 @@
             if (spellType) {
 
                 const summary = getTypeEffectSummary([spellType], targetUnit.types || []);
-                if (summary.hasStrong && !summary.hasWeak) effectMult = 1.30;
-                else if (summary.hasWeak && !summary.hasStrong) effectMult = 0.75;
+                if (summary.hasStrong && !summary.hasWeak) effectMult = (typeof TYPE_WEAK_MULT !== 'undefined') ? TYPE_WEAK_MULT : 1.2;
+                else if (summary.hasWeak && !summary.hasStrong) effectMult = (typeof TYPE_RESIST_MULT !== 'undefined') ? TYPE_RESIST_MULT : 0.8;
 
                 const casterTypes = sourceUnit.types || [];
                 if (casterTypes.includes(spellType)) {
@@ -3749,8 +3749,8 @@
             } else {
 
                 const summary = getTypeEffectSummary(sourceUnit.types || [], targetUnit.types || []);
-                if (summary.hasStrong && !summary.hasWeak) effectMult = 1.30;
-                else if (summary.hasWeak && !summary.hasStrong) effectMult = 0.75;
+                if (summary.hasStrong && !summary.hasWeak) effectMult = (typeof TYPE_WEAK_MULT !== 'undefined') ? TYPE_WEAK_MULT : 1.2;
+                else if (summary.hasWeak && !summary.hasStrong) effectMult = (typeof TYPE_RESIST_MULT !== 'undefined') ? TYPE_RESIST_MULT : 0.8;
             }
 
             return effectMult * stabMult;

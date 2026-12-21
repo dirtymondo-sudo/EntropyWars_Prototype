@@ -22479,7 +22479,7 @@
            (data.js ENTROPY_STRIKE_TYPES: For All Mankind / Invasion Day /
            Revelations / Hell on Earth / Robot Uprising / Reality Shift) and
            the damage is judged by the type chart against every victim
-           (weak ×1.30 / resist ×0.75 — `spellType` on applyDamageToUnit,
+           (weak ×1.2 / resist ×0.8 — `spellType` on applyDamageToUnit,
            so the triggering unit's own STAB applies exactly like a spell
            of that type). Each type is its OWN cinematic (_EWS_DIRECTORS
            below) on top of the shared skeleton: letterboxed typed banner →
@@ -45311,7 +45311,7 @@
                         type: _affEl || opts.spellType || null,
                         crit: !!opts.isCrit,
                         weakMult: _hm.splitHit && typeEffectOverride !== 'super' ? _hm.splitEff   // THE ELEMENT SHARE: the split's own factor
-                            : (typeEffectOverride === 'super' ? 1.3 : _hrTypeEff)
+                            : (typeEffectOverride === 'super' ? ((typeof TYPE_WEAK_MULT !== 'undefined') ? TYPE_WEAK_MULT : 1.2) : _hrTypeEff)
                             * (_affinity === 'weak' ? 1.5 : _affinity === 'resist' ? 0.5 : 1),
                         kill: _lethalHit,
                         weight: _juiceW,

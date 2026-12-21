@@ -192,12 +192,16 @@ const TYPE_CHART = {
 };
 
 const STAB_MULTIPLIER = 1.25;
+/* THE SOFTER CHART (mondo 2026-12-21: "just do 1.2 and 0.8"; was 1.30 / 0.75): the type matchup's two factors.
+   Every reader takes them from here (state.js getTypeDamageMultiplier, the tutorial, the bane's callout). */
+const TYPE_WEAK_MULT = 1.2;
+const TYPE_RESIST_MULT = 0.8;
 
 /* ═══ ENTROPY STRIKE — THE SIX APOCALYPSES (2026-09-07) ═══════════════════
    The full-gauge team attack is no longer typeless: the player who
    triggers it CHOOSES which of the six damage types the strike carries,
    and the whole team's annihilation is judged by the TYPE_CHART above
-   against every enemy it hits (weak ×1.30 / resist ×0.75, exactly like a
+   against every enemy it hits (weak ×1.2 / resist ×0.8, exactly like a
    spell of that type — the triggering unit's own STAB applies too). Each
    type is its own full cinematic (battle.js `_EWS_DIRECTORS`) and its own
    banner theme (styles-cinematic.css `.ews-t-<id>`). Read the catalogue
@@ -256,7 +260,7 @@ const ENTROPY_STRIKE_TYPES = {
        unit"). A finisher is NOT a capstone and NOT on the tree: it is a
        verb of the ⚛ picker, costs 1 AP + the whole gauge, reaches any
        enemy the team can see, and its type is judged by the chart like
-       the strike (weak ×1.30 / resist ×0.75 + the executioner's STAB).
+       the strike (weak ×1.2 / resist ×0.8 + the executioner's STAB).
    THE CATALOGUE: FINISHERS[race] = { id, name, glyph, type, tagline, desc,
      sig, built }. `sig` names the BESPOKE director + VFX signature
      (battle.js _FIN_DIRECTORS[sig] + three-vfx-effects.js sig<Sig>3D);
@@ -934,7 +938,7 @@ function elemAffinityBoxHtml(race, opts) {
    "any spell with an element will be split up between its main type damage
    and its elemental damage. There can be different ratios." A spell whose
    element is a COMBAT element splits its damage in two:
-     main part    = (1 − share) × the TYPE matchup (weak ×1.3 / resist ×0.75)
+     main part    = (1 − share) × the TYPE matchup (weak ×1.2 / resist ×0.8)
      element part =      share  × the ELEMENT affinity (weak ×1.25 /
                     resist ×0.75 / immune 0 / absorb — that part HEALS)
    STAB and every other bonus ride the whole hit. `elemShare` on a spell row
@@ -26470,7 +26474,7 @@ function spellHasDamage(d) {
     return false;
 }
 /* THE TYPE BADGE RULE (2026-10-17, mondo: "the type only matters for damage and the type matchup right?"): a row's
-   spellType only ever reaches applyDamageToUnit (the matchup ×1.30 / ×0.75, STAB, the press refund) — on a heal, a
+   spellType only ever reaches applyDamageToUnit (the matchup ×1.2 / ×0.8, STAB, the press refund) — on a heal, a
    buff or a move it changes nothing but the VFX tint. So the TYPE badge shows only on a row that can deal damage:
    spellHasDamage, the always-rolling kinds, and the deployables / riders whose damage carries the row's type
    (turret shot, summon bite, trap / blast object, door hits, a seed planted on an enemy, Divine Light's sear,
@@ -34144,7 +34148,7 @@ const TUTORIAL_MECHANICS = {
     guard:   { label: 'guard + overwatch', lessons: ['first_steps', 'facing'], pins: [], watch: [{ file: 'ui.js', fn: 'doGuard', hash: '143601bae5' }] },
     types:   { label: 'the type wheel', lessons: ['the_press'],
                pins: [{ name: 'STAB_MULTIPLIER', file: 'data.js', value: 1.25 }],
-               watch: [{ file: 'state.js', fn: 'getTypeDamageMultiplier', hash: 'f531ce108a' }], chart: { divine: 'unholy', unholy: 'anomaly', anomaly: 'tech', tech: 'human', human: 'alien', alien: 'divine' }, mults: { weak: 1.30, resist: 0.75 } },
+               watch: [{ file: 'state.js', fn: 'getTypeDamageMultiplier', hash: 'f531ce108a' }], chart: { divine: 'unholy', unholy: 'anomaly', anomaly: 'tech', tech: 'human', human: 'alien', alien: 'divine' }, mults: { weak: TYPE_WEAK_MULT, resist: TYPE_RESIST_MULT } },
     press:   { label: 'the press turn', lessons: ['the_press'],
                pins: [{ name: 'PRESS_REFUND_AP', file: 'battle.js', value: 2 }, { name: 'PRESS_TYPE_AP', file: 'battle.js', value: 1 }, { name: 'PRESS_MISS_PENALTY_AP', file: 'battle.js', value: 1 }, { name: 'PRESS_MAX_BONUS_AP', file: 'battle.js', value: 2 }],
                watch: [{ file: 'battle.js', fn: 'applyPressTurn', hash: 'bf21a9e8fb' }, { file: 'battle.js', fn: 'resolvePressOutcome', hash: '042c7b0420' }] },
@@ -34208,7 +34212,7 @@ function tutorialFacts() {
         PRESS_AP: n('PRESS_REFUND_AP', 2),
         TYPE_AP: n('PRESS_TYPE_AP', 1),   // THE TYPE PAYS +1 (mondo 2026-12-20)
         PRESS_PENALTY: n('PRESS_MISS_PENALTY_AP', 1),
-        WEAK_MULT: chart.weak.toFixed(2), RESIST_MULT: chart.resist.toFixed(2),
+        WEAK_MULT: String(+chart.weak.toFixed(2)), RESIST_MULT: String(+chart.resist.toFixed(2)),   // 1.2 / 0.8, never 1.20
         STAB: n('STAB_MULTIPLIER', 1.25),
         GAUGE_MAX: n('ENTROPY_GAUGE_MAX', 100),
         NEXUS_TICKS: n('NEXUS_CAPTURE_THRESHOLD', 4),
