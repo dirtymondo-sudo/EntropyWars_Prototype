@@ -66621,7 +66621,7 @@ const ThreeRenderer = (function () {
         return out.multiplyScalar(1 / Math.max(1, list.length));
     }
     /* the pieces laid since `from` (one zone, one delayed blast) that can share a draw do */
-    function _zoneJoin(from) {
+    function _markZoneJoin(from) {
         if (_marksApart() || !highlightGroup) return;
         var by = {}, order = [], i, k;
         for (i = from; i < _zoneBorderMeshes.length; i++) {
@@ -67074,7 +67074,7 @@ const ThreeRenderer = (function () {
                     var _zt = zInfo.tiles[_hzi];
                     _renderZoneIcon(_zt.x, _zt.y, _zIcon);
                 }
-                try { _zoneJoin(_zj0); } catch (eZj) { console.warn('[ThreeRenderer] a zone could not be joined; it stays in pieces', eZj); }
+                try { _markZoneJoin(_zj0); } catch (eZj) { console.warn('[ThreeRenderer] a zone could not be joined; it stays in pieces', eZj); }
             }
 
             for (var ddi = 0; ddi < delayed.length; ddi++) {
@@ -67085,7 +67085,7 @@ const ThreeRenderer = (function () {
                 /* delayed blasts (Nuke etc.) blink faster — they're a countdown */
                 _renderZoneBorderGroup(dInfo, dd.markedUnitId ? 0xff2020 : 0xdd4444, { pulseSpeed: 3.4, rim: _rvTeamRim(dd.sourcePlayer) });
                 _renderDangerCells(dInfo.tiles, !!dd.markedUnitId, 3.4);   // every footprint tile, not just the centre
-                try { _zoneJoin(_dj0); } catch (eDj) { console.warn('[ThreeRenderer] a blast mark could not be joined; it stays in pieces', eDj); }
+                try { _markZoneJoin(_dj0); } catch (eDj) { console.warn('[ThreeRenderer] a blast mark could not be joined; it stays in pieces', eDj); }
                 if (_rvD) { try { _rvDelayRing(dd, dInfo.tiles, _rvDelayFill(dd)); } catch (e) {} }   // THE COUNTDOWN
             }
         }
