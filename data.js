@@ -860,7 +860,14 @@ const RACE_ELEMENT_TYPE = {
     'chess piece': 'earth', 'mole man': 'earth', 'centaur': 'earth', 'nutcracker': 'earth',
     'hourglass girl': 'earth',
 };
-function raceElementType(race) { return (race && RACE_ELEMENT_TYPE[race]) || null; }
+/* TWO TYPES MAX (mondo 12-21: "units are not supposed to have 3 types. 2 max"): a race that already has two types gets no
+   element type; its row stays in the table (his call on the 48 two-type races is pending), only this read drops it. */
+function raceElementType(race) {
+    const el = (race && RACE_ELEMENT_TYPE[race]) || null;
+    if (!el) return null;
+    const p = (typeof RACE_PROFILES !== 'undefined') ? RACE_PROFILES[race] : null;
+    return (p && Array.isArray(p.types) && p.types.length >= 2) ? null : el;
+}
 // the ring's verdict for an element hitting an element type: 'weak' | 'resist' | null
 function elementRingAffinity(elType, element) {
     const i = ELEMENT_RING.indexOf(elType), j = ELEMENT_RING.indexOf(element);
