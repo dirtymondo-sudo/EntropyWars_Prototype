@@ -591,7 +591,7 @@
                               <div class="roster-slot-info">
                                 <div class="roster-slot-name">${escapeHtml(typeof getRaceLabel==='function' ? getRaceLabel(id.race, id.gender||mt.gender||'male') : (RACE_PROFILES[id.race]?.label || id.race || '?'))}</div>
                                 <div class="roster-slot-sub">${escapeHtml(nm)}</div>
-                                <div class="roster-slot-badges">${renderTypeBadges(id.types || [])}</div>
+                                <div class="roster-slot-badges">${renderTypeBadges(id.types || [], undefined, id.race)}</div>
                               </div>
                             </div>`;
                           }).join('')}
@@ -3867,21 +3867,28 @@
         };
 
         /* The INFO card's TYPE badge(s): the canonical solid chip (hud.js typeBadgeStyleFor) as inline CSS. */
-        function _insTypeBadgesHtml(types) {
+        function _insTypeBadgesHtml(types, race) {
             if (!Array.isArray(types) || !types.length) return '';
-            if (typeof typeBadgeStyleFor !== 'function') return renderTypeBadges(types);
+            if (typeof typeBadgeStyleFor !== 'function') return renderTypeBadges(types, undefined, race);
             const css = st => Object.keys(st).filter(k => st[k] != null && st[k] !== '').map(k => k.replace(/[A-Z]/g, c => '-' + c.toLowerCase()) + ':' + (typeof st[k] === 'number' && k !== 'fontWeight' && k !== 'lineHeight' ? st[k] + 'px' : st[k])).join(';');
             return '<div class="ins-sub" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:3px">'
                 + types.slice(0, 2).map(t => `<span style="${escapeHtml(css(typeBadgeStyleFor(t, { fontSize: 11, padding: '2px 9px' })))}">${escapeHtml(String(t).toUpperCase())}</span>`).join('')
                 + '</div>';
         }
 
-        function renderTypeBadges(types, wrapClass = 'type-badges') {
-            if (!types || !types.length) return '';
-            const badges = types.map(t => {
+        // THE ELEMENT BADGE (12-21): one more pill for the race's element type, the type badge's own look
+        function _elemTypeBadgeHtml(race, styleExtra) {
+            const el = (race && typeof raceElementType === 'function') ? raceElementType(race) : null;
+            if (!el) return '';
+            const c = (typeof elementBadgeColor === 'function') ? elementBadgeColor(el) : '#cfd6ea';
+            return `<span class="type-badge ew-eltype-badge" title="Element type: ${el}" style="background:${c};color:#0b0810;${styleExtra || ''}">${el.charAt(0).toUpperCase() + el.slice(1)}</span>`;
+        }
+        function renderTypeBadges(types, wrapClass = 'type-badges', race) {
+            if ((!types || !types.length) && !race) return '';
+            const badges = (types || []).map(t => {
                 const b = TYPE_BADGE_MAP[t];
                 return b ? `<span class="type-badge ${b.cls}">${b.abbr}</span>` : '';
-            }).filter(Boolean).join('');
+            }).filter(Boolean).join('') + _elemTypeBadgeHtml(race);
             return badges ? `<span class="${wrapClass}">${badges}</span>` : '';
         }
 
@@ -4362,7 +4369,7 @@
               <div class="roster-main">
                 <div class="roster-name">${u.name || u.race || '?'} ${sectionBadge}</div>
                 <div class="roster-sub">${u.race || '?'} · ${u._netHidden ? '—' : coordLabel(u.x, u.y)}</div>
-                <div class="type-badges-block">${renderTypeBadges(u.types || [])}</div>
+                <div class="type-badges-block">${renderTypeBadges(u.types || [], undefined, u.race)}</div>
                 ${renderAccessoryBadges(u)}
                 <div class="mini-vital"><span class="mini-lbl">HP</span><div class="mini-track"><div class="mini-fill-hp${u.player === getViewerPlayer() ? '' : ' enemy'}" style="width:${hpPct}%"></div></div><span class="mini-num">${u.hp}/${u.maxHp}</span></div>
                 <div class="mini-vital"><span class="mini-lbl mp">MP</span><div class="mini-track"><div class="mini-fill-mp" style="width:${mpPct}%"></div></div><span class="mini-num">${u.mp}/${u.maxMp}</span></div>
@@ -9197,7 +9204,7 @@
                 : `${profile.label.toUpperCase()}<span class="cdx-subject-role">the ${escapeHtml(raceClass)}</span>`;
             const chips = locked
                 ? `<span class="cdx-meta-tag">Class: <b>${blk(5)}</b></span>`
-                : `${types.map(t => `<span class="type-badge type-${t}">${t.toUpperCase()}</span>`).join('')}
+                : `${types.map(t => `<span class="type-badge type-${t}">${t.toUpperCase()}</span>`).join('')}${_elemTypeBadgeHtml(race, 'text-transform:uppercase')}
                    <span class="cdx-meta-tag">Class: <b>${classLabel}</b></span>`;
             const traits = locked ? [] : _codexTraits(race);
             const traitsHtml = traits.length

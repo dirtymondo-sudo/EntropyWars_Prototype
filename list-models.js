@@ -106,7 +106,7 @@ const SOURCES = [
     { re: /charactercreation\/wear\/ewb_/, how: 'BLENDER', src: 'bake-clothes.py / bake-garment.py (cloud Blender)' },
     { re: /charactercreation\/wear\/ewm_/, how: 'MESHY', src: 'Meshy AI piece made by Claude through the Meshy API (concept -> mondo\'s OK -> model), fitted on the MPFB bodies in Blender (bake-meshy.py, PR #829)' },
     { re: /charactercreation\/wear\/mhw_/, how: 'MH', src: 'MakeHuman asset packs (author + licence per piece in charactercreation/wear/wear.json)' },
-    { re: /charactercreation\/hair\/mh\/mh_ew_musicproducer/, how: 'BL', src: "THE SCULPTED LIKENESS (2026-12-22): the curls cut from a Meshy sculpt of the Music Producer's head by bake-sculpt-head.py" },
+    { re: /charactercreation\/hair\/mh\/mh_ew_musicproducer/, how: 'BLENDER', src: "THE SCULPTED LIKENESS (2026-12-22): the curls cut from a Meshy sculpt of the Music Producer's head by bake-sculpt-head.py" },
     { re: /charactercreation\/hair\/mh\//, how: 'MH', src: 'MakeHuman hair (author + licence per style in charactercreation/hair/mh/hair_styles.json)' },
     { re: /charactercreation\/hair\/hair\d/, how: 'PACK_ANON', src: "Hair pack part 1 (HairPackPT1.glb, mondo's 2026-09-11 upload), split by character-rig.js" },
     { re: /charactercreation\/mpfb\/looks\/eyes/, how: 'MH_BLEND', src: "MakeHuman high-poly eye mesh (bake-eyes.py) + mondo's eye textures" },

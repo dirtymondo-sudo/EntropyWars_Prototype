@@ -8005,6 +8005,17 @@ affinity rows go.
 - The chip: `ElemTypeChip` (element icon + name, ELEMENT_TYPE_COLORS) beside the type badges in the party builder (ident, stage
   card, locker name bar) and the battle panel (hud.js hrlg-typerow). Races without a row show none (he picks theirs later).
 - Not done yet: the Data Panel race editor field for the element type (edit RACE_ELEMENT_TYPE in data.js for now).
+- THE ELEMENT BADGE (12-21, mondo: "the elements need type badges just like the original 6, in all of the places the type badges show
+  up"): the element type is one more solid pill after the type badges, the same look (hud.js ElemTypeChip = typeBadgeStyle;
+  ui.js _elemTypeBadgeHtml; data.js elementBadgeColor = the spell element badge colours). Where: the battle panel (hrlg-typerow + the
+  deck badges), the quick card (hrlg-qtypes / qp-types), the unit card (DeckUnitCard), the 3D nameplates (three-renderer tp-types,
+  both builders), the roster lists (renderTypeBadges with the race), the codex dossier, the party builder. A new type-badge row adds it.
+- TWO TYPES MAX (12-21, mondo: "units are not supposed to have 3 types. 2 max. that rule wasnt supposed to change"): the element
+  type counts as a type. `raceElementType` returns null for a race with two types, so 48 of the 114 rows sleep (table kept until his
+  call on them: drop the element, element replaces the 2nd type, or per unit); 66 single-type units have an element type.
+- THE TWO-TYPES PASS (12-22, mondo: "just do whatever makes the most sense ... do a pass of all units like this"): 47 two-type units
+  now have ONE type + their element (data.js RACE_PROFILES types edited, each row notes what it was); Superhero keeps human / alien.
+  Rule + the whole list: docs/notes/two-types-pass-20261222.md. 113 units have an element type; no unit has more than 2.
 
 ## THE MUSIC PRODUCER ON REAL HANDS (2026-12-22, mondo: "its a meshy body so the hands/fingers arent rigged and he holds the board in his hand but its clipping")
 His default body is now an MPFB creator look (sprites.js RACE_CREATOR_LOOKS['music producer'], in EW_CREATOR_LOOK_RACES): his own head (character-creator.md "THE

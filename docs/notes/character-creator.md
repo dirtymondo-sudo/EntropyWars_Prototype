@@ -2154,3 +2154,5 @@ on the MakeHuman sheet, beard and brows in it) and the hair `mh_ew_musicproducer
 - The lids' linings and the mouth's inside are never painted (they are separate islands; a paint by nearest point put beard and brow on them).
 - PROBE TRAPS: the game keeps creator files in the browser's Cache Storage, so a re-baked `mpfb_shapes.glb` needs `caches.delete` before a reload; a routed
   script needs `cache-control: no-store`, or a reload runs the old one while a fetch shows the new one.
+THE PICK PICTURES, `--add` (2026-12-22): a fresh machine has none of the old cells, and a plain `--pack` there would write an index of only the new ones. Shoot with `--match <new keys>`, then `--pack --add`: the new
+pictures go on their own sheet after the live index's.

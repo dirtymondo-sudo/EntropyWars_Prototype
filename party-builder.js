@@ -1371,7 +1371,7 @@ const ccIcon = (key) => CC_ICONS[key] ? h('i', { className: 'pb-cc-icon', 'aria-
    name-only tile. Hovering a photo tile shows it large beside the list (ccPicHover: one element, no re-render). Notes:
    docs/notes/character-creator.md "THE PICK PICTURES". */
 const CC_PICS_BASE = 'https://cdn.entropywars.net/Assets/ui/creator-picks/';
-const CC_PICS_INDEX = 'ccp_202612212308.json';
+const CC_PICS_INDEX = 'ccp_202612220125.json';
 let _ccPics = null, _ccPicsAsked = false;
 const _ccPicsSubs = new Set();
 function ccPicsLoad() {
