@@ -6440,3 +6440,17 @@ Probe: `CENSUS=1 MAP=prebuilt_atlantis_delta EW_PROBE_GL=webgpu node playtest_ac
 - **The tall and the wet fold too** (`_tileMergeWhy`): PLAIN BLOCK BOARDS only (a walked arena room has no tiles). Columns over one step and fluid tops join the merged board; one Atlantis block board had 28 squares
   out, 1,900-2,700 draws a picture with the shadows redrawn, now 155-194. Off `window.EW_TERRAIN_TALL_APART = true` + a board rebuild.
 - Same held frame, Firefox WebGPU: 0 px apart on the block board; in the Atlantis room only the HUD's clock and spinner.
+
+## THE EMPTY RECORDINGS (2026-12-22, the master plan's job 03: mondo's Atlantis match, rows 366-370, 20-24 FPS)
+
+His rows: `gq.bn` 188-244 recorded groups replayed a picture, 3.7-4.0 ms. A fight's room is one recording a piece (Atlantis: 406). Probes: `playtest_replays.js` (same held frame both ways; `SIDE`, `TIME=1`),
+`playtest_action.js` with `EVAL` / `READ` (js run at the fight's start / printed at its end).
+
+- **Empty** (`_ewBunIdle`, `rbOne`): a held-still group that draws nothing (`st.n` 0: its pieces are in a merged mesh) is not projected; any recording that holds no object is not handed to the card (the
+  mask camera's too). Off `window.EW_BUN_KEEP_EMPTY`.
+- **Moving, off the screen**: `_ew_bunSph` is for held-still groups only, so fish and glow cards were refreshed wherever the camera looked. Now each piece of such a group (8 at most, list kept until its make-up
+  changes, `_ewBunMovers`) is asked with THIS picture's place; skipped only when all are out. Sprite = three's sprite test, animal = THE ANIMALS OFF THE SCREEN's ball, mesh = its sphere x 1.1 + 1. Shader-moved,
+  points, lines, copies, shape keys, `frustumCulled` off = always in. Off `window.EW_BUN_KEEP_MOVERS`. Counts `ThreeRenderer.bunIdle()`; `bunIdle(camera).out` = the groups out now.
+- **One draw an animal** in the mask (`_mkOneLook`): looks that ask the flat mask for the same thing, covering the whole shape. Off `window.EW_MASK_EACH_LOOK`.
+- **The ring's ground reader** is fetched once a ring (`_fieldDrapeRing`); it was looked up for each of a few thousand steps, building the room's key every time.
+- Cloud Firefox: replays 218 -> 74, 160 -> 43, 163 -> 46; same picture. JS only about 1 ms a picture less (Chromium, a running fight): an empty replay is cheap, so do not chase the replay COUNT further; what is left is pieces in view. Probe trap: read what is skipped INSIDE the frame's own scene render; the mask's renders run before the tick, under the last picture's view.
