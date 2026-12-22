@@ -6428,3 +6428,15 @@ Probe: `EW_PROBE_GL=webgpu node playtest_action.js` (the AI plays both seats; lo
 - **The beacon**: parts `fight: units + turns / what blocks the view / rings + fog + pulses / moving bodies / effects + weather / camera + hover / name plates` (26 parts sent, was 18); a dip's worst
   frame split `wj` JS, `wt` timers, `wo` outside the page, `wl` model landings.
 - Left, seen in the profile: a name plate's repaint costs ~3 ms (`_pmPaint` read back), `_menuFreeArea` asks the page's layout, the CPU's forecasts (`_fcRatio`, the round's race clocks).
+
+## THE ANIMALS OFF THE SCREEN (2026-12-22, the master plan's job 03: mondo's Atlantis match, rows 355-365, 10-17 FPS)
+
+Probe: `CENSUS=1 MAP=prebuilt_atlantis_delta EW_PROBE_GL=webgpu node playtest_action.js` lists every single draw by pass, owner and look.
+
+- **The mask** (three-renderer.js `_ewMaskListSetup`, `_mkAnimalOut`): the units' outline mask draws from a kept list, and a room's rigged animals (`_ew_pixelate`, `frustumCulled` off) are on it. All 31 of
+  Atlantis' (72 draws) went to the card every picture. Now a listed skinned piece that is no unit's body (`_ew_modelSkin`) is asked first: a ball round its root bone, 1.5x its measured pose, against the
+  camera. 75 mask draws -> 6-24. Any room with animals gains. Off `window.EW_MASK_ALL_ANIMALS`; counts `ThreeRenderer.maskAnimals()`.
+- **The zones in one draw each** (`_zoneJoin`): shield walls (20 meshes) and start zones become one mesh a material and renderOrder. Off `window.EW_ZONES_APART = true`.
+- **The tall and the wet fold too** (`_tileMergeWhy`): PLAIN BLOCK BOARDS only (a walked arena room has no tiles). Columns over one step and fluid tops join the merged board; one Atlantis block board had 28 squares
+  out, 1,900-2,700 draws a picture with the shadows redrawn, now 155-194. Off `window.EW_TERRAIN_TALL_APART = true` + a board rebuild.
+- Same held frame, Firefox WebGPU: 0 px apart on the block board; in the Atlantis room only the HUD's clock and spinner.
