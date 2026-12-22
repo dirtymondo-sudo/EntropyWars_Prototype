@@ -152,7 +152,7 @@ const ThreeRenderer = (function () {
         }
     })();
     /* THE BUILD LINE (the perf lens): bump the stamp in every PR that changes this file's walk / fight drawing */
-    var _EW_TR_STAMP = '12-22 the short sight list';
+    var _EW_TR_STAMP = '12-22 the animals off the screen';
     function _ewBuildTok() {
         var sc = document.querySelectorAll('script[src*="three-renderer.js"]'), t = '';
         for (var i = 0; i < sc.length; i++) { var m = /[?&]v=([^&#]+)/.exec(sc[i].src || ''); if (m) { t = m[1]; break; } }
@@ -7082,11 +7082,9 @@ const ThreeRenderer = (function () {
        - fog of war / the map editor churn per-tile visibility, so batching
          simply turns itself off there (per-tile path = today's behavior).
 
-       What is NOT merged (kept as individual meshes, i.e. exactly today):
-       - lava tiles (per-tile emissive pulse) and fluid tiles (animated,
-         transparent materials);
-       - columns taller than 1 elevation step — they're the tiles the
-         action-cam occlusion fade needs to fade individually;
+       What is NOT merged (kept as individual meshes):
+       - lava tiles that are one mesh (per-tile emissive pulse) and
+         see-through fluid tops (THE TALL AND THE WET FOLD TOO, below);
        - anything mid-fade (occlusion or fog material swaps) or with a
          non-Lambert / transparent / alpha-tested material.
        Merged output uses the source geometry verbatim (positions baked to
@@ -7142,7 +7140,16 @@ const ThreeRenderer = (function () {
         if (root._ew_riseBaseY !== undefined) return 'rise';   // THE RISE: a climbing column moves on its own
         /* canopy blocks are hidden per-tile by the cutaway — never bake them */
         if (root._ew_hasCanopy) return 'canopy';
-        if (_FLUID_TERRAIN_SET[root._ew_terrain]) return 'fluid';
+        /* THE TALL AND THE WET FOLD TOO (2026-12-22, master plan job 03): on a PLAIN BLOCK BOARD (custom maps, the Temple, an arena
+           whose room could not be read; a walked arena room has no tiles at all) the two refusals below kept Atlantis' 28 tall squares out
+           of the merged board, and each stands on up to six runs of six faces: up to 864 draws of a picture that is ~150 without them,
+           all of them again in the sun's shadow. Neither reason
+           holds any more. A tall column fades by being carved OUT of the batch (_mergedCarveTile, written after the heuristic). A
+           fluid's top moves by the shared fluid clock, the world position and the uv alone (_buildFluidTopMat / _calmFluidMat), all three
+           of which the fold keeps, so every top of one liquid draws the same from one mesh; only a see-through top stays out (the look
+           test below). The old way: window.EW_TERRAIN_TALL_APART = true, then a board rebuild (the terrain batch setting off and on). */
+        var apart = !!window.EW_TERRAIN_TALL_APART;
+        if (apart && _FLUID_TERRAIN_SET[root._ew_terrain]) return 'fluid';
         /* Occluder heuristic: keep a tile individual (so the action-cam
            occlusion fade can still fade it) only when it RISES over adjacent
            ground — i.e. a wall / cliff face. Absolute height is meaningless
@@ -7150,7 +7157,7 @@ const ThreeRenderer = (function () {
            camera's view of them, so it merges; the plateau's edge tiles next
            to a z=0 canyon tower over it and stay individual. */
         var h = root._ew_height || 0;
-        if (h > 1) {
+        if (apart && h > 1) {
             var px = root._ew_tileX, py = root._ew_tileY;
             for (var ni = 0; ni < _MERGE_NEIGHBORS.length; ni++) {
                 var nm = tileMeshes.get((px + _MERGE_NEIGHBORS[ni][0]) + ',' + (py + _MERGE_NEIGHBORS[ni][1]));
@@ -7173,6 +7180,7 @@ const ThreeRenderer = (function () {
                     if (mt.emissiveMap || mt.aoMap || mt.lightMap) { why = 'look:glow map'; return; }
                     /* per-instance onBeforeCompile = custom shader (fluid
                        waves) — never fold into a shared-material bucket */
+                    if (!apart && mt._ew_fluidTop && mt._ew_fluidType) continue;   // (a fluid's own surface: the fold keeps all it reads)
                     if (Object.prototype.hasOwnProperty.call(mt, 'onBeforeCompile')) { var hk = mt.onBeforeCompile; why = 'look:own shader (' + ((hk && hk._ew_layer && hk._ew_layer.k) || (mt._ew_wdInjected ? 'haze' : mt._ew_hzFogInjected ? 'horizon fog' : (hk && hk.name) || 'unnamed')) + ')'; return; }
                 }
             } else if (o.isSprite || o.isPoints || o.isLine) { why = 'sprite'; }
@@ -7184,7 +7192,8 @@ const ThreeRenderer = (function () {
         return (mt.map ? mt.map.uuid : 'flat') + '|' + mt.color.getHex()
              + '|' + (mt.emissive ? mt.emissive.getHex() + '*' + (mt.emissiveIntensity === undefined ? 1 : mt.emissiveIntensity) : 0)   // the glow's strength too: lava built by day and by night are two looks
              + '|' + mt.side + '|' + (mt.vertexColors ? 1 : 0)
-             + '|' + (mt.flatShading ? 1 : 0);
+             + '|' + (mt.flatShading ? 1 : 0)
+             + (mt._ew_fluidTop ? '|fluid:' + mt._ew_fluidType + (mt._ew_calm ? ':calm' : '') : '') + (mt._ew_liquid ? '|liq' : '');   // a liquid's top moves, and a liquid takes no ink: never one look with a still sheet
     }
 
     /* Append one (geometry, material-group range, world matrix) slice into a
@@ -16408,6 +16417,45 @@ const ThreeRenderer = (function () {
         _lastNexusSerial = _computeNexusSerial();
     }
 
+    /* THE ZONES IN ONE DRAW EACH (2026-12-22, master plan job 03): a spawn strip's tiles were one mesh a tile a layer (16 draws of
+       every picture of a 5v5) and a light wall one mesh an edge (20), all on a handful of shared materials. The meshes of one
+       material and one renderOrder are now one: each one's vertices written where it stood (`parts` = the meshes the old way
+       made, never added). A light wall adds its light, so its pieces have no order; a strip's tiles never lie over each other.
+       `ro`: the joined strip is drawn just before what else has its old renderOrder (a move tile's wash over it), as the tie
+       between a tile and the marker on it always fell (the older object first). Off: window.EW_ZONES_APART = true (before the match). */
+    function _zoneJoin(parts, group, ro) {
+        if (window.EW_ZONES_APART) { for (var a = 0; a < parts.length; a++) group.add(parts[a]); return; }
+        var sets = new Map(), v = new THREE.Vector3(), i;
+        for (i = 0; i < parts.length; i++) {
+            var k = parts[i].material.uuid + '|' + parts[i].renderOrder, S = sets.get(k);
+            if (!S) sets.set(k, S = []);
+            S.push(parts[i]);
+        }
+        sets.forEach(function (S) {
+            if (S.length < 2) { group.add(S[0]); return; }
+            var nv = 0, ni = 0, j, q;
+            for (j = 0; j < S.length; j++) { var gc = S[j].geometry; nv += gc.attributes.position.count; ni += gc.index ? gc.index.count : gc.attributes.position.count; }
+            var pos = new Float32Array(nv * 3), uv = new Float32Array(nv * 2), idx = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni), v0 = 0, i0 = 0;
+            for (j = 0; j < S.length; j++) {
+                var m = S[j], g = m.geometry, P = g.attributes.position, T = g.attributes.uv, n = P.count, I = g.index;
+                m.updateMatrix();
+                for (q = 0; q < n; q++) {
+                    v.fromBufferAttribute(P, q).applyMatrix4(m.matrix);
+                    pos[(v0 + q) * 3] = v.x; pos[(v0 + q) * 3 + 1] = v.y; pos[(v0 + q) * 3 + 2] = v.z;
+                    uv[(v0 + q) * 2] = T.getX(q); uv[(v0 + q) * 2 + 1] = T.getY(q);
+                }
+                var c = I ? I.count : n;
+                for (q = 0; q < c; q++) idx[i0 + q] = v0 + (I ? I.getX(q) : q);
+                v0 += n; i0 += c;
+                if (!g._ew_shared) g.dispose();
+            }
+            var G = new THREE.BufferGeometry();
+            G.setAttribute('position', new THREE.BufferAttribute(pos, 3)); G.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); G.setIndex(new THREE.BufferAttribute(idx, 1));
+            var one = new THREE.Mesh(G, S[0].material);
+            one.renderOrder = S[0].renderOrder + (ro || 0); one.name = 'zoneJoin';
+            group.add(one);
+        });
+    }
     /* ── Spawn Zone floor overlays (TDM's spawn strips; an Arena spawn zone is a nexus, rebuildNexusWalls draws it) ── */
     var _spawnZoneGroup = null;
     var _spawnZoneMats = [];
@@ -16456,7 +16504,7 @@ const ThreeRenderer = (function () {
         var ts = CONFIG.tileSize || BASE_TILE;
         var _bw = (typeof bw === 'function') ? bw() : 16;
         var _bh = (typeof bh === 'function') ? bh() : 8;
-        var P = _zoneLook().spawn;
+        var P = _zoneLook().spawn, parts = [];
 
         for (var p = 1; p <= 2; p++) {
             var zone = state.spawnZones[p];
@@ -16488,10 +16536,11 @@ const ThreeRenderer = (function () {
                     mesh.renderOrder = li;
                     if (geo._ew_rotY !== undefined) mesh.rotation.y = geo._ew_rotY;
                     mesh.position.set(tile.x * ts + ts / 2, _zoneTileY(tile.x, tile.y, ts * 0.012, ts, tile.z), tile.y * ts + ts / 2);
-                    _spawnZoneGroup.add(mesh);
+                    parts.push(mesh);
                 }
             }
         }
+        _zoneJoin(parts, _spawnZoneGroup, -0.01);
         _lastSpawnZoneSerial = ser;
     }
 
@@ -16582,14 +16631,15 @@ const ThreeRenderer = (function () {
 
         var ts = CONFIG.tileSize || BASE_TILE, elevStep = ts * ELEV_STEP_RATIO, Z = _zoneLook();
         var _bw = (typeof bw === 'function') ? bw() : 16;
-        var _bh = (typeof bh === 'function') ? bh() : 8;
+        var _bh = (typeof bh === 'function') ? bh() : 8, parts = [];
         _zoneWallList().forEach(function (w) {
             var mat = _zoneWallMat(w.type, w.own, _sanctuaryWallMats), h = Z[w.type].wall * elevStep;
             _zoneEdges(w.tiles).forEach(function (e) {
                 if (e.x < 0 || e.y < 0 || e.x >= _bw || e.y >= _bh) return;
-                _sanctuaryWallGroup.add(_zoneWallMesh(e, ts, h, mat));
+                parts.push(_zoneWallMesh(e, ts, h, mat));
             });
         });
+        _zoneJoin(parts, _sanctuaryWallGroup, 0);
 
         _lastSanctuaryWallSerial = ser;
     }
@@ -59272,6 +59322,37 @@ const ThreeRenderer = (function () {
        For that render the walk of the scene's children is replaced by the list: a piece is handed to three's own projection
        (its layers test, its culling, its children) when every parent up to the scene is shown, with the render order of its
        nearest Group, as the walk would have given it. Any other render is untouched. Off: window.EW_MASK_LIST_OFF. */
+    /* THE ANIMALS OFF THE SCREEN (2026-12-22, master plan job 03; mondo's Atlantis match): a rigged animal of the room (a fish, a shark:
+       _miscModelInstance's rig, `frustumCulled` off since its bones move it) stands on the mask's skinned layer beside the units, and
+       the list handed all of them to the renderer whatever the camera saw: 31 animals = 72 draws of a mask of ~83, with 0 to 5 of them
+       in the picture. A listed skinned piece that is no unit's body is now asked first: a ball round its root bone, wide enough
+       for the pose it was measured in one and a half times over (measured once, by three's own skinned bounds; it turns and swims with
+       the bone), against the camera's view. Outside = not drawn, and it drew nothing. A unit's body is never asked. Off: window.EW_MASK_ALL_ANIMALS. */
+    var _mkA = { f: null, m: null, s: null, v: null, asked: 0, out: 0 };
+    function _mkFrustum(camera) {
+        if (!_mkA.f) { _mkA.f = new THREE.Frustum(); _mkA.m = new THREE.Matrix4(); _mkA.s = new THREE.Sphere(); _mkA.v = new THREE.Vector3(); }
+        _mkA.m.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+        return _mkA.f.setFromProjectionMatrix(_mkA.m, camera.coordinateSystem, camera.reversedDepth);
+    }
+    function _mkAnimalOut(o, fr) {
+        var b = o.skeleton && o.skeleton.bones && o.skeleton.bones[0], K = o._ew_mkBall;
+        if (!b || K === false) return false;
+        _mkA.asked++;
+        if (!K) {
+            try {
+                o.computeBoundingSphere();   // the skinned bounds of the pose it stands in
+                var S = _mkA.s.copy(o.boundingSphere).applyMatrix4(o.matrixWorld), k0 = b.matrixWorld.getMaxScaleOnAxis();
+                o.boundingSphere = null;     // (three reads one it finds: left as it was)
+                var r0 = _mkA.v.setFromMatrixPosition(b.matrixWorld).distanceTo(S.center) + S.radius;
+                K = o._ew_mkBall = (k0 > 0 && r0 > 0 && isFinite(r0)) ? { r: r0 * 1.5 / k0 } : false;
+            } catch (e) { K = o._ew_mkBall = false; }
+            if (!K) return false;
+        }
+        _mkA.s.center.setFromMatrixPosition(b.matrixWorld); _mkA.s.radius = K.r * b.matrixWorld.getMaxScaleOnAxis();
+        if (fr.intersectsSphere(_mkA.s)) return false;
+        _mkA.out++;
+        return true;
+    }
     function _ewMaskListSetup(r) {
         var po = r && r._projectObject;
         if (typeof po !== 'function' || r._ewMaskListOn) return;
@@ -59280,9 +59361,11 @@ const ThreeRenderer = (function () {
             var L = this._ew_maskList;
             if (L !== null && object === this._ew_maskListSc && object.visible !== false) {
                 var cm = camera.layers.mask, pbL = (this._ew_paneBit && camera === this._ew_paneCam) ? this._ew_paneBit : 0;   // THE PANE'S OWN UNITS
+                var fr = null, askA = !window.EW_MASK_ALL_ANIMALS;
                 for (var i = 0; i < L.length; i++) {
                     var o = L[i];
                     if ((o.layers.mask & cm) === 0) continue;
+                    if (askA && o.isSkinnedMesh === true && !o._ew_modelSkin && !o.children.length && o.frustumCulled === false && _mkAnimalOut(o, fr || (fr = _mkFrustum(camera)))) continue;   // THE ANIMALS OFF THE SCREEN
                     var go = groupOrder, gSet = false, ok = false;
                     for (var q = o.parent, d = 0; q && d < 64; q = q.parent, d++) {
                         if (q === object) { ok = true; break; }
@@ -130463,6 +130546,7 @@ const ThreeRenderer = (function () {
         paneUnits: function () { return { outNow: _ssPaneOutN, skipped: _ewBun.paneCull | 0, wheel: _zwOne ? { stars: _zwOne.stars.k, halos: _zwOne.halos.k, seals: _zwOne.seals.k, linkCorners: _zwOne.line.k, objects: _zwGroup ? _zwGroup.children.length : 0 } : null }; },   // THE PANE'S OWN UNITS + THE WHEEL IN SIX DRAWS
         freeWho: function (reset) { return _ewFreeWhoRead(reset); },   // WHO FREES (window.EW_FREE_WHO)
         sightList: function () { return Object.assign({}, _osStat); },   // THE SHORT SIGHT LIST
+        maskAnimals: function () { return { asked: _mkA.asked, out: _mkA.out }; },   // THE ANIMALS OFF THE SCREEN
         bvhWhy: function (start) { return _bvhWhyRead(start); },   // WHICH RAYS WALK A TREE
         walkStats: function () { return { made: _ewWf.made, skip: _ewWf.skip }; },   // THE WALK'S OWN LIST: lists made, visits left out (a probe's read)
         tailStats: function () { var T = _pbTail; return { mean: T.n ? Math.round(T.sum / T.n * 100) / 100 : 0, n: T.n, late: T.late, worst: Math.round(T.worst * 10) / 10 }; },   // THE FRAME'S TAIL (a probe's read)

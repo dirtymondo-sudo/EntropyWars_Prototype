@@ -26,7 +26,10 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await sleep(2500);
   await page.evaluate(() => { window.EW_DISABLE_INTRO_CINE = true; window._goToVsCpu(); });
   await sleep(2500);
-  await page.evaluate((id) => { const mi = MS_MAP_LIST.findIndex(x => x.modeId === id || x.id === id); if (mi >= 0) _msSelectedMap = mi; const gi = MS_GAME_MODES.findIndex(x => x.id === 'tdm'); if (gi >= 0) _msSelectedGM = gi; window._msConfirm(); }, MAP);
+  const PICK = () => page.evaluate((id) => { let mi = MS_MAP_LIST.findIndex(x => x.modeId === id || x.id === id); if (mi < 0) mi = MS_MAP_LIST.findIndex(x => String(x.modeId || x.id) === id + '_delta'); if (mi < 0) throw new Error('no such map: ' + id); _msSelectedMap = mi; const gi = MS_GAME_MODES.findIndex(x => x.id === 'tdm'); if (gi >= 0) _msSelectedGM = gi; window._msConfirm(); }, MAP);
+  await PICK();
+  /* the arena's own room is surveyed first and the confirm calls itself back; started before that, the match plays the bare block board, not his fight */
+  { let g = null; for (let i = 0; i < 60; i++) { await sleep(1000); g = await page.evaluate((id) => { const a = hqArenaOf(id) || hqArenaOf(id + '_delta'); return { map: activeGameMode, ready: a ? !!a.ready : 'no room', failed: !!(a && a.failed) }; }, MAP); if ((g.map === MAP || g.map === MAP + '_delta') && g.ready) break; if (i % 12 === 11) await PICK(); } console.log('arena', JSON.stringify(g)); }
   await sleep(2500);
   const START = () => { try { window.applyPartyBuild(false); } catch (e) {} GAME.state.teamLockedIn = true; try { window.startMatch(); } catch (e) { return 'err ' + e.message; } return 'started'; };
   console.log('start', await page.evaluate(START));
