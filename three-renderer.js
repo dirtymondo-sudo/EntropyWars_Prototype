@@ -152,7 +152,7 @@ const ThreeRenderer = (function () {
         }
     })();
     /* THE BUILD LINE (the perf lens): bump the stamp in every PR that changes this file's walk / fight drawing */
-    var _EW_TR_STAMP = '12-22 the tree follows the ground';
+    var _EW_TR_STAMP = '12-22 the marks in one piece';
     function _ewBuildTok() {
         var sc = document.querySelectorAll('script[src*="three-renderer.js"]'), t = '';
         for (var i = 0; i < sc.length; i++) { var m = /[?&]v=([^&#]+)/.exec(sc[i].src || ''); if (m) { t = m[1]; break; } }
@@ -1205,7 +1205,8 @@ const ThreeRenderer = (function () {
             fragmentShader: _hlFragmentShader,
             transparent: true,
             depthWrite: false,
-            side: THREE.DoubleSide
+            side: THREE.DoubleSide,
+            forceSinglePass: true   // THE LIT SQUARES IN ONE PIECE: a sheet over the ground never covers itself (two-sided was two draws)
         });
         m.userData.ewHl = { src: (typeof color === 'number') ? color : new THREE.Color(color).getHex(), kind: k || '' };
         return _hlShareLook(m);
@@ -16910,6 +16911,7 @@ const ThreeRenderer = (function () {
 
         /* zone intent icons breathe gently instead of pulsing opacity */
         for (var j = 0; j < _zoneBorderMeshes.length; j++) {
+            if (_zoneBorderMeshes[j]._ew_zoneIcons) { _zoneIconsBreathe(_zoneBorderMeshes[j], t); continue; }   // THE MARKS IN ONE PIECE
             var ic = _zoneBorderMeshes[j]._ew_zoneIcon;
             if (!ic) continue;
             var s = 1 + 0.07 * Math.sin(t * 2.4 + ic.phase);
@@ -34126,11 +34128,14 @@ const ThreeRenderer = (function () {
         var isPreview = !!_PREVIEW_OVERLAYS[name];
         if (isPreview) _previewBaseOpacity[name] = opacity;
         var style = _OVERLAY_STYLE[name] || { fill: 0.34, edgeGlow: isPreview ? 0.85 : 0.65 };
+        var oMats = {};
         for (var i = 0; i < tiles.length; i++) {
             var t = tiles[i];
             var tileColor = (t.color !== undefined) ? t.color : color;
             var tileOpacity = (t.opacity !== undefined) ? t.opacity : opacity;
-            var oMat = _makeHlMaterial(tileColor, tileOpacity, style.edgeGlow, style.dots || 0, style, _hlKindOfOverlay(name, tileColor));
+            /* THE LIT SQUARES IN ONE PIECE: an overlay's squares of one colour and strength wear one material (they always moved together) */
+            var oKey = tileColor + '|' + tileOpacity, oMat = !window.EW_MARKS_APART && oMats[oKey];
+            if (!oMat) oMat = oMats[oKey] = _makeHlMaterial(tileColor, tileOpacity, style.edgeGlow, style.dots || 0, style, _hlKindOfOverlay(name, tileColor));
             oMat._ew_baseOpacity = tileOpacity;
             var plane = _makeHlTile(t.x, t.y, oMat, 0.92, (name === 'aoe' ? 0.6 : 0.2), t.z);
             plane._ew_overlay = name;
@@ -34207,7 +34212,7 @@ const ThreeRenderer = (function () {
             /* the drape rides a hair over its own ground: pulled toward the eye, those near-coplanar fragments FAIL the test
                (no shimmer on a bare tile, the hologram's rule); a real occluder still leaves the twin far enough behind */
             polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4,
-            side: src.side
+            side: src.side, forceSinglePass: true
         });
         g.name = 'ew_hl_ghost'; g._ew_hlGhost = true;
         src._ew_hlGhostMat = g;
@@ -34245,7 +34250,59 @@ const ThreeRenderer = (function () {
         var backOff = typeof window !== 'undefined' && !!window.EW_NO_HL_BACKING;
         var ts = CONFIG.tileSize || BASE_TILE;
         var ch = highlightGroup.children;
-        for (var i = 0; i < ch.length; i++) { _hlBackOne(ch[i], ts, backOff); _hlGhostOne(ch[i], off, 0); }
+        for (var i = 0; i < ch.length; i++) { if (ch[i]._ew_hlIn || ch[i]._ew_hlJoin) continue; _hlBackOne(ch[i], ts, backOff); _hlGhostOne(ch[i], off, 0); }   // (a joined square's twins are the joined plate's: _hlJoinTick)
+    }
+    /* ══ THE LIT SQUARES IN ONE PIECE (2026-12-22, job 03; THE MARKS IN ONE PIECE is the zones' half) ═════════════════════════
+       A lit square was two draws (the plate, its x-ray twin; three on ice): a 40-square move reach 80 to 120, a cast's glow two a
+       square. The squares that wear ONE material (one colour, one strength, one pulse) are drawn as one mesh now, with one twin
+       and one backing. The squares themselves stay in the group as they were, only undrawn (layers 0): the minimap, the
+       takeover's hiding, the UI Maker's repaint and size, and every rebuild read and write them as before, and the joined plate
+       is laid again when the squares it holds change. Runs last, after the frame's hides (_syncTakeoverHighlights).
+       Off: window.EW_MARKS_APART = true. */
+    var _hlJoins = new Map();
+    function _hlJoinDrop(J) {
+        if (J.mesh.parent) J.mesh.parent.remove(J.mesh);
+        J.mesh.geometry.dispose();
+        _hlJoins.delete(J.key);
+    }
+    function _hlJoinOut(o) { if (o._ew_hlIn) { o._ew_hlIn = false; o.layers.mask = o._ew_hlMask; } }
+    function _hlJoinTick() {
+        if (!highlightGroup) return;
+        var apart = _marksApart(), ch = highlightGroup.children, by = null, i, k, o, m;
+        for (i = 0; i < ch.length && !apart; i++) {
+            o = ch[i]; m = o.material;
+            if (o._ew_hlJoin || !o.isMesh || !o.visible || !m || m.fragmentShader !== _hlFragmentShader || o === hoverMesh || o === selTileMesh || o === underfootMesh) continue;
+            var back = o._ew_overlay !== 'weather' && (o._ew_hlBackCell === undefined ? (o._ew_hlBackCell = _hlBackAt(Math.floor(o.position.x / (CONFIG.tileSize || BASE_TILE)), Math.floor(o.position.z / (CONFIG.tileSize || BASE_TILE)))) : o._ew_hlBackCell);
+            k = m.uuid + '|' + o.renderOrder + '|' + (back ? 1 : 0) + (o._ew_overlay === 'weather' ? 'w' : '');
+            if (!by) by = new Map();
+            var L = by.get(k); if (!L) by.set(k, L = []); L.push(o);
+        }
+        if (!by && !_hlJoins.size) { if (apart) for (i = 0; i < ch.length; i++) _hlJoinOut(ch[i]); return; }
+        _hlJoins.forEach(function (J) { var L = by && by.get(J.key); if (!L || L.length < 2) { J.list.forEach(_hlJoinOut); _hlJoinDrop(J); } });
+        if (!by) return;
+        var ghostOff = !!window.EW_NO_HL_GHOST, backOff = !!window.EW_NO_HL_BACKING;
+        by.forEach(function (L, key) {
+            if (L.length < 2) { _hlJoinOut(L[0]); return; }
+            var J = _hlJoins.get(key), same = !!J && J.list.length === L.length, j;
+            for (j = 0; same && j < L.length; j++) { o = L[j]; if (J.list[j] !== o || J.geos[j] !== o.geometry || J.at[j * 4] !== o.position.x || J.at[j * 4 + 1] !== o.position.y || J.at[j * 4 + 2] !== o.position.z || J.at[j * 4 + 3] !== o.scale.x) same = false; }
+            if (!same) {
+                if (J) { J.list.forEach(function (x) { if (L.indexOf(x) < 0) _hlJoinOut(x); }); _hlJoinDrop(J); }
+                var mid = _markMiddle(L, new THREE.Vector3()), geo = _markGeo(L, mid, false, true); geo._ew_parts = null;
+                var M = new THREE.Mesh(geo, L[0].material);
+                M.position.copy(mid); M.renderOrder = L[0].renderOrder; M.raycast = _hlGhostNoPick; M.name = 'hl_join';
+                M._ew_hlJoin = true; M._ew_overlay = L[0]._ew_overlay === 'weather' ? 'weather' : 'hlJoin'; M._ew_hlBackCell = key.charAt(key.lastIndexOf('|') + 1) === '1';
+                J = { key: key, mesh: M, list: L, geos: L.map(function (x) { return x.geometry; }), at: [] };
+                L.forEach(function (x) { J.at.push(x.position.x, x.position.y, x.position.z, x.scale.x); });
+                highlightGroup.add(M); _hlJoins.set(key, J); _marksStat.plateJoins++;
+            }
+            for (j = 0; j < L.length; j++) {
+                o = L[j];
+                if (!o._ew_hlIn) { o._ew_hlIn = true; o._ew_hlMask = o.layers.mask; if (o._ew_hlTwin) o._ew_hlTwin.visible = false; if (o._ew_hlBackMesh) o._ew_hlBackMesh.visible = false; }
+                if (o.layers.mask !== 0) o.layers.mask = 0;
+            }
+            _hlBackOne(J.mesh, 1, backOff); _hlGhostOne(J.mesh, ghostOff, 0);
+        });
+        _marksStat.plates = _hlJoins.size;
     }
 
     /* ── THE PLATES ON THE ICE (2026-10-23, mondo: "frozen/ice tiles are covering up tile highlights or making them hard
@@ -34276,7 +34333,7 @@ const ThreeRenderer = (function () {
         u.uInset = { value: 0 }; u.uDots = { value: 0 }; u.uLkLineOwn = { value: 0 };
         b = new THREE.ShaderMaterial({
             uniforms: u, vertexShader: src.vertexShader, fragmentShader: src.fragmentShader,
-            transparent: true, depthWrite: false, depthTest: src.depthTest, side: src.side
+            transparent: true, depthWrite: false, depthTest: src.depthTest, side: src.side, forceSinglePass: true
         });
         b.name = 'ew_hl_back'; b._ew_hlBack = true;
         src._ew_hlBackMat = b;
@@ -34436,7 +34493,8 @@ const ThreeRenderer = (function () {
         var color = isCaster ? _GLOW_COL.caster : (rec.hostile ? _GLOW_COL.hostile : _GLOW_COL.friendly);
         /* actor: thin bright outline, quieter body — "who is acting";
            footprint: solid lit body — "where it lands" */
-        var mat = _glowMakeMat(color, isCaster ? 0.42 : 0.72, isCaster ? 1.45 : 1.15, isCaster ? 'glowCaster' : (rec.hostile ? 'glowFoe' : 'glowFriend'));
+        var kin = (!isCaster && !window.EW_MARKS_APART) ? rec.entries.find(function (q) { return !q.isCaster && q.delay === (delayMs || 0); }) : null;   // THE LIT SQUARES IN ONE PIECE: squares that light together wear one material
+        var mat = kin ? kin.mat : _glowMakeMat(color, isCaster ? 0.42 : 0.72, isCaster ? 1.45 : 1.15, isCaster ? 'glowCaster' : (rec.hostile ? 'glowFoe' : 'glowFriend'));
         var mesh = _makeHlTile(x, y, mat, 0.96, 0.75, z);
         mesh._ew_overlay = 'actionGlow';
         mesh.renderOrder = 3;
@@ -66392,7 +66450,7 @@ const ThreeRenderer = (function () {
             m.renderOrder = 6;
             g.add(m);
         }
-        return g;
+        return _markGroupJoin(g, true);   // THE MARKS IN ONE PIECE
     }
 
     /* ── THE RIOT PASS, phase D (2026-11-08, guide p.8-9 "accurate area" + p.36 "delayed effects show a timer") ──
@@ -66441,6 +66499,7 @@ const ThreeRenderer = (function () {
             }
         }
         if (!g.children.length) { mat.dispose(); dark.dispose(); return; }
+        _markGroupJoin(g, false);   // THE MARKS IN ONE PIECE
         g._ew_overlay = 'actionGlow';
         highlightGroup.add(g);
         _rvEdgeRings.push({ g: g, mat: mat, dark: dark, col: new THREE.Color(color), t0: performance.now(), ms: _RV_EDGE_MS[w] });
@@ -66510,6 +66569,121 @@ const ThreeRenderer = (function () {
             add(new THREE.RingGeometry(outer - wid * 0.86, outer - wid * 0.14, 64, 1, Math.PI / 2 - fill * Math.PI * 2, fill * Math.PI * 2),
                 hot ? 0xffd05a : 0xff7a3a, 0.95, 8);
         }
+    }
+
+    /* ══ THE MARKS IN ONE PIECE (2026-12-22, the master plan's job 03: the fight's draws) ═══════════════════════════════════
+       A zone on the ground was a mesh a square (the wash), two a border edge (the line, its glow), one a cliff step (the skirt)
+       and one a square again (the intent icon), each with a material of its own: about 65 single draws for one 3-square zone,
+       for as many rounds as it stood. Counted in the cloud on mondo's own Atlantis party: 82 of a picture's 176 scene draws.
+       Now the pieces of ONE mark that differ only in colour and strength are one mesh: their triangles end to end in the order
+       they were laid, each piece's colour and opacity on its own corners (r, g, b, a), the pulse on the one material. Same
+       shapes, places, draw order (a mesh a renderOrder), sheets and pulse.
+       An icon breathes about its own middle: its corners are written again each picture it is drawn (one small upload, not a
+       draw a square). A cube board folds its marks square by square, so there they stay apart.
+       Owned + freed: the joined meshes stand in _zoneBorderMeshes / _zoneBorderMats like the pieces did; the pieces' own
+       shapes and materials go at the join. The old way: window.EW_MARKS_APART = true (before the mark is laid). */
+    var _marksStat = { joins: 0, from: 0, to: 0, plates: 0, plateJoins: 0 };
+    try { window._ewMarksStat = _marksStat; } catch (e) {}
+    function _marksApart() { return !!window.EW_MARKS_APART || _cubeOnR(); }
+    /* meshes (children of one group, no children of their own) -> one geometry about `at`. tint = each piece's colour + opacity on its corners */
+    function _markGeo(list, at, tint, uvs) {
+        var V = 0, I = 0, i, j, g;
+        for (i = 0; i < list.length; i++) { g = list[i].geometry; V += g.attributes.position.count; I += g.index ? g.index.count : g.attributes.position.count; }
+        var pos = new Float32Array(V * 3), uv = uvs ? new Float32Array(V * 2) : null, col = tint ? new Float32Array(V * 4) : null;
+        var ind = V > 65535 ? new Uint32Array(I) : new Uint16Array(I), v0 = 0, i0 = 0, P = new THREE.Vector3(), parts = [];
+        for (i = 0; i < list.length; i++) {
+            var m = list[i], a, n, ix; g = m.geometry; a = g.attributes.position; n = a.count; ix = g.index;
+            m.updateMatrix();
+            for (j = 0; j < n; j++) {
+                P.fromBufferAttribute(a, j).applyMatrix4(m.matrix);
+                pos[(v0 + j) * 3] = P.x - at.x; pos[(v0 + j) * 3 + 1] = P.y - at.y; pos[(v0 + j) * 3 + 2] = P.z - at.z;
+            }
+            if (uv) for (j = 0; j < n; j++) { uv[(v0 + j) * 2] = g.attributes.uv.getX(j); uv[(v0 + j) * 2 + 1] = g.attributes.uv.getY(j); }
+            if (col) { var c = m.material.color, op = m.material.opacity; for (j = 0; j < n; j++) { var o = (v0 + j) * 4; col[o] = c.r; col[o + 1] = c.g; col[o + 2] = c.b; col[o + 3] = op; } }
+            var ic = ix ? ix.count : n, flip = m.matrix.determinant() < 0;   // (a mirrored piece keeps its faces' side)
+            for (j = 0; j < ic; j += 3) {
+                var q0 = ix ? ix.getX(j) : j, q1 = ix ? ix.getX(j + 1) : j + 1, q2 = ix ? ix.getX(j + 2) : j + 2;
+                ind[i0++] = v0 + q0; ind[i0++] = v0 + (flip ? q2 : q1); ind[i0++] = v0 + (flip ? q1 : q2);
+            }
+            parts.push({ m: m, v0: v0, n: n }); v0 += n;
+        }
+        var geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+        if (uv) geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+        if (col) geo.setAttribute('color', new THREE.BufferAttribute(col, 4));
+        geo.setIndex(new THREE.BufferAttribute(ind, 1));
+        geo.computeBoundingSphere();
+        geo._ew_parts = parts;
+        return geo;
+    }
+    function _markMiddle(list, out) {
+        out.set(0, 0, 0); for (var i = 0; i < list.length; i++) out.add(list[i].position);
+        return out.multiplyScalar(1 / Math.max(1, list.length));
+    }
+    /* the pieces laid since `from` (one zone, one delayed blast) that can share a draw do */
+    function _zoneJoin(from) {
+        if (_marksApart() || !highlightGroup) return;
+        var by = {}, order = [], i, k;
+        for (i = from; i < _zoneBorderMeshes.length; i++) {
+            var m = _zoneBorderMeshes[i], mat = m.material, g = m.geometry;
+            if (!mat || !mat.isMeshBasicMaterial || !g || !g.attributes.position || m.children.length || (mat.map && !g.attributes.uv)) continue;
+            k = [m.renderOrder, mat.map ? mat.map.uuid : '-', mat._pulseSpeed || 0, _zoneBorderMats.indexOf(mat) >= 0 ? 'p' : 's', mat.blending, mat.side, m._ew_zoneIcon ? 'i' : '-'].join('|');
+            if (!by[k]) { by[k] = []; order.push(k); } by[k].push(m);
+        }
+        for (i = 0; i < order.length; i++) {
+            var L = by[order[i]]; if (L.length < 2) continue;
+            var src = L[0].material, at = _markMiddle(L, new THREE.Vector3()), geo = _markGeo(L, at, true, !!src.map);
+            var one = src.clone(); one.color.setRGB(1, 1, 1); one.opacity = 1; one.vertexColors = true; one.forceSinglePass = true;   // (a sheet over the ground never covers itself)
+            if (src._pulseSpeed) one._pulseSpeed = src._pulseSpeed;
+            var M = new THREE.Mesh(geo, one);
+            M.position.copy(at); M.renderOrder = L[0].renderOrder; M._ew_overlay = 'zone';
+            if (L[0]._ew_zoneIcon) {
+                M._ew_zoneIcons = geo._ew_parts.map(function (p) {
+                    var b = p.m.geometry.attributes.position, xyz = new Float32Array(b.count * 3);
+                    for (var j = 0; j < b.count; j++) { xyz[j * 3] = b.getX(j); xyz[j * 3 + 1] = b.getY(j); xyz[j * 3 + 2] = b.getZ(j); }
+                    return { v0: p.v0, xyz: xyz, phase: p.m._ew_zoneIcon.phase, x: p.m.position.x - at.x, y: p.m.position.y - at.y, z: p.m.position.z - at.z, c: Math.cos(p.m.rotation.y), s: Math.sin(p.m.rotation.y) };
+                });
+                geo.attributes.position.setUsage(THREE.DynamicDrawUsage); geo.boundingSphere.radius *= 1.1;
+            }
+            geo._ew_parts = null;
+            var pulses = _zoneBorderMats.indexOf(src) >= 0;
+            for (k = 0; k < L.length; k++) {
+                var x = L[k], mi = _zoneBorderMats.indexOf(x.material);
+                highlightGroup.remove(x); _zoneBorderMeshes.splice(_zoneBorderMeshes.indexOf(x), 1); if (mi >= 0) _zoneBorderMats.splice(mi, 1);
+                x.geometry.dispose(); x.material.dispose();
+            }
+            highlightGroup.add(M); _zoneBorderMeshes.push(M); if (pulses) _zoneBorderMats.push(one);
+            _marksStat.joins++; _marksStat.from += L.length; _marksStat.to++;
+        }
+    }
+    /* the joined icons breathe as each one did: wider and narrower about its own middle */
+    function _zoneIconsBreathe(M, t) {
+        var a = M.geometry.attributes.position, out = a.array, P = M._ew_zoneIcons;
+        for (var i = 0; i < P.length; i++) {
+            var p = P[i], s = 1 + 0.07 * Math.sin(t * 2.4 + p.phase), b = p.xyz, o = p.v0 * 3;
+            for (var j = 0; j < b.length; j += 3, o += 3) {
+                var lx = b[j] * s, ly = b[j + 1] * s, lz = b[j + 2];
+                out[o] = p.x + lx * p.c + lz * p.s; out[o + 1] = p.y + ly; out[o + 2] = p.z - lx * p.s + lz * p.c;
+            }
+        }
+        a.needsUpdate = true;
+    }
+    /* a group of loose ribbons (a hit's true-area line, a trap's rim): the ones of one draw order become one mesh, in place */
+    function _markGroupJoin(g, tint) {
+        if (_marksApart() || g.children.length < 2) return g;
+        var by = {}, i, k, L, all = g.children.slice();
+        for (i = 0; i < all.length; i++) { k = all[i].renderOrder; (by[k] = by[k] || []).push(all[i]); }
+        for (k in by) {
+            L = by[k]; if (L.length < 2) continue;
+            var at = _markMiddle(L, new THREE.Vector3()), geo = _markGeo(L, at, tint, false), mat = L[0].material;
+            geo._ew_parts = null;
+            if (tint) { mat = mat.clone(); mat.color.setRGB(1, 1, 1); mat.opacity = 1; mat.vertexColors = true; }
+            mat.forceSinglePass = true;
+            var M = new THREE.Mesh(geo, mat); M.position.copy(at); M.renderOrder = L[0].renderOrder;
+            for (i = 0; i < L.length; i++) { g.remove(L[i]); L[i].geometry.dispose(); if (tint) L[i].material.dispose(); }
+            g.add(M); _marksStat.joins++; _marksStat.from += L.length; _marksStat.to++;
+        }
+        return g;
     }
 
     function _renderZoneBorderGroup(info, color, opts) {
@@ -66847,7 +67021,7 @@ const ThreeRenderer = (function () {
             return sig;
         }
         /* THE RIOT PASS phase C: the team rims hang on the viewer's seat and each mark's owner */
-        var zKey = _rvTeamRimsOn() ? 'V' + _viewerPlayerNum() + '|' : '';
+        var zKey = (_marksApart() ? 'A|' : '') + (_rvTeamRimsOn() ? 'V' + _viewerPlayerNum() + '|' : '');
         for (var zi = 0; zi < zones.length; zi++) {
             var z = zones[zi];
             zKey += (z.spellName || z.type) + ':' + z.x + ',' + z.y + ':' + ((z.radius != null ? z.radius : 1))
@@ -66875,7 +67049,7 @@ const ThreeRenderer = (function () {
             clearOverlay('delayed');
 
             for (var zzi = 0; zzi < zones.length; zzi++) {
-                var zz = zones[zzi];
+                var zz = zones[zzi], _zj0 = _zoneBorderMeshes.length;
                 var zr = (zz.radius != null ? zz.radius : 1);
                 var zcol = _ZONE_OVERLAY_NAMES[zz.spellName] || _ZONE_OVERLAY_COLORS[zz.type] || 0xdcc8a0;
                 var zInfo = _buildZoneBorderEdges(zz.x, zz.y, zr, _zoneMaskTiles(zz));
@@ -66900,16 +67074,18 @@ const ThreeRenderer = (function () {
                     var _zt = zInfo.tiles[_hzi];
                     _renderZoneIcon(_zt.x, _zt.y, _zIcon);
                 }
+                try { _zoneJoin(_zj0); } catch (eZj) { console.warn('[ThreeRenderer] a zone could not be joined; it stays in pieces', eZj); }
             }
 
             for (var ddi = 0; ddi < delayed.length; ddi++) {
-                var dd = delayed[ddi];
+                var dd = delayed[ddi], _dj0 = _zoneBorderMeshes.length;
                 var dr = dd.markedUnitId ? 0 : (dd.aoeRadius || 1);
                 /* THE RIOT PASS phase D: a masked blast's border is its mask (state.js _detonateDelayedSpell blasts the mask) */
                 var dInfo = _buildZoneBorderEdges(dd.x, dd.y, dr, (_rvD && !dd.markedUnitId) ? _zoneMaskTiles(dd) : null);
                 /* delayed blasts (Nuke etc.) blink faster — they're a countdown */
                 _renderZoneBorderGroup(dInfo, dd.markedUnitId ? 0xff2020 : 0xdd4444, { pulseSpeed: 3.4, rim: _rvTeamRim(dd.sourcePlayer) });
                 _renderDangerCells(dInfo.tiles, !!dd.markedUnitId, 3.4);   // every footprint tile, not just the centre
+                try { _zoneJoin(_dj0); } catch (eDj) { console.warn('[ThreeRenderer] a blast mark could not be joined; it stays in pieces', eDj); }
                 if (_rvD) { try { _rvDelayRing(dd, dInfo.tiles, _rvDelayFill(dd)); } catch (e) {} }   // THE COUNTDOWN
             }
         }
@@ -67539,7 +67715,7 @@ const ThreeRenderer = (function () {
        aim). Reach = a faint wash, a hit / landing plate (_OVERLAY_STYLE fill >= 0.5) = a solid square, and a unit standing
        on a solid square gets a ring. Left out: the board's standing markings (zones, weather, telegraphs, the action
        glow), the hovered enemy's range wash, the Inspect search map. UI Maker > Minimap > Previews: pv* switches. */
-    var _MM_PV_SKIP = { zone: 1, weather: 1, actionGlow: 1, arrow: 1, enemyRange: 1, searchMap: 1, telegraph: 1 };
+    var _MM_PV_SKIP = { hlJoin: 1, zone: 1, weather: 1, actionGlow: 1, arrow: 1, enemyRange: 1, searchMap: 1, telegraph: 1 };
     function _mmPreview(L, W, H) {
         var out = { tiles: [], hit: {}, arrows: [], cur: null, sig: '' };
         if (!highlightGroup || highlightGroup.visible === false || !(+L.pvOp > 0)) return out;
@@ -68603,6 +68779,7 @@ const ThreeRenderer = (function () {
         var ch = highlightGroup.children;
         for (var i = 0; i < ch.length; i++) {
             var o = ch[i], ov = o._ew_overlay, hide;
+            if (o._ew_hlJoin) continue;   // (a joined plate shows what its squares show: _hlJoinTick)
             if (playing) hide = !(ov === 'actionGlow' || ov === 'zone' || ov === 'weather');
             else hide = hoverOff && (o === hoverMesh || o === selTileMesh || ov === 'enemyRange');
             if (hide) {
@@ -70680,6 +70857,7 @@ const ThreeRenderer = (function () {
             }
             _syncSelectedTileMarker();
             _syncTakeoverHighlights();   // THE GAME HAS THE BOARD: after every highlight write of the frame
+            try { _hlJoinTick(); } catch (eHj) { if (!_hlJoinTick.told) { _hlJoinTick.told = true; console.warn('[ThreeRenderer] the lit squares could not be joined', eHj); } }   // THE LIT SQUARES IN ONE PIECE
 
             /* §4.2 shadow-map dirty gating: skip the sun's depth pass when no
                shadow caster could have moved this frame. Camera motion never
@@ -119803,7 +119981,14 @@ const ThreeRenderer = (function () {
         if (typeof activeGameMode === 'undefined' || activeGameMode !== _arenaLatchId) return null;
         try { return hqArenaRun(_arenaLatchId); } catch (e) { return null; }
     }
+    /* THE ROOM IS ASKED ONCE A SHAPE (2026-12-22, job 03): which room the fight stands in was worked out again (a key put together
+       from the run, the field, the board) for every height read, and one unit's ring reads a few thousand: 0.63 s of 22.6 s of a
+       fight's frames in the cloud. While one ring or one draped square is laid the answer cannot change, so it is held. */
+    var _hqBRHeld = null;
+    function _hqBRHold(fn) { return function () { if (_hqBRHeld) return fn.apply(this, arguments); _hqBRHeld = { R: _hqBattleRoom() }; try { return fn.apply(this, arguments); } finally { _hqBRHeld = null; } }; }
+    _fieldDrapeRing = _hqBRHold(_fieldDrapeRing); _buildDrapeGeo = _hqBRHold(_buildDrapeGeo);
     function _hqBattleRoom() {
+        if (_hqBRHeld) return _hqBRHeld.R;
         if (typeof window === 'undefined' || window.EW_HQ_NO_ROOM_IN_BATTLE) return null;
         var run = null;
         try { run = (typeof window._ewEncounterRoom === 'function') ? window._ewEncounterRoom() : null; } catch (e) { run = null; }
@@ -121408,6 +121593,44 @@ const ThreeRenderer = (function () {
         return list;
     }
     var _fdM = null, _fdInv = null, _fdV = null;
+    /* ══ THE DENT IN PLAIN NUMBERS (2026-12-22, master plan job 03; mondo: "still fps drops when doing spells") ══ A spell that dents
+       the ground measures the whole floor, water and paint again (normals, ball, box: 30,000 triangles each) in one picture, 0.12 to
+       0.7 s of it in the cloud. Two thirds was three's own reader taking one number at a time through three calls. Here the same sums
+       in the same order straight on the arrays: the same bits out. Anything that is not a plain Float32 shape goes three's way.
+       Off: window.EW_DENT_SLOW. */
+    function _fdMeasure(geo) {
+        var pos = geo.attributes.position, nor = geo.attributes.normal, ix = geo.index, I = ix && ix.array, P = pos && pos.array;
+        var plain = function (a) { return !!a && a.itemSize === 3 && !a.isInterleavedBufferAttribute && !a.normalized && a.array instanceof Float32Array; };
+        if ((typeof window !== 'undefined' && window.EW_DENT_SLOW) || !ix || ix.isInterleavedBufferAttribute || !plain(pos) || !plain(nor) || nor.count !== pos.count || pos.count < 1 || (geo.morphAttributes && geo.morphAttributes.position)) {
+            geo.computeVertexNormals(); geo.computeBoundingSphere(); geo.computeBoundingBox(); return false;
+        }
+        var N = nor.array, n3 = pos.count * 3, i, a, b, c, x, y, z;
+        N.fill(0, 0, n3);
+        for (i = 0; i + 2 < ix.count; i += 3) {
+            a = I[i] * 3; b = I[i + 1] * 3; c = I[i + 2] * 3;
+            var bx = P[b], by = P[b + 1], bz = P[b + 2];
+            var ux = P[c] - bx, uy = P[c + 1] - by, uz = P[c + 2] - bz, wx = P[a] - bx, wy = P[a + 1] - by, wz = P[a + 2] - bz;
+            x = uy * wz - uz * wy; y = uz * wx - ux * wz; z = ux * wy - uy * wx;
+            N[a] += x; N[a + 1] += y; N[a + 2] += z; N[b] += x; N[b + 1] += y; N[b + 2] += z; N[c] += x; N[c + 1] += y; N[c + 2] += z;
+        }
+        var x0 = Infinity, y0 = Infinity, z0 = Infinity, x1 = -Infinity, y1 = -Infinity, z1 = -Infinity;
+        for (i = 0; i < n3; i += 3) {
+            x = N[i]; y = N[i + 1]; z = N[i + 2];
+            var k = 1 / (Math.sqrt(x * x + y * y + z * z) || 1);
+            N[i] = x * k; N[i + 1] = y * k; N[i + 2] = z * k;
+            x = P[i]; y = P[i + 1]; z = P[i + 2];
+            if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (z < z0) z0 = z; if (z > z1) z1 = z;
+        }
+        nor.needsUpdate = true;
+        if (!geo.boundingBox) geo.boundingBox = new THREE.Box3();
+        if (!geo.boundingSphere) geo.boundingSphere = new THREE.Sphere();
+        geo.boundingBox.min.set(x0, y0, z0); geo.boundingBox.max.set(x1, y1, z1);
+        var C = geo.boundingSphere.center; geo.boundingBox.getCenter(C);
+        var cx = C.x, cy = C.y, cz = C.z, m = 0;
+        for (i = 0; i < n3; i += 3) { x = cx - P[i]; y = cy - P[i + 1]; z = cz - P[i + 2]; var d = x * x + y * y + z * z; if (d > m) m = d; }
+        geo.boundingSphere.radius = Math.sqrt(m);
+        return true;
+    }
     function _fieldDeformMesh(m, ts, plan) {
         if (typeof THREE === 'undefined') return false;
         _fdM = _fdM || new THREE.Matrix4(); _fdInv = _fdInv || new THREE.Matrix4(); _fdV = _fdV || new THREE.Vector3();
@@ -121455,7 +121678,7 @@ const ThreeRenderer = (function () {
             v.y += dy; v.applyMatrix4(_fdInv); pos.setXYZ(i, v.x, v.y, v.z); moved++;
         }
         pos.needsUpdate = true;
-        try { geo.computeVertexNormals(); geo.computeBoundingSphere(); geo.computeBoundingBox(); } catch (e) {}
+        try { _fdMeasure(geo); } catch (e) {}
         m._ew_fieldDeformed = moved > 0 || !!m._ew_fieldOrigGeo;
         return moved > 0;
     }
@@ -121541,13 +121764,13 @@ const ThreeRenderer = (function () {
         m.updateWorldMatrix(true, false);
         var mw = m.matrixWorld, pw = m.parent.matrixWorld, v = _fmV, G = _fieldGround(); if (!G) return false;
         _fdInv.copy(mw).invert();
-        var pad = (plan.band + 0.05) * ts, x0 = -pad, x1 = G.W * ts + pad, z0 = -pad, z1 = G.H * ts + pad, moved = 0, nodeDy = {};
+        var pad = (plan.band + 0.05) * ts, x0 = -pad, x1 = G.W * ts + pad, z0 = -pad, z1 = G.H * ts + pad, moved = 0, nodeDy = new Map();
         /* the drop the field takes at its node (i, j) — the same read _fieldDeformMesh makes at that vertex */
         var dyNode = function (i, j) {
-            var k = i + ',' + j, d = nodeDy[k]; if (d !== undefined) return d;
+            var k = (i + 32768) * 65536 + (j + 32768), d = nodeDy.get(k); if (d !== undefined) return d;   // (a node by number: a name a corner was a quarter of the dent)
             v.set((L.x0 + i * L.res) * L.U, 0, (L.z0 + j * L.res) * L.U).applyMatrix4(pw);
             d = (v.x < x0 || v.x > x1 || v.z < z0 || v.z > z1) ? 0 : (plan.dyAt(v.x / ts, v.z / ts) || 0);
-            nodeDy[k] = d; return d;
+            nodeDy.set(k, d); return d;
         };
         for (var n = 0, nv = pos.count; n < nv; n++) {
             var ox = o[n * 3], oy = o[n * 3 + 1], oz = o[n * 3 + 2], ci = Wt[n * 5];
@@ -121571,14 +121794,14 @@ const ThreeRenderer = (function () {
             }
             geo.setIndex(pos.count > 65535 ? new THREE.Uint32BufferAttribute(keep, 1) : new THREE.Uint16BufferAttribute(keep, 1));
         }
-        try { geo.computeVertexNormals(); geo.computeBoundingSphere(); geo.computeBoundingBox(); } catch (e) {}
+        try { _fdMeasure(geo); } catch (e) {}
         m._ew_fieldDeformed = true;
         return moved > 0;
     }
     function _fieldDeformRestoreMesh(m) {
         if (!m || !m._ew_fieldDeformed) return;
         if (m._ew_fieldOrigGeo) { var sub = m.geometry; m.geometry = m._ew_fieldOrigGeo; m._ew_fieldOrigGeo = null; try { sub.dispose(); } catch (e) {} m._ew_fieldOrig = null; }
-        else if (m._ew_fieldOrig && m.geometry && m.geometry.attributes.position) { var pos = m.geometry.attributes.position; pos.array.set(m._ew_fieldOrig); pos.needsUpdate = true; try { m.geometry.computeVertexNormals(); m.geometry.computeBoundingSphere(); m.geometry.computeBoundingBox(); } catch (e) {} }
+        else if (m._ew_fieldOrig && m.geometry && m.geometry.attributes.position) { var pos = m.geometry.attributes.position; pos.array.set(m._ew_fieldOrig); pos.needsUpdate = true; try { _fdMeasure(m.geometry); } catch (e) {} }
         m._ew_fieldDeformed = false;
     }
     /* run by _fieldStrataBuild on every height change: the bowls under every dug cell, or the floor put back; → the number of meshes that took a dig */

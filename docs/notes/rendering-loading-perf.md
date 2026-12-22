@@ -6464,3 +6464,24 @@ shape lost its BVH and THE TREE COMES BACK held it without one for 0.5-8 s, so e
 - Triangles taken out (a gap, a carve): a new tree at the first ray that asks (`_bvhBuild`, no hold, no budget). A build costs about two plain rays, so waiting never pays for a shape that had a tree.
 - Off (both, the hold comes back): `window.EW_BVH_NO_REFIT`. Counts `ThreeRenderer.bvhWhy().stat`: refits, refitMs, again, held.
 - Cloud, same party, 200 s fights: 27.2 s -> 3.4 s, worst picture 808 -> 79 ms. "Which rays walk a tree" (`bvhWhy(true)`, then `bvhWhy()`) names the shape and the reason at once: read it first when this part is high.
+
+## THE MARKS IN ONE PIECE (2026-12-22, the master plan's job 03: what a fight draws, counted)
+
+His rows 393-398 (Atlantis, the build before THE TREE FOLLOWS THE GROUND): 12-21 FPS, `gq.dc` 152-275, classic draws 12-19 ms. The guess was the units' bodies; the census (`CENSUS=1 playtest_action.js`, his map and
+parties) said the ZONES: a delayed blast is a fill + line + glow + skirt + icon a tile, about half of the scene's draws late in the fight.
+
+- **The zones** (`_zoneJoin`, after each zone and each delayed blast in `_syncWeatherOverlays`): the pieces that share a map, blending, order and pulse are one mesh; colour and strength sit on the corners (RGBA). Icons that breathe have
+  their corners rewritten (`_zoneIconsBreathe`). Rims and rings: `_markGroupJoin`.
+- **The lit squares** (`_hlJoinTick`, `setOverlay`, `_glowAddEntry`): squares sharing one material are one mesh + one see-through twin + one ice backing. The squares themselves stay in `highlightGroup` with an empty layer mask, so the picker and
+  the owners' code find them. Every lit square was also drawn TWICE a plate (three draws a transparent double-sided material back then front): `forceSinglePass`.
+- **The room is asked once a shape** (`_hqBRHeld`): a draped plate asked for the battle room at every height sample.
+- Off, live: `window.EW_MARKS_APART = true` (the cube board is always apart). Counts `window._ewMarksStat`. Probe `playtest_marks.js` (one held clock, new / old / new; `playtest_onetwin_diff.py` compares).
+- A new zone or square builder: share the material and let the join find it; a material a piece is a draw a piece.
+
+## THE DENT IN PLAIN NUMBERS (2026-12-22, the master plan's job 03; found in the census's LONG list: 300-700 ms pictures)
+
+Each spell that dents the ground (`rebuildTerrain` > `_fieldDeformApply`) measures the whole floor, water and paint again: normals, ball, box. Two thirds of it was three's reader (`fromBufferAttribute`, three calls a number).
+
+- `_fdMeasure(geo)`: the same sums in the same order on the raw arrays. Checked against three 0.186.1 on 29,241 points: every number the same to the bit, about 12 ms -> 2 ms. Not plain Float32 / not indexed / morphs = three's own way.
+- The paint's nodes are kept by number, not by a text name (`_fieldDeformMarks` `nodeDy`).
+- Off: `window.EW_DENT_SLOW`. For any other code that re-measures a big shape mid-fight: use `_fdMeasure`.
