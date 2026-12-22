@@ -56,7 +56,7 @@ class Glb:
             for p in m['primitives']:
                 c = s.j['accessors'][p['attributes']['POSITION']]['count']
                 if best is None or c > best[0]: best = (c, p, m)
-        c, p, m = best; A = p['attributes']; out = {'pos': s.acc(A['POSITION']).astype(np.float64), 'uv': s.acc(A['TEXCOORD_0']).astype(np.float64), 'idx': s.acc(p['indices']).reshape(-1, 3).astype(np.int64), 'name': m['name']}
+        c, p, m = best; A = p['attributes']; out = {'pos': s.acc(A['POSITION']).astype(np.float64), 'uv': s.acc(A['TEXCOORD_0']).astype(np.float64), 'idx': s.acc(p['indices']).reshape(-1, 3).astype(np.int64), 'name': m.get('name', '')}
         for k in A:
             if k.startswith('_'): out[k] = s.acc(A[k]).reshape(-1)
         mat = s.j['materials'][p['material']]; ti = mat['pbrMetallicRoughness']['baseColorTexture']['index']; out['img'] = s.image(s.j['textures'][ti]['source'])
@@ -226,6 +226,8 @@ bmap = np.zeros((BI.max() + 1, 3)); bmap[idx] = offs; off = bmap[BI]; fpos = mpo
 json.dump({'key': key, 'sign': '+', 'note': '%s: the unit\'s Meshy head measured onto %s by face landmarks (bake-face.py); offsets in metres, glTF axes, per hm08 base index' % (key, body),
            'idx': idx, 'off': [round(float(x), 5) for x in offs.reshape(-1)]}, open(out + '/' + key + '.json', 'w'), separators=(',', ':'))
 print('shape: %d base indices, max %.1f mm, mean %.1f mm' % (len(idx), n_.max() * 1000, np.linalg.norm(offs, axis=1).mean() * 1000), flush=True)
+if A.get('shapeonly'):   # (2026-12-22, bake-sculpt-head.py's first step: the aligned unit head + the landmarks, no skin paint)
+    np.savez(out + '/aligned.npz', upos=upos, uuv=U['uv'], uidx=U['idx'], uimg=uimg.astype(np.uint8), off=off, Pm=Pm, Pu=Pu, uL=uL); sys.exit(0)
 # ---- the skin: the unit's colours read at each texel of the head ----
 base = np.asarray(Image.open(stock).convert('RGB')).astype(float); Hh, Ww = base.shape[:2]
 bvh = BVHTree.FromPolygons([Vector(p) for p in upos], [list(map(int, t)) for t in U['idx']])
