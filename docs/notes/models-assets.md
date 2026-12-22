@@ -1745,6 +1745,28 @@ head is the MPFB head (67 face shapes, eyes, teeth, tongue). Meshy models stay t
   New in bake-outfit.py, all OFF unless asked (the earlier units' bakes are unchanged): `EYE=x,y,z EYEW=` = THE EYES GIVEN (the middle between the eyes in the T2 file's own coordinates; the figure is moved onto the middle line; tiny shells at the eyes go). Found by `bake-t2-eyes.py` (repo root) (a face landmarker on a front drawing of the T2 head). Why: Meshy's eyeball shells are missing on about a third of runs and earrings / buttons pass for them (atlantean scaled to her earrings, bunny girl half size). NO EYEBALL SHELLS and no EYE: the eyes are placed from the crown (EYEHAT / EYEK / EYEIN). A crash on the emptied face shell fixed.
   Lessons: white clothes need the DARK background render (astronaut, barbarella, bunny girl, chef); `--longhair` on black hair over a black dress takes the bodice (demon princess: `LOCKS=0`); a shirtless unit = `SKIN_T=0.45 ARMX=0 --barearms` (gangster); look.js: the first unit of a run is still loading at 30 s, put a warm-up unit first, and one browser at a time (two timed out the screenshots).
   THE SHOULDER SKIN on wide jackets (clown, general, conspiracy theorist, cowgirl's bust): the outfit GLB alone was whole, the body's skin came through when the arms came down; `RAY_OUT=0.15` and `TORN=1` did not cure it, batch 3's jacket envs did (`RAY_IN=0.12 RAY_OUT=0.12 TORN=9`: the skin stood more than 5 cm OUTSIDE the cloth). Held back: antihero, atlantean, fortune teller (M) (the old head / body stays inside the clothes). Left on the shipped ones: bunny girl thigh patches + strap ends, demon princess shoulder patches + hair shards, fallen angel pale patch in the slit.
+### THE NECKLINES (2026-12-22, `bake-necks.py`)
+
+mondo: "all of these heads that are all jagged at the neckline, can we diagnose and fix all of those? ... male and female". Every
+`ewm_t2*_outfit.glb` was re-baked in place; no picture (texture) was changed, no model was remade.
+
+- **The cause, two faults in one place.** (1) THE SKIN: with a Meshy outfit on, a skin triangle with one hidden corner is not drawn
+  (`skinCov` null), and bake-outfit.py always showed the neck's vertices, so the neck ended in a row of whole triangles; Meshy's collars
+  are narrower than the MPFB neck, so that saw edge stood OUTSIDE the collar (the same teeth on every unit). (2) THE CLOTH: the cut that
+  took Meshy's own neck and chest away followed whole triangles too.
+- **The fix** = `bake-necks.py` (numpy + scipy, no Blender; bake-outfit.py runs it last, env `NECKS=0` = not): torn cloth edges are cut
+  into 8 mm pieces and smoothed (only where the edge turns back and forth), teeth, scraps and small holes go; cloth sunk in the neck
+  comes out over the skin on all five bodies; the skin goes on 2 rings under the cloth; skin that would come through is hidden.
+- **Checked with the arms moving too** (12-22): the skin test runs on the wearer's own body at rest and with the arms at -32 / -48 / +32
+  degrees (`posed`), then at rest on the other four bodies; skin that comes through there is hidden, but the band that leaves the opening
+  stays (`edge` = how far out from the middle a pose may cut into it; 9 = never).
+- **Per unit** = `UNITS` in the tool: `cut` (a torn collar cut level), `slivers` (needles Meshy's neck left), `tuck` (cut-off hair goes in
+  under the collar), `sunk` (a flat bodice deep inside the chest), `bare` (an opening with stray cloth in it), `fitlo` / `fitw` /
+  `skinlo` / `skinw` (how far down / out it works; the defaults stay near the neck, a deep V needs more).
+- **Run it on the UNMARKED file.** A done file carries `ewWear.neck = 1` and is skipped. The files as they were = git, before this PR
+  (`git show <commit>^:charactercreation/wear/<file>`): `python3 -I bake-necks.py --bodies charactercreation/mpfb --src <dir of those> --out charactercreation/wear --only nun`.
+- Left as they are: steps in Meshy's own painting (Mushroom girl's back panel, the Pirate's bodice), torn arms and armpits, face masks.
+
 ## THE MESHY PIECES (2026-11-03, character-models-plan.md row 16)
 mondo: "now how do we put these models both in the character creator and in the game for spells". This is the creator half.
 - `bake-meshy.py` (repo root, imports bake-clothes.py): `python3 -I bake-meshy.py --mpfb /tmp/mpfb2 [--only key1,key2] [--views dir]`
