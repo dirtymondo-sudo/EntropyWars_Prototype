@@ -152,7 +152,7 @@ const ThreeRenderer = (function () {
         }
     })();
     /* THE BUILD LINE (the perf lens): bump the stamp in every PR that changes this file's walk / fight drawing */
-    var _EW_TR_STAMP = '12-22 the empty recordings';
+    var _EW_TR_STAMP = '12-22 the tree follows the ground';
     function _ewBuildTok() {
         var sc = document.querySelectorAll('script[src*="three-renderer.js"]'), t = '';
         for (var i = 0; i < sc.length; i++) { var m = /[?&]v=([^&#]+)/.exec(sc[i].src || ''); if (m) { t = m[1]; break; } }
@@ -2985,11 +2985,32 @@ const ThreeRenderer = (function () {
         return true;
     }
     function _bvhDrop(g) { if (g && g.boundsTree) { g.boundsTree = null; g._ew_bvhSig = null; } }
+    /* THE TREE FOLLOWS THE GROUND (2026-12-22, master plan job 03; mondo: "still fps drops when doing spells"; his Atlantis rows 389-392:
+       "what blocks the view" up to 650 ms a picture, stretches of 1-2 FPS). A spell that dents the ground writes new places into the
+       floor's and the water's vertices (_fieldDeformMesh), and THE TREE COMES BACK's hold then left them with no tree for 0.5 to
+       8 s: each of a shot's 45 sight lines walked all 30,000 triangles of each. Which triangles there are had not changed,
+       only where they stand, and a tree can be told that: its boxes are measured again from the same triangles (refit, one pass),
+       and the rays go on through it with the same hits. Only for the same index and the same number of points.
+       A dent that also takes triangles out (a gap, a carve) gets a NEW tree at the first ray that asks: a build costs about what
+       two plain rays do (0.7 against 0.4 microseconds a triangle), so the hold and the window's budget never paid for a shape
+       that had a tree already. Off (both): window.EW_BVH_NO_REFIT. */
+    function _bvhTopo(g) { var dr = g.drawRange; return (g.index ? g.index.version + ':' + g.index.count : '-') + ':' + g.attributes.position.count + ':' + dr.start + ':' + dr.count + ':' + g.groups.length; }
+    function _bvhRefit(g) {
+        if ((typeof window !== 'undefined' && window.EW_BVH_NO_REFIT) || g._ew_bvhIx !== g.index || g._ew_bvhTopo !== _bvhTopo(g) || typeof g.boundsTree.refit !== 'function') return false;
+        try {
+            var t0 = performance.now();
+            g.boundsTree.refit();
+            g._ew_bvhSig = _bvhSig(g);
+            _bvhStat.refits = (_bvhStat.refits | 0) + 1; _bvhStat.refitMs = (_bvhStat.refitMs || 0) + performance.now() - t0;
+            return true;
+        } catch (e) { return false; }
+    }
     /* the tree for this geometry, built now if the window's budget allows (or the mesh has cost enough slow rays) */
     function _bvhTree(g, lib) {
         if (g.boundsTree) {
-            if (g._ew_bvhSig === _bvhSig(g)) return g.boundsTree;
+            if (g._ew_bvhSig === _bvhSig(g) || _bvhRefit(g)) return g.boundsTree;
             _bvhDrop(g);
+            if (!(typeof window !== 'undefined' && window.EW_BVH_NO_REFIT)) { _bvhStat.again = (_bvhStat.again | 0) + 1; return _bvhBuild(g, lib, _bvhTris(g)); }   // THE TREE FOLLOWS THE GROUND
             /* THE TREE COMES BACK (2026-12-04, the steady 60, piece 7): a shape that changed twice under its tree was refused a tree
                FOR GOOD ("a live surface"). A fight's room is still being laid when its first sight lines are cast (the ground and
                the water are fitted to the board, the props sink), so in one run of two a room's 28,000-triangle water sheet lost
@@ -3013,10 +3034,14 @@ const ThreeRenderer = (function () {
         if (now - _bvhWin >= BVH_BUDGET_MS) { _bvhWin = now; _bvhSpent = 0; }
         g._ew_bvhSlow = (g._ew_bvhSlow || 0) + 1;
         if (_bvhSpent + n > BVH_BUDGET_TRIS && g._ew_bvhSlow < BVH_FORCE_AFTER) return null;
+        return _bvhBuild(g, lib, n);
+    }
+    function _bvhBuild(g, lib, n) {
+        if (n < BVH_MIN_TRIS) return null;
         try {
             var t0 = performance.now();
             g.boundsTree = new lib.MeshBVH(g, { indirect: true });
-            g._ew_bvhSig = _bvhSig(g); g._ew_bvhSlow = 0;
+            g._ew_bvhSig = _bvhSig(g); g._ew_bvhSlow = 0; g._ew_bvhIx = g.index; g._ew_bvhTopo = _bvhTopo(g);
             _bvhSpent += n; _bvhStat.trees++; _bvhStat.tris += n; _bvhStat.buildMs += performance.now() - t0;
             if (!g._ew_bvhHooked) {   // the tree goes with the geometry
                 g._ew_bvhHooked = true;

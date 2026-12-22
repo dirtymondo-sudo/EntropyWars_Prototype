@@ -6454,3 +6454,13 @@ His rows: `gq.bn` 188-244 recorded groups replayed a picture, 3.7-4.0 ms. A figh
 - **One draw an animal** in the mask (`_mkOneLook`): looks that ask the flat mask for the same thing, covering the whole shape. Off `window.EW_MASK_EACH_LOOK`.
 - **The ring's ground reader** is fetched once a ring (`_fieldDrapeRing`); it was looked up for each of a few thousand steps, building the room's key every time.
 - Cloud Firefox: replays 218 -> 74, 160 -> 43, 163 -> 46; same picture. JS only about 1 ms a picture less (Chromium, a running fight): an empty replay is cheap, so do not chase the replay COUNT further; what is left is pieces in view. Probe trap: read what is skipped INSIDE the frame's own scene render; the mask's renders run before the tick, under the last picture's view.
+
+## THE TREE FOLLOWS THE GROUND (2026-12-22, the master plan's job 03; mondo: "still fps drops when doing spells")
+
+His rows 376-392: stretches of 1-2 FPS in action shots, `fight: what blocks the view` up to 650 ms a picture. A spell's dent (`_fieldDeformMesh`) rewrites the points of the floor and the water (28-30K triangles each); the changed
+shape lost its BVH and THE TREE COMES BACK held it without one for 0.5-8 s, so each of a shot's 45 sight lines walked every triangle.
+
+- Same index, same number of points (`_bvhTopo`): the tree is REFIT in place (`_bvhRefit`, ~2 ms), nothing is held.
+- Triangles taken out (a gap, a carve): a new tree at the first ray that asks (`_bvhBuild`, no hold, no budget). A build costs about two plain rays, so waiting never pays for a shape that had a tree.
+- Off (both, the hold comes back): `window.EW_BVH_NO_REFIT`. Counts `ThreeRenderer.bvhWhy().stat`: refits, refitMs, again, held.
+- Cloud, same party, 200 s fights: 27.2 s -> 3.4 s, worst picture 808 -> 79 ms. "Which rays walk a tree" (`bvhWhy(true)`, then `bvhWhy()`) names the shape and the reason at once: read it first when this part is high.
