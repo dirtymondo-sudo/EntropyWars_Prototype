@@ -152,7 +152,7 @@ const ThreeRenderer = (function () {
         }
     })();
     /* THE BUILD LINE (the perf lens): bump the stamp in every PR that changes this file's walk / fight drawing */
-    var _EW_TR_STAMP = '12-22 the marks in one piece';
+    var _EW_TR_STAMP = '12-22 the badge, not the plate';
     function _ewBuildTok() {
         var sc = document.querySelectorAll('script[src*="three-renderer.js"]'), t = '';
         for (var i = 0; i < sc.length; i++) { var m = /[?&]v=([^&#]+)/.exec(sc[i].src || ''); if (m) { t = m[1]; break; } }
@@ -32343,7 +32343,7 @@ const ThreeRenderer = (function () {
        and sent, a new size is a new canvas and texture (as before). Viewer-local: each seat paints its own plates. */
     var PM_POOL = 3, PM_POOL_PX = 700000;   // a plate's kept paintings: how many, and their px together (about 2.8 MB)
     var PM_STEP_W = 32, PM_STEP_H = 16;     // (4) the sheet's size steps, px
-    var _pmEpoch = 1, _pmEpObs = null, _pmStat = { paints: 0, sameDom: 0, sameSig: 0, swaps: 0, fresh: 0, pooled: 0, epoch: 0 };
+    var _pmEpoch = 1, _pmEpObs = null, _pmStat = { paints: 0, sameDom: 0, sameSig: 0, swaps: 0, fresh: 0, pooled: 0, epoch: 0, parts: 0, steps: 0, off: 0 };
     var PM_DRAW_PROPS = ['boxShadow', 'backgroundColor', 'backgroundImage', 'backgroundSize', 'backgroundPosition', 'imageRendering',
         'borderTopWidth', 'borderRightWidth', 'borderBottomWidth', 'borderLeftWidth', 'borderTopStyle', 'borderRightStyle', 'borderBottomStyle', 'borderLeftStyle',
         'borderTopColor', 'borderRightColor', 'borderBottomColor', 'borderLeftColor', 'outlineStyle', 'outlineColor', 'outlineWidth', 'outlineOffset',
@@ -32354,6 +32354,23 @@ const ThreeRenderer = (function () {
     var _pmList = [], _pmHostEl = null, _pmObs = null, _pmImgs = {}, _pmFontHook = false, _pmGroup = null, _pmRange = null;
     var _PM_I = [1, 0, 0, 1];
     function _pmOn() { return !window.EW_CSS_PLATES && !_hqTextCss() && typeof document !== 'undefined' && !!document.body; }
+    /* does a change of the page's own tags touch the plates? <body data-cycle> is written every second with the value it has, and the four
+       "whose board is it" classes (styles-hud.css: the combat log and the minimap only) come and go with every camera move: each one made
+       every plate be read again (2026-12-22, THE BADGE, NOT THE PLATE). A plate rule that names one of these takes its name out of here. */
+    var PM_EP_HUD = { 'ew-board-busy': 1, 'ew-board-cam': 1, 'ew-eor': 1, 'ew-deciding': 1 };
+    function _pmEpCls(t) { return String(t || '').split(/\s+/).filter(function (c) { return c && !PM_EP_HUD[c]; }).sort().join(' '); }
+    function _pmEpTells(rs) {
+        for (var i = 0; i < rs.length; i++) {
+            var m = rs[i], t = m.target;
+            if (m.type !== 'attributes' || (t !== document.body && t !== document.documentElement) || window.EW_PLATE_WHOLE) return true;
+            if (m.attributeName === 'data-cycle') continue;   // (the sky's backdrop alone)
+            var v = t.getAttribute(m.attributeName);
+            if (v === m.oldValue) continue;
+            if (m.attributeName === 'class' && _pmEpCls(v) === _pmEpCls(m.oldValue)) continue;
+            return true;
+        }
+        return false;
+    }
     function _pmHost() {
         if (_pmHostEl && _pmHostEl.isConnected) return _pmHostEl;
         var h = document.getElementById('ewPlateMirror');
@@ -32367,10 +32384,10 @@ const ThreeRenderer = (function () {
         _pmHostEl = h;
         if (!_pmObs && typeof MutationObserver !== 'undefined') _pmObs = new MutationObserver(_pmOnMut);
         if (!_pmEpObs && typeof MutationObserver !== 'undefined') {   // THE PLATE PAINTS WHAT CHANGED (1): what a plate's look hangs on outside its own markup
-            _pmEpObs = new MutationObserver(function () { _pmEpoch++; _pmStat.epoch++; });
+            _pmEpObs = new MutationObserver(function (rs) { if (_pmEpTells(rs)) { _pmEpoch++; _pmStat.epoch++; } });
             try {
-                _pmEpObs.observe(document.documentElement, { attributes: true });
-                _pmEpObs.observe(document.body, { attributes: true });
+                _pmEpObs.observe(document.documentElement, { attributes: true, attributeOldValue: true });
+                _pmEpObs.observe(document.body, { attributes: true, attributeOldValue: true });
                 if (document.head) _pmEpObs.observe(document.head, { childList: true, subtree: true, characterData: true, attributes: true });
                 window.addEventListener('resize', function () { _pmEpoch++; });
             } catch (eEp) {}
@@ -32425,14 +32442,14 @@ const ThreeRenderer = (function () {
         if (_pmGroup && _pmGroup.parent) _pmGroup.parent.remove(_pmGroup);
         _pmGroup = null;
     }
-    function _pmDirtyAll() { for (var i = 0; i < _pmList.length; i++) { _pmList[i].dirty = true; _pmList[i].force = true; } }   // (force: a sheet, a font or a picture changed, the markup did not)
+    function _pmDirtyAll() { for (var i = 0; i < _pmList.length; i++) { _pmList[i].dirty = true; _pmList[i].part = false; _pmList[i].force = true; } }   // (force: a sheet, a font or a picture changed, the markup did not)
     function _pmOnMut(recs) {
         for (var i = 0; i < recs.length; i++) {
             var r = recs[i];
             if (r.type === 'attributes' && (r.attributeName === 'title' || (r.attributeName === 'style' && r.target._ewPmWrap))) continue;   // a tooltip, the mirror's own anchor transform
             var n = r.target;
             while (n && !n._ewPm) n = n.parentNode;
-            if (n) n._ewPm.dirty = true;
+            if (n) { n._ewPm.dirty = true; n._ewPm.part = false; }
         }
     }
     /* the CSS2D overlay's own state: hidden → no plates, faded → the plates fade with it */
@@ -32600,7 +32617,7 @@ const ThreeRenderer = (function () {
     function _pmTick(cam) {
         if (!_pmList.length) { _pmBoxes.length = 0; return; }
         if (_pmObs) { var recs = _pmObs.takeRecords(); if (recs.length) _pmOnMut(recs); }
-        if (_pmEpObs) { try { if (_pmEpObs.takeRecords().length) { _pmEpoch++; _pmStat.epoch++; } } catch (eEp) {} }
+        if (_pmEpObs) { try { if (_pmEpTells(_pmEpObs.takeRecords())) { _pmEpoch++; _pmStat.epoch++; } } catch (eEp) {} }
         /* a UI Maker sheet changed (hud.js uimSheetBump): the CSS on every plate may have, with no mutation to say so */
         var shV = window._ewUimSheetV || 0;
         if (shV !== _pmSheetV) {
@@ -32635,7 +32652,7 @@ const ThreeRenderer = (function () {
             if (spr.parent !== _pmGroup) _pmGroup.add(spr);
             /* the 'side' style hangs off the mirror's left middle (the CSS2D transform's translate, without the scale) */
             var side = _plateIsSide(h), tf = side ? 'translate(0px, -50%)' : 'translateX(-50%)';
-            if (pm.tf !== tf) { pm.tf = tf; pm.el.style.transform = tf; pm.dirty = true; }
+            if (pm.tf !== tf) { pm.tf = tf; pm.el.style.transform = tf; pm.dirty = true; pm.part = false; }
             var res = Math.max(2, Math.min(4, Math.ceil(h._s * pr * 2) / 2));   // never under 2× the CSS px: the sprite's own sampling stays crisp
             /* THE PLATES KEEP THE FRAME (2026-12-04, the steady 60 FPS thread; the cloud's fight probe: 24 plates painted and sent
                to the GPU in the fight's first frame, and every plate again each time a camera move crossed a half step of zoom):
@@ -32645,11 +32662,14 @@ const ThreeRenderer = (function () {
                    with no painting yet goes before a repaint; the rest keep the painting they have one more frame.
                window.EW_PLATE_PAINT_ALL = true → every dirty plate every frame, the zoom's repaint at once. */
             if (res !== pm.res) {
-                if (!pm.ok || !pm.res || window.EW_PLATE_PAINT_ALL) { pm.res = res; pm.dirty = true; pm.resWant = 0; }
+                if (!pm.ok || !pm.res || window.EW_PLATE_PAINT_ALL) { pm.res = res; pm.dirty = true; pm.part = false; pm.resWant = 0; }
                 else if (pm.resWant !== res) { pm.resWant = res; pm.resAt = now; }
-                else if (now - pm.resAt >= PM_RES_REST_MS) { pm.res = res; pm.dirty = true; pm.resWant = 0; }
+                else if (now - pm.resAt >= PM_RES_REST_MS) { pm.res = res; pm.dirty = true; pm.part = false; pm.resWant = 0; }
             } else if (pm.resWant) pm.resWant = 0;
-            if (!pm.dirty && pm.anim && now - pm.at >= (+window.EW_PLATE_ANIM_MS > 0 ? +window.EW_PLATE_ANIM_MS : PM_ANIM_MS)) pm.dirty = true;
+            if (!pm.dirty && pm.anim && now - pm.at >= (+window.EW_PLATE_ANIM_MS > 0 ? +window.EW_PLATE_ANIM_MS : PM_ANIM_MS)) {
+                if (_pmOut(pm, cam, V, sw, sh)) { if (now - (pm.offAt || 0) >= PM_ANIM_MS) { pm.offAt = now; _pmStat.off++; } }   // THE BADGE, NOT THE PLATE: an animation nobody sees waits
+                else { pm.dirty = true; pm.part = true; }
+            }
             if (pm.dirty) {
                 if (_pmPaintN < PM_PAINTS_FRAME || window.EW_PLATE_PAINT_ALL || _pmPri(pm.el) > 0) { _pmPaintN++; try { if (_pmPaint(pm, now) === 0) _pmPaintN--; } catch (e) { pm.ok = false; console.warn('[plates] paint failed', e); } }
                 else { _pmWait++; if (pm.ok) _pmLate.push(pm); else _pmLate.unshift(pm); }
@@ -33074,7 +33094,7 @@ const ThreeRenderer = (function () {
         var filt = filterP;
         if (cs.filter && cs.filter !== 'none') filt = (filt ? filt + ' ' : '') + _pmFilterPx(cs.filter, dev);
         var n = { el: el, cs: cs, L: L, alpha: alphaP * (isFinite(op) ? op : 1), filter: filt, cx: r.left + r.width / 2, cy: r.top + r.height / 2,
-                  w: w, h: h, dev: dev, paint: cs.visibility !== 'hidden', clip: !root && (cs.overflowX !== 'visible' || cs.overflowY !== 'visible'),
+                  w: w, h: h, dev: dev, par: null, tw: 0, paint: cs.visibility !== 'hidden', clip: !root && (cs.overflowX !== 'visible' || cs.overflowY !== 'visible'),
                   font: cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily,
                   ls: (cs.letterSpacing && cs.letterSpacing !== 'normal') ? cs.letterSpacing : '0px', texts: [], kids: [],
                   img: (el.tagName === 'IMG' && el.complete && el.naturalWidth) ? el : null };
@@ -33108,6 +33128,7 @@ const ThreeRenderer = (function () {
                 var tr = rg.getBoundingClientRect();
                 if (!(tr.width > 0)) continue;
                 n.texts.push({ s: s, cx: tr.left + tr.width / 2, cy: tr.top + tr.height / 2 });
+                if (tr.width > n.tw) n.tw = tr.width;
             } else if (ch.nodeType === 1) {
                 var ccs = getComputedStyle(ch);
                 if (ccs.display === 'none') continue;
@@ -33117,7 +33138,7 @@ const ThreeRenderer = (function () {
         }
         kids.sort(function (a, b) { return (a.key - b.key) || (a.i - b.i); });   // the CSS paint order: the flow, then the positioned, then z-index
         if (S) { for (var ti = 0; ti < n.texts.length; ti++) { var tq = n.texts[ti]; S.push('t', tq.s, tq.ell ? 'e' : '', tq.cx.toFixed(2), tq.cy.toFixed(2)); } }
-        for (var k = 0; k < kids.length; k++) n.kids.push(_pmCollect(kids[k].el, kids[k].cs, L, n.alpha, filt, P, false));
+        for (var k = 0; k < kids.length; k++) { var kn = _pmCollect(kids[k].el, kids[k].cs, L, n.alpha, filt, P, false); kn.par = n; n.kids.push(kn); }
         if (S) S.push(')');
         if (hid) P.mute--;
         return n;
@@ -33166,7 +33187,128 @@ const ThreeRenderer = (function () {
             try { gone.tex.dispose(); } catch (e) {}
         }
     }
+    /* ══ THE BADGE, NOT THE PLATE (2026-12-22, master plan job 03; mondo's Atlantis match, rows 412-423: the plates 3 to 9 ms a picture) ══
+       A badge that glows for ever (the zodiac sign, the sky event, FLOW STATE, the "strong" mark) made its whole plate be read, painted
+       and sent again ten times a second, all match, on every plate that wears one. Its glow is a short loop, so each step of the loop
+       (a tenth of a second, the rate it always had) is drawn ONCE, on a small see-through sheet of its own; what the plate shows under
+       and over the badge is drawn once too. A step met again is those few sheets laid on each other in the plate's paint order: no
+       style read, no layout, no text, no shadow; and only that corner is sent to the card (_ewSoftCvSetup, cv._ewSub).
+       An animation that is not for ever (the HP drain), one that moves the layout, or any change of the plate's own markup, classes,
+       sheet or zoom step paints the whole plate as ever; the badge's sheets are kept when it stands where it stood.
+       And a plate off the screen waits with its animation until it is on it. Off: window.EW_PLATE_WHOLE = true. */
+    var _pmKf = {}, PM_STEPS_MAX = 40;
+    var PM_KF_SAFE = { offset: 1, computedOffset: 1, easing: 1, composite: 1, transform: 1, scale: 1, opacity: 1, filter: 1, boxShadow: 1 };
+    /* the animation only moves what no layout hangs on → { s: the most it grows, f: the most px its filter reaches, b: its box shadow's }, or null */
+    function _pmKfSafe(a) {
+        var nm = a.animationName; if (!nm) return null;
+        if (_pmKf[nm] === undefined) {
+            var o = { s: 1, f: 0, b: 0 };
+            a.effect.getKeyframes().forEach(function (k) {
+                for (var q in k) if (!PM_KF_SAFE[q]) { o = null; return; }
+                if (!o) return;
+                if (k.transform && k.transform !== 'none') { var m = /^scale\(\s*(\d*\.?\d+)\s*\)$/.exec(k.transform.trim()); if (!m) { o = null; return; } o.s = Math.max(o.s, +m[1]); }
+                if (k.scale && k.scale !== 'none') k.scale.trim().split(/\s+/).forEach(function (v) { o.s = Math.max(o.s, _pmNum(v)); });
+                if (k.filter) { var f = 0; k.filter.replace(/(-?\d*\.?\d+)px/g, function (m2, v) { f += Math.abs(_pmNum(v)); return m2; }); o.f = Math.max(o.f, f); }
+                if (k.boxShadow) o.b = Math.max(o.b, _pmShReach(k.boxShadow));
+            });
+            _pmKf[nm] = o;
+        }
+        return _pmKf[nm];
+    }
+    function _pmShReach(t) { var g = 0; _pmShadows(t).forEach(function (q) { g = Math.max(g, 2 * q.blur + Math.abs(q.spread) + Math.max(Math.abs(q.x), Math.abs(q.y))); }); return g; }
+    function _pmNodeOf(n, el) { if (n.el === el) return n; for (var i = 0; i < n.kids.length; i++) { var q = _pmNodeOf(n.kids[i], el); if (q) return q; } return null; }
+    /* the plate's running animations as pieces that can be drawn alone, or null (one of them needs the whole plate) */
+    function _pmPartsOf(an, root, P, pw, ph) {
+        var out = [], i, u;
+        for (i = 0; i < an.length; i++) {
+            var a = an[i], e = a.effect; if (a.playState !== 'running') continue;
+            var T = e && e.getTiming(), kf = (e && e.target && !e.pseudoElement && T.iterations === Infinity) ? _pmKfSafe(a) : null;
+            if (!kf || !(+T.duration > 0) || +T.duration > PM_STEPS_MAX * PM_ANIM_MS) return null;
+            var n = _pmNodeOf(root, e.target); if (!n || !n.par || n.kids.length) return null;
+            for (u = 0; u < out.length; u++) if (out[u].n === n) return null;   // (two loops on one badge: no short loop)
+            /* the corner the badge can ever touch: its box grown to the most, its glow round it */
+            var g = Math.max(_pmShReach(n.cs.boxShadow), kf.b, _pmShReach(n.cs.textShadow), 2) + 3, k0 = Math.sqrt(Math.abs(n.par.L[0] * n.par.L[3] - n.par.L[1] * n.par.L[2])) || 1;
+            var hw = (Math.max(n.w, n.tw || 0) / 2 + g) * k0 * kf.s + 3 * kf.f + 2, hh = (n.h / 2 + g + 3) * k0 * kf.s + 3 * kf.f + 2;
+            var rg = [Math.max(0, Math.floor((n.cx - hw - P.ox) * P.res)), Math.max(0, Math.floor((n.cy - hh - P.oy) * P.res)), Math.min(pw, Math.ceil((n.cx + hw - P.ox) * P.res)), Math.min(ph, Math.ceil((n.cy + hh - P.oy) * P.res))];
+            if (rg[2] <= rg[0] || rg[3] <= rg[1]) return null;
+            out.push({ n: n, a: a, dur: +T.duration, rg: rg, lay: {}, key: n.el.outerHTML + '|' + n.par.alpha + '|' + n.par.filter, at: [n.cx - P.ox, n.cy - P.oy, P.res, n.w, n.h, pw, ph].concat(n.par.L) });
+        }
+        return out.length && out.length <= 4 ? out : null;
+    }
+    function _pmSheet(rg, P, draw) {   // a see-through sheet the size of a corner, drawn in the plate's own frame (whole pixels off it)
+        var cv = document.createElement('canvas'); cv.width = rg[2] - rg[0]; cv.height = rg[3] - rg[1];
+        var c = cv.getContext('2d', { willReadFrequently: true }); if (!c) return null;
+        return draw(c, { res: P.res, ox: P.ox + rg[0] / P.res, oy: P.oy + rg[1] / P.res }) === false ? null : cv;
+    }
+    /* what the plate paints before, between and after its badges, inside the corner: one sheet each (null = nothing there) */
+    function _pmSegDraw(c, n, P, S) {
+        for (var q = 0; q < S.parts.length; q++) if (S.parts[q].n === n) { S.cur++; return; }
+        c.save();
+        c.globalAlpha = Math.max(0, Math.min(1, n.alpha));
+        if (n.filter && 'filter' in c) c.filter = n.filter;
+        c.setTransform(P.res, 0, 0, P.res, (n.cx - P.ox) * P.res, (n.cy - P.oy) * P.res);
+        c.transform(n.L[0], n.L[1], n.L[2], n.L[3], 0, 0);
+        var own = S.cur === S.k && n.paint && ((n.w > 0 && n.h > 0) || n.texts.length > 0);
+        if (own && n.w > 0 && n.h > 0) _pmBox(c, n);
+        if (n.clip) { _pmPath(c, -n.w / 2, -n.h / 2, n.w, n.h, _pmRad(n.cs, n.w, n.h)); c.clip(); }
+        if (own) { S.n++; for (var i = 0; i < n.texts.length; i++) _pmText(c, n, n.texts[i], P); }
+        for (var j = 0; j < n.kids.length; j++) _pmSegDraw(c, n.kids[j], P, S);
+        c.restore();
+    }
+    function _pmClips(c, n, P) {   // the cuts of everything the badge stands in
+        if (!n) return; _pmClips(c, n.par, P);
+        if (!n.clip) return;
+        c.setTransform(P.res, 0, 0, P.res, (n.cx - P.ox) * P.res, (n.cy - P.oy) * P.res); c.transform(n.L[0], n.L[1], n.L[2], n.L[3], 0, 0);
+        _pmPath(c, -n.w / 2, -n.h / 2, n.w, n.h, _pmRad(n.cs, n.w, n.h)); c.clip();
+    }
+    /* → true: the badges are at their step; false: the whole plate has to be painted */
+    function _pmPart(pm, now) {
+        var K = pm.keep, ent = pm.cur;
+        if (!K || !ent || window.EW_PLATE_WHOLE || _pmPaintAlways() || ent.cv !== pm.cvs || K.cv !== pm.cvs || K.res !== pm.res || K.epoch !== _pmEpoch || !pm.ok || !pm.el.isConnected) return false;
+        var P = K.P, N = K.parts.length, U = K.U, i, q, at = '', use = [];
+        for (i = 0; i < N; i++) {
+            q = K.parts[i]; var t = q.a.currentTime; if (t === null || !isFinite(+t)) return false;
+            var st = Math.floor((+t % q.dur) / PM_ANIM_MS); at += st + ',';
+            if (!q.lay[st]) {
+                var made = _pmSheet(q.rg, P, function (c, P1) {
+                    var cs = getComputedStyle(q.n.el); if (cs.display === 'none') return false;
+                    var up = q.n.par, n = _pmCollect(q.n.el, cs, up.L, up.alpha, up.filter, { res: K.res0, b: [0, 0, 0, 0], ox: 0, oy: 0, sig: null, mute: 0 }, false);
+                    _pmClips(c, up, P1); _pmDraw(c, n, P1); _pmStat.steps++;
+                });
+                if (!made) return false;
+                q.lay[st] = made;
+            }
+            use.push(q.lay[st]);
+        }
+        pm.dirty = false; pm.part = false; pm.at = now;
+        if (at === K.at) { _pmStat.sameSig++; return true; }
+        if (!K.segs) {
+            K.segs = [];
+            for (i = 0; i <= N; i++) { var S = { parts: K.parts, k: i, cur: 0, n: 0 }; q = _pmSheet(U, P, function (c, P1) { _pmSegDraw(c, K.root, P1, S); }); K.segs.push(S.n ? q : null); }
+        }
+        var c = (!window.EW_PLATE_GPU_CANVAS && pm.cvs.getContext('2d', { willReadFrequently: true })) || pm.cvs.getContext('2d');
+        if (!c) return false;
+        c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(U[0], U[1], U[2] - U[0], U[3] - U[1]);
+        for (i = 0; i <= N; i++) {
+            if (K.segs[i]) c.drawImage(K.segs[i], U[0], U[1]);
+            if (i < N) c.drawImage(use[i], K.parts[i].rg[0], K.parts[i].rg[1]);
+        }
+        K.at = at; ent.sig = null; ent.at = now;   // (its canvas is no whole painting's any more: the next one is made)
+        var sb = pm.cvs._ewSub; if (!pm.cvs._ewWhole) pm.cvs._ewSub = sb ? [Math.min(sb[0], U[0]), Math.min(sb[1], U[1]), Math.max(sb[2], U[2]), Math.max(sb[3], U[3])] : U.slice();
+        pm.tex.needsUpdate = true; _pmStat.parts++;
+        return true;
+    }
+    /* is the plate off the picture where its unit stands now? */
+    function _pmOut(pm, cam, V, sw, sh) {
+        if (!pm.ok || !pm.holder || window.EW_PLATE_WHOLE) return false;
+        pm.anchor.getWorldPosition(pm.wp); V.copy(pm.wp).project(cam);
+        if (V.z < -1 || V.z > 1) return true;
+        var s = pm.holder._s, x = (V.x * 0.5 + 0.5) * sw + (_plateIsSide(pm.holder) ? (pm.holder._off || 0) : 0), y = (-V.y * 0.5 + 0.5) * sh, g = 24 * s;
+        return x + pm.box[2] * s + g < 0 || x + pm.box[0] * s - g > sw || y + pm.box[3] * s + g - pm.lift < 0 || y + pm.box[1] * s - g - pm.lift > sh;
+    }
     function _pmPaint(pm, now) {
+        if (pm.part && !pm.force) { var pOk = false; try { pOk = _pmPart(pm, now); } catch (eP) { pm.keep = null; } if (pOk) return 0; }
+        pm.part = false; pm.keep = null;
         var force = !!pm.force, always = _pmPaintAlways();
         pm.dirty = false; pm.force = false; pm.at = now;
         var wrap = pm.el, ws = wrap.isConnected ? getComputedStyle(wrap) : null;
@@ -33181,7 +33323,7 @@ const ThreeRenderer = (function () {
         try { _pmFitName(wrap); } catch (e) {}
         var o = pm.outer.getBoundingClientRect(), wr = wrap.getBoundingClientRect();
         var P = { res: pm.res || 2, b: [wr.left, wr.top, wr.right, wr.bottom], ox: 0, oy: 0, sig: always ? null : [], mute: 0 };
-        var root = _pmCollect(wrap, ws, _PM_I, 1, '', P, true);
+        var root = _pmCollect(wrap, ws, _PM_I, 1, '', P, true), res0 = P.res;
         var M = PM_MARGIN, ox = P.b[0] - M, oy = P.b[1] - M, cw = (P.b[2] - P.b[0]) + 2 * M, ch = (P.b[3] - P.b[1]) + 2 * M;
         var pw = Math.min(2048, Math.max(2, Math.ceil(cw * P.res))), ph = Math.min(1024, Math.max(2, Math.ceil(ch * P.res)));
         P.res = Math.min(P.res, pw / cw, ph / ch);
@@ -33215,6 +33357,7 @@ const ThreeRenderer = (function () {
             c.setTransform(1, 0, 0, 1, 0, 0);
             c.clearRect(0, 0, pw, ph);
             _pmDraw(c, root, P);
+            cv._ewWhole = true; cv._ewSub = null;   // (the next send is the whole sheet)
             _pmStat.paints++;
         } else _pmStat.sameSig++;
         if (fresh) {
@@ -33242,6 +33385,22 @@ const ThreeRenderer = (function () {
         var an = null;
         try { an = pm.outer.getAnimations ? pm.outer.getAnimations({ subtree: true }) : null; } catch (e) {}
         pm.anim = an ? an.some(function (a) { return a.playState === 'running'; }) : true;
+        if (an && pm.anim && !always) {   // THE BADGE, NOT THE PLATE: what the badge alone needs next time
+            var pts = null; try { pts = _pmPartsOf(an, root, P, pw, ph); } catch (eK) {}
+            if (pts) {
+                var nd = [], ord = function (n) { for (var oi = 0; oi < pts.length; oi++) if (pts[oi].n === n) nd.push(pts[oi]); n.kids.forEach(ord); }; ord(root);   // (in the paint's order)
+                /* the steps drawn before, for the same badge standing where it stood (the browser's layout wanders by 0.01 px); the last few badges' are held through an HP drain */
+                if (force || pm.glowEp !== _pmEpoch) { pm.glow = null; pm.glowEp = _pmEpoch; }   // (a sheet, a font, a page class: drawn anew)
+                var G = pm.glow || (pm.glow = []);
+                nd.forEach(function (q) {
+                    for (var gk = 0; gk < G.length; gk++) if (G[gk].key === q.key && G[gk].at.every(function (v, z) { return Math.abs(v - q.at[z]) < 0.03; })) { q.lay = G[gk].lay; q.at = G[gk].at; q.rg = G[gk].rg; G.splice(gk, 1); break; }
+                    G.push({ key: q.key, at: q.at, rg: q.rg, lay: q.lay }); if (G.length > 5) G.shift();
+                });
+                P.sig = null;
+                pm.keep = { parts: nd, root: root, P: P, res0: res0, res: pm.res, epoch: _pmEpoch, cv: pm.cvs, segs: null, at: null,
+                    U: nd.reduce(function (U, q) { return [Math.min(U[0], q.rg[0]), Math.min(U[1], q.rg[1]), Math.max(U[2], q.rg[2]), Math.max(U[3], q.rg[3])]; }, [1e9, 1e9, 0, 0]) };
+            }
+        }
         if (always) pm.html = null;
         else { pm.html = pm.outer.outerHTML; pm.htmlRes = pm.res; pm.epoch = _pmEpoch; }
         return 1;
@@ -60808,7 +60967,10 @@ const ThreeRenderer = (function () {
                 if (image && image._ewSoft === true && !window.EW_NO_SOFT_CANVAS && !(mipLevel > 0) && desc && desc.size && /^rgba8unorm/.test(String(desc.format))) {
                     var w = image.width, h = image.height;
                     if (w > 0 && h > 0 && w === desc.size.width && h === desc.size.height && w * h <= 4194304) {
-                        var t0 = performance.now(), cx = image.getContext('2d'), id = cx && cx.getImageData(0, 0, w, h), d = id && id.data;
+                        var H = h, sx = 0, sy = 0;
+                        /* THE BADGE, NOT THE PLATE: only the corner that changed, on the texture that holds the rest */
+                        if (image._ewSub && !image._ewWhole && image._ewOn === textureGPU) { var sb = image._ewSub; sx = sb[0]; sy = sb[1]; w = sb[2] - sx; h = sb[3] - sy; }
+                        var t0 = performance.now(), cx = image.getContext('2d'), id = cx && cx.getImageData(sx, sy, w, h), d = id && id.data;
                         if (d) {
                             var i, n = d.length;
                             if (premultiplyAlpha) for (i = 0; i < n; i += 4) { var al = d[i + 3]; if (al < 255) { d[i] = d[i] * al / 255; d[i + 1] = d[i + 1] * al / 255; d[i + 2] = d[i + 2] * al / 255; } }
@@ -60816,7 +60978,8 @@ const ThreeRenderer = (function () {
                                 var rb = w * 4; if (!row || row.length < rb) row = new Uint8ClampedArray(rb);
                                 for (var y = 0, y2 = h - 1; y < y2; y++, y2--) { var ta = y * rb, tb = y2 * rb; row.set(d.subarray(ta, ta + rb)); d.copyWithin(ta, tb, tb + rb); d.set(row.subarray(0, rb), tb); }
                             }
-                            B.device.queue.writeTexture({ texture: textureGPU, mipLevel: 0, origin: { x: 0, y: 0, z: originDepth || 0 } }, d, { offset: 0, bytesPerRow: w * 4, rowsPerImage: h }, { width: w, height: h, depthOrArrayLayers: 1 });
+                            B.device.queue.writeTexture({ texture: textureGPU, mipLevel: 0, origin: { x: sx, y: flipY ? H - sy - h : sy, z: originDepth || 0 } }, d, { offset: 0, bytesPerRow: w * 4, rowsPerImage: h }, { width: w, height: h, depthOrArrayLayers: 1 });
+                            image._ewOn = textureGPU; image._ewWhole = false; image._ewSub = null;
                             var dt = performance.now() - t0; _ewSoftCv.n++; _ewSoftCv.ms += dt; if (dt > _ewSoftCv.worst) _ewSoftCv.worst = dt;
                             return;
                         }
@@ -130323,7 +130486,7 @@ const ThreeRenderer = (function () {
         rebuildFog, invalidateUnits,
         rosterStats: function () { var o = {}; for (var k in _unitStand) o[k] = _unitStand[k]; return o; }, rosterSnap: _unitRosterSnap, rosterWhole: function () { rebuildUnits(); },
         /* the clip bakes' counters (playtest_perf.js): clips made / handed back from the model's store, the eager slices, the late line, the party warm, the plates that waited */
-        libStats: function () { return { store: { made: _libStoreStats.made, kept: _libStoreStats.kept }, eager: { slots: _libEQStats.slots, frames: _libEQStats.frames, ms: Math.round(_libEQStats.ms), worst: Math.round(_libEQStats.worst * 10) / 10, waiting: _libEQ.length }, late: { idle: _libDQStats.idle, forced: _libDQStats.forced, held: _libDQStats.held, now: _libDQStats.now, waiting: _libDQ.length }, party: { asked: _pwStats.asked, last: _pwStats.last }, plates: { waited: _pmWait, paints: _pmStat.paints, sameDom: _pmStat.sameDom, sameSig: _pmStat.sameSig, fresh: _pmStat.fresh, pooled: _pmStat.pooled, swaps: _pmStat.swaps, epoch: _pmStat.epoch }, hitFx: { made: _hitFxStat.made, reused: _hitFxStat.reused } }; },
+        libStats: function () { return { store: { made: _libStoreStats.made, kept: _libStoreStats.kept }, eager: { slots: _libEQStats.slots, frames: _libEQStats.frames, ms: Math.round(_libEQStats.ms), worst: Math.round(_libEQStats.worst * 10) / 10, waiting: _libEQ.length }, late: { idle: _libDQStats.idle, forced: _libDQStats.forced, held: _libDQStats.held, now: _libDQStats.now, waiting: _libDQ.length }, party: { asked: _pwStats.asked, last: _pwStats.last }, plates: { waited: _pmWait, paints: _pmStat.paints, parts: _pmStat.parts, steps: _pmStat.steps, off: _pmStat.off, sameDom: _pmStat.sameDom, sameSig: _pmStat.sameSig, fresh: _pmStat.fresh, pooled: _pmStat.pooled, swaps: _pmStat.swaps, epoch: _pmStat.epoch }, hitFx: { made: _hitFxStat.made, reused: _hitFxStat.reused } }; },
         perfBeacon: function (sendNow) { if (sendNow) _perfBeaconSend(true); return _pb.lastSent || null; },   // THE PERF BEACON: the last line sent (a probe's read; true = close the window now)
    // THE ROSTER STANDS: the counts, a probe's unit-by-unit read, a whole rebuild by name
 
