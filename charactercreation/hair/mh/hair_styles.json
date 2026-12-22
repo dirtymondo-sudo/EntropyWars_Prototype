@@ -628,5 +628,14 @@
   "license": "CC-BY",
   "source": "http://www.makehumancommunity.org/node/492",
   "tris": 3596
+ },
+ {
+  "id": "mh_ew_musicproducer",
+  "label": "Big loose curls",
+  "pack": "own",
+  "author": "Claude, cut from a Meshy sculpt of the Music Producer's head (bake-sculpt-head.py)",
+  "license": "own",
+  "source": "project files music-producer-mpfb/head.glb",
+  "tris": 7000
  }
 ]

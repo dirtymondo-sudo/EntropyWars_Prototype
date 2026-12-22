@@ -18703,6 +18703,61 @@ const ThreeRenderer = (function () {
         if (hold.turn) cg.applyAxisAngle(new THREE.Vector3(0, 1, 0), hold.turn * Math.PI / 180);
         return cg;
     }
+    /* ══ THE CARRY (2026-12-22, mondo on the Music Producer: "the hands/fingers arent rigged and he holds the board in his hand but its
+       clipping") ══ A flat thing (a beat pad, a tablet, a tray) is not held in a fist: it LIES on the forearm and the open palm, its far edge
+       in the fingers, the other hand free to play it. A hold with `carry` on a creator body (finger bones) sets that arm once, from the bind
+       pose, and _carryTick puts it back after every clip (idle, walk, cast), so the thing never swings through the body; the clip still moves
+       the chest, the legs and the other arm.
+         carry: { up: [out, up, forward] the way down the upper arm, fore: [out, up, forward] the way along the forearm (out = away from the
+                  body's middle, + for either arm), tip: degrees the palm leans toward the body, curl: the fingers' own bend [knuckle, middle, end],
+                  grip: hand-lengths from the wrist to the thing's edge, gap: hand-lengths from the hand's bones up to its underside }
+       `grip.c` = the middle of the edge the fingers hold, on the thing's underside (GLB coordinates); `down` = from that edge into the thing,
+       `barrel` = the thing's front (the side toward its player). Returns the seat like _gripFrame, or null (no fingers: a Meshy rig). */
+    function _carryPose(m, hold) {
+        var C = hold.carry, L = /^Left/.test(hold.bone || ''), sd = L ? 'Left' : 'Right', s = L ? 'l' : 'r', out = L ? 1 : -1;
+        var arm = m.getObjectByName(sd + 'Arm'), fore = m.getObjectByName(sd + 'ForeArm'), hand = m.getObjectByName(sd + 'Hand');
+        var fb = function (f, k) { return m.getObjectByName(f + '_0' + k + '_' + s); };
+        if (!arm || !fore || !hand || !fb('index', 1) || !fb('middle', 1) || !fb('middle', 3) || !fb('pinky', 1)) return null;
+        m.updateWorldMatrix(true, true);   // (the parents too: a board body is turned before its hold is hung)
+        var V3 = THREE.Vector3, wp = function (o) { return new V3().setFromMatrixPosition(o.matrixWorld); }, wq = function (o) { return o.getWorldQuaternion(new THREE.Quaternion()); };
+        var mq = wq(m), dirW = function (a) { return new V3(a[0] * out, a[1], a[2]).normalize().applyQuaternion(mq); };
+        var A = wp(arm), F = wp(fore), H = wp(hand), K = wp(fb('index', 1)).add(wp(fb('pinky', 1))).multiplyScalar(0.5);
+        var u0 = F.clone().sub(A).normalize(), f0 = H.clone().sub(F).normalize(), h0 = K.clone().sub(H), len = h0.length(); h0.normalize();
+        var t0 = wp(fb('index', 1)).sub(wp(fb('pinky', 1))).normalize(), n0 = L ? new V3().crossVectors(h0, t0) : new V3().crossVectors(t0, h0); n0.normalize();   // out of the palm
+        // a turn that takes (dir a, side b) onto (dir c, side d)
+        var basis = function (a, b) { var y = b.clone().addScaledVector(a, -b.dot(a)).normalize(); return new THREE.Matrix4().makeBasis(a, y, new V3().crossVectors(a, y)); };
+        var turn = function (a, b, c, d) { return new THREE.Quaternion().setFromRotationMatrix(basis(c, d).multiply(basis(a, b).transpose())); };
+        var fwd = new V3(0, 0, 1).applyQuaternion(mq), up = new V3(0, 1, 0).applyQuaternion(mq);
+        var u1 = dirW(C.up || [0.15, -1, 0.5]), f1 = dirW(C.fore || [-0.8, 0.1, 0.6]);
+        var h1 = f1.clone().addScaledVector(up, -f1.dot(up)).normalize();   // the hand lies level
+        var n1 = up.clone().applyAxisAngle(h1, (L ? 1 : -1) * (C.tip || 0) * Math.PI / 180);   // the palm up, leaning to the body
+        var qU = turn(u0, fwd, u1, f1), qH = turn(h0, n0, h1, n1), full = turn(f0, n0, f1, n1);
+        var least = new THREE.Quaternion().setFromUnitVectors(f0.clone().applyQuaternion(qU), f1).multiply(qU), qF = least.slerp(full, 0.65);   // (the palm's turn is shared along the forearm: no wrung wrist)
+        var W = [[arm, qU.multiply(wq(arm))], [fore, qF.multiply(wq(fore))], [hand, qH.clone().multiply(wq(hand))]], P = wq(arm.parent), set = [];
+        W.forEach(function (w) { set.push([w[0], P.clone().invert().multiply(w[1])]); P = w[1]; });
+        // the fingers: open along the underside, bent up round the edge
+        var curl = C.curl || [22, 40, 22], ax = new THREE.Quaternion();
+        ['index', 'middle', 'ring', 'pinky'].forEach(function (f) {
+            var b1 = fb(f, 1), b3 = fb(f, 3); if (!b1 || !b3) return;
+            var hinge = new V3().crossVectors(wp(b3).sub(wp(b1)).normalize(), n0).normalize();
+            for (var k = 1; k <= 3; k++) { var b = fb(f, k); if (!b) continue; var la = hinge.clone().applyQuaternion(wq(b.parent).invert()); set.push([b, ax.clone().setFromAxisAngle(la, curl[k - 1] * Math.PI / 180).multiply(b.quaternion)]); }
+        });
+        set.forEach(function (e) { e[0].quaternion.copy(e[1]); });
+        (m.userData.ewCarry || (m.userData.ewCarry = {}))[sd] = set;
+        hand.userData._ewGrip = true;   // (nothing else curls this hand)
+        m.updateMatrixWorld(true);
+        var bqi = wq(hand).invert(), loc = function (v) { return v.clone().applyQuaternion(bqi); }, gr = hold.grip;
+        var gl = function (a) { return new V3(a[0], a[1], a[2]).normalize(); };
+        var into = gl(gr.down), front = gl(gr.barrel), body = new V3().crossVectors(h1, n1); if (body.dot(fwd) > 0) body.negate();   // the front faces the player's own body
+        var q = new THREE.Quaternion().setFromRotationMatrix(basis(loc(h1).negate(), loc(body)).multiply(basis(into, front).transpose()));
+        var p = loc(h1.clone().multiplyScalar((C.grip != null ? C.grip : 1.15) * len).addScaledVector(n1, (C.gap != null ? C.gap : 0.2) * len));
+        return { q: q, p: p };
+    }
+    function _carryTick(m) {   // after the mixer: the carrying arm back where it holds (a fixed list, no search)
+        var C = m.userData && m.userData.ewCarry; if (!C || (typeof window !== 'undefined' && window.EW_NO_CARRY)) return;
+        for (var sd in C) for (var i = 0; i < C[sd].length; i++) C[sd][i][0].quaternion.copy(C[sd][i][1]);
+        m.updateMatrixWorld(true);
+    }
     function _unitAttachHeld(m, hold, ts) {
         if (typeof window !== 'undefined' && window.EW_NO_HELD_PROPS) return null;   // the kill switch (three-vfx-effects.js _heldOff reads it too; it left the gun in the hand, 12-14)
         var D = (typeof DOOR_HQ !== 'undefined') ? DOOR_HQ : null;
@@ -18712,7 +18767,8 @@ const ThreeRenderer = (function () {
         if (!cat || !cat.file || !D.assets || !D.assets.models) return null;
         var bone = m.getObjectByName(hold.bone || 'RightHand');
         if (!bone) return null;
-        if (!hold.open) { try { _gripHand(m, hold.bone || 'RightHand'); } catch (_ge) { console.warn('[3D] grip failed', _ge); } }   // THE GRIP (creator bodies)
+        var carried = null; if (hold.carry) { try { carried = _carryPose(m, hold); } catch (_ce) { console.warn('[3D] carry failed', _ce); } }   // THE CARRY
+        if (!hold.open && !carried) { try { _gripHand(m, hold.bone || 'RightHand'); } catch (_ge) { console.warn('[3D] grip failed', _ge); } }   // THE GRIP (creator bodies)
         var pxm = ts * UNIT_SPRITE_SIZE_RATIO / HQ_TILE_M;   // THE BIG SQUARES: the gun is the body's size
         m.updateMatrixWorld(true);
         var ws = new THREE.Vector3(); bone.getWorldScale(ws);
@@ -18723,7 +18779,8 @@ const ThreeRenderer = (function () {
         inner.position.set(p[0] * pxm, p[1] * pxm, p[2] * pxm);
         inner.rotation.set(r[0] * Math.PI / 180, r[1] * Math.PI / 180, r[2] * Math.PI / 180);
         var seat = null;
-        if (hold.grip && !hold.open) { try { seat = _gripFrame(m, bone, hold); } catch (_sf) { seat = null; console.warn('[3D] grip seat failed', _sf); } }   // THE GRIP, THE SEAT
+        if (carried) seat = carried;
+        else if (hold.grip && !hold.open) { try { seat = _gripFrame(m, bone, hold); } catch (_sf) { seat = null; console.warn('[3D] grip seat failed', _sf); } }   // THE GRIP, THE SEAT
         if (seat) { inner.quaternion.copy(seat.q); inner.position.copy(seat.p); }
         var target = ((hold.h != null ? hold.h : hold.span != null ? hold.span : (cat.h || cat.span)) || 1) * pxm;   // (the door gun: HQ_PORTAL_RULES.gun.span — the board read the catalogue's 0.62 before 2026-11-02)
         var url = (cat.base === 'psxmp' || cat.base === 'asset') ? _hqModelUrl(cat) : (cat.base === 'misc') ? _R2_MISC + encodeURIComponent(cat.file) : (cat.base === 'rt') ? _FOLIAGE_RT_BASE + encodeURIComponent(cat.file) : (cat.base === 'weapons') ? _R2_WEAPONS + encodeURIComponent(cat.file) : D.assets.models + encodeURIComponent(cat.file);   // (THE RACE LOOKS: the cowboy's revolver is a spell prop, Assets/fx/spell_props/)
@@ -29398,6 +29455,7 @@ const ThreeRenderer = (function () {
             entry.modelNeonMats = _rig.neonMats || null;   // 💗 THE NEON SIGN GIRL
             entry._ew_procEye = _rig.procEye || null;   // THE PROCEDURAL RIGS
             entry._ew_sway = _rig.sway || null;         // THE SWAY: the kept rig keeps its swinging cape
+            entry._ew_carry = _rig.carry || null;       // THE CARRY: ... and its raised arm
             entry._ew_carIdle = _rig.carIdle || null;   // THE SEDAN'S IDLES
             // The mixer never stopped, so whatever clip was playing carries
             // straight on — just tell the new entry which one that is.
@@ -29448,6 +29506,7 @@ const ThreeRenderer = (function () {
                `RACE_MODELS_3D['door agent']`) parents the catalogue GLB to a hand bone of THIS model, so
                it rides the rig cache with the body — the same holder rule as the building's held props */
             if (def.hold) { try { _unitAttachHeld(m, def.hold, ts); } catch (_he) { console.warn('[3D] held prop failed', _he); } }
+            entry._ew_carry = m.userData.ewCarry ? m : null;   // THE CARRY
             if (def.hold2) { try { _unitAttachHeld(m, def.hold2, ts); } catch (_he2) { console.warn('[3D] second held prop failed', _he2); } }   // THE WEAPONS IN THE HANDS 11-22: the other hand (the Shogun's war fan)
             try { _unitGearSync(unit, inner, ts); } catch (_ge) { console.warn('[3D] gear failed', _ge); }   // THE GEAR ON THE BODY (row 24)
 
@@ -29557,7 +29616,7 @@ const ThreeRenderer = (function () {
             // (they stay null for unrigged static models).
             var _rigRec = {
                 url: def.model, ts: ts, bodyK: UNIT_SPRITE_SIZE_RATIO, inner: inner, mixer: null, actions: null,
-                appearanceKey: appearanceKey, appearanceRig: appearanceRig, sway: entry._ew_sway || null, hairSweep: appearanceRig ? _hairSweep : null,
+                appearanceKey: appearanceKey, appearanceRig: appearanceRig, sway: entry._ew_sway || null, carry: entry._ew_carry || null, hairSweep: appearanceRig ? _hairSweep : null,
                 modelMats: entry.modelMats, silMats: entry.modelSilMats,
                 outlineMats: entry.modelOutlineMats, neonMats: entry.modelNeonMats, oneTwin: _oneTw
             };
@@ -30417,6 +30476,7 @@ const ThreeRenderer = (function () {
             if (_vrCodeTex) _vrCodeTick();   // 🦠 THE VIRUS: the code runs down the tendrils
             _unitBodyTicksA(entry, uid, dt, now);   // 🎬 THE BODY TICKS (one door, the board's and the Party Builder stage's: see the function)
             if (entry.appearanceRig) { entry.model.updateMatrixWorld(true); entry.appearanceRig.tick(); }   // rev 9: the skirt against the legs
+            else if (entry._ew_carry) _carryTick(entry._ew_carry);   // THE CARRY: the arm under a beat pad, after the clip
             var _hsR = _unitModelRigs.get(uid); if (_hsR && _hsR.hairSweep) _hsR.hairSweep();   // THE HAIR EVERYWHERE: the late hair
             _unitBodyTicksB(entry, uid, dt);   // 🎬 THE BODY TICKS, after the clip's own look
             var act = (entry.actions && entry._ew_curAnim) ? entry.actions[entry._ew_curAnim] : null;
@@ -81799,6 +81859,9 @@ const ThreeRenderer = (function () {
             function wear(map) {
                 var m = part.body.material;   // the CURRENT material (the board may have swapped ours for its copy)
                 if (m && m.map !== map) { m.map = map; m.needsUpdate = true; }
+                /* THE GLOW WEARS THE FACE TOO (2026-12-22, the Music Producer's beard came out as bare skin in a fight): a board unit's glow is its own
+                   picture at 0.3; it kept the body's plain stock face, laid over every painted one */
+                if (m && m.emissiveMap && m.emissiveMap !== map) { m.emissiveMap = map; m.needsUpdate = true; }
                 if (part.lookTex && part.lookTex !== map) {
                     var oi = ownedTextures.indexOf(part.lookTex); if (oi >= 0) ownedTextures.splice(oi, 1);
                     part.lookTex.dispose(); part.lookTex = null;
@@ -82113,6 +82176,7 @@ const ThreeRenderer = (function () {
                     state.headSized = !!hsV;
                 }
                 try { _ccArmClear(root, state, Math.min(0.1, sdt), state.shapeKey); } catch (e) { if (!state.clrWarned) { state.clrWarned = true; console.warn('[ThreeRenderer] arm clearance failed', e); } }   // THE ARM CLEARANCE (before the cloth reads the pose)
+                _carryTick(root);   // THE CARRY: the arm under a beat pad
                 if (parts.some(function (p) { return p.hangCaps; })) {   // THE COAT HANG: the long coat's skirt off the legs (before anything reads the pose)
                     root.updateWorldMatrix(true, true);
                     for (var hi = 0; hi < parts.length; hi++) if (parts[hi].hangCaps) { try { hangTick(parts[hi], sdt, root); } catch (e) { if (!state.hangWarned) { state.hangWarned = true; console.warn('[ThreeRenderer] coat hang failed', e); } } }
@@ -114484,6 +114548,7 @@ const ThreeRenderer = (function () {
             else if (e.model && e.model._ew_seatOff != null) _hqSeatUnpin(e);
             _swayAuto(e.model, mdt);   // THE SWAY: a caped cast member's cape swings in the building too
             if (e.appearanceRig) { e.model.updateMatrixWorld(true); e.appearanceRig.tick(); }   // rev 9: the skirt against the legs
+            else if (e._ew_carry) _carryTick(e._ew_carry);   // THE CARRY
             var _hsR = e.unit ? _unitModelRigs.get(e.unit.id) : null; if (_hsR && _hsR.hairSweep) _hsR.hairSweep();   // THE HAIR EVERYWHERE: the late hair
         }
     }
