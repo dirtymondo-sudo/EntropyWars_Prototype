@@ -23,17 +23,17 @@ D = dict(lo=0.30, hi=0.20, halfw=0.24,         # the region: metres under / over
          turn0=2.2, turn1=4.0, win=0.045,      # an edge is ragged when it turns more than this (radians) within `win` each way
          sigma=0.030, rounds=1, seg=0.008,     # the smoothing length, the length of an edge piece
          gap=0.005,                            # cloth over the neck's skin: the least
-         rings=2, fitlo=0.15, skinlo=0.21, fitw=0.15, skinw=0.135, patch=60, scrap=60, scrapsize=0.07, hole=0.22, ears=3, smooth=True, fit=True, skin=True, slivers=False, tuck=None, bare=None, sunk=None, cut=None, cutr=0.12)
+         rings=2, fitlo=0.15, skinlo=0.21, fitw=0.15, skinw=0.135, edge=0.08, patch=60, scrap=60, scrapsize=0.07, hole=0.22, ears=3, smooth=True, fit=True, skin=True, slivers=False, tuck=None, bare=None, sunk=None, cut=None, cutr=0.12)
 UNITS = {
     'priest': dict(hole=0), 'nun': dict(tuck=(-0.06, 0.06)),
-    'homosapien': dict(sigma=0.045), 'overlord': dict(sigma=0.05), 'mushroomgirl': dict(sigma=0.05, turn0=1.6, turn1=3.0), 'catgirl': dict(sigma=0.045, fitw=0.22, skinw=0.2),
+    'homosapien': dict(sigma=0.045), 'overlord': dict(sigma=0.05), 'mushroomgirl': dict(sigma=0.05, turn0=1.6, turn1=3.0), 'catgirl': dict(edge=9, sigma=0.045, fitw=0.22, skinw=0.2),
     'superherof': dict(cut=(0.055, 0.055)), 'superhero': dict(cut=(0.045, 0.06)), 'swordfighter': dict(cut=(0.0, 0.02)), 'vampire': dict(cut=(0.0, 0.015), cutr=0.135),
     'politician': dict(cut=(0.045, 0.075)),
     'professor': dict(slivers=True), 'zombie': dict(slivers=True),
-    'halfdemonf': dict(sunk=(-0.145, -0.32), skinw=0.27, skinlo=0.24, fitlo=0.32, fitw=0.21), 'necromancer': dict(skinw=0.2, skinlo=0.24, fitlo=0.30, fitw=0.17), 'glitch': dict(skinw=0.2),
-    'demoness': dict(sunk=(-0.165, -0.255), fitlo=0.32, skinlo=0.26, skinw=0.2), 'demonprincess': dict(skinw=0.2),
+    'halfdemonf': dict(sunk=(-0.145, -0.32), skinw=0.27, edge=9, skinlo=0.24, fitlo=0.32, fitw=0.21), 'necromancer': dict(edge=9, skinw=0.2, skinlo=0.24, fitlo=0.30, fitw=0.17), 'glitch': dict(skinw=0.2),
+    'demoness': dict(edge=9, sunk=(-0.165, -0.255), fitlo=0.32, skinlo=0.26, skinw=0.2), 'demonprincess': dict(skinw=0.2),
     'barbarianf': dict(ears=0, smooth=False), 'cowgirl': dict(skinlo=0.09, skinw=0.1), 'cultleader': dict(bare=(0.07, -0.19)),
-    'fallenangel': dict(sunk=(-0.165, -0.27)),
+    'fallenangel': dict(edge=9, sunk=(-0.165, -0.27)),
     'piratef': dict(sunk=(-0.165, -0.25)),
     'kifighter': dict(fitlo=0.27, skinlo=0.24, bare=(0.036, -0.2)), 'hippief': dict(fitlo=0.23),       # (a V down to the breast bone)
 }
@@ -44,13 +44,24 @@ def read_glb(path):
     j = json.loads(d[20:20 + n]); b = d[28 + n:]
     return j, b
 DT = {5120: np.int8, 5121: np.uint8, 5122: np.int16, 5123: np.uint16, 5125: np.uint32, 5126: np.float32}
-NC = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4}
+NC = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4, 'MAT4': 16}
 def acc(j, b, i):
     a = j['accessors'][i]; v = j['bufferViews'][a['bufferView']]; dt = np.dtype(DT[a['componentType']]); c = NC[a['type']]
     o = v.get('byteOffset', 0) + a.get('byteOffset', 0); st = v.get('byteStride') or dt.itemsize * c
     if st == dt.itemsize * c: return np.frombuffer(b, dt, a['count'] * c, o).reshape(-1, c).copy()
     return np.stack([np.frombuffer(b, dt, c, o + k * st) for k in range(a['count'])])
 
+
+def limbs(names, weight):
+    return {s: (weight(lambda n: n in (s + 'Arm', s + 'ForeArm', s + 'Hand') or n.endswith('_' + s[0].lower())), weight(lambda n: n == s + 'Shoulder')) for s in ('Left', 'Right')}
+def posed(P, arm, piv, up, lift):
+    """points with the arms swung `up` degrees (minus = down at the sides), the shoulders `lift`: linear skinning, as the game does it"""
+    out = P.copy()
+    for s, (wa, ws) in arm.items():
+        sg = np.sign(piv[s + 'Arm'][0]); rot = lambda Q, c, deg: (Q - c) @ (lambda a: np.array([[np.cos(a), np.sin(a), 0], [-np.sin(a), np.cos(a), 0], [0, 0, 1]]))(np.radians(deg) * sg) + c
+        sh = rot(P, piv[s + 'Shoulder'], lift); c2 = rot(piv[s + 'Arm'][None], piv[s + 'Shoulder'], lift)[0]
+        ar = rot(sh, c2, up); out += (sh - P) * ws[:, None] + (ar - P) * wa[:, None]
+    return out
 
 class Body:
     def __init__(self, path):
@@ -60,6 +71,9 @@ class Body:
         J = acc(j, b, A['JOINTS_0']); W = acc(j, b, A['WEIGHTS_0']); nm = [j['nodes'][i]['name'] for i in j['skins'][0]['joints']]
         w = lambda k: (W * (J == nm.index(k))).sum(1)
         self.head, self.neck = w('Head'), w('neck')
+        # the arms' joints + how much of each vertex goes with the arm / the shoulder of each side: for the poses the skin is checked in
+        ib = acc(j, b, j['skins'][0]['inverseBindMatrices']).reshape(-1, 4, 4); self.piv = {n: np.linalg.inv(ib[i].T)[:3, 3] for i, n in enumerate(nm)}
+        self.arm = limbs(nm, lambda g: (W * np.isin(J, [i for i, n in enumerate(nm) if g(n)])).sum(1))
         # the drawn skin only: hm08's body is indices under 13380 (the rest = eyes, teeth, tongue ..)
         self.skin = self.base < 13380
         self.F = self.F[self.skin[self.F].all(1)]
@@ -359,22 +373,33 @@ def necks(c, B, gender, o, log):
             if not add: break
             for v, k in add: hw[v] = False; cost[v] = k
             shown += len(add)
-        # a skin triangle that comes through the cloth between its corners: the corner deepest under the cloth is hidden again
-        FW = b.weld[b.F]; FW = FW[(rg[FW]).any(1)]; back = 0
-        for _ in range(6):
-            t = FW[(cost[FW] > 0).any(1) & ~hw[FW].any(1)]; bad = []
-            for tr in t:
-                p, nn = q[tr], b.N[rp[tr]]
-                for wt in ((1/3, 1/3, 1/3), (.5, .5, 0), (0, .5, .5), (.5, 0, .5)):
-                    pt = np.dot(wt, p); n_ = np.dot(wt, nn); n_ = n_ / (np.linalg.norm(n_) + 1e-9)
-                    if out(pt, n_, -0.06, 0.0012, 0.25) and not out(pt, n_, 0.0012, 0.08): bad.append(tr[np.argmax(cost[tr])]); break
-            if not bad: break
-            bad = np.unique(bad); hw[bad] = True; cost[bad] = 99; back += len(bad)
+        # a skin triangle that comes through the cloth between its corners: the corner deepest under the cloth is hidden again.
+        # Looked at as it stands, with the arms down and with them up (an idle, a cast), then on the other bodies (there only the inner ring gives way)
+        FW = b.weld[b.F]; FW = FW[(rg[FW]).any(1)]; back = 0; T0, N0 = T, TN; bones = c.wear['bones']
+        carm = limbs(bones, lambda g: c.X['W'][:, [i for i, n in enumerate(bones) if g(n)]].sum(1)); barm = {k: (x[0][rp], x[1][rp]) for k, x in b.arm.items()}
+        for bd, up, lift in [(gender, 0, 0), (gender, -32, -5), (gender, -48, 12), (gender, 32, 6)] + [(o_, 0, 0) for o_ in BODIES if o_ != gender]:
+            bb = B[bd]; qq = bb.P[rp]; CX = c.X[bd]
+            if up: qq = posed(qq, barm, b.piv, up, lift); CX = posed(CX, carm, b.piv, up, lift)
+            nn_ = np.zeros((nb, 3)); FA = b.weld[b.F]; fn = np.cross(qq[FA[:, 1]] - qq[FA[:, 0]], qq[FA[:, 2]] - qq[FA[:, 0]])
+            for k in range(3): np.add.at(nn_, FA[:, k], fn)
+            nn_ /= np.linalg.norm(nn_, axis=1, keepdims=True) + 1e-12
+            T = CX[c.F][near]; TN = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]); TN /= np.linalg.norm(TN, axis=1, keepdims=True) + 1e-12; least = 1 if bd == gender else 2; over = 0.003 if up else 0.0012
+            for _ in range(6):
+                t = FW[(cost[FW] >= least).any(1) & ~hw[FW].any(1)]; bad = []
+                if up: t = t[(cost[t] > 0).all(1) | (np.abs(q[t][:, :, 0]).min(1) > o['edge'])]          # (the band that leaves the opening stays, or the opening would be jagged again)
+                for tr in t:
+                    p, nn = qq[tr], nn_[tr]
+                    for wt in ((1/3, 1/3, 1/3), (.5, .5, 0), (0, .5, .5), (.5, 0, .5)) + (((1, 0, 0), (0, 1, 0), (0, 0, 1)) if up or bd != gender else ()):
+                        pt = np.dot(wt, p); n_ = np.dot(wt, nn); n_ = n_ / (np.linalg.norm(n_) + 1e-9)
+                        if out(pt, n_, -0.06, over, 0.25) and not out(pt, n_, over, 0.08): bad.append(tr[np.argmax(cost[tr])]); break
+                if not bad: break
+                bad = np.unique(bad); hw[bad] = True; cost[bad] = 99; back += len(bad)
+        T, TN = T0, N0
         st['through'] = back
         if o['bare']:    # an opening with a stray bit of cloth deep in it: its skin is shown all the same (half its width, from, to)
             m = (np.abs(q[:, 0]) < o['bare'][0]) & (q[:, 1] > by + o['bare'][1]) & (q[:, 1] < by) & (b.N[rp][:, 2] > 0.2) & b.wskin; hw[m] = False
         if o['sunk']:    # a chest that stands far out through a flat bodice (more than the cloth can be moved): that skin is hidden, between these heights
-            k = 0; win = b.wskin & (q[:, 1] > by + o['sunk'][1]) & (q[:, 1] < by + o['sunk'][0]) & (np.abs(q[:, 0]) < 0.2) & (q[:, 2] > b.cz); far = np.zeros(nb, bool)
+            k = 0; win = b.wskin & (q[:, 1] > by + o['sunk'][1]) & (q[:, 1] < by + o['sunk'][0]) & (np.abs(q[:, 0]) < 0.135) & (q[:, 2] > b.cz); far = np.zeros(nb, bool)
             for v in np.nonzero(~hw & win)[0]:
                 if out(q[v], b.N[rp[v]], -0.13, 0.001, 0.0) and not out(q[v], b.N[rp[v]], 0.001, 0.08): far[v] = True; k += 1
             for _ in range(2): far[e[far[e[:, 0]] & win[e[:, 1]], 1]] = True

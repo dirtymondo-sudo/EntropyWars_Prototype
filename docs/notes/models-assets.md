@@ -1757,6 +1757,9 @@ mondo: "all of these heads that are all jagged at the neckline, can we diagnose 
 - **The fix** = `bake-necks.py` (numpy + scipy, no Blender; bake-outfit.py runs it last, env `NECKS=0` = not): torn cloth edges are cut
   into 8 mm pieces and smoothed (only where the edge turns back and forth), teeth, scraps and small holes go; cloth sunk in the neck
   comes out over the skin on all five bodies; the skin goes on 2 rings under the cloth; skin that would come through is hidden.
+- **Checked with the arms moving too** (12-22): the skin test runs on the wearer's own body at rest and with the arms at -32 / -48 / +32
+  degrees (`posed`), then at rest on the other four bodies; skin that comes through there is hidden, but the band that leaves the opening
+  stays (`edge` = how far out from the middle a pose may cut into it; 9 = never).
 - **Per unit** = `UNITS` in the tool: `cut` (a torn collar cut level), `slivers` (needles Meshy's neck left), `tuck` (cut-off hair goes in
   under the collar), `sunk` (a flat bodice deep inside the chest), `bare` (an opening with stray cloth in it), `fitlo` / `fitw` /
   `skinlo` / `skinw` (how far down / out it works; the defaults stay near the neck, a deep V needs more).
