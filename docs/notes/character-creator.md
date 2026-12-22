@@ -2141,3 +2141,18 @@ Plan + mock-ups first, his OK 12-21 ("yeah let's do all of that"): pictures on e
   creator. Not checked: WebGPU, other female bodies. Shots: project files creator-game-face/.
 - AFTER `bake-custom-shape.js`: mpfb_shapes.glb has an optimized copy the game loads INSTEAD: `find-unoptimized.js --fix --redo`. Without
   the gltf-transform packages installed that tool says "0 problems" and files the GLB as kept while the stale copy stays: install them first.
+
+## THE SCULPTED LIKENESS (2026-12-22, mondo on the Music Producer: "can we put the head on an mpfb body, or make the head look the same from the mpfb body like we did for the female face reference?")
+The Music Producer is mondo himself, so his head must stay his. `bake-sculpt-head.py` turns one Meshy head sculpt (made from his own portrait
+photo, project files `music-producer-mpfb/head.glb`) into three creator picks: the head shape `musicproducerFace` (5,012 points of the hm08 head
+fitted to the sculpt by landmarks, then point to surface: mean gap 0.11 mm), the face skin `ew_face_musicproducer` (1024 + 2048, the sculpt's own colour
+on the MakeHuman sheet, beard and brows in it) and the hair `mh_ew_musicproducer` ("Big loose curls": the sculpt's hair cut off, 7,000 triangles).
+- Two steps: `python3 -I bake-face.py ... shapeonly=1` writes `aligned.npz` (the sculpt laid on the body), then `python3 -I bake-sculpt-head.py dir=<that dir>
+  key= skin= hair= stock= out=`. `shape= paint= hairs=` switch a part off. Then `node bake-custom-shape.js`.
+- THE EYES: a sculpt's lids are flatter than a round eyeball. Each ball is put in the middle of its own lid opening and as far forward as the lids' edge lets it,
+  and the lids' linings (their own islands on the sheet) go with the ball. Leaving the linings where they were put skin in front of the iris.
+- The lids' linings and the mouth's inside are never painted (they are separate islands; a paint by nearest point put beard and brow on them).
+- PROBE TRAPS: the game keeps creator files in the browser's Cache Storage, so a re-baked `mpfb_shapes.glb` needs `caches.delete` before a reload; a routed
+  script needs `cache-control: no-store`, or a reload runs the old one while a fetch shows the new one.
+THE PICK PICTURES, `--add` (2026-12-22): a fresh machine has none of the old cells, and a plain `--pack` there would write an index of only the new ones. Shoot with `--match <new keys>`, then `--pack --add`: the new
+pictures go on their own sheet after the live index's.

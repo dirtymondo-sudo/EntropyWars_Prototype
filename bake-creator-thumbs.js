@@ -15,6 +15,7 @@
      node bake-creator-thumbs.js --out shots/ccp [--only hair,mhEyes,wear,...] [--match <regex on the key>] [--shard 0/3] [--reverse] [--restart 90] [--force] [--limit N]
      node bake-creator-thumbs.js --out shots/ccp --pack            pack the cells into sheets + the index, set party-builder.js CC_PICS_INDEX
      node bake-creator-thumbs.js --out shots/ccp --list            print the job list (no browser shots)
+     node bake-creator-thumbs.js --out shots/ccp --pack --add      only the NEW cells are here (a fresh machine: shoot with --match <the new keys>): they join the live index
    Then upload: node sync-zip.js --put shots/ccp/sheets/<file> Assets/ui/creator-picks/<file> ...  (the tool prints the line).
    A NEW pick (a new hair, a new piece of clothing) gets its picture in the same PR: run the tool (it shoots only the missing
    cells), --pack, upload. Notes: docs/notes/character-creator.md "THE PICK PICTURES". */
@@ -281,6 +282,18 @@ async function pack() {
     index.hairOrder = scores.map(x => x[0]);
   }
   await browser.close();
+  /* --add: this machine holds only the NEW cells. They go on their own sheet(s) after the live index's, so nothing else is shot again. */
+  if (arg('add', false)) {
+    const cur = (fs.readFileSync(path.join(REPO, 'party-builder.js'), 'utf8').match(/const CC_PICS_INDEX = '([^']*)';/) || [])[1];
+    const live = JSON.parse(require('child_process').execFileSync('curl', ['-sSf', '--compressed', 'https://cdn.entropywars.net/Assets/ui/creator-picks/' + cur], { maxBuffer: 1 << 26 }).toString());
+    const off = live.sheets.length;
+    index.sheets = live.sheets.concat(index.sheets);
+    for (const k of Object.keys(index.picks)) { const [s, c] = index.picks[k]; index.picks[k] = [s + off, c]; }
+    const added = Object.keys(index.picks).filter(k => /^hair:.*@f$/.test(k)).map(k => k.slice(5, -2));
+    index.picks = Object.assign({}, live.picks, index.picks);
+    // a new hair stands at the end of the short-to-long list: move it by hand in the written index if it is a short one
+    index.hairOrder = (live.hairOrder || []).concat(added.filter(id => id !== 'bald' && !(live.hairOrder || []).includes(id)));
+  }
   const iname = 'ccp_' + stamp + '.json';
   fs.writeFileSync(path.join(SHEETS, iname), JSON.stringify(index));
   const pb = path.join(REPO, 'party-builder.js'); let src = fs.readFileSync(pb, 'utf8');

@@ -8016,3 +8016,15 @@ affinity rows go.
 - THE TWO-TYPES PASS (12-22, mondo: "just do whatever makes the most sense ... do a pass of all units like this"): 47 two-type units
   now have ONE type + their element (data.js RACE_PROFILES types edited, each row notes what it was); Superhero keeps human / alien.
   Rule + the whole list: docs/notes/two-types-pass-20261222.md. 113 units have an element type; no unit has more than 2.
+
+## THE MUSIC PRODUCER ON REAL HANDS (2026-12-22, mondo: "its a meshy body so the hands/fingers arent rigged and he holds the board in his hand but its clipping")
+His default body is now an MPFB creator look (sprites.js RACE_CREATOR_LOOKS['music producer'], in EW_CREATOR_LOOK_RACES): his own head (character-creator.md "THE
+SCULPTED LIKENESS"), black tee, black jeans, black shoes. The Meshy body stays as the "original model" pick. The pad is catalogue row `wp_beat_pad`, held by THE CARRY.
+THE CARRY (three-renderer.js `_carryPose` / `_carryTick`): a flat thing LIES on the forearm and the open palm, its far edge in the fingers. A hold with
+`carry: { up, fore, tip, curl, grip, gap }` sets that arm once from the bind pose and puts it back after every clip, so the pad never swings through the body; the other arm,
+the chest and the legs keep the clip. Use it for any tray, tablet, book or board. Off: `window.EW_NO_CARRY`. On the board and in DOOR HQ it runs from the unit's record (`entry._ew_carry`, kept with
+the kept rig).
+FOUND, NOT CHANGED: the board's and DOOR HQ's frame loops ask for `entry.appearanceRig`, which nothing ever sets there, so the creator rig's per-frame pass (skirt against the legs, head size,
+arm clearance) runs in the creator, the party builder and the team room only.
+THE GLOW WEARS THE FACE TOO (same day): on the board and in DOOR HQ a unit's glow (its picture again at 0.3) kept the stock MakeHuman face after a look put another on, so a beard or a
+painted face was washed out with bare skin. `setLook`'s `wear` now changes the glow's picture with the skin's. It holds for every creator unit.

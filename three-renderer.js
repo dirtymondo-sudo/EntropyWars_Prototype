@@ -152,7 +152,7 @@ const ThreeRenderer = (function () {
         }
     })();
     /* THE BUILD LINE (the perf lens): bump the stamp in every PR that changes this file's walk / fight drawing */
-    var _EW_TR_STAMP = '12-21 the one side';
+    var _EW_TR_STAMP = '12-22 the short sight list';
     function _ewBuildTok() {
         var sc = document.querySelectorAll('script[src*="three-renderer.js"]'), t = '';
         for (var i = 0; i < sc.length; i++) { var m = /[?&]v=([^&#]+)/.exec(sc[i].src || ''); if (m) { t = m[1]; break; } }
@@ -18703,6 +18703,61 @@ const ThreeRenderer = (function () {
         if (hold.turn) cg.applyAxisAngle(new THREE.Vector3(0, 1, 0), hold.turn * Math.PI / 180);
         return cg;
     }
+    /* ══ THE CARRY (2026-12-22, mondo on the Music Producer: "the hands/fingers arent rigged and he holds the board in his hand but its
+       clipping") ══ A flat thing (a beat pad, a tablet, a tray) is not held in a fist: it LIES on the forearm and the open palm, its far edge
+       in the fingers, the other hand free to play it. A hold with `carry` on a creator body (finger bones) sets that arm once, from the bind
+       pose, and _carryTick puts it back after every clip (idle, walk, cast), so the thing never swings through the body; the clip still moves
+       the chest, the legs and the other arm.
+         carry: { up: [out, up, forward] the way down the upper arm, fore: [out, up, forward] the way along the forearm (out = away from the
+                  body's middle, + for either arm), tip: degrees the palm leans toward the body, curl: the fingers' own bend [knuckle, middle, end],
+                  grip: hand-lengths from the wrist to the thing's edge, gap: hand-lengths from the hand's bones up to its underside }
+       `grip.c` = the middle of the edge the fingers hold, on the thing's underside (GLB coordinates); `down` = from that edge into the thing,
+       `barrel` = the thing's front (the side toward its player). Returns the seat like _gripFrame, or null (no fingers: a Meshy rig). */
+    function _carryPose(m, hold) {
+        var C = hold.carry, L = /^Left/.test(hold.bone || ''), sd = L ? 'Left' : 'Right', s = L ? 'l' : 'r', out = L ? 1 : -1;
+        var arm = m.getObjectByName(sd + 'Arm'), fore = m.getObjectByName(sd + 'ForeArm'), hand = m.getObjectByName(sd + 'Hand');
+        var fb = function (f, k) { return m.getObjectByName(f + '_0' + k + '_' + s); };
+        if (!arm || !fore || !hand || !fb('index', 1) || !fb('middle', 1) || !fb('middle', 3) || !fb('pinky', 1)) return null;
+        m.updateWorldMatrix(true, true);   // (the parents too: a board body is turned before its hold is hung)
+        var V3 = THREE.Vector3, wp = function (o) { return new V3().setFromMatrixPosition(o.matrixWorld); }, wq = function (o) { return o.getWorldQuaternion(new THREE.Quaternion()); };
+        var mq = wq(m), dirW = function (a) { return new V3(a[0] * out, a[1], a[2]).normalize().applyQuaternion(mq); };
+        var A = wp(arm), F = wp(fore), H = wp(hand), K = wp(fb('index', 1)).add(wp(fb('pinky', 1))).multiplyScalar(0.5);
+        var u0 = F.clone().sub(A).normalize(), f0 = H.clone().sub(F).normalize(), h0 = K.clone().sub(H), len = h0.length(); h0.normalize();
+        var t0 = wp(fb('index', 1)).sub(wp(fb('pinky', 1))).normalize(), n0 = L ? new V3().crossVectors(h0, t0) : new V3().crossVectors(t0, h0); n0.normalize();   // out of the palm
+        // a turn that takes (dir a, side b) onto (dir c, side d)
+        var basis = function (a, b) { var y = b.clone().addScaledVector(a, -b.dot(a)).normalize(); return new THREE.Matrix4().makeBasis(a, y, new V3().crossVectors(a, y)); };
+        var turn = function (a, b, c, d) { return new THREE.Quaternion().setFromRotationMatrix(basis(c, d).multiply(basis(a, b).transpose())); };
+        var fwd = new V3(0, 0, 1).applyQuaternion(mq), up = new V3(0, 1, 0).applyQuaternion(mq);
+        var u1 = dirW(C.up || [0.15, -1, 0.5]), f1 = dirW(C.fore || [-0.8, 0.1, 0.6]);
+        var h1 = f1.clone().addScaledVector(up, -f1.dot(up)).normalize();   // the hand lies level
+        var n1 = up.clone().applyAxisAngle(h1, (L ? 1 : -1) * (C.tip || 0) * Math.PI / 180);   // the palm up, leaning to the body
+        var qU = turn(u0, fwd, u1, f1), qH = turn(h0, n0, h1, n1), full = turn(f0, n0, f1, n1);
+        var least = new THREE.Quaternion().setFromUnitVectors(f0.clone().applyQuaternion(qU), f1).multiply(qU), qF = least.slerp(full, 0.65);   // (the palm's turn is shared along the forearm: no wrung wrist)
+        var W = [[arm, qU.multiply(wq(arm))], [fore, qF.multiply(wq(fore))], [hand, qH.clone().multiply(wq(hand))]], P = wq(arm.parent), set = [];
+        W.forEach(function (w) { set.push([w[0], P.clone().invert().multiply(w[1])]); P = w[1]; });
+        // the fingers: open along the underside, bent up round the edge
+        var curl = C.curl || [22, 40, 22], ax = new THREE.Quaternion();
+        ['index', 'middle', 'ring', 'pinky'].forEach(function (f) {
+            var b1 = fb(f, 1), b3 = fb(f, 3); if (!b1 || !b3) return;
+            var hinge = new V3().crossVectors(wp(b3).sub(wp(b1)).normalize(), n0).normalize();
+            for (var k = 1; k <= 3; k++) { var b = fb(f, k); if (!b) continue; var la = hinge.clone().applyQuaternion(wq(b.parent).invert()); set.push([b, ax.clone().setFromAxisAngle(la, curl[k - 1] * Math.PI / 180).multiply(b.quaternion)]); }
+        });
+        set.forEach(function (e) { e[0].quaternion.copy(e[1]); });
+        (m.userData.ewCarry || (m.userData.ewCarry = {}))[sd] = set;
+        hand.userData._ewGrip = true;   // (nothing else curls this hand)
+        m.updateMatrixWorld(true);
+        var bqi = wq(hand).invert(), loc = function (v) { return v.clone().applyQuaternion(bqi); }, gr = hold.grip;
+        var gl = function (a) { return new V3(a[0], a[1], a[2]).normalize(); };
+        var into = gl(gr.down), front = gl(gr.barrel), body = new V3().crossVectors(h1, n1); if (body.dot(fwd) > 0) body.negate();   // the front faces the player's own body
+        var q = new THREE.Quaternion().setFromRotationMatrix(basis(loc(h1).negate(), loc(body)).multiply(basis(into, front).transpose()));
+        var p = loc(h1.clone().multiplyScalar((C.grip != null ? C.grip : 1.15) * len).addScaledVector(n1, (C.gap != null ? C.gap : 0.2) * len));
+        return { q: q, p: p };
+    }
+    function _carryTick(m) {   // after the mixer: the carrying arm back where it holds (a fixed list, no search)
+        var C = m.userData && m.userData.ewCarry; if (!C || (typeof window !== 'undefined' && window.EW_NO_CARRY)) return;
+        for (var sd in C) for (var i = 0; i < C[sd].length; i++) C[sd][i][0].quaternion.copy(C[sd][i][1]);
+        m.updateMatrixWorld(true);
+    }
     function _unitAttachHeld(m, hold, ts) {
         if (typeof window !== 'undefined' && window.EW_NO_HELD_PROPS) return null;   // the kill switch (three-vfx-effects.js _heldOff reads it too; it left the gun in the hand, 12-14)
         var D = (typeof DOOR_HQ !== 'undefined') ? DOOR_HQ : null;
@@ -18712,7 +18767,8 @@ const ThreeRenderer = (function () {
         if (!cat || !cat.file || !D.assets || !D.assets.models) return null;
         var bone = m.getObjectByName(hold.bone || 'RightHand');
         if (!bone) return null;
-        if (!hold.open) { try { _gripHand(m, hold.bone || 'RightHand'); } catch (_ge) { console.warn('[3D] grip failed', _ge); } }   // THE GRIP (creator bodies)
+        var carried = null; if (hold.carry) { try { carried = _carryPose(m, hold); } catch (_ce) { console.warn('[3D] carry failed', _ce); } }   // THE CARRY
+        if (!hold.open && !carried) { try { _gripHand(m, hold.bone || 'RightHand'); } catch (_ge) { console.warn('[3D] grip failed', _ge); } }   // THE GRIP (creator bodies)
         var pxm = ts * UNIT_SPRITE_SIZE_RATIO / HQ_TILE_M;   // THE BIG SQUARES: the gun is the body's size
         m.updateMatrixWorld(true);
         var ws = new THREE.Vector3(); bone.getWorldScale(ws);
@@ -18723,7 +18779,8 @@ const ThreeRenderer = (function () {
         inner.position.set(p[0] * pxm, p[1] * pxm, p[2] * pxm);
         inner.rotation.set(r[0] * Math.PI / 180, r[1] * Math.PI / 180, r[2] * Math.PI / 180);
         var seat = null;
-        if (hold.grip && !hold.open) { try { seat = _gripFrame(m, bone, hold); } catch (_sf) { seat = null; console.warn('[3D] grip seat failed', _sf); } }   // THE GRIP, THE SEAT
+        if (carried) seat = carried;
+        else if (hold.grip && !hold.open) { try { seat = _gripFrame(m, bone, hold); } catch (_sf) { seat = null; console.warn('[3D] grip seat failed', _sf); } }   // THE GRIP, THE SEAT
         if (seat) { inner.quaternion.copy(seat.q); inner.position.copy(seat.p); }
         var target = ((hold.h != null ? hold.h : hold.span != null ? hold.span : (cat.h || cat.span)) || 1) * pxm;   // (the door gun: HQ_PORTAL_RULES.gun.span — the board read the catalogue's 0.62 before 2026-11-02)
         var url = (cat.base === 'psxmp' || cat.base === 'asset') ? _hqModelUrl(cat) : (cat.base === 'misc') ? _R2_MISC + encodeURIComponent(cat.file) : (cat.base === 'rt') ? _FOLIAGE_RT_BASE + encodeURIComponent(cat.file) : (cat.base === 'weapons') ? _R2_WEAPONS + encodeURIComponent(cat.file) : D.assets.models + encodeURIComponent(cat.file);   // (THE RACE LOOKS: the cowboy's revolver is a spell prop, Assets/fx/spell_props/)
@@ -29398,6 +29455,7 @@ const ThreeRenderer = (function () {
             entry.modelNeonMats = _rig.neonMats || null;   // 💗 THE NEON SIGN GIRL
             entry._ew_procEye = _rig.procEye || null;   // THE PROCEDURAL RIGS
             entry._ew_sway = _rig.sway || null;         // THE SWAY: the kept rig keeps its swinging cape
+            entry._ew_carry = _rig.carry || null;       // THE CARRY: ... and its raised arm
             entry._ew_carIdle = _rig.carIdle || null;   // THE SEDAN'S IDLES
             // The mixer never stopped, so whatever clip was playing carries
             // straight on — just tell the new entry which one that is.
@@ -29448,6 +29506,7 @@ const ThreeRenderer = (function () {
                `RACE_MODELS_3D['door agent']`) parents the catalogue GLB to a hand bone of THIS model, so
                it rides the rig cache with the body — the same holder rule as the building's held props */
             if (def.hold) { try { _unitAttachHeld(m, def.hold, ts); } catch (_he) { console.warn('[3D] held prop failed', _he); } }
+            entry._ew_carry = m.userData.ewCarry ? m : null;   // THE CARRY
             if (def.hold2) { try { _unitAttachHeld(m, def.hold2, ts); } catch (_he2) { console.warn('[3D] second held prop failed', _he2); } }   // THE WEAPONS IN THE HANDS 11-22: the other hand (the Shogun's war fan)
             try { _unitGearSync(unit, inner, ts); } catch (_ge) { console.warn('[3D] gear failed', _ge); }   // THE GEAR ON THE BODY (row 24)
 
@@ -29557,7 +29616,7 @@ const ThreeRenderer = (function () {
             // (they stay null for unrigged static models).
             var _rigRec = {
                 url: def.model, ts: ts, bodyK: UNIT_SPRITE_SIZE_RATIO, inner: inner, mixer: null, actions: null,
-                appearanceKey: appearanceKey, appearanceRig: appearanceRig, sway: entry._ew_sway || null, hairSweep: appearanceRig ? _hairSweep : null,
+                appearanceKey: appearanceKey, appearanceRig: appearanceRig, sway: entry._ew_sway || null, carry: entry._ew_carry || null, hairSweep: appearanceRig ? _hairSweep : null,
                 modelMats: entry.modelMats, silMats: entry.modelSilMats,
                 outlineMats: entry.modelOutlineMats, neonMats: entry.modelNeonMats, oneTwin: _oneTw
             };
@@ -30417,6 +30476,7 @@ const ThreeRenderer = (function () {
             if (_vrCodeTex) _vrCodeTick();   // 🦠 THE VIRUS: the code runs down the tendrils
             _unitBodyTicksA(entry, uid, dt, now);   // 🎬 THE BODY TICKS (one door, the board's and the Party Builder stage's: see the function)
             if (entry.appearanceRig) { entry.model.updateMatrixWorld(true); entry.appearanceRig.tick(); }   // rev 9: the skirt against the legs
+            else if (entry._ew_carry) _carryTick(entry._ew_carry);   // THE CARRY: the arm under a beat pad, after the clip
             var _hsR = _unitModelRigs.get(uid); if (_hsR && _hsR.hairSweep) _hsR.hairSweep();   // THE HAIR EVERYWHERE: the late hair
             _unitBodyTicksB(entry, uid, dt);   // 🎬 THE BODY TICKS, after the clip's own look
             var act = (entry.actions && entry._ew_curAnim) ? entry.actions[entry._ew_curAnim] : null;
@@ -39017,6 +39077,60 @@ const ThreeRenderer = (function () {
         return true;
     }
 
+    /* ══ THE SHORT SIGHT LIST (2026-12-22, the master plan's job 03) ════════════════════════════════════════════════════════════
+       In a spell shot the fade reads up to 9 bodies x 5 sight lines every other frame (outside one: the board's lattice, every
+       body and the active unit's five, each 60 ms), and three's intersectObjects walked the
+       whole board (every column, wall and prop, their holders too) again for each line: a fifth to a third of the game's own
+       work in a fight's busy minutes, while a standing fight never paid it. The board's groups are walked ONCE a reading now:
+       each drawn piece with its world ball and the root it fades with. A line then asks only the pieces whose ball it passes,
+       and none whose root this reading has already found (or that has no root, or never fades): those hits were thrown away
+       after the triangles were read. Same lines, same triangles, same roots. A piece with a raycast of its own (a batch, a
+       sprite, a skinned body) keeps being asked every line. Off: window.EW_OCC_LONG_LIST = true. Counts: ThreeRenderer.sightList(). */
+    var _osN = 0, _osN1 = 0, _osO = [], _osR = [], _osB = new Float64Array(4096), _osSph = null, _osHits = [], _osNone = [], _osStat = { reads: 0, pieces: 0, lines: 0, asked: 0, ms: 0 };
+    function _osAdd(o, root) {   // (root: _occRootOf's answer, carried down in place of a climb from every piece)
+        var kids = o.children, M3 = THREE.Mesh.prototype;
+        if (o.raycast !== THREE.Object3D.prototype.raycast && !o._ew_occSkip) {
+            if (root) {
+                var i = _osN++, g = o.geometry, r = -1;
+                if (_osB.length < (i + 1) * 4) { var nb = new Float64Array(_osB.length * 2); nb.set(_osB); _osB = nb; }
+                if (o.isMesh && o.raycast === M3.raycast && !o.isInstancedMesh && !o.isBatchedMesh && !o.isSkinnedMesh && !(o.morphTargetInfluences && o.morphTargetInfluences.length) && g && g.attributes && g.attributes.position) {
+                    if (g.boundingSphere === null) g.computeBoundingSphere();
+                    _osSph.copy(g.boundingSphere).applyMatrix4(o.matrixWorld);
+                    if (_osSph.radius >= 0) { r = _osSph.radius * 1.001 + 0.01; _osB[i * 4] = _osSph.center.x; _osB[i * 4 + 1] = _osSph.center.y; _osB[i * 4 + 2] = _osSph.center.z; }
+                }
+                _osB[i * 4 + 3] = r; _osO[i] = o; _osR[i] = root;
+            }
+        }
+        if (kids.length) { var box = _occIsContainer(o); for (var k = 0; k < kids.length; k++) _osAdd(kids[k], box ? (kids[k]._ew_fwAs || kids[k]) : root); }
+    }
+    function _osRead(groups, more) {   // (more: the hand orbit's wider list, read after the first so a line can stop at either)
+        if (!_osSph) _osSph = new THREE.Sphere();
+        _osN = 0;
+        for (var i = 0; i < groups.length; i++) _osAdd(groups[i], _occRootOf(groups[i]));
+        _osN1 = _osN;
+        if (more) for (var m = 0; m < more.length; m++) if (groups.indexOf(more[m]) < 0) _osAdd(more[m], _occRootOf(more[m]));
+        _osO.length = _osN; _osR.length = _osN;
+        _osStat.reads++; _osStat.pieces = _osN;
+    }
+    function _osLine(ray, L, roots, hits, n) {   // the pieces of the list one sight line meets, as three's own raycast answers
+        var ox = ray.ray.origin.x, oy = ray.ray.origin.y, oz = ray.ray.origin.z, dx = ray.ray.direction.x, dy = ray.ray.direction.y, dz = ray.ray.direction.z, B = _osB;
+        _osStat.lines++;
+        for (var i = 0, j = 0; i < n; i++, j += 4) {
+            var r = B[j + 3];
+            if (r >= 0) {
+                var cx = B[j] - ox, cy = B[j + 1] - oy, cz = B[j + 2] - oz, t = cx * dx + cy * dy + cz * dz;
+                if (t < 0) t = 0; else if (t > L) t = L;
+                cx -= dx * t; cy -= dy * t; cz -= dz * t;
+                if (cx * cx + cy * cy + cz * cz > r * r) continue;
+            }
+            if (roots.has(_osR[i])) continue;
+            var o = _osO[i];
+            if (!o.layers.test(ray.layers)) continue;
+            _osStat.asked++;
+            o.raycast(ray, hits);
+        }
+    }
+
     /* Roots that block the line of sight to the caster or target this frame. */
     function _occComputeBlockers(cam, cineActive, selUnit, focalTile, anyFade, handAny) {
         var roots = new Set();
@@ -39152,6 +39266,8 @@ const ThreeRenderer = (function () {
         var ts = CONFIG.tileSize || BASE_TILE;
         var jit = ts * 0.45;           // spread to catch a big block just off the centre line
         var nearClear = ts * 0.5;      // stop short of the subject so its own tile isn't faded
+        var osT0 = performance.now(), short = subs.length > 0 && !(typeof window !== 'undefined' && window.EW_OCC_LONG_LIST);
+        if (short) _osRead(groups, groupsAny);   // THE SHORT SIGHT LIST: one walk of the board for the whole reading
 
         for (var s = 0; s < subs.length; s++) {
             var sub = subs[s];
@@ -39174,7 +39290,12 @@ const ThreeRenderer = (function () {
                 _occRaycaster.set(eye, _occDir);
                 _occRaycaster.near = 0;
                 _occRaycaster.far = dist - nearClear;
-                var hits = _occRaycaster.intersectObjects(fieldSet ? _occFieldCandidates(fieldSet, eye, _occDir, dist - nearClear, subGroups) : subGroups, true);
+                var hits;
+                if (short) {
+                    hits = _osHits; hits.length = 0;
+                    if (fieldSet) { var fc = _occFieldCandidates(fieldSet, eye, _occDir, dist - nearClear, _osNone); if (fc.length) _occRaycaster.intersectObjects(fc, true, hits); }
+                    _osLine(_occRaycaster, dist - nearClear, roots, hits, subGroups === groupsAny ? _osN : _osN1);
+                } else hits = _occRaycaster.intersectObjects(fieldSet ? _occFieldCandidates(fieldSet, eye, _occDir, dist - nearClear, subGroups) : subGroups, true);
                 for (var hi = 0; hi < hits.length; hi++) {
                     /* MOVING MAPS rev 2: a hull / fuselage the board RIDES ON never
                        fades — its closed back lies right under every tile, so the
@@ -39189,6 +39310,8 @@ const ThreeRenderer = (function () {
                 }
             }
         }
+        _osHits.length = 0; for (var oi = 0; oi < _osO.length; oi++) { _osO[oi] = null; _osR[oi] = null; }   // (the list holds nothing past the reading)
+        _osStat.ms += performance.now() - osT0;
         /* THE RIG AT THE EYE (2026-10-20, the Flying Dutchman): a mast's rig (`_ew_occEye` on the piece) stands over the board, so a
            camera swung up among the yards sat inside a sail that hid nothing it could ray-test — a rig the eye is within 2 squares of fades */
         if (fieldSet) {
@@ -61224,11 +61347,14 @@ const ThreeRenderer = (function () {
            look is new sits that recording out and the group records again next frame. Off: window.EW_SYNC_PIPES. */
         var PLs = r._pipelines, pUf = PLs.updateForRender, apLand = function () {
             L.flying--; L.landN = (L.landN | 0) + 1;
+            if (active) _shadowsDirty = true;   // the caster that sat the frame out is back in the fight's shadows
             try { var H0 = _hq; if (H0 && H0.shadows) H0.shadows.dirty = true; var hl = H0 && H0.heroLit; if (hl && hl._ew_gate) hl._ew_gate.sig = 0; } catch (e) {}
         };
         if (typeof pUf === 'function') PLs.updateForRender = function (ro) {
             var H0 = _hq;
-            if (H0 && H0.ready && !active && ro && ro.scene === H0.scene && !(typeof window !== 'undefined' && window.EW_SYNC_PIPES)) {
+            /* (12-22: a fight too, once its first 600 ms are over: each shadow of a new effect was compiled in the frame, 24 of them in two minutes) */
+            var fgP = active && L.on && ro && ro.scene === L.scene && !(typeof window !== 'undefined' && window.EW_SYNC_FIGHT_PIPES);
+            if ((fgP || (H0 && H0.ready && !active && ro && ro.scene === H0.scene)) && !(typeof window !== 'undefined' && window.EW_SYNC_PIPES)) {
                 var k0 = L.sink.length;
                 this.getForRender(ro, L.sink);
                 for (; k0 < L.sink.length; k0++) { L.pipes++; L.flying++; L.apipes = (L.apipes | 0) + 1; try { L.sink[k0].then(apLand, apLand); } catch (e) { L.flying--; } }
@@ -69217,7 +69343,8 @@ const ThreeRenderer = (function () {
             var dipRow = function (st) {
                 var top = st.top; if (!top) { top = []; for (var tk in st.parts) top.push([tk, st.parts[tk]]); top.sort(function (x, y) { return y[1] - x[1]; }); top = top.slice(0, 4); }   // (a dip still open: its parts so far)
                 return { at: st.at, len: Math.round(st.len != null ? st.len : st.lastAt - st.t), fps: st.minFps, worst: Math.round(st.worst || 0), frames: st.frames, js: Math.round(st.js || 0), gap: Math.round(st.gap || 0), tm: Math.round(st.tm || 0), out: Math.round(st.out || 0),
-                    top: top.map(function (x) { return [String(x[0]).slice(0, 60), Math.round(x[1])]; }), d: st.d || null, where: String(st.where || '').slice(0, 80), fight: st.fight ? 1 : 0, tmN: String(st.tmN || '').slice(0, 60), open: st.d ? 0 : 1 };
+                    top: top.map(function (x) { return [String(x[0]).slice(0, 60), Math.round(x[1])]; }), d: st.d || null, where: String(st.where || '').slice(0, 80), fight: st.fight ? 1 : 0, tmN: String(st.tmN || '').slice(0, 60), open: st.d ? 0 : 1,
+                    wj: Math.round(st.wJs || 0), wt: Math.round(st.wTm || 0), wo: Math.round(st.wOut || 0), wl: Math.round(st.wLd || 0) };   // the dip's worst frame: the game's JS, its timers, outside the page, model landings
             };
             var dips = newDips ? D.log.slice(-Math.min(6, newDips, D.log.length)).map(dipRow) : [];
             if (D.st && D.st.frames) dips.push(dipRow(D.st));   // the dip the window ends in (a minute that never left 30 FPS is one long open dip)
@@ -69235,7 +69362,7 @@ const ThreeRenderer = (function () {
                 units: (B.mode !== 'walk' && typeof unitEntries !== 'undefined' && unitEntries) ? unitEntries.size : 0,
                 secs: Math.round(secs), frames: B.frames, fps: r1(playMs > 0 ? n * 1000 / playMs : B.frames / secs), fpsAll: r1(B.frames / secs), mid: q(0.5), p99: q(0.99), p999: q(0.999), worst: n ? Math.round(iv[n - 1]) : 0,
                 o25: over(25), o33: over(33), o50: over(50), o100: over(100),
-                cpu: Math.round(B.cpu / B.frames * 100) / 100, cpuWorst: Math.round(B.worstCpu), parts: parts.slice(0, 18),
+                cpu: Math.round(B.cpu / B.frames * 100) / 100, cpuWorst: Math.round(B.worstCpu), parts: parts.slice(0, 26),
                 dipN: newDips, dips: dips,
                 cnt: { rec: c1.rec - c0.rec, ep: c1.ep - c0.ep, pb: c1.pb - c0.pb, pp: c1.pp - c0.pp, fr: c1.fr - c0.fr, add: c1.add - c0.add, ld: c1.ld - c0.ld },
                 ros: B.ros0 ? { whole: _unitStand.whole - B.ros0.whole, part: _unitStand.part - B.ros0.part, built: _unitStand.built - B.ros0.built, kept: _unitStand.kept - B.ros0.kept } : null
@@ -70072,7 +70199,7 @@ const ThreeRenderer = (function () {
 
         /* §4.7 FPS cap: THE PACE (_fpGate, job 02) decides; a skipped callback costs a few comparisons.
            0 = uncapped (every display refresh, as before). */
-        var _frameNow = performance.now();
+        var _frameNow = performance.now(), _ftT = _frameNow;   // (_ftT: the frame's own steps, by name in the perf report)
         if (typeof window !== 'undefined' && window.EW_PACE_OLD) {
             if (_perfSettings.fpsCap > 0) {
                 if (_frameNow < _fpsNextDue) { _fmSkip('cap'); return; }   // (THE FRAME METER: a cap skip, not a frame)
@@ -70227,7 +70354,9 @@ const ThreeRenderer = (function () {
         }
 
         _updateEnemyConcealment();
+        _ftT = _lensMark('fight: units + turns', _ftT);
         _updateActionCamOcclusion();
+        _ftT = _lensMark('fight: what blocks the view', _ftT);
         _updateCanopyCutaway();
 
         if (typeof renderIfDirty === 'function') renderIfDirty();
@@ -70294,8 +70423,10 @@ const ThreeRenderer = (function () {
 
         _syncEnemyRangePreview();
 
+        _ftT = _lensMark('fight: rings + fog + pulses', _ftT);
         if (_lens && _lens.cur) { var _lensA = performance.now(); _updateAnimations(); if (_lens && _lens.cur) _lens.cur.anim += performance.now() - _lensA; }   // THE PERF LENS: the mixers' share
         else _updateAnimations();
+        _ftT = _lensMark('fight: moving bodies', _ftT);
 
         if (ThreeVFX && ThreeVFX.tick) {
             var now = performance.now();
@@ -70322,6 +70453,7 @@ const ThreeRenderer = (function () {
         _updateWeatherAmbience();
         try { _fieldInstTick(_frameNow); } catch (e) {}   // THE PERF PASS: the room round the fight draws its repeated props as batches
         try { _fieldBatchTick(_frameNow); } catch (e) {}   // THE FIELD MERGE: and merges the pieces that never fade
+        _ftT = _lensMark('fight: effects + weather', _ftT);
 
         if (_parentEl) {
             var _pb0 = _pbxSync(false), w = _pb0.w, h = _pb0.h;   // THE PAGE IS ASKED ONCE: the canvas's size, kept
@@ -70382,7 +70514,9 @@ const ThreeRenderer = (function () {
             _shadowMotion = false;
 
             /* THE PLATES IN THE WORLD: the plates are in the scene now, so their size, paint and stack come before the draw */
+            _ftT = _lensMark('fight: camera + hover', _ftT);
             if (!_simNoDraw && cam) { _scalePlates(cam); _pmTick(cam); }
+            _ftT = _lensMark('fight: name plates', _ftT);
             /* THE COUNTER'S SIZE + FADE BEFORE THE DRAW (forced movement playtest 2026-11-07 G6: the "P2 CONTROLLED /
                SPAWN NEXUS" counter stood whole and full size over the map name and the weather line): its size cap and
                its fade under the HUD were set after the frame was drawn, so the frame a camera move landed on still drew
@@ -81725,6 +81859,9 @@ const ThreeRenderer = (function () {
             function wear(map) {
                 var m = part.body.material;   // the CURRENT material (the board may have swapped ours for its copy)
                 if (m && m.map !== map) { m.map = map; m.needsUpdate = true; }
+                /* THE GLOW WEARS THE FACE TOO (2026-12-22, the Music Producer's beard came out as bare skin in a fight): a board unit's glow is its own
+                   picture at 0.3; it kept the body's plain stock face, laid over every painted one */
+                if (m && m.emissiveMap && m.emissiveMap !== map) { m.emissiveMap = map; m.needsUpdate = true; }
                 if (part.lookTex && part.lookTex !== map) {
                     var oi = ownedTextures.indexOf(part.lookTex); if (oi >= 0) ownedTextures.splice(oi, 1);
                     part.lookTex.dispose(); part.lookTex = null;
@@ -82039,6 +82176,7 @@ const ThreeRenderer = (function () {
                     state.headSized = !!hsV;
                 }
                 try { _ccArmClear(root, state, Math.min(0.1, sdt), state.shapeKey); } catch (e) { if (!state.clrWarned) { state.clrWarned = true; console.warn('[ThreeRenderer] arm clearance failed', e); } }   // THE ARM CLEARANCE (before the cloth reads the pose)
+                _carryTick(root);   // THE CARRY: the arm under a beat pad
                 if (parts.some(function (p) { return p.hangCaps; })) {   // THE COAT HANG: the long coat's skirt off the legs (before anything reads the pose)
                     root.updateWorldMatrix(true, true);
                     for (var hi = 0; hi < parts.length; hi++) if (parts[hi].hangCaps) { try { hangTick(parts[hi], sdt, root); } catch (e) { if (!state.hangWarned) { state.hangWarned = true; console.warn('[ThreeRenderer] coat hang failed', e); } } }
@@ -114410,6 +114548,7 @@ const ThreeRenderer = (function () {
             else if (e.model && e.model._ew_seatOff != null) _hqSeatUnpin(e);
             _swayAuto(e.model, mdt);   // THE SWAY: a caped cast member's cape swings in the building too
             if (e.appearanceRig) { e.model.updateMatrixWorld(true); e.appearanceRig.tick(); }   // rev 9: the skirt against the legs
+            else if (e._ew_carry) _carryTick(e._ew_carry);   // THE CARRY
             var _hsR = e.unit ? _unitModelRigs.get(e.unit.id) : null; if (_hsR && _hsR.hairSweep) _hsR.hairSweep();   // THE HAIR EVERYWHERE: the late hair
         }
     }
@@ -130323,6 +130462,7 @@ const ThreeRenderer = (function () {
         fightRoomStill: function () { return _fbFreezeStats(); },   // THE FIGHT'S ROOM STANDS
         paneUnits: function () { return { outNow: _ssPaneOutN, skipped: _ewBun.paneCull | 0, wheel: _zwOne ? { stars: _zwOne.stars.k, halos: _zwOne.halos.k, seals: _zwOne.seals.k, linkCorners: _zwOne.line.k, objects: _zwGroup ? _zwGroup.children.length : 0 } : null }; },   // THE PANE'S OWN UNITS + THE WHEEL IN SIX DRAWS
         freeWho: function (reset) { return _ewFreeWhoRead(reset); },   // WHO FREES (window.EW_FREE_WHO)
+        sightList: function () { return Object.assign({}, _osStat); },   // THE SHORT SIGHT LIST
         bvhWhy: function (start) { return _bvhWhyRead(start); },   // WHICH RAYS WALK A TREE
         walkStats: function () { return { made: _ewWf.made, skip: _ewWf.skip }; },   // THE WALK'S OWN LIST: lists made, visits left out (a probe's read)
         tailStats: function () { var T = _pbTail; return { mean: T.n ? Math.round(T.sum / T.n * 100) / 100 : 0, n: T.n, late: T.late, worst: Math.round(T.worst * 10) / 10 }; },   // THE FRAME'S TAIL (a probe's read)

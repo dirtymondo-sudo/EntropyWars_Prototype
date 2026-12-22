@@ -706,6 +706,14 @@ a WINGLESS Meshy body + ONE Meshy bat wing modelled on its own, hung on each sid
 `ewwing_L/R`, beat `succubus`); the tail swings on `bake-tail.py --narrow 0.028,0.45`. `Meshy_AI_succubus_v3_Running.glb` (v3 11-28: his "scale down her wings a little", `--span 0.69`, was 0.86). Concepts,
 scripts and the raw models: project files `succubus/`. Notes models-assets.md "THE WING PART". Her map sprite (same day): `succubus_f_px2.png`, a Sprite AI restyle of the v3 front render (px2: figure 124 px tall, brighter front light, the face prompted; px had a small, flat face).
 
+**12-22, WHO STILL HOLDS SOMETHING ON A HAND WITH NO FINGER BONES** (mondo's ask; the Music Producer is done, champions-combat.md "THE MUSIC PRODUCER ON REAL HANDS"). Not rebuilt, waits his pick.
+- Holds it all the time, no MPFB body made yet: Cameraman (camera), Farmer (pitchfork), Demiurge M + F (staff), Cherub (sword), Weatherman (umbrella), News Anchor (microphone), Point Guard (basketball),
+  Plastic Surgeon (scalpel), Hacker (mouse + keyboard).
+- An MPFB body with a finger grip IS made, but the Meshy body is still the default (his OK pending since 11-22): Spy, Men in Black, Witch F, Wizard M, Cowboy M + F, Knight F, Pirate M + F, Marksman M + F, Scarecrow,
+  Barbarella, King Arthur, Gangster, Police Officer, Popstar, Gladiator M + F, Shogun, Ninja M + F, Sheriff, Time Cop, Swordfighter M + F, Robin Hood. No MPFB body for: Witch M, Wizard F, Knight M.
+- Empty hands until a spell puts a prop in them (three-vfx-effects.js `_HELD_PROPS`), Meshy body, no MPFB one: Medic, Janitor, Plastic Surgeon (Acid Flask, Antidote, Chain Reaction), Gnome, Mechanic, Deep Sea Diver (Repair wrench), Antihero,
+  Monarch, Reptilian (Poison Dart blowpipe), Hacker, Cameraman (Doomscroll phone), Artist (Dosed cup), Beast Tamer (whip), Referee (taser), Astronaut (railgun).
+
 ### THE REMAKE (2026-11-28, same day; mondo: "her feet are kinda close together and mess up with the animations. I wanted you to remake the models you need in meshy, not use these old models")
 Both are NEW Meshy models now (project files `octopus-girl/`: gen.py = concepts on nano-banana-pro with the old model's render as the
 reference, model.py = image-to-3D (+ Meshy rig for her), krig.py = the kraken's rig in code; proof `proof/v2_*`).

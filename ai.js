@@ -321,7 +321,18 @@
     function _bestLineAimAI(unit, spell, v, preferredTargetId) {
         const g = G();
         let best = null;
+        // The engine's forecast copies the board and walks the beam; most of the eight headings have nobody standing near them.
+        // A heading is forecast only when a live enemy stands on a tile its footprint could hold (the spine, a side lane is one
+        // step off it): any other heading had no victims and was dropped after the forecast.
+        const fcOn = typeof g.getLineForecast === 'function', reachN = spell.range || 4;
+        const near = (dx, dy) => v.visibleEnemies.some(e => {
+            if (e.dead) return false;
+            const a = e.x - unit.x, b = e.y - unit.y;
+            for (let i = 1; i <= reachN; i++) if (Math.abs(a - dx * i) <= 1 && Math.abs(b - dy * i) <= 1) return true;
+            return false;
+        });
         for (const [dx, dy] of [[1,0], [-1,0], [0,1], [0,-1], [1,1], [1,-1], [-1,1], [-1,-1]]) {
+            if (fcOn && !near(dx, dy)) continue;
             const tiles = _lineFootprintAI(g, unit, spell, dx, dy);
             const victims = v.visibleEnemies.filter(e => !e.dead && !isProtected(g, e)
                 && tiles.some(t => t.x === e.x && t.y === e.y));

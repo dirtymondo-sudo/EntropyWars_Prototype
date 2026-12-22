@@ -138,6 +138,7 @@ Never deliver patches, diffs or loose files in place of the merged PR + upload (
   Moved folders = sprites.js EW_ASSET_MOVES (+ r2-layout.json); upload NEW files to the new folders.
 - `bake-creator-thumbs.js` (2026-12-21): THE PICK PICTURES, a photo on every creator pick: `node bake-creator-thumbs.js --out shots/ccp` (shoots what is missing), then `--pack` + the printed `--put` line. A NEW creator pick gets its picture in the same PR. Notes: character-creator.md "THE PICK PICTURES".
 - `bake-faces.js` (2026-11-03): .mhm face -> creator FACE preset. Notes: character-creator.md "THE FACE PRESETS".
+- `bake-sculpt-head.py` (2026-12-22): a Meshy head sculpt -> an MPFB head shape + face skin + hair pick (the Music Producer). Notes: character-creator.md "THE SCULPTED LIKENESS".
 - `bake-custom-shape.js` (2026-11-11): custom head shapes into mpfb_shapes.glb. Notes: character-creator.md "THE CUSTOM SHAPES".
 - `bake-lash-mesh.py` (2026-12-21): the MakeHuman mesh lashes as real hairs for the creator (`lash_mesh.json`). Notes: character-creator.md "THE REAL LASHES".
 - `bake-outfit.py` (2026-11-12): a Meshy T2 a-pose remake of a unit -> its clothes as creator pieces on the MPFB bodies (`ewm_t2<unit>_outfit/_hat.glb`;
