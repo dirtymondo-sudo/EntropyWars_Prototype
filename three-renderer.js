@@ -152,7 +152,7 @@ const ThreeRenderer = (function () {
         }
     })();
     /* THE BUILD LINE (the perf lens): bump the stamp in every PR that changes this file's walk / fight drawing */
-    var _EW_TR_STAMP = '12-22 the animals off the screen';
+    var _EW_TR_STAMP = '12-22 the empty recordings';
     function _ewBuildTok() {
         var sc = document.querySelectorAll('script[src*="three-renderer.js"]'), t = '';
         for (var i = 0; i < sc.length; i++) { var m = /[?&]v=([^&#]+)/.exec(sc[i].src || ''); if (m) { t = m[1]; break; } }
@@ -30964,7 +30964,8 @@ const ThreeRenderer = (function () {
            flat ground nothing rides, so the ring is the flat plane it always was. */
         var hi = top, cx0 = mw.elements[12], cz0 = mw.elements[14], k;
         var stepLen = ts * 0.11, reach = ts * RING_FLAT_REACH;
-        var c0 = _fieldGroundSampleAt(cx0, cz0, Math.floor(cx0 / ts), Math.floor(cz0 / ts), top);
+        var gs = _fieldGroundArmed ? _fieldGroundSampler() : null;   // (asked once a ring: it was looked up again for each of its few thousand steps)
+        var c0 = gs === null ? null : gs(cx0, cz0, Math.floor(cx0 / ts), Math.floor(cz0 / ts), top);
         if (c0 === null || c0 === undefined) c0 = top;
         if (c0 > hi) hi = c0;
         var gv = mesh._ew_drapeGv; if (!gv || gv.length !== n) gv = mesh._ew_drapeGv = new Float32Array(n);
@@ -30974,7 +30975,7 @@ const ThreeRenderer = (function () {
             var K = Math.max(1, Math.ceil(dist / stepLen)), run = dist / K;
             if (run > 0) for (k = 1; k <= K; k++) {
                 var px = cx0 + ddx * k / K, pz = cz0 + ddz * k / K;
-                var s = _fieldGroundSampleAt(px, pz, Math.floor(px / ts), Math.floor(pz / ts), top);   // THE TWO FLOORS: each sample on the floor nearest the body's
+                var s = gs === null ? null : gs(px, pz, Math.floor(px / ts), Math.floor(pz / ts), top);   // THE TWO FLOORS: each sample on the floor nearest the body's
                 if (s === null || s === undefined) continue;
                 if (Math.abs(s - prev) > RING_SHEER_RISE * run) break;
                 prev = s;
@@ -59353,6 +59354,21 @@ const ThreeRenderer = (function () {
         _mkA.out++;
         return true;
     }
+    /* ONE DRAW AN ANIMAL (2026-12-22, job 03): the mask paints every body in one flat colour, yet a fish of four looks was sent four times, once a
+       look. An animal whose looks all ask the mask for the same thing (shown, no cut-out sheet, no shape of their own, all solid or all
+       see-through) and whose parts cover its whole shape is handed over once, whole. Off: window.EW_MASK_EACH_LOOK. */
+    function _mkOneLook(o) {
+        var ms = o.material, g = o.geometry; if (!Array.isArray(ms) || ms.length < 2 || !g) return null;
+        var gr = g.groups, n = g.index ? g.index.count : (g.attributes.position ? g.attributes.position.count : 0), at = 0, a = ms[0];
+        if (!n || gr.length < 2 || g.drawRange.start !== 0 || g.drawRange.count < n) return null;
+        for (var i = 0; i < gr.length; i++) { if (gr[i].start !== at || !ms[gr[i].materialIndex]) return null; at += gr[i].count; }
+        if (at !== n) return null;
+        for (i = 0; i < ms.length; i++) {
+            var m = ms[i];
+            if (!m || m.visible === false || m.allowOverride !== true || m.transparent !== a.transparent || m.alphaTest !== a.alphaTest || m.alphaMap || m.displacementMap || m.positionNode || m.isNodeMaterial || m.transmission > 0) return null;
+        }
+        return a;
+    }
     function _ewMaskListSetup(r) {
         var po = r && r._projectObject;
         if (typeof po !== 'function' || r._ewMaskListOn) return;
@@ -59361,7 +59377,7 @@ const ThreeRenderer = (function () {
             var L = this._ew_maskList;
             if (L !== null && object === this._ew_maskListSc && object.visible !== false) {
                 var cm = camera.layers.mask, pbL = (this._ew_paneBit && camera === this._ew_paneCam) ? this._ew_paneBit : 0;   // THE PANE'S OWN UNITS
-                var fr = null, askA = !window.EW_MASK_ALL_ANIMALS;
+                var fr = null, askA = !window.EW_MASK_ALL_ANIMALS, oneL = object.overrideMaterial != null && !window.EW_MASK_EACH_LOOK;
                 for (var i = 0; i < L.length; i++) {
                     var o = L[i];
                     if ((o.layers.mask & cm) === 0) continue;
@@ -59373,7 +59389,10 @@ const ThreeRenderer = (function () {
                         if (pbL !== 0 && (q._ew_paneOut & pbL) !== 0) break;
                         if (!gSet && q.isGroup === true) { go = q.renderOrder; gSet = true; }
                     }
-                    if (ok) this._projectObject(o, camera, go, renderList, clippingContext);
+                    if (!ok) continue;
+                    var one = (oneL && o.isSkinnedMesh === true && !o._ew_modelSkin && Array.isArray(o.material)) ? _mkOneLook(o) : null;   // ONE DRAW AN ANIMAL
+                    if (one !== null) { var all = o.material; o.material = one; try { this._projectObject(o, camera, go, renderList, clippingContext); } finally { o.material = all; } _mkA.one = (_mkA.one | 0) + 1; }
+                    else this._projectObject(o, camera, go, renderList, clippingContext);
                 }
                 _ewBun.maskListN = L.length;
                 return;
@@ -62954,6 +62973,11 @@ const ThreeRenderer = (function () {
                     var fN = this._nodes, fRO = bd0.renderObjects;
                     for (var fq = 0; fq < fRO.length; fq++) { var fo = fRO[fq]; fN.updateBefore(fo); this._geometries.updateForRender(fo); fN.updateForRender(fo); this._bindings.updateForRender(fo); fN.updateAfter(fo); }
                 }
+                if (cur && bd0.renderObjects.length === 0 && !window.EW_BUN_KEEP_EMPTY) {   // THE EMPTY RECORDINGS: nothing to refresh, nothing to hand to the card
+                    _ewGq.bn--; _ewBun.idleR = (_ewBun.idleR | 0) + 1;
+                    if (g0._ew_bun) g0._ew_bun.recN = 0;
+                    return;
+                }
                 if (cur && g0.static === true && bd0._ewLoopV === bd0.version && !(typeof window !== 'undefined' && window.EW_BUN_FULL_REFRESH)) {
                     var rpT = (_lens && _lens.cur) ? performance.now() : 0;   // THE REPLAY'S SPLIT (lens): the refresh work vs the rest of a group's replay
                     rpReplay(this, bd0);
@@ -63225,6 +63249,7 @@ const ThreeRenderer = (function () {
                 if (this._ew_sideRender || this._ew_paneRender) { object.isBundleGroup = false; try { return po.call(this, object, camera, groupOrder, renderList, clippingContext); } finally { object.isBundleGroup = true; } }
                 /* THE FIELD BUNDLES: a piece of the battle's room off the main camera is not drawn (a recording is unculled) */
                 if (object._ew_bunSph && camera && camera === _ewBun.cullCam && !_ewBunSeen(object._ew_bunSph, camera)) return;
+                if (_ewBunIdle(object, camera)) return;   // THE EMPTY RECORDINGS + THE MOVERS OFF THE SCREEN
                 var pbB = this._ew_bunBase; this._ew_bunBase = renderList;
                 var outsB = object._ew_bunOuts, replayB = !!outsB && _ewBunCurrent(this, object, camera);
                 _ewBun.inRec++; try { po.call(this, object, camera, groupOrder, renderList, clippingContext); } finally { _ewBun.inRec--; this._ew_bunBase = pbB; }
@@ -63300,6 +63325,64 @@ const ThreeRenderer = (function () {
             _ewBunFr.setFromProjectionMatrix(_ewBunFrM, cam.coordinateSystem);
         }
         return _ewBunFr.intersectsSphere(sp);
+    }
+    /* THE EMPTY RECORDINGS + THE MOVERS OFF THE SCREEN (2026-12-22, master plan job 03; mondo's Atlantis rows: 188 to 244 recorded groups
+       replayed a picture, 3.7 to 4.0 ms, against 24 in the North Pole). Every piece of a fight's room is a recording of its own, and
+       about half of those held nothing at all: a wall or a prop whose pieces all went into a merged mesh stays as an empty holder, and each
+       one was still filed, replayed and handed to the card. A held-still group that draws nothing is not handed on.
+       And a held-still group off the camera was skipped whole (its sphere), but a MOVING one (a swimming fish, a glow card that turns to the
+       camera) never was: it has no fixed sphere, so three refreshed every one of its pieces every picture wherever the camera looked.
+       Now each of its pieces (8 at most) is asked where it stands THIS picture, and the group is skipped only when all of them are out:
+       a sprite by three's own sprite test, a rigged animal by THE ANIMALS OFF THE SCREEN's ball, a mesh by its shape's own sphere (a tenth
+       wider). A piece whose place the card decides (a shader that moves it, points, lines, copies, shape keys, a fixed-size sprite) or
+       that asks never to be culled counts as in the picture. A group with a light, with a piece drawn beside it, or not recorded yet is
+       never skipped. Off: window.EW_BUN_KEEP_EMPTY / window.EW_BUN_KEEP_MOVERS. Counts: _ewBun.idleE / idleM. */
+    function _ewBunIdle(g, camera) {
+        var st = g._ew_bun;
+        if (!st || st.lit || g._ew_bunOuts || g._ew_bunMiss || g._ew_bunFree || g._ew_bunDirty) return false;
+        if (g.static === true) {
+            if (st.n !== 0 || window.EW_BUN_KEEP_EMPTY) return false;
+            _ewBun.idleE = (_ewBun.idleE | 0) + 1;
+            return true;
+        }
+        if (g._ew_bunCull !== true || st.recN == null || !camera || camera !== _ewBun.cullCam || window.EW_BUN_KEEP_MOVERS) return false;
+        if (st.mvH !== st.hs) { st.mvH = st.hs; st.mv = _ewBunMovers(g); }
+        var L = st.mv; if (L === null) return false;
+        for (var i = 0; i < L.length; i++) if (!_ewBunPieceOut(L[i], camera)) return false;
+        _ewBun.idleM = (_ewBun.idleM | 0) + 1;
+        return true;
+    }
+    /* what a moving group draws, or null = one of its pieces can not be asked (or there are too many): read when its make-up changed, never per picture */
+    function _ewBunMovers(g) {
+        var out = [], ok = true;
+        var go = function (o) {
+            var ch = o.children;
+            for (var i = 0; i < ch.length && ok; i++) {
+                var c = ch[i]; if (c.visible === false || c._ew_bRec) continue;
+                if (c.isMesh || c.isLine || c.isPoints || c.isSprite) {
+                    var ms = Array.isArray(c.material) ? c.material : [c.material];
+                    if (c.isSprite) { if (c.frustumCulled === false || !ms[0] || ms[0].sizeAttenuation === false || ms[0].positionNode) ok = false; }
+                    else if (c.isSkinnedMesh) { if (c._ew_modelSkin || !c.skeleton) ok = false; }
+                    else if (!c.isMesh || c.isInstancedMesh || c.isBatchedMesh || c.frustumCulled === false || c.morphTargetInfluences || !c.geometry) ok = false;
+                    for (var k = 0; k < ms.length && ok; k++) { var m = ms[k]; if (m && !c.isSprite && (m._ewNode || m.positionNode || m.vertexNode || m.displacementMap || m.isShaderMaterial)) ok = false; }
+                    if (out.push(c) > 8) ok = false;
+                }
+                if (ok && c.children.length) go(c);
+            }
+        };
+        go(g);
+        return ok && out.length ? out : null;
+    }
+    var _ewBunPs = null;
+    function _ewBunPieceOut(o, camera) {
+        if (!_ewBunPs) _ewBunPs = new THREE.Sphere();
+        _ewBunSeen(_ewBunPs, camera);   // (this picture's view, made once a picture)
+        if (o.isSprite) return !_ewBunFr.intersectsSprite(o);
+        if (o.isSkinnedMesh) return _mkAnimalOut(o, _ewBunFr);
+        var G = o.geometry; if (!G.boundingSphere) G.computeBoundingSphere();
+        if (!G.boundingSphere || !(G.boundingSphere.radius >= 0)) return false;
+        _ewBunPs.copy(G.boundingSphere).applyMatrix4(o.matrixWorld); _ewBunPs.radius = _ewBunPs.radius * 1.1 + 1;
+        return !_ewBunFr.intersectsSphere(_ewBunPs);
     }
     function _ewBunSphere(g) {
         try {
@@ -63661,7 +63744,7 @@ const ThreeRenderer = (function () {
             g._ew_bunDirty = false;
             g._ew_bunOuts = S.outs || null;   // THE MOVERS OUT: the pieces the frame draws beside this group's recording
             var v0 = g.version, recs0 = _ewBun.recs;
-            objs += S.n; st.n = S.n;
+            objs += S.n; st.n = S.n; st.lit = S.lit;
             var cB0 = S.cB | 0, cH0 = S.cH | 0, cO0 = S.outs ? S.outs.length : 0, cN0 = g.children.length;
             var stat = !(S.dyn || st.dyn), miss = !!g._ew_bunMiss;
             g._ew_bunMiss = false;
@@ -130546,7 +130629,8 @@ const ThreeRenderer = (function () {
         paneUnits: function () { return { outNow: _ssPaneOutN, skipped: _ewBun.paneCull | 0, wheel: _zwOne ? { stars: _zwOne.stars.k, halos: _zwOne.halos.k, seals: _zwOne.seals.k, linkCorners: _zwOne.line.k, objects: _zwGroup ? _zwGroup.children.length : 0 } : null }; },   // THE PANE'S OWN UNITS + THE WHEEL IN SIX DRAWS
         freeWho: function (reset) { return _ewFreeWhoRead(reset); },   // WHO FREES (window.EW_FREE_WHO)
         sightList: function () { return Object.assign({}, _osStat); },   // THE SHORT SIGHT LIST
-        maskAnimals: function () { return { asked: _mkA.asked, out: _mkA.out }; },   // THE ANIMALS OFF THE SCREEN
+        maskAnimals: function () { return { asked: _mkA.asked, out: _mkA.out, one: _mkA.one | 0 }; },   // THE ANIMALS OFF THE SCREEN, ONE DRAW AN ANIMAL
+        bunIdle: function (cam) { return { empty: _ewBun.idleE | 0, emptyReplays: _ewBun.idleR | 0, movers: _ewBun.idleM | 0, out: cam ? (_ewBun.last || []).filter(function (g) { return g.isBundleGroup && !g.static && _ewBunIdle(g, cam); }) : null }; },   // THE EMPTY RECORDINGS + THE MOVERS OFF THE SCREEN (cam: which moving groups are out right now)
         bvhWhy: function (start) { return _bvhWhyRead(start); },   // WHICH RAYS WALK A TREE
         walkStats: function () { return { made: _ewWf.made, skip: _ewWf.skip }; },   // THE WALK'S OWN LIST: lists made, visits left out (a probe's read)
         tailStats: function () { var T = _pbTail; return { mean: T.n ? Math.round(T.sum / T.n * 100) / 100 : 0, n: T.n, late: T.late, worst: Math.round(T.worst * 10) / 10 }; },   // THE FRAME'S TAIL (a probe's read)

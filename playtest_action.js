@@ -2,7 +2,7 @@
 // A VS CPU match in which the game's own AI plays both seats, for SECS, on WebGPU with the passes empty (every line of JS still runs). It lists:
 // the timers and the frames that held the page 60 ms+ (and on what, from a CPU profile), the pipelines made in the frame against those made off it
 // (by the look they were for), the canvas pictures alive on the card at the end by the code that drew them, and the shapes made and let go by owner.
-//   EW_PROBE_GL=webgpu node playtest_action.js   MAP=<map id> · SECS=<150> · Q=<address flags> · PRE=<js before the match> · RACES=<P1 race[:gender],…/P2 …> · CENSUS=1 (every single draw by pass and owner). Needs npm start.
+//   EW_PROBE_GL=webgpu node playtest_action.js   MAP=<map id> · SECS=<150> · Q=<address flags> · PRE=<js before the match> · RACES=<P1 race[:gender],…/P2 …> · CENSUS=1 (every single draw by pass and owner) · PROFILE=<file> (the CPU profile) · EVAL=<js once the fight runs> · READ=<js at its end, printed>. Needs npm start.
 const REPO = __dirname, pw = require(REPO + '/node_modules/playwright');
 const MAP = process.env.MAP || 'prebuilt_training', SECS = +(process.env.SECS || 150);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -69,6 +69,7 @@ const HOOK = () => { const R = ThreeRenderer.hq.dev.renderer(), B = R.backend, A
   const cdp = await ctx.newCDPSession(page);
   console.log('hook', await page.evaluate(HOOK));
   await page.evaluate(() => { GAME.state.controllers = { 1: CTRL.AI, 2: CTRL.AI }; try { maybeTriggerComputerTurn(); } catch (e) {} });
+  if (process.env.EVAL) console.log('eval', await page.evaluate(process.env.EVAL));
   if (process.env.CENSUS) await page.evaluate(() => { __A.census = true; });
   await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 1000 }); 
   const tP = await page.evaluate(() => performance.now()); await cdp.send('Profiler.start');
@@ -78,6 +79,7 @@ const HOOK = () => { const R = ThreeRenderer.hq.dev.renderer(), B = R.backend, A
     if (i + 20 >= SECS && i + 10 < SECS) { await page.evaluate(() => { __A.cen = {}; __A.pic = 0; }); was = null; } }   // (the lists below: the last ten seconds)
   const prof = (await cdp.send('Profiler.stop')).profile;
   if (process.env.PROFILE) require('fs').writeFileSync(process.env.PROFILE, JSON.stringify(prof));
+  if (process.env.READ) console.log('READ', await page.evaluate(process.env.READ));
   const R = await page.evaluate(() => { const A = window.__A; A.on = false; const m = {}; A.live.forEach(v => { m[v] = (m[v] || 0) + 1; }); const top = (o, n) => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, n);
     return { round: GAME.state.round, units: GAME.state.units.filter(u => u.hp > 0).length, winner: GAME.state.winner, timers: A.timers.sort((a, b) => b[0] - a[0]).slice(0, 30), nT: A.timers.length, frames: A.frames.sort((a, b) => b[0] - a[0]).slice(0, 25), nF: A.frames.length, sync: top(A.pipes.sync, 25), async: top(A.pipes.async, 25), live: top(m, 30), cv: Object.entries(A.cv).map(x => [x[0], x[1][0], Math.round(x[1][1]), Math.round(x[1][2])]).sort((a, b) => b[2] - a[2]).slice(0, 20), ray: A.rayRead ? A.rayRead() : null, geo: top(A.geo, 25) }; });
   const list = (h, L) => { console.log('== ' + h); L.forEach(x => console.log('  ' + JSON.stringify(x))); };
