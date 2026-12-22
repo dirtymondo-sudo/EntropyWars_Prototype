@@ -6476,6 +6476,7 @@ parties) said the ZONES: a delayed blast is a fill + line + glow + skirt + icon 
   the owners' code find them. Every lit square was also drawn TWICE a plate (three draws a transparent double-sided material back then front): `forceSinglePass`.
 - **The room is asked once a shape** (`_hqBRHeld`): a draped plate asked for the battle room at every height sample.
 - Off, live: `window.EW_MARKS_APART = true` (the cube board is always apart). Counts `window._ewMarksStat`. Probe `playtest_marks.js` (one held clock, new / old / new; `playtest_onetwin_diff.py` compares).
+- **The name clash (PR #3053):** the join first shipped as a second `_zoneJoin` and replaced the older one (`_zoneJoin(parts, group, ro)`: spawn strips, light walls), so those were not drawn for about 15 minutes. The old way / new way pictures could not show it: both ran the same broken builder. A new function in this file: grep its name first, and compare one picture against main too.
 - A new zone or square builder: share the material and let the join find it; a material a piece is a draw a piece.
 
 ## THE DENT IN PLAIN NUMBERS (2026-12-22, the master plan's job 03; found in the census's LONG list: 300-700 ms pictures)
