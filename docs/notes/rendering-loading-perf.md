@@ -6486,3 +6486,21 @@ Each spell that dents the ground (`rebuildTerrain` > `_fieldDeformApply`) measur
 - `_fdMeasure(geo)`: the same sums in the same order on the raw arrays. Checked against three 0.186.1 on 29,241 points: every number the same to the bit, about 12 ms -> 2 ms. Not plain Float32 / not indexed / morphs = three's own way.
 - The paint's nodes are kept by number, not by a text name (`_fieldDeformMarks` `nodeDy`).
 - Off: `window.EW_DENT_SLOW`. For any other code that re-measures a big shape mid-fight: use `_fdMeasure`.
+
+## THE BADGE, NOT THE PLATE (2026-12-22, the master plan's job 03: the name plates; mondo's Atlantis match, rows 412-423)
+
+His rows: `fight: name plates` 3.2-9.2 ms a picture and about 18 plate sheets sent to the card a second, growing through the match. A badge whose glow never ends (the zodiac sign `tp-zodiac-on`, the sky event `tp-skyev-on`, FLOW STATE,
+the "strong" mark) made its whole plate be read, painted and sent ten times a second. That it is THIS on his PC is an inference from the rate; the cost of one repaint was timed in the cloud's Firefox (3-5 ms).
+
+- **The steps are kept** (`_pmPart`, `pm.keep`): a glow is a short loop, so each tenth of a second of it is drawn once on a small see-through sheet; what the plate paints before, between and after its badges is one sheet each
+  (`_pmSegDraw`). A step met again = those sheets laid on each other. Firefox, a standing Atlantis board: ten seconds of repaints 1,130 ms -> 47 ms (198 and 186 of them).
+- **Only the corner is sent** (`_ewSoftCvSetup`, `cv._ewSub`): `writeTexture` of the badge's rectangle. A whole paint sets `cv._ewWhole`; a texture that never had the sheet gets all of it (`cv._ewOn`).
+- **Who may** (`_pmPartsOf`): loops for ever, up to 4 s, whose keyframes only touch scale, opacity, filter or box shadow, on a badge with nothing in it. Anything else (the HP drain, a colour or layout animation, two loops on one badge) and
+  every change of the plate's markup, class, sheet or zoom step paints the whole plate as before.
+- **What stays kept:** the last five badges' steps, through HP drains and other whole paints, while the badge stands where it stood (0.03 px; the browser's layout wanders by 0.01).
+- **Who said "read every plate again"** (`_pmEpTells`): `<body data-cycle>` is written every second with the value it has, and `ew-board-busy` / `ew-board-cam` / `ew-eor` / `ew-deciding` flip with every camera move; each bumped `_pmEpoch`,
+  so every plate was read again. No plate rule names them, so they no longer count. A plate rule that names one of them must take its name out of `PM_EP_HUD`.
+- **A plate off the screen** waits with its animation (`_pmOut`); a real change is still painted there.
+- **A new plate badge that glows:** animate only scale / opacity / filter / box-shadow and leave it without child elements, or it costs a whole plate ten times a second.
+- Off: `window.EW_PLATE_WHOLE = true`. Counts `ThreeRenderer.libStats().plates`: parts, steps, off beside paints.
+- The first try repainted only the badge's corner in place: it saved little, because the badge's own glow is most of the paint. Draw a loop once instead.
