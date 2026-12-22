@@ -1197,6 +1197,10 @@ def main():
         print('[bake-outfit] %-24s %6d tris %5d KB  bones %d  hides %d skin indices' % (name, ntri, os.path.getsize(path) // 1024, len(bones), len(hid_base) if kind == 'outfit' else 0), flush=True)
         rows.append("['%s', '%s %s', '%s', %d]" % (name, a.label, 'hat' if kind == 'hat' else 'outfit', wear['cat'], wear['z']))
     print('EW_MH_WEAR rows: ' + ', '.join(rows))
+    # THE NECKLINES (2026-12-22): the collar over the neck, the skin on under it, no teeth (bake-necks.py; NECKS=0 leaves the raw cut)
+    if E('NECKS', 1) and os.path.exists(os.path.join(a.out, 'ewm_t2%s_outfit.glb' % a.name)):
+        import subprocess
+        subprocess.run([sys.executable, '-I', os.path.join(HERE, 'bake-necks.py'), '--bodies', a.bodies, '--src', a.out, '--out', a.out, '--only', a.name, '--gender', a.gender], check=True)
 
 
 def _ranges(idx):
