@@ -860,7 +860,14 @@ const RACE_ELEMENT_TYPE = {
     'chess piece': 'earth', 'mole man': 'earth', 'centaur': 'earth', 'nutcracker': 'earth',
     'hourglass girl': 'earth',
 };
-function raceElementType(race) { return (race && RACE_ELEMENT_TYPE[race]) || null; }
+/* TWO TYPES MAX (mondo 12-21: "units are not supposed to have 3 types. 2 max"): a race that already has two types gets no
+   element type; its row stays in the table (his call on the 48 two-type races is pending), only this read drops it. */
+function raceElementType(race) {
+    const el = (race && RACE_ELEMENT_TYPE[race]) || null;
+    if (!el) return null;
+    const p = (typeof RACE_PROFILES !== 'undefined') ? RACE_PROFILES[race] : null;
+    return (p && Array.isArray(p.types) && p.types.length >= 2) ? null : el;
+}
 // the ring's verdict for an element hitting an element type: 'weak' | 'resist' | null
 function elementRingAffinity(elType, element) {
     const i = ELEMENT_RING.indexOf(elType), j = ELEMENT_RING.indexOf(element);
@@ -2975,7 +2982,7 @@ const RACE_PROFILES = {
     },
     ghost: {
         label: 'Ghost',
-        types: ['anomaly', 'unholy']   // TYPE SPREAD 2026-10-27 (mondo): was types: ['human', 'anomaly']
+        types: ['anomaly']   /* TWO TYPES MAX (mondo 12-22): was [anomaly, unholy]; psychic is its element type (RACE_ELEMENT_TYPE) */   // TYPE SPREAD 2026-10-27 (mondo): was types: ['human', 'anomaly']
     },
     zombie: {
         label: 'Zombie',
@@ -2983,7 +2990,7 @@ const RACE_PROFILES = {
     },
     annunaki: {
         label: 'Annunaki',
-        types: ['alien', 'divine']   // TYPE SPREAD 2026-10-27 (mondo): was types: ['human', 'alien']
+        types: ['alien']   /* TWO TYPES MAX (mondo 12-22): was [alien, divine]; earth is its element type (RACE_ELEMENT_TYPE) */   // TYPE SPREAD 2026-10-27 (mondo): was types: ['human', 'alien']
     },
     skinwalker: {
         label: 'Skinwalker',
@@ -2991,7 +2998,7 @@ const RACE_PROFILES = {
     },
     werewolf: {
         label: 'Werewolf',
-        types: ['human', 'unholy']
+        types: ['human']   /* TWO TYPES MAX (mondo 12-22): was [human, unholy]; nature is its element type (RACE_ELEMENT_TYPE) */
     },
     gargoyle: {
         label: 'Gargoyle',
@@ -3015,7 +3022,7 @@ const RACE_PROFILES = {
     },
     antperson: {
         label: 'Antperson',
-        types: ['alien', 'anomaly']
+        types: ['anomaly']   /* TWO TYPES MAX (mondo 12-22): was [alien, anomaly]; poison is its element type (RACE_ELEMENT_TYPE) */
     },
     mothman: {
         label: 'Mothman',
@@ -3031,11 +3038,11 @@ const RACE_PROFILES = {
     },
     glitch: {
         label: 'Glitch',
-        types: ['tech', 'anomaly']
+        types: ['tech']   /* TWO TYPES MAX (mondo 12-22): was [tech, anomaly]; lightning is its element type (RACE_ELEMENT_TYPE) */
     },
     'machine elves': {
         label: 'Machine Elves',
-        types: ['alien', 'tech']
+        types: ['alien']   /* TWO TYPES MAX (mondo 12-22): was [alien, tech]; psychic is its element type (RACE_ELEMENT_TYPE) */
     },
     cyclops: {
         label: 'Cyclops',
@@ -3059,11 +3066,11 @@ const RACE_PROFILES = {
     },
     'fallen angel': {
         label: 'Fallen Angel',
-        types: ['divine', 'unholy']
+        types: ['unholy']   /* TWO TYPES MAX (mondo 12-22): was [divine, unholy]; wind is its element type (RACE_ELEMENT_TYPE) */
     },
     goatman: {
         label: 'Goatman',
-        types: ['anomaly', 'unholy']
+        types: ['unholy']   /* TWO TYPES MAX (mondo 12-22): was [anomaly, unholy]; metal is its element type (RACE_ELEMENT_TYPE) */
     },
     halfdemon: {
         label: 'Halfdemon',
@@ -3076,7 +3083,7 @@ const RACE_PROFILES = {
     },
     nephilim: {
         label: 'Nephilim',
-        types: ['divine', 'human']
+        types: ['divine']   /* TWO TYPES MAX (mondo 12-22): was [divine, human]; blood is its element type (RACE_ELEMENT_TYPE) */
     },
     vampire: {
         label: 'Vampire',
@@ -3172,7 +3179,7 @@ const RACE_PROFILES = {
     },
     'boltzmann brain': {   // 2026-11-17 THE NEW RACES 2 (mondo picked it from the zone characters)
         label: 'Floating Brain',   // mondo 11-17: renamed from Boltzmann Brain (the id stays 'boltzmann brain')
-        types: ['alien', 'anomaly']
+        types: ['alien']   /* TWO TYPES MAX (mondo 12-22): was [alien, anomaly]; psychic is its element type (RACE_ELEMENT_TYPE) */
     },
     'wendigo': {   // 2026-11-17 THE NEW RACES 2 (mondo picked it from the zone characters)
         label: 'Wendigo',
@@ -3188,7 +3195,7 @@ const RACE_PROFILES = {
     },
     'hacker': {   // 2026-11-19 THE NEW RACES 4 (mondo picked the model, OK'd the kit 11-19)
         label: 'Hacker',
-        types: ['human', 'tech']
+        types: ['tech']   /* TWO TYPES MAX (mondo 12-22): was [human, tech]; lightning is its element type (RACE_ELEMENT_TYPE) */
     },
     'monk': {   // 2026-11-19 THE NEW RACES 4 (mondo picked the model, OK'd the kit 11-19)
         label: 'Monk',
@@ -3224,7 +3231,7 @@ const RACE_PROFILES = {
     },
     'centaur': {   // 2026-11-24 THE CENTAUR (mondo: "centaurs", a male and a female): half human, half horse
         label: 'Centaur',
-        types: ['human', 'anomaly']
+        types: ['anomaly']   /* TWO TYPES MAX (mondo 12-22): was [human, anomaly]; earth is its element type (RACE_ELEMENT_TYPE) */
     },
     'weatherman': {   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR: one race, like the Streamer + the E-Girl: the male is the Weatherman, the female the News Anchor, every spell their own (RACE_GENDER_SPELLS)
         label: 'Weatherman',
@@ -3250,7 +3257,7 @@ const RACE_PROFILES = {
     },
     'hollow': {   // 2026-11-23 THE HOLLOW (mondo approved the plan + the name)
         label: 'The Hollow',
-        types: ['anomaly', 'alien']
+        types: ['anomaly']   /* TWO TYPES MAX (mondo 12-22): was [anomaly, alien]; psychic is its element type (RACE_ELEMENT_TYPE) */
     },
     'sophia': {   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change)
         label: 'Sophia',
@@ -3269,11 +3276,11 @@ const RACE_PROFILES = {
         labelMale: 'Archon Warden',
         labelFemale: 'Archon Jailer',
         coats: { male: '⛓', female: '🗝' },
-        types: ['divine', 'anomaly']
+        types: ['divine']   /* TWO TYPES MAX (mondo 12-22): was [divine, anomaly]; metal is its element type (RACE_ELEMENT_TYPE) */
     },
     'interface': {   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit)
         label: 'The Interface',
-        types: ['human', 'tech']
+        types: ['tech']   /* TWO TYPES MAX (mondo 12-22): was [human, tech]; lightning is its element type (RACE_ELEMENT_TYPE) */
     },
     'artist': {   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass)
         label: 'The Artist',
@@ -3305,7 +3312,7 @@ const RACE_PROFILES = {
     },
     'rider': {   // 2026-11-30 HYPERBOLEA'S BEASTS (mondo's picks 1 + 3: the tribe's man and woman on the feathered raptor)
         label: 'Rider',
-        types: ['human', 'anomaly']
+        types: ['anomaly']   /* TWO TYPES MAX (mondo 12-22): was [human, anomaly]; nature is its element type (RACE_ELEMENT_TYPE) */
     },
     'mammoth': {   // 2026-11-30 HYPERBOLEA'S BEASTS (mondo's pick 5: the red woolly mammoth with the tribe's saddle)
         label: 'Mammoth',
@@ -3355,7 +3362,7 @@ const RACE_PROFILES = {
     },
     'deep sea diver': {   // 2026-11-19 THE PHARAOH + THE DEEP SEA DIVER (mondo's concepts round)
         label: 'Deep Sea Diver',
-        types: ['human', 'tech']
+        types: ['tech']   /* TWO TYPES MAX (mondo 12-22): was [human, tech]; water is its element type (RACE_ELEMENT_TYPE) */
     },
     'gladiator': {   // 2026-11-19 THE COMING RACES (mondo picked the models, OK'd the kit 11-19)
         label: 'Gladiator',
@@ -3368,7 +3375,7 @@ const RACE_PROFILES = {
     'jellyfish ufo': {   // 2026-11-19 THE COMING RACES (mondo: "jellyfish UFO looking things", another jellyfish species, their fighter class; OK'd the kit 11-19)
         label: 'Jellyfish UFO',
         labelMale: 'Jellyfish UFO', labelFemale: 'Deep Sea Crown', coats: { male: '\u{1F6F8}', female: '\u{1F451}' },   // THE COATS (mondo 11-28): the deep sea crown is its other look, on the female side like the Bear's polar coat
-        types: ['anomaly', 'tech']   // mondo 11-19: NOT a UFO (the Grey is that); an advanced, sentient jellyfish species that lives underwater
+        types: ['anomaly']   /* TWO TYPES MAX (mondo 12-22): was [anomaly, tech]; lightning is its element type (RACE_ELEMENT_TYPE) */   // mondo 11-19: NOT a UFO (the Grey is that); an advanced, sentient jellyfish species that lives underwater
     },
     'bear': {   // 2026-11-23 THE COMING RACES 2 — one race: the grizzly, with the polar bear as its look (mondo 11-23)
         label: 'Bear',
@@ -3391,7 +3398,7 @@ const RACE_PROFILES = {
         labelMale: 'Demiurge Armoured',
         labelFemale: 'Demiurge Cosmic',
         coats: { male: '⚔', female: '✦' },
-        types: ['divine', 'anomaly']
+        types: ['divine']   /* TWO TYPES MAX (mondo 12-22): was [divine, anomaly]; metal is its element type (RACE_ELEMENT_TYPE) */
     },
     'abomination': {   // 2026-11-23 THE ABOMINATION (mondo OK'd the kit + the name)
         label: 'Abomination',
@@ -3403,7 +3410,7 @@ const RACE_PROFILES = {
     },
     'monarch': {   // 2026-11-23 THE COMING RACES 2 — the MK-Ultra sleeper agent of the D.U.M.B.
         label: 'Monarch',
-        types: ['human', 'anomaly']   // 2026-11-23 THE MONARCH (mondo OK'd the kit): a woman the D.U.M.B. reprogrammed
+        types: ['anomaly']   /* TWO TYPES MAX (mondo 12-22): was [human, anomaly]; psychic is its element type (RACE_ELEMENT_TYPE) */   // 2026-11-23 THE MONARCH (mondo OK'd the kit): a woman the D.U.M.B. reprogrammed
     },
     'monster truck': {   // 2026-11-27 THE NEW CHARACTERS (models in, kit not yet: the spell thread sets the type for good) — a living truck
         label: 'Monster Truck',
@@ -3509,7 +3516,7 @@ const RACE_PROFILES = {
     },
     'haunted doll': {   // 2026-11-17 THE HAUNTED DOLL (mondo approved the kit)
         label: 'Haunted Doll',
-        types: ['anomaly', 'unholy']
+        types: ['anomaly']   /* TWO TYPES MAX (mondo 12-22): was [anomaly, unholy]; psychic is its element type (RACE_ELEMENT_TYPE) */
     },
     'lifeguard': {   // 2026-11-16 THE NEW RACES (mondo asked for a female lifeguard)
         label: 'Lifeguard',
@@ -3521,7 +3528,7 @@ const RACE_PROFILES = {
     },
     'atlantean': {
         label: 'Atlantean',
-        types: ['human', 'anomaly']
+        types: ['anomaly']   /* TWO TYPES MAX (mondo 12-22): was [human, anomaly]; water is its element type (RACE_ELEMENT_TYPE) */
     },
     'dinosaur': {
         label: 'Dinosaur',
@@ -3529,7 +3536,7 @@ const RACE_PROFILES = {
     },
     'dragon': {
         label: 'Dragon',
-        types: ['unholy', 'anomaly']
+        types: ['unholy']   /* TWO TYPES MAX (mondo 12-22): was [unholy, anomaly]; fire is its element type (RACE_ELEMENT_TYPE) */
     },
     'ghoul': {
         label: 'Ghoul',
@@ -3541,7 +3548,7 @@ const RACE_PROFILES = {
     },
     'kaiju': {
         label: 'Kaiju',
-        types: ['unholy', 'tech']
+        types: ['unholy']   /* TWO TYPES MAX (mondo 12-22): was [unholy, tech]; fire is its element type (RACE_ELEMENT_TYPE) */
     },
     'kraken': {
         label: 'Kraken',
@@ -3562,11 +3569,11 @@ const RACE_PROFILES = {
     },
     'shaman': {
         label: 'Shaman',
-        types: ['human', 'anomaly']
+        types: ['anomaly']   /* TWO TYPES MAX (mondo 12-22): was [human, anomaly]; psychic is its element type (RACE_ELEMENT_TYPE) */
     },
     'mad scientist': {
         label: 'Mad Scientist',
-        types: ['tech', 'unholy']   // TYPE SPREAD 2026-10-27 (mondo): was types: ['human', 'tech']
+        types: ['tech']   /* TWO TYPES MAX (mondo 12-22): was [tech, unholy]; poison is its element type (RACE_ELEMENT_TYPE) */   // TYPE SPREAD 2026-10-27 (mondo): was types: ['human', 'tech']
     },
     'cowboy': {
         label: 'Cowboy',
@@ -3577,7 +3584,7 @@ const RACE_PROFILES = {
     'men in black': {
         label: 'Men in Slacks',
         labelMale: 'Man in Slacks',
-        types: ['tech', 'anomaly']   // TYPE SPREAD 2026-10-27 (mondo): was types: ['human', 'tech']
+        types: ['tech']   /* TWO TYPES MAX (mondo 12-22): was [tech, anomaly]; lightning is its element type (RACE_ELEMENT_TYPE) */   // TYPE SPREAD 2026-10-27 (mondo): was types: ['human', 'tech']
     },
     /* THE SPY (mondo 2026-10-27: "the female spy is supposed to be a different race from the men in black ... 2 totally
        different characters"). She was the men in black's female form (labelFemale 'Spy', 2026-10-25: a James Bond spy,
@@ -3585,15 +3592,15 @@ const RACE_PROFILES = {
        are the cryptid agents, male only. */
     'spy': {
         label: 'Spy',
-        types: ['human', 'tech']   // 2026-10-27 — the bond girl; Barbarella's pair
+        types: ['human']   /* TWO TYPES MAX (mondo 12-22): was [human, tech]; metal is its element type (RACE_ELEMENT_TYPE) */   // 2026-10-27 — the bond girl; Barbarella's pair
     },
     'telepath': {
         label: 'Telepath',
-        types: ['human', 'anomaly']
+        types: ['anomaly']   /* TWO TYPES MAX (mondo 12-22): was [human, anomaly]; psychic is its element type (RACE_ELEMENT_TYPE) */
     },
     'marksman': {
         label: 'Marksman',
-        types: ['human', 'tech']
+        types: ['human']   /* TWO TYPES MAX (mondo 12-22): was [human, tech]; metal is its element type (RACE_ELEMENT_TYPE) */
     },
     'priest': {
         label: 'Priest',
@@ -3617,7 +3624,7 @@ const RACE_PROFILES = {
        anomaly (people who work at right angles) (D5). */
     'door agent': {
         label: 'DOOR Agent',
-        types: ['human', 'anomaly']
+        types: ['anomaly']   /* TWO TYPES MAX (mondo 12-22): was [human, anomaly]; psychic is its element type (RACE_ELEMENT_TYPE) */
     },
     /* THE 2026-09-21 BATCH (the user's three Meshy rigs): the POLICE OFFICER
        (Disaster City's own law — human, TIME: the badge is a schedule), the
@@ -3638,7 +3645,7 @@ const RACE_PROFILES = {
     'jellyfish': {
         label: 'Jellyfish',
         labelMale: "Lion's Mane", labelFemale: 'Sea Nettle', coats: { male: '\u{1F981}', female: '\u{1F33F}' },   // THE COATS (mondo 11-28): two real species, no woman; the sea nettle sits on the female side like the Bear's polar coat
-        types: ['anomaly', 'alien']
+        types: ['anomaly']   /* TWO TYPES MAX (mondo 12-22): was [anomaly, alien]; water is its element type (RACE_ELEMENT_TYPE) */
     },
     'cult leader': {
         label: 'Cult Leader',
@@ -3649,7 +3656,7 @@ const RACE_PROFILES = {
        on the crowd: sonic hits, the encore, the spotlight, the stadium show. */
     'popstar': {
         label: 'Popstar',
-        types: ['human', 'anomaly']
+        types: ['human']   /* TWO TYPES MAX (mondo 12-22): was [human, anomaly]; sonic is its element type (RACE_ELEMENT_TYPE) */
     },
     /* THE 2026-09-30 BATCH (the user's Meshy uploads, Races/<race>/) */
     'starfish': {
@@ -3662,7 +3669,7 @@ const RACE_PROFILES = {
     },
     'bee queen': {
         label: 'Bee Queen',
-        types: ['alien', 'anomaly']
+        types: ['anomaly']   /* TWO TYPES MAX (mondo 12-22): was [alien, anomaly]; poison is its element type (RACE_ELEMENT_TYPE) */
     },
     'professor': {
         label: 'Professor',
@@ -3687,7 +3694,7 @@ const RACE_PROFILES = {
     },
     'crystal guardian': {
         label: 'Crystal Guardian',
-        types: ['anomaly', 'divine']
+        types: ['divine']   /* TWO TYPES MAX (mondo 12-22): was [anomaly, divine]; earth is its element type (RACE_ELEMENT_TYPE) */
     },
     'jack o lantern': {
         label: 'Jack-o\'-Lantern',
@@ -3712,7 +3719,7 @@ const RACE_PROFILES = {
     /* THE 2026-09-30 BATCH (the user's Meshy uploads, Races/<race>/) */
     'astronaut': {
         label: 'Astronaut',
-        types: ['human', 'tech']
+        types: ['tech']   /* TWO TYPES MAX (mondo 12-22): was [human, tech]; metal is its element type (RACE_ELEMENT_TYPE) */
     },
     'krampus': {
         label: 'Krampus',
@@ -3751,7 +3758,7 @@ const RACE_PROFILES = {
     },
     'flesheater': {
         label: 'Flesheater',
-        types: ['anomaly', 'unholy']
+        types: ['anomaly']   /* TWO TYPES MAX (mondo 12-22): was [anomaly, unholy]; blood is its element type (RACE_ELEMENT_TYPE) */
     },
     'mime': {
         label: 'Mime',
@@ -3803,7 +3810,7 @@ const RACE_PROFILES = {
         label: 'Sorcerer',
         labelMale: 'Sorcerer',
         labelFemale: 'Sorceress',
-        types: ['human', 'anomaly']
+        types: ['anomaly']   /* TWO TYPES MAX (mondo 12-22): was [human, anomaly]; ice is its element type (RACE_ELEMENT_TYPE) */
     },
     'fortune teller': {
         label: 'Fortune Teller',
@@ -3812,15 +3819,15 @@ const RACE_PROFILES = {
 
     'barbarella': {
         label: 'Barbarella',
-        types: ['human', 'tech']   // TYPE SPREAD 2026-10-27 (mondo): was types: ['human', 'anomaly']
+        types: ['tech']   /* TWO TYPES MAX (mondo 12-22): was [human, tech]; sonic is its element type (RACE_ELEMENT_TYPE) */   // TYPE SPREAD 2026-10-27 (mondo): was types: ['human', 'anomaly']
     },
     'black goo': {
         label: 'Black Goo',
-        types: ['unholy', 'alien']   // TYPE SPREAD 2026-10-27 (mondo): was types: ['anomaly', 'unholy']
+        types: ['unholy']   /* TWO TYPES MAX (mondo 12-22): was [unholy, alien]; poison is its element type (RACE_ELEMENT_TYPE) */   // TYPE SPREAD 2026-10-27 (mondo): was types: ['anomaly', 'unholy']
     },
     'golem': {
         label: 'Golem',
-        types: ['human', 'divine']
+        types: ['divine']   /* TWO TYPES MAX (mondo 12-22): was [human, divine]; earth is its element type (RACE_ELEMENT_TYPE) */
     },
     'honda civic': {
         label: 'Sedan',
@@ -3828,11 +3835,11 @@ const RACE_PROFILES = {
     },
     'ice queen': {
         label: 'Ice Queen',
-        types: ['divine', 'anomaly']
+        types: ['anomaly']   /* TWO TYPES MAX (mondo 12-22): was [divine, anomaly]; ice is its element type (RACE_ELEMENT_TYPE) */
     },
     'juggernaut': {
         label: 'Juggernaut',
-        types: ['unholy', 'human']
+        types: ['human']   /* TWO TYPES MAX (mondo 12-22): was [unholy, human]; metal is its element type (RACE_ELEMENT_TYPE) */
     },
     'ki fighter': {
         label: 'Ki Fighter',
@@ -3850,7 +3857,7 @@ const RACE_PROFILES = {
     },
     'minotaur': {
         label: 'Minotaur',
-        types: ['unholy', 'human']
+        types: ['human']   /* TWO TYPES MAX (mondo 12-22): was [unholy, human]; nature is its element type (RACE_ELEMENT_TYPE) */
     },
     'necromancer': {
         label: 'Necromancer',
@@ -3860,7 +3867,7 @@ const RACE_PROFILES = {
     },
     'occulus': {
         label: 'Occulus',
-        types: ['alien', 'divine']   // TYPE SPREAD 2026-10-27 (mondo): was types: ['anomaly', 'divine']
+        types: ['alien']   /* TWO TYPES MAX (mondo 12-22): was [alien, divine]; psychic is its element type (RACE_ELEMENT_TYPE) */   // TYPE SPREAD 2026-10-27 (mondo): was types: ['anomaly', 'divine']
     },
     'quarterback': {
         label: 'Quarterback',
@@ -3872,7 +3879,7 @@ const RACE_PROFILES = {
     },
     'santa clause': {
         label: 'Santa Clause',
-        types: ['divine', 'anomaly']
+        types: ['divine']   /* TWO TYPES MAX (mondo 12-22): was [divine, anomaly]; ice is its element type (RACE_ELEMENT_TYPE) */
     },
     'super sentai': {
         label: 'Super Sentai',
@@ -3880,7 +3887,7 @@ const RACE_PROFILES = {
     },
     'symbiote': {
         label: 'Symbiote',
-        types: ['unholy', 'alien']   // TYPE SPREAD 2026-10-27 (mondo): was types: ['unholy', 'anomaly']
+        types: ['unholy']   /* TWO TYPES MAX (mondo 12-22): was [unholy, alien]; poison is its element type (RACE_ELEMENT_TYPE) */   // TYPE SPREAD 2026-10-27 (mondo): was types: ['unholy', 'anomaly']
     },
     'valkraye': {
         label: 'Valkraye',
