@@ -6413,3 +6413,18 @@ copies or a live prop is on the card twice). Picture: the same but cars, clouds 
 
 What is left in the scene on foot (4,180): far files 1,600 (111 squares in view, each its own draws: the next cut is joining far squares
 into blocks), near files' walls 630, tables of copies about 850, the game's own live pieces 670 + 300. Still not the plan's 400.
+
+## THE SHORT SIGHT LIST (2026-12-22, the master plan's job 03: a fight's busy minutes)
+
+mondo's match (beacon rows 347-354): 33 FPS while the board stood still, 27 to 16 once units acted, gaps of 0.5-1.3 s.
+Probe: `EW_PROBE_GL=webgpu node playtest_action.js` (the AI plays both seats; long timers + frames, pipelines in / off the frame, canvases read back, sight rays).
+
+- **What blocks the view** (three-renderer.js `_osRead` / `_osAdd` / `_osLine`, used by `_occComputeBlockers`): a reading walked the whole board with three's `intersectObjects` for every
+  sight line (9 bodies x 5 lines in a shot, every other frame). Now one walk a reading keeps each piece, its world ball and its root; a line asks only pieces whose ball it passes and whose root is
+  not found yet. Same roots (1,730 readings both ways, 0 apart). Pieces with a raycast of their own are still asked each line. Off `window.EW_OCC_LONG_LIST`; counts `ThreeRenderer.sightList()`.
+- **A fight's pipelines off the frame**: `updateForRender`'s async path was the walk's only; now also a fight's scene after its first 600 ms (`L.on`). A caster whose pipeline is still being made sits
+  the frame out and `_shadowsDirty` draws the shadows again when it lands. Off `window.EW_SYNC_FIGHT_PIPES`.
+- **The CPU's beams** (ai.js `_bestLineAimAI`): `getLineForecast` (it copies the board) runs only for headings with a live seen enemy within one step of the spine. Same choices.
+- **The beacon**: parts `fight: units + turns / what blocks the view / rings + fog + pulses / moving bodies / effects + weather / camera + hover / name plates` (26 parts sent, was 18); a dip's worst
+  frame split `wj` JS, `wt` timers, `wo` outside the page, `wl` model landings.
+- Left, seen in the profile: a name plate's repaint costs ~3 ms (`_pmPaint` read back), `_menuFreeArea` asks the page's layout, the CPU's forecasts (`_fcRatio`, the round's race clocks).
