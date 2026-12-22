@@ -36,19 +36,19 @@
   "why": "optimizer kept the original (under 5 % gain)"
  },
  "Assets/characters/creator/wear/ewm_t2amazon_outfit.glb": {
-  "size": 543552,
+  "size": 543560,
   "why": "optimizer kept the original (under 5 % gain)"
  },
  "Assets/characters/creator/wear/ewm_t2angel_outfit.glb": {
-  "size": 934868,
+  "size": 942644,
   "why": "optimizer kept the original (under 5 % gain)"
  },
  "Assets/characters/creator/wear/ewm_t2barbarian_outfit.glb": {
-  "size": 597324,
+  "size": 596604,
   "why": "optimizer kept the original (under 5 % gain)"
  },
  "Assets/characters/creator/wear/ewm_t2barbarianf_outfit.glb": {
-  "size": 578572,
+  "size": 578400,
   "why": "optimizer kept the original (under 5 % gain)"
  },
  "Assets/characters/creator/wear/ewm_t2bunnygirl_hat.glb": {
@@ -56,7 +56,7 @@
   "why": "optimizer kept the original (under 5 % gain)"
  },
  "Assets/characters/creator/wear/ewm_t2bunnygirl_outfit.glb": {
-  "size": 743924,
+  "size": 749320,
   "why": "optimizer kept the original (under 5 % gain)"
  },
  "Assets/characters/creator/wear/ewm_t2catgirl_hat.glb": {
@@ -84,7 +84,7 @@
   "why": "optimizer kept the original (under 5 % gain)"
  },
  "Assets/characters/creator/wear/ewm_t2kingarthur_outfit.glb": {
-  "size": 906396,
+  "size": 904652,
   "why": "optimizer kept the original (under 5 % gain)"
  },
  "Assets/characters/creator/wear/ewm_t2marksmanf_hat.glb": {
