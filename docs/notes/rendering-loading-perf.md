@@ -6470,7 +6470,7 @@ shape lost its BVH and THE TREE COMES BACK held it without one for 0.5-8 s, so e
 His rows 393-398 (Atlantis, the build before THE TREE FOLLOWS THE GROUND): 12-21 FPS, `gq.dc` 152-275, classic draws 12-19 ms. The guess was the units' bodies; the census (`CENSUS=1 playtest_action.js`, his map and
 parties) said the ZONES: a delayed blast is a fill + line + glow + skirt + icon a tile, about half of the scene's draws late in the fight.
 
-- **The zones** (`_zoneJoin`, after each zone and each delayed blast in `_syncWeatherOverlays`): the pieces that share a map, blending, order and pulse are one mesh; colour and strength sit on the corners (RGBA). Icons that breathe have
+- **The zones** (`_markZoneJoin`, after each zone and each delayed blast in `_syncWeatherOverlays`): the pieces that share a map, blending, order and pulse are one mesh; colour and strength sit on the corners (RGBA). Icons that breathe have
   their corners rewritten (`_zoneIconsBreathe`). Rims and rings: `_markGroupJoin`.
 - **The lit squares** (`_hlJoinTick`, `setOverlay`, `_glowAddEntry`): squares sharing one material are one mesh + one see-through twin + one ice backing. The squares themselves stay in `highlightGroup` with an empty layer mask, so the picker and
   the owners' code find them. Every lit square was also drawn TWICE a plate (three draws a transparent double-sided material back then front): `forceSinglePass`.
