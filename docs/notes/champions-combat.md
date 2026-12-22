@@ -8005,3 +8005,8 @@ affinity rows go.
 - The chip: `ElemTypeChip` (element icon + name, ELEMENT_TYPE_COLORS) beside the type badges in the party builder (ident, stage
   card, locker name bar) and the battle panel (hud.js hrlg-typerow). Races without a row show none (he picks theirs later).
 - Not done yet: the Data Panel race editor field for the element type (edit RACE_ELEMENT_TYPE in data.js for now).
+- THE ELEMENT BADGE (12-21, mondo: "the elements need type badges just like the original 6, in all of the places the type badges show
+  up"): the element type is one more solid pill after the type badges, the same look (hud.js ElemTypeChip = typeBadgeStyle;
+  ui.js _elemTypeBadgeHtml; data.js elementBadgeColor = the spell element badge colours). Where: the battle panel (hrlg-typerow + the
+  deck badges), the quick card (hrlg-qtypes / qp-types), the unit card (DeckUnitCard), the 3D nameplates (three-renderer tp-types,
+  both builders), the roster lists (renderTypeBadges with the race), the codex dossier, the party builder. A new type-badge row adds it.

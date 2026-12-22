@@ -31652,6 +31652,9 @@ const ThreeRenderer = (function () {
                 var tAbbr = TYPE_ABBR[tKey] || tKey.substring(0,3).toUpperCase();
                 tParts.push('<span class="tp-type tp-type-' + tKey + '">' + tAbbr + '</span>');
             }
+            /* THE ELEMENT BADGE (12-21): the element type as one more pill */
+            var _tpEl = (typeof raceElementType === 'function') ? raceElementType(unit.race) : null;
+            if (_tpEl) tParts.push('<span class="tp-type tp-type-el" style="background:' + elementBadgeColor(_tpEl) + '">' + _tpEl.charAt(0).toUpperCase() + _tpEl.slice(1) + '</span>');
             typeHtml = '<div class="tp-types">' + tParts.join('') + '</div>';
         }
 
@@ -31794,6 +31797,9 @@ const ThreeRenderer = (function () {
                 var tAbbr = TYPE_ABBR[tKey] || tKey.substring(0, 3).toUpperCase();
                 tParts.push('<span class="tp-type tp-type-' + tKey + '">' + tAbbr + '</span>');
             }
+            /* THE ELEMENT BADGE (12-21): the element type as one more pill */
+            var _tpEl = (typeof raceElementType === 'function') ? raceElementType(su.race) : null;
+            if (_tpEl) tParts.push('<span class="tp-type tp-type-el" style="background:' + elementBadgeColor(_tpEl) + '">' + _tpEl.charAt(0).toUpperCase() + _tpEl.slice(1) + '</span>');
             typeHtml = '<div class="tp-types">' + tParts.join('') + '</div>';
         }
 
