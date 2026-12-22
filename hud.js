@@ -4217,19 +4217,12 @@ function _hrlgMpPreviewChip(u, cls) {
    badges on every unit card (mine and the opponent's). `u.ulv` is stamped at the match's start (battle.js _mlStampUnit)
    and rides the host's snapshots; a unit without one (a CPU's) draws nothing. An <em>, so the UI Maker's type-badge
    part (`> span`) leaves it alone. */
-function ElemTypeChip({ race, size }) {
-  /* THE ELEMENT TYPES (mondo 12-21): the unit's element type beside its type badge(s); null for a race without one */
+function ElemTypeChip({ race }) {
+  /* THE ELEMENT BADGE (mondo 12-21): the unit's element type as a type badge, the same solid pill as TypeChip */
   const el = (race && typeof raceElementType === 'function') ? raceElementType(race) : null;
   if (!el) return null;
-  const c = (typeof ELEMENT_TYPE_COLORS !== 'undefined' && ELEMENT_TYPE_COLORS[el]) || '#cfd6ea';
-  const fs = size || 10;
-  const url = (typeof elementIconUrl === 'function') ? elementIconUrl(el) : null;
-  const emoji = (typeof ELEMENT_ICONS !== 'undefined' && ELEMENT_ICONS[el]) || '';
-  return h('span', { className: 'ew-eltype-chip', title: 'Element type: ' + el + ' (its own element spells get STAB on the element part)',
-    style: { display:'inline-flex', alignItems:'center', gap:3, fontFamily:'DotGothic16, monospace', fontSize:fs, fontWeight:700, letterSpacing:'0.12em', textTransform:'uppercase', lineHeight:1.3, color:c, padding: fs >= 11 ? '3px 9px 3px 6px' : '2px 7px 2px 5px', border:`1px solid ${c}aa`, background:`linear-gradient(${c}22,${c}22), rgba(9,11,17,0.82)`, textShadow:'0 1px 2px rgba(0,0,0,0.85)', clipPath:'polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px)' } },
-    url ? h('img', { src: url, alt: '', draggable: false, style: { width: fs + 4, height: fs + 4, objectFit: 'contain' },
-      onError: (e) => { const sp = document.createElement('span'); sp.textContent = emoji; e.target.replaceWith(sp); } }) : emoji,
-    el);
+  const base = (typeof elementBadgeColor === 'function') ? elementBadgeColor(el) : (ELEM_BADGE_COLORS[el] || EW.inkMute);
+  return h('span', { className: 'ew-type-chip ew-eltype-chip', title: 'Element type: ' + el, style: typeBadgeStyle(base, { text: base, fontSize: 8 }) }, el.toUpperCase());
 }
 function _mlChipEl(u) {
   /* THE STORY LEVEL PLATE (mondo 2026-11-25): a story fight shows the unit's level here, mastery is PvP only */
@@ -4265,7 +4258,7 @@ function _hrlgQuickVitals(panelKey) {
   return h('div', { key: 'qv', className: 'hrlg-qvitals' + (ally ? ' ally' : ' enemy') },
     /* the clicked unit's TYPE badge(s) — the matchup intel, first thing under the name (the user 2026-10-07) */
     ((u.types && u.types.length) || _mlChipEl(u)) ? h('div', { className: 'hrlg-qtypes' },
-      (u.types || []).slice(0, 2).map(t => h(TypeChip, { key: t, name: t })), _mlChipEl(u)) : null,
+      (u.types || []).slice(0, 2).map(t => h(TypeChip, { key: t, name: t })), h(ElemTypeChip, { key: 'el', race: u.race }), _mlChipEl(u)) : null,
     h('div', { className: 'hrlg-qv-row' },
       h('span', { className: 'hrlg-qv-lbl' }, 'HP'),
       h('span', { className: 'hrlg-thp' },
@@ -4574,7 +4567,7 @@ function _hrlgQuickCard(key, title, qv) {
     qv,
     /* the type badges' own spot (UI Maker: under / on the portrait) — the copy in the bars hides then */
     qu && ((qu.types && qu.types.length) || _mlChipEl(qu)) ? h('div', { className: 'hrlg-qp-types' },
-      (qu.types || []).slice(0, 2).map(t => h(TypeChip, { key: t, name: t })), _mlChipEl(qu)) : null,
+      (qu.types || []).slice(0, 2).map(t => h(TypeChip, { key: t, name: t })), h(ElemTypeChip, { key: 'el', race: qu.race }), _mlChipEl(qu)) : null,
     _hrlgQuickStats(key),
   );
 }
@@ -4868,7 +4861,7 @@ function DeckUnitCard({ ukey, actor, terrain, btns }) {
     h('div', { className: 'ewd-umain' },
       h('div', { className: 'ewd-uhead' },
         h('span', { className: 'hrlg-name ewd-uname' }, _ewdUnitName(u)),
-        (u.types || []).slice(0, 2).map(t => h(TypeChip, { key: t, name: t })), _mlChipEl(u),
+        (u.types || []).slice(0, 2).map(t => h(TypeChip, { key: t, name: t })), h(ElemTypeChip, { key: 'el', race: u.race }), _mlChipEl(u),
         h('span', { className: 'ewd-coord' }, where.filter(Boolean).join(' · '))),
       qv),
     h('div', { className: 'ewd-ulow' }, _hrlgQuickStats(qk)),
@@ -5520,7 +5513,7 @@ function HorologeMenu({ view, panels, fc, roman, unitName, subLine, unitTypes, p
             }, 'ⓘ', isPad ? null : kbd('I', true))),
           h('div', { className: 'ewd-badges' },
             (subLine && !heroHide.sub) ? h('span', { className: 'ewd-lv' }, subLine) : null,
-            (unitTypes || []).map(t => h(TypeChip, { key: t, name: t })), _mlChipEl(apUnit),
+            (unitTypes || []).map(t => h(TypeChip, { key: t, name: t })), h(ElemTypeChip, { key: 'el', race: apUnit && apUnit.race }), _mlChipEl(apUnit),
             (statusChips || []).map(c => h('span', {
               key: c.key, className: 'hrlg-schip' + (c.kind ? ' ' + c.kind : ''),
               style: c.bg ? { background: c.bg } : undefined, title: c.title || undefined,
@@ -5717,7 +5710,7 @@ function HorologeMenu({ view, panels, fc, roman, unitName, subLine, unitTypes, p
       /* the unit's TYPE badge(s) — same canonical chips the target rows
          wear, so the player's own matchup profile reads at a glance */
       ((unitTypes && unitTypes.length) || _mlChipEl(apUnit)) ? h('div', { className: 'hrlg-typerow' },
-        (unitTypes || []).map(t => h(TypeChip, { key: t, name: t })), h(ElemTypeChip, { key: 'el', race: apUnit && apUnit.race, size: 8 }), _mlChipEl(apUnit),
+        (unitTypes || []).map(t => h(TypeChip, { key: t, name: t })), h(ElemTypeChip, { key: 'el', race: apUnit && apUnit.race }), _mlChipEl(apUnit),
       ) : null,
       /* HP/MP vitals directly under the portrait, then AP under those —
          the reading order the player actually wants. */

@@ -805,8 +805,12 @@ const RACE_ELEMENT_AFFINITY = {
 const ELEMENT_RING = ['lightning', 'water', 'fire', 'ice', 'wind', 'poison', 'metal', 'nature', 'blood', 'psychic', 'sonic', 'earth'];
 const ELEMENT_STAB_MULT = 1.25;
 // the element type chip's colour (party builder, battle panel, unit card)
-const ELEMENT_TYPE_COLORS = { fire: '#ff6a3d', ice: '#8fe3ff', lightning: '#ffe24a', water: '#3fa0ff', poison: '#9be04a', earth: '#c08a4a',
-    wind: '#b8f0d8', nature: '#4fc65a', psychic: '#d070ff', sonic: '#ff8fd0', blood: '#e0304a', metal: '#b8c0cc' };
+const ELEMENT_TYPE_COLORS = { fire: '#ff8a5c', ice: '#8fd8ff', lightning: '#ffd94f', water: '#58a8ff', poison: '#9fe060', earth: '#c8a06a',
+    wind: '#a8e0d8', nature: '#7cd08a', psychic: '#ff8fd0', sonic: '#b8c8e8', blood: '#ff6a7a', metal: '#b0b8c0' };   // = hud.js ELEM_BADGE_COLORS (the spell element badges)
+/* THE ELEMENT BADGE (mondo 12-21: "the elements need type badges just like the original 6, in all of the places the type badges
+   show up"): every type-badge row draws the unit's element type as one more solid pill after its types. The one read for a row:
+   unitBadgeTypes(unit) = [...types, element type] with the element marked by elementTypeOf. */
+function elementBadgeColor(el) { return (el && ELEMENT_TYPE_COLORS[el]) || '#cfd6ea'; }
 const RACE_ELEMENT_TYPE = {
     // lightning
     'men in black': 'lightning', 'glitch': 'lightning', 'droid': 'lightning', 'hacker': 'lightning',
@@ -31459,7 +31463,7 @@ Object.assign(window, {
   ELEMENT_ICONS, ELEMENT_ICON_BASE, ELEMENT_ICON_FILES, elementIconUrl, elementIconHtml,
   ELEMENTAL_STATUS, ELEMENT_RIDER_STATUS, statusAffinityElement,
   RACE_ELEMENT_AFFINITY, getRaceElementAffinity, unitElementAffinity,
-  ELEMENT_RING, ELEMENT_STAB_MULT, ELEMENT_TYPE_COLORS, RACE_ELEMENT_TYPE, raceElementType, elementRingAffinity, raceElementAffinityRow, unitElementStab,   /* THE ELEMENT TYPES (12-21) */
+  ELEMENT_RING, ELEMENT_STAB_MULT, ELEMENT_TYPE_COLORS, elementBadgeColor, RACE_ELEMENT_TYPE, raceElementType, elementRingAffinity, raceElementAffinityRow, unitElementStab,   /* THE ELEMENT TYPES (12-21) */
   /* THE ELEMENT BOX + THE ELEMENT KNOWLEDGE (2026-09-23) */
   ELEM_KNOWLEDGE_KEY, ELEM_REACTION_UI, elemSeenRecord, elemSeenMark, elemSeenFold,
   elemAffinityKnown, elemAffinityBox, elemAffinityBoxHtml, ELEM_BOX_BAND, elemBoxBands,
