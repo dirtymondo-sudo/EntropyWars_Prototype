@@ -6487,6 +6487,14 @@ Each spell that dents the ground (`rebuildTerrain` > `_fieldDeformApply`) measur
 - The paint's nodes are kept by number, not by a text name (`_fieldDeformMarks` `nodeDy`).
 - Off: `window.EW_DENT_SLOW`. For any other code that re-measures a big shape mid-fight: use `_fdMeasure`.
 
+## THE AUDIT + BATCH 1 (2026-12-23, the master plan's job 03; doc https://claude.ai/artifact/4XypSuWDH86meKbVZdJZAj)
+
+- **The card's name at load** (`_perfBeaconEnv` 6 s after load; `_pbGpuCard` calls `WEBGL_lose_context` on its 1 px context): no 1.4 s freeze on the first send in a fight.
+- **The portrait's shaders unchecked** (`_cvEnsure`: `r.debug.checkShaderErrors = false` on the unit card's WebGLRenderer; `window.EW_CV_CHECK_SHADERS = true` = check again for debugging).
+- **The portrait at the board's pace** (`_ewFrameNo` / `_ewFrameNoAt` counted in `_renderFrameBody`; `_cvFrame` draws a portrait once per board picture while the board drew in the last 150 ms).
+- **The small pieces get trees too** (`BVH_MIN_TRIS` 32, was 256; `window.EW_BVH_MIN_TRIS`): sight rays were walking 144-triangle pieces by hand.
+- Cloud (Chromium WebGPU, his Atlantis party, probe = playtest_action.js + CPU profile): `_computeIntersections` 2,764 -> 101 ms, `_cvFrame` 2,320 -> 430 ms, worst frame 137 ms. Software GPU timing is vertex-bound and noisy: never use it for per-pixel shares.
+
 ## THE SPEED CHECK (2026-12-23, the master plan's job 03; mondo's match, rows 430-443)
 
 The same Atlantis board standing still: 37 FPS and 19.7 ms of JS in round 1 (rows 432, 433), 19 FPS and 37.7 ms in round 3 (442, 443), with nothing added, built or loaded, 4,220 against 4,261 objects and 92 against 122 classic draws. Work of a

@@ -2970,7 +2970,11 @@ const ThreeRenderer = (function () {
          plain 3-wide position. Instanced meshes ride along (three tests each copy through Mesh.prototype.raycast).
        - The tree lives on the geometry (shared copies share it) and goes with it; disposing a geometry drops it.
        Off: window.EW_NO_BVH. The F3 lens shows rays, their time and the trees. */
-    var BVH_MIN_TRIS = 256, BVH_BUDGET_TRIS = 60000, BVH_BUDGET_MS = 100, BVH_FORCE_AFTER = 6;
+    /* THE SMALL PIECES GET TREES TOO (2026-12-23, the fight FPS audit): the floor was 256 triangles. In the cloud's copy of his Atlantis
+       fight the action camera's sight lines spent 2.8 of their 4.2 s in three's plain triangle loop, almost all of it on the room's
+       144-triangle pieces (23,000 sphere crossings, 3.3 million triangle tests in 150 s). A tree for a piece that small builds in well
+       under a millisecond and lives on its shared geometry. Same hits. Old floor: window.EW_BVH_MIN_TRIS = 256. */
+    var BVH_MIN_TRIS = (typeof window !== 'undefined' && +window.EW_BVH_MIN_TRIS > 0) ? +window.EW_BVH_MIN_TRIS : 32, BVH_BUDGET_TRIS = 60000, BVH_BUDGET_MS = 100, BVH_FORCE_AFTER = 6;
     var _bvhStat = { rays: 0, ms: 0, trees: 0, tris: 0, buildMs: 0, slow: 0, fails: 0, skinOut: 0, skinIn: 0 }, _bvhWin = 0, _bvhSpent = 0, _bvhDepth = 0;
     var _bvhSphere = null, _bvhRay = null, _bvhInv = null;
     function _bvhLib() {
@@ -32509,7 +32513,7 @@ const ThreeRenderer = (function () {
          · the Cube's plate (still a CSS2D plate) had its box read every frame: its box is kept against its own anchor's place
            on screen and read again five times a second.
        As before: window.EW_PAGE_ASK_LIVE = true (live). Viewer-local. */
-    var _ewFrameNo = 0;
+    var _ewFrameNo = 0, _ewFrameNoAt = 0;
     function _pageAskLive() { return typeof window !== 'undefined' && !!window.EW_PAGE_ASK_LIVE; }
     var _pbx = { el: null, w: 0, h: 0, l: 0, t: 0, szAt: -1e9, rcAt: -1e9, ro: null, hooked: false, dirty: true };
     function _pbxSync(needRect) {
@@ -69742,10 +69746,15 @@ const ThreeRenderer = (function () {
             var cv = document.createElement('canvas'); cv.width = cv.height = 1;
             var gl = cv.getContext('webgl2') || cv.getContext('webgl'), ext = gl && gl.getExtension('WEBGL_debug_renderer_info');
             if (gl) out = String(gl.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || '');
+            try { var lc = gl && gl.getExtension('WEBGL_lose_context'); if (lc) lc.loseContext(); } catch (eL) {}   // (the 1 px context is let go at once)
         } catch (e) {}
         try { var ad = window.EW_GPU_ADAPTER; if (ad && !/no info|missing|failed|no adapter/.test(ad) && out.indexOf(ad) < 0) out = out ? out + ' | ' + ad : String(ad); } catch (e) {}
         return out.replace(/\s+/g, ' ').slice(0, 140);
     }
+    /* THE CARD'S NAME AT LOAD (2026-12-23, the fight FPS audit): the name was read the first time the report was sent, and opening a
+       WebGL context then froze the page (1.40 s in the cloud's copy of his Atlantis fight, when that first send fell in a fight). It is
+       read once while the page loads instead, under the loading card. */
+    try { if (typeof window !== 'undefined' && typeof setTimeout === 'function') setTimeout(function () { try { _perfBeaconEnv(); } catch (eEnv) {} }, 6000); } catch (eEnv0) {}
     /* each walked / fought frame (from _dipEnd): the frame's JS and its named parts join the window */
     /* THE FRAME METER (2026-12-15): called for PICTURES only; `cpu` holds the JS of the callbacks since the last picture that drew
        none. The window's `mode` says who plays what (`_fmMode`: walk · battle cpu · battle story · battle host · battle guest ·
@@ -70783,7 +70792,7 @@ const ThreeRenderer = (function () {
             }
         }
         else if (!_fpGate('battle', _fpTs || _frameNow, _perfSettings.fpsCap)) { _fmSkip('cap'); return; }   // THE PACE: one timing rule, the fight's and the walk's
-        _ewFrameNo++;   // THE PAGE IS ASKED ONCE: this drawn frame's number
+        _ewFrameNo++; _ewFrameNoAt = _frameNow;   // THE PAGE IS ASKED ONCE: this drawn frame's number (+ when: THE PORTRAIT AT THE BOARD'S PACE)
 
         /* Dev-sim turbo: while the auto-sim runs with animations hidden, the
            board only needs an occasional visual refresh — drop the entire
@@ -82934,6 +82943,11 @@ const ThreeRenderer = (function () {
             r = new THREE.WebGLRenderer({ antialias: true, alpha: true, stencil: true });   // stencil: the Neon Sign Girl's head mask (_nsWear)
         } catch (e) { return null; }
         r.setClearColor(0x000000, 0);
+        /* THE PORTRAIT'S SHADERS UNCHECKED (2026-12-23, the fight FPS audit): three reads each new shader's compile log back from the
+           driver the first time it draws (debug.checkShaderErrors), which makes the page wait for the compile there and then: the
+           worst freeze of the cloud's copy of his Atlantis fight (1.78 s, 1.38 of it in those two reads) was this portrait meeting a
+           new look mid-fight. The log is only for finding broken shaders while building. Back on: window.EW_CV_CHECK_SHADERS = true. */
+        try { if (r.debug && !(typeof window !== 'undefined' && window.EW_CV_CHECK_SHADERS)) r.debug.checkShaderErrors = false; } catch (eDbg) {}
         if (_EW_CS) r.outputColorSpace = THREE.SRGBColorSpace; else r.outputEncoding = THREE.sRGBEncoding;
         r.toneMapping = THREE.ACESFilmicToneMapping;
         r.toneMappingExposure = 1.05;
@@ -83132,7 +83146,12 @@ const ThreeRenderer = (function () {
            kept now, read again when a ResizeObserver says so and every half second. (2) While an action is on screen on the
            board (_libBusy: a cast, a strike, a flinch and the 1.2 s after) the portrait is drawn every other frame; its
            clock runs on, so its motion keeps its speed. As before: window.EW_CV_EVERY_FRAME = true. */
-        var cvAll = typeof window !== 'undefined' && !!window.EW_CV_EVERY_FRAME;
+        var cvAll = typeof window !== 'undefined' && !!window.EW_CV_EVERY_FRAME; var cvNow0 = performance.now();
+        /* THE PORTRAIT AT THE BOARD'S PACE (2026-12-23, the fight FPS audit): the portrait's loop ran on every display refresh while the
+           fight's board is paced (cap 30 on a 60 Hz screen draws every other refresh), so the portrait drew twice for each board picture.
+           In a fight it now draws only when the board has drawn a picture since its own last one; its clock runs on, so its motion keeps
+           its speed. As before: window.EW_CV_EVERY_FRAME = true. */
+        if (!cvAll && !v.staged && active && cvNow0 - _ewFrameNoAt < 150) { if (v._ewFno === _ewFrameNo) return; v._ewFno = _ewFrameNo; }   // (only while the board itself draws: a fight drawn by another loop keeps the old rule)
         if (!cvAll && !v.staged && active && performance.now() < _libBusyUntil && ((v._ewSkipN = (v._ewSkipN | 0) + 1) & 1)) return;
         var w, hpx, cvNow = performance.now();
         if (cvAll || typeof ResizeObserver !== 'function') { w = v.host.clientWidth; hpx = v.host.clientHeight; }
