@@ -1571,6 +1571,16 @@ mondo: "bug where the camera doesnt follow my unit when i jump to a tile".
   turns the existing ambient dust motes amber and thick (three-vfx `_ambDrought`). Sky grade already map-wide.
 - Summon targeting preview for a global weather is just the picked tile (ui.js summonWeather area).
 
+## SOLAR FLARE + EARTHQUAKE ARE MAP-WIDE (2026-12-23, mondo: "make sure solar flare and earthquake affect the whole map, i dont like how solar flare is just a little zone of tiles")
+- state.js WEATHER_REGISTRY `solarFlare` and `earthquake` got `global: true`. Solar Flare now runs the plain global path
+  (every tile: Tech burn, Divine +8 ATK, heat thaw/melt/dry each round, Scorched ground seeded at random by its patch).
+- Earthquake is the first INSTANT global weather. spawnWeather keeps the rolled 6-9 tile patch as `epicentre`: the blow
+  hits every grounded unit on the map (airborne, spirits, Shadow Realm, umbrella still skip), ice/crystal cracks board-wide,
+  but the throw-back pushes only units in the epicentre, away from its centre (never the board's middle), and the camera
+  frames the epicentre (`_lastWeatherSpawnTiles`). weatherTerrainOnForm seeds an instant global one's rocky ground at
+  once, a patch's worth of random tiles (it has no rounds to seed in).
+- No spell summons either weather; the pzSolarFlare SPELL (Superhero, 3x3 round the caster) is a different thing, unchanged.
+
 ## BLOOD RAIN IS RED (2026-10-21, mondo: "can we make blood rain red")
 - The drops were 1.2 units wide (under a pixel at the battle zoom) in a dark 200,40,50 at 0.45-0.9 alpha, so the rain read
   as no colour. three-vfx.js `_RAIN_CFG.bloodRain` now 4.5 wide x 40-70 tall, `dropOpacity: 0.95` (new per-config key,

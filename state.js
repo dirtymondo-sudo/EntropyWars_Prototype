@@ -1797,11 +1797,16 @@
                 icon: '🌋',
                 tiles: [6, 9],
                 roaming: false,
+                /* 🌋 THE WHOLE MAP SHAKES (mondo 2026-12-23: "make sure solar flare and earthquake affect the whole map"): the
+                   blow lands on every grounded unit and the ice/crystal cracks board-wide; the rolled 6-9 tile patch stays as
+                   the EPICENTRE only (the camera frames it, whoever stands in it is thrown outward, the rocky ground is seeded
+                   by its size across the map). spawnWeather keeps it in weather.epicentre. */
+                global: true,
                 duration: [1, 1],
                 instant: true,
                 seedTerrain: 'rocks_1',   // ⏳ 2026-10-21: the quake cracks the ground into rocky ground (was mountains)
                 cracksIce: true,          // 🌋🧊💎 R12 (2026-11-07): ice under it cracks into water, a crystal vein shatters (battle.js quakeShattersGround)
-                desc: 'Hits immediately with seismic force, cracks the ground into rocky ground (ice cracks into water, crystal shatters into shards), then ends.',
+                desc: 'Shakes the whole map: hits every unit on the ground at once, throws back whoever stands at the epicentre, cracks the ground into rocky ground (ice cracks into water, crystal shatters into shards), then ends.',
                 onSpawnEffect(unit) {
                     return {
                         type: 'damage',
@@ -1888,10 +1893,11 @@
                 icon: '☄',
                 tiles: [4, 7],
                 roaming: false,
+                global: true,   // ☀ THE WHOLE MAP (mondo 2026-12-23: "i dont like how solar flare is just a little zone of tiles, it doesnt really make sense"): the sun lights every tile
                 duration: [3, 5],
                 seedTerrain: 'scorched',   // ⏳ 2026-10-21: "Scorches the earth" now leaves Scorched ground (was desert)
                 heats: true,   // ☀ R2 (2026-11-07): heat — thaws the Frozen, melts the ice, dries the Wet under it (heatUnderWeather)
-                desc: 'Damages Tech, +8 ATK to Divine. Scorches the earth. Its heat thaws the Frozen, melts ice and dries the Wet.',
+                desc: 'Bathes the whole map in sunlight: damages Tech, +8 ATK to Divine. Scorches the earth. Its heat thaws the Frozen, melts ice and dries the Wet.',
                 onTurnEffect(unit) {
                     const isTech = (unit.types || []).includes('tech');
                     if (isTech) return {
@@ -2817,6 +2823,11 @@
             if (def.seedTerrain && !def.roaming && !weatherDefIsGlobal(weather)) {
                 const n = seedWeatherTerrain(def, weather.tiles, 0.3);
                 if (n > 0) addLog(`The ${def.label} reshapes ${n} tile${n !== 1 ? 's' : ''} into ${_seedTerrainLabel(def.seedTerrain)}.`);
+            } else if (def.seedTerrain && def.instant && weatherDefIsGlobal(weather)) {
+                /* 🌋 a map-wide INSTANT weather (the Earthquake) has no rounds to seed in: it cracks a patch's worth of tiles
+                   across the whole map the moment it hits */
+                const n = seedWeatherTerrainRandom(def, _weatherPatchSize(weather, def));
+                if (n > 0) addLog(`The ${def.label} cracks ${n} tile${n !== 1 ? 's' : ''} across the map into ${_seedTerrainLabel(def.seedTerrain)}.`);
             }
         }
         window.weatherTerrainOnForm = weatherTerrainOnForm;
@@ -2839,6 +2850,7 @@
             const def = WEATHER_REGISTRY[type];
             const dur = def.duration[0] + engineRandInt(def.duration[1] - def.duration[0] + 1);
             let tiles = rollWeatherTiles(def.tiles, def.preferredTerrain || null, def.ignoresTerrain);
+            const epicentre = tiles.map(t => ({ x: t.x, y: t.y }));   // 🌋 the rolled patch: a map-wide quake's epicentre
             // Homing storms are a single roaming vortex tile that hunts the nearest units.
             if (def.homing && tiles.length > 1) tiles.splice(1);
             // Map-wide weather covers every tile (a global homing storm keeps its eye).
@@ -2858,7 +2870,7 @@
             // Remember WHERE the weather formed so the announcement banner can
             // frame it — a storm callout with the storm off-screen tells the
             // player nothing (see showAnnouncementBanner).
-            state._lastWeatherSpawnTiles = tiles.map(t => ({ x: t.x, y: t.y }));
+            state._lastWeatherSpawnTiles = ((def.global && def.instant) ? epicentre : tiles).map(t => ({ x: t.x, y: t.y }));
 
             if (def.instant) {
                 queueAnnouncement(`${def.icon} ${def.label}`, def.desc, 'weather', { shake: 'hard' });
@@ -2880,11 +2892,14 @@
                     }
                 }
                 let blowbackCenter = null;
-                if (type === 'earthquake' && tiles.length > 0) {
+                /* 🌋 the throw-back comes from the EPICENTRE (the rolled patch), never the board's middle: a map-wide quake
+                   would otherwise shove every unit on the map away from the centre */
+                const _bbTiles = def.global ? epicentre : tiles;
+                if (type === 'earthquake' && _bbTiles.length > 0) {
                     blowbackCenter = {
-                        cx: Math.round(tiles.reduce((s, t) => s + t.x, 0) / tiles.length),
-                        cy: Math.round(tiles.reduce((s, t) => s + t.y, 0) / tiles.length),
-                        tiles: tiles.map(t => ({ x: t.x, y: t.y }))
+                        cx: Math.round(_bbTiles.reduce((s, t) => s + t.x, 0) / _bbTiles.length),
+                        cy: Math.round(_bbTiles.reduce((s, t) => s + t.y, 0) / _bbTiles.length),
+                        tiles: _bbTiles.map(t => ({ x: t.x, y: t.y }))
                     };
                 }
                 state._pendingEarthquake = { hits: pendingHits, blowback: blowbackCenter, def };
