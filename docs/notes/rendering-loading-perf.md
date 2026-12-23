@@ -6487,6 +6487,25 @@ Each spell that dents the ground (`rebuildTerrain` > `_fieldDeformApply`) measur
 - The paint's nodes are kept by number, not by a text name (`_fieldDeformMarks` `nodeDy`).
 - Off: `window.EW_DENT_SLOW`. For any other code that re-measures a big shape mid-fight: use `_fdMeasure`.
 
+## THE AUDIT + BATCH 1 (2026-12-23, the master plan's job 03; doc https://claude.ai/artifact/4XypSuWDH86meKbVZdJZAj)
+
+- **The card's name at load** (`_perfBeaconEnv` 6 s after load; `_pbGpuCard` calls `WEBGL_lose_context` on its 1 px context): no 1.4 s freeze on the first send in a fight.
+- **The portrait's shaders unchecked** (`_cvEnsure`: `r.debug.checkShaderErrors = false` on the unit card's WebGLRenderer; `window.EW_CV_CHECK_SHADERS = true` = check again for debugging).
+- **The portrait at the board's pace** (`_ewFrameNo` / `_ewFrameNoAt` counted in `_renderFrameBody`; `_cvFrame` draws a portrait once per board picture while the board drew in the last 150 ms).
+- **The small pieces get trees too** (`BVH_MIN_TRIS` 32, was 256; `window.EW_BVH_MIN_TRIS`): sight rays were walking 144-triangle pieces by hand.
+- Cloud (Chromium WebGPU, his Atlantis party, probe = playtest_action.js + CPU profile): `_computeIntersections` 2,764 -> 101 ms, `_cvFrame` 2,320 -> 430 ms, worst frame 137 ms. Software GPU timing is vertex-bound and noisy: never use it for per-pixel shares.
+
+- **WHAT THE CARD PAYS FOR** (batch 2, `_gxFeatures`, beacon `gx`): every timed frame of THE GPU'S SIDE BY PASS also files [scene ms, mask ms, rest ms, unit screen share /1000, draws, transparent draws (`gq.tr` counts them), camera distance, lit rig point slots], at most 60 a window. Fit scene ms against them across his match to tell pixels from draws from blending from lights. Cloud check: 23 samples in 50 s, all fields filled. `window._ewGpStat` = the live record. GPU call census method: wrap GPUQueue / GPUDevice / GPUCommandEncoder / GPURenderPassEncoder prototypes in a probe EVAL (the game wraps `queue.writeBuffer` / `submit` on the instance, so count those from `gq`). His fight: 16 passes, ~110 draws, 321 vertex buffers a picture; skinning is under 1 ms of card time.
+
+## THE SPEED CHECK (2026-12-23, the master plan's job 03; mondo's match, rows 430-443)
+
+The same Atlantis board standing still: 37 FPS and 19.7 ms of JS in round 1 (rows 432, 433), 19 FPS and 37.7 ms in round 3 (442, 443), with nothing added, built or loaded, 4,220 against 4,261 objects and 92 against 122 classic draws. Work of a
+near-fixed size cost 1.6 to 2 times more too (matrix walk 1.8 -> 3.2 ms, projection walk 0.8 -> 1.5, `mask: setup` 0.4 -> 0.8). Rows 412 to 423 were slow from the first minute (matrix walk 2.9), 425 to 429 fast (1.9): the same arena, two speeds.
+Cloud Firefox, same arena, standing still in rounds 1, 3 and 5: 34.8, 33.1, 32.2 ms, so no drift there. That points at the PC (its clock, another program, the browser) but does NOT prove it.
+
+- **`spd` in every beacon row** = [mean ms, worst, how often] of one fixed sum run every 5 s of play, outside the frame (`_pbSpeedPing`, about 2 ms). `spd` dearer in the slow rows = the machine was slower; the same = the game's work grew.
+- **Until it is known, compare two builds only on rows with a like `spd`** (or, before 12-23, a like matrix walk). Rows 412-423 against 424-429 ("18 became 23 FPS") were NOT like: part of that gain, perhaps most, was this.
+
 ## THE LOOKS BEHIND THE CARD + THE FIGHT'S CARD IS A LOAD (2026-12-23, the master plan's job 03: a fight's start; mondo's rows 424-429)
 
 **The looks behind the card.** THE SHADER CACHE keeps recipes of the looks met in earlier fights, but on Firefox no fight ever used them (`_ewScGeckoHold`: a warm in play holds the frames there). Three changes:
