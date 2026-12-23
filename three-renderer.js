@@ -2019,6 +2019,8 @@ const ThreeRenderer = (function () {
         [one.sil, one.ol].forEach(function (x) { if (x && x.parent) x.parent.remove(x); });
         if (one.geo) { try { one.geo.dispose(); } catch (e) {} }
         if (one.skel) { try { one.skel.dispose(); } catch (e) {} }   // (only a bone list made here; a piece's own skeleton stays the piece's)
+        _mkHullDrop(one);   // THE MASK'S ONE BODY
+        if (one.parts) for (var pi = 0; pi < one.parts.length; pi++) { var pn = one.parts[pi].n; if (pn && pn._ew_otOne === one) { pn._ew_otOne = null; pn._ew_otI = -1; } }
         if (one.real) _oneTwinStat.joined--;
     }
     /* the rig is disposed: what was made here goes (the materials are in the rig's own lists) */
@@ -2087,7 +2089,8 @@ const ThreeRenderer = (function () {
         if (box.isEmpty()) box.set(new THREE.Vector3(-1, -1, -1), new THREE.Vector3(1, 1, 1));
         geo.boundingBox = box.clone(); geo.boundingSphere = box.getBoundingSphere(new THREE.Sphere());
         var skel = share ? lastBlk.sk : new THREE.Skeleton(bones, invs), bind = share ? lastBlk.bind : new THREE.Matrix4();
-        var one = { real: true, geo: geo, skel: share ? null : skel, parts: parts, sil: null, ol: null };
+        var one = { real: true, geo: geo, skel: share ? null : skel, parts: parts, sil: null, ol: null, rec: rec, mk: null };
+        for (i = 0; i < parts.length; i++) { parts[i].n._ew_otOne = one; parts[i].n._ew_otI = i; }   // THE MASK'S ONE BODY: a piece knows its joined body
         for (var kind = 0; kind < 2; kind++) {
             var x = _oneTwinTag(new THREE.SkinnedMesh(geo, kind ? rec.oneOl : rec.oneSil), rec, !!kind);
             x.bind(skel, bind); x.boundingBox = geo.boundingBox.clone(); x.boundingSphere = geo.boundingSphere.clone();
@@ -38703,24 +38706,33 @@ const ThreeRenderer = (function () {
        a forced matrix walk and a box of each of a room's ~1,000 pieces, a dip every two seconds of every fight in a room.
        The same round is now walked a slice a recompute (the list is covered once every refreshMs, at most 40 roots a call).
        As before: window.EW_OCC_REFRESH_WHOLE = true. */
+    var _occStill = { skip: 0, measured: 0 };
+    try { window._ewOccStill = _occStill; } catch (e) {}
     function _occFieldRefresh(F, now) {
         var whole = typeof window !== 'undefined' && !!window.EW_OCC_REFRESH_WHOLE;
         var all = whole && (now - F.at) >= F.refreshMs, k = 0, n = F.roots.length;
+        var ep = (whole || (typeof window !== 'undefined' && window.EW_OCC_REMEASURE_STILL)) ? -1 : _fbStillEpoch(F.group);   // THE STILL ROOTS STAY MEASURED (below)
         for (var i = 0; i < n; i++) {
             var rec = F.roots[i];
+            if (ep >= 0 && rec.r === 0 && rec.ep === ep && !_fbFz.g._ew_fz.mv.has(rec.o)) { _occStill.skip++; continue; }   // (an empty still one too: nothing can land in it unseen)
             /* the smooth pass (2026-10-24): a still-empty root is looked at again every 250 ms, not on every recompute (every
                frame in a shot) — a root that never holds a mesh (the room's light rig) cost a forced matrix walk each time */
-            if (all || (rec.r === 0 && k < 24 && !(now - (rec.t || 0) < 250))) { _occFieldMeasure(rec); rec.t = now; if (!all) k++; }
+            if (all || (rec.r === 0 && k < 24 && !(now - (rec.t || 0) < 250))) { _occFieldMeasure(rec); rec.t = now; rec.ep = ep; if (!all) k++; }
         }
         if (all) F.at = now;
         if (whole || !n) return;
         var dt = Math.min(1000, Math.max(0, now - (F.sliceAt || now))); F.sliceAt = now;
         var m = Math.min(n, 40, Math.ceil(n * dt / F.refreshMs));
+        /* THE STILL ROOTS STAY MEASURED (2026-12-23, the master plan's job 03): in a fight the room stands (THE FIGHT'S ROOM STANDS): a
+           piece that is not one of its movers can only move when the freeze walks the whole room (laid on the board, moved by the
+           fight: its epoch), so its sphere is measured again only then. Each measure was a forced matrix walk and a box of the
+           piece's every vertex, 40 pieces a frame. Old way: window.EW_OCC_REMEASURE_STILL = true. */
         for (var j = 0; j < m; j++) {
             F.si = ((F.si | 0) + 1) % n;
             var r2 = F.roots[F.si];
             if (r2.r === 0) continue;   // (a still-empty one has its own turn above)
-            _occFieldMeasure(r2); r2.t = now;
+            if (ep >= 0 && r2.ep === ep && !_fbFz.g._ew_fz.mv.has(r2.o)) { _occStill.skip++; continue; }
+            _occFieldMeasure(r2); r2.t = now; r2.ep = ep; _occStill.measured++;
         }
     }
     /* the roots whose sphere lies within blockerPx of the segment eye → eye + dir·L, after the board's own groups */
@@ -59615,6 +59627,74 @@ const ThreeRenderer = (function () {
         }
         return a;
     }
+    /* ══ THE MASK'S ONE BODY (2026-12-23, the master plan's job 03; mondo's fight rows: "mask: classic draws" 1.2 to 2.8 ms of game code a
+       picture, the card itself under 0.1 ms) ══
+       The style's mask pass draws every skinned piece of every body once more, in one white look, at half size: a creator body's skin,
+       eyes, hair and every garment, the Brain's tendrils, each its own draw (on his Firefox a draw costs about 0.1 ms of the page's
+       time). THE ONE TWIN already lays those pieces end to end in one skinned geometry on one bone list for the body's see-through
+       and outline twins. The mask now draws that same joined geometry ONCE a body, through an index of its own that holds only the
+       pieces the mask pass would have drawn: skinned, a body's own piece (_ew_modelSkin), on the camera's mask layer, shown down
+       from the model's root, its look visible. The rest (a face with shape keys, a piece the twin keeps apart, an animal) is drawn
+       as before. Same vertices, same bones, same white: the same mask, a body of N pieces is one draw in place of N.
+       The joined mesh hangs on nothing (no other pass can meet it): its world matrix and bind inverse are the identity, so its
+       vertices land where the bones put them, as a piece's do once its own matrix and its bind inverse cancel.
+       Off: window.EW_MASK_EACH_PIECE = true (live). Counts: window._ewMaskHull. */
+    var _mkHullN = 0, _mkHullStat = { draws: 0, pieces: 0, made: 0, lays: 0, gone: 0 };
+    try { window._ewMaskHull = _mkHullStat; } catch (e) {}
+    function _mkHullLook(n) {
+        var m = n.material;
+        if (Array.isArray(m)) { if (!m.length) return false; for (var i = 0; i < m.length; i++) if (!m[i] || m[i].visible === false) return false; return true; }
+        return !!m && m.visible !== false;
+    }
+    function _mkHullMake(one) {
+        var g0 = one.geo, geo = new THREE.BufferGeometry(), a = g0.attributes;
+        for (var k in a) geo.setAttribute(k, a[k]);   // (the twins' own attributes: one copy on the card)
+        geo.setIndex(new THREE.BufferAttribute(new Uint32Array(g0.index.array.length), 1));
+        geo.boundingBox = g0.boundingBox ? g0.boundingBox.clone() : null; geo.boundingSphere = g0.boundingSphere ? g0.boundingSphere.clone() : null;
+        geo._ew_shared = true;
+        var x = new THREE.SkinnedMesh(geo, one.sil.material);
+        x.bind(one.sil.skeleton, one.sil.bindMatrix);
+        x.bindMode = 'detached'; x.bindMatrixInverse.identity();
+        x.matrixAutoUpdate = false; x.matrixWorldAutoUpdate = false; x.matrix.identity(); x.matrixWorld.identity();
+        x.frustumCulled = false; x.layers.mask = 0xffffffff; x.raycast = function () {};
+        x._ew_silhouette = true; x._ew_mkHull = true; x.name = 'ew_mask_body';
+        _mkHullStat.made++;
+        return { x: x, geo: geo, inc: [], p: -1, n: 0 };
+    }
+    function _mkHullDrop(one) {
+        var H = one && one.mk; if (!H) return; one.mk = null;
+        try { if (renderer && renderer._attributes && H.geo.index) renderer._attributes.delete(H.geo.index); } catch (e) {}   // (only its index: the attributes are the twins')
+        _mkHullStat.gone++;
+    }
+    /* a listed piece o that THE ONE TWIN joined: drawn through its body's one mask draw (true), or by itself (false) */
+    function _mkHullTake(R, o, camera, cm, go, renderList, cc, stamp) {
+        var one = o._ew_otOne, rec = one && one.rec;
+        if (!rec || rec.one !== one || !one.real || rec.dead || rec.off || !one.geo || !one.geo.index || !one.sil) return false;
+        var H = one.mk || (one.mk = _mkHullMake(one));
+        if (H.p !== stamp) {   // this pass's first piece of the body: which pieces the one draw holds, its index laid again if that changed
+            H.p = stamp;
+            var P = one.parts, ind = H.geo.index.array, ch = false, cnt = 0;
+            for (var i = 0; i < P.length; i++) {
+                var p = P[i], n = p.n;
+                var inc = n.isSkinnedMesh === true && n._ew_modelSkin === true && n._ew_silhouette !== true && (n.layers.mask & cm) !== 0 && _oneTwinShown(n, rec.m) && _mkHullLook(n);
+                if (inc) cnt++;
+                if (H.inc[i] !== inc) {
+                    H.inc[i] = inc; ch = true;
+                    if (inc) { var pv = p.vis; p.vis = true; _oneTwinIndexPart(p, ind); p.vis = pv; }
+                    else for (var j = p.i0, e = p.i0 + p.ic; j < e; j++) ind[j] = 0;
+                }
+            }
+            if (H.inc.length > P.length) H.inc.length = P.length;
+            if (ch) { H.geo.index.needsUpdate = true; _mkHullStat.lays++; }
+            H.n = cnt;
+            if (cnt > 0) { R._projectObject(H.x, camera, go, renderList, cc); _mkHullStat.draws++; _mkHullStat.pieces += cnt; }
+        }
+        var k = o._ew_otI;
+        if (!(k >= 0) || one.parts[k] === undefined || one.parts[k].n !== o || H.inc[k] !== true) return false;
+        var kids = o.children;
+        for (var c = 0; c < kids.length; c++) R._projectObject(kids[c], camera, go, renderList, cc);   // (what hangs on the piece itself still draws)
+        return true;
+    }
     function _ewMaskListSetup(r) {
         var po = r && r._projectObject;
         if (typeof po !== 'function' || r._ewMaskListOn) return;
@@ -59624,6 +59704,7 @@ const ThreeRenderer = (function () {
             if (L !== null && object === this._ew_maskListSc && object.visible !== false) {
                 var cm = camera.layers.mask, pbL = (this._ew_paneBit && camera === this._ew_paneCam) ? this._ew_paneBit : 0;   // THE PANE'S OWN UNITS
                 var fr = null, askA = !window.EW_MASK_ALL_ANIMALS, oneL = object.overrideMaterial != null && !window.EW_MASK_EACH_LOOK;
+                var hullOn = oneL && !window.EW_MASK_EACH_PIECE, hullP = ++_mkHullN;   // THE MASK'S ONE BODY: this pass's stamp
                 for (var i = 0; i < L.length; i++) {
                     var o = L[i];
                     if ((o.layers.mask & cm) === 0) continue;
@@ -59636,6 +59717,7 @@ const ThreeRenderer = (function () {
                         if (!gSet && q.isGroup === true) { go = q.renderOrder; gSet = true; }
                     }
                     if (!ok) continue;
+                    if (hullOn && o._ew_otOne != null && o.isSkinnedMesh === true && o._ew_modelSkin === true && _mkHullTake(this, o, camera, cm, go, renderList, clippingContext, hullP)) continue;   // THE MASK'S ONE BODY
                     var one = (oneL && o.isSkinnedMesh === true && !o._ew_modelSkin && Array.isArray(o.material)) ? _mkOneLook(o) : null;   // ONE DRAW AN ANIMAL
                     if (one !== null) { var all = o.material; o.material = one; try { this._projectObject(o, camera, go, renderList, clippingContext); } finally { o.material = all; } _mkA.one = (_mkA.one | 0) + 1; }
                     else this._projectObject(o, camera, go, renderList, clippingContext);
@@ -69926,7 +70008,9 @@ const ThreeRenderer = (function () {
             var kids = unitGroup.children, ts = (typeof CONFIG !== 'undefined' && CONFIG.tileSize) || 1;
             for (var i = 0; i < kids.length && i < 40; i++) {
                 var g = kids[i]; if (!g || !g.visible) continue;
-                var h = g._ew_gxH; if (!h) { try { var bb = new THREE.Box3().setFromObject(g); h = g._ew_gxH = Math.max(0.2, bb.max.y - bb.min.y); } catch (eB) { h = ts; } }
+                /* (12-23) a body's height is taken as one square: measuring it (Box3.setFromObject) skins every vertex of every piece on
+                   the page, 20-40 ms the first timed frame after each body joined the board (a hitch the beacon itself made) */
+                var h = ts;
                 g.getWorldPosition(_gxV); _gxV.y += h * 0.5;
                 var d = _gxV.distanceTo(cam.position); dist += d; nu++;
                 _gxBox.copy(_gxV).project(cam); if (_gxBox.z < -1 || _gxBox.z > 1 || Math.abs(_gxBox.x) > 1.3 || Math.abs(_gxBox.y) > 1.3) continue;
@@ -118283,6 +118367,11 @@ const ThreeRenderer = (function () {
                         ((once || landed) ? ' · changed once in the watch, not movers: ' + once + ' set down, ' + landed + ' with new parts (the first: ' + oneName + ')' : ''));
         } catch (eFl) {}
     }
+    /* the frozen fight room's whole-walk count (it moved, was made stale, its count changed, pieces joined), or -1 when g is not that room */
+    function _fbStillEpoch(g) {
+        var Z = _fbFz, F = Z && Z.g === g && g ? g._ew_fz : null; if (!F || !F.noOut) return -1;
+        var W = F.fw || {}; return 1 + (W.moved | 0) + (W.stale | 0) + (W.count | 0) + (W.joined | 0) + (W.fresh | 0);
+    }
     /* the fight moved a piece of its room by hand (THE SINK): the whole group is walked once */
     function _fbFreezeStale() { var Z = _fbFz; if (Z && Z.g && Z.g._ew_fz) Z.g._ew_fz.stale = true; }
     function _fbFreezeStats() {
@@ -118392,6 +118481,7 @@ const ThreeRenderer = (function () {
         }
         if (F.fresh.size) {
             var self = this;
+            var FWf = F.fw || (F.fw = {}); FWf.fresh = (FWf.fresh | 0) + 1;   // (counted: THE STILL ROOTS STAY MEASURED reads it)
             F.fresh.forEach(function (f) { if (f.parent !== self) return; f.updateMatrixWorld(true); F.sum.set(f, _hqStillSum(f)); var why = F.noOut ? _fbMoverWhy(f) : _hqFzMoverWhy(f); if (why) _hqFzAddMover(self, F, f, why); if (S) S.walked++; });
             F.fresh.clear();
         }
