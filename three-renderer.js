@@ -69754,8 +69754,9 @@ const ThreeRenderer = (function () {
     function _perfBeaconFrame(t0, cpu, F, M) {
         var B = _pb, mode = _fmMode();
         if (B.t0 && (mode !== B.mode || (M && M.hidden))) _perfBeaconSend(true);   // the walk, the fight and the seat are told apart
-        if (!B.t0) { B.t0 = t0; B.mode = mode; B.fm0 = _fmSnap(); B.fm0[0]--; B.fm0[1]--;   /* (this picture is the window's first) */ B.c0 = _dipCounters(); B.dipN = _dip.n; B.frames = 0; B.cardN = 0; B.cardCpu = 0; B.cpu = 0; B.worstCpu = 0; B.parts = {}; B.ros0 = { whole: _unitStand.whole, part: _unitStand.part, built: _unitStand.built, kept: _unitStand.kept }; B.g0 = _perfBeaconGq(); B.tl0 = [_pbTail.sum, _pbTail.n, _pbTail.late]; _pbTail.worst = 0; B.gw0 = [_pbGpu.sum, _pbGpu.n]; _gp.frames = 0; _gp.acc = {}; _gp.n = {}; _pbGpu.worst = 0; B.hs0 = [_heroStat.frames, _heroStat.held, _heroStat.drawn, _heroStat.moving, _heroStat.changed, _heroStat.drift, _heroStat.sidesDrawn]; }
-        if (M && M.ph === 1) { B.cardN++; B.cardCpu += cpu; return; }
+        if (!B.t0) { B.t0 = t0; B.mode = mode; B.fm0 = _fmSnap(); B.fm0[0]--; B.fm0[1]--;   /* (this picture is the window's first) */ B.c0 = _dipCounters(); B.dipN = _dip.n; B.frames = 0; B.cardN = 0; B.cardCpu = 0; B.gHold = null; B.cpu = 0; B.worstCpu = 0; B.parts = {}; B.ros0 = { whole: _unitStand.whole, part: _unitStand.part, built: _unitStand.built, kept: _unitStand.kept }; B.g0 = _perfBeaconGq(); B.tl0 = [_pbTail.sum, _pbTail.n, _pbTail.late]; _pbTail.worst = 0; B.gw0 = [_pbGpu.sum, _pbGpu.n]; _gp.frames = 0; _gp.acc = {}; _gp.n = {}; _pbGpu.worst = 0; B.hs0 = [_heroStat.frames, _heroStat.held, _heroStat.drawn, _heroStat.moving, _heroStat.changed, _heroStat.drift, _heroStat.sidesDrawn]; }
+        if (M && M.ph === 1) { B.cardN++; B.cardCpu += cpu; if (!B.gHold) B.gHold = _perfBeaconGq(); return; }
+        if (B.gHold) { var gq1 = _perfBeaconGq(); for (var gi = 0; gi < gq1.length; gi++) B.g0[gi] += gq1[gi] - B.gHold[gi]; B.gHold = null; }   // (the draws and sends behind a load card are not a picture of play's)
         B.frames++; B.cpu += cpu; if (cpu > B.worstCpu) B.worstCpu = cpu;
         var PM = F && F.parts, S = F && F.sub, k;
         if (PM) for (k in PM) B.parts[k] = (B.parts[k] || 0) + PM[k];
@@ -69767,7 +69768,7 @@ const ThreeRenderer = (function () {
                 document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') _perfBeaconSend(true); });
             } catch (e) {}
         }
-        if (t0 - B.t0 >= PERF_BEACON_MS && !(B.cardN && M && t0 - M.cardAt < 15000)) _perfBeaconSend(false);   // (a window that began under a match's card holds at least 15 s of play too)
+        if (t0 - B.t0 >= PERF_BEACON_MS && !(B.cardN && M && t0 - _fm.cardAt < 15000)) _perfBeaconSend(false);   // (a window that began under a match's card holds at least 15 s of play too)
     }
     /* THE LOAD IN THE BEACON (2026-12-05, piece 10): a room entered in or shortly before the window tells its own load in a few
        numbers (ms from the entry): when its files were in, when the card dropped, the settle's steps, when the shell's and the
