@@ -69947,10 +69947,99 @@ const ThreeRenderer = (function () {
         var G = _gp, nm = _gpName(), P = q.onSubmittedWorkDone();
         G.marks.push([nm, P]);
     }
+    /* THE CARD'S OWN CLOCK (2026-12-23, the master plan's job 03). His match on the dynamic resolution build (rows 445-455): `gx` showed the
+       card's 35-45 ms a picture landing on whichever pass is answered first, the same with units the size of specks or filling the
+       screen, 70 draws or 200: the queue's answers cannot say what the card spends it on. His about:support (Firefox 162.0.2, D3D12) now
+       offers `timestamp-query`, and three asks the device for every feature the adapter has, so the card can time each pass itself.
+       Older Firefox lost its device on `timestampWrites` (the reason the lens never asked on Firefox); Firefox 162 in the cloud wrote and
+       read them with no error and no loss (12-23). The timed frame above (one every 2 s) gets a begin and an end stamp on each of its
+       render passes (a copy of the pass's descriptor, at most 32 passes), resolved and read back by one small submit after it. `gt` in each window: [timed frames, [pass name, card ms a frame, passes a frame], ...] by cost; `gt0` = the frame's whole
+       span on the card (first begin to last end). Guarded: any GPU error in a stamped frame, a lost device after one, or a refused query
+       set switches it off for good (localStorage ew_gputs = '0'). Off: ?gputs=0 or that key. */
+    var _gt = { on: null, arm: false, qs: null, rb: null, mb: null, n: 0, names: [], enc: null, busy: false, frames: 0, acc: {}, cnt: {}, span: 0, err: 0, wrapped: false, dev: null };
+    function _gtOff(why) { _gt.on = false; _gt.why = why; try { localStorage.setItem('ew_gputs', '0'); } catch (e) {} }
+    function _gtOk(dev) {
+        var T = _gt;
+        if (T.on === null) {
+            try { T.on = !(/[?&]gputs=0\b/.test(location.search) || localStorage.getItem('ew_gputs') === '0'); } catch (e) { T.on = false; }
+        }
+        if (!T.on || !dev || !dev.features || !dev.features.has('timestamp-query')) return false;
+        if (T.dev !== dev) {   // a new device (a rebuild): new query set and buffers on it
+            T.dev = dev; T.qs = T.rb = T.mb = null; T.busy = false;
+            try { if (!dev._ewGtEnc) { var cce = dev.createCommandEncoder; dev._ewGtEnc = true; dev.createCommandEncoder = function () { var e = cce.apply(this, arguments); try { e._ewGtDev = dev; } catch (eT) {} return e; }; } } catch (eW) {}   // (only this device's encoders are stamped)
+            try { dev.lost.then(function (i) { if (_gt.stampedAt && performance.now() - _gt.stampedAt < 5000) _gtOff('lost after a stamp: ' + (i && i.message)); }); } catch (eL) {}
+            try {
+                T.qs = dev.createQuerySet({ type: 'timestamp', count: 64, label: 'ew card clock' });
+                T.rb = dev.createBuffer({ size: 512, usage: GPUBufferUsage.QUERY_RESOLVE | GPUBufferUsage.COPY_SRC, label: 'ew card clock resolve' });
+                T.mb = dev.createBuffer({ size: 512, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ, label: 'ew card clock read' });
+            } catch (eQ) { _gtOff('query set refused'); return false; }
+        }
+        if (!T.wrapped && typeof GPUCommandEncoder !== 'undefined') {
+            T.wrapped = true;
+            var P = GPUCommandEncoder.prototype, bRP = P.beginRenderPass;
+            P.beginRenderPass = function (d) {
+                var G = _gt;
+                if (G.arm && G.on && d && !d.timestampWrites && G.n < 32 && G.dev && this._ewGtDev === G.dev) {
+                    var i = G.n++; G.names[i] = _gpName();
+                    var d2 = {}; for (var k in d) d2[k] = d[k];
+                    d2.timestampWrites = { querySet: G.qs, beginningOfPassWriteIndex: i * 2, endOfPassWriteIndex: i * 2 + 1 };
+                    return bRP.call(this, d2);
+                }
+                return bRP.apply(this, arguments);
+            };
+        }
+        return !!T.qs;
+    }
+    function _gtArm(dev) {
+        var T = _gt; if (T.busy || !_gtOk(dev)) return;
+        T.arm = true; T.n = 0; T.names = []; T.stampedAt = performance.now();
+        try { dev.pushErrorScope('validation'); T.scope = true; } catch (eS) { T.scope = false; }
+    }
+    function _gtEnd(dev) {
+        var T = _gt; if (!T.arm) return;
+        T.arm = false; var n = T.n, names = T.names.slice(0, n);
+        if (T.scope) { T.scope = false; try { dev.popErrorScope().then(function (e) { if (e) _gtOff('GPU error in a stamped frame: ' + String(e.message).slice(0, 120)); }, function () {}); } catch (eP) {} }
+        if (!n || !T.mb || T.busy) return;
+        T.busy = true;
+        try {
+            var enc = dev.createCommandEncoder({ label: 'ew card clock copy' });
+            enc.resolveQuerySet(T.qs, 0, n * 2, T.rb, 0);   // (the stamps were written by the frame's own submits, before this one)
+            enc.copyBufferToBuffer(T.rb, 0, T.mb, 0, n * 16);
+            dev.queue.submit([enc.finish()]);
+            var mb = T.mb;
+            mb.mapAsync(GPUMapMode.READ, 0, n * 16).then(function () {
+                try {
+                    var v = new BigUint64Array(mb.getMappedRange(0, n * 16)), lo = null, hi = null, F = {}, C = {};
+                    for (var i = 0; i < n; i++) {
+                        var a = v[i * 2], b = v[i * 2 + 1]; if (!(b > a)) continue;
+                        var ms = Number(b - a) / 1e6; if (!(ms < 1000)) continue;
+                        var k = names[i] || '?'; F[k] = (F[k] || 0) + ms; C[k] = (C[k] | 0) + 1;
+                        if (lo === null || a < lo) lo = a; if (hi === null || b > hi) hi = b;
+                    }
+                    mb.unmap();
+                    if (lo !== null) {
+                        _gt.frames++; for (var kk in F) { _gt.acc[kk] = (_gt.acc[kk] || 0) + F[kk]; _gt.cnt[kk] = (_gt.cnt[kk] | 0) + C[kk]; }
+                        var sp = Number(hi - lo) / 1e6; if (sp < 1000) _gt.span += sp;
+                    }
+                } catch (eM) { try { mb.unmap(); } catch (eU) {} }
+                _gt.busy = false;
+            }, function () { _gt.busy = false; });
+        } catch (eC) { T.busy = false; T.err++; }
+    }
+    function _gtRead() {
+        var T = _gt; if (!T.frames) return null;
+        var L = []; for (var k in T.acc) L.push([k, Math.round(T.acc[k] / T.frames * 100) / 100, Math.round(T.cnt[k] / T.frames * 10) / 10]);
+        L.sort(function (a, b) { return b[1] - a[1]; });
+        var out = { gt: [T.frames].concat(L.slice(0, 14)), gt0: Math.round(T.span / T.frames * 100) / 100 };
+        T.frames = 0; T.acc = {}; T.cnt = {}; T.span = 0;
+        return out;
+    }
+    try { window._ewCardClock = _gt; } catch (eGt) {}
     function _gpFrameEnd(now) {
         var G = _gp;
         if (G.arm) {   // the timed frame ends: wait for its answers, then file each pass's share
             G.arm = false; var base = G.base, marks = G.marks; G.marks = []; G.base = null;
+            try { var devE = renderer && renderer.backend && renderer.backend.device; if (devE) _gtEnd(devE); } catch (eGe) {}   // THE CARD'S OWN CLOCK
             if (!base || !marks.length) return;
             var T = [base].concat(marks.map(function (m) { return m[1]; }));
             var fx = null; try { fx = [(_ewGq.dc | 0) - G.dc0, (_ewGq.tr | 0) - G.tr0].concat(_gxFeatures()); } catch (eFx) {}
@@ -69967,6 +70056,7 @@ const ThreeRenderer = (function () {
         if (!q || typeof q.onSubmittedWorkDone !== 'function') return;
         G.last = now; G.arm = true; G.base = q.onSubmittedWorkDone();   // all work before the timed frame
         G.dc0 = _ewGq.dc | 0; G.tr0 = _ewGq.tr | 0;
+        try { _gtArm(dev); } catch (eGa) {}   // THE CARD'S OWN CLOCK
     }
     function _pbTailPing(endAt) {
         var T = _pbTail;
@@ -70055,6 +70145,7 @@ const ThreeRenderer = (function () {
             if (_ewGpuInfo.errN || _ewBun.offErr) out.ge = [_ewGpuInfo.errN | 0, _ewBun.offErr ? 1 : 0, String(_ewGpuInfo.firstError || '').slice(0, 220), String(_ewGpuInfo.lastError || '').slice(0, 220)];
             if (_gp.frames > 0) { var gpF = _gp.frames, gpL = []; for (var gk in _gp.acc) gpL.push([gk, Math.round(_gp.acc[gk] / gpF * 100) / 100, Math.round(_gp.n[gk] / gpF * 10) / 10]); gpL.sort(function (a, b) { return b[1] - a[1]; }); out.gp = [gpF].concat(gpL.slice(0, 14)); }   // THE GPU'S SIDE BY PASS
             if (_gp.gx.length) { out.gx = _gp.gx; _gp.gx = []; }   // WHAT THE CARD PAYS FOR
+            try { var gtO = _gtRead(); if (gtO) { out.gt = gtO.gt; out.gt0 = gtO.gt0; } if (_gt.why) out.gtOff = String(_gt.why).slice(0, 80); } catch (eGt) {}   // THE CARD'S OWN CLOCK
             if (_dr.downs || _dr.lvl) out.dr = [_DR_STEPS[_dr.lvl], _dr.downs, _dr.ups, Math.round(_dr.lowMs / 1000)];   // THE DYNAMIC RESOLUTION
             if (B.gw0) { var gwN = _pbGpu.n - B.gw0[1]; if (gwN) out.gw = [Math.round((_pbGpu.sum - B.gw0[0]) / gwN * 10) / 10, gwN, Math.round(_pbGpu.worst)]; }   // THE GPU'S SIDE
             /* THE LAMP'S REASONS (piece 19): over the window, the hero lamp's frames, held, drawn, and why it drew (moving / changed / drift), its sides drawn, the last reason */
