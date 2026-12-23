@@ -6487,6 +6487,22 @@ Each spell that dents the ground (`rebuildTerrain` > `_fieldDeformApply`) measur
 - The paint's nodes are kept by number, not by a text name (`_fieldDeformMarks` `nodeDy`).
 - Off: `window.EW_DENT_SLOW`. For any other code that re-measures a big shape mid-fight: use `_fdMeasure`.
 
+## THE LOOKS BEHIND THE CARD + THE FIGHT'S CARD IS A LOAD (2026-12-23, the master plan's job 03: a fight's start; mondo's rows 424-429)
+
+**The looks behind the card.** THE SHADER CACHE keeps recipes of the looks met in earlier fights, but on Firefox no fight ever used them (`_ewScGeckoHold`: a warm in play holds the frames there). Three changes:
+- **It runs behind the match's loading card** (`_ewScCardUp`: `window._ewBattleCard`, set by battle.js `showBattleLoadingScreen`, stands and is not fading). Off: `window.EW_NO_CARD_WARM`.
+- **Several a picture, up to 40 ms of it.** One at a time got through 22 of 81 before a loaded card fell, and bought nothing.
+- **THE LOST UNDEFINED, a real fault:** a plain picture's `wrapR` is `undefined`; localStorage gives it back as `null`, and three's material key writes the two differently. After a reload many looks with a picture were warmed
+  under a key no draw asks for (20 of 56 were built again in play). `_ewScSheet` puts it back. The menu's and the walk's warm read the same recipes, so they had the same fault.
+
+Cloud Firefox, his party in Atlantis, a second visit, both sides AI, two runs side by side, the first 60 s after the card: node builds 67 -> 29 (1,815 -> 722 ms of JS), pipelines 73 -> 34, shader modules 86 -> 40; known looks built again
+25 -> 0. What is left is looks the cache refuses (materials with a hook, node materials) and looks never met before. The card: 23.4 to 24.4 s with the warm and 24.6 s without, each run alone; runs in pairs vary from 26 to 76 s either way with
+the file queue. NOT measured on his PC, where the title and menu warm may already have done part of it. A first visit to a new unit or spell gains nothing.
+
+**The fight's card is a load.** THE FRAME METER filed every picture drawn behind a match's loading card as settled play (`_fmLoading` knew only the walk's card), so the first beacon row of each match before this build is mostly loading: 14.5 FPS with
+"freezes" of 2.7 and 3.1 s in row 424. Now `ph.load`; the fight's own first 6 s (`ph.fight`) count from the card's drop, and a window that began under a card holds at least 15 s of play. **The old number stays beside the new:** `M.oph` is the phase by
+the old rule, and a battle row whose window holds a card carries `old` = {fps, mid, p99, worst, o50, o100, frames, cpu}. Compare a new row's `old` with rows up to 429, and its plain `fps` with rows that have no `old`. The pace is untouched.
+
 ## THE BADGE, NOT THE PLATE (2026-12-22, the master plan's job 03: the name plates; mondo's Atlantis match, rows 412-423)
 
 His rows: `fight: name plates` 3.2-9.2 ms a picture and about 18 plate sheets sent to the card a second, growing through the match. A badge whose glow never ends (the zodiac sign `tp-zodiac-on`, the sky event `tp-skyev-on`, FLOW STATE,
