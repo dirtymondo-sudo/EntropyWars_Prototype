@@ -2060,6 +2060,19 @@
             };
         }
 
+        /* 🌋 The quake's shake (battle.js playQuakeShake: a natural Earthquake at the round's end, a cast one from Quake):
+           the host engine lands the blow, so relay the shake + rumble; damage and throw-backs arrive via state-sync. */
+        if (typeof window.playQuakeShake === 'function') {
+            const _origPlayQuakeShake = window.playQuakeShake;
+            window.playQuakeShake = function() {
+                _origPlayQuakeShake();
+                var _netOn = window._NET && window._NET.online;
+                if ((_netOn && _isHost() || _ewRecOn()) && state.phase === 'battle') {
+                    _emit('relay', { type: 'quake-shake-fx' });
+                }
+            };
+        }
+
         _postRenderHook = function() {
             _injectTurnBanner();
             _fixPerspectiveLabels();
@@ -6275,6 +6288,10 @@
                     /* Storm lightning: replay the thunderstorm bolt on the
                        victim's tile — fog-gated so a strike inside the fog
                        doesn't pinpoint a hidden unit. */
+                    if (data.type === 'quake-shake-fx' && _ewMirrorView() && typeof window.playQuakeShake === 'function') {
+                        window.playQuakeShake();
+                    }
+
                     if (data.type === 'storm-lightning-fx' && _ewMirrorView()) {
                         var _slVis = !st || !st.fogOfWar || typeof window._isTileVisibleToViewer !== 'function'
                             || window._isTileVisibleToViewer(data.x, data.y);

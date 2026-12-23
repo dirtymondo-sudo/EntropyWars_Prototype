@@ -12235,10 +12235,49 @@
             }, 900 + _mpBeat + _recLead);
         }
 
+        /* 🌋 THE QUAKE'S BLOW, one door (a natural quake at the round's end, a cast one at once): the shake, the hits, the
+           throw-back from the epicentre. No camera here (processPendingEarthquake frames the natural one first). */
+        function playQuakeShake() {
+            if (_skipVisuals()) return;
+            shakeBoard('hard');
+            // sustained ground-shake rumble + cracking stone under the slam
+            playSfx('quakeRumble');
+        }
+        if (typeof window !== 'undefined') window.playQuakeShake = playQuakeShake;
+        function _landQuake(eq) {
+            if (!eq) return;
+            if (typeof window.playQuakeShake === 'function') window.playQuakeShake();   // online.js relays it to the guest
+            const _eqCaster = eq.casterUnitId != null ? unitFromId(eq.casterUnitId) : null;
+            for (const hit of (eq.hits || [])) {
+                const unit = state.units.find(u => u.id === hit.unitId);
+                if (!unit || unit.dead) continue;
+                // Natural weather has no caster — scale by the victim's level.
+                if (hit.shards) {   // 💎 R12: the crystal under it shatters (quakeShattersGround)
+                    applyDamageToUnit(unit, hit.amount, `${hit.text}`, { noTerrainBonus: true, noRangeMult: true, allowMarkBonus: false, damageType: 'magic', scaleByTargetLevel: true });
+                    showFloatingTextForUnit(unit, '💎 SHARDS!', 'damage', { durationMs: 1100 });
+                    continue;
+                }
+                applyDamageToUnit(unit, hit.amount, `${hit.text}`, { ignoreArmor: false, scaleByTargetLevel: true, sourceUnit: _eqCaster || undefined });
+            }
+
+            if (eq.blowback) {
+                applyAreaBlowback(eq.blowback.cx, eq.blowback.cy, eq.blowback.tiles, eq.ownerPlayer != null ? eq.ownerPlayer : null, '🌋 ');
+            }
+
+            scheduleBoardRender();
+            renderBattleUpdate();
+        }
+
         function processPendingEarthquake(onDone) {
             const eq = state._pendingEarthquake;
             delete state._pendingEarthquake;
-            if (!eq || _skipVisuals()) {
+            if (!eq) {
+                if (onDone) onDone();
+                return;
+            }
+            /* a fast / headless fight still takes the quake's blow (it used to drop it with the visuals) */
+            if (_skipVisuals()) {
+                _landQuake(eq);
                 if (onDone) onDone();
                 return;
             }
@@ -12261,29 +12300,7 @@
             }
 
             window.setTimeout(() => {
-            shakeBoard('hard');
-            // sustained ground-shake rumble + cracking stone under the slam
-            playSfx('quakeRumble');
-
-            const viewer = getViewerPlayer();
-            for (const hit of eq.hits) {
-                const unit = state.units.find(u => u.id === hit.unitId);
-                if (!unit || unit.dead) continue;
-                // Natural weather has no caster — scale by the victim's level.
-                if (hit.shards) {   // 💎 R12: the crystal under it shatters (quakeShattersGround)
-                    applyDamageToUnit(unit, hit.amount, `${hit.text}`, { noTerrainBonus: true, noRangeMult: true, allowMarkBonus: false, damageType: 'magic', scaleByTargetLevel: true });
-                    showFloatingTextForUnit(unit, '💎 SHARDS!', 'damage', { durationMs: 1100 });
-                    continue;
-                }
-                applyDamageToUnit(unit, hit.amount, `${hit.text}`, { ignoreArmor: false, scaleByTargetLevel: true });
-            }
-
-            if (eq.blowback) {
-                applyAreaBlowback(eq.blowback.cx, eq.blowback.cy, eq.blowback.tiles, null, '🌋 ');
-            }
-
-            scheduleBoardRender();
-            renderBattleUpdate();
+            _landQuake(eq);
 
             const delay = eq.hits.length > 0 ? actionMs(1200) : actionMs(500);
             window.setTimeout(() => {
@@ -85829,6 +85846,104 @@
             return true;
         }
 
+        /* 🌦 THE WEATHER A SPELL CALLS (mondo 2026-12-23: "a solar flare spell should literally just summon a solar flare, same
+           for the other weather spells"). One door for every cast weather: a summonWeather row (its own kind) and a spell's
+           `summonsWeather: '<weather>'` RIDER (Solar Flare, Quake, Tornado: the spell's own hit lands, then finishAction
+           calls this with rider = true and the weather forms on the cast's square, for the weather's own rounds). */
+        function _summonWeatherFromSpell(unit, spell, x, y, wTypeIn, rider) {
+            const wType = wTypeIn || spell.weatherType || 'thunderstorm';
+            const wDef = WEATHER_REGISTRY[wType];
+            if (!wDef || !isInside(x, y)) return;
+            const dur = spell.weatherDuration ?
+                spell.weatherDuration[0] + randInt(spell.weatherDuration[1] - spell.weatherDuration[0] + 1) :
+                rider ? wDef.duration[0] + randInt(wDef.duration[1] - wDef.duration[0] + 1) :   // a spell's weather rider runs the weather's own length
+                3;
+            const tiles = rollWeatherTiles(spell.weatherTiles || wDef.tiles, null);
+
+            const seedX = tiles[0]?.x || x,
+                seedY = tiles[0]?.y || y;
+            const dx = x - seedX,
+                dy = y - seedY;
+            const size = bw(),
+                sizeH = bh();
+            const shifted = tiles.map(t => ({
+                x: Math.max(0, Math.min(size - 1, t.x + dx)),
+                y: Math.max(0, Math.min(sizeH - 1, t.y + dy))
+            }));
+            const seen = new Set();
+            const deduped = shifted.filter(t => {
+                const k = posKey(t.x, t.y);
+                if (seen.has(k)) return false;
+                seen.add(k);
+                return true;
+            });
+            /* 🌋 an INSTANT weather (the Earthquake) has no rounds: it lands now, the picked patch is its epicentre */
+            if (wDef.instant) { _castInstantWeather(unit, spell, wType, wDef, deduped); return; }
+            const direction = (wDef.roaming && !wDef.global) ? rollWeatherDirection() : null;
+            // Homing storms are a single roaming vortex centered on the target tile.
+            // MAP-WIDE WEATHER (mondo 2026-10-15): a global weather covers the whole board.
+            const weatherTiles = wDef.homing ? [{ x, y }]
+                : (wDef.global && typeof allWeatherBoardTiles === 'function') ? allWeatherBoardTiles() : deduped;
+            const weather = {
+                type: wType,
+                tiles: weatherTiles,
+                direction,
+                remaining: dur,
+                id: `w_${Date.now()}_${randInt(9999)}`
+            };
+            if (wDef.global) weather.global = true;
+            weather.patch = tiles.length;   // THE WEATHER'S TERRAIN: a map-wide one seeds by its patch
+            if (!state.activeWeather) state.activeWeather = [];
+            weather._casterUnitId = unit?.id ?? null;
+            weather.bornRound = state.round || 0;   // 🧭 a displacing storm's heading turns from this round (vortexFlingDir)
+            if (unit) unit._matchStorms = (unit._matchStorms || 0) + 1;
+            /* 🌦 a weather that is already up never forms a second time on top of itself (spawnWeather's rule, PvP playtest
+               10-24) — a cast of it RENEWS the one up instead, like a recast terrain or status resets its clock (playtest
+               10-28: two Summon Blood Rains stacked, two rains burning and healing every turn): it takes the longer of its
+               rounds left and the cast's roll, becomes the caster's, and a storm's eye / a patch moves to the picked tile */
+            const _wUp = state.activeWeather.find(w => w && w.type === wType);
+            if (_wUp) {
+                _wUp.remaining = Math.max(_wUp.remaining | 0, dur);
+                _wUp._casterUnitId = weather._casterUnitId;
+                if (!(wDef.global && !wDef.homing)) { _wUp.tiles = weatherTiles; if (direction) _wUp.direction = direction; }
+                if (typeof weatherTerrainOnForm === 'function') weatherTerrainOnForm(_wUp);
+                addLog(`${unitDisplayName(unit)} casts ${spell.name}! The ${wDef.label} ${wDef.icon} already up is renewed: ${_wUp.remaining} round${_wUp.remaining !== 1 ? 's' : ''} left.`);
+            } else {
+            state.activeWeather.push(weather);
+            if (typeof weatherTerrainOnForm === 'function') weatherTerrainOnForm(weather);   // a Drought dries the water, a static one reshapes its tiles
+            addLog(wDef.global && !wDef.homing
+                ? `${unitDisplayName(unit)} casts ${spell.name}! A ${wDef.label} ${wDef.icon} covers the whole map. ${wDef.desc}`
+                : `${unitDisplayName(unit)} casts ${spell.name}! A ${wDef.label} ${wDef.icon} forms at ${coordLabel(x, y)}. ${wDef.desc}`);
+            }
+            /* 🌦 OPPOSITE WEATHERS NEVER SHARE THE SKY (state.js weathersOppose; elements playtest 11-06 E1/E2): the cast
+               weather is the newer one, so it drives off the opposite one up (a Summon Thunderstorm ends the Drought) */
+            if (typeof driveOffOpposedWeathers === 'function') driveOffOpposedWeathers(wType);
+            queueAnnouncement(`${wDef.icon} ${wDef.label}`, `Summoned by ${unitDisplayName(unit)}`, 'weather');
+
+            if (!rider && !_skipVisuals() && window.ThreeVFXEffects) {   // a rider: the spell already played its own look
+                if (window.ThreeVFXEffects.hasMapping(spell.id, 'aoe')) {
+                    window.ThreeVFXEffects.fire('aoe', spell.id, { tx: x, ty: y, aoeRadius: 1 });
+                } else if (window.ThreeVFXEffects.hasMapping(spell.id, 'aura')) {
+                    window.ThreeVFXEffects.fire('aura', spell.id, { tx: x, ty: y, aoeRadius: 1 });
+                } else if (window.ThreeVFXEffects.hasMapping(spell.id, 'impact')) {
+                    window.ThreeVFXEffects.fire('impact', spell.id, { tx: x, ty: y });
+                }
+            }
+        }
+        /* 🌋 a cast instant weather: the blow lands at once on the whole map (a global one) or its patch; the throw-back
+           only pushes the caster's ENEMIES standing on the epicentre (state.js strikeInstantWeather ownerPlayer) */
+        function _castInstantWeather(unit, spell, wType, wDef, epicentre) {
+            if (typeof strikeInstantWeather !== 'function' || !epicentre || !epicentre.length) return;
+            const tiles = (wDef.global && typeof allWeatherBoardTiles === 'function') ? allWeatherBoardTiles() : epicentre;
+            if (unit) unit._matchStorms = (unit._matchStorms || 0) + 1;
+            addLog(wDef.global
+                ? `${unitDisplayName(unit)} casts ${spell.name}! An ${wDef.label} ${wDef.icon} shakes the whole map.`
+                : `${unitDisplayName(unit)} casts ${spell.name}! An ${wDef.label} ${wDef.icon} strikes at ${coordLabel(epicentre[0].x, epicentre[0].y)}.`);
+            const eq = strikeInstantWeather(wType, tiles, epicentre, { ownerPlayer: unit ? unit.player : null, casterUnitId: unit ? unit.id : null });
+            if (eq) _landQuake(eq);
+            queueAnnouncement(`${wDef.icon} ${wDef.label}`, `Summoned by ${unitDisplayName(unit)}`, 'weather');
+        }
+
         function doSpell(unit, x, y, z) {
             _protectActionSeq++;   // 🛡 a new attack for Protect's charges (_protectAttackKey)
             const _castSeq = ++_onKillCastSeq;
@@ -86714,6 +86829,10 @@
                 }
 
                 state._lastSpellCast = { spellId: spell.id, caster: unit.id, player: unit.player };
+                /* 🌦 THE WEATHER A SPELL CALLS: Solar Flare, Quake, Tornado summon their weather after their own hit */
+                if (spell.summonsWeather && state.phase === 'battle' && !state.winner) {
+                    try { _summonWeatherFromSpell(unit, spell, isInside(x, y) ? x : unit.x, isInside(x, y) ? y : unit.y, spell.summonsWeather, true); } catch (e) { console.warn('[weather rider]', e); }
+                }
                 /* 📚 Overdue renews the last spell a teammate (not a Librarian) cast; every Overdue row on that team loads it
                    (THE LOADED BOOK: a passive / basic / a body-bound cast is never renewable, so the book keeps the one before) */
                 if (spell.id !== 'nrOverdue' && !spell._overdueOf && spell.id !== 'mimic' && unit.race !== 'librarian' && _overdueEligible(spell)) {
@@ -87876,80 +87995,7 @@
                 playSfx(spellLaunchSfx(spell));
                 _spellFocusCamera(unit, x, y);
                 unit.mp -= effectiveSpellCost;
-                const wType = spell.weatherType || 'thunderstorm';
-                const wDef = WEATHER_REGISTRY[wType];
-                const dur = spell.weatherDuration ?
-                    spell.weatherDuration[0] + randInt(spell.weatherDuration[1] - spell.weatherDuration[0] + 1) :
-                    3;
-                const tiles = rollWeatherTiles(spell.weatherTiles || wDef.tiles, null);
-
-                const seedX = tiles[0]?.x || x,
-                    seedY = tiles[0]?.y || y;
-                const dx = x - seedX,
-                    dy = y - seedY;
-                const size = bw(),
-                    sizeH = bh();
-                const shifted = tiles.map(t => ({
-                    x: Math.max(0, Math.min(size - 1, t.x + dx)),
-                    y: Math.max(0, Math.min(sizeH - 1, t.y + dy))
-                }));
-                const seen = new Set();
-                const deduped = shifted.filter(t => {
-                    const k = posKey(t.x, t.y);
-                    if (seen.has(k)) return false;
-                    seen.add(k);
-                    return true;
-                });
-                const direction = (wDef.roaming && !wDef.global) ? rollWeatherDirection() : null;
-                // Homing storms are a single roaming vortex centered on the target tile.
-                // MAP-WIDE WEATHER (mondo 2026-10-15): a global weather covers the whole board.
-                const weatherTiles = wDef.homing ? [{ x, y }]
-                    : (wDef.global && typeof allWeatherBoardTiles === 'function') ? allWeatherBoardTiles() : deduped;
-                const weather = {
-                    type: wType,
-                    tiles: weatherTiles,
-                    direction,
-                    remaining: dur,
-                    id: `w_${Date.now()}_${randInt(9999)}`
-                };
-                if (wDef.global) weather.global = true;
-                weather.patch = tiles.length;   // THE WEATHER'S TERRAIN: a map-wide one seeds by its patch
-                if (!state.activeWeather) state.activeWeather = [];
-                weather._casterUnitId = unit?.id ?? null;
-                weather.bornRound = state.round || 0;   // 🧭 a displacing storm's heading turns from this round (vortexFlingDir)
-                if (unit) unit._matchStorms = (unit._matchStorms || 0) + 1;
-                /* 🌦 a weather that is already up never forms a second time on top of itself (spawnWeather's rule, PvP playtest
-                   10-24) — a cast of it RENEWS the one up instead, like a recast terrain or status resets its clock (playtest
-                   10-28: two Summon Blood Rains stacked, two rains burning and healing every turn): it takes the longer of its
-                   rounds left and the cast's roll, becomes the caster's, and a storm's eye / a patch moves to the picked tile */
-                const _wUp = state.activeWeather.find(w => w && w.type === wType);
-                if (_wUp) {
-                    _wUp.remaining = Math.max(_wUp.remaining | 0, dur);
-                    _wUp._casterUnitId = weather._casterUnitId;
-                    if (!(wDef.global && !wDef.homing)) { _wUp.tiles = weatherTiles; if (direction) _wUp.direction = direction; }
-                    if (typeof weatherTerrainOnForm === 'function') weatherTerrainOnForm(_wUp);
-                    addLog(`${unitDisplayName(unit)} casts ${spell.name}! The ${wDef.label} ${wDef.icon} already up is renewed: ${_wUp.remaining} round${_wUp.remaining !== 1 ? 's' : ''} left.`);
-                } else {
-                state.activeWeather.push(weather);
-                if (typeof weatherTerrainOnForm === 'function') weatherTerrainOnForm(weather);   // a Drought dries the water, a static one reshapes its tiles
-                addLog(wDef.global && !wDef.homing
-                    ? `${unitDisplayName(unit)} casts ${spell.name}! A ${wDef.label} ${wDef.icon} covers the whole map. ${wDef.desc}`
-                    : `${unitDisplayName(unit)} casts ${spell.name}! A ${wDef.label} ${wDef.icon} forms at ${coordLabel(x, y)}. ${wDef.desc}`);
-                }
-                /* 🌦 OPPOSITE WEATHERS NEVER SHARE THE SKY (state.js weathersOppose; elements playtest 11-06 E1/E2): the cast
-                   weather is the newer one, so it drives off the opposite one up (a Summon Thunderstorm ends the Drought) */
-                if (typeof driveOffOpposedWeathers === 'function') driveOffOpposedWeathers(wType);
-                queueAnnouncement(`${wDef.icon} ${wDef.label}`, `Summoned by ${unitDisplayName(unit)}`, 'weather');
-
-                if (!_skipVisuals() && window.ThreeVFXEffects) {
-                    if (window.ThreeVFXEffects.hasMapping(spell.id, 'aoe')) {
-                        window.ThreeVFXEffects.fire('aoe', spell.id, { tx: x, ty: y, aoeRadius: 1 });
-                    } else if (window.ThreeVFXEffects.hasMapping(spell.id, 'aura')) {
-                        window.ThreeVFXEffects.fire('aura', spell.id, { tx: x, ty: y, aoeRadius: 1 });
-                    } else if (window.ThreeVFXEffects.hasMapping(spell.id, 'impact')) {
-                        window.ThreeVFXEffects.fire('impact', spell.id, { tx: x, ty: y });
-                    }
-                }
+                _summonWeatherFromSpell(unit, spell, x, y, null, false);
             } else if (spell.kind === 'multiHit') {
                 // Phase 4 migration: multiHit tower pre-check (unique multi-hit tower logic)
                 const _mhTowerResult = _resolveMultiHitTower(

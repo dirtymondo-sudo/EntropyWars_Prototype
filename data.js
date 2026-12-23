@@ -8073,7 +8073,8 @@ const SPELL_LIBRARY = [
         { id: 'raceTornado', animVerb: 'skyward',   /* THE STRONG SPELLS' CASTS (12-04): arms to the sky, then driven down */ name: 'Tornado', tier: 3, families: ['wind'], cost: 75, apCost: 1, spellType: 'anomaly',
           element: 'wind', type: 'damage', kind: 'damage', damageType: 'magic', dmg: 110, range: 4,
           bonusVsStatus: { status: 'blind', mult: 1.5 },
-          desc: 'A twister drops on one target. MEDIUM magic damage to a Single Enemy within 4. Blinded targets take it worse.' },
+          summonsWeather: 'tornado',   // 🌦 THE WEATHER A SPELL CALLS (mondo 12-23): then the Tornado weather, its eye on the target
+          desc: 'A twister drops on one target. MEDIUM magic damage to a Single Enemy within 4. Blinded targets take it worse. Then the Tornado stays as weather (3 to 5 rounds), hunting the nearest unit.' },
         { id: 'raceMudslide', name: 'Mudslide', tier: 3, families: ['earth'], cost: 75, apCost: 1, spellType: 'anomaly',
           element: 'earth', type: 'damage', kind: 'line', damageType: 'physical', dmg: 125, range: 4, lineWidth: 1,
           bonusVsStatus: { status: 'slow', mult: 1.5 },
@@ -11304,7 +11305,8 @@ const RACE_ABILITIES = {
         { id: 'pzSolarFlare', animClip: { name: 'Relax_arms_then_strike_battle_pose', lib: 9, ts: 1.45, trim: [0.2, 2.2], strikeAt: 1.82 },   /* THE STRONG SPELLS' CASTS (12-04): arms drop, then the flare */ name: 'Solar Flare', tier: 2, families: ['solarpowered'], cost: 50, apCost: 1, cooldownRounds: 2,
           spellType: 'alien', element: 'fire', type: 'damage', kind: 'barrage', damageType: 'magic', dmg: 80, range: 0, aoeRadius: 1, aoeOriginSelf: true,
           statusEffects: [{ id: 'burn', duration: 2 }],
-          desc: 'Every drop of stored sunlight at once. Deals WEAK magic damage to All Enemies in the 3×3 around you and Burns them for 2 rounds. Cooldown: 2 rounds.' },
+          summonsWeather: 'solarFlare',   // 🌦 THE WEATHER A SPELL CALLS (mondo 12-23): then the Solar Flare weather, map-wide (battle.js _summonWeatherFromSpell)
+          desc: 'Every drop of stored sunlight at once. Deals WEAK magic damage to All Enemies in the 3×3 around you and Burns them for 2 rounds, then summons a Solar Flare over the whole map (3 to 5 rounds). Cooldown: 2 rounds.' },
         _mkCharge({ id: 'raceHeroicLeap', element: 'wind', tier: 1, bonusVsStatus: { status: 'frozen', mult: 1.5 }, families: ['superheropowers'], spellType: 'human', name: 'Heroic Leap', dmg: 100, desc: 'Deals MEDIUM physical damage to a Single Enemy. The caster charges into melee first. Deals bonus damage to Frozen targets.' }),
         /* §6.25 (Phase 5 wave A, 2026-09-08): Laser Beam → Heat Vision (id
            kept), range 5 → 3; Freeze Breath + Sky Tackle (the `tackle` kind)
@@ -14370,7 +14372,8 @@ const RACE_ABILITIES = {
           type: 'damage', tier: 4, cost: 55, dmg: 130, range: 0, apCost: 2,   // STATS24 PASS 2026-10-29: dmg 160→130 (882 a cast = 1.58× the Tier IV median)
           kind: 'barrage', damageType: 'physical', aoeRadius: 2, aoeOriginSelf: true,
           terrainDeform: { centerDelta: -1, edgeDelta: 0 },
-          desc: 'Deals HEAVY physical damage to All Enemies around the caster (AOE). Slowed targets take it worse. Reshapes the ground on impact.' },
+          summonsWeather: 'earthquake',   // 🌦 THE WEATHER A SPELL CALLS (mondo 12-23): then an Earthquake, its epicentre on the caster
+          desc: 'Deals HEAVY physical damage to All Enemies around the caster (AOE). Slowed targets take it worse. Reshapes the ground on impact. Then sets off an Earthquake: every unit on the ground, both teams, takes its blow, and enemies at the epicentre around the caster are thrown back.' },
         SHARED_FISSURE,
     ],
 
