@@ -69638,8 +69638,64 @@ const ThreeRenderer = (function () {
         var skC = D.skCpu || 0; D.skCpu = 0;   // the JS of the callbacks since the last picture that drew none: this picture's too
         D.prev = { cpu: cpu, parts: F ? F.parts : null, sub: F ? F.sub : null, c: _dipCounters(), bn: D.fb };
         D.lastT0 = t0;
+        try { _drTick(t0, iv, loadNow); } catch (eDr) {}   // THE DYNAMIC RESOLUTION
         try { _perfBeaconFrame(t0, cpu + skC, F, M); if (!loadNow && !_perfBeaconOff()) { _pbTailPing(performance.now()); _pbGpuPing(); _pbSpeedPing(t0); _gpFrameEnd(performance.now()); } } catch (ePb) {}   // THE PERF BEACON (+ THE FRAME'S TAIL)
     }
+    /* THE DYNAMIC RESOLUTION (2026-12-23, the master plan's job 03; mondo picked "Yes, fights only" on the card "Turn on dynamic resolution
+       in fights when the card falls behind?"). His card's scene pass takes 20-78 ms a picture in the action while the page needs 33; half
+       size gave +10 FPS in a heavy fight on his PC (rows 314-318). As shipped games do, a FIGHT's 3D picture steps down while the card falls
+       behind and back up when it catches up: 100 %, 87.5 %, 75 % of his own Render Scale (never below 75 % of it), the browser stretches it
+       to the window; the HUD, menus and text are DOM and stay sharp. The card's lag is read the same way as the beacon's `gw` (the time from
+       a picture's end until the queue says all its work is done, one question open at a time): behind = over 40 ms for 2 s while the
+       pictures come slower than the target (cap 30, else 30); caught up = under 24 ms for 6 s. A step re-sizes the post chain's pictures, so
+       steps are at least 4 s apart and no step up comes within 10 s of a step down. Out of a fight, or the card answering nothing, the
+       picture is put back at once. Nothing stored. Walks and menus never change. Off: localStorage ew_dynres = '0', ?dynres=0 or
+       window.EW_DYNRES = false. Beacon `dr` = [scale now, steps down, steps up, s spent below 100 %]. */
+    var _DR_STEPS = [1, 0.875, 0.75];
+    var _dr = { on: null, lvl: 0, base: 0, mine: 0, pend: false, lag: 0, lagN: 0, bad: 0, good: 0, at: 0, downAt: 0, downs: 0, ups: 0, lowMs: 0, lastT: 0, ivS: 0, ivN: 0 };
+    function _drOn() {
+        if (_dr.on === null) {
+            try { _dr.on = !(window.EW_DYNRES === false || /[?&]dynres=0\b/.test(location.search) || localStorage.getItem('ew_dynres') === '0'); } catch (e) { _dr.on = true; }
+        }
+        return _dr.on && !(typeof window !== 'undefined' && window.EW_DYNRES === false);
+    }
+    function _drSet(lvl) {
+        var D = _dr; if (typeof ThreePost === 'undefined' || !ThreePost.setPixelRatio || !renderer) return;
+        D.lvl = lvl; var r = D.base * _DR_STEPS[lvl];
+        try { ThreePost.setPixelRatio(r, false); } catch (e) {}
+        try { D.mine = renderer.getPixelRatio(); } catch (e2) { D.mine = r; }
+    }
+    function _drBack() {
+        var D = _dr; if (D.lvl === 0) { D.base = 0; return; }
+        var b = D.base; D.lvl = 0; D.base = 0;
+        try { ThreePost.setPixelRatio(b, false); } catch (e) {}
+    }
+    function _drTick(t0, iv, loadNow) {
+        var D = _dr;
+        var fight = !loadNow && active && _fm.picLoop === 'battle' && typeof state !== 'undefined' && state && state.phase === 'battle' && document.visibilityState !== 'hidden';
+        if (!fight || !_drOn() || !renderer || !renderer.isWebGPURenderer) { if (D.base) _drBack(); D.bad = D.good = 0; D.lastT = 0; return; }
+        var cur = 0; try { cur = renderer.getPixelRatio(); } catch (e) { return; }
+        if (!D.base) { D.base = cur; D.mine = cur; D.lvl = 0; D.at = t0; }
+        else if (Math.abs(cur - D.mine) > 1e-4) { D.base = cur; D.mine = cur; D.lvl = 0; D.at = t0; }   // he changed the Render Scale himself: his is the new 100 %
+        var dt = D.lastT ? Math.min(250, t0 - D.lastT) : 0; D.lastT = t0;
+        if (D.lvl > 0) D.lowMs += dt;
+        if (iv > 0 && iv < 1000) { D.ivS += iv; D.ivN++; }
+        var dev = renderer.backend && renderer.backend.device, q = dev && dev.queue;
+        if (q && !D.pend && typeof q.onSubmittedWorkDone === 'function') {
+            D.pend = true; var ta = performance.now();
+            try { q.onSubmittedWorkDone().then(function () { D.pend = false; D.lag += performance.now() - ta; D.lagN++; }, function () { D.pend = false; }); } catch (eQ) { D.pend = false; }
+        }
+        if (t0 - (D.win || 0) < 1000) return;   // judged once a second
+        D.win = t0;
+        var lag = D.lagN ? D.lag / D.lagN : -1, ivM = D.ivN ? D.ivS / D.ivN : 0; D.lag = 0; D.lagN = 0; D.ivS = 0; D.ivN = 0;
+        if (lag < 0) { D.bad = D.good = 0; return; }
+        var cap = _perfSettings && _perfSettings.fpsCap > 0 ? _perfSettings.fpsCap : 30, tgt = 1000 / Math.min(cap, 30);
+        if (lag > 40 && ivM > tgt * 1.08) { D.bad++; D.good = 0; } else if (lag < 24) { D.good++; D.bad = 0; } else { D.bad = 0; D.good = 0; }
+        if (t0 - D.at < 4000) return;
+        if (D.bad >= 2 && D.lvl < _DR_STEPS.length - 1) { _drSet(D.lvl + 1); D.downs++; D.at = D.downAt = t0; D.bad = D.good = 0; }
+        else if (D.good >= 6 && D.lvl > 0 && t0 - D.downAt > 10000) { _drSet(D.lvl - 1); D.ups++; D.at = t0; D.bad = D.good = 0; }
+    }
+    try { window._ewDynRes = _dr; } catch (eDr) {}
     /* THE STEADINESS, THE RHYTHM, THE CAUSES (2026-11-23, mondo: "60 fps is useless if there are still moments where it drops
        consistently. Anything you can add to the f3 loadout that would help nail those issues down?"). Read when the text is made:
        - STEADINESS: the last 60 s of frame gaps (after a room's first 3 s): the middle frame, the 1 % / 0.1 % lows, how many frames
@@ -69999,6 +70055,7 @@ const ThreeRenderer = (function () {
             if (_ewGpuInfo.errN || _ewBun.offErr) out.ge = [_ewGpuInfo.errN | 0, _ewBun.offErr ? 1 : 0, String(_ewGpuInfo.firstError || '').slice(0, 220), String(_ewGpuInfo.lastError || '').slice(0, 220)];
             if (_gp.frames > 0) { var gpF = _gp.frames, gpL = []; for (var gk in _gp.acc) gpL.push([gk, Math.round(_gp.acc[gk] / gpF * 100) / 100, Math.round(_gp.n[gk] / gpF * 10) / 10]); gpL.sort(function (a, b) { return b[1] - a[1]; }); out.gp = [gpF].concat(gpL.slice(0, 14)); }   // THE GPU'S SIDE BY PASS
             if (_gp.gx.length) { out.gx = _gp.gx; _gp.gx = []; }   // WHAT THE CARD PAYS FOR
+            if (_dr.downs || _dr.lvl) out.dr = [_DR_STEPS[_dr.lvl], _dr.downs, _dr.ups, Math.round(_dr.lowMs / 1000)];   // THE DYNAMIC RESOLUTION
             if (B.gw0) { var gwN = _pbGpu.n - B.gw0[1]; if (gwN) out.gw = [Math.round((_pbGpu.sum - B.gw0[0]) / gwN * 10) / 10, gwN, Math.round(_pbGpu.worst)]; }   // THE GPU'S SIDE
             /* THE LAMP'S REASONS (piece 19): over the window, the hero lamp's frames, held, drawn, and why it drew (moving / changed / drift), its sides drawn, the last reason */
             if (B.hs0) { var HS = _heroStat, h0 = B.hs0; if (HS.frames - h0[0] > 0) out.hero = [HS.frames - h0[0], HS.held - h0[1], HS.drawn - h0[2], HS.moving - h0[3], HS.changed - h0[4], HS.drift - h0[5], HS.sidesDrawn - h0[6], String(HS.why || '').slice(0, 80)]; }
