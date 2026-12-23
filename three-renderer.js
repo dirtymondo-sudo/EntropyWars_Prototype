@@ -152,7 +152,7 @@ const ThreeRenderer = (function () {
         }
     })();
     /* THE BUILD LINE (the perf lens): bump the stamp in every PR that changes this file's walk / fight drawing */
-    var _EW_TR_STAMP = '12-23 the looks behind the card';
+    var _EW_TR_STAMP = '12-23 the speed check';
     function _ewBuildTok() {
         var sc = document.querySelectorAll('script[src*="three-renderer.js"]'), t = '';
         for (var i = 0; i < sc.length; i++) { var m = /[?&]v=([^&#]+)/.exec(sc[i].src || ''); if (m) { t = m[1]; break; } }
@@ -69633,7 +69633,7 @@ const ThreeRenderer = (function () {
         var skC = D.skCpu || 0; D.skCpu = 0;   // the JS of the callbacks since the last picture that drew none: this picture's too
         D.prev = { cpu: cpu, parts: F ? F.parts : null, sub: F ? F.sub : null, c: _dipCounters(), bn: D.fb };
         D.lastT0 = t0;
-        try { _perfBeaconFrame(t0, cpu + skC, F, M); if (!loadNow && !_perfBeaconOff()) { _pbTailPing(performance.now()); _pbGpuPing(); _gpFrameEnd(performance.now()); } } catch (ePb) {}   // THE PERF BEACON (+ THE FRAME'S TAIL)
+        try { _perfBeaconFrame(t0, cpu + skC, F, M); if (!loadNow && !_perfBeaconOff()) { _pbTailPing(performance.now()); _pbGpuPing(); _pbSpeedPing(t0); _gpFrameEnd(performance.now()); } } catch (ePb) {}   // THE PERF BEACON (+ THE FRAME'S TAIL)
     }
     /* THE STEADINESS, THE RHYTHM, THE CAUSES (2026-11-23, mondo: "60 fps is useless if there are still moments where it drops
        consistently. Anything you can add to the f3 loadout that would help nail those issues down?"). Read when the text is made:
@@ -69754,7 +69754,7 @@ const ThreeRenderer = (function () {
     function _perfBeaconFrame(t0, cpu, F, M) {
         var B = _pb, mode = _fmMode();
         if (B.t0 && (mode !== B.mode || (M && M.hidden))) _perfBeaconSend(true);   // the walk, the fight and the seat are told apart
-        if (!B.t0) { B.t0 = t0; B.mode = mode; B.fm0 = _fmSnap(); B.fm0[0]--; B.fm0[1]--;   /* (this picture is the window's first) */ B.c0 = _dipCounters(); B.dipN = _dip.n; B.frames = 0; B.cardN = 0; B.cardCpu = 0; B.gHold = null; B.cpu = 0; B.worstCpu = 0; B.parts = {}; B.ros0 = { whole: _unitStand.whole, part: _unitStand.part, built: _unitStand.built, kept: _unitStand.kept }; B.g0 = _perfBeaconGq(); B.tl0 = [_pbTail.sum, _pbTail.n, _pbTail.late]; _pbTail.worst = 0; B.gw0 = [_pbGpu.sum, _pbGpu.n]; _gp.frames = 0; _gp.acc = {}; _gp.n = {}; _pbGpu.worst = 0; B.hs0 = [_heroStat.frames, _heroStat.held, _heroStat.drawn, _heroStat.moving, _heroStat.changed, _heroStat.drift, _heroStat.sidesDrawn]; }
+        if (!B.t0) { B.t0 = t0; B.mode = mode; B.fm0 = _fmSnap(); B.fm0[0]--; B.fm0[1]--;   /* (this picture is the window's first) */ B.c0 = _dipCounters(); B.dipN = _dip.n; B.frames = 0; B.cardN = 0; B.cardCpu = 0; B.gHold = null; B.cpu = 0; B.worstCpu = 0; B.parts = {}; B.ros0 = { whole: _unitStand.whole, part: _unitStand.part, built: _unitStand.built, kept: _unitStand.kept }; B.g0 = _perfBeaconGq(); B.tl0 = [_pbTail.sum, _pbTail.n, _pbTail.late]; _pbTail.worst = 0; B.gw0 = [_pbGpu.sum, _pbGpu.n]; B.sp0 = [_pbSpd.sum, _pbSpd.n]; _pbSpd.worst = 0; _gp.frames = 0; _gp.acc = {}; _gp.n = {}; _pbGpu.worst = 0; B.hs0 = [_heroStat.frames, _heroStat.held, _heroStat.drawn, _heroStat.moving, _heroStat.changed, _heroStat.drift, _heroStat.sidesDrawn]; }
         if (M && M.ph === 1) { B.cardN++; B.cardCpu += cpu; if (!B.gHold) B.gHold = _perfBeaconGq(); return; }
         if (B.gHold) { var gq1 = _perfBeaconGq(); for (var gi = 0; gi < gq1.length; gi++) B.g0[gi] += gq1[gi] - B.gHold[gi]; B.gHold = null; }   // (the draws and sends behind a load card are not a picture of play's)
         B.frames++; B.cpu += cpu; if (cpu > B.worstCpu) B.worstCpu = cpu;
@@ -69810,6 +69810,21 @@ const ThreeRenderer = (function () {
        frame's end to that answer is how far the GPU side runs behind the page. `gw` in each window: [mean ms, asked, worst ms]. Read
        beside `mid` and `cpu`: gw near (mid - cpu) or more = the GPU side is the limit, cutting JS buys nothing there. */
     var _pbGpu = { pend: false, sum: 0, n: 0, worst: 0, off: false };
+    /* THE SPEED CHECK (2026-12-23, master plan job 03; his rows 432 and 443: the same board standing still, 37 FPS in round 1 and 19 in round 3, and
+       every part of the frame 1.6 to 2 times dearer, the ones with a fixed amount of work too; the cloud shows no such drift by round 5). The
+       same small sum every 5 s of play, about 2 ms, outside the frame: `spd` = [its mean ms, the worst, how often]. Dearer in the slow rows = the
+       machine (its clock, another program, the browser) was slower then; the same = the game's own work grew. */
+    var _pbSpd = { at: 0, runs: 0, sum: 0, worst: 0, n: 0, a: null, pend: false };
+    function _pbSpeedRun() {
+        var S = _pbSpd, a = S.a || (S.a = new Float64Array(4096)); S.pend = false;
+        if (document.visibilityState === 'hidden') return;
+        a.fill(0);
+        var t = performance.now(); for (var i = 0; i < 400000; i++) a[i & 4095] += Math.sqrt(i) * 1.0001;
+        var d = performance.now() - t;
+        if (++S.runs <= 3) return;   // the browser's own warm-up of this loop
+        S.sum += d; S.n++; if (d > S.worst) S.worst = d;
+    }
+    function _pbSpeedPing(now) { var S = _pbSpd; if (S.pend || now - S.at < 5000) return; S.at = now; S.pend = true; setTimeout(_pbSpeedRun, 0); }
     function _pbGpuPing() {
         var G = _pbGpu; if (G.pend || G.off) return;
         var dev = renderer && renderer.isWebGPURenderer && renderer.backend && renderer.backend.device, q = dev && dev.queue;
@@ -69926,6 +69941,7 @@ const ThreeRenderer = (function () {
                 ros: B.ros0 ? { whole: _unitStand.whole - B.ros0.whole, part: _unitStand.part - B.ros0.part, built: _unitStand.built - B.ros0.built, kept: _unitStand.kept - B.ros0.kept } : null
             };
             var ld = _perfBeaconLoad(t0); if (ld) out.load = ld;
+            if (B.sp0) { var spN = _pbSpd.n - B.sp0[1]; out.spd = [spN ? Math.round((_pbSpd.sum - B.sp0[0]) / spN * 100) / 100 : 0, Math.round(_pbSpd.worst * 10) / 10, spN]; }   // THE SPEED CHECK
             if (B.tl0 && _pbTail.ch) { var tlN = _pbTail.n - B.tl0[1]; out.tl = [tlN ? Math.round((_pbTail.sum - B.tl0[0]) / tlN * 100) / 100 : 0, tlN, _pbTail.late - B.tl0[2], Math.round(_pbTail.worst * 10) / 10]; }   // THE FRAME'S TAIL
             try { var PC = (typeof ThreePost !== 'undefined' && ThreePost.getPostChain) ? ThreePost.getPostChain() : null; out.pc = [PC ? String(PC.effectsA || '').slice(0, 40) : '', PC ? (PC.passes | 0) : 0, renderer && renderer.getPixelRatio ? Math.round(renderer.getPixelRatio() * 100) / 100 : 0]; out.lc = [_ewLampCap == null ? -1 : _ewLampCap, _ewRigG ? _ewRigG.k.p.length : 0, _ewRigG ? _ewRigG.src.p.length : 0, _ewLampsOn ? 1 : 0, _ewLampsN, (_hq && _hq.lampFill) ? Math.round(_hq.lampFill.light.intensity * 100) / 100 : -1, _ewCluActive() ? 1 : (_ewCluWant ? 0 : -1), _ewClu.n | 0, _ewClu.lamps | 0, _ewClu.sorts | 0, _ewClu.drops | 0, Math.round((_ewClu.ms || 0) * 100) / 100];   /* + THE LAMP GRID: on, lamps lit, lamps shown, sorts, drops, feed ms */ } catch (ePc) {}   // THE POST CHAIN (piece 19): its set (aa|ao|bloom dof style frame), passes, the pixel ratio drawn
             /* THE GPU ERRORS IN THE BEACON (2026-12-05, piece 23; his city fight 18:51: the recordings went off for the page, 560 loose
