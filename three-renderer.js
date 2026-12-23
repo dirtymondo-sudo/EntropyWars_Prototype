@@ -15099,11 +15099,17 @@ const ThreeRenderer = (function () {
         }
         _decoyPlates.length = 0;
         var _prevDecoyIds = Array.from(_decoyEntries.keys());
-        if (_hoveredUnitId != null && _decoyEntries.has(_hoveredUnitId)) { _hoverGlowMesh = null; _hoveredUnitId = null; }   // the glow goes with the group
+        if (_hoveredUnitId != null && _decoyEntries.has(_hoveredUnitId)) {   // the glow goes with the group
+            if (typeof window !== 'undefined' && window.EW_DECOY_REBUILD) { _hoverGlowMesh = null; _hoveredUnitId = null; }
+            else _clearUnitHover();   // THE COPY STAYS BUILT: a kept body must not keep the glow
+        }
         _decoyEntries.clear();
 
+        var _dKeep = new Map();   // THE COPY STAYS BUILT: key -> the copy's body group, taken back below or thrown away at the end
+        var _dKeepOn = !(typeof window !== 'undefined' && window.EW_DECOY_REBUILD);
         for (var entry of deployableMeshes) {
             objectGroup.remove(entry[1]);
+            if (_dKeepOn && entry[1]._ew_decoyKey && entry[1]._ew_decoyEntry && !_dKeep.has(entry[1]._ew_decoyKey)) { _dKeep.set(entry[1]._ew_decoyKey, entry[1]); continue; }
             _disposeR(entry[1]);
         }
         deployableMeshes.clear();
@@ -15302,10 +15308,12 @@ const ThreeRenderer = (function () {
             }
         }
 
+        var _dKeepRig = new Set();   // THE COPY STAYS BUILT: a kept body keeps its rig until the copies below are laid
+        _dKeep.forEach(function (g) { _dKeepRig.add(g._ew_decoyEntry._ew_decoy.rigId); });
         /* a decoy that is gone takes its rig with it */
         for (var _pdi = 0; _pdi < _prevDecoyIds.length; _pdi++) {
             var _pdId = _prevDecoyIds[_pdi];
-            if (_decoyEntries.has(_pdId)) continue;
+            if (_decoyEntries.has(_pdId) || _dKeepRig.has(_pdId)) continue;
             var _pdRig = _unitModelRigs.get(_pdId);
             if (_pdRig) { _disposeModelRig(_pdRig); _unitModelRigs.delete(_pdId); }
             _modelAnimState.delete(_pdId);
@@ -15331,7 +15339,13 @@ const ThreeRenderer = (function () {
                    caster's live HP / MP / buffs. The flat sprite card below is only the fallback if that throws. */
                 if (dObj.isDecoy && dObj.spriteUnit) {
                     var _dBuilt = null;
-                    try { _dBuilt = _buildDecoyEntry(dObj); } catch (_dErr) { console.warn('[ThreeRenderer] decoy build failed', _dErr); _dBuilt = null; }
+                    var _dKg = _dKeep.size ? _dKeep.get(_decoyBodyKey(dObj, _decoyOwnerOf(dObj))) : null;
+                    if (_dKg && _dKg._ew_decoySu === dObj.spriteUnit) {
+                        _dKeep.delete(_dKg._ew_decoyKey);
+                        try { _dBuilt = _decoyReuse(_dKg, dObj); } catch (_dErr) { console.warn('[ThreeRenderer] decoy re-plate failed', _dErr); _dBuilt = null; }
+                        if (!_dBuilt) _disposeR(_dKg);
+                    }
+                    if (!_dBuilt) try { _dBuilt = _buildDecoyEntry(dObj); } catch (_dErr) { console.warn('[ThreeRenderer] decoy build failed', _dErr); _dBuilt = null; }
                     if (_dBuilt) {
                         _dBuilt._ew_deployable = true;
                         _dBuilt._ew_depX = dx; _dBuilt._ew_depY = dy;
@@ -15541,6 +15555,17 @@ const ThreeRenderer = (function () {
                 deployableMeshes.set('grave_' + gr.id, lmesh);
             }
         }
+
+        /* THE COPY STAYS BUILT: a kept body no copy took back goes now, with its rig (as the loop above does for the rest) */
+        _dKeep.forEach(function (g) {
+            var rid = g._ew_decoyEntry._ew_decoy.rigId;
+            _disposeR(g);
+            if (_decoyEntries.has(rid)) return;
+            var rg = _unitModelRigs.get(rid);
+            if (rg) { _disposeModelRig(rg); _unitModelRigs.delete(rid); }
+            _modelAnimState.delete(rid); _lastHpPctById.delete(rid); _lastMpPctById.delete(rid);
+        });
+        _dKeep.clear();
 
         /* a grave that is gone (respawn, raised, a new match) is forgotten */
         _graveSeen.forEach(function (k) { if (!_graveLive.has(k)) _graveSeen.delete(k); });
@@ -32051,7 +32076,31 @@ const ThreeRenderer = (function () {
         var entry = _buildUnitEntry(body);
         var g = entry.group;
         entry._ew_decoy = { rigId: rigId, ownerId: dObj.ownerUnitId, body: body };
-
+        g._ew_decoyKey = _decoyBodyKey(dObj, owner); g._ew_decoySu = dObj.spriteUnit; g._ew_decoyEntry = entry;
+        _decoyPlateOn(entry, rigId, owner, body, dObj);
+        return g;
+    }
+    /* THE COPY STAYS BUILT (2026-12-23, job 03): every change of the deployables' serial (and it folds in the caster's HP, MP, AP,
+       statuses: a spent AP is a change) used to throw the copy away and build its whole body again (the rigged model, its twins,
+       its 21,000-point bounds measured bone by bone on the next lens read), a few times a round. Now a copy whose body would come
+       out the same (same copy, square, height, look, side, the caster's height when the copy has none of its own) keeps its body
+       and only its plate is made again, as before. `window.EW_DECOY_REBUILD = true` = the old way. */
+    function _decoyBodyKey(dObj, owner) {
+        var su = dObj.spriteUnit || {};
+        return _decoyRigId(dObj) + '|' + dObj.x + ',' + dObj.y + ',' + (dObj.z != null ? dObj.z : 'o' + (owner ? (owner.z || 0) : 0))
+            + '|' + tileTopY(dObj.x, dObj.y) + '|' + (su.race || '') + ':' + (su.gender || '') + ':' + (su.airDz || 0)
+            + ':' + (su.facing ? su.facing.dx + ',' + su.facing.dy : '') + '|' + dObj.ownerPlayer + '|' + (owner ? owner.maxHp + '/' + owner.maxMp : '-');
+    }
+    function _decoyReuse(g, dObj) {
+        var entry = g._ew_decoyEntry, d = entry && entry._ew_decoy;
+        if (!d) return null;
+        var owner = _decoyOwnerOf(dObj);
+        d.ownerId = dObj.ownerUnitId;
+        _decoyPlateOn(entry, d.rigId, owner, d.body, dObj);
+        return g;
+    }
+    function _decoyPlateOn(entry, rigId, owner, body, dObj) {
+        var g = entry.group;
         var pu = _decoyPlateUnit(body, owner);
         var hpPct = Math.max(0, Math.round(100 * pu.hp / (pu.maxHp || 1)));
         var mpPct = Math.max(0, Math.round(100 * pu.mp / (pu.maxMp || 1)));
@@ -32078,7 +32127,6 @@ const ThreeRenderer = (function () {
         _lastHpPctById.set(rigId, hpPct); _lastMpPctById.set(rigId, mpPct);
 
         _decoyEntries.set(rigId, entry);
-        return g;
     }
     /* Per frame, what _updateUnitModels / _updateUnitSelfGlow / _updateUnitFacing do for a real unit: the idle
        clip, the self-glow (with the caster's acting-unit breath), the ring look + vitals, the sprite x-ray ghost
