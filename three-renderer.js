@@ -69655,7 +69655,9 @@ const ThreeRenderer = (function () {
     var _dr = { on: null, lvl: 0, base: 0, mine: 0, pend: false, lag: 0, lagN: 0, bad: 0, good: 0, at: 0, downAt: 0, downs: 0, ups: 0, lowMs: 0, lastT: 0, ivS: 0, ivN: 0 };
     function _drOn() {
         if (_dr.on === null) {
-            try { _dr.on = !(window.EW_DYNRES === false || /[?&]dynres=0\b/.test(location.search) || localStorage.getItem('ew_dynres') === '0'); } catch (e) { _dr.on = true; }
+            /* OFF BY DEFAULT since 12-23 evening: his card's own clock (rows 462-473) showed the card busy only ~7 ms a picture at 75 %;
+               the wait is not the card, so a softer picture bought nothing. On again: localStorage ew_dynres = '1', ?dynres=1. */
+            try { _dr.on = !!(window.EW_DYNRES === true || /[?&]dynres=1\b/.test(location.search) || localStorage.getItem('ew_dynres') === '1'); } catch (e) { _dr.on = false; }
         }
         return _dr.on && !(typeof window !== 'undefined' && window.EW_DYNRES === false);
     }
