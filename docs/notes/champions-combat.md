@@ -1581,6 +1581,19 @@ mondo: "bug where the camera doesnt follow my unit when i jump to a tile".
   once, a patch's worth of random tiles (it has no rounds to seed in).
 - No spell summons either weather; the pzSolarFlare SPELL (Superhero, 3x3 round the caster) is a different thing, unchanged.
 
+## THE WEATHER A SPELL CALLS (2026-12-23, mondo: "a solar flare spell should literally just summon a solar flare, same for the other weather spells"; he picked Solar Flare, Quake, Tornado)
+- A spell row with `summonsWeather: '<weather key>'` lands its own hit, then battle.js finishAction calls
+  `_summonWeatherFromSpell(unit, spell, x, y, key, true)`: the one door every cast weather uses (the `summonWeather` kind too).
+  A rider's weather runs the weather's own rounds (`def.duration`), plays no extra spell look, renews one already up.
+- Rows: pzSolarFlare -> solarFlare (map-wide), raceQuake -> earthquake (epicentre round the caster), raceTornado -> tornado
+  (its eye on the target). Blizzard Present + Hurricane Party stay plain attacks (his pick).
+- An INSTANT weather cast (`_castInstantWeather`): state.js `strikeInstantWeather` (shared with spawnWeather) picks the hits,
+  the throw-back (only the caster's ENEMIES on the epicentre, `ownerPlayer`), cracks the ground; battle.js `_landQuake` lands it
+  at once (kills count for the caster). The cast quake hits BOTH teams, the caster too, as weather does (he was told).
+- `_landQuake` is also the natural quake's blow; a fast/headless fight now takes it too (it used to drop it with the visuals).
+- `playQuakeShake` (shake + rumble) is relayed by online.js (`quake-shake-fx`) so the guest feels both quakes.
+- Probe: a copy of playtest_casts.js that dumps `state.logEntries` + `activeWeather` after the casts.
+
 ## BLOOD RAIN IS RED (2026-10-21, mondo: "can we make blood rain red")
 - The drops were 1.2 units wide (under a pixel at the battle zoom) in a dark 200,40,50 at 0.45-0.9 alpha, so the rain read
   as no colour. three-vfx.js `_RAIN_CFG.bloodRain` now 4.5 wide x 40-70 tall, `dropOpacity: 0.95` (new per-config key,

@@ -2833,6 +2833,55 @@
         window.weatherTerrainOnForm = weatherTerrainOnForm;
         window.evaporateBattleWater = evaporateBattleWater;
 
+        /* 🌋 AN INSTANT WEATHER STRIKES (the Earthquake; natural from spawnWeather, cast from battle.js _castInstantWeather):
+           picks who takes the blow on `tiles` (the whole board for a global one), the throw-back from `epicentre`, cracks the
+           ground (weatherTerrainOnForm) and returns the blow for battle.js _landQuake. opts.ownerPlayer = a caster's side
+           (its allies are never thrown back), opts.casterUnitId = who gets the kills. */
+        function strikeInstantWeather(type, tiles, epicentre, opts) {
+            opts = opts || {};
+            const def = WEATHER_REGISTRY[type];
+            if (!def || !tiles || !tiles.length) return null;
+            const weather = opts.weather || { type, tiles, remaining: 0, id: `w_${Date.now()}_${randInt(9999)}` };
+            if (def.global) weather.global = true;
+            if (!(weather.patch > 0)) weather.patch = (epicentre && epicentre.length) || def.tiles[0];
+
+            const pendingHits = [];
+            if (def.onSpawnEffect) {
+                const tileSet = new Set(tiles.map(t => posKey(t.x, t.y)));
+                for (const unit of state.units) {
+                    if (unit.dead || !tileSet.has(posKey(unit.x, unit.y))) continue;
+                    if (typeof shadowRealmKey === 'function' && shadowRealmKey(unit)) continue;   // 🌑 nor a quake's first blow
+                    if (typeof unitIsSpirit === 'function' && unitIsSpirit(unit)) continue;   // 👁 nor a spirit: nothing of the ground or the sky touches it
+                    if (typeof wnWeatherproof === 'function' && wnWeatherproof(unit)) continue;   // ☂ THE FORECAST (2026-11-24)
+
+                    if (typeof isUnitAirborne === 'function' && isUnitAirborne(unit)) continue;
+                    const eff = def.onSpawnEffect(unit);
+                    if (eff && eff.type === 'damage') {
+                        pendingHits.push({ unitId: unit.id, amount: eff.amount, text: eff.text });
+                    }
+                }
+            }
+            let blowbackCenter = null;
+            /* 🌋 the throw-back comes from the EPICENTRE (the rolled patch), never the board's middle: a map-wide quake
+               would otherwise shove every unit on the map away from the centre */
+            const _bbTiles = epicentre && epicentre.length ? epicentre : tiles;
+            if (type === 'earthquake' && _bbTiles.length > 0) {
+                blowbackCenter = {
+                    cx: Math.round(_bbTiles.reduce((s, t) => s + t.x, 0) / _bbTiles.length),
+                    cy: Math.round(_bbTiles.reduce((s, t) => s + t.y, 0) / _bbTiles.length),
+                    tiles: _bbTiles.map(t => ({ x: t.x, y: t.y }))
+                };
+            }
+            const eq = { hits: pendingHits, blowback: blowbackCenter, def, ownerPlayer: opts.ownerPlayer != null ? opts.ownerPlayer : null, casterUnitId: opts.casterUnitId != null ? opts.casterUnitId : null };
+            /* pending while the ground cracks, so a shattered crystal's shards join the blow (battle.js quakeShattersGround) */
+            const _prevEq = state._pendingEarthquake;
+            state._pendingEarthquake = eq;
+            weatherTerrainOnForm(weather);   // THE WEATHER'S TERRAIN: the quake cracks the ground into rocky ground
+            if (_prevEq) state._pendingEarthquake = _prevEq; else delete state._pendingEarthquake;
+            return eq;
+        }
+        window.strikeInstantWeather = strikeInstantWeather;
+
         function spawnWeather() {
             if (state.round < WEATHER_SPAWN_ROUND) return;
             /* THE TUTORIAL: a lesson without `weather: true` keeps a calm board (ui.js _tutorialLaunch sets the flag) */
@@ -2874,36 +2923,7 @@
 
             if (def.instant) {
                 queueAnnouncement(`${def.icon} ${def.label}`, def.desc, 'weather', { shake: 'hard' });
-
-                const pendingHits = [];
-                if (def.onSpawnEffect) {
-                    const tileSet = new Set(tiles.map(t => posKey(t.x, t.y)));
-                    for (const unit of state.units) {
-                        if (unit.dead || !tileSet.has(posKey(unit.x, unit.y))) continue;
-                        if (typeof shadowRealmKey === 'function' && shadowRealmKey(unit)) continue;   // 🌑 nor a quake's first blow
-                        if (typeof unitIsSpirit === 'function' && unitIsSpirit(unit)) continue;   // 👁 nor a spirit: nothing of the ground or the sky touches it
-                        if (typeof wnWeatherproof === 'function' && wnWeatherproof(unit)) continue;   // ☂ THE FORECAST (2026-11-24)
-
-                        if (typeof isUnitAirborne === 'function' && isUnitAirborne(unit)) continue;
-                        const eff = def.onSpawnEffect(unit);
-                        if (eff && eff.type === 'damage') {
-                            pendingHits.push({ unitId: unit.id, amount: eff.amount, text: eff.text });
-                        }
-                    }
-                }
-                let blowbackCenter = null;
-                /* 🌋 the throw-back comes from the EPICENTRE (the rolled patch), never the board's middle: a map-wide quake
-                   would otherwise shove every unit on the map away from the centre */
-                const _bbTiles = def.global ? epicentre : tiles;
-                if (type === 'earthquake' && _bbTiles.length > 0) {
-                    blowbackCenter = {
-                        cx: Math.round(_bbTiles.reduce((s, t) => s + t.x, 0) / _bbTiles.length),
-                        cy: Math.round(_bbTiles.reduce((s, t) => s + t.y, 0) / _bbTiles.length),
-                        tiles: _bbTiles.map(t => ({ x: t.x, y: t.y }))
-                    };
-                }
-                state._pendingEarthquake = { hits: pendingHits, blowback: blowbackCenter, def };
-                weatherTerrainOnForm(weather);   // THE WEATHER'S TERRAIN: the quake cracks the ground into mountains
+                state._pendingEarthquake = strikeInstantWeather(type, tiles, def.global ? epicentre : tiles, { weather });
                 addLog(`The ${def.label} ${def.icon} is over as quickly as it began.`);
             } else {
                 queueAnnouncement(`${def.icon} ${def.label}`, def.desc, 'weather');
