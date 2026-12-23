@@ -30451,7 +30451,7 @@ const RACE_FAMILIES = {
     'gambler': ['highroller', 'gambling', 'trickery', 'seduction'],   // 2026-11-19 THE NEW RACES 4
     'hacker': ['blackhat', 'computerhacking', 'internetaddiction', 'glitch'],   // 2026-11-19 THE NEW RACES 4
     'monk': ['zen', 'martialarts', 'ancientknowledge', 'humangrit'],   // 2026-11-19 THE NEW RACES 4
-    'shogun': ['shogunate', 'swordsmanship', 'militarysupport', 'weaponstraining'],   // 2026-11-19 THE NEW RACES 4
+    'shogun': ['shogunate', 'swordsmanship', 'militarysupport', 'martialarts'],   // 2026-11-19 THE NEW RACES 4; 12-23 NO GUNS ON BLADE UNITS (mondo): Gun Training -> Martial Arts
     'samurai slug': ['slugbushido', 'swordsmanship', 'swordsaint', 'poison'],   // 2026-11-17 THE NEW RACES 2
     'cicada brood': ['brood', 'insectoid', 'sonic', 'colony'],   // 2026-11-17 THE NEW RACES 2
     'pope': ['papacy', 'holyorders', 'stagepresence'],   // 2026-11-17 THE POPE
@@ -30469,8 +30469,8 @@ const RACE_FAMILIES = {
     'rider': ['rider', 'apexpredator', 'horsebackriding', 'huntingskills'],   // 2026-11-30 HYPERBOLEA'S BEASTS
     'mammoth': ['mammoth', 'titan', 'ice', 'beastabilities'],   // 2026-11-30 HYPERBOLEA'S BEASTS
     'beast tamer': ['beasttamer', 'animalhandling', 'huntingskills', 'beastabilities'],   // 2026-11-30 HYPERBOLEA'S BEASTS
-    'barbarian': ['barbarian', 'weaponstraining', 'humangrit', 'swordsmanship'],   // 2026-11-30 THE BARBARIAN + THE AMAZON
-    'amazon': ['amazon', 'weaponstraining', 'humangrit', 'gladiatorial'],   // 2026-11-30 THE BARBARIAN + THE AMAZON
+    'barbarian': ['barbarian', 'athleticism', 'humangrit', 'swordsmanship'],   // 2026-11-30 THE BARBARIAN + THE AMAZON; 12-23 NO GUNS ON BLADE UNITS (mondo): Gun Training -> Athleticism
+    'amazon': ['amazon', 'huntingskills', 'humangrit', 'gladiatorial'],   // 2026-11-30 THE BARBARIAN + THE AMAZON; 12-23 NO GUNS ON BLADE UNITS (mondo: "why does the amazon have access to the double pump"): Gun Training -> Hunting Skills
     'sophia': ['sophia', 'healingmagic', 'angelic', 'astral'],   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change)
     'archon': ['archon', 'ropework', 'cosmic', 'astral'],   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change)
     'ouroboros': ['ouroboros', 'ancientknowledge', 'titan', 'blood'],   // 2026-11-30 THE OUROBOROS (mondo picked the day and night dragon; the kit is a first pass, his to change)
@@ -30499,7 +30499,7 @@ const RACE_FAMILIES = {
     'trucker': ['trucking', 'drivingskills', 'humangrit', 'teamwork'],   // 2026-11-19 THE NEW RACES 3
     'pharaoh': ['pharaoh', 'royalty', 'ancientknowledge', 'desertacclimation'],   // 2026-11-19 THE PHARAOH + THE DEEP SEA DIVER (mondo's concepts round)
     'deep sea diver': ['deepdive', 'water', 'deepsea', 'engineering'],   // 2026-11-19 THE PHARAOH + THE DEEP SEA DIVER (mondo's concepts round)
-    'gladiator': ['gladiatorial', 'swordsmanship', 'weaponstraining', 'humangrit'],   // 2026-11-19 THE COMING RACES (mondo OK'd the kits)
+    'gladiator': ['gladiatorial', 'swordsmanship', 'athleticism', 'humangrit'],   // 2026-11-19 THE COMING RACES (mondo OK'd the kits); 12-23 NO GUNS ON BLADE UNITS (mondo): Gun Training -> Athleticism
     'monarch': ['monarchprogramming', 'seduction', 'spygear', 'deepstate'],   // 2026-11-23 THE MONARCH (mondo OK'd the kit)
     'bear': ['bear', 'beastabilities', 'apexpredator', 'nature', 'ice'],   // 2026-11-23 THE BEAR (mondo OK'd the kit): Nature is the grizzly's, Ice the polar bear's (RACE_GENDER_SPELLS)
     'demiurge': ['demiurgy', 'cosmic', 'fractal', 'astral', 'ancientknowledge'],   // 2026-11-26 THE DEMIURGE (mondo: the creator of the black cube, two forms): mondo's themes (cosmic, spiritual, the architect, sacred geometry, fractal math)
