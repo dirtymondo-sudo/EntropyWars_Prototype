@@ -8028,3 +8028,9 @@ FOUND, NOT CHANGED: the board's and DOOR HQ's frame loops ask for `entry.appeara
 arm clearance) runs in the creator, the party builder and the team room only.
 THE GLOW WEARS THE FACE TOO (same day): on the board and in DOOR HQ a unit's glow (its picture again at 0.3) kept the stock MakeHuman face after a look put another on, so a beard or a
 painted face was washed out with bare skin. `setLook`'s `wear` now changes the glow's picture with the skin's. It holds for every creator unit.
+
+## NO GUNS ON BLADE UNITS (2026-12-23, mondo: "why does the amazon have access to the double pump and other gun spells? that is retarded")
+The Gun Training family (`weaponstraining`: Double Pump, Crossfire, Dead Eye, Incendiary Rounds, Extended Clips, Scatter Shot)
+had been put in the RACE_FAMILIES pool of four sword/spear units. Swapped in data.js RACE_FAMILIES: Amazon -> Hunting Skills,
+Barbarian -> Athleticism, Gladiator -> Athleticism, Shogun -> Martial Arts. Gun Training stays only on units that carry guns
+(Cowboy, Gangster, General, Marksman, Spy, Police Officer, Sheriff). Rule: a race gets a weapon family only for the weapon it holds.
