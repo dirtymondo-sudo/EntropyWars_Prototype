@@ -130553,7 +130553,10 @@ const ThreeRenderer = (function () {
         1: [[0, 0.9, 0]],
         2: [[-0.7, 0.95, 0.2], [0.7, 0.85, -0.2]],
         3: [[0, 1.1, 0], [-1.3, 0.7, 0.32], [1.3, 0.65, -0.32]],
-        4: [[-0.62, 1.15, 0.14], [0.64, 1.1, -0.12], [-1.85, 0.55, 0.4], [1.9, 0.5, -0.42]]
+        4: [[-0.62, 1.15, 0.14], [0.64, 1.1, -0.12], [-1.85, 0.55, 0.4], [1.9, 0.5, -0.42]],
+        /* FIVE ON THE LINE (2026-12-23, mondo: "this screen still shows 4 units when it should be 5"): 5v5 is the default since
+           12-16, the room still cut the team to four. One in the middle, a pair either side, the wings a step back as in 4 */
+        5: [[0, 1.2, 0], [-1.1, 1.0, 0.2], [1.1, 0.95, -0.2], [-2.2, 0.5, 0.4], [2.25, 0.45, -0.42]]
     };
     var TR_POSES = ['castSupport', 'castHeal', 'castAOE'];   // the library slots a member may strike between idles
     var TR_GATE_CAP_MS = 20000;
@@ -130814,7 +130817,7 @@ const ThreeRenderer = (function () {
     }
     function _trSetTeam(slots) {
         var T = _tr; if (!T) return;
-        slots = Array.isArray(slots) ? slots.slice(0, 4) : [];
+        slots = Array.isArray(slots) ? slots.slice(0, 5) : [];   // FIVE ON THE LINE: a 5v5 team stands whole
         var key = JSON.stringify(slots.map(function (s) { return [s.race, s.gender, s.appearance || null]; }));
         if (key === T.key && T.members.length) return;
         T.key = key;
@@ -130822,7 +130825,7 @@ const ThreeRenderer = (function () {
         /* THE LINE-UP READS LIKE THE PLATE (playtest 2026-11-03): the spots were a V (lead pair in the middle, the rest on
            the wings), so the room stood the team in another order than the faces on the plate under it (Bee Queen, Mech,
            Giant over Mech, Giant, Bee Queen). The spots keep their places; the team fills them left to right */
-        var spots = (TR_SPOTS[Math.max(1, Math.min(4, slots.length))] || TR_SPOTS[4]).slice().sort(function (a, b) { return a[0] - b[0]; }), tok = T.tok;
+        var spots = (TR_SPOTS[Math.max(1, Math.min(5, slots.length))] || TR_SPOTS[5]).slice().sort(function (a, b) { return a[0] - b[0]; }), tok = T.tok;
         /* big vessels stand further apart */
         var hMax = 0;
         slots.forEach(function (s) { var r = _cvResolveDef(s.race || 'door agent', s.gender || 'male', s.appearance); if (r && r.def) hMax = Math.max(hMax, (r.def.heightRatio || 1) * TR_HUMAN_M); });
