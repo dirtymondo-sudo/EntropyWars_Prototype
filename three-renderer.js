@@ -65913,6 +65913,7 @@ const ThreeRenderer = (function () {
                     object = wpx; geometry = wpx.geometry; group = null;
                 }
             }
+            if (material && material.transparent === true && !(sc && sc.overrideMaterial)) _ewGq.tr = (_ewGq.tr | 0) + 1;   // WHAT THE CARD PAYS FOR: the see-through draws
             if (material && material._ew_occSrc && sc && sc.overrideMaterial && sc.overrideMaterial.isShadowPassMaterial && !window.EW_FADE_OWN_SHADOW) material = material._ew_occSrc;
             /* THE ONE SIDE (2026-12-21, master plan job 03): see _ewOneSide. The mark is on for this one draw only (a material can be shared
                with a shape that needs both), and always the same for one piece and one look, so nothing is built twice. */
@@ -69763,7 +69764,7 @@ const ThreeRenderer = (function () {
     function _perfBeaconFrame(t0, cpu, F, M) {
         var B = _pb, mode = _fmMode();
         if (B.t0 && (mode !== B.mode || (M && M.hidden))) _perfBeaconSend(true);   // the walk, the fight and the seat are told apart
-        if (!B.t0) { B.t0 = t0; B.mode = mode; B.fm0 = _fmSnap(); B.fm0[0]--; B.fm0[1]--;   /* (this picture is the window's first) */ B.c0 = _dipCounters(); B.dipN = _dip.n; B.frames = 0; B.cardN = 0; B.cardCpu = 0; B.gHold = null; B.cpu = 0; B.worstCpu = 0; B.parts = {}; B.ros0 = { whole: _unitStand.whole, part: _unitStand.part, built: _unitStand.built, kept: _unitStand.kept }; B.g0 = _perfBeaconGq(); B.tl0 = [_pbTail.sum, _pbTail.n, _pbTail.late]; _pbTail.worst = 0; B.gw0 = [_pbGpu.sum, _pbGpu.n]; B.sp0 = [_pbSpd.sum, _pbSpd.n]; _pbSpd.worst = 0; _gp.frames = 0; _gp.acc = {}; _gp.n = {}; _pbGpu.worst = 0; B.hs0 = [_heroStat.frames, _heroStat.held, _heroStat.drawn, _heroStat.moving, _heroStat.changed, _heroStat.drift, _heroStat.sidesDrawn]; }
+        if (!B.t0) { B.t0 = t0; B.mode = mode; B.fm0 = _fmSnap(); B.fm0[0]--; B.fm0[1]--;   /* (this picture is the window's first) */ B.c0 = _dipCounters(); B.dipN = _dip.n; B.frames = 0; B.cardN = 0; B.cardCpu = 0; B.gHold = null; B.cpu = 0; B.worstCpu = 0; B.parts = {}; B.ros0 = { whole: _unitStand.whole, part: _unitStand.part, built: _unitStand.built, kept: _unitStand.kept }; B.g0 = _perfBeaconGq(); B.tl0 = [_pbTail.sum, _pbTail.n, _pbTail.late]; _pbTail.worst = 0; B.gw0 = [_pbGpu.sum, _pbGpu.n]; B.sp0 = [_pbSpd.sum, _pbSpd.n]; _pbSpd.worst = 0; _gp.frames = 0; _gp.acc = {}; _gp.n = {}; _gp.gx = []; _pbGpu.worst = 0; B.hs0 = [_heroStat.frames, _heroStat.held, _heroStat.drawn, _heroStat.moving, _heroStat.changed, _heroStat.drift, _heroStat.sidesDrawn]; }
         if (M && M.ph === 1) { B.cardN++; B.cardCpu += cpu; if (!B.gHold) B.gHold = _perfBeaconGq(); return; }
         if (B.gHold) { var gq1 = _perfBeaconGq(); for (var gi = 0; gi < gq1.length; gi++) B.g0[gi] += gq1[gi] - B.gHold[gi]; B.gHold = null; }   // (the draws and sends behind a load card are not a picture of play's)
         B.frames++; B.cpu += cpu; if (cpu > B.worstCpu) B.worstCpu = cpu;
@@ -69850,7 +69851,36 @@ const ThreeRenderer = (function () {
        what the GPU side spent on the later pass (the queue is backed up, so it is not waiting on the page). Each submit is named by
        the pass it ends (scene / sun shadow / lamp shadow / mask / post / ...) and its target's name. `gp` in each window: the timed
        frames, then [name, ms a timed frame, submits] by cost. One frame in about 100. */
-    var _gp = { arm: false, last: 0, frames: 0, base: null, marks: [], acc: {}, n: {} };
+    var _gp = { arm: false, last: 0, frames: 0, base: null, marks: [], acc: {}, n: {}, gx: [], dc0: 0, tr0: 0 };
+    /* WHAT THE CARD PAYS FOR (2026-12-23, the master plan's job 03, the audit: the card's scene pass takes 20-78 ms a picture in his
+       fights, and nothing in his rows said on what). Each timed frame above (one every 2 s) also files what that picture held: how
+       much of the screen the units cover, its draws, its see-through (transparent) draws, the camera's distance to the units and the
+       lit point lights. A match gives a few hundred such frames; set against the scene pass's time they tell per-pixel units (area)
+       from per-draw cost (draws) from blending (transparent draws) from lights, with no test, no switch and the same picture.
+       `gx` in each window: [[scene ms, mask ms, rest ms, unit screen share in 1/1000, draws, transparent draws, cam distance m, lit
+       point lights], ...], at most 60 a window. Reads the fight's ten unit groups only (no scene walk). */
+    var _gxBox = null, _gxV = null;
+    function _gxFeatures() {
+        var cam = null; try { cam = ThreeCamera.getCamera(); } catch (e) {}
+        var area = 0, dist = 0, nu = 0, pl = 0;
+        if (cam && unitGroup && typeof THREE !== 'undefined') {
+            if (!_gxV) { _gxV = new THREE.Vector3(); _gxBox = new THREE.Vector3(); }
+            var kids = unitGroup.children, ts = (typeof CONFIG !== 'undefined' && CONFIG.tileSize) || 1;
+            for (var i = 0; i < kids.length && i < 40; i++) {
+                var g = kids[i]; if (!g || !g.visible) continue;
+                var h = g._ew_gxH; if (!h) { try { var bb = new THREE.Box3().setFromObject(g); h = g._ew_gxH = Math.max(0.2, bb.max.y - bb.min.y); } catch (eB) { h = ts; } }
+                g.getWorldPosition(_gxV); _gxV.y += h * 0.5;
+                var d = _gxV.distanceTo(cam.position); dist += d; nu++;
+                _gxBox.copy(_gxV).project(cam); if (_gxBox.z < -1 || _gxBox.z > 1 || Math.abs(_gxBox.x) > 1.3 || Math.abs(_gxBox.y) > 1.3) continue;
+                var fh = cam.isPerspectiveCamera ? 2 * d * Math.tan(cam.fov * Math.PI / 360) : (cam.top - cam.bottom) / (cam.zoom || 1);
+                var sh = Math.min(2, h / Math.max(1e-3, fh));   // the unit's height as a share of the screen's
+                area += sh * sh * 0.45 / Math.max(0.3, cam.aspect || 1.8);   // a body is about 0.45 as wide as it is tall
+            }
+        }
+        try { var RP = _ewRigG && _ewRigG.k && _ewRigG.k.p; if (RP) for (var k = 0; k < RP.length; k++) if (RP[k].intensity > 0) pl++; } catch (eL) {}   // THE ONE RIG's point slots lit
+        return [Math.round(Math.min(area, 4) * 1000), nu ? Math.round(dist / nu * 10) / 10 : 0, pl];
+    }
+    try { window._ewGpStat = _gp; } catch (eGs) {}
     function _gpName() {
         var k = _lensPassK || '?', t = null;
         try { t = renderer && renderer.getRenderTarget && renderer.getRenderTarget(); } catch (e) {}
@@ -69867,9 +69897,12 @@ const ThreeRenderer = (function () {
             G.arm = false; var base = G.base, marks = G.marks; G.marks = []; G.base = null;
             if (!base || !marks.length) return;
             var T = [base].concat(marks.map(function (m) { return m[1]; }));
+            var fx = null; try { fx = [(_ewGq.dc | 0) - G.dc0, (_ewGq.tr | 0) - G.tr0].concat(_gxFeatures()); } catch (eFx) {}
             Promise.all(T.map(function (p) { return p.then(function () { return performance.now(); }); })).then(function (ts) {
                 G.frames++;
-                for (var i = 1; i < ts.length; i++) { var k = marks[i - 1][0]; G.acc[k] = (G.acc[k] || 0) + (ts[i] - ts[i - 1]); G.n[k] = (G.n[k] | 0) + 1; }
+                var sc = 0, mk = 0, rest = 0;
+                for (var i = 1; i < ts.length; i++) { var k = marks[i - 1][0], dd = ts[i] - ts[i - 1]; G.acc[k] = (G.acc[k] || 0) + dd; G.n[k] = (G.n[k] | 0) + 1; if (/^scene/.test(k)) sc += dd; else if (/^mask/.test(k)) mk += dd; else rest += dd; }
+                if (fx && G.gx.length < 60) G.gx.push([Math.round(sc * 10) / 10, Math.round(mk * 10) / 10, Math.round(rest * 10) / 10, fx[2], fx[0], fx[1], fx[3], fx[4]]);   // WHAT THE CARD PAYS FOR
             }, function () {});
             return;
         }
@@ -69877,6 +69910,7 @@ const ThreeRenderer = (function () {
         var dev = renderer && renderer.isWebGPURenderer && renderer.backend && renderer.backend.device, q = dev && dev.queue;
         if (!q || typeof q.onSubmittedWorkDone !== 'function') return;
         G.last = now; G.arm = true; G.base = q.onSubmittedWorkDone();   // all work before the timed frame
+        G.dc0 = _ewGq.dc | 0; G.tr0 = _ewGq.tr | 0;
     }
     function _pbTailPing(endAt) {
         var T = _pbTail;
@@ -69964,6 +69998,7 @@ const ThreeRenderer = (function () {
             if (_ewGpuInfo.lostN) out.dl = [_ewGpuInfo.lostN | 0, _ewGpuInfo.rebuilds | 0, String(_ewGpuInfo.lost || '').slice(0, 100), Math.round((Date.now() - (_ewGpuInfo.lostWhen || 0)) / 1000), (typeof _fw !== 'undefined' && _fw && _fw.on) ? 1 : 0];   // THE LOST DEVICE IN THE BEACON (12-18): [times lost this page, rebuilds, the last reason, s since, in a walked-room fight]
             if (_ewGpuInfo.errN || _ewBun.offErr) out.ge = [_ewGpuInfo.errN | 0, _ewBun.offErr ? 1 : 0, String(_ewGpuInfo.firstError || '').slice(0, 220), String(_ewGpuInfo.lastError || '').slice(0, 220)];
             if (_gp.frames > 0) { var gpF = _gp.frames, gpL = []; for (var gk in _gp.acc) gpL.push([gk, Math.round(_gp.acc[gk] / gpF * 100) / 100, Math.round(_gp.n[gk] / gpF * 10) / 10]); gpL.sort(function (a, b) { return b[1] - a[1]; }); out.gp = [gpF].concat(gpL.slice(0, 14)); }   // THE GPU'S SIDE BY PASS
+            if (_gp.gx.length) { out.gx = _gp.gx; _gp.gx = []; }   // WHAT THE CARD PAYS FOR
             if (B.gw0) { var gwN = _pbGpu.n - B.gw0[1]; if (gwN) out.gw = [Math.round((_pbGpu.sum - B.gw0[0]) / gwN * 10) / 10, gwN, Math.round(_pbGpu.worst)]; }   // THE GPU'S SIDE
             /* THE LAMP'S REASONS (piece 19): over the window, the hero lamp's frames, held, drawn, and why it drew (moving / changed / drift), its sides drawn, the last reason */
             if (B.hs0) { var HS = _heroStat, h0 = B.hs0; if (HS.frames - h0[0] > 0) out.hero = [HS.frames - h0[0], HS.held - h0[1], HS.drawn - h0[2], HS.moving - h0[3], HS.changed - h0[4], HS.drift - h0[5], HS.sidesDrawn - h0[6], String(HS.why || '').slice(0, 80)]; }
