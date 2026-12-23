@@ -69327,6 +69327,14 @@ const ThreeRenderer = (function () {
         M.lastCb = t0; M.on = true; M.t0 = t0; M.loop = loop; M.picd = false; M.why = ''; M.fail = false;
         if (M.cbI === 0 && M.cbN === 256) _fmHz();   // (once every 256 callbacks: the screen's rate is the fastest the page was ever given, see _fmHz)
     }
+    /* AFTER THE PICTURE (2026-12-23, job 03): work that would rather not hold a picture up (the CPU's turn, thought in pieces: ai.js
+       THE TURN IN PIECES) asks to run right after the next picture is handed in, as a fresh task, so the picture goes out first.
+       `ThreeRenderer.afterPicture(fn)`; the asker keeps its own fallback timer for a page that draws nothing. */
+    var _fmAfterQ = [];
+    function _fmAfterRun() {
+        var q = _fmAfterQ; _fmAfterQ = [];
+        setTimeout(function () { for (var i = 0; i < q.length; i++) { try { q[i](); } catch (e) { console.error('[afterPicture]', e); } } }, 0);
+    }
     function _fmSkip(why) { if (_fm.on && !_fm.why) _fm.why = why; }
     function _fmPicture() { if (_fm.on) _fm.picd = true; }
     function _fmFail() { if (_fm.on) _fm.fail = true; }
@@ -69352,6 +69360,7 @@ const ThreeRenderer = (function () {
             return O;
         }
         M.pic++; O.pic = true;
+        if (_fmAfterQ.length) _fmAfterRun();
         var rm = _fmRoom(loop), ph, hidden = M.brk === 'hidden' || M.brk === 'idle';
         if (M.brk === 'hidden') M.hidN++; else if (M.brk === 'idle') M.idleN++;
         M.brk = '';
@@ -70239,6 +70248,9 @@ const ThreeRenderer = (function () {
             if (_gp.frames > 0) { var gpF = _gp.frames, gpL = []; for (var gk in _gp.acc) gpL.push([gk, Math.round(_gp.acc[gk] / gpF * 100) / 100, Math.round(_gp.n[gk] / gpF * 10) / 10]); gpL.sort(function (a, b) { return b[1] - a[1]; }); out.gp = [gpF].concat(gpL.slice(0, 14)); }   // THE GPU'S SIDE BY PASS
             if (_gp.gx.length) { out.gx = _gp.gx; _gp.gx = []; }   // WHAT THE CARD PAYS FOR
             try { var gtO = _gtRead(); if (gtO) { out.gt = gtO.gt; out.gt0 = gtO.gt0; } if (_gt.why) out.gtOff = String(_gt.why).slice(0, 80); } catch (eGt) {}   // THE CARD'S OWN CLOCK
+            try { var AP = window._ewAiPieces; if (AP && AP.turns > 0) {   // THE TURN IN PIECES (ai.js): [CPU steps, split ones, goes, longest go ms, longest whole think ms, mean think ms, mean wait between goes ms]
+                out.ai = [AP.turns, AP.split, AP.pieces, Math.round(AP.maxPiece), Math.round(AP.maxThink), Math.round(AP.thinkSum / AP.turns), Math.round(AP.waitSum / Math.max(1, AP.pieces - AP.turns))];
+                AP.turns = 0; AP.split = 0; AP.pieces = 0; AP.maxPiece = 0; AP.maxThink = 0; AP.thinkSum = 0; AP.waitSum = 0; } } catch (eAi) {}
             if (_dr.downs || _dr.lvl) out.dr = [_DR_STEPS[_dr.lvl], _dr.downs, _dr.ups, Math.round(_dr.lowMs / 1000)];   // THE DYNAMIC RESOLUTION
             if (B.gw0) { var gwN = _pbGpu.n - B.gw0[1]; if (gwN) out.gw = [Math.round((_pbGpu.sum - B.gw0[0]) / gwN * 10) / 10, gwN, Math.round(_pbGpu.worst)]; }   // THE GPU'S SIDE
             /* THE LAMP'S REASONS (piece 19): over the window, the hero lamp's frames, held, drawn, and why it drew (moving / changed / drift), its sides drawn, the last reason */
@@ -131231,7 +131243,13 @@ const ThreeRenderer = (function () {
             try { localStorage.setItem('ew_fpsCap', String(_perfSettings.fpsCap)); } catch (e) {}
         },
         getFpsCap: function () { return _perfSettings.fpsCap; },
-        frameMeter: function (ms) { return _fmRead(ms | 0); },   // THE FRAME METER: pictures, callbacks, skips, holds, stalls (+ the last ms of settled gaps)
+        frameMeter: function (ms) { return _fmRead(ms | 0); },
+        afterPicture: function (fn) {   // AFTER THE PICTURE: fn runs as a fresh task once the next picture is handed in; false (nothing queued) = no picture drawn lately
+            if (typeof fn !== 'function') return false;
+            var hid = false; try { hid = document.visibilityState === 'hidden'; } catch (eH) {}
+            if (hid || !_fm.lastPic || performance.now() - _fm.lastPic > 400) return false;
+            _fmAfterQ.push(fn); return true;
+        },   // THE FRAME METER: pictures, callbacks, skips, holds, stalls (+ the last ms of settled gaps)
         /* THE PERF LENS (2026-10-01): the dev overlay — F3, ?perf, or Settings > Performance > Perf Overlay once unlocked.
            set(id, on): 'shadows' | 'post' | 'lights' | 'chars' | 'props' | 'terrain' | 'env' | 'fx' | 'other' | 'outline' |
            'res:0' (game) | 'res:1' | 'res:1.5' | 'res:native'. snapshot() = the last half-second's numbers; text() = Copy's text. */

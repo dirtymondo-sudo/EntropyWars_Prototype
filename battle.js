@@ -68439,6 +68439,12 @@
             }
         }
 
+        /* THE TURN IN PIECES (ai.js, 2026-12-23): the CPU thinks between pictures, two or three pictures longer than in one go;
+           its wait before a step is that much shorter, so a step comes as soon after the last one as before */
+        function _aiInPieces() {
+            return !(typeof window !== 'undefined' && window.EW_AI_ONE_PIECE) && typeof ThreeRenderer !== 'undefined'
+                && typeof ThreeRenderer.afterPicture === 'function' && typeof ThreeRenderer.isActive === 'function' && ThreeRenderer.isActive();
+        }
         function maybeTriggerComputerTurn() {
             /* Simul mode: the CPU never takes a blitz activation — its side is
                planned by SimulEngine._buildAiPlanFor and executed by the
@@ -68527,7 +68533,7 @@
                     }
                 }
                 runComputerTurn();
-            }, (state.devAutoSim || state._aiTurbo) ? scaleDevSimDelay(35, 2) : (_rctHidden ? 60 : 200));
+            }, (state.devAutoSim || state._aiTurbo) ? scaleDevSimDelay(35, 2) : (_rctHidden ? 60 : (_aiInPieces() ? 120 : 200)));
         }
 
         /* Schema 13 — the AI v4 rebase (2026-08-15):
