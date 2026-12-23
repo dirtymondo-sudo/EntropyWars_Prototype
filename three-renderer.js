@@ -59662,21 +59662,29 @@ const ThreeRenderer = (function () {
         return { x: x, geo: geo, inc: [], p: -1, n: 0 };
     }
     function _mkHullDrop(one) {
-        var H = one && one.mk; if (!H) return; one.mk = null;
-        try { if (renderer && renderer._attributes && H.geo.index) renderer._attributes.delete(H.geo.index); } catch (e) {}   // (only its index: the attributes are the twins')
-        _mkHullStat.gone++;
+        var M = one && one.mk; if (!M) return; one.mk = null;
+        for (var k in M) { var H = M[k]; try { if (renderer && renderer._attributes && H.geo.index) renderer._attributes.delete(H.geo.index); } catch (e) {} _mkHullStat.gone++; }   // (only its index: the attributes are the twins')
+    }
+    /* what hangs under a piece the one draw took: drawn as before, except the pieces the same draw holds (their own children still go) */
+    function _mkHullRest(R, o, one, H, camera, go, renderList, cc) {
+        var kids = o.children;
+        for (var c = 0; c < kids.length; c++) {
+            var x = kids[c];
+            if (x._ew_otOne === one && H.inc[x._ew_otI] === true && one.parts[x._ew_otI] && one.parts[x._ew_otI].n === x) { if (x.visible !== false && x.children.length) _mkHullRest(R, x, one, H, camera, go, renderList, cc); }
+            else R._projectObject(x, camera, go, renderList, cc);
+        }
     }
     /* a listed piece o that THE ONE TWIN joined: drawn through its body's one mask draw (true), or by itself (false) */
     function _mkHullTake(R, o, camera, cm, go, renderList, cc, stamp) {
         var one = o._ew_otOne, rec = one && one.rec;
         if (!rec || rec.one !== one || !one.real || rec.dead || rec.off || !one.geo || !one.geo.index || !one.sil) return false;
-        var H = one.mk || (one.mk = _mkHullMake(one));
+        var MK = one.mk || (one.mk = {}), H = MK[cm] || (MK[cm] = _mkHullMake(one));   // (one a mask layer: the skinned pass and the unit pass hold other pieces)
         if (H.p !== stamp) {   // this pass's first piece of the body: which pieces the one draw holds, its index laid again if that changed
             H.p = stamp;
             var P = one.parts, ind = H.geo.index.array, ch = false, cnt = 0;
             for (var i = 0; i < P.length; i++) {
                 var p = P[i], n = p.n;
-                var inc = n.isSkinnedMesh === true && n._ew_modelSkin === true && n._ew_silhouette !== true && (n.layers.mask & cm) !== 0 && _oneTwinShown(n, rec.m) && _mkHullLook(n);
+                var inc = n._ew_silhouette !== true && (n.layers.mask & cm) !== 0 && (n.isSkinnedMesh !== true || n._ew_modelSkin === true) && _oneTwinShown(n, rec.m) && _mkHullLook(n);
                 if (inc) cnt++;
                 if (H.inc[i] !== inc) {
                     H.inc[i] = inc; ch = true;
@@ -59691,8 +59699,7 @@ const ThreeRenderer = (function () {
         }
         var k = o._ew_otI;
         if (!(k >= 0) || one.parts[k] === undefined || one.parts[k].n !== o || H.inc[k] !== true) return false;
-        var kids = o.children;
-        for (var c = 0; c < kids.length; c++) R._projectObject(kids[c], camera, go, renderList, cc);   // (what hangs on the piece itself still draws)
+        if (o.children.length) _mkHullRest(R, o, one, H, camera, go, renderList, cc);   // (what hangs on the piece itself still draws)
         return true;
     }
     function _ewMaskListSetup(r) {
@@ -59717,7 +59724,7 @@ const ThreeRenderer = (function () {
                         if (!gSet && q.isGroup === true) { go = q.renderOrder; gSet = true; }
                     }
                     if (!ok) continue;
-                    if (hullOn && o._ew_otOne != null && o.isSkinnedMesh === true && o._ew_modelSkin === true && _mkHullTake(this, o, camera, cm, go, renderList, clippingContext, hullP)) continue;   // THE MASK'S ONE BODY
+                    if (hullOn && o._ew_otOne != null && _mkHullTake(this, o, camera, cm, go, renderList, clippingContext, hullP)) continue;   // THE MASK'S ONE BODY
                     var one = (oneL && o.isSkinnedMesh === true && !o._ew_modelSkin && Array.isArray(o.material)) ? _mkOneLook(o) : null;   // ONE DRAW AN ANIMAL
                     if (one !== null) { var all = o.material; o.material = one; try { this._projectObject(o, camera, go, renderList, clippingContext); } finally { o.material = all; } _mkA.one = (_mkA.one | 0) + 1; }
                     else this._projectObject(o, camera, go, renderList, clippingContext);
