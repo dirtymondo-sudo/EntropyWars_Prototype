@@ -6487,6 +6487,15 @@ Each spell that dents the ground (`rebuildTerrain` > `_fieldDeformApply`) measur
 - The paint's nodes are kept by number, not by a text name (`_fieldDeformMarks` `nodeDy`).
 - Off: `window.EW_DENT_SLOW`. For any other code that re-measures a big shape mid-fight: use `_fdMeasure`.
 
+## THE SPEED CHECK (2026-12-23, the master plan's job 03; mondo's match, rows 430-443)
+
+The same Atlantis board standing still: 37 FPS and 19.7 ms of JS in round 1 (rows 432, 433), 19 FPS and 37.7 ms in round 3 (442, 443), with nothing added, built or loaded, 4,220 against 4,261 objects and 92 against 122 classic draws. Work of a
+near-fixed size cost 1.6 to 2 times more too (matrix walk 1.8 -> 3.2 ms, projection walk 0.8 -> 1.5, `mask: setup` 0.4 -> 0.8). Rows 412 to 423 were slow from the first minute (matrix walk 2.9), 425 to 429 fast (1.9): the same arena, two speeds.
+Cloud Firefox, same arena, standing still in rounds 1, 3 and 5: 34.8, 33.1, 32.2 ms, so no drift there. That points at the PC (its clock, another program, the browser) but does NOT prove it.
+
+- **`spd` in every beacon row** = [mean ms, worst, how often] of one fixed sum run every 5 s of play, outside the frame (`_pbSpeedPing`, about 2 ms). `spd` dearer in the slow rows = the machine was slower; the same = the game's work grew.
+- **Until it is known, compare two builds only on rows with a like `spd`** (or, before 12-23, a like matrix walk). Rows 412-423 against 424-429 ("18 became 23 FPS") were NOT like: part of that gain, perhaps most, was this.
+
 ## THE LOOKS BEHIND THE CARD + THE FIGHT'S CARD IS A LOAD (2026-12-23, the master plan's job 03: a fight's start; mondo's rows 424-429)
 
 **The looks behind the card.** THE SHADER CACHE keeps recipes of the looks met in earlier fights, but on Firefox no fight ever used them (`_ewScGeckoHold`: a warm in play holds the frames there). Three changes:
