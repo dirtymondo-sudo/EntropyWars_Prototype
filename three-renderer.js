@@ -152,7 +152,7 @@ const ThreeRenderer = (function () {
         }
     })();
     /* THE BUILD LINE (the perf lens): bump the stamp in every PR that changes this file's walk / fight drawing */
-    var _EW_TR_STAMP = '12-22 the badge, not the plate';
+    var _EW_TR_STAMP = '12-23 the looks behind the card';
     function _ewBuildTok() {
         var sc = document.querySelectorAll('script[src*="three-renderer.js"]'), t = '';
         for (var i = 0; i < sc.length; i++) { var m = /[?&]v=([^&#]+)/.exec(sc[i].src || ''); if (m) { t = m[1]; break; } }
@@ -61339,7 +61339,9 @@ const ThreeRenderer = (function () {
         var data = (ty === THREE.FloatType) ? new Float32Array(len) : (ty === THREE.HalfFloatType) ? new Uint16Array(len) : new Uint8Array(len);
         if (!(ty === THREE.FloatType || ty === THREE.HalfFloatType || ty === THREE.UnsignedByteType)) return null;
         var t = new THREE.DataTexture(data, 1, 1, ts[10], ty);
-        t.mapping = ts[0]; t.magFilter = ts[1]; t.minFilter = ts[2]; t.wrapS = ts[3]; t.wrapT = ts[4]; t.wrapR = ts[5];
+        /* (THE LOST UNDEFINED, 2026-12-23: a plain picture's wrapR is undefined, localStorage gives it back as null, and three's key writes the two
+           differently: after a reload every look with a picture was warmed under a key no real draw asks for, and built again in play) */
+        t.mapping = ts[0]; t.magFilter = ts[1]; t.minFilter = ts[2]; t.wrapS = ts[3]; t.wrapT = ts[4]; t.wrapR = ts[5] === null ? undefined : ts[5];
         t.colorSpace = ts[6]; t.flipY = !!ts[7]; t.channel = ts[8]; t.premultiplyAlpha = !!ts[11]; t.matrixAutoUpdate = !!ts[12];
         if (ts[13]) t.repeat.set(2, 2);
         t.generateMipmaps = false; t.needsUpdate = true;
@@ -61551,7 +61553,9 @@ const ThreeRenderer = (function () {
     }
     /* once a frame (the node renderer's frame loop): start the warm a few frames into a fight / a walk, run it a stand-in at a time */
     function _ewScTick(r) {
-        if (!r._ew_sc || _ewSC.wBusy) return;
+        if (!r._ew_sc) return;
+        var card = active && _ewScCardUp();
+        if (_ewSC.wBusy && !card) return;
         var tag = active ? 'b' : (_hq ? 'w' : ((_menuLive && _menu && !_glTitleOff()) ? 'm' : ''));
         if (tag !== _ewSC.wFor) { _ewSC.wFor = tag; _ewSC.wTag = null; _ewSC.wq = []; _ewSC.wAt = 0; }   // a fight, a walk or the menu began
         var ref = tag ? _ewSC.refs[tag] : null;
@@ -61568,7 +61572,8 @@ const ThreeRenderer = (function () {
             if (performance.now() < _ewSC.wAt) return;
             _ewScWarmStart(tag);
         }
-        if (_ewSC.wq.length) _ewScWarmOne(r);
+        /* behind the match's card several a picture, up to 40 ms of it: one at a time got through 22 of 81 before a loaded card fell */
+        if (_ewSC.wq.length) { var tw = performance.now(); do _ewScWarmOne(r); while (card && _ewSC.wq.length && performance.now() - tw < 40); }
         else _ewScSave(false);
     }
     var _ewScGecko = null;
@@ -61578,9 +61583,12 @@ const ThreeRenderer = (function () {
             if (_ewScGecko === null) _ewScGecko = /firefox\/|gecko\/\d/i.test(navigator.userAgent) && !/like gecko/i.test(navigator.userAgent);
             if (!_ewScGecko) return false;
             if (tag === 'w') return !!(_hq && _hq.ready);
-            return true;
+            /* THE FIGHT'S CARD WARMS TOO (2026-12-22, master plan job 03): behind the match's loading card nobody is playing, and the looks this browser
+               met in its last fights (65 of the 86 a second match built again in the cloud) are made there. Off: window.EW_NO_CARD_WARM. */
+            return !_ewScCardUp();
         } catch (e) { return false; }
     }
+    function _ewScCardUp() { var bc = window._ewBattleCard; return !window.EW_NO_CARD_WARM && !!(bc && bc.isConnected && !bc.classList.contains('ls-fade-out')); }
     function _ewScSetup(r) {
         if (r._ew_sc || _ewScOff()) return;
         var N = r._nodes;
@@ -69192,7 +69200,7 @@ const ThreeRenderer = (function () {
     var _fm = { on: false, t0: 0, loop: '', picd: false, why: '', fail: false,
         cb: 0, pic: 0, skCap: 0, skHold: 0, skLab: 0, skHid: 0, noPic: 0, failed: 0, hidN: 0, hidMs: 0, idleN: 0, hidAt: 0, brk: '', hzTop: 0,
         lastPic: 0, lastCb: 0, picLoop: '', room: '', since: 0, fightAt: 0, pendFight: false, gapCb: 0, gapHold: 0, nullAt: 0, nullFree: 0, ch: null,
-        iv: new Float32Array(8192), t: new Float64Array(8192), ph: new Uint8Array(8192), lp: new Uint8Array(8192), i: 0, n: 0,
+        iv: new Float32Array(8192), t: new Float64Array(8192), ph: new Uint8Array(8192), oph: new Uint8Array(8192), cardAt: 0, lp: new Uint8Array(8192), i: 0, n: 0,
         cbIv: new Float32Array(256), cbI: 0, cbN: 0, stalls: [], hooked: false,
         out: { pic: false, t0: 0, iv: 0, ph: 0, changed: false, intoFight: false, hidden: false, why: '' } };
     function _fmHook() {
@@ -69257,17 +69265,23 @@ const ThreeRenderer = (function () {
             var into = loop === 'battle' && rm === '*match';   // a match's (or a walked fight's) first picture
             O.changed = true; O.intoFight = into;
             M.picLoop = loop; M.room = rm; M.pendFight = false;
-            if (into) { M.fightAt = t0; ph = 4; } else { M.since = t0; M.fightAt = 0; ph = 2; }
+            if (into) { M.fightAt = t0; M.cardAt = 0; ph = _fmLoading(loop) ? 1 : 4; } else { M.since = t0; M.fightAt = 0; ph = 2; }
         }
         else if (_fmLoading(loop)) ph = 1;
-        else if (M.fightAt && t0 - M.fightAt < 6000) ph = 4;
+        else if (M.fightAt && t0 - Math.max(M.fightAt, M.cardAt) < 6000) ph = 4;   // (the first 6 s a player sees: from the card's drop)
         else if (t0 - Math.max(M.since, _fmReadyAt(loop)) <= 3000) ph = 3;
         else ph = 0;
         if ((ph === 0 || ph === 3) && (M.gapHold > 0 || M.wasLoad)) ph = 1;   // a gap that began under the card, or held callbacks in it, is the load's
-        M.wasLoad = _fmLoading(loop);
+        var oph = ph;   // the phase by the rule before 12-22 (a match's card unknown)
+        if (loop === 'battle') {
+            if (ph === 4 && M.wasLoad) ph = 1;   // the gap that began under the card
+            if (O.changed) oph = O.intoFight ? 4 : ph;
+            else oph = (M.fightAt && t0 - M.fightAt < 6000) ? 4 : (M.gapHold > 0) ? 1 : (t0 - M.since <= 3000) ? 3 : 0;
+        }
+        M.wasLoad = _fmLoading(loop); if (M.wasLoad && loop === 'battle') M.cardAt = t0;
         var iv = (M.lastPic && !hidden) ? t0 - M.lastPic : 0;
         if (iv > 0) {
-            M.iv[M.i] = iv; M.t[M.i] = t0; M.ph[M.i] = ph; M.lp[M.i] = _FM_LP[loop] | 0; M.i = (M.i + 1) & 8191; if (M.n < 8192) M.n++;
+            M.iv[M.i] = iv; M.t[M.i] = t0; M.ph[M.i] = ph; M.oph[M.i] = oph; M.lp[M.i] = _FM_LP[loop] | 0; M.i = (M.i + 1) & 8191; if (M.n < 8192) M.n++;
             if (iv >= 500) { M.stalls.push({ t: t0, at: new Date().toISOString().slice(11, 19), ms: Math.round(iv), ph: _FM_PH[ph], loop: loop, room: loop === 'walk' ? rm : '', cbs: M.gapCb, holds: M.gapHold }); if (M.stalls.length > 24) M.stalls.shift(); }
         }
         M.lastPic = t0; M.gapCb = 0; M.gapHold = 0;
@@ -69298,16 +69312,17 @@ const ThreeRenderer = (function () {
     /* the walked and fought gaps since a time, newest first: the settled ones (`iv`, their times `tt`), each phase's [pictures, ms, worst gap],
        and against a target gap the settled pictures later than 1.25x it (`miss`) and their longest run (`run`). Read when a report is made. */
     function _fmStats(since, target) {
-        var M = _fm, iv = [], tt = [], P = [[0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]], miss = 0, run = 0, cur = 0, lim = target > 0 ? target * 1.25 : 0;
+        var M = _fm, iv = [], tt = [], ov = [], P = [[0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]], miss = 0, run = 0, cur = 0, lim = target > 0 ? target * 1.25 : 0;
         for (var k = 0; k < M.n; k++) {
             var j = (M.i - 1 - k) & 8191; if (M.t[j] < since) break;
             if (M.lp[j] > 1) continue;
             var v = M.iv[j], p = M.ph[j], e = P[p]; e[0]++; e[1] += v; if (v > e[2]) e[2] = v;
+            if (M.oph[j] === 0) ov.push(v);
             if (p !== 0) continue;
             iv.push(v); tt.push(M.t[j]);
             if (lim && v > lim) { miss++; cur++; if (cur > run) run = cur; } else cur = 0;
         }
-        return { iv: iv, tt: tt, ph: P, miss: miss, run: run };
+        return { iv: iv, tt: tt, ov: ov, ph: P, miss: miss, run: run };
     }
     /*EW-FM-END*/
     /* ══ THE PACE (2026-12-19, master plan job 02, mondo: "a consistent 30 FPS beats an inconsistent 60") ═══════════════════════════════
@@ -69403,7 +69418,9 @@ const ThreeRenderer = (function () {
     function _fpTime(ts, now) { return (typeof ts === 'number' && ts > 0 && Math.abs(now - ts) < 1000) ? ts : now; }
     /* what a change of means "another place": the walk's room; in the battle loop a live match ('*match') against the board that stands behind the menus before one */
     function _fmRoom(loop) { return loop === 'walk' ? String((_hq && _hq.opts && _hq.opts.room) || 'central_egress') : (loop === 'battle' ? ((typeof state !== 'undefined' && state && state.phase === 'battle') ? '*match' : '*pre') : ''); }
-    function _fmLoading(loop) { return loop === 'walk' && !!(_hq && !_hq.ready); }
+    /* (THE FIGHT'S CARD IS A LOAD, 2026-12-22: a match's loading card, battle.js showBattleLoadingScreen, has the board drawn behind it for
+       15 to 60 s; until now every one of those pictures was settled play. The numbers by the old rule stay beside the new: `oph`, the beacon's `old`) */
+    function _fmLoading(loop) { if (loop === 'battle') { var bc = window._ewBattleCard; return !!(bc && bc.isConnected); } return loop === 'walk' && !!(_hq && !_hq.ready); }
     function _fmReadyAt(loop) { return (loop === 'walk' && _hq && _hq.readyAt) ? _hq.readyAt : 0; }
     /* WHO IS PLAYING WHAT (the beacon's `mode`, F3's first line): walk · battle cpu (VS CPU) · battle story (a fight from the walk) ·
        battle host / battle guest (online PvP, this seat) · battle local (two seats on one machine) · battle lab (the dev sim) · pre-match (the board drawn behind the menus before a match) */
@@ -69737,8 +69754,9 @@ const ThreeRenderer = (function () {
     function _perfBeaconFrame(t0, cpu, F, M) {
         var B = _pb, mode = _fmMode();
         if (B.t0 && (mode !== B.mode || (M && M.hidden))) _perfBeaconSend(true);   // the walk, the fight and the seat are told apart
-        if (!B.t0) { B.t0 = t0; B.mode = mode; B.fm0 = _fmSnap(); B.fm0[0]--; B.fm0[1]--;   /* (this picture is the window's first) */ B.c0 = _dipCounters(); B.dipN = _dip.n; B.frames = 0; B.cpu = 0; B.worstCpu = 0; B.parts = {}; B.ros0 = { whole: _unitStand.whole, part: _unitStand.part, built: _unitStand.built, kept: _unitStand.kept }; B.g0 = _perfBeaconGq(); B.tl0 = [_pbTail.sum, _pbTail.n, _pbTail.late]; _pbTail.worst = 0; B.gw0 = [_pbGpu.sum, _pbGpu.n]; _gp.frames = 0; _gp.acc = {}; _gp.n = {}; _pbGpu.worst = 0; B.hs0 = [_heroStat.frames, _heroStat.held, _heroStat.drawn, _heroStat.moving, _heroStat.changed, _heroStat.drift, _heroStat.sidesDrawn]; }
-        if (M && M.ph === 1) return;
+        if (!B.t0) { B.t0 = t0; B.mode = mode; B.fm0 = _fmSnap(); B.fm0[0]--; B.fm0[1]--;   /* (this picture is the window's first) */ B.c0 = _dipCounters(); B.dipN = _dip.n; B.frames = 0; B.cardN = 0; B.cardCpu = 0; B.gHold = null; B.cpu = 0; B.worstCpu = 0; B.parts = {}; B.ros0 = { whole: _unitStand.whole, part: _unitStand.part, built: _unitStand.built, kept: _unitStand.kept }; B.g0 = _perfBeaconGq(); B.tl0 = [_pbTail.sum, _pbTail.n, _pbTail.late]; _pbTail.worst = 0; B.gw0 = [_pbGpu.sum, _pbGpu.n]; _gp.frames = 0; _gp.acc = {}; _gp.n = {}; _pbGpu.worst = 0; B.hs0 = [_heroStat.frames, _heroStat.held, _heroStat.drawn, _heroStat.moving, _heroStat.changed, _heroStat.drift, _heroStat.sidesDrawn]; }
+        if (M && M.ph === 1) { B.cardN++; B.cardCpu += cpu; if (!B.gHold) B.gHold = _perfBeaconGq(); return; }
+        if (B.gHold) { var gq1 = _perfBeaconGq(); for (var gi = 0; gi < gq1.length; gi++) B.g0[gi] += gq1[gi] - B.gHold[gi]; B.gHold = null; }   // (the draws and sends behind a load card are not a picture of play's)
         B.frames++; B.cpu += cpu; if (cpu > B.worstCpu) B.worstCpu = cpu;
         var PM = F && F.parts, S = F && F.sub, k;
         if (PM) for (k in PM) B.parts[k] = (B.parts[k] || 0) + PM[k];
@@ -69750,7 +69768,7 @@ const ThreeRenderer = (function () {
                 document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') _perfBeaconSend(true); });
             } catch (e) {}
         }
-        if (t0 - B.t0 >= PERF_BEACON_MS) _perfBeaconSend(false);
+        if (t0 - B.t0 >= PERF_BEACON_MS && !(B.cardN && M && t0 - _fm.cardAt < 15000)) _perfBeaconSend(false);   // (a window that began under a match's card holds at least 15 s of play too)
     }
     /* THE LOAD IN THE BEACON (2026-12-05, piece 10): a room entered in or shortly before the window tells its own load in a few
        numbers (ms from the entry): when its files were in, when the card dropped, the settle's steps, when the shell's and the
@@ -69852,6 +69870,14 @@ const ThreeRenderer = (function () {
        game JS, the rest waiting): what the frame asks of the GPU, a frame: `dc` draws three was asked for (all passes, the recorded
        groups' pieces not counted), `bn` recorded groups replayed, `shS` sun shadow renders, `shL` lamp shadow cube sides drawn. */
     function _perfBeaconGq() { var U = _ewUbo; return [_ewGq.wb, _ewGq.kb, _ewGq.sub, _ewGq.cb, U ? U.writes : 0, U ? U.upd : 0, U ? U.made : 0, _ewGq.dc | 0, _ewGq.bn | 0, _ewGq.shS | 0, _ewGq.shL | 0, _ewGq.tw | 0, _ewGq.ub | 0, _ewGq.sk | 0, _ewGq.os | 0, _ewGq.db | 0]; }
+    /* the settled numbers of a window by the rule before 12-22 (a match's loading card counted as play), to set beside rows without `old` */
+    function _pbOld(v, B) {
+        v.sort(function (a, b) { return a - b; });
+        var n = v.length, sum = 0, o50 = 0, o100 = 0, f = B.frames + B.cardN;
+        for (var i = 0; i < n; i++) { sum += v[i]; if (v[i] > 50) o50++; if (v[i] > 100) o100++; }
+        var q = function (x) { return n ? Math.round(v[Math.min(n - 1, Math.floor(n * x))] * 10) / 10 : 0; };
+        return { fps: sum > 0 ? Math.round(n * 10000 / sum) / 10 : 0, mid: q(0.5), p99: q(0.99), worst: n ? Math.round(v[n - 1]) : 0, o50: o50, o100: o100, frames: f, cpu: f ? Math.round((B.cpu + B.cardCpu) / f * 100) / 100 : 0 };
+    }
     /* early = the window ends before its minute (the play changed, the tab went away): sent when it holds 8 s of play or more */
     function _perfBeaconSend(early) {
         var B = _pb, D = _dip; if (!B.t0) return;
@@ -69892,6 +69918,7 @@ const ThreeRenderer = (function () {
                 env: _perfBeaconEnv(), gpu: (renderer && renderer.isWebGPURenderer) ? 'webgpu' : 'webgl', cv: cv ? [cv.width | 0, cv.height | 0] : null, dpr: r1(window.devicePixelRatio || 1),
                 units: (B.mode !== 'walk' && typeof unitEntries !== 'undefined' && unitEntries) ? unitEntries.size : 0,
                 secs: Math.round(secs), frames: B.frames, fps: r1(playMs > 0 ? n * 1000 / playMs : B.frames / secs), fpsAll: r1(B.frames / secs), mid: q(0.5), p99: q(0.99), p999: q(0.999), worst: n ? Math.round(iv[n - 1]) : 0,
+                old: (loopB === 'battle' && ST.ov.length !== n) ? _pbOld(ST.ov, B) : null,
                 o25: over(25), o33: over(33), o50: over(50), o100: over(100),
                 cpu: Math.round(B.cpu / B.frames * 100) / 100, cpuWorst: Math.round(B.worstCpu), parts: parts.slice(0, 26),
                 dipN: newDips, dips: dips,

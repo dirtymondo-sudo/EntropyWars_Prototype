@@ -63064,7 +63064,7 @@
             let finished = false;
             const finish = () => {
                 if (finished) return;
-                finished = true;
+                finished = true; window._ewBattleCard = null;
                 try { if (_lsGate) _lsGate.close(); } catch (e) {}
                 if (onDone) onDone();
                 /* THE MATCH WARM's drip (2026-09-20): the rest of the weapon library streams one file
@@ -63527,6 +63527,7 @@
                 });
 
                 document.body.appendChild(overlay);
+                window._ewBattleCard = overlay;   // THE FRAME METER: while it stands the pictures behind it are the load's, not play
                 _lsFitCard(true);
                 requestAnimationFrame(() => overlay.classList.add('ls-active'));
                 /* THE GATE (2026-09-20): bring the battlefield up BEHIND the card — the same bring-up the opening
