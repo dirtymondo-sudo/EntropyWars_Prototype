@@ -3362,7 +3362,9 @@ const ThreeRenderer = (function () {
         if (_asCache) return Promise.resolve(_asCache);
         if (_asOpening) return _asOpening;
         if (!_asAvailable()) return Promise.resolve(null);
-        _asOpening = caches.open(AS_NAME).then(function (c) {
+        var opened = _asRace(caches.open(AS_NAME), AS_STORE_WAIT_MS, '__stuck', 'open', AS_NAME);   // THE STUCK DOWNLOAD
+        _asOpening = opened.then(function (c) {
+            if (c === '__stuck') { _asDead = true; _asOpening = null; return null; }   // never opened: the direct path for the page
             _asCache = c; _asIndexLoad();
             try {
                 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().then(function (g) { return _asQuotaRead(g); }, function () { return _asQuotaRead(); });
@@ -3375,17 +3377,81 @@ const ThreeRenderer = (function () {
     /* fetch a file through the store: resolves a Response (a hit's, or the network's — its clone is
        PUT), rejects on a network / HTTP failure. o.rec = the ledger record (a hit marks it `cached`),
        o.priority = the fetch priority hint (a sheet is 'high'). */
+    /* ══ THE STUCK DOWNLOAD (2026-12-23, mondo's new PC: "still loading slow ... where are the units?"). His console: the menu's
+       flamingo, cadillac, cop car and his own body "did not settle in 90 s", and the model queue streams 4 files at a time, so
+       those 4 held every slot and every unit of Select Your Team waited behind them. The same files load in under a second from
+       the cloud. Nothing in the store's path had a clock: the store opening, its lookup, the download's answer, the download's
+       bytes and the GLB's parse (its KTX2 pictures are made in a worker) could each wait for ever. Now each step has one:
+       - the store opening / its lookup: AS_STORE_WAIT_MS, then the network (the store is left out for the page if it never opens);
+       - the download: no answer in AS_NET_ANSWER_MS, or no new bytes for AS_NET_STALL_MS, = aborted and failed, so the loaders'
+         own second try (THE RETRY, a fresh cache key) asks again at once;
+       - the parse: AS_PARSE_WAIT_MS after the bytes are in = failed (an optimized copy falls back to the original file);
+       - the queue: a file still on its way after MODEL_SLOW_MS gives its slot back (it keeps loading), so a slow file never holds
+         the files behind it.
+       Every stall is counted by step (ThreeRenderer.stalls(), the beacon's `stl`) and named once in the console with its file.
+       Old way: window.EW_NO_STALL_CLOCK. ══ */
+    var AS_STORE_WAIT_MS = 6000, AS_NET_ANSWER_MS = 20000, AS_NET_STALL_MS = 20000, AS_PARSE_WAIT_MS = 45000;
+    var _asStall = { open: 0, match: 0, answer: 0, bytes: 0, parse: 0, slot: 0, last: '' };
+    function _asStallOff() { try { return !!window.EW_NO_STALL_CLOCK; } catch (e) { return false; } }
+    function _asStallNote(step, url) {
+        _asStall[step] = (_asStall[step] || 0) + 1; _asStall.last = step + ' ' + String(url || '').split('/').pop().slice(0, 80);
+        try { console.warn('[ThreeRenderer] stuck ' + step + ' (' + _asStall[step] + '): ' + url); } catch (e) {}
+    }
+    /* p, or `fallback` when p has not settled in ms */
+    function _asRace(p, ms, fallback, step, url) {
+        if (_asStallOff()) return p;
+        return new Promise(function (ok, bad) {
+            var t = setTimeout(function () { t = 0; _asStallNote(step, url); ok(fallback); }, ms);
+            p.then(function (v) { if (t) { clearTimeout(t); t = 0; ok(v); } }, function (e) { if (t) { clearTimeout(t); t = 0; bad(e); } });
+        });
+    }
+    /* the download's answer, with its bytes read on a clock: what the callers use of a Response (ok, status, headers, the body
+       as an arrayBuffer / blob / text / json); a stall aborts the request and rejects */
+    function _asNetTimed(netUrl, init, url) {
+        if (_asStallOff() || typeof AbortController !== 'function') return fetch(netUrl, init);
+        var ac = new AbortController(); init.signal = ac.signal;
+        var t = setTimeout(function () { t = 0; _asStallNote('answer', url); try { ac.abort(); } catch (e) {} }, AS_NET_ANSWER_MS);
+        return fetch(netUrl, init).then(function (net) {
+            if (t) { clearTimeout(t); t = 0; }
+            if (!net || !net.body || typeof net.body.getReader !== 'function') return net;
+            var bufP = null;
+            function bytes() {
+                if (bufP) return bufP;
+                bufP = new Promise(function (ok, bad) {
+                    var rd = net.body.getReader(), parts = [], n = 0, st = 0;
+                    function arm() { if (st) clearTimeout(st); st = setTimeout(function () { st = 0; _asStallNote('bytes', url); try { ac.abort(); } catch (e) {} try { rd.cancel(); } catch (e) {} bad(new Error('stalled download ' + url)); }, AS_NET_STALL_MS); }
+                    function pump() {
+                        rd.read().then(function (r) {
+                            if (r.done) { if (st) clearTimeout(st); st = 0; var out = new Uint8Array(n), at = 0; for (var i = 0; i < parts.length; i++) { out.set(parts[i], at); at += parts[i].length; } ok(out.buffer); return; }
+                            parts.push(r.value); n += r.value.length; arm(); pump();
+                        }, function (e) { if (st) clearTimeout(st); st = 0; bad(e); });
+                    }
+                    arm(); pump();
+                });
+                return bufP;
+            }
+            var type = (net.headers && net.headers.get && net.headers.get('content-type')) || '';
+            return {
+                ok: net.ok, status: net.status, statusText: net.statusText, headers: net.headers, type: net.type, url: net.url, _ewNet: net,
+                clone: function () { return net.clone(); },
+                arrayBuffer: function () { return bytes(); },
+                blob: function () { return bytes().then(function (b) { return new Blob([b], type ? { type: type } : undefined); }); },
+                text: function () { return bytes().then(function (b) { return new TextDecoder().decode(b); }); },
+                json: function () { return bytes().then(function (b) { return JSON.parse(new TextDecoder().decode(b)); }); }
+            };
+        }, function (e) { if (t) { clearTimeout(t); t = 0; } throw e; });
+    }
     function _asFetch(url, o) {
         o = o || {};
         return Promise.all([_asOpen(), _asManReady()]).then(function (r) {
             var c = r[0];
-            var hit = c ? c.match(url).catch(function () { return null; }) : Promise.resolve(null);
+            var hit = c ? _asRace(c.match(url).catch(function () { return null; }), AS_STORE_WAIT_MS, null, 'match', url) : Promise.resolve(null);
             return hit.then(function (res) {
                 if (res && res.ok && !_asStale(url)) { _asHits++; if (o.rec) o.rec.cached = true; _asTouch(url); return res; }
                 _asMisses++;
                 var init = { mode: 'cors', credentials: 'omit' };
                 if (o.priority) init.priority = o.priority;
-                return fetch(_asNetUrl(url), init).then(function (net) {
+                return _asNetTimed(_asNetUrl(url), init, url).then(function (net) {
                     if (!net || !net.ok) throw new Error('HTTP ' + (net ? net.status : 0) + ' ' + url);
                     if (c && net.type !== 'opaque') {
                         var me = _asManEntry(url);
@@ -3457,11 +3523,17 @@ const ThreeRenderer = (function () {
                 if (_asOptFalls >= 3) { try { window.EW_NO_OPT_ASSETS = true; } catch (e3) {} }
                 _asGltf(url, onLoad, onError, Object.assign({}, o, { noOpt: true }));
             };
-            var done = function (g) { if (opt) _asOptLoads++; _asLandPut(onLoad, g); };   // THE LANDINGS SPREAD
-            if (!_asAvailable()) { new THREE.GLTFLoader(_asGltfMgr()).load(_asNetUrl(u), done, undefined, fail); return; }
+            /* THE STUCK DOWNLOAD: one answer per try; a parse (or a direct load) that never answers fails on its clock */
+            var over = false, wd = 0;
+            var watch = function (ms, step) { if (_asStallOff()) return; if (wd) clearTimeout(wd); wd = setTimeout(function () { wd = 0; if (over) return; over = true; _asStallNote(step, u); fail(new Error('stuck ' + step + ' ' + u)); }, ms); };
+            var fail1 = function (e) { if (over) return; over = true; if (wd) { clearTimeout(wd); wd = 0; } fail(e); };
+            var done = function (g) { if (over) return; over = true; if (wd) { clearTimeout(wd); wd = 0; } if (opt) _asOptLoads++; _asLandPut(onLoad, g); };   // THE LANDINGS SPREAD
+            if (!_asAvailable()) { watch(AS_NET_ANSWER_MS + AS_PARSE_WAIT_MS + 30000, 'parse'); new THREE.GLTFLoader(_asGltfMgr()).load(_asNetUrl(u), done, undefined, fail1); return; }
             _asFetch(u, o).then(function (res) { return res.arrayBuffer(); }).then(function (buf) {
-                try { new THREE.GLTFLoader(_asGltfMgr()).parse(buf, _asBasePath(url), done, fail); } catch (e) { fail(e); }
-            }).catch(fail);
+                if (over) return;
+                watch(AS_PARSE_WAIT_MS, 'parse');
+                try { new THREE.GLTFLoader(_asGltfMgr()).parse(buf, _asBasePath(url), done, fail1); } catch (e) { fail1(e); }
+            }).catch(fail1);
         });
     }
     /* THE CHRISTMAS PACK: a COLLADA file through the store → ColladaLoader.parse; else the loader's own network path. The file names
@@ -19457,7 +19529,8 @@ const ThreeRenderer = (function () {
        the scene asks for is promoted (_bgPromote). A job settles through its done() or a 90 s safety
        timer, so a hung download never wedges the queue. Kill-switch: window.EW_NO_MODEL_QUEUE
        (= the old burst). The phone (EW_PERF_LOW) keeps its one-at-a-time queue. */
-    var MODEL_MAX_INFLIGHT = 4, MODEL_JOB_TIMEOUT_MS = 90000;
+    var MODEL_MAX_INFLIGHT = 4, MODEL_JOB_TIMEOUT_MS = 90000, MODEL_SLOW_MS = 12000, MODEL_SLOW_MAX = 12;   // THE STUCK DOWNLOAD: a slow file gives its slot back (at most MODEL_SLOW_MAX at once)
+    var _mqSlow = 0;
     var _mqJobs = [], _mqLive = 0, _mqSeq = 0;
     function _mqPriority(url, bg) {
         if (url && _rigLaneUrls[url]) return 0;
@@ -19467,15 +19540,19 @@ const ThreeRenderer = (function () {
     function _mqStart(job) {
         if (job.started) return;
         job.started = true; _mqLive++;
-        var settled = false, timer = null;
+        var settled = false, timer = null, slow = null, freed = false;
         function done() {
             if (settled) return;
-            settled = true; _mqLive--;
+            settled = true;
+            if (freed) _mqSlow--; else _mqLive--;
             if (timer) { clearTimeout(timer); timer = null; }
+            if (slow) { clearTimeout(slow); slow = null; }
             if (job.url && _rigLaneLive[job.url]) { delete _rigLaneLive[job.url]; }
             setTimeout(_mqPump, 0);
         }
         timer = setTimeout(function () { if (!settled) { console.warn('[ThreeRenderer] model load did not settle in ' + (MODEL_JOB_TIMEOUT_MS / 1000) + ' s — freeing its slot: ' + job.url); done(); } }, MODEL_JOB_TIMEOUT_MS);
+        /* THE STUCK DOWNLOAD: still on its way after MODEL_SLOW_MS = its slot goes to the next file (it keeps loading, counted apart) */
+        if (!_asStallOff()) slow = setTimeout(function () { slow = null; if (settled || freed || _mqSlow >= MODEL_SLOW_MAX) return; freed = true; _mqLive--; _mqSlow++; _asStall.slot++; setTimeout(_mqPump, 0); }, MODEL_SLOW_MS);
         if (job.url && _rigLaneUrls[job.url]) _rigLaneLive[job.url] = 1;
         if (job.url) delete _mqSpots[job.url];   // THE NEAR FIRST: the file is on its way; its spots are no longer read
         try { job.start(done); } catch (e) { done(); throw e; }
@@ -70455,7 +70532,8 @@ const ThreeRenderer = (function () {
             try { var PC = (typeof ThreePost !== 'undefined' && ThreePost.getPostChain) ? ThreePost.getPostChain() : null; out.pc = [PC ? String(PC.effectsA || '').slice(0, 40) : '', PC ? (PC.passes | 0) : 0, renderer && renderer.getPixelRatio ? Math.round(renderer.getPixelRatio() * 100) / 100 : 0]; out.lc = [_ewLampCap == null ? -1 : _ewLampCap, _ewRigG ? _ewRigG.k.p.length : 0, _ewRigG ? _ewRigG.src.p.length : 0, _ewLampsOn ? 1 : 0, _ewLampsN, (_hq && _hq.lampFill) ? Math.round(_hq.lampFill.light.intensity * 100) / 100 : -1, _ewCluActive() ? 1 : (_ewCluWant ? 0 : -1), _ewClu.n | 0, _ewClu.lamps | 0, _ewClu.sorts | 0, _ewClu.drops | 0, Math.round((_ewClu.ms || 0) * 100) / 100];   /* + THE LAMP GRID: on, lamps lit, lamps shown, sorts, drops, feed ms */ } catch (ePc) {}   // THE POST CHAIN (piece 19): its set (aa|ao|bloom dof style frame), passes, the pixel ratio drawn
             /* THE GPU ERRORS IN THE BEACON (2026-12-05, piece 23; his city fight 18:51: the recordings went off for the page, 560 loose
                draws a frame, JS 15 -> 29.5 ms, and no row said why): `ge` = [errors this page, recordings off (1), the first, the last] */
-            try { if (_asTexFail.n) out.tf = [_asTexFail.n, _asTexFail.healed, _asTexFail.lost, _asTexFail.why]; } catch (eTfB) {}   // THE SECOND TRY: [refused, healed, lost, the first reason]
+            try { if (_asTexFail.n) out.tf = [_asTexFail.n, _asTexFail.healed, _asTexFail.lost, _asTexFail.why]; } catch (eTfB) {}
+            try { if (_asStall.open + _asStall.match + _asStall.answer + _asStall.bytes + _asStall.parse + _asStall.slot) out.stl = [_asStall.open, _asStall.match, _asStall.answer, _asStall.bytes, _asStall.parse, _asStall.slot, _asStall.last]; } catch (eStl) {}   // THE STUCK DOWNLOAD: [open, lookup, answer, bytes, parse, slots given back, the last]   // THE SECOND TRY: [refused, healed, lost, the first reason]
             try { var SHs = _ewShareStats(); if (SHs.on) out.sh = [SHs.sharedNow, SHs.savedMB, SHs.joined, SHs.left]; } catch (eShB) {}   // ONE COPY A PICTURE: [wearers on another's copy now, MB not sent twice, joins, leaves]
             try { var NSs = _nsStats(); if (NSs.on) out.ns = [NSs.owners, NSs.sheets, NSs.held, NSs.pinned, NSs.ups, NSs.downs, NSs.copies, NSs.slices, NSs.fails, NSs.bunAll, NSs.ms, NSs.step, NSs.sent]; } catch (eNsB) {}   // THE NEAR SHEETS: owners, sheets listed, held low, pinned, ups, downs, level copies, level slices, fails, whole re-records, ms, budget step, MB sent by kind
             try { var VR = _ewVramRead(3); if (VR) out.vr = [VR.texMB, VR.tex, VR.bufMB, VR.buf, VR.compressedMB, VR.peakMB, VR.top.map(function (x) { return x[0].slice(0, 32) + ' ' + x[1]; }).join(' · '), VR.formats.slice(0, 3).map(function (x) { return x[0] + ' ' + x[1]; }).join(' · '), VR.bufCardMB]; } catch (eVr) {}
@@ -131481,6 +131559,7 @@ const ThreeRenderer = (function () {
         geoSlabs: function () { return _ewGeoStats(); },   // THE SHAPES IN A FEW BUFFERS
         geoRefuse: function (n) { var G = _ewGeo, k = 0; if (G) for (var i = Math.min(n || 1, G.slabs.length); i > 0; i--) { _ewGeoBad(G, G.slabs[0]); k++; } return k; },   // (a probe's: what the card refusing a slab does)   // THE VIDEO MEMORY COUNT
         sharedSheets: function () { return _ewShareStats(); },   // ONE COPY A PICTURE
+        stalls: function () { return Object.assign({ slowNow: _mqSlow, liveNow: _mqLive, queued: _mqJobs.length }, _asStall); },   // THE STUCK DOWNLOAD
         texFails: function () { return { refused: _asTexFail.n, healed: _asTexFail.healed, lost: _asTexFail.lost, why: _asTexFail.why }; },   // THE SECOND TRY
         oneSheet: function () { return _osStats(); },   // THE ONE SHEET
         sheetCopies: function () { return _shcStats(); },   // THE SHEET COPIES
