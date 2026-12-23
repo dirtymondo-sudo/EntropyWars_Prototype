@@ -6495,6 +6495,8 @@ Each spell that dents the ground (`rebuildTerrain` > `_fieldDeformApply`) measur
 - **The small pieces get trees too** (`BVH_MIN_TRIS` 32, was 256; `window.EW_BVH_MIN_TRIS`): sight rays were walking 144-triangle pieces by hand.
 - Cloud (Chromium WebGPU, his Atlantis party, probe = playtest_action.js + CPU profile): `_computeIntersections` 2,764 -> 101 ms, `_cvFrame` 2,320 -> 430 ms, worst frame 137 ms. Software GPU timing is vertex-bound and noisy: never use it for per-pixel shares.
 
+- **WHAT THE CARD PAYS FOR** (batch 2, `_gxFeatures`, beacon `gx`): every timed frame of THE GPU'S SIDE BY PASS also files [scene ms, mask ms, rest ms, unit screen share /1000, draws, transparent draws (`gq.tr` counts them), camera distance, lit rig point slots], at most 60 a window. Fit scene ms against them across his match to tell pixels from draws from blending from lights. Cloud check: 23 samples in 50 s, all fields filled. `window._ewGpStat` = the live record. GPU call census method: wrap GPUQueue / GPUDevice / GPUCommandEncoder / GPURenderPassEncoder prototypes in a probe EVAL (the game wraps `queue.writeBuffer` / `submit` on the instance, so count those from `gq`). His fight: 16 passes, ~110 draws, 321 vertex buffers a picture; skinning is under 1 ms of card time.
+
 ## THE SPEED CHECK (2026-12-23, the master plan's job 03; mondo's match, rows 430-443)
 
 The same Atlantis board standing still: 37 FPS and 19.7 ms of JS in round 1 (rows 432, 433), 19 FPS and 37.7 ms in round 3 (442, 443), with nothing added, built or loaded, 4,220 against 4,261 objects and 92 against 122 classic draws. Work of a
