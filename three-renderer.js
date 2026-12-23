@@ -2020,6 +2020,7 @@ const ThreeRenderer = (function () {
         if (one.geo) { try { one.geo.dispose(); } catch (e) {} }
         if (one.skel) { try { one.skel.dispose(); } catch (e) {} }   // (only a bone list made here; a piece's own skeleton stays the piece's)
         _mkHullDrop(one);   // THE MASK'S ONE BODY
+        _bjDrop(one);   // THE BODY'S ONE DRAW
         if (one.parts) for (var pi = 0; pi < one.parts.length; pi++) { var pn = one.parts[pi].n; if (pn && pn._ew_otOne === one) { pn._ew_otOne = null; pn._ew_otI = -1; } }
         if (one.real) _oneTwinStat.joined--;
     }
@@ -59750,6 +59751,171 @@ const ThreeRenderer = (function () {
         if (o.children.length) _mkHullRest(R, o, one, H, camera, go, renderList, cc);   // (what hangs on the piece itself still draws)
         return true;
     }
+    /* ══ THE BODY'S ONE DRAW (2026-12-23, job 03 batch 6; mondo: a steady 30, same picture) ══
+       His fight's census: 96 scene draws a picture, the Snowman alone 23 (one a piece: balls, arms, hat, scarf, five coal mouth
+       stones), the Floating Brain 5. Each piece has its own copy of the unit's material, all kept alike (the AP grey, the glow,
+       the hit blink set them together). So the rigid pieces of a body that share a look (same kind of material, same picture,
+       same vertex lists) are drawn as ONE skinned mesh whose bones are the pieces themselves (the mask's one body, THE ONE TWIN's
+       joined lists): each vertex rides its own piece, the piece's own place, turn and size, the same pixels.
+       Every pass it is checked again, piece by piece: a piece is in the one draw only while it is shown, its material is opaque
+       and equal in every setting to the first piece's (a piece tinted alone drops out and draws by itself), its layers, order
+       and shadow flags match, and its size is even on all three axes (a squash would light it a little differently skinned);
+       a mirrored piece's triangles are laid turned. What hangs under a piece still draws. Not the mask passes (THE MASK'S ONE
+       BODY has them). Off: window.EW_BODY_EACH_PIECE = true (live). Counts: window._ewBodyJoin. */
+    var _bjStat = { made: 0, groups: 0, draws: 0, pieces: 0, lays: 0, gone: 0 };
+    try { window._ewBodyJoin = _bjStat; } catch (e) {}
+    var _BJ_SKIP = { id: 1, uuid: 1, name: 1, version: 1, _listeners: 1, userData: 1 };
+    function _bjSameLook(a, b) {
+        if (a === b) return true;
+        if (!a || !b || a.constructor !== b.constructor) return false;
+        var k, x, y;
+        for (k in a) {
+            if (_BJ_SKIP[k] === 1) continue;
+            x = a[k]; y = b[k];
+            if (x === y || typeof x === 'function') continue;
+            if (x && y && typeof x === 'object' && !x.isTexture && typeof x.equals === 'function' && x.constructor === y.constructor && x.equals(y)) continue;
+            if (k === 'defines' && x && y && _bjSameFlat(x, y)) continue;   // (each copy has its own defines list: the same words)
+            return false;
+        }
+        for (k in b) { if (_BJ_SKIP[k] !== 1 && !(k in a)) return false; }
+        return true;
+    }
+    function _bjSameFlat(x, y) {
+        var k; for (k in x) if (x[k] !== y[k]) return false;
+        for (k in y) if (!(k in x)) return false;
+        return true;
+    }
+    function _bjAttrSig(g) {
+        var a = g.attributes, L = [];
+        for (var k in a) { var t = a[k]; L.push(k + ':' + t.itemSize + ':' + (t.normalized ? 1 : 0) + ':' + (t.isInterleavedBufferAttribute ? 'F' : (t.array && t.array.constructor && t.array.constructor.name))); }
+        return L.sort().join(',');
+    }
+    function _bjCan(n) {
+        var m = n.material, g = n.geometry;
+        if (n.isSkinnedMesh || n.isInstancedMesh || n.isBatchedMesh || !m || Array.isArray(m) || m.transparent || !g || !g.attributes || !g.attributes.position) return false;
+        if (n.onBeforeRender !== THREE.Object3D.prototype.onBeforeRender || n.onAfterRender !== THREE.Object3D.prototype.onAfterRender) return false;
+        if (g.groups && g.groups.length > 1) return false;
+        if (g.attributes.skinIndex || g.attributes.skinWeight) return false;
+        return true;
+    }
+    function _bjMake(one) {
+        var P = one.parts, byKey = {}, keys = [], i, j, k;
+        for (i = 0; i < P.length; i++) {
+            var n = P[i].n;
+            if (!_bjCan(n)) continue;
+            var key = n.material.type + '|' + (n.material.map ? n.material.map.id : '-') + '|' + _bjAttrSig(n.geometry);
+            if (!byKey[key]) { byKey[key] = []; keys.push(key); }
+            byKey[key].push(P[i]);
+        }
+        var groups = [];
+        for (k = 0; k < keys.length; k++) {
+            var L = byKey[keys[k]];
+            if (L.length < 2) continue;
+            var g0 = L[0].n.geometry, names = Object.keys(g0.attributes), V = 0, I = 0, mem = [];
+            for (i = 0; i < L.length; i++) { var p = L[i]; mem.push({ n: p.n, g: p.n.geometry, idx: p.n.geometry.index, v0: V, vn: p.vn, i0: I, ic: p.ic, s: p.s, inc: false, flip: false }); V += p.vn; I += p.ic; }
+            if (V > 65535 * 16) continue;
+            var geo = new THREE.BufferGeometry();
+            for (j = 0; j < names.length; j++) {
+                var nm = names[j], A0 = g0.attributes[nm], sz = A0.itemSize, plain = !A0.isInterleavedBufferAttribute, Ctor = plain ? A0.array.constructor : Float32Array, out = new Ctor(V * sz);
+                for (i = 0; i < mem.length; i++) {
+                    var A = mem[i].g.attributes[nm], o = mem[i].v0 * sz, cnt = mem[i].vn;
+                    if (plain && !A.isInterleavedBufferAttribute && A.array.constructor === Ctor && A.itemSize === sz) out.set(A.array.subarray(0, cnt * sz), o);
+                    else for (var v = 0; v < cnt; v++) for (var c = 0; c < sz; c++) out[o + v * sz + c] = A.getComponent(v, c);
+                }
+                geo.setAttribute(nm, new THREE.BufferAttribute(out, sz, plain ? !!A0.normalized : false));
+            }
+            var si = new Uint16Array(V * 4), sw = new Float32Array(V * 4), bones = [], invs = [];
+            for (i = 0; i < mem.length; i++) {
+                bones.push(mem[i].n); invs.push(new THREE.Matrix4());
+                for (var w = mem[i].v0, we = w + mem[i].vn; w < we; w++) { si[w * 4] = i; sw[w * 4] = 1; }
+            }
+            geo.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4));
+            geo.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4));
+            geo.setIndex(new THREE.BufferAttribute(new Uint32Array(I), 1));
+            geo.boundingBox = new THREE.Box3(new THREE.Vector3(-1e5, -1e5, -1e5), new THREE.Vector3(1e5, 1e5, 1e5));
+            geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e5);
+            geo._ew_shared = true;
+            var skel = new THREE.Skeleton(bones, invs), x = new THREE.SkinnedMesh(geo, L[0].n.material);
+            x.bind(skel, new THREE.Matrix4());
+            x.bindMode = 'detached'; x.bindMatrixInverse.identity();
+            x.matrixAutoUpdate = false; x.matrixWorldAutoUpdate = false; x.matrix.identity(); x.matrixWorld.identity();
+            x.frustumCulled = false; x.raycast = function () {}; x.name = 'ew_body_join'; x._ew_bjHull = true; x._ew_shadowFlagged = true;
+            var G = { x: x, geo: geo, skel: skel, mem: mem };
+            for (i = 0; i < mem.length; i++) mem[i].n._ew_bjM = { G: G, k: i };
+            groups.push(G);
+        }
+        if (!groups.length) return null;
+        var B = { one: one, groups: groups, p: -1 };
+        for (k = 0; k < groups.length; k++) { var gm = groups[k].mem; for (i = 0; i < gm.length; i++) gm[i].n._ew_bjM.B = B; }
+        _bjStat.made++; _bjStat.groups += groups.length;
+        return B;
+    }
+    function _bjDrop(one) {
+        var B = one && one.bj; if (one) one.bj = undefined;
+        if (!B) return;
+        for (var k = 0; k < B.groups.length; k++) {
+            var G = B.groups[k];
+            for (var i = 0; i < G.mem.length; i++) { var n = G.mem[i].n; if (n && n._ew_bjM && n._ew_bjM.G === G) n._ew_bjM = undefined; }
+            try { G.geo.dispose(); } catch (e) {}
+            try { G.skel.dispose(); } catch (e) {}
+            _bjStat.groups--;
+        }
+        _bjStat.gone++;
+    }
+    function _bjIndexMem(m, ind) {
+        var o = m.i0, e = m.i0 + m.ic, j;
+        if (!m.inc) { for (; o < e; o++) ind[o] = 0; return; }
+        var idx = m.idx, s = m.s, v0 = m.v0;
+        for (j = 0; j < m.ic; j += 3) {
+            var a = idx ? idx.getX(s + j) : s + j, b = idx ? idx.getX(s + j + 1) : s + j + 1, c = idx ? idx.getX(s + j + 2) : s + j + 2;
+            ind[o++] = v0 + a; if (m.flip) { ind[o++] = v0 + c; ind[o++] = v0 + b; } else { ind[o++] = v0 + b; ind[o++] = v0 + c; }
+        }
+    }
+    function _bjLay(R, B, m0, camera, go, renderList, cc) {
+        for (var k = 0; k < B.groups.length; k++) {
+            var G = B.groups[k], pace = null, ch = false, cnt = 0, ind = G.geo.index.array;
+            for (var i = 0; i < G.mem.length; i++) {
+                var m = G.mem[i], n = m.n, mt = n.material, inc = false, flip = false;
+                if (n.parent && mt && !Array.isArray(mt) && mt.visible !== false && !mt.transparent && n.geometry === m.g && m.g.index === m.idx && _oneTwinShown(n, m0)) {
+                    inc = pace === null || (n.layers.mask === pace.layers.mask && n.renderOrder === pace.renderOrder && n.castShadow === pace.castShadow
+                        && n.receiveShadow === pace.receiveShadow && _bjSameLook(mt, pace.material));
+                    if (inc) {
+                        var e = n.matrixWorld.elements, sx = e[0] * e[0] + e[1] * e[1] + e[2] * e[2], sy = e[4] * e[4] + e[5] * e[5] + e[6] * e[6], sz = e[8] * e[8] + e[9] * e[9] + e[10] * e[10];
+                        var hi = Math.max(sx, sy, sz), lo = Math.min(sx, sy, sz);
+                        if (!(hi > 0) || hi - lo > hi * 2e-3) inc = false;
+                        else { flip = n.matrixWorld.determinant() < 0; if (pace === null) pace = n; }
+                    }
+                }
+                if (inc !== m.inc || (inc && flip !== m.flip)) { m.inc = inc; m.flip = flip; _bjIndexMem(m, ind); ch = true; }
+                if (inc) cnt++;
+            }
+            if (ch) { G.geo.index.needsUpdate = true; _bjStat.lays++; }
+            if (cnt > 0) {
+                var x = G.x;
+                if (x.material !== pace.material) x.material = pace.material;
+                x.layers.mask = pace.layers.mask; x.renderOrder = pace.renderOrder; x.castShadow = pace.castShadow; x.receiveShadow = pace.receiveShadow;
+                R._projectObject(x, camera, go, renderList, cc);
+                _bjStat.draws++; _bjStat.pieces += cnt;
+            }
+        }
+    }
+    /* a piece the body's one draw may hold, met by three's walk: true = the one draw has it (its children walked here) */
+    function _bjTake(R, o, camera, go, renderList, cc) {
+        var M = o._ew_bjM, B = M.B, one = B && B.one, rec = one && one.rec;
+        if (!rec || rec.one !== one || one.bj !== B || rec.dead || rec.off) return false;
+        var st = R.info.calls;
+        if (B.p !== st) { B.p = st; _bjLay(R, B, rec.m, camera, go, renderList, cc); }
+        if (M.G.mem[M.k].inc !== true) return false;
+        var kids = o.children;
+        for (var c = 0; c < kids.length; c++) R._projectObject(kids[c], camera, go, renderList, cc);
+        return true;
+    }
+    /* a body THE ONE TWIN joined: its one draw is made the first time three's walk meets one of its pieces */
+    function _bjFor(o) {
+        var one = o._ew_otOne;
+        if (!one || !one.real || one.bj === null) return;
+        if (one.bj === undefined) { try { one.bj = _bjMake(one); } catch (e) { one.bj = null; console.warn('[ThreeRenderer] the body\'s one draw could not be made; its pieces draw one by one', e); } }
+    }
     function _ewMaskListSetup(r) {
         var po = r && r._projectObject;
         if (typeof po !== 'function' || r._ewMaskListOn) return;
@@ -59779,6 +59945,10 @@ const ThreeRenderer = (function () {
                 }
                 _ewBun.maskListN = L.length;
                 return;
+            }
+            if (object._ew_otOne != null && !this._ew_sideRender && !window.EW_BODY_EACH_PIECE && object.visible !== false) {   // THE BODY'S ONE DRAW
+                if (object._ew_bjM === undefined) _bjFor(object);
+                if (object._ew_bjM !== undefined && _bjTake(this, object, camera, groupOrder, renderList, clippingContext)) return;
             }
             return po.call(this, object, camera, groupOrder, renderList, clippingContext);
         };
