@@ -1899,7 +1899,15 @@
     // PERCEPTION — vision (fog-true), win state, threat field, team focus.
     // ═════════════════════════════════════════════════════════════════════
 
+    /* THE TURN IN PIECES: the look is three steps (what it sees, the threat field, the team's focus) that aiTakeTurn may run
+       between pictures; buildVision runs them in one go, in the same order. */
     function buildVision(unit) {
+        const v = _visionSee(unit);
+        _visionThreat(unit, v);
+        _visionFocus(unit, v);
+        return v;
+    }
+    function _visionSee(unit) {
         const g = G();
         const player = unit.player;
 
@@ -1944,19 +1952,17 @@
         const tactical = assessTactical(unit, visibleEnemies, allies);
         const winState = assessWinCondition(unit, ownTower, enemyTower);
 
-        // Real-damage threat field: per-enemy best single-action damage on
-        // THIS unit, probed per tile by reach. Built once per decision.
-        const threatFn = makeThreatFn(g, unit, visibleEnemies);
-
-        const v = {
+        return {
             visTiles, visibleEnemies, allies,
             visibleHourglasses, closestEnemy, closestEnemyDist,
             attackTargets, enemyTower, ownTower, effRange, tactical,
-            player, winState, threatFn, focus: null
+            player, winState, threatFn: null, focus: null
         };
-        v.focus = pickTeamFocus(g, unit, v);
-        return v;
     }
+    // Real-damage threat field: per-enemy best single-action damage on
+    // THIS unit, probed per tile by reach. Built once per decision.
+    function _visionThreat(unit, v) { v.threatFn = makeThreatFn(G(), unit, v.visibleEnemies); }
+    function _visionFocus(unit, v) { v.focus = pickTeamFocus(G(), unit, v); }
 
     // Threat = how much REAL damage the enemy team could put on `unit` at
     // a tile next activation (engine damage pipeline, armor and type chart
@@ -3719,14 +3725,37 @@
         if (!wcs.length) return null;
         const q = g.enemyOf ? g.enemyOf(p) : (p === 1 ? 2 : 1);
         const hg = st.hourglasses || [];
-        const key = p + '|' + (st.round || 0) + '|' + st.units.map(u => u.dead ? 'd' : ((u.hp | 0) + ':' + u.x + ',' + u.y)).join(';')
+        const key = _clockKey(st, p, ws);
+        if (_clockCache.key === key) return _clockCache.val;
+        const our = _clockHalf.key === key ? _clockHalf.our : _sideClock(g, p, q, p, wcs, ws);   // (THE TURN IN PIECES may have read ours a picture ago)
+        _clockHalf = { key: '', our: null };
+        const val = { our, their: _sideClock(g, q, p, p, wcs, ws), wcs };
+        _clockCache = { key, val };
+        return val;
+    }
+    function _clockKey(st, p, ws) {
+        const hg = st.hourglasses || [];
+        return p + '|' + (st.round || 0) + '|' + st.units.map(u => u.dead ? 'd' : ((u.hp | 0) + ':' + u.x + ',' + u.y)).join(';')
             + '|' + hg.map(h => h.carriedBy == null ? (h.visibleTo && h.visibleTo[p] ? 'v' : 'h') : 'c' + h.carriedBy).join(',')
             + '|' + (st.towers?.[1]?.hp | 0) + '/' + (st.towers?.[2]?.hp | 0) + '|' + (_aiSearched(st, p).size | 0)
             + '|' + (ws ? ws.scoreLead + '/' + ws.roundsRemaining : '');
-        if (_clockCache.key === key) return _clockCache.val;
-        const val = { our: _sideClock(g, p, q, p, wcs, ws), their: _sideClock(g, q, p, p, wcs, ws), wcs };
-        _clockCache = { key, val };
-        return val;
+    }
+    /* THE TURN IN PIECES: when the side's plan is due this turn, read our side's race clock one step early (the plan's
+       heaviest half), keyed like the clocks' own cache: aiRaceClocks takes it only when the board is the same. */
+    let _clockHalf = { key: '', our: null };
+    function _tacticClockWarm(g, unit, v) {
+        try {
+            if (g._isFFA && g._isFFA()) return;
+            const st = g.state, p = unit.player;
+            if (_tacticPlan.sig[p] === _tacticSig(st, p) && _tacticJobs.has(unit.id)) return;   // the plan stands: no clock read due
+            const mode = (typeof getActiveMultiplayerMode === 'function') ? getActiveMultiplayerMode() : null;
+            const wcs = (mode && Array.isArray(mode.winConditions)) ? mode.winConditions : [];
+            if (!wcs.length) return;
+            const key = _clockKey(st, p, v.winState);
+            if (_clockCache.key === key || _clockHalf.key === key) return;
+            const q = g.enemyOf ? g.enemyOf(p) : (p === 1 ? 2 : 1);
+            _clockHalf = { key, our: _sideClock(g, p, q, p, wcs, v.winState) };
+        } catch (e) { _clockHalf = { key: '', our: null }; }
     }
 
     /* The Cube hit's worth under the clocks (replaces the flat "window" bonuses of scoreTowerAttack): the rounds the
@@ -3915,17 +3944,20 @@
         }
     }
     // Plan once per side per round, and again when a body drops, a Key changes hands or a player changes a Tactic.
+    function _tacticSig(st, p) {
+        const hg = st.hourglasses || [];
+        return (st.round || 0) + '|' + st.units.filter(u => !u.dead).map(u => u.id).join(',')
+            + '|' + hg.map(h => h.carriedBy == null ? (h.visibleTo && h.visibleTo[p] ? 'v' : 'h') : h.carriedBy).join(',')
+            + '|' + st.units.filter(u => u.player === p && u.tactic).map(u => u.id + ':' + u.tactic).join(',')
+            + '|' + (_personaFor(p) || '') + '|' + (window.EW_AI_NO_TACTICS ? 1 : 0);
+    }
     function _ensureTacticPlan(g, unit, v) {
         try {
             _tacticResetIfNewMatch(g);
             if (g._isFFA && g._isFFA()) return;
             const st = g.state, p = unit.player;
             _noteCubeHist(g);
-            const hg = st.hourglasses || [];
-            const sig = (st.round || 0) + '|' + st.units.filter(u => !u.dead).map(u => u.id).join(',')
-                + '|' + hg.map(h => h.carriedBy == null ? (h.visibleTo && h.visibleTo[p] ? 'v' : 'h') : h.carriedBy).join(',')
-                + '|' + st.units.filter(u => u.player === p && u.tactic).map(u => u.id + ':' + u.tactic).join(',')
-                + '|' + (_personaFor(p) || '') + '|' + (window.EW_AI_NO_TACTICS ? 1 : 0);
+            const sig = _tacticSig(st, p);
             if (_tacticPlan.sig[p] === sig && _tacticJobs.has(unit.id)) return;
             _tacticPlan.sig[p] = sig;
             _planTactics(g, unit, v);
@@ -4235,10 +4267,34 @@
 
         _fcCache = new Map();   // THE FORECAST ORACLE: read again from where the unit stands now
         _pushPlanCache = new Map();   // THE PUSH LANDING: every body may have moved since the last read
-        const vision = buildVision(unit);
-        // THE TACTICS (2026-10-23): the side's per-round plan (a no-op once planned this round)
-        _ensureTacticPlan(g, unit, vision);
-        const _ranked = rankCandidates(unit, vision);
+        /* THE TURN IN PIECES (2026-12-23, job 03; mondo: a steady 30): the CPU's think was one task of 75-230 ms on his PC, a
+           held picture each step. Now it is a list of steps in the order they always ran (look, the side's plan, each scorer,
+           rank + pick, act), run a few at a time between pictures (_aiPiecesRun, about 10 ms a go, each go right after a
+           picture is handed in). Nothing else in the game moves while the CPU thinks (aiThinking holds the turn), so the moves
+           are the same; a go that finds the turn taken from it (the 3 s watchdog, the match over) stops. No picture lately
+           (a hidden tab, the labs, the turbo sim) = all in one go as before; `window.EW_AI_ONE_PIECE = true` = the old way. */
+        const T = { vision: null, cands: [], best: null, f0: g.state._aiFocusId, b0: window.EW_AI_PIECE_CHECK ? _aiBoardSig(g) : '' };
+        const steps = [
+            () => { T.vision = _visionSee(unit); },
+            () => { _visionThreat(unit, T.vision); },
+            () => { _visionFocus(unit, T.vision); },
+            () => { _tacticClockWarm(g, unit, T.vision); },
+            // THE TACTICS (2026-10-23): the side's per-round plan (a no-op once planned this round)
+            () => { _ensureTacticPlan(g, unit, T.vision); },
+        ];
+        for (const f of _GATHER_STEPS) steps.push(() => f(unit, T.vision, T.cands));
+        steps.push(() => {
+            const R = rankCandidates(unit, T.vision, T.cands);
+            if (window.EW_AI_PIECE_CHECK) _aiPieceCheck(g, unit, R, T.f0, T.vision, T.b0);
+            T.best = _aiTurnDecide(g, unit, T.vision, R);
+        });
+        steps.push(() => { if (T.best) executeAction(unit, T.best, T.vision); });
+        _aiPiecesRun(g, unit, steps, 0, ++_aiPieceGen, 0);
+    };
+
+    /* the rest of the old aiTakeTurn after the ranking: the bench switch, the easy CPU's pick, the fallbacks; the action
+       to take, or null when the turn was already handed on */
+    function _aiTurnDecide(g, unit, vision, _ranked) {
         const candidates = _ranked.candidates;
         let best = _ranked.best;
 
@@ -4260,7 +4316,7 @@
                     && typeof window.doSwitch === 'function' && window.doSwitch(unit, healthy.id)) {
                     unit._aiLoopCount = 0;
                     g.finishComputerAction();
-                    return;
+                    return null;
                 }
             }
         }
@@ -4357,7 +4413,7 @@
                 g.state.selectedTool = null;
                 _faceNearestEnemy(unit, g);
                 g.finishComputerAction();
-                return;
+                return null;
             }
         }
 
@@ -4371,8 +4427,86 @@
             recordTeamDamage(best.target.id, estDamage(g, unit, best.target, best.spell));
         }
 
-        executeAction(unit, best, vision);
-    };
+        return best;
+    }
+
+    /* THE TURN IN PIECES, the proof (`window.EW_AI_PIECE_CHECK = true`, a probe switch): once the ranking is done, rank again in
+       ONE go on the board as it stands now (fresh look, fresh caches, the turn's memos put back after) and compare the top of
+       both lists. Different = something moved between the pieces. `window._ewAiPieceCheck` = { n, same, diff: [...] }. */
+    function _aiBoardSig(g) {
+        return g.state.units.map(u => u.id + ':' + u.x + ',' + u.y + ',' + u.z + ',' + u.hp + ',' + u.ap + ',' + (u.dead ? 'd' : '') + Object.keys(u.status || {}).filter(k => u.status[k]).join('.')).join(';');
+    }
+    function _aiPieceCheck(g, unit, R, f0, vA, b0) {
+        const C = window._ewAiPieceCheck || (window._ewAiPieceCheck = { n: 0, same: 0, diff: [] });
+        const top = (r) => (r.candidates || []).slice(0, 6).map(c => _candDesc(c) + ' ' + Math.round(c.score)).join(' | ');
+        const a = top(R);
+        const sv = _snapActivationState(), fc = _fcCache, pp = _pushPlanCache, wp = _walkPick;
+        const cwF = new Map(_comboWaitFor), cwH = new Map(_comboWaitHold);
+        let b = '', vB = null;
+        try {
+            _failedSpells = new Set(sv.fs); _failedCombos = new Set(sv.fc); _failedItems = new Set(sv.fi); _turnActionLog = sv.tl.slice();
+            _fcCache = new Map(); _pushPlanCache = new Map(); _outputCache = new Map();
+            g.state._aiFocusId = f0;   // (the team's focus as the turn found it: the first ranking may have picked it)
+            vB = buildVision(unit);
+            b = top(rankCandidates(unit, vB));
+        } catch (e) { b = 'threw ' + e.message; }
+        finally {
+            _restoreActivationState(sv); _fcCache = fc; _pushPlanCache = pp; _walkPick = wp;
+            _comboWaitFor.clear(); cwF.forEach((v, k) => _comboWaitFor.set(k, v));
+            _comboWaitHold.clear(); cwH.forEach((v, k) => _comboWaitHold.set(k, v));
+        }
+        C.n++;
+        if (a === b) C.same++; else if (C.diff.length < 12) C.diff.push({ unit: g.unitDisplayName(unit), pieces: a, oneGo: b,
+            focus: [f0, vA && vA.focus && vA.focus.id, vB && vB.focus && vB.focus.id], seen: [vA && vA.visibleEnemies.length, vB && vB.visibleEnemies.length],
+            moved: (() => { const b1 = _aiBoardSig(g); if (b1 === b0) return ''; const x = b0.split(';'), y = b1.split(';'); return x.filter((t, i) => t !== y[i]).map((t, i) => t + ' -> ' + y[x.indexOf(t)]).join(' | '); })() });
+    }
+
+    // THE TURN IN PIECES: the runner
+    let _aiPieceGen = 0;
+    const AI_PIECE_MS = 10;
+    const _aiPieceStat = { turns: 0, split: 0, pieces: 0, maxPiece: 0, maxThink: 0, thinkSum: 0, waitSum: 0, fallback: 0, dropped: 0, stepMax: [] };   // stepMax = the longest go of each step (0-2 the look: sees, threat field, focus; 3 our race clock; 4 the side plan; 5-23 the scorers; 24 rank + pick; 25 act)
+    try { window._ewAiPieces = _aiPieceStat; } catch (e) {}
+    function _aiPiecesLive(g, unit, gen) {
+        const st = g.state;
+        return gen === _aiPieceGen && st.aiThinking && st._blitzActiveUnitId === unit.id && !unit.dead && !st.winner && st.phase === 'battle';
+    }
+    function _aiPieceFail(g, unit, err) {
+        console.error('AI error:', err);
+        unit.ap = 0;
+        g.state.actionMode = null;
+        g.state.comboPartner = null;
+        g.state.selectedTool = null;
+        g.finishComputerAction();
+    }
+    function _aiPiecesRun(g, unit, steps, i, gen, waited) {
+        const S = _aiPieceStat, t0 = performance.now();
+        if (i === 0) { S.turns++; steps._think = 0; steps._gos = 0; }
+        S.waitSum += waited; steps._gos++;
+        const split = !window.EW_AI_ONE_PIECE && !g.state.devAutoSim && !g.state._aiTurbo
+            && typeof ThreeRenderer !== 'undefined' && typeof ThreeRenderer.afterPicture === 'function';
+        const done = () => { const ms = performance.now() - t0; steps._think += ms; S.pieces++; if (ms > S.maxPiece) S.maxPiece = ms; };
+        while (i < steps.length) {
+            const tS = performance.now();
+            steps[i++]();
+            const dS = performance.now() - tS; if (dS > (S.stepMax[i - 1] || 0)) S.stepMax[i - 1] = Math.round(dS);
+            if (!split || i >= steps.length || performance.now() - t0 < AI_PIECE_MS) continue;
+            if (!_aiPiecesLive(g, unit, gen)) break;   // a step handed the turn on (none does before the last; kept safe)
+            let fired = false, fb = 0;
+            const tW = performance.now();
+            const next = () => {
+                if (fired) return; fired = true; clearTimeout(fb);
+                if (!_aiPiecesLive(g, unit, gen)) { S.dropped++; return; }
+                try { _aiPiecesRun(g, unit, steps, i, gen, performance.now() - tW); } catch (err) { _aiPieceFail(g, unit, err); }
+            };
+            if (!ThreeRenderer.afterPicture(next)) continue;   // no picture lately: go on in this task, as before
+            fb = setTimeout(() => { if (!fired) S.fallback++; next(); }, 150);
+            if (steps._gos === 1) S.split++;
+            done();
+            return;
+        }
+        done();
+        S.thinkSum += steps._think; if (steps._think > S.maxThink) S.maxThink = steps._think;
+    }
 
     // ═════════════════════════════════════════════════════════════════════
     // RANKING — gather → per-candidate adjustments → end-tile danger →
@@ -4662,9 +4796,9 @@
         _comboWaitHold.set(unit.id, { key, round });
     }
 
-    function rankCandidates(unit, vision) {
+    function rankCandidates(unit, vision, gathered) {
         const g = G();
-        const candidates = gatherCandidates(unit, vision);
+        const candidates = gathered || gatherCandidates(unit, vision);   // (THE TURN IN PIECES hands in what it gathered already)
 
         // ── per-candidate adjustments ──
         const _owC = wght(g, 'overwatchCaution_v1', 1);   // THE TRAINABLE FIXES (2026-11-01): × the Overwatch read
@@ -4929,27 +5063,14 @@
     // CANDIDATE GENERATION
     // ═════════════════════════════════════════════════════════════════════
 
+    /* THE TURN IN PIECES (2026-12-23): the scorers in the order they always ran; aiTakeTurn may run them a few at a time
+       between pictures, gatherCandidates runs them all at once. Same list, same order, same candidates. */
+    const _GATHER_STEPS = [scoreEntropyStrike, scoreFinisher, scoreItems, scoreAttacks, scoreTowerAttack, scoreSpells, scoreCombos,
+        scoreDetonate, function () { _walkPick = null; }, scoreMoves, scoreJumps, scoreMobility, scoreWayOut, scoreInspect, scoreFlairWard,
+        scoreGuard, scoreNexusChannel, scoreRecall, scoreBuild];
     function gatherCandidates(unit, v) {
         const candidates = [];
-        scoreEntropyStrike(unit, v, candidates);
-        scoreFinisher(unit, v, candidates);
-        scoreItems(unit, v, candidates);
-        scoreAttacks(unit, v, candidates);
-        scoreTowerAttack(unit, v, candidates);
-        scoreSpells(unit, v, candidates);
-        scoreCombos(unit, v, candidates);
-        scoreDetonate(unit, v, candidates);
-        _walkPick = null;
-        scoreMoves(unit, v, candidates);
-        scoreJumps(unit, v, candidates);
-        scoreMobility(unit, v, candidates);
-        scoreWayOut(unit, v, candidates);
-        scoreInspect(unit, v, candidates);
-        scoreFlairWard(unit, v, candidates);
-        scoreGuard(unit, v, candidates);
-        scoreNexusChannel(unit, v, candidates);
-        scoreRecall(unit, v, candidates);
-        scoreBuild(unit, v, candidates);
+        for (let i = 0; i < _GATHER_STEPS.length; i++) _GATHER_STEPS[i](unit, v, candidates);
         return candidates;
     }
 
