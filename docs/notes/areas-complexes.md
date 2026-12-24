@@ -16611,4 +16611,16 @@ green) writes `giant_tree.glb` (39.5k wood + 36.3k leaf triangles) and `giant_tr
 - `ewleaf_*` sheets on a prop light themselves a little (`_hqPropMatPick`), or the crown is black from below.
 - NOT DONE: it stands in no room yet; collision and the door come with the grounds (step 3).
 - SEEN FROM (180 m stand-in, the real rooms): reads from the Old Road, the Snowy Pines, Came A Lot, the Ski Lodge, a Vatican street, the Lake (900 m).
-  Hidden on the Redwood Trail, in most of the Fairy Forest and in the Clearing (needs gaps, step 2). Not tried: Disaster City.
+  Hidden on the Redwood Trail, in most of the Fairy Forest and in the Clearing before the gaps (step 2, below).
+
+### THE TREE ON THE HORIZON (2026-12-24, step 2; mondo picked "Yes, put it on the horizon")
+- THE WEENIES (data.js `HQ_VISTAS.weenies`, read by `hqOwVistas`): a landmark at its TRUE world plot, a vista-kit piece (three-renderer.js `HQ_VISTA_KIT`
+  `giant_tree` / `giant_tree_far`), so every surface room whose line is within `reach` (1,500 m) sees it where it really stands. The full model up to
+  320 m from the room's line, the far copy past that, up to 1.3 x its size past 600 m. `rooms` = its own grounds, which must NOT draw it (fill in at
+  step 3). Any later landmark is one more row. `lift` on the kit row = its own light, paler and bluer with the distance.
+- THE SIGHT GAPS (`weenies[].gaps`: room -> [x, z, ground y]; `hqSightGaps` / `hqSightCap`, used by the terrain rooms' `plantTree`): round each spot the trees
+  that would stand between it and the tree grow low (never under 1.3 m) instead of tall. No tree is taken away, the wood's edge stays a wall, a zone
+  tool's rebake can't lose a gap, and a hand-set giant trunk (`r` 1.5 or more) keeps its height. Off: `EW_NO_SIGHT_GAPS`.
+- To choose a spot: probe the room with `window._ewPlantLog = []` set first; it fills with every tree planted ([x, z, foot, height, kind]).
+- SEEN (cloud pictures): Old Road, Redwood Trail, Clearing, Ritual Ground, Fairy Forest, the Forest, Snowy Pines, Came A Lot, L4, Valley Road, the Lake. Disaster City:
+  the far mountains hide it from the west side; only its top shows, from the Hills' trails.

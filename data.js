@@ -96116,6 +96116,14 @@ function hqOwVistas(roomId) {
         const px = (q.wx - mx) * P, pz = (q.wy - my) * P, t = Math.hypot(px, pz) || 1, d = Math.max(600, Math.min(1200, t)), w = Math.round(Math.max(650, Math.min(q.w, q.w * d / t)));
         out.push({ k: q.k, x: Math.round(px / t * (d + w * 0.3)), z: Math.round(pz / t * (d + w * 0.3)), face: Math.round(Math.atan2(-px, -pz) * 180 / Math.PI + 160), w: w });
     });
+    /* THE WEENIES (2026-12-24, the Giant Tree): a landmark that stands at its TRUE place, seen from every surface room whose line is within `reach` metres of it. `near` = the
+       full model's kit key, `k` = the light far copy's (past 320 m). From 600 m on it is drawn a little bigger (up to `grow`), so it still clears the treeline. */
+    (HQ_VISTAS.weenies || []).forEach(q => {
+        if ((q.rooms || []).indexOf(roomId) >= 0) return;   // its own grounds: the real one stands there
+        const ex = Math.max(R.wx - q.wx, 0, q.wx - (R.wx + R.cols)), ey = Math.max(R.wy - q.wy, 0, q.wy - (R.wy + R.rows)), e = Math.hypot(ex, ey) * P; if (e > q.reach) return;
+        const px = (q.wx - mx) * P, pz = (q.wy - my) * P, g = 1 + (q.grow - 1) * Math.max(0, Math.min(1, (e - 600) / 400));
+        out.push({ k: e <= 320 ? q.near : q.k, x: Math.round(px), z: Math.round(pz), face: q.face || 0, w: Math.round(q.w * g), y: q.y || 0 });
+    });
     return out;
 }
 /* WHICH ROOMS WEAR VISTAS (2026-11-29): one table, so a zone tool's rebake never loses them and a layout is tuned in one place. A room's own
@@ -96131,6 +96139,22 @@ const HQ_VISTAS = {
     /* a peak that stands at ONE place in the world: every room of its hub sees it at its true bearing (wx, wy = world plots; w = its width, metres) */
     peaks: [
         { k: 'cone', hub: 'desert', wx: 7.5, wy: 28.5, w: 1300, name: 'the lone cone in the middle of the Great Desert' },
+    ],
+    /* THE GIANT TREE (2026-12-24, mondo: "the big tree can be a weenie seen from other areas of the game"): the Bug Colony's, 180 m, on its forest plots between the Old Road
+       and the Redwood Trail. `gaps` = THE SIGHT GAPS: in the Woods the trees round these spots (room metres) that would stand before it grow low, no tree is taken away
+       (three-renderer.js plantTree reads hqSightGaps). */
+    weenies: [
+        { k: 'giant_tree_far', near: 'giant_tree', wx: -19.5, wy: -4.5, w: 180, y: -2, reach: 1500, grow: 1.3, rooms: [], name: 'the Giant Tree',
+          gaps: {   // the Woods and the green roads round it
+              site_prebuilt_camelot_ow_fairy: [[-44, 75, 0], [19, 75, 0], [-30, 26, 0], [54, 26, 0]],
+              site_prebuilt_camelot_ow_forest: [[5, 47, -0.1], [-30, -100, 0], [61, -51, 4.5], [-65, 33, 0]],
+              site_prebuilt_fairy_forest_ow_clearing: [[-163, -37, 8.7], [-101.5, -75.2, 3.5], [-198, -100, 3.5], [-44, -93, 10.5]],
+              site_prebuilt_fairy_forest_ow_redwood: [[-16, -79, 21.7], [-9, -135, 17.2], [-37, 26, 8.8], [33, 110, 5.2]],
+              site_prebuilt_fairy_forest_ow_ritual: [[-100, -9, 8.8], [12, -9, 7], [68, -16, 6.4], [-51, 12, 7]],
+              site_ow_l4: [[-23, -16, 0.5], [40, -16, 0]],
+              site_ow_r4: [[110, -58, 0], [110, 5, -0.1], [-107, 26, 0]],
+              site_ow_r6: [[75, 54, 0.1], [159, 33, 0.3], [40, -58, 0.3], [-233, -44, 0]],
+          } },
     ],
     rooms: {
         /* DISASTER CITY: the front range stands behind the Hollywood Hills the whole width of the city (the San Gabriels behind Los Angeles), the map's own far ranges beside it */
@@ -96149,6 +96173,25 @@ const HQ_VISTAS = {
         ],
     },
 };
+/* THE SIGHT GAPS of a room: [{ x, z, y, dx, dz, D, half }] = the spot and its ground, the way to the weenie, how far it is, half the gap's angle (radians) */
+function hqSightGaps(roomId) {
+    const R = hqOwRoom(roomId), room = (DOOR_HQ.rooms || {})[roomId], out = []; if (!R || !room || R.layer !== 'surface') return out;
+    (HQ_VISTAS.weenies || []).forEach(q => (((q.gaps || {})[roomId]) || []).forEach(p => {
+        const tx = (q.wx - R.wx) * HQ_OW_PLOT_M - room.shell.w / 2, tz = (q.wy - R.wy) * HQ_OW_PLOT_M - room.shell.d / 2, D = Math.hypot(tx - p[0], tz - p[1]) || 1;
+        out.push({ x: p[0], z: p[1], y: p[2] || 0, dx: (tx - p[0]) / D, dz: (tz - p[1]) / D, D: D, half: Math.min(0.3, Math.atan(q.w * 0.42 / D)) });
+    }));
+    return out;
+}
+/* how tall a tree at (x, z), its foot at y, may be (metres), its crown `rad` metres wide to a side: Infinity = it stands in no sight line */
+function hqSightCap(gaps, x, z, rad, y) {
+    let cap = Infinity;
+    for (let i = 0; i < gaps.length; i++) {
+        const g = gaps[i], qx = x - g.x, qz = z - g.z, t = qx * g.dx + qz * g.dz; if (t < 0.5 || t > g.D * 0.7) continue;
+        if (Math.abs(qx * g.dz - qz * g.dx) > t * Math.tan(g.half) + rad) continue;
+        cap = Math.min(cap, 1.6 + g.y - (y || 0) + Math.min(85, 48 + Math.max(0, g.D - 200) * 0.15) * t / g.D);   // the line from the eye to the tree: near, the crown and half the trunk clear the wood; far, the crown
+    }
+    return cap;
+}
 function hqRoomVistas(roomId, room) {
     room = room || (typeof DOOR_HQ !== 'undefined' && DOOR_HQ.rooms && DOOR_HQ.rooms[roomId]) || null;
     const own = room && room.shell && room.shell.sky && room.shell.sky.vista;
