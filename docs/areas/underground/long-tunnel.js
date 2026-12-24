@@ -29,7 +29,14 @@ module.exports = {
         S: { id: 'ow_h_m15_2', room: 'site_prebuilt_hollow_earth_ug_west', label: 'THE WEST TUNNEL', sub: 'THE WEST TUNNEL · THE TUNNEL DOWN' },
         E: { id: 'ug_tw_long', room: 'site_prebuilt_hollow_earth_ow_tunnelway', label: 'THE TUNNEL-WAY', sub: 'THE TUNNEL-WAY · EAST, AND UP' },   // the Tunnel-Way's labyrinth (bake-ug-tunnelway.js) keeps the other end
     },
-    mood: { light: 0xffb070, ambient: 0.14, hero: false },
+    mood: { light: 0xe0d6c8, ambient: 0.45, hero: false },
+    /* THE DUG CAVE (12-24, mondo "Yes, build all of it": every stretch its own look; notes areas-complexes.md "THE DUG CAVES"): the place a square belongs to -> its rock, floor and light (THEMES, bake-caves.py) */
+    cave: 'long',
+    theme(ctx, x, y) {
+        if (y <= 1) return 'agartha';                                          // the old road's marble, from the city's door
+        return { '1,0': y < 5 ? 'agartha' : 'flow', '0,0': 'slate', '2,0': 'slate', '0,1': 'grotto', '1,1': 'slate', '2,1': 'mine', '0,2': 'ants', '1,2': 'red', '2,2': 'flow',
+            '0,3': 'grotto', '1,3': 'slate', '2,3': 'slate', '0,4': 'crystal', '1,4': 'flow', '2,4': 'basaltcold' }[Math.floor(x / 12) + ',' + Math.floor(y / 12)];
+    },
     vault: 1.75,
     /* the paint: 0 = the room's floor (hz_stone_02, the chambers), then the sheets below */
     pal: ['hz_stone_02', 'hz_stone_10', 'hz_stone_06'],   // dark cracked stone, rough red-brown rock, mineral stone: the horror pack's (no calm sheet; the new Cavern's palette; its mud `hz_floor_03` reads as yellow straw here)
