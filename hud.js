@@ -4966,6 +4966,12 @@ function HorologeMenu({ view, panels, fc, roman, unitName, subLine, unitTypes, p
     if (selIdx < 0) selIdx = 0;
   }
   const selBlade = blades[selIdx] || null;
+  /* THE CANCEL ROW IS A RED BUTTON (mondo 2026-12-24: "the cancel button is always lit up purple ... I second guess because
+     the cancel button is lit up like it is selected"): while aiming on the board the list is often CANCEL alone, so the
+     cursor's default row was CANCEL and it wore the picked look for good, though ENTER fires only CONFIRM there. On the
+     aim it is lit only while the mouse is really on it; in a browsed list, only when the cursor stands on it. */
+  const _isCxl = (b) => !!b && (b.id === 'cancel' || b.id === 'quickAoeCancel');
+  const _selLit = !(view === 'aim' && _isCxl(selBlade) && selId !== selBlade.id);
   /* THE STANCES (PanelAnim): the pose the disc holds for what the cursor is on. A sub-menu's mode first (aiming an attack
      / a spell), else the root row under the cursor when it can be used. */
   const _paStance = am === 'attack' ? 'attack' : am === 'spell' ? 'cast'
@@ -5076,6 +5082,8 @@ function HorologeMenu({ view, panels, fc, roman, unitName, subLine, unitTypes, p
       else if (b.id === 'attack' && b.available && typeof previewAttackRange === 'function') previewAttackRange();
     } else {
       if (clockApi.rest) clockApi.rest();
+      // the mouse left CANCEL: the cursor goes home to the list's own row (the ✓ pick), CANCEL never stays lit behind it
+      if (_isCxl(b)) setSelId(id => id === b.id ? null : id);
       if (b.hoverOut) b.hoverOut();
       else if (b.id === 'attack' && typeof clearAttackRangePreview === 'function') clearAttackRangePreview();
     }
@@ -5473,7 +5481,7 @@ function HorologeMenu({ view, panels, fc, roman, unitName, subLine, unitTypes, p
     /* one row of a list (or a card's small button): the classic blade, the classic handlers */
     const mkB = (b, i, on, armed) => h(HorologeBlade, {
       key: b.id, b: b, idx: i,
-      sel: on && i === selIdx,
+      sel: on && i === selIdx && _selLit,
       active: !!armed || (b.id !== 'end' && b.id !== 'cancel' && (am === b.id || b.selected)),
       muted: !on, fireId: on ? fireId : null, confirmBtn: null,
       onFire: on ? fireBlade : (b2, e) => {
@@ -5740,7 +5748,7 @@ function HorologeMenu({ view, panels, fc, roman, unitName, subLine, unitTypes, p
         /* one row of the panel (a list row, or one of THE TILE INFO PANEL's small buttons: same blade, same cursor) */
         const mkBlade = (b, i) => h(HorologeBlade, {
           key: b.id, b: b, idx: i,
-          sel: isOn && i === selIdx,
+          sel: isOn && i === selIdx && _selLit,
           active: b.id !== 'end' && b.id !== 'cancel' && (am === b.id || b.selected),
           muted: !isOn,
           fireId: isOn ? fireId : null,
@@ -13029,8 +13037,22 @@ function _ewdCss() {
   const selB = s => [`${s} .hrlg-blade.sel .hrlg-body`, `${s} .hrlg-blade:hover:not(.dead):not(.muted):not(.ghost) .hrlg-body`, `${s} .ewd-list.has-pick .hrlg-blade.pend .hrlg-body`].join(', ');
   const selL = s => [`${s} .hrlg-blade.sel .hrlg-blabel`, `${s} .hrlg-blade:hover:not(.dead):not(.muted):not(.ghost) .hrlg-blabel`, `${s} .ewd-list.has-pick .hrlg-blade.pend .hrlg-blabel`].join(', ');
   const tb = `${X} .ewd-focus .hrlg-tc-btns > .hrlg-blade`;
+  /* THE CANCEL ROW, both layouts: the red of every BACK button, brighter with a white frame under the mouse / cursor (five
+     ids: over the picked-row purple and the theme's skins) */
+  const CX = ':root:root:not(#ewd-a):not(#ewd-b):not(#ewd-c):not(#ewd-d):not(#ewd-e) .hrlg-rig :is(.hrlg-blade[data-bid="cancel"], .hrlg-blade[data-bid="quickAoeCancel"])';
   return `
     /* ══════════ THE ONE BATTLE PANEL (hud.js _ewdCss) ══════════ */
+    ${CX} .hrlg-body {
+      background: linear-gradient(#e8303f, #a30e1b) !important; border: 2px solid #ffd0d4 !important; border-image: none !important;
+      box-shadow: 0 2px 0 #4a0008 !important; filter: none !important; animation: none !important;
+    }
+    ${CX}.sel::after { content: none !important; }
+    ${CX} .hrlg-blabel, ${CX} .hrlg-glyph { color: #fff !important; text-shadow: 1px 1px 0 #4a0008 !important; }
+    ${CX}:is(.sel, :hover):not(.muted) .hrlg-body {
+      background: linear-gradient(#ff6674, #dc1a2d) !important; border-color: #fff !important;
+      box-shadow: 0 2px 0 #4a0008, 0 0 14px rgba(255,74,92,0.85) !important;
+    }
+    ${CX}:is(.sel, :hover):not(.muted) :is(.hrlg-blabel, .hrlg-glyph) { color: #ffe45c !important; }
     html.ew-deck-on #battleSubtitleBar, html.ew-deck-on #ew-spell-descbar { display: none !important; }
     ${D} {
       position: absolute; left: 14px; bottom: 12px; top: auto; right: auto;
@@ -13179,7 +13201,7 @@ function _ewdCss() {
       background: linear-gradient(#36e07a, #0f9a43); border: 2px solid #c9ffd9; color: #052b12; font-size: 11px; line-height: 1.25;
       box-shadow: 0 2px 0 #03310f; animation: ewdCfPulse 1.2s ease-in-out infinite;
     }
-    ${D} .ewd-confirm:hover { filter: brightness(1.12); }
+    ${D} .ewd-confirm:hover { filter: brightness(1.12); border-color: #fff; outline: 2px solid #ffd84a; outline-offset: 0; }
     ${D} .ewd-confirm:active { transform: translateY(1px); }
     ${D} .ewd-cf-check { font-size: 12px; }
     ${D} .ewd-cf-tgt { color: #0b3d1d; }
@@ -13208,7 +13230,7 @@ function _ewdCss() {
     ${X} .hrlg-blade .hrlg-body::before { content: none !important; display: none !important; }
     ${X} .hrlg-blade .hrlg-body > *:not(.hrlg-cursor):not(.hrlg-flash) { transform: none; }
     ${X} .hrlg-blade .hrlg-body.danger { background: #1a070b !important; border-color: #6b1520 !important; border-left-color: #e2283a !important; }
-    ${X} .hrlg-blade[data-bid="end"], ${X} .hrlg-blade[data-bid="cancel"] { margin-top: 4px; }
+    ${X} .hrlg-blade[data-bid="end"], ${X} .hrlg-blade[data-bid="cancel"], ${X} .hrlg-blade[data-bid="quickAoeCancel"] { margin-top: 4px; }
     ${X} .hrlg-glyph { width: 14px; font-size: 11px; }
     ${X} .hrlg-blade.catc .hrlg-glyph { width: 16px; height: 16px; line-height: 16px; font-size: 10px; border-radius: 3px; }
     ${X} .hrlg-blabel { font-family: inherit; font-size: 12px; font-weight: normal; letter-spacing: 0.02em; line-height: 1.25 !important; color: #e8e4d8; text-shadow: 1px 1px 0 #000; }
