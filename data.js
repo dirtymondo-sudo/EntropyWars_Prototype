@@ -119123,6 +119123,11 @@ var ZONE_FLORA = (function () {
     /* THE GROUND RULES (11-25, flora.md section 0, G5): ferns and low bushes grow BY standing things (trunks, rocks, props), in groups, never sprinkled over open lawn */
     const NEAR = { fern: true, bush: true };
     const L = (mix, per, clump, g) => ({ mix: M[mix], n: per, clump: clump || 0, g: g === 'g', near: NEAR[mix] || undefined });
+    /* G33 THE DRIFTS (12-24, flora.md, from mondo's Invasion Day): the wildflowers of open grass stand in loose patches. m = a patch's size, share = how many of the
+       patches carry flowers, n = flowers a square metre in the thick of one, odd = the share of another kind among them, rest = what is left of the scatter between,
+       size = x the plant's own (they stand over the grass). `mown: m` on a climate = G34: the kept verge beside its paths and roads (GROUND_RULES.mown) */
+    const DSZ = { hp_bluebell: 0.8, rf_flower_4: 1.0, rf_flower_1: 1.1, rf_flower_10: 1.35, hp_daisy: 1.15, rf_flower_2: 1.5, hp_orange_flower: 0.9, hp_purple_flower: 1.0 };
+    const DR = (kinds, o) => Object.assign({ kinds, m: 11, share: 0.38, n: 0.7, odd: 0.14, rest: 0.2, size: 1.3, sizes: DSZ }, o || {});
     return {
         field: 'asset:world/nature/flora/ew_flora_field.glb',
         /* the field's reach round the walker (m), a cell's side, the candidate spots' spacing; `low` = the low grass setting / a weak machine */
@@ -119169,13 +119174,13 @@ var ZONE_FLORA = (function () {
             forest:   { name: 'temperate forest', trees: T.temperate,
                         lawn: [L('grass', 0.07, 0.3, 'g'), L('fern', 0.03, 0.6), L('wood', 0.022, 0.85), L('bush', 0.003, 0.5)], rough: [L('grass', 0.05, 0.3, 'g'), L('fern', 0.02, 0.6)],
                         floor: [L('dark', 0.05, 0.3, 'g'), L('fern', 0.05, 0.5), L('wood', 0.012, 0.9)], dirt: [L('fern', 0.012, 0.8)], wet: [L('reed', 0.22, 0.2)], snow: [L('frost', 0.02, 0.6)] },
-            wood:     { name: 'open woodland', like: 'forest', trees: T.open, lawn: [L('grass', 0.08, 0.3, 'g'), L('fern', 0.018, 0.7), L('meadow', 0.035, 0.75), L('bush', 0.004, 0.5)] },
-            meadow:   { name: 'meadow', trees: T.open, grassH: 0.9, lawn: [L('grass', 0.09, 0.25, 'g'), L('meadow', 0.07, 0.6), L('bush', 0.002, 0.5)], rough: [L('grass', 0.06, 0.3, 'g'), L('meadow', 0.03, 0.7)],
+            wood:     { name: 'open woodland', mown: 1.4, drift: DR(['hp_daisy', 'hp_bluebell', 'rf_flower_4'], { share: 0.35 }), like: 'forest', trees: T.open, lawn: [L('grass', 0.08, 0.3, 'g'), L('fern', 0.018, 0.7), L('meadow', 0.035, 0.75), L('bush', 0.004, 0.5)] },
+            meadow:   { name: 'meadow', mown: 2.0, drift: DR(['hp_daisy', 'rf_flower_4', 'rf_flower_10', 'hp_bluebell', 'rf_flower_1']), trees: T.open, grassH: 0.9, lawn: [L('grass', 0.09, 0.25, 'g'), L('meadow', 0.07, 0.6), L('bush', 0.002, 0.5)], rough: [L('grass', 0.06, 0.3, 'g'), L('meadow', 0.03, 0.7)],
                         floor: [L('dark', 0.05, 0.3, 'g'), L('fern', 0.03, 0.6)], dirt: [L('dry', 0.012, 0.8)], wet: [L('reed', 0.22, 0.2)], snow: [L('frost', 0.02, 0.6)] },
             grass:    { name: 'grassland', like: 'meadow', lawn: [L('grass', 0.1, 0.25, 'g'), L('meadow', 0.03, 0.75)] },
-            farm:     { name: 'farmland', like: 'meadow', lawn: [L('grass', 0.07, 0.3, 'g'), L('farm', 0.045, 0.7)], rough: [L('dry', 0.05, 0.3, 'g'), L('farm', 0.02, 0.8)], dry: [L('dry', 0.03, 0.5, 'g')] },
+            farm:     { name: 'farmland', drift: DR(['rf_flower_10', 'hp_daisy', 'hp_bluebell', 'rf_flower_4']), like: 'meadow', lawn: [L('grass', 0.07, 0.3, 'g'), L('farm', 0.045, 0.7)], rough: [L('dry', 0.05, 0.3, 'g'), L('farm', 0.02, 0.8)], dry: [L('dry', 0.03, 0.5, 'g')] },
             marsh:    { name: 'marsh', like: 'meadow', lawn: [L('tall', 0.11, 0.2, 'g'), L('reed', 0.04, 0.6), L('meadow', 0.02, 0.8)], wet: [L('reed', 0.35, 0.1)] },
-            foothill: { name: 'foothills', trees: T.temperate, lawn: [L('grass', 0.07, 0.3, 'g'), L('alpine', 0.03, 0.75), L('bush', 0.003, 0.5)], rough: [L('grass', 0.05, 0.4, 'g'), L('alpine', 0.02, 0.8), L('sage', 0.006, 0.6)],
+            foothill: { name: 'foothills', drift: DR(['hp_bluebell', 'hp_daisy', 'rf_flower_2'], { share: 0.35 }), trees: T.temperate, lawn: [L('grass', 0.07, 0.3, 'g'), L('alpine', 0.03, 0.75), L('bush', 0.003, 0.5)], rough: [L('grass', 0.05, 0.4, 'g'), L('alpine', 0.02, 0.8), L('sage', 0.006, 0.6)],
                         floor: [L('dark', 0.04, 0.3, 'g'), L('fern', 0.03, 0.6)], dirt: [L('dry', 0.012, 0.8)], wet: [L('reed', 0.2, 0.2)], snow: [L('frost', 0.02, 0.6)] },
             alpine:   { name: 'alpine', trees: T.temperate, lawn: [L('grass', 0.05, 0.4, 'g'), L('alpine', 0.055, 0.65)], rough: [L('grass', 0.04, 0.4, 'g'), L('alpine', 0.04, 0.7)], dirt: [L('alpine', 0.01, 0.85)],
                         snow: [L('frost', 0.018, 0.65)], wet: [L('reed', 0.12, 0.3)], rock: [L('alpine', 0.012, 0.85), L('dry', 0.012, 0.8)] },
@@ -119204,10 +119209,10 @@ var ZONE_FLORA = (function () {
             autumn:   { name: 'autumn country', trees: T.autumn, grassDry: 0.3, lawn: [L('dry', 0.08, 0.3, 'g'), L('autumn', 0.035, 0.7), L('bush', 0.002, 0.5)], rough: [L('dry', 0.06, 0.3, 'g'), L('autumn', 0.02, 0.8)],
                         floor: [L('dry', 0.05, 0.3, 'g'), L('autumn', 0.03, 0.7), L('fern', 0.015, 0.7)], dirt: [L('dry', 0.012, 0.8)], dry: [L('dry', 0.03, 0.5)], wet: [L('reed', 0.3, 0.1)] },
             city:     { name: 'city lawns', stones: 0, grassH: 0.55, cover: 0.3, lawn: [L('grass', 0.035, 0.5, 'g'), L('lawn', 0.03, 0.85)], sand: [L('dune', 0.008, 0.85)], dirt: [L('dry', 0.01, 0.8)] },
-            hills:    { name: 'dry coast hills', trees: T.hills, grassDry: 0.45, lawn: [L('dry', 0.08, 0.3, 'g'), L('poppy', 0.04, 0.7), L('sage', 0.012, 0.7)], rough: [L('dry', 0.07, 0.3, 'g'), L('poppy', 0.03, 0.75), L('sage', 0.015, 0.7)],
+            hills:    { name: 'dry coast hills', drift: DR(['hp_orange_flower', 'hp_purple_flower', 'hp_orange_flower'], { share: 0.4, size: 1.2 }), trees: T.hills, grassDry: 0.45, lawn: [L('dry', 0.08, 0.3, 'g'), L('poppy', 0.04, 0.7), L('sage', 0.012, 0.7)], rough: [L('dry', 0.07, 0.3, 'g'), L('poppy', 0.03, 0.75), L('sage', 0.015, 0.7)],
                         dirt: [L('dry', 0.02, 0.7), L('sage', 0.006, 0.8)], dry: [L('dry', 0.03, 0.6), L('sage', 0.01, 0.7)], sand: [L('dune', 0.008, 0.85)],
                         rock: [L('dry', 0.03, 0.6), L('sage', 0.012, 0.7), L('poppy', 0.01, 0.85)] },
-            med:      { name: 'Mediterranean garden', trees: T.med, grassH: 0.7, grassDry: 0.15, lawn: [L('grass', 0.05, 0.4, 'g'), L('med', 0.04, 0.7)], dirt: [L('med', 0.008, 0.85)], rough: [L('dry', 0.05, 0.4, 'g'), L('med', 0.02, 0.8)] },
+            med:      { name: 'Mediterranean garden', mown: 2.2, drift: DR(['hp_purple_flower', 'hp_daisy', 'rf_flower_10'], { share: 0.4 }), trees: T.med, grassH: 0.7, grassDry: 0.15, lawn: [L('grass', 0.05, 0.4, 'g'), L('med', 0.04, 0.7)], dirt: [L('med', 0.008, 0.85)], rough: [L('dry', 0.05, 0.4, 'g'), L('med', 0.02, 0.8)] },
             steppe:   { name: 'the red steppe', like: 'badlands', grassDry: 0.12, grassH: 0.8, rough: [L('dry', 0.07, 0.35, 'g'), L('sage', 0.014, 0.7), L('desert', 0.006, 0.8)] },   // HYPERBOLEA (2026-11-30)
             hollow:   { name: 'the inner-sun country', trees: T.hollow, floor: [L('dark', 0.06, 0.3, 'g'), L('fern', 0.08, 0.4), L('tropic', 0.02, 0.8), L('fairy', 0.015, 0.85)], lawn: [L('grass', 0.07, 0.3, 'g'), L('fern', 0.06, 0.4), L('tropic', 0.03, 0.7)],
                         dirt: [L('fern', 0.02, 0.7)], wet: [L('reed', 0.2, 0.2)] },

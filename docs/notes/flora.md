@@ -423,6 +423,20 @@ image-to-3d, target 900 triangles, no PBR; the sheets shrunk from 2K by a small 
 TRIED AND DROPPED: Meshy leafy bushes (two tests, 78 credits): at 1,500 triangles a leafy shrub comes back as loose leaf shards. Not made: new logs / stumps / desert
 scrub (the game has `fallen_log`, `meshy_fallen_log`, `meshy_stump`, the kit stumps, the dead bushes, and the Woods' scenic pass already lays them).
 
+### 0b4. FROM INVASION DAY: sun, drifts, mown and wild (2026-12-24, mondo picked these from his Invasion Day game)
+
+(G30 and G31 are the crops, further down.) Values: `GR_SUN` and `GROUND_RULES.mown` in three-renderer.js, `drift` / `mown` on the climates in data.js.
+
+**G32 · THE SUN THROUGH THE BLADES.** A blade, petal or tree leaf between the eye and the sun is lit through, yellow green: a colour factor from how far the
+view looks sunward (`grSun` in the GLSL, `_grSunNode` on WebGPU). No light, no pass, no draw, no timer; the shape never turns (G20 holds). Its strength is the
+sun's own (`_grSunTick`, once a frame: the walk's key light, or the fight's sun), so 0 at night, indoors and on Grass: Low. Bark never glows. Off: `EW_NO_SUN_THROUGH`.
+**G33 · THE DRIFTS.** `drift: DR([kinds], {...})` on a climate: its wildflowers stand in loose patches about 11 m wide, one kind each with a few of the others,
+taller than the grass round them; the old even scatter thins between. Its own dice (`drnd`), so nothing else moved. A drift's flower leaves out the triangles
+hidden down in the grass (`_hqPlantTop`). Climates: meadow, grass, marsh, wood, farm, foothill, med, hills. Not the fairy wood (its own field), horror, autumn, desert,
+snow, tropics, city. Off: `EW_NO_DRIFTS`.
+**G34 · MOWN AND WILD.** `mown: m` on a climate: within m metres of a path or painted road the grass is a kept verge, short, even and FULL (never thinned: G22),
+its line wandering; past it the wild grass stands 1.22 x. The distance is one lattice read a room (`_grRoadField`). Climates: meadow (and grass, marsh, farm), wood, med. Off: `EW_NO_MOWN`.
+
 **Not done in this pass (ideas, none built):** blade colour against a sunlit floor (the tufts read darker than the sheet in full
 sun); a gust that the plants and the grass share; trees were left as they are (they already sway).
 
