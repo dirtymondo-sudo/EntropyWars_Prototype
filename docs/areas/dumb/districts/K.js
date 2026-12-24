@@ -124,7 +124,7 @@ module.exports = {
           M.hung('radiation_sign', 72.05, 37.5, 90, 1.7); M.hung('security_camera', 83.9, 36.2, 225, 4.0); M.dec('fire_extinguisher', 72.3, 46.8, 90); M.B('dumb_console', 73, 47, 0, { y: RB }); M.dec('retro_control_panel', 72.4, 40.6, 90, { y: 5.25 }); M.dec('computer_chair_grey', 73.1, 40.6, 270, { y: 5.25 });
           /* the light: four high lamps, two on each face of the machine, the pit's own under the decks */
           for (const q of [[74, 38.2], [74, 45.8], [82.6, 38.2], [82.6, 45.8]]) { M.lamp(q[0], q[1], 12.6, 0xe8f2ff, { i: 1.7, dist: 26 }); }
-          for (const v of [37.2, 46.8]) for (const u of [76.4, 82.6]) M.light(u, v, 6.5, 0xfff2dc, 1.5, 20);
+          for (const v of [37.2, 46.8]) for (const u of [76.4, 82.6]) M.light(u, v, 6.5, 0xfff2dc, 0.9, 20);
           for (const q of [[73.5, 40.5], [73.5, 46.5], [78, 37.5], [82, 37.5], [78, 46.5], [82, 46.5]]) M.strip(q[0], q[1], -1.0, 'u', 0xffd8a0, { i: 1.3, dist: 13 });
           for (const q of [[73.5, 39.5], [73.5, 43.5]]) M.strip(q[0], q[1], 5.1, 'v', 0xe8f2ff, { i: q[1] < 42 ? 0.9 : 0, dist: 10 });
           M.who('mad scientist', 74.5, 41.5, 270, ctx.sayOf(ctx.O.ring, 'mad scientist'));
