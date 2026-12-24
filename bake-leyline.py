@@ -20,7 +20,7 @@ def light_sheet():
     v = np.clip(v, 0, 1.15)[..., None]; a, b, c = np.array([186, 112, 22.]), np.array([255, 190, 64.]), np.array([255, 244, 200.])
     return Image.fromarray(np.uint8(np.where(v < .5, a + (b - a) * v * 2, b + (c - b) * np.clip(v * 2 - 1, 0, 1))))
 def beam_sheet():
-    W, H = 64, 256; y, x = np.mgrid[0:H, 0:W].astype(float); u = np.abs(x - 31.5) / 32; f = np.clip(y / H, 0, 1) ** 1.2
+    W, H = 64, 256; y, x = np.mgrid[0:H, 0:W].astype(float); u = np.abs(x - 31.5) / 32; f = np.clip(y / H, 0, 1) ** 1.2 * np.clip((H - y) / 70, .07, 1)   # (nearly clear for the first 9 m: it never hides who stands in the ring)
     al = (np.exp(-(u / .16) ** 2) * .8 + np.exp(-(u / .5) ** 2) * .32) * np.clip((1 - u) * 4, 0, 1) * f; core = np.exp(-(u / .16) ** 2)[..., None]
     return Image.fromarray(np.uint8(np.dstack([np.array([255, 190, 80.]) * (1 - core) + np.array([255, 246, 214.]) * core, 255 * np.clip(al, 0, 1)])), 'RGBA')
 K.PRE = 'leyline'

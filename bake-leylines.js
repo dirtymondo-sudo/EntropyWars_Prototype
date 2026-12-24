@@ -277,7 +277,9 @@ const STAND = [
              in on Göbekli Tepe's south-west plot (world 19,31), seven squares down its west side (the route kit's own end there) */
           { plot: 'P00-02', side: 'W', along: 7, id: 'ow_v_19_31', room: 'site_ow_r11', open: 11, label: 'THE DELTA CAUSEWAY', sub: 'WEST OVER THE REED FLATS · TO GIZA', desc: 'A dirt road runs west off the tell over the reed flats to the pyramids.' },
       ] },
-    { id: R_BABEL, part: 'ow_babel', label: 'LEYLINES · BABEL + TENOCHTITLAN', sub: 'THE TOWER · THE TRAIL · THE CITY ON THE LAKE · 29 PLOTS', letters: ['T', 'Z'], lines: OLD.babel.l.concat(OLD.temple.l),
+    { id: R_BABEL, part: 'ow_babel',
+      shutAt: [[57.75, -56], [94.5, -66.5], [101.5, -73.5], [98, -110.25]],   /* (12-24, find-softlocks.js) four inner corners of the round tower's terraces, room metres: the node on the corner was open, and a step past it fell inside the stone */
+      label: 'LEYLINES · BABEL + TENOCHTITLAN', sub: 'THE TOWER · THE TRAIL · THE CITY ON THE LAKE · 29 PLOTS', letters: ['T', 'Z'], lines: OLD.babel.l.concat(OLD.temple.l),
       list: v13('T').concat(v13('Z')).concat(L16.plots.map((p, i) => ({ wx: p[0], wy: p[1], name: 'The trail', district: 'R', level: 0, link: 'L16', li: i }))),
       parti: 'A tower that stopped going up, with its kilns and its workers\' town, and a footpath south from its foot to a city on a lake: causeways, a canal, a pyramid.',
       spawn: { seam: 'ow_v_31_30', face: 90 },
@@ -543,11 +545,11 @@ ROOMS_OUT.forEach(o => { const { S, R } = o; if (S.kit) return;
     L.push("                noise: { amp: 0.06, scale: 9 },");
     L.push("                /* THE HORIZON READS THE MAP: the land past every line is the world's own ground there, plot by plot (three-renderer.js _hqEdgeLandFn `world`) */");
     L.push("                backdrop: false, edges: { world: true, reach: 440, ways: " + J(o.ways) + " },");
-    L.push("                slope: { cells: { res: " + C + ", x0: " + R.gx(0) + ", z0: " + R.gz(0) + ", nx: " + R.W + ", nz: " + R.D + (o.DES ? ", sheer: true, low: '" + o.DES.lowB + "'" : "") + ", d: '" + o.slope.toString('base64') + "' } },");
+    L.push("                slope: { cells: { res: " + C + ", x0: " + R.gx(0) + ", z0: " + R.gz(0) + ", nx: " + R.W + ", nz: " + R.D + (o.DES ? ", sheer: " + (o.DES.own ? "true" : J(Dz.sheer.map(([a, b, c, d]) => [R.gx(a), R.gz(b), R.gx(c + 1), R.gz(d + 1)]))) + ", low: '" + o.DES.lowB + "'" : "") + ", d: '" + o.slope.toString('base64') + "' } },");
     L.push("                paint: { pal: " + J(PAL) + ", t: 'u8', res: " + (C / 2) + ", x0: " + r2(-R.HX + C / 4) + ", z0: " + r2(-R.HZ + C / 4) + ", nx: " + (2 * R.W) + ", nz: " + (2 * R.D) + ", d: '" + Buffer.from(o.paint).toString('base64') + "' },");
     L.push("                marks: [],");
     L.push("                /* OPEN GROUND ON THE PLOTS: every square of a plot is a `space`; a cell of the box that is no plot of this room is ground nobody walks (no trees grow) */");
-    L.push("                gen: { kind: 'plan', look: 'trees', seed: 7, rim: 0, forceGrow: 0, treeGap: " + (GEN.gap || 2.6) + ", treeIn: 0.9, spacing: 3.5, depth: " + GEN.depth + ", maxTrees: " + GEN.maxTrees + ", treeH: " + J(GEN.treeH) + ", kinds: " + J(GEN.kinds) + (Dz ? ", pits: " + J(Dz.cuts.map(([a, b, c, d]) => ({ x0: R.gx(a), z0: R.gz(b), x1: R.gx(c + 1), z1: R.gz(d + 1) })).concat(Dz.shut.map(([a, b, c, d]) => ({ x0: R.gx(a), z0: R.gz(b), x1: R.gx(c + 1), z1: R.gz(d + 1), shut: 1 })))) : '') + ", zones: " + J(zones) + " },");
+    L.push("                gen: { kind: 'plan', look: 'trees', seed: 7, rim: 0, forceGrow: 0, treeGap: " + (GEN.gap || 2.6) + ", treeIn: 0.9, spacing: 3.5, depth: " + GEN.depth + ", maxTrees: " + GEN.maxTrees + ", treeH: " + J(GEN.treeH) + ", kinds: " + J(GEN.kinds) + (Dz ? ", pits: " + J(Dz.cuts.map(([a, b, c, d]) => ({ x0: R.gx(a), z0: R.gz(b), x1: R.gx(c + 1), z1: R.gz(d + 1) })).concat(Dz.shut.map(([a, b, c, d]) => ({ x0: R.gx(a), z0: R.gz(b), x1: R.gx(c + 1), z1: R.gz(d + 1), shut: 1 })))) : S.shutAt ? ", pits: " + J(S.shutAt.map(([x, z]) => ({ x0: x, z0: z, x1: x, z1: z, shut: 1 }))) : '') + ", zones: " + J(zones) + " },");
     L.push("                features: [");
     o.feats.forEach(f => L.push("                    " + J(f) + ","));
     L.push("                ],");

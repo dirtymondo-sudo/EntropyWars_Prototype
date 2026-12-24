@@ -16785,6 +16785,22 @@ The same room id, `site_prebuilt_heaven_plots`; the height plan he liked on 11-2
 - **THE HORIZON**: data.js `HQ_VISTAS.weenies` `babel_tower_far` at world plot 33, 30.5, within 1,500 m, `hubs: ['desert', 'ley']` (new word: only these zones see it). It stands at the end of the Ley Line.
 - Residents, finds, doors and links as before; the old square tower, its ziggurat stairs and the old houses' places are gone from T.js.
 
+## THE LEY LINE, THE GATES + THE RING (2026-12-24, the Ley Line / Babel / Tenochtitlan rebuild, step 3; mondo picked "Yes, build the Ley Line": stone gates along the line + a tall ring)
+The whole Ley Line of the approved height plan stands now (the pilot's west half of 11-20 AND the unbuilt east half: `LEY_UPTO = 11` in after-v13.js, `X1 = 143` in `districts/Y-room.js`), in a new look.
+- **THE MODELS** `bake-leyline.py` (repo root, numpy, bake-babel.py's kit): 15 `ley_*` GLBs, `Assets/world/landmarks/leyline/`, catalogue group "The Ley Line". The builders are Göbekli Tepe's (ANCIENT, mondo 11-20): hewn grey stone, T-headed pillars
+  with arms, belts and hands, the tell's signs (H, crescent, disc) lit gold. Everything stands on whole 3.5 m squares: a gate's leg = 1 square, the bed = 2 wide, the ring's floor = 9 x 9, the watch tower = 2 x 2 + a flight of 3.
+- **THE BED OF LIGHT** (`ley_bed`, squares y 17..18, x 44..135) in its cut with stone walls (`ley_wall_1/2`) at the banks' own height. Crossed at the mouths, the Nexus and three slabs; never walked along (mondo 11-20).
+- **THE GATES**: fourteen over the bed + a great one at each mouth. The table `GATES` = [square, model]; the bake refuses a leg on open ground.
+- **THE RING** at the Nexus: eleven T-pillars 12-13.5 m high, a 9-square floor, a shaft of light 46 m high (`ley_beam`, material `ewcloud_leyline`: three-renderer.js gives it emissive 0.9) seen from the whole plain.
+- **THE WATCH TOWER** on the High Stone (the plan's second building): you climb its flight to an open top at level 8. The Rest House has a hewn look of its own (`ley_rest_house`; the `wall` rows stand inside its stone).
+- Eight shrines (`ley_niche`) with the old fittings, four of them on the east half. The old gold paint of the line, its forks and its ring, the old trilithon and the box niches are gone; the people, the menhirs in the scrub, the fires and the doors stay.
+- **ENGINE (data.js):** `slope.cells.sheer` may be a LIST OF RECTS (sheer only inside them: the land's own ledges keep their lean, else find-softlocks.js finds crevices at them); `gen.pits` takes `{x0,z0,x1,z1}` (a sheer cut: the straight raise never lifts
+  a node strictly inside) and `{…, shut: 1}` (the nodes ON the edge are closed too: without it the open line falls half a node out over the cut, a 58 m2 trap); a square marked `low` is drawn low under a flight too. A design's `solid` / `low` / `cuts` / `shut` / `sheer` /
+  `noTree` lists live in Y-room.js. bake-leylines.js: a slab counts as walked in the reach check; a mass corner beside the bed is level with it or at least 1.1 m up.
+- Babel's four little traps (inner corners of the round terraces) closed the same way (`shutAt` in bake-leylines.js).
+- **A prop's `face` counts from the NORTH, clockwise** (0 = the model's +Z looks north, 180 = south): Y-room.js `S()` turns it.
+CHECKS
+
 ## TENOCHTITLAN, THE PAINTED CITY (2026-12-24, the Ley Line / Babel / Tenochtitlan rebuild, step 2; mondo picked "Yes, build Tenochtitlan")
 - His word on the look: "techoticlan is a typo, not meant to be techno": the real Aztec city. Paint (red, turquoise, ochre, cream), fire the only light; never neon, a screen, a gear or a machine. Ids keep the
   old spelling. Mock-up, plan and the Meshy scripts: `/mnt/project-files/leyline-babel-rebuild/`. Step 3 (the Line) waits his look at this one.
