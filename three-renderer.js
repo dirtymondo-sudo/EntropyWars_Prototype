@@ -152,7 +152,7 @@ const ThreeRenderer = (function () {
         }
     })();
     /* THE BUILD LINE (the perf lens): bump the stamp in every PR that changes this file's walk / fight drawing */
-    var _EW_TR_STAMP = '12-24 the surest first';
+    var _EW_TR_STAMP = '12-24 what left leaves the list';
     function _ewBuildTok() {
         var sc = document.querySelectorAll('script[src*="three-renderer.js"]'), t = '';
         for (var i = 0; i < sc.length; i++) { var m = /[?&]v=([^&#]+)/.exec(sc[i].src || ''); if (m) { t = m[1]; break; } }
@@ -3833,6 +3833,9 @@ const ThreeRenderer = (function () {
     function _texBmpOk() {
         return typeof createImageBitmap === 'function' && typeof navigator !== 'undefined' && !!navigator.userAgentData && !(typeof window !== 'undefined' && window.EW_NO_BITMAPS);
     }
+    /* THE PICTURES WITH A TOP (2026-12-24): a map, a sky, a page: seen in Chrome on WebGPU a bitmap is turned twice (at its decode and at its upload) and hangs
+       upside down. Nobody sees that on a brick wall; these files keep the <img> path, right way up everywhere. */
+    var _TEX_UPRIGHT = /\/hq\/textures\/dumb_[a-z]+\.png/i;
     function _texBmpFrom(blob, tex, src) {
         var flip = !tex || tex.flipY !== false;
         return createImageBitmap(blob, { imageOrientation: flip ? 'flipY' : 'from-image', premultiplyAlpha: (tex && tex.premultiplyAlpha) ? 'premultiply' : 'none', colorSpaceConversion: 'none' }).then(function (bmp) {
@@ -3850,7 +3853,7 @@ const ThreeRenderer = (function () {
             _texHoldUntil = Math.max(_texHoldUntil, now0 + TEX_HOLD_MS);
             var done0 = false;
             _asFetch(src, { priority: 'high', rec: o && o.rec }).then(function (res) { return res.blob(); }).then(function (blob) {
-                if (o && o.bitmap && _texBmpOk()) {
+                if (o && o.bitmap && _texBmpOk() && !_TEX_UPRIGHT.test(String(src))) {
                     return _texBmpFrom(blob, o.bitmap, src).then(function (bmp) { if (done0) return; done0 = true; _texLanded(); o.bitmap._ew_bmp = true; onOk(bmp); }, function () { return decodeImg(blob); });
                 }
                 return decodeImg(blob);
@@ -5926,7 +5929,11 @@ const ThreeRenderer = (function () {
         var opaque = !m.transparent && m.blending === THREE.NormalBlending;
         var cutout = m.transparent !== true && m.alphaTest > 0;
         if (opaque || cutout) {
-            o.castShadow = true;
+            /* `shell.propShadow: false` (2026-12-24, Came A Lot Castle): floors over floors in an open room: a chair on the third floor cast the sky's shadow down through
+               every slab onto the walls of the rooms below. In such a room the furniture casts nothing; people still do. */
+            var quiet = !!(_hq && _hq.room && _hq.room.shell && _hq.room.shell.propShadow === false);
+            if (quiet) for (var up = o.parent; up; up = up.parent) if (up === _hq.charGroup) { quiet = false; break; }
+            o.castShadow = !quiet;
             if (lit) o.receiveShadow = true;
             if (cutout && m.map) {
                 o.customDepthMaterial = _getCutoutDepthMat(m.map);
@@ -24908,12 +24915,36 @@ const ThreeRenderer = (function () {
         for (var id in _TG_HELD) if (u.status[id] > 0) return _TG_HELD[id];
         return null;
     }
+    /* THE CLIP'S OWN POSE BACK (2026-12-24, mondo: "he's just spinning around really fast when he should be idle"): three.js'
+       mixer writes a node only when the clip's value CHANGES, so a node a clip holds still (the Tangram's body in his idle) keeps
+       whatever a body tick turned it to, and a tick that turns it "on top of the clip" (premultiply / multiply / += / lerp) piles
+       up every frame. Such a tick opens with _tkBase(store, nodes) (what the last tick wrote is taken off again, unless the clip
+       wrote the node since) and closes with _tkKeep. _tkKeep's 1e-9 tells the tick's own values from a clip's (1 is a common one). */
+    function _tkBase(S, nodes) {
+        for (var i = 0; i < nodes.length; i++) {
+            var n = nodes[i]; if (!n) continue;
+            var r = S.get(n);
+            if (!r) S.set(n, r = { p: n.position.clone(), q: n.quaternion.clone(), s: n.scale.clone(), wp: n.position.clone(), wq: n.quaternion.clone(), ws: n.scale.clone() });
+            if (n.position.equals(r.wp)) n.position.copy(r.p); else r.p.copy(n.position);
+            if (n.quaternion.equals(r.wq)) n.quaternion.copy(r.q); else r.q.copy(n.quaternion);
+            if (n.scale.equals(r.ws)) n.scale.copy(r.s); else r.s.copy(n.scale);
+        }
+    }
+    function _tkKeep(S, nodes) {
+        for (var i = 0; i < nodes.length; i++) {
+            var n = nodes[i], r = n && S.get(n); if (!r) continue;
+            n.position.x += 1e-9; n.quaternion.x += 1e-9; n.scale.x += 1e-9;
+            r.wp.copy(n.position); r.wq.copy(n.quaternion); r.ws.copy(n.scale);
+        }
+    }
     var _tgV = new THREE.Vector3(), _tgV2 = new THREE.Vector3(), _tgQm = new THREE.Quaternion();
     function _tgTick(entry, uid, dt) {
         var m = entry.model; if (!m) return;
         var T = entry._ew_tg || (entry._ew_tg = { w: 0, form: null, spin: 0, loose: {}, nodes: null });
-        if (!T.nodes || T.model !== m) { T.nodes = {}; T.model = m; _TG_KEYS.forEach(function (k) { T.nodes[k] = m.getObjectByName('ewTg' + k); }); }
+        if (!T.nodes || T.model !== m) { T.nodes = {}; T.model = m; _TG_KEYS.forEach(function (k) { T.nodes[k] = m.getObjectByName('ewTg' + k); });
+            T.body = m.getObjectByName('ewTgBody'); T.tk = new Map(); T.all = [T.body].concat(_TG_KEYS.map(function (k) { return T.nodes[k]; })); }
         if (!T.nodes.LA) return;
+        _tkBase(T.tk, T.all);
         var u = _findUnit(uid), dying = !u || u.dead || u._dying || _deathTweens.has(uid);
         /* the held shape: eased in over the clip's pose, out while another move plays (its own clip ends in the shape: no pop) */
         var held = dying ? null : _tgHeldOf(u), shot = entry._ew_oneShot && _animNow() < entry._ew_oneShot.until ? entry._ew_oneShot.name : null;
@@ -24936,7 +24967,7 @@ const ThreeRenderer = (function () {
         }
         /* THE FLAT FIGURE FACES THE LENS (Paper Mario's rule): the seven stand in one plane, so the whole body turns on its
            post (yaw only) to show that plane to the camera, the running man's nose on whichever side he is heading */
-        var body = T.body || (T.body = m.getObjectByName('ewTgBody')), cam = _entCam(entry);
+        var body = T.body, cam = _entCam(entry);
         if (body && body.parent && cam && !dying) {
             body.parent.updateWorldMatrix(true, false);
             _tgV.copy(cam.position); body.parent.worldToLocal(_tgV);
@@ -24989,6 +25020,7 @@ const ThreeRenderer = (function () {
             }
             if (f >= 1 || dying) { if (r2.mesh.parent) r2.mesh.parent.remove(r2.mesh); delete T.loose[k]; }
         }
+        _tkKeep(T.tk, T.all);
     }
     function _tgDrop(entry) {   // the entry goes: its loose tans go with it (the meshes only: the geometry and wood are the body's)
         var T = entry && entry._ew_tg; if (!T) return;
@@ -25650,6 +25682,7 @@ const ThreeRenderer = (function () {
         var on = [0, 0, 0], idx = [], k;
         for (i = 0; i < n; i++) { var st = H ? (H[i].s | 0) % 3 : i % 3; idx.push([st, on[st]]); on[st]++; }
         var kk = Math.min(1, (dt || 0.016) * 6);
+        if (R.stk) { _tkBase(R.tk, R.stk); R.stk = null; }   // THE CLIP'S OWN POSE BACK: last frame's lunge off the neck
         var anim = entry._ew_curAnim; if (anim !== R.anim) { R.anim = anim; R.t0 = now || performance.now(); }
         var sd = _HY_STRIKE[anim], su = sd ? Math.min(1, ((now || performance.now()) - R.t0) / 1000 / sd) : 1;
         for (i = 0; i < _HY_HEADS; i++) {
@@ -25674,11 +25707,14 @@ const ThreeRenderer = (function () {
             if (striking) {
                 var back = _hyB(su, 0.0, 0.3, 0.5);
                 var ch2 = N.userData.ewHyChain || [];
+                if (!R.tk) R.tk = new Map();
+                _tkBase(R.tk, ch2);
                 for (j = 0; j < ch2.length; j++) {
                     var b = ch2[j]; if (!b) continue;
                     var w = j === ch2.length - 1 ? 1.2 : 1;
                     T.e.set((-0.22 * back + 0.3 * out) * w, 0, 0, 'XYZ'); T.q.setFromEuler(T.e); b.quaternion.multiply(T.q);
                 }
+                _tkKeep(R.tk, ch2); R.stk = ch2;
             }
         }
     }
@@ -26831,6 +26867,8 @@ const ThreeRenderer = (function () {
     function _saStep(R, uid, dt, now) {
         var i, m = R.root;
         var d = Math.min(0.1, dt || 0.016), cp = R.ctl.position, u = uid != null ? _findUnit(uid) : null, dying = uid != null && (_deathTweens.has(uid) || !!(u && (u.dead || u._dying)));
+        if (!R.tk) { R.tk = new Map(); R.tkN = [R.all, R.gn].concat(R.moon.slice(0, 5)); }
+        _tkBase(R.tk, R.tkN);   // THE CLIP'S OWN POSE BACK: the moons' own turn, the lift and the glass never pile up
         /* THE HARVEST: the whole of him goes up and holds (ThreeRenderer.saLift) */
         var lf = uid != null ? _saLifts[uid] : null, lift = 0, lpw = 0;
         if (lf) {
@@ -26894,6 +26932,7 @@ const ThreeRenderer = (function () {
                 if (run) { var f = ((now / 420) + i / G.grains.length) % 1; gr.position.set(0.006 * K.GS * Math.sin(i * 2.3 + now / 90), -f * len, 0.006 * K.GS * Math.cos(i * 1.7 + now / 110)); }
             }
         }
+        _tkKeep(R.tk, R.tkN);
         /* the glow: the edges and the core by `power`, the disk a little */
         var pwT = Math.max(-1, Math.min(1, cp.z)) + lpw; if (dying) pwT = Math.min(pwT, -0.6);
         R.pw += (pwT - R.pw) * Math.min(1, d * 8);
@@ -60491,6 +60530,45 @@ const ThreeRenderer = (function () {
         }
         U.dirty = false; U.flushes++;
     }
+    /* WHAT LEFT THE SCENE LEAVES THE LIST (2026-12-24, master plan job 03, his Atlantis match rows 556-580: 55 FPS at its start, 40-49
+       after 21 minutes; freezes with nothing going on, 140 ms at 8 minutes, 240 at 17, 420 at 21, the page's own thread silent through
+       each; value slabs 1 -> 9). three r186 keeps a draw record (RenderObject: its object, material, node state, value slots) for every
+       object it ever drew in one strong set, until the object, its material or its geometry says 'dispose'. An effect's flash, a
+       number, a dropped prop share their sheets with the next one and are only taken out of the scene: every one of them stayed for
+       the whole match, and Firefox walks all of it each time it clears its memory. (THE DRAW RECORDS GO TOO, 11-24, did this for a
+       left room.)
+       A few records a frame, round and round the set (never a scene walk): one whose object hangs in no scene and that no pass has
+       asked for in _EW_RO_MS is disposed the way three does it. Drawn again later, it gets a new record from the kept shaders. A
+       piece inside a recorded group is never touched (the recording names its slots), nor what was first drawn on a walk (a parked room
+       comes back whole). Nothing drawn changes. Off:
+       window.EW_KEEP_DRAW_RECORDS. Read: ThreeRenderer.uboStats().rec = [records now, let go, laps]; the beacon's `ro`. */
+    var _EW_RO_MS = 20000, _ewRo = { it: null, set: null, gone: 0, laps: 0, now: 0 };
+    function _ewRoSetup(r) {
+        var O = r && r._objects; if (!O || O._ewRo || typeof O.get !== 'function' || !(O._renderObjects instanceof Set)) return;
+        O._ewRo = true;
+        var get = O.get;
+        O.get = function (object, material, scene, camera, lightsNode, renderContext, clippingContext, passId) {
+            var ro = get.call(this, object, material, scene, camera, lightsNode, renderContext, clippingContext, passId);
+            if (ro._ewF === undefined) ro._ewF = !!active;   // first drawn in a fight
+            ro._ewAt = _ewRo.now;
+            return ro;
+        };
+    }
+    function _ewRoSweep(r) {
+        var R = _ewRo, O = r && r._objects, S = O && O._ewRo ? O._renderObjects : null; if (!S) return;
+        R.now = performance.now();
+        if (window.EW_KEEP_DRAW_RECORDS) return;
+        if (R.set !== S) { R.set = S; R.it = null; }
+        for (var n = Math.min(80, 10 + (S.size >> 7)), cut = 12; n > 0 && cut > 0; n--) {
+            if (R.it === null) R.it = S.values();
+            var x = R.it.next(); if (x.done) { R.it = null; R.laps++; return; }
+            var ro = x.value, p = ro.object; if (!p) continue;
+            if (ro._ewF !== true || R.now - ro._ewAt < _EW_RO_MS) continue;
+            while (p !== null && !p.isScene && !p.isBundleGroup) p = p.parent || null;
+            if (p !== null) continue;   // in a scene (hidden, out of sight) or in a recorded group
+            cut--; try { ro.dispose(); R.gone++; } catch (e) { ro._ewAt = Infinity; }
+        }
+    }
     function _ewGpuUboSlab(r) {
         var B = r && r.backend, bu = B && B.isWebGPUBackend && B.bindingUtils, dev = B && B.device, q = dev && dev.queue;
         if (!bu || !q || B._ewUbo !== undefined || typeof B.createUniformBuffer !== 'function' || typeof bu.updateBinding !== 'function' || typeof GPUBufferUsage === 'undefined') return;
@@ -66840,7 +66918,7 @@ const ThreeRenderer = (function () {
             var more = !!this._ew_paneMore && !shadowPass && !quad, moreBg = null;
             if (more && sc && sc.background && sc.background.isColor) { moreBg = sc.background; sc.background = null; }
             var outer = !depth && !shadowPass && !quad && !side && !more;
-            if (outer) { this._ew_shadowFrame = true; _ewLwLog = window.EW_LATE_WHY ? (window.EW_LATE_WHY_ALL ? 2 : 1) : 0; var _fsp = _lensIn('render: gpu frees'); try { _ewUboFrame(this); _ewGpuFreeLater(this); _ewGeoFrame(this); _tpFrame(this); } finally { _lensOut(_fsp); } var _nsp = _lensIn('render: node + rig ticks'); try { _ewNodeTick(); if (!this._ew_noBunTick) _ewRigTick(sc, cam); } finally { _lensOut(_nsp); } if (!this._ew_noBunTick) { var _nss = _lensIn('tick: near sheets'); try { _nsTick(sc, cam); } catch (eNs) {} finally { _lensOut(_nss); } } if (!this._ew_noBunTick) { var _bsp = _lensIn('bundle check'); try { _ewBunTick(this, sc, cam); } finally { _lensOut(_bsp); } } }   // THE IMPOSSIBLE DOORS' picture: the real camera's check only (_hqImpDraw)
+            if (outer) { this._ew_shadowFrame = true; _ewLwLog = window.EW_LATE_WHY ? (window.EW_LATE_WHY_ALL ? 2 : 1) : 0; var _fsp = _lensIn('render: gpu frees'); try { _ewRoSweep(this); } catch (eRo) {} try { _ewUboFrame(this); _ewGpuFreeLater(this); _ewGeoFrame(this); _tpFrame(this); } finally { _lensOut(_fsp); } var _nsp = _lensIn('render: node + rig ticks'); try { _ewNodeTick(); if (!this._ew_noBunTick) _ewRigTick(sc, cam); } finally { _lensOut(_nsp); } if (!this._ew_noBunTick) { var _nss = _lensIn('tick: near sheets'); try { _nsTick(sc, cam); } catch (eNs) {} finally { _lensOut(_nss); } } if (!this._ew_noBunTick) { var _bsp = _lensIn('bundle check'); try { _ewBunTick(this, sc, cam); } finally { _lensOut(_bsp); } } }   // THE IMPOSSIBLE DOORS' picture: the real camera's check only (_hqImpDraw)
             /* THE RENDER BUNDLES (W6): a point light's six cube faces share one camera — they draw the groups the classic
                way, frustum-culled per face, instead of replaying a bundle recorded unculled */
             var unb = shadowPass && cam && cam.isPerspectiveCamera && _ewBun.marked.length ? _ewBun.marked : null;
@@ -67052,6 +67130,7 @@ const ThreeRenderer = (function () {
             try { _ewGpuSafeTextures(r); } catch (e) {} try { _shcInstall(r); } catch (e) {}
             try { _ewGpuNearestGrad(r); } catch (e) {}
             _ewGpuOneWrite(r);
+            try { _ewRoSetup(r); } catch (e) { console.warn('[ThreeRenderer] node renderer: the draw records of what left stay', e); }   // WHAT LEFT THE SCENE LEAVES THE LIST
             try { _ewGpuUboSlab(r); } catch (e) { console.warn('[ThreeRenderer] node renderer: every piece keeps its own value buffer', e); }   // THE VALUES IN ONE BUFFER
             try { _ewGpuGeoSlab(r); } catch (e) { console.warn('[ThreeRenderer] node renderer: every shape keeps its own GPU buffers', e); }   // THE SHAPES IN A FEW BUFFERS
             _ewGpuInterleaveFix(r);
@@ -69033,6 +69112,9 @@ const ThreeRenderer = (function () {
     /* one square, asked once: 2 = water, 1 = wall / building / cliff / outside the room, 0 = open ground */
     function _hqMmAsk(i, j) {
         var cx = (i + 0.5) * HQMM_SQ, cz = (j + 0.5) * HQMM_SQ, q = HQMM_SQ / 4, solid = 0;
+        /* THE DUG CAVES (2026-12-24): a square the room itself calls rock (`terrain.fieldOut`, bit 4) is a wall, whatever ground or water lies under the drawn stone */
+        var fo = _hmm.fo; if (!fo || fo.r !== _hq.room) { fo = _hmm.fo = { r: _hq.room, f: null }; try { fo.f = typeof hqFieldOutOf === 'function' ? hqFieldOutOf(_hq.room) : null; } catch (e0) {} }
+        if (fo.f && fo.f(cx, cz) & 4) return 1;
         try { if (_hq.terrain && typeof hqTerrainFluidAt === 'function' && hqTerrainFluidAt(_hq.terrain, cx, cz)) return 2; } catch (e) {}
         for (var s = 0; s < 4; s++) {
             var x = cx + ((s & 1) ? q : -q), z = cz + ((s & 2) ? q : -q);
@@ -71233,6 +71315,7 @@ const ThreeRenderer = (function () {
             if (B.gw0) { var gwN = _pbGpu.n - B.gw0[1]; if (gwN) out.gw = [Math.round((_pbGpu.sum - B.gw0[0]) / gwN * 10) / 10, gwN, Math.round(_pbGpu.worst)]; }   // THE GPU'S SIDE
             /* THE LAMP'S REASONS (piece 19): over the window, the hero lamp's frames, held, drawn, and why it drew (moving / changed / drift), its sides drawn, the last reason */
             if (B.hs0) { var HS = _heroStat, h0 = B.hs0; if (HS.frames - h0[0] > 0) out.hero = [HS.frames - h0[0], HS.held - h0[1], HS.drawn - h0[2], HS.moving - h0[3], HS.changed - h0[4], HS.drift - h0[5], HS.sidesDrawn - h0[6], String(HS.why || '').slice(0, 80)]; }
+            if (_ewRo.set) out.ro = [_ewRo.set.size, _ewRo.gone, _ewRo.laps, _ewUbo ? _ewUbo.live : 0];   // WHAT LEFT THE SCENE: draw records now, let go, laps, value slots in use
             if (_pBook.on) out.bk = [_pBook.shipped, _pBook.learned, Object.keys(_pBook.pipes).length, _pBook.warmed, _pBook.hit, _pBook.playNew, _pBook.bad, _pBook.card, Math.round(_pBook.warmMs)];   // THE PIPELINE BOOK: [6th] = made in play, unknown to the book
             if (B.g0) { var g1 = _perfBeaconGq(), gF = B.frames, gd = function (gi) { return Math.round((g1[gi] - B.g0[gi]) / gF * 10) / 10; }; out.gq = { wb: gd(0), kb: gd(1), sub: gd(2), cb: gd(3), runs: gd(4), upd: gd(5), made: gd(6), slab: _ewUbo ? _ewUbo.slabs.length : 0, dc: gd(7), bn: gd(8), shS: gd(9), shL: gd(10), tw: gd(11), ub: gd(12), sk: gd(13), os: gd(14), db: gd(15) };   /* os / db: two-sided see-through pieces drawn once (THE ONE SIDE) / still twice */ }
             /* THE FIGHT'S BOARD AND PARTY (job 03): which arena room the fight stands in and which races fight, so a heavy row names its fight */
@@ -92447,7 +92530,7 @@ const ThreeRenderer = (function () {
             /* the water above and below the lip (a square's worth each way), else the ground */
             var up = hqTerrainFluidAt(info, f.x - dx * 1.75, f.z - dz * 1.75), dn = hqTerrainFluidAt(info, f.x + dx * 1.75, f.z + dz * 1.75);
             if (f.free) up = null;   // (12-24, Hell's stone faces: `free: true` = the lip hangs in the air over the lower liquid, its height is the row's own y0)
-            var y0 = (up && isFinite(up.y)) ? up.y : isFinite(f.y0) ? +f.y0 : hqTerrainHeight(info, f.x - dx * 1.75, f.z - dz * 1.75);
+            var y0 = (up && isFinite(up.y) && !(isFinite(f.y0) && +f.y0 > up.y + 2)) ? up.y : isFinite(f.y0) ? +f.y0 : hqTerrainHeight(info, f.x - dx * 1.75, f.z - dz * 1.75);
             var y1 = (dn && isFinite(dn.y) && dn.y < y0 - 0.3) ? dn.y : isFinite(f.y1) ? +f.y1 : hqTerrainHeight(info, f.x + dx * 1.75, f.z + dz * 1.75);
             var h = y0 - y1; if (!(h > 0.4)) return;
             var key = f.key || (up && up.key) || 'water'; if (key === 'deep_water') key = 'water';
@@ -93122,7 +93205,8 @@ const ThreeRenderer = (function () {
         if (info.texb && info.texb.length) { try { _hqBuildTexDoors(info, G, U); } catch (e) { console.warn('[HQ] the city doors failed', e); } }   // THE CITY DOORS (2026-11-13)
         try { _hqBuildZoneDecals(room, info, G, U); } catch (e) { console.warn('[HQ] the zone stains failed', e); }   // THE ZONE LOOKS (2026-11-18)
         /* THE HALLS (D.U.M.B., 2026-09-17): the floor plan's own walls — the mask's boundary traced by data.js _hqTTraceMaskWalls, drawn to the ceiling in the plan's sheet; the walker never reads them (the mass is) */
-        for (var pwi = 0, pws = info.planWalls || []; pwi < pws.length; pwi++) { drawWall(pws[pwi]); if ((pwi & 15) === 15 && _hqSliceDue()) yield; }
+        for (var pwi = 0, pws = (room.terrain.gen && room.terrain.gen.wallDraw === false) ? [] : (info.planWalls || []); pwi < pws.length; pwi++)   /* `gen.wallDraw: false` (THE SEWERS REBUILT, 2026-12-24): the room's own arch rows draw its walls, each district in its own sheet and shape; the mass stays solid */
+            { drawWall(pws[pwi]); if ((pwi & 15) === 15 && _hqSliceDue()) yield; }
         if (info.genPlan && info.gen && info.gen.kind === 'halls') { try { _hqBuildHallsLights(room, info, G, TM, rng); } catch (e) { console.warn('[HQ] the halls’ strip lights failed', e); } }
         if (info.genPlan && info.gen && info.gen.kind === 'ley') { try { _hqBuildLeyVeins(room, info, G, TM, rng); } catch (e) { console.warn('[HQ] the ley veins failed', e); } }   // THE LEY LINES (2026-09-18): the walls light themselves
         if (_hqSliceDue()) yield;
@@ -94019,14 +94103,22 @@ const ThreeRenderer = (function () {
                     if (wPrev) wRun += Math.hypot(wU[0] - wPrev[0], wU[1] - wPrev[1]);
                     wPrev = wU; wS.push([w0[0], w0[1], wnx, wnz, wRun]);
                 }
+                /* `jag` (THE SEWERS REBUILT, 2026-12-24): rough rock. Every point of the section between the line's two ends moves up to this many metres, by its own place
+                   (the same place always moves the same way, so two pieces that share a point stay joined); the ends and a section's feet (`y` 0) stay on the line */
+                var wJag = +P.jag || 0, wJ = function (w0, q, k) {
+                    if (!wJag || k === 0 || k === wS.length - 1 || q[1] < 0.05) return q;
+                    var sx = Math.sin((pp[0] + w0[0]) * 12.9898 + (pp[2] + w0[1]) * 78.233 + q[0] * 37.719 + q[1] * 4.581) * 43758.5453, sy = Math.sin((pp[0] + w0[0]) * 39.346 + (pp[2] + w0[1]) * 11.135 + q[0] * 83.155 + q[1] * 7.913) * 24634.6345;
+                    return [q[0] + (sx - Math.floor(sx) - 0.5) * 2 * wJag, q[1] + (sy - Math.floor(sy) - 0.5) * 2 * wJag];
+                };
                 var wV = 0;
                 for (var wj = 0; wj + 1 < wF.length; wj++) {
                     var wA = wF[wj], wB = wF[wj + 1], wL = Math.hypot(wB[0] - wA[0], wB[1] - wA[1]); if (wL < 1e-4) continue;
                     var wK = (P.keys && P.keys[wj] !== undefined) ? P.keys[wj] : key; if (wK === false) { wV += wL; continue; }
                     var gs = grp(wK || null, (P.tints && P.tints[wj] != null) ? P.tints[wj] : null), wlo = [], whi = [];
                     for (var wk = 0; wk < wS.length; wk++) { var ws = wS[wk];
-                        wlo.push(put(gs, [ws[0] + ws[2] * wA[0], wA[1], ws[1] + ws[3] * wA[0]], [ws[4] / mu, wV / mv]));
-                        whi.push(put(gs, [ws[0] + ws[2] * wB[0], wB[1], ws[1] + ws[3] * wB[0]], [ws[4] / mu, (wV + wL) / mv])); }
+                        var jA = wJ(ws, wA, wk), jB = wJ(ws, wB, wk);
+                        wlo.push(put(gs, [ws[0] + ws[2] * jA[0], jA[1], ws[1] + ws[3] * jA[0]], [ws[4] / mu, wV / mv]));
+                        whi.push(put(gs, [ws[0] + ws[2] * jB[0], jB[1], ws[1] + ws[3] * jB[0]], [ws[4] / mu, (wV + wL) / mv])); }
                     for (var wq2 = 0; wq2 + 1 < wS.length; wq2++) { if (P.flip) gs.idx.push(wlo[wq2], whi[wq2 + 1], wlo[wq2 + 1], wlo[wq2], whi[wq2], whi[wq2 + 1]); else gs.idx.push(wlo[wq2], wlo[wq2 + 1], whi[wq2 + 1], wlo[wq2], whi[wq2 + 1], whi[wq2]); }
                     wV += wL;
                 }
@@ -133427,7 +133519,7 @@ const ThreeRenderer = (function () {
         pipeBook: function (cmd) { return _pbStats(cmd); },
         pipeBookWarm: function (onStep) { return _pbMatchWarm(onStep); },
         oneWrite: function () { return { calls: _ewOneWrite.calls, saved: _ewOneWrite.saved }; },
-        uboStats: function () { var U = _ewUbo; return { on: !!U, slabs: U ? U.slabs.length : 0, live: U ? U.live : 0, made: U ? U.made : 0, reuse: U ? U.reuse : 0, raw: U ? U.raw : 0, upd: U ? U.upd : 0, same: U ? U.same : 0, writes: U ? U.writes : 0, kb: U ? Math.round(U.bytes / 1024) : 0, flushes: U ? U.flushes : 0, gq: { wb: _ewGq.wb, kb: Math.round(_ewGq.kb), sub: _ewGq.sub, cb: _ewGq.cb }, stretch: [_ewGq.str, _ewGq.strW], hidKept: _ewBun.hidKept | 0, recs: _ewBun.recs | 0, marked: _ewBun.marked.length }; },
+        uboStats: function () { var U = _ewUbo; return { on: !!U, rec: [_ewRo.set ? _ewRo.set.size : 0, _ewRo.gone, _ewRo.laps], slabs: U ? U.slabs.length : 0, live: U ? U.live : 0, made: U ? U.made : 0, reuse: U ? U.reuse : 0, raw: U ? U.raw : 0, upd: U ? U.upd : 0, same: U ? U.same : 0, writes: U ? U.writes : 0, kb: U ? Math.round(U.bytes / 1024) : 0, flushes: U ? U.flushes : 0, gq: { wb: _ewGq.wb, kb: Math.round(_ewGq.kb), sub: _ewGq.sub, cb: _ewGq.cb }, stretch: [_ewGq.str, _ewGq.strW], hidKept: _ewBun.hidKept | 0, recs: _ewBun.recs | 0, marked: _ewBun.marked.length }; },
         /* THE FRONT DESK for the other files (three-post.js: the mask reads what joined, never the room) */
         desk: { queue: function () { return _ewDeskQueue(); }, take: function (Q) { return _ewDeskTake(Q); } },
         perfLens: {

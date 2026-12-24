@@ -85,12 +85,18 @@ const sayOf = (R, race, i) => (R.n.filter(n => n.race === race)[i || 0] || {}).s
      R.B(key, u, v, face, x)    a blocker on the middle of square (u, v) (x.nu / x.nv = it fills more squares)
      R.dec(key, u, v, face, x)  decor at any spot (a catalogue WALL piece's `y` is its mount height; any other `y` of 1 m or more is over the room's floor)
      R.hung(key, u, v, face, y) a wall piece on a wall. face: 0 on a north wall, 180 on a south, 90 on a west, 270 on an east
-     R.bulb(u, v, y)            a real light under a ceiling (ten real lights for the WHOLE base: say so on the board before adding one)
-     R.lamp(u, v, y)            a drawn ceiling lamp (glows, lights nothing)
+     R.light(u, v, y, colour, intensity, dist)   a real light with no body (2026-12-24: the lamp grid lights 600 a room; the old rule of ten is gone)
+     R.bulb(u, v, y)            a real light under a ceiling, the bare bulb
+     R.lamp(u, v, y, tint, x)   a ceiling lamp: the drawn shade AND its real light (x: { i, dist }; x.i = 0 draws it dark)
+     R.strip(u, v, y, axis, tint, x)   a strip light, drawn + real
      R.sign(words, u, v, y, w, h, ry, fg, bg, font)   words on a wall (ry: 0 looks south, 180 north, 90 west, -90 east); R.label = a door plate
      R.box(u, v, y, w, h, d, key, tint, x)   a drawn box (its middle, its foot)
+     R.solid(u, v, nu, nv, h, y)   whole squares filled solid (what a big model blocks)
      R.who(race, u, v, face, say)
    Call R.done() last (a district's `build` does): it steps props out of the kit's walls. ── */
+const LIGHT = (x, y, z, color, i, dist) => { count.lights = (count.lights || 0) + 1; props.push({ key: 'lamp_light', x: r2(x), z: r2(z), y: r2(y), light: { color: color != null ? color : 0xfff0d0, intensity: r2((i || 1) * 1.5), dist: r2((dist || 11) * (dist > 16 ? 1.1 : 1.35)), y: 0 } }); };
+const SOLIDS = [];   // the squares R.solid fills (metres): what stands in one is set at its floor, never lifted onto the wall's top (`sunk`)
+const CEILS = [];   // the kit's ceilings (squares of the map): no strip light over one
 const SIZES = (() => { try { return require('./docs/disaster-city/prop-sizes.json'); } catch (e) { return {}; } })();
 function mkRoom(tag, u0, v0, NU, NV, B) {
     const X = u => r2(gx(u0) + u * C), Z = v => r2(gz(v0) + v * C), sqk = (u, v) => (u0 + Math.floor(u)) + ':' + (v0 + Math.floor(v));
@@ -114,7 +120,7 @@ function mkRoom(tag, u0, v0, NU, NV, B) {
             if (axis === 'u') R.must.push(sqk(m, at - 0.5), sqk(m, at + 0.5)); else R.must.push(sqk(at - 0.5, m), sqk(at + 0.5, m)); });
         seg(cur, b); };
     R.pane = (axis, at, a, b, o) => R.wall(axis, at, a, b, Object.assign({ tint: 0xd8ecf2 }, o, { draw: false, glassWalk: true }));
-    R.ceil = (ua, va, ub, vb, y, key, tint, x) => { const p = Object.assign({ s: 'box', p: [X((ua + ub) / 2), y, Z((va + vb) / 2)], size: [r2((ub - ua) * C), 0.14, r2((vb - va) * C)], under: true, uv: 3.5 }, x || {}); if (key) p.key = key; if (tint != null) p.tint = tint; return part(p); };
+    R.ceil = (ua, va, ub, vb, y, key, tint, x) => { CEILS.push([u0 + ua, v0 + va, u0 + ub, v0 + vb]); const p = Object.assign({ s: 'box', p: [X((ua + ub) / 2), y, Z((va + vb) / 2)], size: [r2((ub - ua) * C), 0.14, r2((vb - va) * C)], under: true, uv: 3.5 }, x || {}); if (key) p.key = key; if (tint != null) p.tint = tint; return part(p); };
     /* (`mouths: false`, 2026-11-22: a kit deck is a floor inside drawn walls, its ends meet a wall or a floor that is open already. The engine's bridge
        mouths opened a round hole in the rock past each end of the Great Room's loft, a pit beside the floor nobody could leave: find-softlocks.js) */
     R.deck = (ua, va, ub, vb, y, key) => { const ew = (ub - ua) >= (vb - va);
@@ -130,17 +136,24 @@ function mkRoom(tag, u0, v0, NU, NV, B) {
     R.B = (key, u, v, face, x) => { const nu = (x && x.nu) || 1, nv = (x && x.nv) || 1; for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { spot(u0 + u + i, v0 + v + j, key); R.bsq[sqk(u + i, v + j)] = key; }
         const o = Object.assign({ key, x: X(u + nu / 2), z: Z(v + nv / 2) }, face != null ? { face } : {}, x || {}); delete o.nu; delete o.nv; props.push(o); R.props.push(o); return o; };
     R.dec = (key, u, v, face, x) => { const o = Object.assign({ key, x: X(u), z: Z(v) }, face != null ? { face } : {}, x || {});
-        if (CAT[key] && CAT[key].wall && o.y != null) { o.mount = o.y; delete o.y; } else if (o.y != null && o.y >= 1) o.y = r2(B + o.y);
+        if (CAT[key] && CAT[key].wall && o.y != null) { o.mount = o.y; delete o.y; if (o.sunk) o.y = B; } else if (o.y != null && o.y >= 1) o.y = r2(B + o.y);
         if (!open(u0 + Math.floor(u), v0 + Math.floor(v))) errs.push(tag + ': ' + key + ' stands in the rock at ' + u + ',' + v);
         props.push(o); R.props.push(o); return o; };
     R.hung = (key, u, v, face, y) => R.dec(key, u, v, face, { y });
     R.bulb = (u, v, y) => props.push({ key: 'bare_bulb', x: X(u), z: Z(v), ceil: true, y: r2(B + y) });
     R.who = (race, u, v, face, say) => native(race, u0 + Math.floor(u), v0 + Math.floor(v), face, say, { x: X(u), z: Z(v) });
-    R.lamp = (u, v, y, tint) => { part({ s: 'box', p: [X(u), r2(y - 0.5), Z(v)], size: [0.04, 0.5, 0.04], tint: 0x2a2c30 }); part({ s: 'cyl', p: [X(u), r2(y - 0.72), Z(v)], r: 0.42, r2: 0.16, h: 0.22, seg: 10, tint: 0x2a2c30 }); part({ s: 'cyl', p: [X(u), r2(y - 0.78), Z(v)], r: 0.3, h: 0.06, seg: 10, tint: tint != null ? tint : 0xfff4d8, glow: 1 }); };
+    R.light = (u, v, y, color, i, dist) => LIGHT(X(u), r2(B + y), Z(v), color, i, dist);
+    R.strip = (u, v, y, axis, tint, x) => { x = x || {}; part({ s: 'box', p: [X(u), r2(y - 0.1), Z(v)], size: axis === 'v' ? [0.5, 0.12, 1.9] : [1.9, 0.12, 0.5], tint: 0x2a2c30 }); part({ s: 'box', p: [X(u), r2(y - 0.15), Z(v)], size: axis === 'v' ? [0.3, 0.07, 1.7] : [1.7, 0.07, 0.3], tint: tint != null ? tint : 0xe8f0ff, glow: 1 }); if (x.i !== 0) R.light(u, v, y - 0.5, tint != null ? tint : 0xe8f0ff, x.i, x.dist); };
+    R.lamp = (u, v, y, tint, x) => { x = x || {}; if (x.i !== 0) R.light(u, v, y - 1.0, tint != null ? tint : 0xfff0d0, x.i, x.dist); part({ s: 'box', p: [X(u), r2(y - 0.5), Z(v)], size: [0.04, 0.5, 0.04], tint: 0x2a2c30 }); part({ s: 'cyl', p: [X(u), r2(y - 0.72), Z(v)], r: 0.42, r2: 0.16, h: 0.22, seg: 10, tint: 0x2a2c30 }); part({ s: 'cyl', p: [X(u), r2(y - 0.78), Z(v)], r: 0.3, h: 0.06, seg: 10, tint: tint != null ? tint : 0xfff4d8, glow: 1 }); };
     R.sign = (words, u, v, y, w, h, ry, fg, bg, font, glow) => part(Object.assign({ s: 'quad', p: [X(u), y, Z(v)], size: [w, h], ry: ry || 0, key: 'txt:' + words + '|' + (fg || '#f0f0f0') + '|' + (bg || '') + '|' + r2(w / h) + '||' + (font || 'stencil'), uv: 'fit', kind: bg ? 'wall' : 'over' }, glow ? { glow } : {}));
     R.label = (words, u, v, ry, w) => R.sign(words, u, v, 2.42, w || Math.max(0.9, words.length * 0.13), 0.24, ry, '#f0f0f0', '#23262b');
     R.box = (u, v, y, w, h, d, key, tint, x) => { const p = Object.assign({ s: 'box', p: [X(u), y, Z(v)], size: [w, h, d] }, x || {}); if (key) p.key = key; if (tint != null) p.tint = tint; return part(p); };
     R.cyl = (u, v, y, r, h, key, tint, x) => { const p = Object.assign({ s: 'cyl', p: [X(u), y, Z(v)], r, h, seg: 12 }, x || {}); if (key) p.key = key; if (tint != null) p.tint = tint; return part(p); };
+    /* whole squares filled solid (nu x nv from (u, v), h metres over height y): what a big model or a thing built here blocks, on the grid's own lines */
+    R.solid = (u, v, nu, nv, h, y) => { const y0 = r2(B + (y || 0)), wide = nu >= nv, a = 0.06; for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) taken.add(sqk(u + i, v + j));
+        const m = r2(Math.min(nu, nv) * C - 2 * a), e = m / 2 + a, cu = X(u + nu / 2), cv = Z(v + nv / 2);   // a `block` row has SQUARE ends that reach t / 2 past its line (a plain thick wall ends in a round cap: it bulged 1.7 m into the next square)
+        const row = wide ? { k: 'wall', block: true, x0: r2(Math.min(cu - 0.02, X(u) + e)), z0: cv, x1: r2(Math.max(cu + 0.02, X(u + nu) - e)), z1: cv, t: m } : { k: 'wall', block: true, x0: cu, z0: r2(Math.min(cv - 0.02, Z(v) + e)), x1: cu, z1: r2(Math.max(cv + 0.02, Z(v + nv) - e)), t: m };
+        F.push(Object.assign(row, { h, y: r2(y0 + h), y0, ghost: true, rail: false })); SOLIDS.push([X(u), Z(v), X(u + nu), Z(v + nv), y0]); };
     R.keep = (u, v) => taken.add(sqk(u, v));
     /* every free-standing prop that stands in one of this room's walls steps out of it; a wall piece comes out to 2 cm proud of it */
     R.done = () => { let moved = 0;
@@ -187,6 +200,7 @@ Object.keys(DISTRICTS).forEach(k => { const rnd = mkRnd(7919 * k.charCodeAt(0));
             let n = 0, side = null; for (const [dx, dy, s] of [[1, 0, 'e'], [-1, 0, 'w'], [0, 1, 's'], [0, -1, 'n']]) if (!open(x + dx, y + dy)) { n++; side = s; } if (n === 1) out.push([lx, ly, side]); } return out; } }; });
 const run = stage => Object.keys(DISTRICTS).forEach(k => { const m = DISTRICTS[k]; if (m && typeof m[stage] === 'function') { curD = k; try { m[stage](CTX[k]); } finally { curD = null; } } });
 
+CTX.K.SOLIDS = SOLIDS;
 run('plan');      // what a district changes on the plan's squares, before anything is derived from them
 
 OPEN.forEach(o => { for (let m = -1; m <= 1; m++) for (const t of [o.line - 1, o.line]) { const sx = o.ns ? o.mid + m : t, sy = o.ns ? t : o.mid + m; if (!open(sx, sy)) throw new Error('opening ' + o.a + ' / ' + o.b + ': square ' + sx + ',' + sy + ' is rock'); } });
@@ -269,13 +283,13 @@ const lookOf = p => Object.assign({}, LOOK0, (DISTRICTS[p.d] && DISTRICTS[p.d].l
 const TOPS = {}; PLAN.plots.forEach(p => { TOPS[p.id] = topOf(p); });
 PLAN.plots.forEach(p => { const L = lookOf(p), top = TOPS[p.id], H = r2(top - p.base), mine = [], add = q => { mine.push(q); PARTS.push(q); };
     /* the roof: one slab a plot, seen from under only (the camera looks down through it) */
-    add({ s: 'box', p: [r2(gx(p.sx) + N * C / 2), r2(top + 0.02), r2(gz(p.sy) + N * C / 2)], size: [N * C, 0.2, N * C], sides: false, top: false, under: true, key: L.ceil, tint: L.ceilTint, uv: 3.5, gain: L.ceilGain });
+    add({ s: 'box', p: [r2(gx(p.sx) + N * C / 2), r2(top + 0.02), r2(gz(p.sy) + N * C / 2)], size: [N * C, 0.2, N * C], sides: false, top: false, under: true, key: L.ceil, tint: L.ceilTint, uv: L.ceilUv || 3.5, gain: L.ceilGain, ...(L.ceilGlow ? { glow: L.ceilGlow } : {}) });
     /* the lining + the band: along every run of rock beside the plot's open squares */
     const face = (horiz, at, a0, out) => { let run = 0; for (let i = 0; i <= N; i++) { const lx = horiz ? a0 + i : at, ly = horiz ? at : a0 + i, here = i < N && open(p.sx + lx, p.sy + ly) && !open(p.sx + lx + (horiz ? 0 : out), p.sy + ly + (horiz ? out : 0));
             if (here) { run++; continue; } if (!run) continue;
             const s0 = i - run, Lm = run * C, mid = (horiz ? gx(p.sx + s0) : gz(p.sy + s0)) + Lm / 2, edge = horiz ? gz(p.sy + at + (out > 0 ? 1 : 0)) : gx(p.sx + at + (out > 0 ? 1 : 0)), inw = -out;
             const at3 = (off, y) => horiz ? [r2(mid), y, r2(edge + inw * off)] : [r2(edge + inw * off), y, r2(mid)], sz = (t, hh) => horiz ? [r2(Lm), hh, t] : [t, hh, r2(Lm)];
-            const lin = { s: 'box', p: at3(0.04, p.base), size: sz(0.06, H), key: L.wall, tint: L.tint, uv: [3.5, 1.75], top: false }; if (L.gain && L.gain !== 1) lin.gain = L.gain;
+            const lin = { s: 'box', p: at3(0.04, p.base), size: sz(0.06, H), key: L.wall, tint: L.tint, uv: L.wallUv || [3.5, 1.75], top: false }; if (L.gain && L.gain !== 1) lin.gain = L.gain; if (L.glow) lin.glow = L.glow;
             /* THE LINING OPENS AT A WAY OUT (2026-11-22, mondo: "every single entrance/exit in the game needs to look good and natural"): the lining ran whole
                across the Gantry Tunnel's mouth in the room's east wall, 7 cm in front of the wall's own opening, so the tunnel read as plain concrete that
                you walked through. Where a walked way (`way` on a wall door) stands on this run, the lining is laid in pieces round its opening
@@ -284,13 +298,23 @@ PLAN.plots.forEach(p => { const L = lookOf(p), top = TOPS[p.id], H = r2(top - p.
             if (cut) { const lo = mid - Lm / 2, hi = mid + Lm / 2, piece = (z0, z1, y0, y1) => { if (z1 - z0 < 0.05 || y1 - y0 < 0.05) return; const q = Object.assign({}, lin, { p: [lin.p[0], r2(y0), r2((z0 + z1) / 2)], size: [0.06, r2(y1 - y0), r2(z1 - z0)] }); add(q); };
                 piece(lo, cut.at - 1.25, p.base, p.base + H); piece(cut.at + 1.25, hi, p.base, p.base + H); piece(cut.at - 1.25, cut.at + 1.25, p.base, cut.floor); piece(cut.at - 1.25, cut.at + 1.25, cut.floor + 4.05, p.base + H); }
             else add(lin);
-            if (L.band != null) add({ s: 'box', p: at3(0.08, r2(p.base + 1.05)), size: sz(0.03, 0.16), tint: L.band, top: false });
+            if (L.dado && !cut) { const dd = L.dado; add({ s: 'box', p: at3(0.09, p.base), size: sz(0.1, dd.h || 1.05), key: dd.key, tint: dd.tint, gain: dd.gain || 1.8, uv: dd.uv || 1.75, top: true }); }
+            if (L.ribs) { const rb = L.ribs; for (let q = Math.ceil((p.x * N + p.y * N + s0) / 2) * 2 - (p.x * N + p.y * N); q <= i; q += 2) { if (q < s0) continue; const c0 = horiz ? gx(p.sx + q) : gz(p.sy + q); if (cut && Math.abs(c0 - cut.at) < 2.2) continue;
+                add({ s: 'box', p: horiz ? [r2(c0), p.base, r2(edge + inw * 0.12)] : [r2(edge + inw * 0.12), p.base, r2(c0)], size: horiz ? [rb.w || 0.4, H, rb.t || 0.24] : [rb.t || 0.24, H, rb.w || 0.4], key: rb.key || L.wall, tint: rb.tint != null ? rb.tint : L.tint, gain: rb.gain || L.gain, uv: [1.75, 1.75], top: false }); } }
+            if (L.band != null) add({ s: 'box', p: at3(0.08, r2(p.base + 1.05)), size: sz(L.dado ? 0.14 : 0.03, 0.16), tint: L.band, top: false });
             count.lining = (count.lining || 0) + 1; run = 0; } };
     for (let ly = 0; ly < N; ly++) { face(true, ly, 0, -1); face(true, ly, 0, 1); }
     for (let lx = 0; lx < N; lx++) { face(false, lx, 0, -1); face(false, lx, 0, 1); }
+    /* THE CEILING'S BONES + THE WALL'S FOOT (2026-12-24, the rebuild): steel beams across every open run under the roof (`beams`: { step, w, h, key, tint, axis }),
+       a second material along the wall's foot (`dado`: { h, key, tint, gain }) and a pilaster at every second square line (`ribs`: { w, t, key, tint }) */
+    if (L.beams) { const bm = L.beams, ax = bm.axis || 'u', bh = bm.h || 0.45, bw = bm.w || 0.3; for (let a = 0; a <= N; a += bm.step || 2) { if (a === N) break; let run0 = 0; for (let i = 0; i <= N; i++) { const lx = ax === 'u' ? i : a, ly = ax === 'u' ? a : i, sx = p.sx + lx, sy = p.sy + ly, here = i < N && open(sx, sy) && !CEILS.some(q => sx + 0.5 > q[0] && sx + 0.5 < q[2] && sy + 0.5 > q[1] && sy + 0.5 < q[3]);
+        if (here) { run0++; continue; } if (!run0) continue; const s0 = i - run0, Lm = run0 * C, mid = (ax === 'u' ? gx(p.sx + s0) : gz(p.sy + s0)) + Lm / 2, line = ax === 'u' ? gz(p.sy + a) + 0.2 : gx(p.sx + a) + 0.2;
+        add({ s: 'box', p: ax === 'u' ? [r2(mid), r2(top - bh), r2(line)] : [r2(line), r2(top - bh), r2(mid)], size: ax === 'u' ? [r2(Lm), bh, bw] : [bw, bh, r2(Lm)], key: bm.key || U('MetalCorrugatedPainted3a'), tint: bm.tint != null ? bm.tint : 0x6a727c, gain: bm.gain || 1.6, uv: 1.75, top: false, under: true }); run0 = 0; } } }
     /* the strip lights: one under the roof over every `every`-th open square, along the plot's longer open run there */
     if (L.light != null) for (let ly = 0; ly < N; ly++) for (let lx = 0; lx < N; lx++) { if (!open(p.sx + lx, p.sy + ly) || (lx + 2 * ly + p.x + p.y) % (L.every || 3)) continue;
+        if (CEILS.some(q => p.sx + lx + 0.5 > q[0] && p.sx + lx + 0.5 < q[2] && p.sy + ly + 0.5 > q[1] && p.sy + ly + 0.5 < q[3])) continue;
         const ew = open(p.sx + lx - 1, p.sy + ly) && open(p.sx + lx + 1, p.sy + ly);
+        if (L.lit !== 0 && (count.strips || 0) % (L.litN || 3) === 0) LIGHT(gcx(p.sx + lx), top - 0.7, gcz(p.sy + ly), L.light, (L.lit || 1) * (1 + H / 20), r2(9 + H * 0.8));   // every third strip is a real lamp too (2026-12-24; `litN`)
         add({ s: 'box', p: [gcx(p.sx + lx), r2(top - 0.1), gcz(p.sy + ly)], size: ew ? [1.5, 0.08, 0.28] : [0.28, 0.08, 1.5], tint: L.light, glow: 1 }); count.strips = (count.strips || 0) + 1; }
     /* the curtain: where the plot's roof stands over an open neighbour's, a wall from that roof up to this one, over the open squares of the line */
     for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const qx = p.x + dx, qy = p.y + dy; if (qx < 0 || qy < 0 || qx >= GX || qy >= GY) continue; const q = Pxy(qx, qy), qt = TOPS[q.id]; if (qt >= top - 0.05) continue;
@@ -324,6 +348,9 @@ const PAL = [], palOf = s => { let i = PAL.indexOf(s); if (i < 0) { PAL.push(s);
 for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) { const ch = cell[y][x]; if (ch === 'x') continue; const s = PAINT[x + ':' + y] || (FLOORS[distAt(x, y)] || {})[ch]; paint[y * W + x] = s ? palOf(s) : 0; }
 if (PAL.length > 8) throw new Error('the floor paint has ' + PAL.length + ' sheets: the game reads eight (' + PAL.join(', ') + ')');
 
+/* ── what stands in a solid block stands on its floor ── */
+props.forEach(p => { if (p.ceil || p.key === 'lamp_light') return; const s = SOLIDS.find(q => p.x > q[0] && p.x < q[2] && p.z > q[1] && p.z < q[3]); if (!s) return; if (p.y == null) p.y = s[4]; else if (p.y < 1 && p.y > -0.5) p.y = r2(s[4] + p.y); p.sunk = true; p.noSeat = true; p.noBlock = true; });
+
 /* ── checks: every prop key and unit exists; nothing stands in the rock ── */
 props.forEach(p => { if (!CAT[p.key]) throw new Error('not in the catalogue: ' + p.key); });
 npc.forEach(n => { if (!n.clone && RACES.indexOf(n.race) < 0) throw new Error('not a unit: ' + n.race); });
@@ -348,7 +375,7 @@ L.push("            kind: 'box', site: 'prebuilt_dumb', part: '" + PART + "',");
    Gantry stands on world plot 6,16, where the underground walk U5 from the Running Tunnels arrives on its east side (phase 4.4 opens it). */
 L.push("            world: { hub: 'dumb', layer: 'under', wx: " + OW.wx + ", wy: " + OW.wy + " },");
 L.push("            shell: hqBunkerShell({ w: " + (2 * HX) + ", d: " + (2 * HZ) + ", h: " + SH + ", wallH: " + SH + ", plate: { x: " + SPM.x + ", z: " + SPM.z + ", y: " + r2(plot['P03-05'].base + 3.4) + " },");
-L.push("                                   mood: { lamp: 0xff3838, glow: 0xff5040, strip: 0xdfe8ff, light: 0xdfe8ff, ambient: 0.55 }, fog: { color: 0x0c0e12, density: 0.006 } }),");
+L.push("                                   mood: { lamp: 0xff3838, glow: 0xff5040, strip: 0xdfe8ff, light: 0xdfe8ff, ambient: 0.75 }, fog: { color: 0x0c0e12, density: 0.006 } }),");
 L.push("            parti: 'A base in a ring: the collider tunnel runs round all of it, the tunnel every base is on runs straight across its south, and one long stair goes down from the tram platform to the hub every department is off.',");
 L.push("            typology: 'grid',");
 L.push("            plots: { cell: " + C + ", plot: " + (N * C) + ", nx: " + GX + ", nz: " + GY + ", names: " + J(PLAN.plots.map(p => [p.id, p.name, p.d, p.level])) + " },");

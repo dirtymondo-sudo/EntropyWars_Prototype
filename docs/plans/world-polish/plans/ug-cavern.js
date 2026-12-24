@@ -2,6 +2,8 @@
    APPROVED by mondo 2026-11-20 ("Yes this is good, go ahead and start individual threads"). Nothing is built from it yet. WRITTEN BY docs/plans/world-polish/underground/gen-district.py K: change the
    layout or the script, not this file.
        node docs/plans/world-polish/draw-plan.js docs/plans/world-polish/plans/ug-cavern.js
+   CHANGED BY HAND 2026-12-24 (the caves' rebuild, mondo: "Yes, build all of it"): the steps marked THE CROSSROADS OPENED and THE FISSURE'S LAVA; every other square, level and
+   door is the approved plan's. The generator would drop them: never run it over this file again.
    A LABYRINTH (mondo 11-20: "we need victory road. labyrinth, height diffs, cliffs, drops waterfalls, underground horror like the descent movie").
    Every plot is a JUNCTION (4 x 4) or a CHAMBER (8 x 8, a board fits) at its own level. Passages are 2 squares wide and bend at every plot line.
    An ORANGE BAR is a ladder (both ways); the tallest here is 6 levels. A WHITE BAR with a tooth is a CLIFF or a WATERFALL (down only). Most
@@ -131,7 +133,11 @@ module.exports = {
         ['area', 53, 34, 54, 35, 'w', 81],
         ['area', 68, 5, 69, 6, 'g', 95],
         ['area', 68, 17, 69, 18, 'g', 92],
-        ['set', 6, 18, 'k', 92],
+        /* THE CROSSROADS OPENED (2026-12-24): one hall of 22 x 12 squares, a terrace two levels up at its north side, a pool in its south-west corner */
+        ['area', 2, 12, 23, 23, 'c', 92], ['area', 9, 12, 16, 13, 'c', 94], ['area', 2, 21, 7, 23, 'w', 91], ['area', 3, 20, 6, 20, 'w', 91],
+        ['area', 5, 24, 6, 24, ' ', 83],   // (rock between the pool and the Grotto's own water, nine levels below)
+        /* THE FISSURE'S LAVA: two pools in the rock beside the way, a level down */
+        ['area', 66, 20, 67, 21, 'w', 93], ['area', 68, 12, 69, 15, 'w', 93],
         ['label', 42.5, 10.6, "FALL", 'mark'],
         ['label', 59.5, 17.6, "CLIFF", 'mark'],
         ['label', 53.5, 22.6, "FALL", 'mark'],
@@ -142,7 +148,7 @@ module.exports = {
         ['label', 30, 5.6, "chamber", 'note'],
         ['label', 42, 29.6, "chamber", 'note'],
         ['label', 54, 29.6, "chamber", 'note']],
-    stairs: [[[35, 6], [36, 6]], [[23, 7], [24, 7]], [[52, 11], [52, 12]], [[47, 18], [48, 18]], [[43, 23], [43, 24]], [[47, 29], [48, 29]], [[28, 11], [28, 12]], [[11, 6], [12, 6]], [[5, 11], [5, 12]], [[18, 23], [18, 24]], [[11, 30], [12, 30]], [[59, 4], [60, 4]], [[66, 11], [66, 12]], [[66, 23], [66, 24]], [[17, 8], [17, 7]], [[17, 32], [17, 31]], [[32, 17], [31, 17]], [[29, 32], [29, 31]], [[41, 3], [41, 4]], [[39, 17], [40, 17]], [[53, 3], [53, 4]], [[68, 5], [67, 5]], [[68, 17], [67, 17]]],
+    stairs: [[[35, 6], [36, 6]], [[23, 7], [24, 7]], [[52, 11], [52, 12]], [[47, 18], [48, 18]], [[43, 23], [43, 24]], [[47, 29], [48, 29]], [[28, 11], [28, 12]], [[11, 6], [12, 6]], [[5, 11], [5, 12]], [[16, 13], [17, 13]], [[18, 23], [18, 24]], [[11, 30], [12, 30]], [[59, 4], [60, 4]], [[66, 11], [66, 12]], [[66, 23], [66, 24]], [[17, 8], [17, 7]], [[17, 32], [17, 31]], [[32, 17], [31, 17]], [[29, 32], [29, 31]], [[41, 3], [41, 4]], [[39, 17], [40, 17]], [[53, 3], [53, 4]], [[68, 5], [67, 5]], [[68, 17], [67, 17]]],
     branches: [
         { at: [42, 11], kind: 'drop', to: 'the passage below, over a WATERFALL, 9 levels straight down (one way)' },
         { at: [59, 18], kind: 'drop', to: 'the passage below, off a CLIFF, 3 levels straight down (one way)' },
@@ -160,8 +166,8 @@ module.exports = {
         { at: [68, 17], kind: 'dead end', to: 'a pit two levels down with a ladder out: a crystal pocket' },
         { at: [64, 28], kind: 'dead end', to: 'a dead end: something is kept here (a secret)' }],
     doors: [[29, 0, 'N', "The Tunnel-Way (12 levels up)", 105], [43, 35, 'S', "Hollow Earth (16 levels down)", 88], [0, 17, 'W', "The West Tunnel (6 levels up)", 92], [64, 16, 'N', "Hell (the cave)", 94]],
-    landmarks: [{ name: "The great chamber's stalagmite", at: [6, 18], tall: 2 }],
-    lookouts: [{ name: 'the great chamber\'s edge', at: [2, 14], sees: "The great chamber's stalagmite" }],
+    landmarks: [{ name: "The Needle", at: [13, 18], tall: 2 }],
+    lookouts: [{ name: 'the Crossroads\' west door', at: [2, 18], sees: "The Needle" }],
     found: [
         { name: 'a chimney beside the 3-level ladder', from: [36, 6], to: [35, 6], kind: 'climb' },
         { name: 'a chimney beside the 5-level ladder', from: [23, 7], to: [24, 7], kind: 'climb' },
@@ -183,7 +189,7 @@ module.exports = {
         { name: 'a free climb up the cliff', from: [23, 16], to: [24, 16], kind: 'climb' }],
     flats: [
         { name: "Chamber 0,0", rect: [2, 2, 9, 9], why: 'a chamber: level, a board fits', board: true },
-        { name: "Chamber 0,1", rect: [2, 14, 9, 21], why: 'a chamber: level, a board fits', board: true },
+        { name: "Chamber 0,1", rect: [2, 12, 23, 23], why: 'a chamber: level, a board fits', board: true },
         { name: "Chamber 0,2", rect: [2, 26, 9, 33], why: 'a chamber: level, a board fits', board: true },
         { name: "Chamber 2,0", rect: [26, 2, 33, 9], why: 'a chamber: level, a board fits', board: true },
         { name: "Chamber 3,2", rect: [38, 26, 45, 33], why: 'a chamber: level, a board fits', board: true },

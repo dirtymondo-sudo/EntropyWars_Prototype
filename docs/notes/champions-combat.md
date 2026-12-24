@@ -7702,6 +7702,12 @@ one colour a piece, kit as planned, male only. Race 'tangram', class specialist,
   stock burst (ogQuiet_fx): the tans are the effect. Kill switch window.EW_NO_TANGRAM_VFX.
 - Probe: playtest_tangram.js (marks c / h / e: e600 = 600 ms after his turn ends, the tans fly home). Numbers wait the balance lab.
 
+**THE CLIP'S OWN POSE BACK (2026-12-24, mondo: "he's just spinning around really fast when he should be idle").** three.js' mixer
+writes a node only when the clip's value CHANGES. The Tangram's idle holds `ewTgBody` still, so the turn to the camera
+(`premultiply` in `_tgTick`) piled up every frame. A tick that turns / moves / scales a node "on top of the clip" now opens with
+`_tkBase(store, nodes)` and closes with `_tkKeep` (three-renderer.js, above `_tgTick`). Same fault, same fix: Saturn's moons, his
+lift in the finisher and his hourglass (`_saStep`), the Hydra's lunging neck (`_hyTick`). Use the pair in any new body tick.
+
 ## THE BLACK GOO, A SHAPE-SHIFTER (2026-12-02, thread "Rework the Black Goo as a shape-shifter")
 mondo approved the plan (https://claude.ai/artifact/MeRLfwmz3cR9JuphwCtN6n): the body pours into a shape for every cast; the model
 side is models-assets.md "THE SHAPE KEYS". His calls the same evening: it walks on its legs and reshapes only to cast; the finisher
