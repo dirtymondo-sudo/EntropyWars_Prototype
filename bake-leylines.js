@@ -168,13 +168,13 @@ flats.forEach(([x0, y0, x1, y1]) => { const ref = heightAt((x0 + x1) / 2, (y0 + 
 const slope = Buffer.alloc(W * H * 8);
 for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const o = (y * W + x) * 8; [[0, 0], [1, 0], [0, 1], [1, 1]].forEach((q, k) => slope.writeInt16LE(Math.round(Hc[(y + q[1]) * (W + 1) + x + q[0]] * 100), o + k * 2)); }
 
-/* ── THE LAKE: every block of the map's `w` is one waded `stream` (0.3 m under the paving, 0.7 m deep: the real lake was shallow) ── */
+/* ── THE LAKE: every block of the map's `w` is one waded `stream` (0.1 m under the paving, 0.7 m deep: the real lake was shallow) ── */
 { const used = new Uint8Array(W * H), isW = (x, y) => cell[y][x] === 'w';
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { if (!isW(x, y) || used[y * W + x]) continue;
       let w = 1; while (x + w < W && !used[y * W + x + w] && isW(x + w, y)) w++;
       let h = 1; rows: while (y + h < H) { for (let i = 0; i < w; i++) if (used[(y + h) * W + x + i] || !isW(x + i, y + h)) break rows; h++; }
       for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) used[(y + j) * W + x + i] = 1;
-      feat({ k: 'stream', pts: h >= w ? [[r2(gx(x) + w * C / 2), gz(y)], [r2(gx(x) + w * C / 2), gz(y + h)]] : [[gx(x), r2(gz(y) + h * C / 2)], [gx(x + w), r2(gz(y) + h * C / 2)]], w: (h >= w ? w : h) * C, y: -0.3, depth: 0.7, key: 'water' });
+      feat({ k: 'stream', pts: h >= w ? [[r2(gx(x) + w * C / 2), gz(y)], [r2(gx(x) + w * C / 2), gz(y + h)]] : [[gx(x), r2(gz(y) + h * C / 2)], [gx(x + w), r2(gz(y) + h * C / 2)]], w: (h >= w ? w : h) * C, y: -0.1, absY: true, depth: 0.7, key: 'water' });   // (the water stands near the brim: a channel one square wide between the garden islets reads as water, not as two slopes of mud)
       count.water = (count.water || 0) + 1; } }
 /* ── THE PAINT: one sheet a square (0 = the room's own grass) ── */
 const PAL = ['wasteland', 'desert', 'dirt_2', 'marble_light', 'cobblestone', 'bricks_1', 'gold', 'grass_dark_fantasy'];   // EIGHT sheets is the game's limit: a ninth draws as the floor
@@ -429,7 +429,7 @@ STAND.forEach(S => {
         if (hsh(R.wx * N + x, R.wy * N + y, 7) > 0.5) continue; const list = STOP[q.g.kit] || STOP.grass, key = list[Math.floor(hsh(x, y, 8) * list.length)];
         propsOut.push({ key, x: r2(R.gcx(x) + (hsh(x, y, 9) - 0.5) * 1.4), z: r2(R.gcz(y) + (hsh(x, y, 10) - 0.5) * 1.4), face: Math.round(hsh(x, y, 12) * 360) }); stops++; }
     /* the room-wide scatter (the home room's 70 cave stones), by this room's share of the 63 plots */
-    featsOut.push({ k: 'scatter', key: 'cave_stone', n: Math.max(1, Math.round(70 * S.list.length / 63)), seed: 5 });
+    featsOut.push({ k: 'scatter', key: 'cave_stone', n: Math.max(1, Math.round(70 * S.list.length / 63)), seed: 5, ...(S.id === R_BABEL ? { x: 0, z: -70, r: 110 } : {}) });   // (Tenochtitlan is paved from end to end: the loose stones lie round the tower)
     /* ── the doors: the seams (room-splitting rule 6; open country = `way: 'open'`, no portal) ── */
     const doorsOut = [], ways = [], seamDoor = {};
     S.seams.forEach(sm => { const e = R.ofHome[sm.plot], sd = sm.side, ns = sd === 'N' || sd === 'S', along = sm.along;

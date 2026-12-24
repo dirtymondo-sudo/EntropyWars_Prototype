@@ -1583,6 +1583,18 @@
   "size": 275484,
   "why": "optimizer kept the original (under 5 % gain)"
  },
+ "Assets/world/props/meshy/bugs/bug_pollen_heap.glb": {
+  "size": 334260,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/props/meshy/bugs/bug_queen_seat.glb": {
+  "size": 338920,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/props/meshy/bugs/bug_wax_pillar.glb": {
+  "size": 285000,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
  "Assets/world/props/meshy/classroom/gate_poster_map.glb": {
   "size": 142028,
   "why": "optimizer kept the original (under 5 % gain)"

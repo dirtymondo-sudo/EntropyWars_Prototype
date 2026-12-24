@@ -16665,7 +16665,7 @@ Room `site_prebuilt_antarctica_plots`, same 72 x 72 squares, same doors, landing
 - THE ORDER: `node bake-bug-nest.js --cells` (writes nest-cells.json: open squares, heights, lamps) -> `python3 bake-bug-nest.py` (the one model `bug_nest.glb`: earth, wood, root) ->
   `node bake-bug-nest.js` (data.js) -> `node bake-map.js site_prebuilt_fairy_forest_nest`. A changed model also needs `--put` + `find-unoptimized.js --fix --redo --keys`.
 - PLACES: Trunk Hall, Leaf Gallery, Fungus Garden, Honeypot Larder, Nursery, Web Den, Husk Cellar, Deepest Chamber (the mantis seat, empty). A leaf lift rides the shaft, 0 to 42 m.
-  The high way stops at a landing 28 m up, closed with comb: step 5 (the hive) opens it.
+  The high way stops at a landing 28 m up, where the hive opens (next section but one: THE GIANT TREE, THE HIVE).
 - WAYS OUT: root gate + anthill to the grounds, link `nest_long` to the Long Tunnel (`site_prebuilt_hollow_earth_ug_long`).
 - A FREE OPEN DOOR's `passage.deep` must be nearer the line than the arrival's 0.9 m (`deep: -0.5` here): at -0.9 you land on the trigger and are sent straight back.
 - THE BATTLE BOARD is read from data, never from meshes: `terrain.fieldOut` (data.js `hqFieldOutOf`), a digit a square: 1 = the ground there is no square, 2 = the slab over it is
@@ -16677,6 +16677,17 @@ Room `site_prebuilt_antarctica_plots`, same 72 x 72 squares, same doors, landing
 
 - NOT YET: the way in is a closed glow until step 4 (trunk hall + nest); the anthill's own way down opens with it. No people, no fights: the bugs move in at step 6, when the
   desert's old colony goes.
+
+## THE GIANT TREE, THE HIVE (2026-12-24, step 5 of the Bug Colony's own zone; mondo picked "Yes, build the hive")
+- THREE HALLS OF COMB at the top of the winding ledge, in the nest's own room: Guard Hall (y 70), Queen's Court (y 73.5, the bee queen's seat, empty) and Honey Hall. Plan =
+  `HIVE` in `docs/areas/bugs/nest-plan.js`; the walls are dug and papered in `bake-bug-nest.py` (`comb_part`, `wax`, `honey`). They stand on `bridge` slabs over the nest.
+- THE OUTSIDE: `bake-bug-hive.py <tree_rt_4.glb> <out>` = `bug_hive.glb` (the paper hive on the trunk + the lookout's bough, moss top at y 31.5), a sunk prop of the grounds.
+  THE LOOKOUT = deck `bugs:lookout`; door `lookout` in both rooms, walked both ways.
+- A SLAB MEETING RAISED GROUND must overlap it: the ground's first 0.875 m cell at a cliff edge is not walkable, so a slab that ends at the edge stops the walker.
+- FIVE MESHY PROPS `world/props/meshy/bugs/bug_*` (seat, honey vat, brood comb, wax pillar, pollen heap).
+- THE BOARD UP HERE needs `terrain.fieldStack` (seamless-field-encounter.md "THE STOREY THE FIGHT IS ON").
+- PROOF 12-24 (cloud): every hall and the lookout walked both ways, `find-softlocks.js` 0 in both rooms, fights in the Queen's Court and on the lookout start, frame and end at
+  the right height. Stepping off the lookout's edge drops you to the meadow, no trap. Not checked: his PC's frame rate; no residents until step 6.
 
 ## THE SPACESHIP, ONE ROOM (2026-12-24, mondo: "Build it")
 - One room now, walked end to end with no loading: `site_prebuilt_derelict_airlock`, 8 x 25 squares, written by `node bake-spaceship.js` between `SPACESHIP-BEGIN / END` in
@@ -16756,3 +16767,18 @@ The same room id, `site_prebuilt_heaven_plots`; the height plan he liked on 11-2
 - **THE HOIST** in the hall: a bridge `mover` with `look: 'cage', wood: true`, 24 s up to the lookout at 130.2 m; four ghost walls keep you on it. Two hidden decks cross the gate's passage on both terraces.
 - **THE HORIZON**: data.js `HQ_VISTAS.weenies` `babel_tower_far` at world plot 33, 30.5, within 1,500 m, `hubs: ['desert', 'ley']` (new word: only these zones see it). It stands at the end of the Ley Line.
 - Residents, finds, doors and links as before; the old square tower, its ziggurat stairs and the old houses' places are gone from T.js.
+
+## TENOCHTITLAN, THE PAINTED CITY (2026-12-24, the Ley Line / Babel / Tenochtitlan rebuild, step 2; mondo picked "Yes, build Tenochtitlan")
+- His word on the look: "techoticlan is a typo, not meant to be techno": the real Aztec city. Paint (red, turquoise, ochre, cream), fire the only light; never neon, a screen, a gear or a machine. Ids keep the
+  old spelling. Mock-up, plan and the Meshy scripts: `/mnt/project-files/leyline-babel-rebuild/`. Step 3 (the Line) waits his look at this one.
+- **THE MODELS**: ten built in code by `python3 bake-tenochtitlan.py <Horror_* sheets> <out> [names]` with bake-babel.py's kit (`K.PRE` = the name prefix): `tn_pyramid` (22 x 22 squares, eight ledges, 28 m, two
+  shrines on top, its great stair), `tn_ball_court` (9 x 8, sunk one level), `tn_star_tower` (7 x 9), `tn_skull_rack` (5 x 1), the shut houses `tn_house_cream / red / garden / tall`, the open ones
+  `tn_house_open_cream / open_red`. Four Meshy: `tn_serpent_head`, `tn_sun_stone` (laid flat as paving), `tn_chacmool`, `tn_eagle_statue`. R2 `Assets/world/landmarks/tenochtitlan/`.
+- **THE GRID**: `districts/Z.js` header = the square plan (u 0..59, v 0..35). A ledge is one square wide and two levels over the next; walls stand on a square's line or fill one; every standable square is whole and level.
+- **A HIDDEN FLIGHT** (three-renderer.js): a `ramp` row with `hide: true` is walked and fought on as before, but no steps are drawn: the model draws its own (the great stair, the star tower, the court).
+- **THE LAKE** round the city stands at y -0.1, 0.7 deep, over squares 0.6 m down, so no lump of ground shows where two garden channels meet. No `bank`: it made nine water traps. The boats of the links
+  `antarctica_babel` and `babel_beach` land at z 159.25.
+- The two open houses are walk-ins (data.js HQ_WALK_IN_PROPS, no door leaf). Kept from before: every resident, find, statue, altar, skull pile, the sarcophagus, the obelisk, telescope, boats, signposts and links.
+- Checked: every named place reached by the walker (stair landing, both shrines, court, star tower, houses, gardens, both causeways); fights with the move squares showing on the plaza, on the stair and on the pyramid's top.
+  find-softlocks still lists 4 small traps, all in Babel's half and older than this. The great stair's side-wall squares follow the stair's height (else the stair's edge reads as a 14 m crevice).
+- Perf (cloud, WebGPU, plaza, one run each, about 30 % noise): 53.8 FPS before, 45.4 after; pictures 280 MB before, 312 MB after.
