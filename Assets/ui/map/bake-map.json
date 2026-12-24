@@ -305,9 +305,9 @@
   "nz": 96,
   "h0": 2.6,
   "hs": 0.25,
-  "v": "5a278d6550",
+  "v": "43a27e358b",
   "bytes": 1376,
-  "s": "2.7"
+  "s": "1.7"
  },
  "site_prebuilt_fairy_forest_ow_ritual": {
   "id": "site_prebuilt_fairy_forest_ow_ritual",
@@ -565,9 +565,9 @@
   "nz": 60,
   "h0": -0.56,
   "hs": 0.25,
-  "v": "8559961f12",
-  "bytes": 2090,
-  "s": "0.5"
+  "v": "9dc116a0f8",
+  "bytes": 2395,
+  "s": "0.8"
  },
  "site_ow_r12": {
   "id": "site_ow_r12",
@@ -718,5 +718,15 @@
   "v": "226bcf7311",
   "bytes": 176,
   "s": "0.3"
+ },
+ "site_prebuilt_fairy_forest_bugs": {
+  "id": "site_prebuilt_fairy_forest_bugs",
+  "nx": 60,
+  "nz": 60,
+  "h0": -0.22,
+  "hs": 0.25,
+  "v": "1d41896825",
+  "bytes": 2190,
+  "s": "2.2"
  }
 }

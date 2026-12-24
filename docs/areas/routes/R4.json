@@ -79,8 +79,25 @@
           0.1
         ]
       ]
+    },
+    {
+      "id": "R4",
+      "from": 5,
+      "to": 5,
+      "look": "trail",
+      "line": [
+        [
+          -19.125,
+          -2.1
+        ],
+        [
+          -19.125,
+          -1.15
+        ]
+      ]
     }
   ],
+  "trailOn": { "ow_h_m20_m2": 24 },
   "ends": {
     "ow_v_m23_m2": {
       "room": "site_prebuilt_camelot_kingdom",
@@ -99,6 +116,12 @@
       "label": "THE REDWOOD TRAIL",
       "sub": "THE TRAIL NORTH · UP UNDER THE OLD TREES",
       "desc": "Across the road a trail climbs north under trees too big to be this close to a road."
+    },
+    "ow_h_m20_m2": {
+      "room": "site_prebuilt_fairy_forest_bugs",
+      "label": "BUG COLONY",
+      "sub": "THE TRAIL NORTH · TO THE GIANT TREE",
+      "desc": "A trail leaves the road on the north side, straight at the foot of the giant tree."
     },
     "ow_h_m16_0": {
       "room": "site_prebuilt_fairy_forest_ow_clearing",

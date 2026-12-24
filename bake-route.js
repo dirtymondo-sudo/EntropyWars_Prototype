@@ -270,8 +270,11 @@ const FLOOR = Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0];
    another room's), its sheet is painted on for ten squares over that cell's ground and the cell grows no trees, so the way out reads as a road going
    on and not as a road that stops at a tree line. Nobody walks those squares: the room changes on the plot's own last square. */
 const RUNON = {}, BARE = {};
-ENDS.forEach(e => { if (e.onWall || e.look === 'trail' || !e.past) return; const dx = e.side === 'e' ? 1 : e.side === 'w' ? -1 : 0, dy = e.side === 's' ? 1 : e.side === 'n' ? -1 : 0, hw = Math.ceil(LOOKS[e.look].hw), sheet = (e.look === 'highway' && !dirtAt(e.sq[0] + 0.5, e.sq[1] + 0.5)) ? ASPH : kitOf(kindAt(e.sq[0], e.sq[1])).path;
-    for (let i = 1; i <= 10; i++) for (let o = -hw; o < hw; o++) { const x = e.sq[0] + dx * i + (dy ? o + (e.sq[0] % N >= N / 2 ? 1 : 0) : 0), y = e.sq[1] + dy * i + (dx ? o + (e.sq[1] % N >= N / 2 ? 1 : 0) : 0); if (x >= 0 && y >= 0 && x < W && y < Dq && !inRoom(x, y)) RUNON[x + ',' + y] = sheet; }
+/* `trailOn: { '<end id>': <squares> }` in the spec (2026-12-24, the Bug Colony's trail off the Old Road): a footpath runs on the same way, and its wood stays (the hook file
+   may plant more past the line) */
+ENDS.forEach(e => { const TON = (SPEC.trailOn || {})[e.id] || 0; if (e.onWall || (e.look === 'trail' && !TON) || !e.past) return; const dx = e.side === 'e' ? 1 : e.side === 'w' ? -1 : 0, dy = e.side === 's' ? 1 : e.side === 'n' ? -1 : 0, hw = Math.ceil(LOOKS[e.look].hw), sheet = (e.look === 'highway' && !dirtAt(e.sq[0] + 0.5, e.sq[1] + 0.5)) ? ASPH : kitOf(kindAt(e.sq[0], e.sq[1])).path;
+    for (let i = 1; i <= (TON || 10); i++) for (let o = -hw; o < hw; o++) { const x = e.sq[0] + dx * i + (dy ? o + (e.sq[0] % N >= N / 2 ? 1 : 0) : 0), y = e.sq[1] + dy * i + (dx ? o + (e.sq[1] % N >= N / 2 ? 1 : 0) : 0); if (x >= 0 && y >= 0 && x < W && y < Dq && !inRoom(x, y)) RUNON[x + ',' + y] = sheet; }
+    if (TON) return;
     BARE[(e.past[0] - BX0) + ',' + (e.past[1] - BY0)] = 1; BARE[(e.past[0] - BX0 + (dy ? (e.sq[0] % N >= N / 2 ? 1 : -1) : 0)) + ',' + (e.past[1] - BY0 + (dx ? (e.sq[1] % N >= N / 2 ? 1 : -1) : 0))] = 1; });
 const PAL = [], pal = key => { if (key === FLOOR) return 0; let i = PAL.indexOf(key); if (i < 0) { PAL.push(key); i = PAL.length - 1; } return i + 1; };
 const paint = new Uint8Array(W * Dq);

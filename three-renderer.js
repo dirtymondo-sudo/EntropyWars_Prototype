@@ -103063,6 +103063,23 @@ const ThreeRenderer = (function () {
         if (!_HQ_TRUNK_KEY.test(key) || _HQ_TRUNK_NOT.test(key)) return false;
         return (cat.h || 0) >= 2;
     }
+    /* THE GIANT WOOD (2026-12-24, the Bug Colony's tree and its fallen log): a model too big for one prop's collider is solid the way a building is: its wood's
+       triangles (never a leaf's) that begin under `under` m over its own foot go to _mcForMeshes, which cuts them in tiles and builds those near the walker. */
+    function _hqGiantWood(root, G, H, y, under, id) {
+        var U = _hqUnits(), out = [], inv, v = new THREE.Vector3(), lim = (y + under) * U;
+        G.updateMatrixWorld(true); inv = new THREE.Matrix4().copy(G.matrixWorld).invert();
+        root.traverse(function (o) {   // (once, when the model lands: its own few parts, never the room)
+            if (!o.isMesh || !o.geometry || !o.geometry.attributes.position || /leaf|moss/i.test(String(o.name) + ' ' + String((o.material && o.material.name) || ''))) return;
+            var pos = o.geometry.attributes.position, ix = o.geometry.index, n = ix ? ix.count : pos.count, M = new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld), low = new Uint8Array(pos.count), keep = [];
+            for (var i = 0; i < pos.count; i++) { v.set(pos.getX(i), pos.getY(i), pos.getZ(i)).applyMatrix4(M); if (v.y < lim) low[i] = 1; }
+            for (var t = 0; t + 2 < n; t += 3) { var a = ix ? ix.getX(t) : t, b = ix ? ix.getX(t + 1) : t + 1, c = ix ? ix.getX(t + 2) : t + 2; if (low[a] || low[b] || low[c]) keep.push(a, b, c); }
+            if (!keep.length) return;
+            var arr = new Float32Array(keep.length * 3); for (var k = 0; k < keep.length; k++) { arr[k * 3] = pos.getX(keep[k]); arr[k * 3 + 1] = pos.getY(keep[k]); arr[k * 3 + 2] = pos.getZ(keep[k]); }
+            var geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(arr, 3));   // (its own small copy: the kept triangles alone)
+            var m = new THREE.Mesh(geo, o.material); M.decompose(m.position, m.quaternion, m.scale); out.push(m);
+        });
+        if (out.length) _mcForMeshes(out, H, 'wood:' + id);
+    }
     function _hqMcWants(p, cat, blk, onWall, onCeil, flip, kick, tabletop, mount) {
         if (_hqTrunkCat(p.key, cat)) return false;   // THE TRUNK: a tree is its trunk (the disc), never its crown
         if (onWall || onCeil || flip || kick || tabletop || mount || cat.lay || cat.mesh === false || p.mesh === false || cat.rail || cat.ramp || (cat.vehicle && cat.vehicle !== true) || cat.leaf || cat.float || cat.hover) return false;   // (THE SOLID LOOK, 2026-12-04: a road vehicle wears its own shape: its box stood a hand over the hood and the boot, and a jump onto a car landed on air. A boat, a craft keeps its footprint. Driven, its blocker is off: `_ew_pdOff`)
@@ -103140,6 +103157,8 @@ const ThreeRenderer = (function () {
                 /* THE LIFTED FLOOR (THE OPEN DOORS, 11-23): a stilt house's furniture (`liftY`) stands on the house's floor, `liftY` over the ground the house
                    stands on (data.js hqLiftGround: the swimmer's height in the open sea), never on a wall's top beside it nor on the sea floor */
                 if (typeof p.liftY === 'number' && _hq && _hq.terrain && typeof hqLiftGround === 'function') { pcy = null; y0 += hqLiftGround(_hq.terrain.sea, _hq.terrain.rules || HQ_TERRAIN_RULES, hqTerrainHeight(_hq.terrain, p.x || 0, p.z || 0)) + p.liftY; pY = 0; }
+                /* THE GIANT TREE (2026-12-24): a model whose own foot reaches under the ground (`sunk: true`) stands at its `y` from the room's floor, whatever ground is there */
+                if (pcy != null && p.sunk === true && typeof p.y === 'number') { y0 += p.y; pcy = null; pY = 0; }
                 if (pcy != null) { if (typeof p.y === 'number' && (p.y >= 1 || p.y <= -0.5)) { y0 += Math.max(pcy, p.y); pY = 0; } else y0 += pcy; }
                 /* THE OCEAN PACK (2026-10-27, the on-screen check): a swimmer authored under the water (`y` ≤ −0.5) swims at that height —
                    its circle's centre can stand on an islet, a deck or a statue (the shark round the Bermuda wreck flew at the islet's top) */
@@ -103305,6 +103324,7 @@ const ThreeRenderer = (function () {
                     } catch (eTk) {} }
                     if (_hq) { _hq.dirty = true; _hqSeatLater(); }
                     /* THE REAL COLLISION (2026-10-06): the model's own triangles replace the footprint (or give a prop that had none its floors and walls) */
+                    if (Hrec && cat.woodUnder) { try { _hqGiantWood(g, G, Hrec, y, cat.woodUnder, p.key); } catch (eGw) { console.warn('[HQ] the giant wood', eGw); } }
                     if (Hrec && _hqMcWants(p, cat, blk, onWall, onCeil, flip, kick, tabletop, mount)) _mcFor(grp, g, blk, { H: Hrec, y: y, need: !blk });
                 }
             };

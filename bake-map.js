@@ -37,6 +37,7 @@ const OUT_DIR = path.join(REPO, 'Assets/ui/map');
 const ZONES = [
     { hub: 'city', layout: null, rooms: [{ room: 'site_prebuilt_downtown_streets', layer: 'surface', wx: -1, wy: -3, zx: -1, zy: 0, city: true }   /* (THE SPREAD, 2026-11-27: wx -1 = the Woodland Parkway's column; the west districts keep their world plots 0..3) */] },
     { hub: 'mountains', layout: 'mountains', rooms: [{ room: 'site_prebuilt_northpole_plots', layer: 'surface', wx: 0, wy: -28, zx: 0, zy: -28 }] },   // ONE WORLD PHASE 5 (2026-11-17): the waiting rows of retired rooms are gone from this table (the Mountains', the Woods', the Estate's, Leylines'); every re-laid room says its own place (`room.world`)
+    { hub: 'bugs', layout: null, rooms: [] },   // THE BUG COLONY (2026-12-24): its room says its own place (bake-bug-colony.js)
     { hub: 'woods', layout: 'woods', rooms: [] },   // THE TEST SLICE (2026-11-17): the room is the Redwood Trail + Bohemian Grove now (6 x 3 plots, not moved yet); the Clearing and Dead Man's Cave are rooms of their own (`room.world`), so the waiting room is drawn clear of them
     { hub: 'kingdom', layout: 'camelot', rooms: [{ room: 'site_prebuilt_camelot_kingdom', layer: 'surface', wx: -29, wy: -3, zx: 0, zy: 0 }] },
     { hub: 'ranch', layout: 'estate', rooms: [] },   // THE TEST SLICE (2026-11-17): the room is the Haunted House + the Ranch now (6 x 3 plots, not moved yet); the Corn Fields and the Lake are rooms of their own (`room.world`)

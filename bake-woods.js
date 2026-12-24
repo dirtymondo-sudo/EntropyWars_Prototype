@@ -378,6 +378,8 @@ const STAND = [
           /* the Old Road's plot -16,-1 lies south (route R4, One World phase 4.1, built 2026-11-17): the trail drops onto the road and on across it to the Clearing */
           'P02-02:S': { room: 'site_ow_r4', label: 'THE OLD ROAD', sub: 'THE TRAIL SOUTH · DOWN TO THE OLD ROAD', desc: 'The trail drops south out of the old trees onto a wide old road. The Clearing is on the other side.' },
           /* the wild link L3 up to the Snowy Pass (bake-route.js L3) */
+          /* THE BUG COLONY'S GROUNDS (2026-12-24, bake-bug-colony.js) lie west of the Meadow: a side trail goes out to the giant tree */
+          'P01-01:W': { room: 'site_prebuilt_fairy_forest_bugs', k: 7, label: 'BUG COLONY · THE MEADOW', sub: 'THE SIDE TRAIL WEST · DOWN TO THE GIANT TREE', desc: 'A side trail goes out west, downhill, to the foot of the giant tree.' },
           'P00-00:N': { room: 'site_ow_l3', label: 'THE TRAIL UP · THE SNOWY PASS', sub: 'THE SNOWLINE · THE TRAIL UP', desc: 'The trail keeps climbing after the trees give up. There is snow on it from here.' },
       },
       /* two doors whose side is a joint now (the Shelf's north side is the Snowline; the Snowline's north is L3): each moves to a side with forest past it */
