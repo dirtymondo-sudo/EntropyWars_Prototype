@@ -213,11 +213,11 @@
   "id": "site_ow_l6",
   "nx": 36,
   "nz": 72,
-  "h0": -0.78,
+  "h0": -0.93,
   "hs": 0.25,
-  "v": "c9d76d710b",
-  "bytes": 1003,
-  "s": "0.4"
+  "v": "44ce2e2513",
+  "bytes": 1054,
+  "s": "22.0"
  },
  "site_prebuilt_camelot_ow_forest": {
   "id": "site_prebuilt_camelot_ow_forest",
@@ -395,9 +395,9 @@
   "nz": 36,
   "h0": -1.11,
   "hs": 0.25,
-  "v": "d4caacc5be",
-  "bytes": 725,
-  "s": "0.6"
+  "v": "1eb696776c",
+  "bytes": 660,
+  "s": "2.6"
  },
  "site_prebuilt_bermuda_ow_volcano": {
   "id": "site_prebuilt_bermuda_ow_volcano",
@@ -465,9 +465,9 @@
   "nz": 72,
   "h0": -0.88,
   "hs": 0.25,
-  "v": "92c8bfed50",
-  "bytes": 2190,
-  "s": "0.8"
+  "v": "0873f635db",
+  "bytes": 2186,
+  "s": "2.6"
  },
  "site_ow_r9": {
   "id": "site_ow_r9",
@@ -595,9 +595,9 @@
   "nz": 84,
   "h0": -0.74,
   "hs": 0.25,
-  "v": "82a25ddb73",
-  "bytes": 3020,
-  "s": "2.1"
+  "v": "e88f539237",
+  "bytes": 3690,
+  "s": "10.6"
  },
  "site_prebuilt_shasta_ow_lodge": {
   "id": "site_prebuilt_shasta_ow_lodge",
@@ -615,9 +615,9 @@
   "nz": 204,
   "h0": -1.17,
   "hs": 0.25,
-  "v": "8abc5126e3",
-  "bytes": 2640,
-  "s": "1.2"
+  "v": "fc1df45876",
+  "bytes": 2650,
+  "s": "3.9"
  },
  "site_prebuilt_bermuda_katana": {
   "id": "site_prebuilt_bermuda_katana",

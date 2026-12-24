@@ -152,7 +152,7 @@ const ThreeRenderer = (function () {
         }
     })();
     /* THE BUILD LINE (the perf lens): bump the stamp in every PR that changes this file's walk / fight drawing */
-    var _EW_TR_STAMP = '12-24 what left leaves the list';
+    var _EW_TR_STAMP = '12-24 the soft ground edge';
     function _ewBuildTok() {
         var sc = document.querySelectorAll('script[src*="three-renderer.js"]'), t = '';
         for (var i = 0; i < sc.length; i++) { var m = /[?&]v=([^&#]+)/.exec(sc[i].src || ''); if (m) { t = m[1]; break; } }
@@ -63197,6 +63197,20 @@ const ThreeRenderer = (function () {
             if (pal.length && builder.geometry && builder.geometry.hasAttribute('aPaintA')) {
                 var A = T.attribute('aPaintA', 'vec3'), B = T.attribute('aPaintB', 'vec3'), C = T.attribute('aPaintC', 'vec3');
                 var W = [A.x, A.y, A.z, B.x, B.y, B.z, C.x, C.y], pc = T.vec4(0).toVar(), pw = T.float(0).toVar();
+                if (D.softN) {   // THE SOFT GROUND EDGE (= _hqTerrainMat): the natural sheets' shares sorted per pixel by two noises
+                    W = pal.map(function (t, i) { return T.float(W[i]).toVar(); });
+                    var sF = T.float(0).toVar(), sT = T.float(0).toVar(), sM = T.float(0).toVar(), sum = W.reduce(function (a, w) { return a.add(w); }, T.float(0));
+                    if (D.softF) sF.assign(T.max(0, T.float(1).sub(sum)));
+                    sT.assign(sF); sM.assign(sF);
+                    W.forEach(function (w, i) { if (D.softN[i]) { sT.addAssign(w); sM.assign(T.max(sM, w)); } });
+                    T.If(sM.lessThan(sT.sub(0.004)), function () {
+                        var sN = NZ.vnoise(uyv.mul(1.15).add(5.3)).mul(1.25).add(NZ.vnoise(uyv.mul(4.7).add(17.9)).mul(0.75)).mul(6.2832).toVar();
+                        var sort = function (w, ph) { return T.pow(w.div(sT).mul(T.exp(T.sin(sN.add(ph)).mul(0.95))), 3.5); };
+                        sF.assign(sort(sF, 0)); var sS = T.float(sF).toVar();
+                        W.forEach(function (w, i) { if (D.softN[i]) { w.assign(sort(w, +((i + 1) * 2.4).toFixed(2))); sS.addAssign(w); } });
+                        W.forEach(function (w, i) { if (D.softN[i]) w.mulAssign(sT.div(sS)); });
+                    });
+                }
                 pal.forEach(function (t, i) { var nat = !!(D.palNt && D.palNt[i]); T.If(W[i].greaterThan(cut), function () { var px = rd(t, uyv, gyx, gyy, nat); pc.addAssign((nat ? px.mul(T.vec4(natDrift, natDrift, natDrift, 1)) : px).mul(W[i])); }); pw.addAssign(W[i]); });
                 T.If(pw.greaterThan(0.001), function () { c.assign(T.mix(c, pc.div(pw), T.clamp(pw, 0, 1))); });
             }
@@ -89513,6 +89527,8 @@ const ThreeRenderer = (function () {
            (natDrift: two noises, about 40 m and 8 m, 0.74..1.16), and a painted natural sheet is read without a repeat and drifts the same.
            Both renderers (_ewNodeTerrain reads palNt / ntC). Kill switch window.EW_NO_NATURAL_ROCK. */
         var natOn = !(typeof window !== 'undefined' && window.EW_NO_NATURAL_ROCK);
+        /* THE SOFT GROUND EDGE (_hqSoftShares): which of the painted sheets, and the floor, are natural ground: their shares are sorted per pixel */
+        var softN = _hqSoftOn(info) ? pal.map(function (k) { return _hqSoftKey(k) ? 1 : 0; }) : [], softF = _hqSoftKey(info.floor) ? 1 : 0, softOn = softN.some(function (v) { return v; });
         var palNt = pal.map(function (k) { return (natOn && _calmNoTile(k)) ? 1 : 0; }), natC = (natOn && ntC) ? 1 : 0;
         m.onBeforeCompile = function (sh) {
             sh.uniforms.tCliff = { value: cliffTex }; sh.uniforms.tPath = { value: pathTex };
@@ -89527,6 +89543,16 @@ const ThreeRenderer = (function () {
                 pf += 'varying vec3 vPaintA;\nvarying vec3 vPaintB;\nvarying vec3 vPaintC;\n';
                 var W = ['vPaintA.x', 'vPaintA.y', 'vPaintA.z', 'vPaintB.x', 'vPaintB.y', 'vPaintB.z', 'vPaintC.x', 'vPaintC.y'];
                 pb = ' float pW = 0.0; vec4 pCol = vec4(0.0);\n';
+                if (softOn) {
+                    palTex.forEach(function (t, i) { pb += ' float sW' + i + ' = ' + W[i] + ';\n'; });
+                    var all = palTex.map(function (t, i) { return 'sW' + i; }), ns = all.filter(function (w, i) { return softN[i]; });
+                    pb += ' float sF = ' + (softF ? 'max( 0.0, 1.0 - ' + all.join(' - ') + ' )' : '0.0') + ', sT = sF + ' + ns.join(' + ') + ', sM = sF;\n';
+                    ns.forEach(function (w) { pb += ' sM = max( sM, ' + w + ' );\n'; });
+                    pb += ' if ( sM < sT - 0.004 ) {\n  float sN = 6.2832 * ( 1.25 * ntN( triUy * 1.15 + 5.3 ) + 0.75 * ntN( triUy * 4.7 + 17.9 ) );\n  sF = pow( sF / sT * exp( 0.95 * sin( sN ) ), 3.5 ); float sS = sF;\n';
+                    softN.forEach(function (v, i) { if (v) pb += '  sW' + i + ' = pow( sW' + i + ' / sT * exp( 0.95 * sin( sN + ' + ((i + 1) * 2.4).toFixed(2) + ' ) ), 3.5 ); sS += sW' + i + ';\n'; });
+                    softN.forEach(function (v, i) { if (v) pb += '  sW' + i + ' *= sT / sS;\n'; });
+                    pb += ' }\n'; W = all;
+                }
                 /* THE NATURAL ROCK (below): a painted NATURAL sheet (rock, dirt, grass, snow: the calm table's noTile list) is read without a repeat and takes the land's tone drift */
                 palTex.forEach(function (t, i) { pb += ' if ( ' + W[i] + ' > uTriCut ) pCol += ' + (palNt[i] ? 'ntRead( tPaint' + i + ', triUy, triGyX, triGyY, 1.0 ) * natDrift' : 'textureGrad( tPaint' + i + ', triUy, triGyX, triGyY )') + ' * ' + W[i] + '; pW += ' + W[i] + ';\n'; });
                 pb += ' if ( pW > 0.001 ) texelColor = mix( texelColor, pCol / pW, clamp( pW, 0.0, 1.0 ) );\n';
@@ -89548,8 +89574,8 @@ const ThreeRenderer = (function () {
                 .replace('#include <map_fragment>', '#ifdef USE_MAP\n vec3 triW = abs( normalize( vTriN ) ); triW = triW * triW * triW * triW; triW /= ( triW.x + triW.y + triW.z + 0.0001 );\n vec2 triUy = vTriPos.xz / uTriTM; vec2 triUx = vTriPos.zy / uTriTM; vec2 triUz = vTriPos.xy / uTriTM;\n vec2 triGyX = dFdx( triUy ); vec2 triGyY = dFdy( triUy ); vec2 triGxX = dFdx( triUx ); vec2 triGxY = dFdy( triUx ); vec2 triGzX = dFdx( triUz ); vec2 triGzY = dFdy( triUz );\n vec4 texelColor = vec4( 0.0 );\n if ( triW.y > uTriCut ) texelColor += ntRead( map, triUy, triGyX, triGyY, uNt.x ) * triW.y; if ( triW.x > uTriCut ) texelColor += ntRead( map, triUx, triGxX, triGxY, uNt.x ) * triW.x; if ( triW.z > uTriCut ) texelColor += ntRead( map, triUz, triGzX, triGzY, uNt.x ) * triW.z;\n texelColor.rgb *= uFloorT;\n float natDrift = 0.80 + 0.30 * ntN( triUy * 0.085 + vTriPos.y / uTriTM * 0.05 + 3.7 ) + 0.12 * ( ntN( triUy * 0.41 + 19.1 ) - 0.5 );\n vec4 cliffColor = vec4( 0.0 );\n float cliffB = vBlend.x;\n' + (steepCliff ? ' cliffB = max( cliffB, 1.0 - smoothstep( 0.25, 0.6, triW.y ) );\n' : '') + ' if ( cliffB > uTriCut ) { if ( triW.y > uTriCut ) cliffColor += ntRead( tCliff, triUy * uCliffK, triGyX * uCliffK, triGyY * uCliffK, uNt.z ) * triW.y; if ( triW.x > uTriCut ) cliffColor += ntRead( tCliff, triUx * uCliffK, triGxX * uCliffK, triGxY * uCliffK, uNt.z ) * triW.x; if ( triW.z > uTriCut ) cliffColor += ntRead( tCliff, triUz * uCliffK, triGzX * uCliffK, triGzY * uCliffK, uNt.z ) * triW.z;' + (natC ? ' float natK = 0.29 * uCliffK; vec4 natBig = vec4( 0.0 ); if ( triW.y > uTriCut ) natBig += textureGrad( tCliff, triUy * natK + 0.37, triGyX * natK, triGyY * natK ) * triW.y; if ( triW.x > uTriCut ) natBig += textureGrad( tCliff, triUx * natK + 0.37, triGxX * natK, triGxY * natK ) * triW.x; if ( triW.z > uTriCut ) natBig += textureGrad( tCliff, triUz * natK + 0.37, triGzX * natK, triGzY * natK ) * triW.z; cliffColor = mix( cliffColor, natBig, 0.42 ); cliffColor.rgb *= natDrift;' : '') + ' }\n cliffColor.rgb *= uCliffT;\n vec4 pathColor = vec4( 0.0 );\n if ( vBlend.y > uTriCut ) { if ( triW.y > uTriCut ) pathColor += ntRead( tPath, triUy, triGyX, triGyY, uNt.y ) * triW.y; if ( triW.x > uTriCut ) pathColor += ntRead( tPath, triUx, triGxX, triGxY, uNt.y ) * triW.x; if ( triW.z > uTriCut ) pathColor += ntRead( tPath, triUz, triGzX, triGzY, uNt.y ) * triW.z; }\n pathColor.rgb *= uPathT;\n' + pb + ' texelColor = mix( texelColor, pathColor, vBlend.y );\n texelColor = mix( texelColor, cliffColor * vec4(0.92, 0.92, 0.92, 1.0), cliffB );\n texelColor.rgb *= vAO;\n diffuseColor *= texelColor;\n#endif')
                 .replace('#include <emissivemap_fragment>', '#ifdef USE_MAP\n totalEmissiveRadiance *= texelColor.rgb;\n#endif');
         };
-        m.customProgramCacheKey = function () { return 'hqTerrainTri4' + (palTex.length ? 'P' + palTex.length + 'n' + palNt.join('') : '') + (steepCliff ? 'S' : '') + (natC ? 'N' : ''); };
-        _ewNodeTag(m, { k: 'terrain', cliff: cliffTex, path: pathTex, TM: (info._TM || 1), pal: palTex, cliffK: 1 / look.cliffZoom, tFloor: look.floor, tCliff: look.cliff, tPath: look.path, ntF: ntF, ntP: ntP, ntC: ntC, steep: steepCliff, palNt: palNt, natC: natC });   // WEBGPU W1: the same sheets for the node renderer
+        m.customProgramCacheKey = function () { return 'hqTerrainTri4' + (palTex.length ? 'P' + palTex.length + 'n' + palNt.join('') : '') + (steepCliff ? 'S' : '') + (natC ? 'N' : '') + (softOn ? 'E' + softF + softN.join('') : ''); };
+        _ewNodeTag(m, { k: 'terrain', cliff: cliffTex, path: pathTex, TM: (info._TM || 1), pal: palTex, cliffK: 1 / look.cliffZoom, tFloor: look.floor, tCliff: look.cliff, tPath: look.path, ntF: ntF, ntP: ntP, ntC: ntC, steep: steepCliff, palNt: palNt, natC: natC, softN: softOn ? softN : null, softF: softF });   // WEBGPU W1: the same sheets for the node renderer
         _gwInject(m);   // THE GROUND WINDOW: a rise between the lens and a fighter opens over its body
         return m;
     }
@@ -92155,9 +92181,41 @@ const ThreeRenderer = (function () {
        (a small room) or the switch (window.EW_HQ_NO_TILES). */
     /* THE GROUND GRIDS (EDITOR_PLAN E3): a painted index per vertex (0 = none, n = palette sheet n) → the three vec3 weights
        _hqTerrainMat reads (sheets 1–3 in A, 4–6 in B, 7–8 in C). The editor rewrites them live under a paint stroke. */
-    function _hqPaintAttrs(geo, P, n) {
+    /* THE SOFT GROUND EDGE (2026-12-24, the roads between zones; mondo's brief: "no square stair-step edges where two grounds meet. Paint edges can be soft: only
+       solid things must follow the grid"). A painted sheet is laid square by square (3.5 m), one sheet a node, so sand met grass along a staircase with a blurred
+       rim. Where two NATURAL grounds meet (_hqSoftKey: grass, dirt, sand, snow, ice, rock, leaves) a node now carries a share of every natural sheet within
+       HQ_SOFT_EDGE_M of it, which rounds the stairs off, and the field's shader sorts the shares pixel by pixel with two noises (uSoft; both renderers), so the
+       line wanders in tongues and patches and each pixel is one ground or the other, never a smear. A built sheet (asphalt, paving, planks, marble) keeps its
+       own straight line. The paint itself (info.paint.P: what the walker, the grass and a fight read) is not touched. No new draw, no new sheet, nothing that
+       repeats: the shares are worked out once when the room is built. Kill switch window.EW_NO_SOFT_EDGE. */
+    var HQ_SOFT_EDGE_M = 2.7;
+    var _HQ_SOFT_RE = /(^|_)(grass|dirt|desert|sand|ice|snow|glacier|rocks?|leaves|wasteland|scorched|mud|moss|clover|rubble|gravel|forest)(_|$|\d)/, _HQ_HARD_RE = /^urban:|plank|brick|tile|wall|marble|flag|cobble|pav|floor|igloo|concrete|gold|roof|carpet|sandstone/;
+    function _hqSoftKey(k) { k = String(k || ''); return !_HQ_HARD_RE.test(k) && (_HQ_SOFT_RE.test(k) || _calmNoTile(k)); }
+    function _hqSoftOn(info) { return !!(info && info.paint && info.paint.pal && info.paint.pal.length && !info.paint.seam && !(typeof window !== 'undefined' && window.EW_NO_SOFT_EDGE)); }
+    /* → (node k, slot table or null) => null (one sheet here: as painted) or [[slot, share], …] (slot 1..8; the floor's share is what is left) */
+    function _hqSoftShares(info) {
+        if (!_hqSoftOn(info)) return null;
+        var P = info.paint.P, nx = info.nx, nz = info.nz, res = info.res, pal = info.paint.pal, nat = [_hqSoftKey(info.floor)], any = 0;
+        pal.forEach(function (k) { var v = _hqSoftKey(k); nat.push(v); if (v) any++; });
+        if (!any || !(res > 0) || res > 3.6) return null;
+        var R = Math.max(1, Math.floor(HQ_SOFT_EDGE_M / res + 0.01)), K = [];
+        for (var j = -R; j <= R; j++) for (var i = -R; i <= R; i++) { var d = Math.hypot(i, j) * res / HQ_SOFT_EDGE_M; if (d <= 1.02) K.push([i, j, Math.exp(-2.2 * d * d)]); }
+        var F = Int32Array.from(K, function (q) { return q[1] * nx + q[0]; });
+        return function (k, slot) {
+            var v = P[k]; if (!nat[v]) return null;
+            var ci = k % nx, cj = (k - ci) / nx, S = null, sum = 0, mixd = false;
+            /* most of a room is one sheet all round: a plain read of the neighbours first (the city's million nodes) */
+            if (ci >= R && cj >= R && ci < nx - R && cj < nz - R) { var same = true; for (var f = 0; f < F.length; f++) if (P[k + F[f]] !== v) { same = false; break; } if (same) return null; }
+            for (var q = 0; q < K.length; q++) { var x = ci + K[q][0], y = cj + K[q][1]; if (x < 0 || y < 0 || x >= nx || y >= nz) continue; var u = P[y * nx + x]; if (u !== v) { if (!nat[u]) continue; mixd = true; } (S || (S = {}))[u] = (S[u] || 0) + K[q][2]; sum += K[q][2]; }
+            if (!mixd) return null;
+            var out = []; for (var u2 in S) { var s2 = slot ? (slot[u2] | 0) : +u2; if (s2 > 0 && s2 <= 8) out.push([s2, S[u2] / sum]); }
+            return out;
+        };
+    }
+    function _hqPaintAttrs(geo, P, n, soft) {
         var A = new Float32Array(n * 3), B = new Float32Array(n * 3), C = new Float32Array(n * 3);
-        for (var k = 0; k < n; k++) { var v = P ? P[k] : 0; if (v > 0 && v <= 8) { var q = v - 1, arr = q < 3 ? A : q < 6 ? B : C; arr[k * 3 + (q % 3)] = 1; } }
+        if (soft) for (var ks = 0; ks < n; ks++) { var sh = soft(ks, null); if (!sh) { var vs = P[ks]; sh = (vs > 0 && vs <= 8) ? [[vs, 1]] : []; } for (var qs = 0; qs < sh.length; qs++) { var q1 = sh[qs][0] - 1; (q1 < 3 ? A : q1 < 6 ? B : C)[ks * 3 + (q1 % 3)] = sh[qs][1]; } }
+        else for (var k = 0; k < n; k++) { var v = P ? P[k] : 0; if (v > 0 && v <= 8) { var q = v - 1, arr = q < 3 ? A : q < 6 ? B : C; arr[k * 3 + (q % 3)] = 1; } }
         geo.setAttribute('aPaintA', new THREE.BufferAttribute(A, 3)); geo.setAttribute('aPaintB', new THREE.BufferAttribute(B, 3)); geo.setAttribute('aPaintC', new THREE.BufferAttribute(C, 3));
     }
     /* THE GROUND ZONES (2026-11-16, mondo: "make Hollywood hills a part of disaster city"): a room may say `terrain.zones: [{ x0, z0, x1, z1,
@@ -92211,6 +92269,7 @@ const ThreeRenderer = (function () {
         if (tx * tz <= 1) return null;
         var A = geo.attributes, P = A.position.array, N = A.normal.array, UV = A.uv.array, B = A.aBlend.array, O = A.aAO.array;
         var PA = A.aPaintA ? [A.aPaintA.array, A.aPaintB.array, A.aPaintC.array] : null;   // E3: the painted sheets ride along
+        var softZ = zones ? _hqSoftShares(info) : null;   // THE SOFT GROUND EDGE in a zone's own eight sheets
         var byTile = {};
         for (var q = 0; q < idx.length; q += 6) {   // a quad's six indices: a, c, b, b, c, d (a = its low corner)
             var a = idx[q], ai = a % nx, aj = (a - ai) / nx, key = Math.floor(aj / nT) * tx + Math.floor(ai / nT);
@@ -92231,7 +92290,7 @@ const ThreeRenderer = (function () {
                 pos[dst * 3] = P[src * 3]; pos[dst * 3 + 1] = P[src * 3 + 1]; pos[dst * 3 + 2] = P[src * 3 + 2];
                 nor[dst * 3] = N[src * 3]; nor[dst * 3 + 1] = N[src * 3 + 1]; nor[dst * 3 + 2] = N[src * 3 + 2];
                 uv[dst * 2] = UV[src * 2]; uv[dst * 2 + 1] = UV[src * 2 + 1]; bl[dst * 2] = B[src * 2]; bl[dst * 2 + 1] = B[src * 2 + 1]; ao[dst] = O[src];
-                if (pa && zslot) { var zv = zslot[PP[src]] | 0; if (zv > 0) pa[(zv - 1) / 3 | 0][dst * 3 + (zv - 1) % 3] = 1; }   // THE GROUND ZONES: the node's sheet in the zone's own eight
+                if (pa && zslot) { var zs = softZ ? softZ(src, zslot) : null; if (zs) for (var zsi = 0; zsi < zs.length; zsi++) pa[(zs[zsi][0] - 1) / 3 | 0][dst * 3 + (zs[zsi][0] - 1) % 3] = zs[zsi][1]; var zv = zs ? 0 : zslot[PP[src]] | 0; if (zv > 0) pa[(zv - 1) / 3 | 0][dst * 3 + (zv - 1) % 3] = 1; }   // THE GROUND ZONES: the node's sheet in the zone's own eight
                 else if (pa) for (var pq = 0; pq < 3; pq++) { pa[pq][dst * 3] = PA[pq][src * 3]; pa[pq][dst * 3 + 1] = PA[pq][src * 3 + 1]; pa[pq][dst * 3 + 2] = PA[pq][src * 3 + 2]; }
                 var py = P[src * 3 + 1]; if (py < y0) y0 = py; if (py > y1) y1 = py;
             }
@@ -92969,7 +93028,7 @@ const ThreeRenderer = (function () {
         geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
         geo.setAttribute('aBlend', new THREE.BufferAttribute(blend, 2));
         geo.setAttribute('aAO', new THREE.BufferAttribute(ao, 1));   // THE LIGHT PASS 2.3
-        if (info.paint && info.paint.pal && info.paint.pal.length) _hqPaintAttrs(geo, info.paint.P, nx * nz);   // THE GROUND GRIDS (E3): the painted sheets, one-hot per vertex
+        if (info.paint && info.paint.pal && info.paint.pal.length) _hqPaintAttrs(geo, info.paint.P, nx * nz, _hqSoftShares(info));   // THE GROUND GRIDS (E3): the painted sheets, one-hot per vertex
         geo.setIndex(idx); geo.computeVertexNormals();
         if (_hqSliceDue()) yield;
         info._TM = TS;   // ONE SPRITE PER SQUARE (the sheet, not the model scale) — THE TRIPLANAR CLIFF: the sheet's tile in world units (the uv = pos / TM rule, now on every axis)
@@ -104032,7 +104091,7 @@ const ThreeRenderer = (function () {
                     if (_hq) { _hq.dirty = true; _hqSeatLater(); }
                     /* THE REAL COLLISION (2026-10-06): the model's own triangles replace the footprint (or give a prop that had none its floors and walls) */
                     if (Hrec && cat.woodUnder) { try { _hqGiantWood(g, G, Hrec, y, cat.woodUnder, p.key); } catch (eGw) { console.warn('[HQ] the giant wood', eGw); } }
-                    if (Hrec && _hqMcWants(p, cat, blk, onWall, onCeil, flip, kick, tabletop, mount)) _mcFor(grp, g, blk, { H: Hrec, y: y, need: !blk });
+                    if (Hrec && _hqMcWants(p, cat, blk, onWall, onCeil, flip, kick, tabletop, mount)) _mcFor(grp, g, blk, { H: Hrec, y: y, need: !blk, pose: Array.isArray(p.pose) });
                 }
             };
             /* THE CAR PACK (2026-10-04): a catalogue car with a `pack` pool draws mondo's car pack (a paint picked off the row's
@@ -107257,7 +107316,8 @@ const ThreeRenderer = (function () {
     function _mcFor(grp, root, blk, o) {
         if (typeof window !== 'undefined' && window.EW_HQ_NO_MESH_COLLISION) return;
         var snap, rootM, key;
-        try { root.updateMatrix(); rootM = root.matrix.clone(); snap = _mcSnap(root); if (!snap.length) return; key = _mcKey(snap, rootM); } catch (e) { return; }
+        try { root.updateMatrix(); rootM = root.matrix.clone(); if (o.pose) for (var pq = root.parent; pq && pq !== grp; pq = pq.parent) { pq.updateMatrix(); rootM.premultiply(pq.matrix); }   /* THE POSE: a model laid at an angle collides at that angle (2026-12-24: a heeled boat's hull was walked under, its collider upright and `mid` metres high) */
+            snap = _mcSnap(root); if (!snap.length) return; key = _mcKey(snap, rootM); } catch (e) { return; }
         var waiter = { grp: grp, blk: blk, H: o.H, y: o.y, need: !!o.need };
         if (Object.prototype.hasOwnProperty.call(_mcCache, key)) { _mcAttach(waiter, _mcCache[key]); return; }
         for (var i = 0; i < _mcJobs.length; i++) if (_mcJobs[i].key === key) { _mcJobs[i].wait.push(waiter); return; }

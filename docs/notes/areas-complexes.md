@@ -16856,6 +16856,19 @@ The whole Ley Line of the approved height plan stands now (the pilot's west half
   find-softlocks still lists 4 small traps, all in Babel's half and older than this. The great stair's side-wall squares follow the stair's height (else the stair's edge reads as a 14 m crevice).
 - Perf (cloud, WebGPU, plaza, one run each, about 30 % noise): 53.8 FPS before, 45.4 after; pictures 280 MB before, 312 MB after.
 
+## THE ROADS AND TRAILS, THE SIGHTS (2026-12-24, mondo picked "Build all of it" on the plan)
+- Plan, trial pictures, before / after: `/mnt/project-files/roads-rebuild/`. Models already in the game only; no new texture. Every way out, resident, find and place on the way stays.
+- **THE SOFT GROUND EDGE** (every outdoor room, no data): rendering-loading-perf.md, same name.
+- **THE HOOKS** (`docs/areas/routes/<ID>.js`, squares in each header): R11 the stone causeway one level over the reed flats (two sphinxes, a platform, steps to the marsh, a king on a stone court);
+  R10 the camper's lay-by, the beached trawler (6 x 2 squares), the lookout rock two levels up, two red rocks with the road between them; R5 snow with a gravel trail, the whale's ribs, the frozen lake, two ice
+  towers; L6 the beck and its bridge, the warming hut, the foot of the piste; R8 the ranch gate, the windpump, the oil field, telegraph poles.
+- **THE ROUTE KIT, NEW** (bake-route.js): `ctx.level(sx0, sy0, sx1, sy1, h0, h1, axis)` = whole squares at a height, sides straight up (turns on `cells.sheer`), or a ramp along `axis`; a spec's `cliff` = the sheet of
+  its steep sides; a spec's `keep: [[x0, y0, x1, y1] ...]` = the squares its hook builds on, so the places on the way stand clear of them; south-kit.js `place(ctx, id, sx, sy)` = one of the places set down by hand.
+  Giza's side: R11 now has `spawnOnPath`, so its bake needs no hand repair any more.
+- `flat(sx0, sy0, sx1, sy1, h, m)` eases land to one height (the marsh under the causeway); a spec's `spawnOnPath: true` keeps the arrival square on the path when the hook's clearing would move it (R11, L6).
+- **MEASURED** (same spots, old room | new, draws a frame, WebGL): R11 619 | 548, 390 | 339, 448 | 403; R10 285 | 269, 606 | 576; R5 752 | 732, 413 | 405; L6 240 | 307 (the bridge), 176 | 160; R8 704 | 724, 494 | 464. WebGPU memory on R11: 205 MB textures + 61 MB buffers, was 202 + 65.
+- **A LAID MODEL IS SOLID AS IT LIES** (three-renderer.js `_mcFor`, `o.pose`): a row with `pose` that blocks (the heeled trawler, the Sewers' tipped metro car; Antarctica's Spaceship is `noBlock`) had its mesh collider upright and `mid` metres too high, so its hull was walked under. The collider now takes the pose.
+
 ## THE FROZEN SEA + PIRATES' COVE, REBUILT (2026-12-24, story area 11; mondo picked "Build all of it" on the plan + mock-ups)
 Plan page https://claude.ai/artifact/DFCpbzouaeDkPzip92og18; files, concepts and the raw Meshy models: `/mnt/project-files/frozen-sea-pirates-cove/`. It replaces `growCove` / `growFrozen`.
 - **WHERE IT IS WRITTEN**: `docs/areas/beach/frozen.js` and `docs/areas/beach/cove.js`, a letter a 3.5 m square (`plan` = squares + heights, `dress` = what stands there, `air`). `bake-beach.js`
