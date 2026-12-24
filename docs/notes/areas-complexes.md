@@ -16639,9 +16639,25 @@ green) writes `giant_tree.glb` (39.5k wood + 36.3k leaf triangles) and `giant_tr
   walker; leaves and moss never. A row's `sunk: true` = its `y` is the height of the model's LOWEST point from the room's floor, whatever ground is there.
 - NEW MODELS: five by Meshy (`bug_*`: ant mound, cocoon, comb, curled leaf, lily pad), five in code (`giant_log`, `giant_grass_1/2`, `giant_fern`, `giant_web`: bake-giant-tree.py).
 - An insect's catalogue size is its `span`: a row's `h` does nothing on it (the tool turns `h` into `span` for such keys).
+- NOT YET: the way in is a closed glow until step 4 (trunk hall + nest); the anthill's own way down opens with it. No people, no fights: the bugs move in at step 6, when the
+  desert's old colony goes.
+
+## ANTARCTICA REBUILT, PLAN 4 (2026-12-24, owner side, thread "Rebuild Antarctica's visuals"; mondo picked "Build all of it" on the plan page)
+Room `site_prebuilt_antarctica_plots`, same 72 x 72 squares, same doors, landings, people and finds. Tool order: `node docs/plans/world-zones/draw-antarctica.js` (the plan + layout.json; never pipe it into `head`), then `node bake-antarctica.js`.
+- **THE ICE WALL is 70 m** (top 89.25): two tiers, rows 10-17 under, rows 10-12 over. The old walk is the ledge at 54.25, rows 13-16. Its look = Meshy slabs and towers (`ant_ice_slab`, `_ledge`, `ant_ice_tower`), `slab(kind, at, line, out, w, y0, h, proud)` in `districts/room.js`. The mass square behind a slab LEANS BACK from the square line (K in the wall's body), so the slab's face stands on the line itself and the neighbour square is whole. A tower's head stays under the ledge (it reaches in under the walk); towers block nothing of their own, their squares are solid ground.
+- **THE WINDOW** (squares 37-39, rows 10-12) looks from the ledge down on the ship. The lower north slabs stop under its floor.
+- **THE WALL RUNS ON** past both ends: `terrain.edges.w/e.hold: 40` (three-renderer.js, the edge land keeps the height of an edge higher than 40 m) + nine great slabs a side. `bare` now also works on a `snow` side: no pines.
+- **THE BLUE CANYON**: floor 3.5 m, 5 to 7 squares wide, two stairs (two squares wide), the Plank, the Ice Bridge and the Snow Bridge overhead; blue lamps with no body on the floor.
+- **THE SPACESHIP** (`ant_spaceship`, his own model, 68 m): a prop row's new `pose: [rx, ry, rz]` + `mid` (THE POSE, three-renderer.js) lays any model at any angle about its middle. Checked against the model's points: nothing under 8 m over the way to the Collar. The two hull vaults are gone; the Collar door did not move.
+- **THE SHORE**: the red icebreaker in a dock cut in the ice (`ant_icebreaker`), bergs, one with a way through two squares wide (`ant_iceberg_arch`), black peaks (`ant_black_peak`), seracs.
+- **AIR + SKY**: air kind `drift` (loose snow, knee high); `shell.sky.aurora: true` (THE AURORA, up at dusk with the night lamps); data.js `HQ_WORLD_CLOCK.lowSun` = a room's own noon height of the sun (24 degrees here).
+- Ground sheet `calm_glacier` (own picture, `Assets/world/terrain/calm/calm_glacier_2.png` + its compressed twin). The pads are packed snow with steel grating by the doors.
+
+
 - THE WAYS IN (step 4): the arch in the trunk (door `gate`) and the hole at the great mound's foot (door `hill`; the mound is `sunk` 4.15 m so its own hole stands on the ground).
 - THE BATTLE GRID (mondo 12-24): every solid thing stands on whole 3.5 m squares (1 x 1, 2 x 2, the great mound 5 x 5), moved there by the tool; `terrain.fieldOut` names them.
 - NOT YET: no people, no fights: the bugs move in at step 6, when the desert's old colony goes.
+- FIGHTS stand on the room's own ground: the sea row carries `field: true` (without it a room with a sea plane falls back to a made-up board). Checked 12-24 with a real fight at 30,-46.
 
 ## THE GIANT TREE, THE INSIDE (2026-12-24, step 4 of the Bug Colony's own zone; mondo picked "Yes, build the inside")
 - ROOM `site_prebuilt_fairy_forest_nest` (hub `bugs`): the hall in the trunk (hollow, a high way winding up the wood, a shaft in its floor) and the ant nest under it, y 42 at
@@ -16696,6 +16712,24 @@ The same room id, `site_prebuilt_heaven_plots`; the height plan he liked on 11-2
 - **MOVED, NOT CUT:** every person, line, find, link and the three doors. 14 loose Greek columns and 16 castle tower props are now drawn as
   part of the white buildings; nothing else of the old room is missing.
 - After a change: `node bake-afterlife.js`, `node bake-map.js site_prebuilt_heaven_plots`, then `find-softlocks.js` + `find-doors.js`.
+
+## THE FLYING DUTCHMAN, BELOW DECK (2026-12-24, mondo picked "Build it as drawn")
+- ONE ROOM `site_prebuilt_revenge_below` (part `below`) stands for the three old ones (`_gundeck`, `_cabin`, `_hold`: `DOOR_HQ.retired`, their rows kept): great cabin 4 x 5, gun deck 9 x 7, crew
+  berth 4 x 5, one floor down the hold 11 x 5 (its after part under water), an open hatch with a stair between them. No loading between decks. Written by `node bake-dutchman.js` (its header has the
+  squares and the heights; it stops when a place is not reached or the walk leaves the hull), then `node bake-map.js site_prebuilt_revenge_below`.
+- THE WOODWORK is drawn only: `python3 -I bake-dutchman-kit.py <sheets dir> <out dir>` (plain Python) writes nine `dut_*` GLBs (R2 `Assets/world/kits/dutchman/`) + `docs/areas/dutchman/kit.json`; what
+  the walker and a fight meet are ghost walls on the square lines. The hull's curve, its ribs (one a square line) and the stern windows stand outside the squares.
+- EVERY SOLID THING FILLS WHOLE SQUARES (`fill`), and NOTHING THAT STANDS IS TALLER THAN 1.98 m: a fight under a deck cuts the picture 2 m over the feet (THE FIXED CUT), and a taller gun, anchor or
+  crate is sliced open there and shows its black inside.
+- NO SQUARE OUTSIDE THE HULL (`out`): a fight's board is cut from the whole room, sea and all, so the squares outside are filled to 3 m over the deck. Without it fighters were seated on the sea bed.
+- `open: true` (not a closed box) because a box shell's own walls would hide the hull's curve. So `shell.suns` do nothing here: the light is `light_glow` props (the lamp grid, WebGPU).
+- THE MAIN DECK: same size, squares and arena picks. The four 3.5 m boxes are the same block rows as ghosts, with eight crates each and `dut_lashing` over them. Two boats, rope and barrels stand off the
+  arena squares. THE CAPTAIN'S SKYLIGHT was at y 3 under the 7 m poop since the room was doubled (you came up inside the deck): y 7 now.
+- A fight's squares: what is not the ship's (and the mast's square) is out by the room's own word (`terrain.fieldOut`, written by the bake). A filled square alone is a ledge of three levels at most: move squares showed over the sea.
+- NOT EXPLAINED: four cloud Firefox runs (WebGPU on the software card) never reached the battle after the strike; seven later runs, three of them under load, all did. `playtest_handover.js` now prints the strike's answer and, 20 s on with no fight, the state + a picture (`no_fight`).
+- `find-softlocks.js` still names two crevices, one dip and eight slots below deck: the first three are floor beside cargo, the slots are the stairs' own edges; all are walked out of.
+- Memory (cloud Firefox, WebGPU, textures): the old rooms 118 / 122 / 89 MB one at a time, the whole ship 226 MB; draws a frame 151 / 163 / 106 against 452.
+- `links.natatorium_dutchman` was dead at both ends before this change; its Dutchman end names the new bilge.
 
 ## BABEL, THE HOLLOW TOWER (2026-12-24, the Ley Line / Babel / Technoticlan rebuild, step 1; mondo picked "Yes, but the tower first")
 - Why: he agreed the area looked weak and asked for rebuilds that "fit neatly in the grid" (curves are fine). Plan + mock-ups + stand-in code: `/mnt/project-files/leyline-babel-rebuild/`.

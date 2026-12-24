@@ -25,11 +25,11 @@ Where each model STANDS (which map, room, spell) is MODEL_INDEX.md; this file is
 | MakeHuman parts, baked by Claude in Blender | yes (parts) | 20 |
 | mondo's own model | yes | 1 |
 | mondo's own model, texture by Meshy AI (Retexture on his UVs) | yes (mesh) | 2 |
-| Meshy AI | no | 1463 |
+| Meshy AI | no | 1473 |
 | Meshy AI, reworked by Claude | no | 46 |
 | Claude in Blender | no | 105 |
 | Claude in code (three.js, no file) | no | 116 |
-| Built by Claude in code (a bake tool writes the file) | no (pack bark picture) | 40 |
+| Built by Claude in code (a bake tool writes the file) | no (pack bark picture) | 49 |
 | Motion capture (real actors), cut into loops by Claude | yes (motion) | 2 |
 | **UNSORTED** (no SOURCES row yet) | ? | 7 |
 
@@ -1744,7 +1744,7 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | home_yellow_iron | `Assets/world/packs/aquicor_psx_home_interior/home_yellow_iron.glb` | Asset pack | PSX Low-Poly Home Interior Props Pack · AQUICOR (CGTrader) · bought by mondo, the pack README's licence: personal + commercial use and changes allowed, no redistributing or repackaging the assets as-is (some pictures derived from modified Freepik resources) · 323 pieces cut out of the pack's one GLB by bake-home-pack.py, meshes and pictures unchanged |
 | home_yellow_small_square_soap_bar_01 | `Assets/world/packs/aquicor_psx_home_interior/home_yellow_small_square_soap_bar_01.glb` | Asset pack | PSX Low-Poly Home Interior Props Pack · AQUICOR (CGTrader) · bought by mondo, the pack README's licence: personal + commercial use and changes allowed, no redistributing or repackaging the assets as-is (some pictures derived from modified Freepik resources) · 323 pieces cut out of the pack's one GLB by bake-home-pack.py, meshes and pictures unchanged |
 
-### Meshy AI (mondo) — Meshy AI (300)
+### Meshy AI (mondo) — Meshy AI (301)
 
 | catalogue key | file (R2 bucket path) | made by | source |
 | --- | --- | --- | --- |
@@ -1752,6 +1752,7 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | ancient_walkway | `Assets/world/props/meshy/Meshy_AI_ancient_walkway_0917035609_texture.glb` | Meshy AI | Meshy AI (mondo) |
 | ancient_well | `Assets/world/props/meshy/Meshy_AI_an_ancient_well_0922010024_texture.glb` | Meshy AI | Meshy AI (mondo) |
 | angel_statue | `Assets/world/props/meshy/Meshy_AI_angel_statue_0917035332_texture.glb` | Meshy AI | Meshy AI (mondo) |
+| ant_spaceship | `Assets/world/props/meshy/Meshy_AI_spaceship_0727195825_texture.glb` | Meshy AI | Meshy AI (mondo) |
 | arrow | `Assets/fx/spell_props/Meshy_AI_arrow_0713025846_texture.glb` | Meshy AI | Meshy AI (mondo) |
 | astronaut | `Assets/world/props/meshy/Meshy_AI_dead_astronaut_0912231349_texture.glb` | Meshy AI | Meshy AI (mondo) |
 | babel_crane | `Assets/world/props/meshy/Meshy_AI_a_scaffold_crane_0912231516_texture.glb` | Meshy AI | Meshy AI (mondo) |
@@ -3749,6 +3750,21 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | ship_nordic | `Assets/world/props/meshy/ships/ship_nordic.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology low poly; THE ALIEN SHIPS, one per alien race, mondo OK on every piece 2026-11-20; originals in project files alien-ships/) |
 | ship_reptilian | `Assets/world/props/meshy/ships/ship_reptilian.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology low poly; THE ALIEN SHIPS, one per alien race, mondo OK on every piece 2026-11-20; originals in project files alien-ships/) |
 
+### Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d low poly, the ice sheets then brightened: the `_2` files are the ones in the game; ANTARCTICA REBUILT, mondo 2026-12-24 "Build all of it"; originals in project files antarctica-rebuild/models/) — Meshy AI (10)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| ant_black_peak | `Assets/world/props/meshy/antarctica/black_peak.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d low poly, the ice sheets then brightened: the `_2` files are the ones in the game; ANTARCTICA REBUILT, mondo 2026-12-24 "Build all of it"; originals in project files antarctica-rebuild/models/) |
+| ant_ice_bridge | `Assets/world/props/meshy/antarctica/ice_bridge_2.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d low poly, the ice sheets then brightened: the `_2` files are the ones in the game; ANTARCTICA REBUILT, mondo 2026-12-24 "Build all of it"; originals in project files antarctica-rebuild/models/) |
+| ant_ice_slab | `Assets/world/props/meshy/antarctica/ice_slab_2.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d low poly, the ice sheets then brightened: the `_2` files are the ones in the game; ANTARCTICA REBUILT, mondo 2026-12-24 "Build all of it"; originals in project files antarctica-rebuild/models/) |
+| ant_ice_slab_ledge | `Assets/world/props/meshy/antarctica/ice_slab_ledge_2.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d low poly, the ice sheets then brightened: the `_2` files are the ones in the game; ANTARCTICA REBUILT, mondo 2026-12-24 "Build all of it"; originals in project files antarctica-rebuild/models/) |
+| ant_ice_slab_wide | `Assets/world/props/meshy/antarctica/ice_slab_wide_2.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d low poly, the ice sheets then brightened: the `_2` files are the ones in the game; ANTARCTICA REBUILT, mondo 2026-12-24 "Build all of it"; originals in project files antarctica-rebuild/models/) |
+| ant_ice_tower | `Assets/world/props/meshy/antarctica/ice_tower_2.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d low poly, the ice sheets then brightened: the `_2` files are the ones in the game; ANTARCTICA REBUILT, mondo 2026-12-24 "Build all of it"; originals in project files antarctica-rebuild/models/) |
+| ant_iceberg_arch | `Assets/world/props/meshy/antarctica/iceberg_arch_2.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d low poly, the ice sheets then brightened: the `_2` files are the ones in the game; ANTARCTICA REBUILT, mondo 2026-12-24 "Build all of it"; originals in project files antarctica-rebuild/models/) |
+| ant_iceberg_flat | `Assets/world/props/meshy/antarctica/iceberg_flat_2.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d low poly, the ice sheets then brightened: the `_2` files are the ones in the game; ANTARCTICA REBUILT, mondo 2026-12-24 "Build all of it"; originals in project files antarctica-rebuild/models/) |
+| ant_icebreaker | `Assets/world/props/meshy/antarctica/icebreaker.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d low poly, the ice sheets then brightened: the `_2` files are the ones in the game; ANTARCTICA REBUILT, mondo 2026-12-24 "Build all of it"; originals in project files antarctica-rebuild/models/) |
+| ant_serac | `Assets/world/props/meshy/antarctica/serac_2.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d low poly, the ice sheets then brightened: the `_2` files are the ones in the game; ANTARCTICA REBUILT, mondo 2026-12-24 "Build all of it"; originals in project files antarctica-rebuild/models/) |
+
 ### Farm / zoo animals (mondo's upload) — Asset pack (author not recorded yet) (10)
 
 | catalogue key | file (R2 bucket path) | made by | source |
@@ -3793,6 +3809,20 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | leaf_window_large | `Assets/world/hq/models/DOOR WITH LARGE WINDOW.glb` | Asset pack (author not recorded yet) | Door leaves (mondo's upload, author not recorded) |
 | leaf_window_medium | `Assets/world/hq/models/DOOR WITH MEDIUM WINDOW.glb` | Asset pack (author not recorded yet) | Door leaves (mondo's upload, author not recorded) |
 | leaf_wooden | `Assets/world/hq/models/Wooden Door.glb` | Asset pack (author not recorded yet) | Door leaves (mondo's upload, author not recorded) |
+
+### The Flying Dutchman's woodwork (hull ribs, beams, bulkheads, stern windows, hatch, mast, hammock, cargo ropes): written by Claude in plain Python, no Blender (bake-dutchman-kit.py, mondo's OK 2026-12-24), in the game's own wood sheets — Built by Claude in code (a bake tool writes the file) (9)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| dut_bulkheads | `Assets/world/kits/dutchman/dut_bulkheads.glb` | Built by Claude in code (a bake tool writes the file) | The Flying Dutchman's woodwork (hull ribs, beams, bulkheads, stern windows, hatch, mast, hammock, cargo ropes): written by Claude in plain Python, no Blender (bake-dutchman-kit.py, mondo's OK 2026-12-24), in the game's own wood sheets |
+| dut_cabin | `Assets/world/kits/dutchman/dut_cabin.glb` | Built by Claude in code (a bake tool writes the file) | The Flying Dutchman's woodwork (hull ribs, beams, bulkheads, stern windows, hatch, mast, hammock, cargo ropes): written by Claude in plain Python, no Blender (bake-dutchman-kit.py, mondo's OK 2026-12-24), in the game's own wood sheets |
+| dut_hammock | `Assets/world/kits/dutchman/dut_hammock.glb` | Built by Claude in code (a bake tool writes the file) | The Flying Dutchman's woodwork (hull ribs, beams, bulkheads, stern windows, hatch, mast, hammock, cargo ropes): written by Claude in plain Python, no Blender (bake-dutchman-kit.py, mondo's OK 2026-12-24), in the game's own wood sheets |
+| dut_hatchway | `Assets/world/kits/dutchman/dut_hatchway.glb` | Built by Claude in code (a bake tool writes the file) | The Flying Dutchman's woodwork (hull ribs, beams, bulkheads, stern windows, hatch, mast, hammock, cargo ropes): written by Claude in plain Python, no Blender (bake-dutchman-kit.py, mondo's OK 2026-12-24), in the game's own wood sheets |
+| dut_hold | `Assets/world/kits/dutchman/dut_hold.glb` | Built by Claude in code (a bake tool writes the file) | The Flying Dutchman's woodwork (hull ribs, beams, bulkheads, stern windows, hatch, mast, hammock, cargo ropes): written by Claude in plain Python, no Blender (bake-dutchman-kit.py, mondo's OK 2026-12-24), in the game's own wood sheets |
+| dut_lashing | `Assets/world/kits/dutchman/dut_lashing.glb` | Built by Claude in code (a bake tool writes the file) | The Flying Dutchman's woodwork (hull ribs, beams, bulkheads, stern windows, hatch, mast, hammock, cargo ropes): written by Claude in plain Python, no Blender (bake-dutchman-kit.py, mondo's OK 2026-12-24), in the game's own wood sheets |
+| dut_mast | `Assets/world/kits/dutchman/dut_mast.glb` | Built by Claude in code (a bake tool writes the file) | The Flying Dutchman's woodwork (hull ribs, beams, bulkheads, stern windows, hatch, mast, hammock, cargo ropes): written by Claude in plain Python, no Blender (bake-dutchman-kit.py, mondo's OK 2026-12-24), in the game's own wood sheets |
+| dut_overhead | `Assets/world/kits/dutchman/dut_overhead.glb` | Built by Claude in code (a bake tool writes the file) | The Flying Dutchman's woodwork (hull ribs, beams, bulkheads, stern windows, hatch, mast, hammock, cargo ropes): written by Claude in plain Python, no Blender (bake-dutchman-kit.py, mondo's OK 2026-12-24), in the game's own wood sheets |
+| dut_sides | `Assets/world/kits/dutchman/dut_sides.glb` | Built by Claude in code (a bake tool writes the file) | The Flying Dutchman's woodwork (hull ribs, beams, bulkheads, stern windows, hatch, mast, hammock, cargo ropes): written by Claude in plain Python, no Blender (bake-dutchman-kit.py, mondo's OK 2026-12-24), in the game's own wood sheets |
 
 ### THE INTERNET ICONS: a flat icon traced + extruded in code by Claude (cv2 + trimesh); icons from the SunGraphica Minimal Game Icons pack (envelope, speech bubble, folder, heart, like; credit SunGraphica) and Phosphor Icons (pointer, document, picture, bell; MIT) — Built by Claude in code (a bake tool writes the file) (9)
 

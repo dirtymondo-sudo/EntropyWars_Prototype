@@ -3290,6 +3290,10 @@ pick a clip no other unit idles on. Idle_10 stays only as the creator's "Brawler
 victory `vicStance`. The libs 5/6/7/9 headers still say "creator picks only": that was the 11-05 rule for defaults, this ask overrides it
 for these units. Proof: the Party Builder stage (EWCharViewer) of every unit, 12-08.
 
+## ANTARCTICA'S MESHY PIECES (2026-12-24)
+Ten `ant_*` rows (group "Meshy props · Antarctica"), files `Assets/world/props/meshy/antarctica/`: ice slab, slab with a ledge, wide slab, round tower, ice bridge, serac, flat berg, arch berg (all `_2` = the recoloured, brighter copies), black peak, red icebreaker. `ant_spaceship` = his own ship model with a pose. Originals: project files `antarctica-rebuild/models/`. Slabs, towers and bridges are looks over solid ground (`mesh: false`): stand solid squares under them.
+
+
 ## THE MOLTEN MAPS SCI-FI PACK (2026-12-24)
 CC0, by Moltenbolt; 136 pieces on one small shared colour sheet, 4 m modules (x 0.875 = our 3.5 m square). 16 of them are in the game as `mlt_*` (catalogue group
 'Molten Maps Sci-Fi pack', bucket `Assets/world/packs/moltenmaps_scifi/`), art unchanged, written by `node bake-molten.js <gtlf folder> <out dir>`, first used in the Spaceship.
