@@ -16799,7 +16799,9 @@ The whole Ley Line of the approved height plan stands now (the pilot's west half
   `noTree` lists live in Y-room.js. bake-leylines.js: a slab counts as walked in the reach check; a mass corner beside the bed is level with it or at least 1.1 m up.
 - Babel's four little traps (inner corners of the round terraces) closed the same way (`shutAt` in bake-leylines.js).
 - **A prop's `face` counts from the NORTH, clockwise** (0 = the model's +Z looks north, 180 = south): Y-room.js `S()` turns it.
-CHECKS
+- **WALKERS (three-renderer.js):** a person's path search refuses a stop on another piece of the nav grid at once (`_hqNavPieces`) and keeps its lists between searches: it cost 30-57 ms a time in this room (cloud). Every room gets it.
+- Checked 12-24: every named place reached from the door (23 spots), find-softlocks.js 0 traps and 0 crevices, 3 doors clear, find-doors.js 0 closed, fights with the move squares showing in the ring, at the watch tower, on the Flat and under the West Mouth's gate;
+  cloud WebGPU 47.9 FPS (46.0 before), pictures 149 -> 194 MB. NOT checked: his PC, an online guest's view.
 
 ## TENOCHTITLAN, THE PAINTED CITY (2026-12-24, the Ley Line / Babel / Tenochtitlan rebuild, step 2; mondo picked "Yes, build Tenochtitlan")
 - His word on the look: "techoticlan is a typo, not meant to be techno": the real Aztec city. Paint (red, turquoise, ochre, cream), fire the only light; never neon, a screen, a gear or a machine. Ids keep the

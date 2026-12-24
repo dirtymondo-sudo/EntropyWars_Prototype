@@ -103681,9 +103681,9 @@ const HQ_CATALOGUE_ALL = {
     ley_gate: { file: 'world/landmarks/leyline/ley_gate.glb', base: 'asset', h: 17.6, foot: 0, trunk: false, mesh: false, group: 'The Ley Line' },   // two legs on the squares either side of the bed
     ley_gate_low: { file: 'world/landmarks/leyline/ley_gate_low.glb', base: 'asset', h: 13.1, foot: 0, trunk: false, mesh: false, group: 'The Ley Line' },   // no second stone
     ley_gate_broken: { file: 'world/landmarks/leyline/ley_gate_broken.glb', base: 'asset', h: 15.2, foot: 0, trunk: false, mesh: false, group: 'The Ley Line' },   // one leg snapped
-    ley_gate_great: { file: 'world/landmarks/leyline/ley_gate_great.glb', base: 'asset', h: 18.6, foot: 0, trunk: false, mesh: false, group: 'The Ley Line' },   // the mouths: legs three squares off the middle
-    ley_pillar_a: { file: 'world/landmarks/leyline/ley_pillar_a.glb', base: 'asset', h: 16, foot: 0, trunk: false, mesh: false, group: 'The Ley Line' },   // 1 square; looks along +X
-    ley_pillar_b: { file: 'world/landmarks/leyline/ley_pillar_b.glb', base: 'asset', h: 14.7, foot: 0, trunk: false, mesh: false, group: 'The Ley Line' },
+    ley_gate_great: { file: 'world/landmarks/leyline/ley_gate_great.glb', base: 'asset', h: 18.6, foot: 0, trunk: false, group: 'The Ley Line' },   // the mouths: legs three squares off the middle
+    ley_pillar_a: { file: 'world/landmarks/leyline/ley_pillar_a.glb', base: 'asset', h: 16, foot: 0, trunk: false, group: 'The Ley Line' },   // 1 square; looks along +X
+    ley_pillar_b: { file: 'world/landmarks/leyline/ley_pillar_b.glb', base: 'asset', h: 14.7, foot: 0, trunk: false, group: 'The Ley Line' },
     ley_bed: { file: 'world/landmarks/leyline/ley_bed.glb', base: 'asset', h: 1, foot: 0, trunk: false, mesh: false, group: 'The Ley Line' },   // 4 squares of the bed of light, 2 wide
     ley_bed_1: { file: 'world/landmarks/leyline/ley_bed_1.glb', base: 'asset', h: 0.9, foot: 0, trunk: false, mesh: false, group: 'The Ley Line' },   // 1 square of it
     ley_wall_1: { file: 'world/landmarks/leyline/ley_wall_1.glb', base: 'asset', h: 2.6, foot: 0, trunk: false, mesh: false, group: 'The Ley Line' },   // 1 square of the cut, one level
@@ -103691,7 +103691,7 @@ const HQ_CATALOGUE_ALL = {
     ley_ring_floor: { file: 'world/landmarks/leyline/ley_ring_floor.glb', base: 'asset', h: 0.3, foot: 0, trunk: false, mesh: false, group: 'The Ley Line' },   // 9 x 9 squares, walked over
     ley_watch_tower: { file: 'world/landmarks/leyline/ley_watch_tower.glb', base: 'asset', h: 9.2, foot: 0, trunk: false, mesh: false, group: 'The Ley Line' },   // 2 x 2 squares + its flight of 3
     ley_niche: { file: 'world/landmarks/leyline/ley_niche.glb', base: 'asset', h: 4.4, foot: 0, trunk: false, mesh: false, group: 'The Ley Line' },   // a shrine, 1 square
-    ley_rest_house: { file: 'world/landmarks/leyline/ley_rest_house.glb', base: 'asset', h: 5, foot: 0, trunk: false, mesh: false, group: 'The Ley Line' },   // 3 x 3 squares, walked into from the west
+    ley_rest_house: { file: 'world/landmarks/leyline/ley_rest_house.glb', base: 'asset', h: 5, foot: 0, trunk: false, group: 'The Ley Line' },   // 3 x 3 squares, walked into from the west
     ley_beam: { file: 'world/landmarks/leyline/ley_beam.glb', base: 'asset', h: 46, foot: 0, trunk: false, mesh: false, group: 'The Ley Line' },   // the shaft of light over the ring
     giant_tree_far: { file: 'world/nature/flora/giant_tree_far.glb', base: 'asset', h: 182, foot: 26, group: 'The Bug Colony' },
     coin_telescope: { file: 'world/props/meshy/wishlist/coin_telescope.glb', base: 'asset', h: 1.5, foot: 0.32, rect: { hw: 0.52, hd: 0.32 }, block: true, group: 'Meshy props · wish list · House' },   // A coin operated sightseeing binocular viewer on a post; 1.05 x 1.5 x 0.64 m (w x h x d)
