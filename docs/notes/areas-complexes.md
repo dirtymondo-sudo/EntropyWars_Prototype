@@ -16692,3 +16692,21 @@ Room `site_prebuilt_antarctica_plots`, same 72 x 72 squares, same doors, landing
 - FIXED ON THE WAY, every room: (1) a copied room's looks already wore the cut's planes at rest, so the fight's cut did nothing and the roof stayed on (`_cutScan`);
   (2) a door plate's text standing in the lens threw an error every frame (`_occApplyFade`: troika text fades by its own opacities now).
 - PROBE TRAP: in playtest_city.js leave the mouse where it starts and the battle camera pans off the fighters (the pointer is at the screen's edge); give a `mouse` step first.
+
+## BABEL, THE HOLLOW TOWER (2026-12-24, the Ley Line / Babel / Technoticlan rebuild, step 1; mondo picked "Yes, but the tower first")
+- Why: he agreed the area looked weak and asked for rebuilds that "fit neatly in the grid" (curves are fine). Plan + mock-ups + stand-in code: `/mnt/project-files/leyline-babel-rebuild/`.
+  Step 2 (Technoticlan) and step 3 (the Line) wait for his look at this one.
+- **THE TOWER** (`bake-babel.py`, numpy, no Blender: `python3 bake-babel.py <dir with the Horror_* sheets> <out>`; never pipe it into `head`): `babel_tower.glb` 0..130 m (two round terraces, the
+  drum of eleven tiers with real see-through arches, a ramp winding round it, a gate house in the west, the hall), `babel_crown.glb` (the unfinished top, stands at y 130), `babel_clouds.glb`,
+  `babel_kiln.glb` (7 x 7 squares), `babel_brick_stack.glb` (3 x 2), `babel_tower_far.glb` (the horizon's light copy, crown and clouds in it), + `babel_guardian.glb` (Meshy, the winged bull;
+  its sheet toned to the sand). The tints are baked into the models' OWN small sheet copies (the game ignores a prop's material colour); the originals are untouched.
+  Clouds = cards both sides by hand, material `ewcloud_*` (see-through, writes no depth, throws no shadow). R2 `Assets/world/landmarks/babel/`.
+- **THE GRID RULE**: `docs/areas/leylines/babel-foot.json` (written by the tool) = every square of the tower: walked at a whole level, or solid. A square a round wall touches is solid and wears a
+  plinth or a parapet. A round terrace needs FOUR squares (three leaves broken bits). `districts/T.js` lays them with `ctx.sq(x, y, h, solid, low)`; proof = a fight on terrace 1 with the move squares showing.
+- **THE SHEER SQUARES** (data.js hqTerrainCompile, `terrain.slope.cells.sheer`): in a room with own squares a step of over a metre stands ON the line between two squares (the field used to lean
+  half a square out, through the round walls). `cells.low` (a byte a square) = a model draws this square's floor: the ground under it is drawn at the room's floor, the walk and a fight read the true height.
+- **A FLIGHT OVER OWN SQUARES**: a `ramp` row's h0 / h1 are ADDED to the squares its ends touch: 0, 0 from a level 0 square to a level 4 one = a stair to the terrace. (0, 7 made it twice as steep and nobody could climb it.)
+- **IN A FIGHT** a prop with `woodUnder` (a walk-in giant) is never faded whole (its floor went with it): it is opened round the fighters by THE WINDOWED BLOCKERS.
+- **THE HOIST** in the hall: a bridge `mover` with `look: 'cage', wood: true`, 24 s up to the lookout at 130.2 m; four ghost walls keep you on it. Two hidden decks cross the gate's passage on both terraces.
+- **THE HORIZON**: data.js `HQ_VISTAS.weenies` `babel_tower_far` at world plot 33, 30.5, within 1,500 m, `hubs: ['desert', 'ley']` (new word: only these zones see it). It stands at the end of the Ley Line.
+- Residents, finds, doors and links as before; the old square tower, its ziggurat stairs and the old houses' places are gone from T.js.
