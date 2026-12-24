@@ -150,6 +150,8 @@ const SOURCES = [
     // THE PSX GRAVEYARD PACK (2026-11-15): BlenderVoyage's pack (mondo's upload), each piece cut into its own GLB (data.js HQ_CATALOGUE_GRAVEYARD)
     { re: /Assets\/world\/packs\/blendervoyage_graveyard\//, how: 'PACK', src: 'PSX Halloween Graveyard (free version) · BlenderVoyage · the pack page\'s licence (each piece cut out of the pack\'s one GLB, unchanged)' },
     { re: /Assets\/christmas\//, how: 'PACK', src: 'Christmas pack · Elbolilloduro' },
+    // THE MOLTEN MAPS SCI-FI PACK (2026-12-24): the Spaceship's inside (bake-molten.js; data.js HQ_CATALOGUE_ALL `mlt_*`)
+    { re: /Assets\/world\/packs\/moltenmaps_scifi\//, how: 'PACK', src: 'Molten Maps SciFi Asset Pack · Moltenbolt · CC0 · each piece written to its own GLB by bake-molten.js, art unchanged' },
     // THE MILITARY VEHICLES PACK (2026-11-30): mondo's upload for Area 51 + the General's air strikes, each vehicle its own GLB (bake-military-pack.py; data.js HQ_CATALOGUE_ALL `mil_*`)
     { re: /Assets\/world\/packs\/bitsoft_military_vehicles\//, how: 'PACK', src: 'Military Vehicles · BitSoft (fab.com / itch.io / cgtrader) · bought by mondo; the readme\'s licence: personal and commercial use, no resale as an asset · each vehicle written out of the pack\'s one .blend as its own GLB by bake-military-pack.py (nose to +Z, wheels at y 0; meshes and pictures unchanged; rotors and the turret kept as their own nodes)' },
     // THE PSX FLORIDA BEACHFRONT PACK (2026-11-30): mondo's upload for the Beach and the shores, the free sampler's 15 pieces (bake-florida-pack.js; data.js HQ_CATALOGUE_ALL `fl_*`)

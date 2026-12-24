@@ -19,16 +19,16 @@ Where each model STANDS (which map, room, spell) is MODEL_INDEX.md; this file is
 
 | made by | human-made? | count |
 | --- | --- | --- |
-| Asset pack | yes | 1911 |
+| Asset pack | yes | 1928 |
 | Asset pack (author not recorded yet) | yes | 182 |
 | MakeHuman community asset | yes | 547 |
 | MakeHuman parts, baked by Claude in Blender | yes (parts) | 20 |
 | mondo's own model | yes | 1 |
 | mondo's own model, texture by Meshy AI (Retexture on his UVs) | yes (mesh) | 2 |
-| Meshy AI | no | 1454 |
+| Meshy AI | no | 1462 |
 | Meshy AI, reworked by Claude | no | 46 |
 | Claude in Blender | no | 105 |
-| Claude in code (three.js, no file) | no | 113 |
+| Claude in code (three.js, no file) | no | 116 |
 | Built by Claude in code (a bake tool writes the file) | no (pack bark picture) | 42 |
 | Motion capture (real actors), cut into loops by Claude | yes (motion) | 2 |
 | **UNSORTED** (no SOURCES row yet) | ? | 7 |
@@ -3502,6 +3502,27 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | trailer_home_6_inside | `Assets/world/packs/elbolilloduro/ebd_trailerscene_trailer_5_inside.glb` | Asset pack | Trailer Park · Elbolilloduro · CC0 (one whole trailer cut out of the scene in Blender; DOOR_HQ.catalogue trailer_home_N in Area 51 + Skinwalker rooms) |
 | trailer_home_6_shut | `Assets/world/packs/elbolilloduro/ebd_trailerscene_trailer_5.glb` | Asset pack | Trailer Park · Elbolilloduro · CC0 (one whole trailer cut out of the scene in Blender; DOOR_HQ.catalogue trailer_home_N in Area 51 + Skinwalker rooms) |
 
+### Molten Maps SciFi Asset Pack · Moltenbolt · CC0 · each piece written to its own GLB by bake-molten.js, art unchanged — Asset pack (16)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| mlt_battery_orange | `Assets/world/packs/moltenmaps_scifi/mlt_battery_orange.glb` | Asset pack | Molten Maps SciFi Asset Pack · Moltenbolt · CC0 · each piece written to its own GLB by bake-molten.js, art unchanged |
+| mlt_bunk_double_blue | `Assets/world/packs/moltenmaps_scifi/mlt_bunk_double_blue.glb` | Asset pack | Molten Maps SciFi Asset Pack · Moltenbolt · CC0 · each piece written to its own GLB by bake-molten.js, art unchanged |
+| mlt_bunk_double_green | `Assets/world/packs/moltenmaps_scifi/mlt_bunk_double_green.glb` | Asset pack | Molten Maps SciFi Asset Pack · Moltenbolt · CC0 · each piece written to its own GLB by bake-molten.js, art unchanged |
+| mlt_bunk_double_orange | `Assets/world/packs/moltenmaps_scifi/mlt_bunk_double_orange.glb` | Asset pack | Molten Maps SciFi Asset Pack · Moltenbolt · CC0 · each piece written to its own GLB by bake-molten.js, art unchanged |
+| mlt_command_wall_half | `Assets/world/packs/moltenmaps_scifi/mlt_command_wall_half.glb` | Asset pack | Molten Maps SciFi Asset Pack · Moltenbolt · CC0 · each piece written to its own GLB by bake-molten.js, art unchanged |
+| mlt_cryo_tube_off | `Assets/world/packs/moltenmaps_scifi/mlt_cryo_tube_off.glb` | Asset pack | Molten Maps SciFi Asset Pack · Moltenbolt · CC0 · each piece written to its own GLB by bake-molten.js, art unchanged |
+| mlt_cryo_tube_on | `Assets/world/packs/moltenmaps_scifi/mlt_cryo_tube_on.glb` | Asset pack | Molten Maps SciFi Asset Pack · Moltenbolt · CC0 · each piece written to its own GLB by bake-molten.js, art unchanged |
+| mlt_generator_pile_chonky | `Assets/world/packs/moltenmaps_scifi/mlt_generator_pile_chonky.glb` | Asset pack | Molten Maps SciFi Asset Pack · Moltenbolt · CC0 · each piece written to its own GLB by bake-molten.js, art unchanged |
+| mlt_hydroponics_full | `Assets/world/packs/moltenmaps_scifi/mlt_hydroponics_full.glb` | Asset pack | Molten Maps SciFi Asset Pack · Moltenbolt · CC0 · each piece written to its own GLB by bake-molten.js, art unchanged |
+| mlt_large_monitor_blue | `Assets/world/packs/moltenmaps_scifi/mlt_large_monitor_blue.glb` | Asset pack | Molten Maps SciFi Asset Pack · Moltenbolt · CC0 · each piece written to its own GLB by bake-molten.js, art unchanged |
+| mlt_large_monitor_orange | `Assets/world/packs/moltenmaps_scifi/mlt_large_monitor_orange.glb` | Asset pack | Molten Maps SciFi Asset Pack · Moltenbolt · CC0 · each piece written to its own GLB by bake-molten.js, art unchanged |
+| mlt_orrery | `Assets/world/packs/moltenmaps_scifi/mlt_orrery.glb` | Asset pack | Molten Maps SciFi Asset Pack · Moltenbolt · CC0 · each piece written to its own GLB by bake-molten.js, art unchanged |
+| mlt_railing_flat | `Assets/world/packs/moltenmaps_scifi/mlt_railing_flat.glb` | Asset pack | Molten Maps SciFi Asset Pack · Moltenbolt · CC0 · each piece written to its own GLB by bake-molten.js, art unchanged |
+| mlt_wall_display_blue | `Assets/world/packs/moltenmaps_scifi/mlt_wall_display_blue.glb` | Asset pack | Molten Maps SciFi Asset Pack · Moltenbolt · CC0 · each piece written to its own GLB by bake-molten.js, art unchanged |
+| mlt_wall_display_green | `Assets/world/packs/moltenmaps_scifi/mlt_wall_display_green.glb` | Asset pack | Molten Maps SciFi Asset Pack · Moltenbolt · CC0 · each piece written to its own GLB by bake-molten.js, art unchanged |
+| mlt_wall_display_red | `Assets/world/packs/moltenmaps_scifi/mlt_wall_display_red.glb` | Asset pack | Molten Maps SciFi Asset Pack · Moltenbolt · CC0 · each piece written to its own GLB by bake-molten.js, art unchanged |
+
 ### Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology low poly; THE WEAPONS IN THE HANDS, mondo 2026-11-22; originals in project files weapon-hands/) — Meshy AI (16)
 
 | catalogue key | file (R2 bucket path) | made by | source |
@@ -3660,6 +3681,24 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | woods_gasplant | `Assets/world/props/meshy/ew_plant_gasplant.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (THE GARDEN: the plants the seeds grow into + the apple of the apple tree; plant concepts approved by mondo 2026-11-12) |
 | woods_healflower | `Assets/world/props/meshy/ew_plant_healflower.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (THE GARDEN: the plants the seeds grow into + the apple of the apple tree; plant concepts approved by mondo 2026-11-12) |
 | woods_thornvine | `Assets/world/props/meshy/ew_plant_thornvine.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (THE GARDEN: the plants the seeds grow into + the apple of the apple tree; plant concepts approved by mondo 2026-11-12) |
+
+### Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BUG COLONY, mondo 2026-12-24; originals in project files bug-colony-tree/meshy/) — Meshy AI (13)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| bug_ant_mound | `Assets/world/props/meshy/bugs/bug_ant_mound.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BUG COLONY, mondo 2026-12-24; originals in project files bug-colony-tree/meshy/) |
+| bug_bell_caps | `Assets/world/props/meshy/bugs/bug_bell_caps.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BUG COLONY, mondo 2026-12-24; originals in project files bug-colony-tree/meshy/) |
+| bug_cicada_shell | `Assets/world/props/meshy/bugs/bug_cicada_shell.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BUG COLONY, mondo 2026-12-24; originals in project files bug-colony-tree/meshy/) |
+| bug_cocoon | `Assets/world/props/meshy/bugs/bug_cocoon.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BUG COLONY, mondo 2026-12-24; originals in project files bug-colony-tree/meshy/) |
+| bug_comb_chunk | `Assets/world/props/meshy/bugs/bug_comb_chunk.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BUG COLONY, mondo 2026-12-24; originals in project files bug-colony-tree/meshy/) |
+| bug_curled_leaf | `Assets/world/props/meshy/bugs/bug_curled_leaf.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BUG COLONY, mondo 2026-12-24; originals in project files bug-colony-tree/meshy/) |
+| bug_egg_pile | `Assets/world/props/meshy/bugs/bug_egg_pile.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BUG COLONY, mondo 2026-12-24; originals in project files bug-colony-tree/meshy/) |
+| bug_fungus_comb | `Assets/world/props/meshy/bugs/bug_fungus_comb.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BUG COLONY, mondo 2026-12-24; originals in project files bug-colony-tree/meshy/) |
+| bug_honeypot | `Assets/world/props/meshy/bugs/bug_honeypot.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BUG COLONY, mondo 2026-12-24; originals in project files bug-colony-tree/meshy/) |
+| bug_larva | `Assets/world/props/meshy/bugs/bug_larva.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BUG COLONY, mondo 2026-12-24; originals in project files bug-colony-tree/meshy/) |
+| bug_lily_pad | `Assets/world/props/meshy/bugs/bug_lily_pad.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BUG COLONY, mondo 2026-12-24; originals in project files bug-colony-tree/meshy/) |
+| bug_mantis_throne | `Assets/world/props/meshy/bugs/bug_mantis_throne.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BUG COLONY, mondo 2026-12-24; originals in project files bug-colony-tree/meshy/) |
+| bug_root_arch | `Assets/world/props/meshy/bugs/bug_root_arch.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BUG COLONY, mondo 2026-12-24; originals in project files bug-colony-tree/meshy/) |
 
 ### Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3D; the six gate_poster_* = Meshy pictures on a flat board written by mkposter.py) for THE GATE CLASSROOM, Classroom 7 in the D.U.M.B. (mondo 2026-12-04: "use meshy to make the overhead projector and anything else that we dont have") — Meshy AI (12)
 
@@ -3922,16 +3961,6 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | beach_life_ring | `Assets/world/packs/elegantcrow_beach/beach_life_ring.glb` | Asset pack | Beach Props Pack · Elegant Crow (itch.io, name your own price; the author OKs commercial use) · OBJ -> GLB by Claude (Disaster City Bayside interiors) |
 | beach_swim_ring | `Assets/world/packs/elegantcrow_beach/beach_swim_ring.glb` | Asset pack | Beach Props Pack · Elegant Crow (itch.io, name your own price; the author OKs commercial use) · OBJ -> GLB by Claude (Disaster City Bayside interiors) |
 
-### Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BUG COLONY, mondo 2026-12-24; originals in project files bug-colony-tree/meshy/) — Meshy AI (5)
-
-| catalogue key | file (R2 bucket path) | made by | source |
-| --- | --- | --- | --- |
-| bug_ant_mound | `Assets/world/props/meshy/bugs/bug_ant_mound.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BUG COLONY, mondo 2026-12-24; originals in project files bug-colony-tree/meshy/) |
-| bug_cocoon | `Assets/world/props/meshy/bugs/bug_cocoon.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BUG COLONY, mondo 2026-12-24; originals in project files bug-colony-tree/meshy/) |
-| bug_comb_chunk | `Assets/world/props/meshy/bugs/bug_comb_chunk.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BUG COLONY, mondo 2026-12-24; originals in project files bug-colony-tree/meshy/) |
-| bug_curled_leaf | `Assets/world/props/meshy/bugs/bug_curled_leaf.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BUG COLONY, mondo 2026-12-24; originals in project files bug-colony-tree/meshy/) |
-| bug_lily_pad | `Assets/world/props/meshy/bugs/bug_lily_pad.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BUG COLONY, mondo 2026-12-24; originals in project files bug-colony-tree/meshy/) |
-
 ### DINER · Elbolilloduro · CC0 (piece cut out in Blender) — Asset pack (5)
 
 | catalogue key | file (R2 bucket path) | made by | source |
@@ -4169,6 +4198,12 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | catalogue key | file (R2 bucket path) | made by | source |
 | --- | --- | --- | --- |
 | abandoned_house | `Assets/world/packs/elbolilloduro/ebd_abandonedhouse_house.glb` | Asset pack | Abandoned House · Elbolilloduro · CC0 (the house exterior cut out in Blender, basement cut; DOOR_HQ.catalogue abandoned_house past the Haunted grounds) |
+
+### THE FLORA FIELD: every small plant of the Retro Foliage kit (AFGameAssets) and the hand-painted flowers in one file on one sheet (bake-foliage.py); three-renderer.js grows it round the walker by climate (data.js ZONE_FLORA) — Asset pack (1)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| bug_nest | `Assets/world/nature/flora/bug_nest.glb` | Asset pack | THE FLORA FIELD: every small plant of the Retro Foliage kit (AFGameAssets) and the hand-painted flowers in one file on one sheet (bake-foliage.py); three-renderer.js grows it round the walker by climate (data.js ZONE_FLORA) |
 
 ### Meshy image-to-3D, cut into panels + rigged core (bake-sedan-bot.py) — Meshy AI (1)
 
@@ -5032,17 +5067,17 @@ Found by scanning the scripts for literal model URLs that no table above lists (
 | Street Lamp | `Assets/world/props/meshy/streetlamp/Street Lamp.obj` | Asset pack (author not recorded yet) | Authored OBJ / GLB (mondo's upload, author not recorded) | three-renderer.js |
 | UFO_Low_Poly | `Assets/world/props/meshy/UFO_Low_Poly.fbx` | Asset pack | 3D Game Ready UFO Spaceship · FlexUnit · CC0 | sprites.js |
 
-## 8. Made in code — procedural stand-ins still in the catalogue (113)
+## 8. Made in code — procedural stand-ins still in the catalogue (116)
 
 Catalogue rows with a `proc` and no file: Claude drew them from three.js primitives. These are the props that still
 want a real model; §10 ranks which ones are worth one. (Pack-backed procs — bats, traps — and the car pack are not here.)
 
-`arc_wall`, `barber_mirror`, `bigtop`, `black_cube`, `car_panel`, `cell_bars`, `chimney_smoke`, `clipboard`, `crib_mobile`, `crystal_cluster`, `curved_sofa`, `door_logo_wall`, `door_seal`, `door_stack`, `door_vine`, `door_xray`, `doormat`, `dream_screen`, `evac_button`, `ew_cube_piece`, `ew_rubiks_cube`, `false_window`, `festoon`, `find_pay`, `find_stash`, `fish_school`, `floating_orb`, `floor_panel`, `floor_seams`, `floor_stain`, `flue`, `form_sheet`, `garage_ramp`, `garbage_chute`, `garden_ring`, `glass_partition`, `goo_tendril`, `graffiti_wall`, `heal_machine`, `hearth_fire`, `hearth_fire_blue`, `hearth_fire_white`, `house_stairs`, `impossible_stair`, `incinerator_furnace`, `infinity_pool`, `keypad`, `lap_pool`, `lesson_plaque`, `lesson_sign`, `light_glow`, `light_shaft`, `lighthouse_tall`, `lone_door`, `lost_shelf`, `med_cross`, `mobius_bar`, `monitor_stack`, `motto_plaque`, `now_serving`, `nurse_counter`, `office_glass`, `office_glass_door`, `parking_bay`, `penthouse_pool`, `planter`, `platform_edge`, `pod_bed`, `pod_window`, `pool_umbrella`, `porthole`, `price_tag`, `quarter_pipe`, `radiation_sign`, `riser_1`, `riser_2`, `riser_3`, `ritual_circle`, `room_wall`, `sale_banner`, `saucer_lights`, `server_rack`, `serving_line`, `shaft_window`, `shag_rug`, `shop_counter`, `square_cubicle`, `stair_landing`, `stair_landing_sq`, `stair_step`, `stair_step_x`, `star_chart`, `star_dome`, `station_sign`, `station_text`, `store_door`, `street_drain`, `sun_viewport`, `temple_dome`, `thoughtform`, `threshold_dais`, `threshold_dome`, `tiki_torch`, `track_bed`, `tube_map`, `wall_padding`, `wall_plaques`, `warning_tape`, `works_flue`, `world_clocks`, `zone_banner`, `zone_flag`, `zone_flag_hall`
+`arc_wall`, `barber_mirror`, `bigtop`, `black_cube`, `car_panel`, `cell_bars`, `chimney_smoke`, `clipboard`, `crib_mobile`, `crystal_cluster`, `curved_sofa`, `door_logo_wall`, `door_seal`, `door_stack`, `door_vine`, `door_xray`, `doormat`, `dream_screen`, `evac_button`, `ew_cube_piece`, `ew_rubiks_cube`, `false_window`, `festoon`, `find_pay`, `find_stash`, `fish_school`, `floating_orb`, `floor_panel`, `floor_seams`, `floor_stain`, `flue`, `form_sheet`, `garage_ramp`, `garbage_chute`, `garden_ring`, `glass_partition`, `goo_tendril`, `graffiti_wall`, `heal_machine`, `hearth_fire`, `hearth_fire_blue`, `hearth_fire_white`, `house_stairs`, `impossible_stair`, `incinerator_furnace`, `infinity_pool`, `keypad`, `lamp_light`, `lap_pool`, `lesson_plaque`, `lesson_sign`, `light_glow`, `light_shaft`, `lighthouse_tall`, `lone_door`, `lost_shelf`, `med_cross`, `mobius_bar`, `monitor_stack`, `motto_plaque`, `now_serving`, `nurse_counter`, `office_glass`, `office_glass_door`, `parking_bay`, `penthouse_pool`, `planter`, `platform_edge`, `pod_bed`, `pod_window`, `pool_umbrella`, `porthole`, `price_tag`, `quarter_pipe`, `radiation_sign`, `riser_1`, `riser_2`, `riser_3`, `ritual_circle`, `room_wall`, `sale_banner`, `saucer_lights`, `server_rack`, `serving_line`, `shaft_window`, `shag_rug`, `ship_screen`, `ship_space`, `shop_counter`, `square_cubicle`, `stair_landing`, `stair_landing_sq`, `stair_step`, `stair_step_x`, `star_chart`, `star_dome`, `station_sign`, `station_text`, `store_door`, `street_drain`, `sun_viewport`, `temple_dome`, `thoughtform`, `threshold_dais`, `threshold_dome`, `tiki_torch`, `track_bed`, `tube_map`, `wall_padding`, `wall_plaques`, `warning_tape`, `works_flue`, `world_clocks`, `zone_banner`, `zone_flag`, `zone_flag_hall`
 
-**Procs that already wear a real model** (94: the builder hangs a model file over its own pieces, which only
+**Procs that already wear a real model** (95: the builder hangs a model file over its own pieces, which only
 show if the file fails) — counted under that model's maker, not as code:
 
-`anemone` (anemone), `armour_stand` (armour_plinth, armour_stand), `autopsy_table` (autopsy_table), `banner` (banner), `barber_chair` (barber_chair), `barber_pole` (barber_pole), `bare_bulb` (bare_bulb), `boiler` (boiler), `broom` (broom), `card_catalogue` (card_catalogue), `carousel` (carousel_horse, carousel), `cave_torch` (cave_torch), `chalkboard` (chalkboard), `concrete_pillar` (concrete_pillar), `conveyor` (conveyor), `conveyor_z` (conveyor), `departures_board` (departures_board), `directory_board` (directory_board), `disc_cluster` (disc_cluster), `door_furnace` (door_furnace), `dream_eye` (dream_eye), `dryer` (dryer, washer), `eeg_rack` (eeg_rack), `egg_chair` (egg_chair), `exec_desk` (exec_desk), `ferris_wheel` (ferris_wheel, ferris_gondola, ferris_wheel_wheel), `find_deck` (skateboard), `find_tape` (vhs_tape), `flicker_tube` (fluorescent), `flood_mast` (flood_mast), `fortune_tent` (crystalBall, fortune_teller_tent), `fountain` (fountain), `garden_tree` (a retro-pack tree), `giant_clam` (giant_clam), `grow_lamp` (grow_lamp), `high_striker` (high_striker, high_striker_hammer), `laminator` (laminator), `laundry_cart` (laundry_cart), `lava_lamp` (lava_lamp_floor_base, lava_lamp_floor_cap), `lava_lamp_floor` (lava_lamp_floor_base, lava_lamp_floor_cap), `lifeguard_chair` (lifeguard_chair), `lighthouse` (lighthouse), `locker_bench` (city_bench), `lone_gun` (pistol), `meat_hook` (meat_hook), `metal_shelving` (metal_shelving), `mushroom_lamp` (mushroom_lamp), `music_box` (music_box, music_box_dancer), `nightmare_bloom` (nightmare_bloom), `notice_board` (notice_board), `park_bench` (city_bench), `parked_car` (honda civic), `pool_lounger` (pool_lounger), `popcorn_cart` (popcorn_cart), `pot_rack` (pot_rack), `punch_clock` (punch_clock), `retro_console` (retro_control_panel), `robot_arm` (robot_arm), `rocking_chair` (rocking_chair), `roller_shutter` (roller_shutter), `round_table` (round_table), `saucer_pendant` (saucer_pendant), `saucer_rig` (saucer_lg), `school_desk` (school_desk), `scoreboard` (scoreboard), `sea_buoy` (sea_buoy), `sea_vent` (sea_vent), `skiff` (skiff), `slot_machine` (slot_machine), `space_divider` (space_divider), `sputnik_lamp` (sputnik_lamp), `star_projector` (star_projector), `steel_table` (steel_table), `stocks` (stocks), `stone_altar` (stone_altar), `submarine` (submarine), `sword_stone` (sword), `t_pillar` (t_pillar), `tanker_desk` (tanker_desk), `tape_shelf` (vhs_player), `ticket_booth` (ticket_booth), `toilet_paper` (toilet_paper), `torch_blue` (cave_torch), `torch_green` (cave_torch), `torch_red` (cave_torch), `torch_white` (cave_torch), `trophy_case` (trophy_case, trophy_cup), `tulip_chair` (tulip_chair), `tulip_table` (tulip_table), `turnstile` (turnstile), `umbrella_stand` (umbrella_stand, umbrella_closed), `wall_shelf` (wall_shelf), `wall_torch` (wall_torch_bracket), `washer` (dryer, washer)
+`anemone` (anemone), `armour_stand` (armour_plinth, armour_stand), `autopsy_table` (autopsy_table), `banner` (banner), `barber_chair` (barber_chair), `barber_pole` (barber_pole), `bare_bulb` (bare_bulb), `boiler` (boiler), `broom` (broom), `card_catalogue` (card_catalogue), `carousel` (carousel_horse, carousel), `cave_torch` (cave_torch), `chalkboard` (chalkboard), `concrete_pillar` (concrete_pillar), `conveyor` (conveyor), `conveyor_z` (conveyor), `departures_board` (departures_board), `directory_board` (directory_board), `disc_cluster` (disc_cluster), `door_furnace` (door_furnace), `dream_eye` (dream_eye), `dryer` (dryer, washer), `eeg_rack` (eeg_rack), `egg_chair` (egg_chair), `exec_desk` (exec_desk), `ferris_wheel` (ferris_wheel, ferris_gondola, ferris_wheel_wheel), `find_deck` (skateboard), `find_tape` (vhs_tape), `flicker_tube` (fluorescent), `flood_mast` (flood_mast), `fortune_tent` (crystalBall, fortune_teller_tent), `fountain` (fountain), `garden_tree` (a retro-pack tree), `giant_clam` (giant_clam), `grow_lamp` (grow_lamp), `high_striker` (high_striker, high_striker_hammer), `laminator` (laminator), `laundry_cart` (laundry_cart), `lava_lamp` (lava_lamp_floor_base, lava_lamp_floor_cap), `lava_lamp_floor` (lava_lamp_floor_base, lava_lamp_floor_cap), `lifeguard_chair` (lifeguard_chair), `lighthouse` (lighthouse), `locker_bench` (city_bench), `lone_gun` (pistol), `meat_hook` (meat_hook), `metal_shelving` (metal_shelving), `mushroom_lamp` (mushroom_lamp), `music_box` (music_box, music_box_dancer), `nightmare_bloom` (nightmare_bloom), `notice_board` (notice_board), `park_bench` (city_bench), `parked_car` (honda civic), `pool_lounger` (pool_lounger), `popcorn_cart` (popcorn_cart), `pot_rack` (pot_rack), `punch_clock` (punch_clock), `retro_console` (retro_control_panel), `robot_arm` (robot_arm), `rocking_chair` (rocking_chair), `roller_shutter` (roller_shutter), `round_table` (round_table), `saucer_pendant` (saucer_pendant), `saucer_rig` (saucer_lg), `school_desk` (school_desk), `scoreboard` (scoreboard), `sea_buoy` (sea_buoy), `sea_vent` (sea_vent), `ship_lamp` (bare_bulb), `skiff` (skiff), `slot_machine` (slot_machine), `space_divider` (space_divider), `sputnik_lamp` (sputnik_lamp), `star_projector` (star_projector), `steel_table` (steel_table), `stocks` (stocks), `stone_altar` (stone_altar), `submarine` (submarine), `sword_stone` (sword), `t_pillar` (t_pillar), `tanker_desk` (tanker_desk), `tape_shelf` (vhs_player), `ticket_booth` (ticket_booth), `toilet_paper` (toilet_paper), `torch_blue` (cave_torch), `torch_green` (cave_torch), `torch_red` (cave_torch), `torch_white` (cave_torch), `trophy_case` (trophy_case, trophy_cup), `tulip_chair` (tulip_chair), `tulip_table` (tulip_table), `turnstile` (turnstile), `umbrella_stand` (umbrella_stand, umbrella_closed), `wall_shelf` (wall_shelf), `wall_torch` (wall_torch_bracket), `washer` (dryer, washer)
 
 ## 8b. The horizon and the sky — everything drawn past the board, and what it is made of
 

@@ -16639,8 +16639,43 @@ green) writes `giant_tree.glb` (39.5k wood + 36.3k leaf triangles) and `giant_tr
   walker; leaves and moss never. A row's `sunk: true` = its `y` is the height of the model's LOWEST point from the room's floor, whatever ground is there.
 - NEW MODELS: five by Meshy (`bug_*`: ant mound, cocoon, comb, curled leaf, lily pad), five in code (`giant_log`, `giant_grass_1/2`, `giant_fern`, `giant_web`: bake-giant-tree.py).
 - An insect's catalogue size is its `span`: a row's `h` does nothing on it (the tool turns `h` into `span` for such keys).
+- THE WAYS IN (step 4): the arch in the trunk (door `gate`) and the hole at the great mound's foot (door `hill`; the mound is `sunk` 4.15 m so its own hole stands on the ground).
+- THE BATTLE GRID (mondo 12-24): every solid thing stands on whole 3.5 m squares (1 x 1, 2 x 2, the great mound 5 x 5), moved there by the tool; `terrain.fieldOut` names them.
+- NOT YET: no people, no fights: the bugs move in at step 6, when the desert's old colony goes.
+
+## THE GIANT TREE, THE INSIDE (2026-12-24, step 4 of the Bug Colony's own zone; mondo picked "Yes, build the inside")
+- ROOM `site_prebuilt_fairy_forest_nest` (hub `bugs`): the hall in the trunk (hollow, a high way winding up the wood, a shaft in its floor) and the ant nest under it, y 42 at
+  the root gate down to y 0 at the Deepest Chamber. The plan is `docs/areas/bugs/nest-plan.js` (chambers `CH`, tunnels `TU`, ways kept clear `LANES`).
+- THE ORDER: `node bake-bug-nest.js --cells` (writes nest-cells.json: open squares, heights, lamps) -> `python3 bake-bug-nest.py` (the one model `bug_nest.glb`: earth, wood, root) ->
+  `node bake-bug-nest.js` (data.js) -> `node bake-map.js site_prebuilt_fairy_forest_nest`. A changed model also needs `--put` + `find-unoptimized.js --fix --redo --keys`.
+- PLACES: Trunk Hall, Leaf Gallery, Fungus Garden, Honeypot Larder, Nursery, Web Den, Husk Cellar, Deepest Chamber (the mantis seat, empty). A leaf lift rides the shaft, 0 to 42 m.
+  The high way stops at a landing 28 m up, closed with comb: step 5 (the hive) opens it.
+- WAYS OUT: root gate + anthill to the grounds, link `nest_long` to the Long Tunnel (`site_prebuilt_hollow_earth_ug_long`).
+- A FREE OPEN DOOR's `passage.deep` must be nearer the line than the arrival's 0.9 m (`deep: -0.5` here): at -0.9 you land on the trigger and are sent straight back.
+- THE BATTLE BOARD is read from data, never from meshes: `terrain.fieldOut` (data.js `hqFieldOutOf`), a digit a square: 1 = the ground there is no square, 2 = the slab over it is
+  none. Curved walls run through THE RING, the squares just outside the open ones, so every open square is whole.
+- PAINTED LAMPLIGHT: a material named `ewbaked_*` is drawn unlit with its vertex colours (the lamps are baked into the earth by `lit()`); `ewglow_<hex>_<percent>` = self-lit by its
+  own picture; proc `lamp_light` = a lamp with no body. File props give no lamp, so every lamp is its own row.
+- PROOF 12-24 (cloud, WebGL): all tunnels walked, every way in and out both ways, leaf lift ridden, `find-softlocks.js` 0 in both rooms, fights started in the Web Den
+  and the Deepest Chamber with the Move squares up (none in the hall). Not checked: his PC's frame rate; no residents until step 6.
+
 - NOT YET: the way in is a closed glow until step 4 (trunk hall + nest); the anthill's own way down opens with it. No people, no fights: the bugs move in at step 6, when the
   desert's old colony goes.
+
+## THE SPACESHIP, ONE ROOM (2026-12-24, mondo: "Build it")
+- One room now, walked end to end with no loading: `site_prebuilt_derelict_airlock`, 8 x 25 squares, written by `node bake-spaceship.js` between `SPACESHIP-BEGIN / END` in
+  data.js (the plan is the tool's `MAP`, a letter a square). `_hold` and `_bridge` are retired into it; the deck outside is as it was. Fore to aft: THE BRIDGE (pilot pit
+  under the window, command deck a level up, the hologram = SET COURSE), THE CREW DECK (two halls round the glass engine room), THE HOLD (two decks), THE AIRLOCK.
+- THE WINDOW shows where the course is set (`hqShipApplyCourse` writes `_course`; three-renderer.js proc `ship_space`): Moon, Mars, Saturn, Earth, the Singularity; no course = the Sun.
+  Screens = proc `ship_screen` (views chart / ship / radar / wave / dash / vitals / power / air), drawn once in code, never on a timer.
+- THE STICK is a way (`ways.stick`): walking into it flies out, no E. Its two squares must stay walkable.
+- `shell.hull: true` = an open shell with a roof of its own counts as indoors (`_hqEnclosed`: the indoor cut and key light). `shell.cutAt: 3.65` = a fight never cuts the room
+  under the upper deck. `keyLamp: 0.3` = the white airlock is not burnt out.
+- NOT A STAGE ANY MORE (`HQ_WORLD.zones.derelict.joins` is empty): a room in a joined stage cannot be the fight's own room (`_fwCan`), so a fight there was a copy.
+  The price: the hatch to the deck is a door with a short load.
+- FIXED ON THE WAY, every room: (1) a copied room's looks already wore the cut's planes at rest, so the fight's cut did nothing and the roof stayed on (`_cutScan`);
+  (2) a door plate's text standing in the lens threw an error every frame (`_occApplyFade`: troika text fades by its own opacities now).
+- PROBE TRAP: in playtest_city.js leave the mouse where it starts and the battle camera pans off the fighters (the pointer is at the screen's edge); give a `mouse` step first.
 
 ## THE FLYING DUTCHMAN, BELOW DECK (2026-12-24, mondo picked "Build it as drawn")
 - ONE ROOM `site_prebuilt_revenge_below` (part `below`) stands for the three old ones (`_gundeck`, `_cabin`, `_hold`: `DOOR_HQ.retired`, their rows kept): great cabin 4 x 5, gun deck 9 x 7, crew

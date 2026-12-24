@@ -39387,6 +39387,7 @@ const ThreeRenderer = (function () {
     }
     function _occApplyFade(mesh) {
         if (mesh._ew_occOrig || mesh._ew_fogOrig) return;   // already swapped (occlusion or fog fade)
+        if (mesh.sdfGlyphSize !== undefined) { if (!mesh._ew_occText) mesh._ew_occText = [mesh.fillOpacity, mesh.outlineOpacity]; return; }   // a door plate's text (troika) derives its own look and cannot wear a clone of it (it threw every frame): its own two opacities fade it
         var m = mesh.material, K = mesh._ew_occKeep;
         mesh._ew_occOrig = m;
         if (K && !window.EW_OCC_NO_KEEP && _occKeepFits(K, m)) {   // THE GHOSTS KEPT: the same clone as last time
@@ -39401,11 +39402,13 @@ const ThreeRenderer = (function () {
             : _occCloneMat(m);
     }
     function _occSetOpacity(mesh, op) {
+        var T = mesh._ew_occText; if (T) { mesh.fillOpacity = T[0] * op; mesh.outlineOpacity = T[1] * op; return; }
         var m = mesh.material;
         if (Array.isArray(m)) { for (var i = 0; i < m.length; i++) if (m[i]) m[i].opacity = op; }
         else if (m) m.opacity = op;
     }
     function _occRestore(mesh) {
+        if (mesh._ew_occText) { mesh.fillOpacity = mesh._ew_occText[0]; mesh.outlineOpacity = mesh._ew_occText[1]; mesh._ew_occText = null; return; }
         if (!mesh._ew_occOrig) return;
         var cur = mesh.material;
         mesh.material = mesh._ew_occOrig;
@@ -86863,6 +86866,9 @@ const ThreeRenderer = (function () {
             return gm;
         }
         if (_ewTexSetSRGB(tex, false)) tex.needsUpdate = true;
+        /* THE PAINTED LIGHT (2026-12-24, inside the giant tree): a material named `ewbaked_*` carries its lamplight in the model's own corner colours (bake-bug-nest.py lit()):
+           drawn as it stands, no lamp works on it, so a hundred lamps on 80,000 triangles cost nothing and read the same on every machine */
+        if (tex && /^ewbaked_/.test(sm.name || '')) { var bk = new THREE.MeshBasicMaterial({ map: tex, vertexColors: true, side: sm.side || THREE.FrontSide }); bk.color.setScalar(1.9); bk.name = sm.name; bk._ew_shared = true; _hqPropMatCache.set(sm.uuid, bk); _hqPropDropPbr(sm); return bk; }
         var lm = new THREE.MeshLambertMaterial({ map: tex, color: (!tex && sm.userData && sm.userData._ewFlat && sm.color) ? sm.color.clone() : 0xffffff, transparent: !!sm.transparent, opacity: (sm.opacity != null) ? sm.opacity : 1, side: sm.side || THREE.FrontSide, alphaTest: sm.alphaTest || 0 });   // THE OCEAN PACK: a sheetless flat-colour file keeps its colour
         if (sm.emissiveMap) { lm.emissive = new THREE.Color(0xffffff); lm.emissiveMap = sm.emissiveMap; lm.emissiveIntensity = 0.8; }
         else if (!tex && sm.userData && sm.userData._ewFlat && sm.color) lm.emissive = sm.color.clone().multiplyScalar(0.3);   // THE OCEAN PACK (the on-screen check): the sea life read as black cut-outs in the abyss's dark — their own colour, lit a little from within like the fish schools and the spells' creatures
@@ -86871,6 +86877,8 @@ const ThreeRenderer = (function () {
         /* THE FLORIDA PACK'S PALM (2026-11-30): its fronds are flat cards seen from both sides; from under the crown every card is a back face, lit by
            the ambient alone, and the whole crown read as a black cut-out against the sky. The frond's own picture lights it a little from within. */
         if (tex && !sm.emissiveMap && /Florida_\w*PalmFrond/i.test(sm.name || '')) { lm.emissive = new THREE.Color(0xffffff); lm.emissiveMap = tex; lm.emissiveIntensity = 0.34; }
+        /* A GLOWING THING (2026-12-24, the nest): a material named `ewglow_<colour>_<percent>` lights itself with its own picture (honey, cave mushrooms) */
+        var gwm = tex && /^ewglow_([0-9a-f]{6})_(\d+)/.exec(sm.name || ''); if (gwm) { lm.emissive = new THREE.Color(parseInt(gwm[1], 16)); lm.emissiveMap = tex; lm.emissiveIntensity = +gwm[2] / 100; }
         /* THE GIANT TREE (2026-12-24): a painted leaf sheet (`ewleaf_*`, bake-trees.py's rule) on a PROP: its own picture lifts the shade, as on a tree row */
         if (tex && !sm.emissiveMap && /^ewleaf_/.test(sm.name || '')) { lm.emissive = new THREE.Color(0xffffff); lm.emissiveMap = tex; lm.emissiveIntensity = 0.2; }
         /* A COBWEB IS ONLY ITS THREADS (2026-11-22, mondo in the Sewers: "spiderweb decals ... still have a black background"): the pack's web is
@@ -96588,6 +96596,14 @@ const ThreeRenderer = (function () {
                 [-1, 1].forEach(function (sz) { cb(b.w, 0.1, 0.1, 0, CH, sz * (chl - 0.07), cst); cb(b.w, 0.06, 0.12, 0, 0.03, sz * (chl - 0.06), yel); });   // the lintels; the yellow sills
                 cb(b.w, 0.06, L, 0, CH + 0.05, 0, bar); cb(0.5, 0.08, 0.5, 0, CH - 0.06, 0, lmp);                                                             // the roof and its lamp
                 cb(0.3, 0.5, 0.3, 0, CH + 0.3, 0, cst); cb(0.06, 1.6, 0.06, 0, CH + 1.3, 0, bar);                                                             // the hook and the rope's last stretch
+            } else if (M.look === 'leaf') {
+                /* THE LEAF (2026-12-24, inside the giant tree: from the deepest chamber up the shaft to the trunk's hall): the carried slab drawn as the great round
+                   leaf (the pond's pad, bug_lily_pad) hung on four silk threads that meet over your head and run on up; the slab itself is not drawn. */
+                m.visible = false; var silk = new THREE.MeshBasicMaterial({ color: 0xe8e4d4, transparent: true, opacity: 0.8 });
+                g.add(_miscModelInstance('https://cdn.entropywars.net/Assets/world/props/meshy/bugs/bug_lily_pad.glb', true, b.w * 1.32 * U, { fit: 'span', matPick: _hqPropMatPick, onDone: function (lf, s4, bb4) { lf.position.y -= (bb4.max.y - bb4.min.y) * s4 - 0.22 * U; lf.traverse(function (q) { if (q.isMesh) { q.castShadow = false; q._ew_bunOut = true; } }); } }));
+                [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (q) { var x = q[0] * b.w * 0.42, z = q[1] * L * 0.42, len = Math.hypot(x, z, 4.6), th4 = new THREE.Mesh(new THREE.CylinderGeometry(0.025 * U, 0.025 * U, len * U, 4), silk);
+                    th4.position.set(x / 2 * U, 2.3 * U, z / 2 * U); th4.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(-x, 4.6, -z).normalize()); th4._ew_bunOut = true; g.add(th4); });
+                var up4 = new THREE.Mesh(new THREE.CylinderGeometry(0.04 * U, 0.04 * U, 40 * U, 4), silk); up4.position.y = 24.6 * U; up4._ew_bunOut = true; g.add(up4);
             } else
             [-1, 1].forEach(function (sx) { if (typeof _hzGlowSprite === 'function') { var gl = _hzGlowSprite(0.9 * U, 0x7fffd0, 0.7, 0.0, 0.0, 0.0); gl.position.set(sx * (b.w / 2 - 0.3) * U, -(th + 0.25) * U, 0); g.add(gl); } });
             G.add(g);
@@ -98465,6 +98481,59 @@ const ThreeRenderer = (function () {
             var badge = new THREE.Mesh(new THREE.CircleGeometry(0.075 * U, 24), num ? new THREE.MeshBasicMaterial({ map: num }) : _hqBasic(0xe8e2cc)); badge.position.set((W / 2 - 0.02) * U, (y0 + H - 0.02) * U, (D + 0.008) * U); g.add(badge);
             return g;
         },
+        /* THE BRIDGE'S WINDOW (2026-12-24, THE SPACESHIP, ONE ROOM): what stands outside the glass: a black half sphere, stars, and the world the
+           course is laid in for (data.js hqShipApplyCourse writes the collar door's `_course`): the Moon, Mars, Saturn, the ice (the Earth), the
+           Singularity; with no course the Sun, as the old viewport had it. Self-lit, no fog, nothing moves but a world's slow turn. The world is
+           rebuilt only when the course changes. The prop stands at the window, -z = out. */
+        ship_space: function (U) {
+            var g = new THREE.Group(), R = 62, i;
+            var shell = new THREE.Mesh(new THREE.SphereGeometry(R * U, 32, 16, 0, Math.PI), new THREE.MeshBasicMaterial({ color: 0x010208, side: THREE.DoubleSide, fog: false })); shell.rotation.y = Math.PI; g.add(shell);   // (its phi 0..180 half is +z: turned to look out over the bow)
+            var rng = _mulberry32(0x57a2), pos = [], col = [], pal = [[1, 1, 1], [0.78, 0.86, 1], [1, 0.9, 0.74]];
+            for (i = 0; i < 1100; i++) { var a = Math.PI * rng(), y = rng() * 0.96, c = Math.sqrt(1 - y * y), k = 0.35 + 0.65 * Math.pow(rng(), 2), p = pal[i % 3];
+                pos.push(Math.cos(a) * c * (R - 1) * U, y * (R - 1) * U, -Math.sin(a) * c * (R - 1) * U); col.push(p[0] * k, p[1] * k, p[2] * k); }
+            var sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); sg.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+            g.add(new THREE.Points(sg, new THREE.PointsMaterial({ size: 0.24 * U, sizeAttenuation: true, vertexColors: true, fog: false })));
+            /* the black all round the ship, with its own stars: only a fight sees it (the roof cut away, the lens outside the hull) */
+            var far = new THREE.Mesh(new THREE.SphereGeometry(200 * U, 24, 16), new THREE.MeshBasicMaterial({ color: 0x010208, side: THREE.BackSide, fog: false })), fp = [], fc = [];
+            for (i = 0; i < 900; i++) { var fa = 2 * Math.PI * rng(), fy = rng() * 2 - 1, fr = Math.sqrt(1 - fy * fy), fk = 0.3 + 0.7 * Math.pow(rng(), 2), fq = pal[i % 3];
+                fp.push(Math.cos(fa) * fr * 196 * U, fy * 196 * U, Math.sin(fa) * fr * 196 * U); fc.push(fq[0] * fk, fq[1] * fk, fq[2] * fk); }
+            var fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.Float32BufferAttribute(fp, 3)); fg.setAttribute('color', new THREE.Float32BufferAttribute(fc, 3));
+            var fs = new THREE.Points(fg, new THREE.PointsMaterial({ size: 0.8 * U, sizeAttenuation: true, vertexColors: true, fog: false }));
+            far._ew_occSkip = fs._ew_occSkip = true; far.castShadow = far.receiveShadow = false; g.add(far); g.add(fs);
+            var world = null, ball = null, shown = null;
+            var orb = function (r, map, color, amb) {   // a lit ball: the day side is written on its vertices, so it needs no lamp
+                var geo = new THREE.SphereGeometry(r * U, 48, 32), n = geo.attributes.normal, cc = [], sun = new THREE.Vector3(0.72, 0.42, 0.55).normalize();
+                for (var q = 0; q < n.count; q++) { var l = Math.max(0, n.getX(q) * sun.x + n.getY(q) * sun.y + n.getZ(q) * sun.z), v = Math.min(1, (amb || 0.05) + 1.15 * l); cc.push(v, v, v); }
+                geo.setAttribute('color', new THREE.Float32BufferAttribute(cc, 3));
+                return new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: map || null, color: new THREE.Color(color).multiplyScalar(1.7), vertexColors: true, fog: false }));   // (the glass takes a third of the light)
+            };
+            var ring = function (r0, r1, color, add) { var rg = new THREE.RingGeometry(r0 * U, r1 * U, 96, 2); _hzRadialUV(rg, r0 * U, r1 * U);
+                return new THREE.Mesh(rg, new THREE.MeshBasicMaterial({ map: _hzSaturnRingTex(), color: new THREE.Color(color).multiplyScalar(1.5), transparent: true, side: THREE.DoubleSide, depthWrite: false, fog: false, blending: add ? THREE.AdditiveBlending : THREE.NormalBlending })); };
+            var show = function (label) {
+                if (world) { g.remove(world); world.traverse(function (o) { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); }
+                world = new THREE.Group(); world.position.set(-9 * U, 15 * U, -44 * U); ball = null;
+                var m;
+                if (/^THE MOON/.test(label)) { ball = orb(11, _hqTex('moon', 5, 3), 0xffffff, 0.04); world.add(ball); }
+                else if (/^MARS/.test(label)) { ball = orb(12, _hqTex('mars_2', 5, 3), 0xffffff, 0.05); world.add(ball); }
+                else if (/^SATURN/.test(label)) { ball = orb(8.5, null, 0xe6cc92, 0.06); world.add(ball); m = ring(11, 21, 0xffffff); m.rotation.set(-1.15, 0.32, 0); world.add(m); }
+                else if (/^THE SINGULARITY/.test(label)) { world.add(new THREE.Mesh(new THREE.SphereGeometry(6.4 * U, 40, 28), new THREE.MeshBasicMaterial({ color: 0x000000, fog: false }))); m = ring(7.4, 20, 0xff9a48, true); m.rotation.set(-1.2, 0.24, 0); world.add(m); m = ring(6.5, 9, 0xffc890, true); world.add(m); }
+                else if (label) { var E = _hqEarthSheets(); ball = orb(12, E.day, 0xffffff, 0.04); world.add(ball); m = orb(12.15, E.cloud, 0xffffff, 0.04); m.material.transparent = true; m.material.depthWrite = false; ball.add(m); }
+                else { world.add(_shipSun(U)); }
+                if (ball) ball.rotation.z = 0.3;
+                g.add(world);
+            };
+            var course = function () { var d = (typeof hqShipDoor === 'function') ? hqShipDoor() : null; return (d && d._course) || ''; };
+            show(shown = course());
+            if (_hq) _hq.tickers.push(function (dt) { var c = course(); if (c !== shown) show(shown = c); if (ball) ball.rotation.y += Math.min(0.1, dt || 0) * 0.012; });
+            return g;
+        },
+        /* THE SHIP'S SCREENS (2026-12-24, THE SPACESHIP, ONE ROOM): the pack's monitors and wall panels have blank glass; this is what they read.
+           Each view is drawn once on a canvas and shared; self-lit, nothing on it moves. */
+        ship_screen: function (U, p) {
+            var g = new THREE.Group(), w = +(p && p.sw) || 1, h = +(p && p.sh) || 1, m = new THREE.Mesh(new THREE.PlaneGeometry(w * U, h * U), new THREE.MeshBasicMaterial({ map: _shipScreenTex((p && p.view) || 'chart', w / h) }));
+            m.position.z = (+(p && p.off) || 0) * U; m.rotation.x = -(+(p && p.tilt) || 0); g.add(m);
+            return g;
+        },
         /* D7 THE SPACESHIP'S REVEAL: THE VIEWPORT on the bridge — a bulkhead
            porthole framing the black and THE SUN the derelict swings in toward.
            A ticker swells the disc and its corona on a slow cycle (~36 s: the
@@ -99692,6 +99761,8 @@ const ThreeRenderer = (function () {
             if (_hq && (spin || bob)) _hq.tickers.push(function (dt, now) { turn.rotation.y += spin * Math.PI / 180 * dt; turn.position.y = Math.sin(now * 0.0004 + sd) * bob; });
             return g;
         },
+        /* THE LAMP WITH NO BODY (2026-12-24, inside the giant tree): only the row's own `light` ({ color, intensity, dist, y }): a file prop carries no lamp, so a glowing cap's light is a row beside it */
+        lamp_light: function () { return new THREE.Group(); },
         /* THE SAUCER'S LIGHTS (2026-11-29, mondo's North Pole picture: the saucers over the town are rings of coloured lights): a ring of small lights that
            turns slowly and a pale glow under its middle. No body: hang the row where a saucer prop hangs (`y`, `floor: false`). `r` = the ring's
            radius, metres (6 when none), `n` = how many lights (12). They take no fog. One ticker a ring. */
@@ -101484,6 +101555,22 @@ const ThreeRenderer = (function () {
             var motion = { mode: 'way', ow: W, tick: function (k) { piv.rotation.x = 0.62 + 0.28 * k; glow.material.opacity = 0.2 + 0.7 * k; glow.scale.setScalar((0.5 + 1.2 * k) * U); lens.material.opacity = 0.35 + 0.5 * k; } };
             if (_hq) _hq.tickers.push(function (dt, now) { glow.scale.setScalar((0.5 + 0.06 * Math.sin(now * 0.0031)) * U); });
             return { g: g, motion: motion, ow: W, oh: H, plateY: H + 0.9 };
+        },
+        /* THE STICK (2026-12-24, THE SPACESHIP, ONE ROOM): the flight column between the pilots' seats: the retro control panel's own model with the
+           column standing in front of it; the press-in pushes it forward and the ship lets go of the collar. */
+        stick: function (U, ctx) {
+            var g = new THREE.Group(), cat = ((_hqData() || {}).catalogue || {}).retro_control_panel;
+            if (cat && cat.file && typeof _miscModelInstance === 'function' && typeof THREE.GLTFLoader === 'function') {
+                var inst = _miscModelInstance(_hqModelUrl(cat), true, 1.05 * U, { matPick: (typeof _hqPropMatPick === 'function') ? _hqPropMatPick : undefined });
+                inst.position.z = -0.35 * U; g.add(inst);
+            }
+            var steel = _hqMat(null, 1, 1, { color: 0x3a4048, shininess: 70, specular: 0x8a949e }), grip = _hqMat(null, 1, 1, { color: 0xd8552a, shininess: 30 });
+            var base = new THREE.Mesh(new THREE.CylinderGeometry(0.16 * U, 0.2 * U, 0.12 * U, 16), steel); base.position.set(0, 0.06 * U, 0.3 * U); g.add(base);
+            var piv = new THREE.Group(); piv.position.set(0, 0.1 * U, 0.3 * U); piv.rotation.x = 0.12; g.add(piv);
+            var col = new THREE.Mesh(new THREE.CylinderGeometry(0.035 * U, 0.05 * U, 0.8 * U, 12), steel); col.position.y = 0.4 * U; piv.add(col);
+            var bar = new THREE.Mesh(new THREE.CylinderGeometry(0.03 * U, 0.03 * U, 0.42 * U, 10), steel); bar.rotation.z = Math.PI / 2; bar.position.y = 0.82 * U; piv.add(bar);
+            [-1, 1].forEach(function (s) { var h = new THREE.Mesh(new THREE.CylinderGeometry(0.04 * U, 0.04 * U, 0.24 * U, 12), grip); h.position.set(s * 0.21 * U, 0.88 * U, 0); piv.add(h); });
+            return { g: g, motion: { mode: 'way', ow: 1.4, tick: function (k) { piv.rotation.x = 0.12 - 0.6 * k; } }, ow: 1.4, oh: 1.2, plateY: 1.75 };
         },
         /* DISASTER CITY (2026-09-17): THE TIME MACHINE — a brass cage on a round dais, the console column with its dial and
            lever at the back, THE DISC standing behind it (spun up by the press-in, the light through the cage with it); the
@@ -112538,6 +112625,63 @@ const ThreeRenderer = (function () {
         try { _hqSpaceUfoBuild(sp, SG, U, H, K); } catch (e) { console.warn('[HQ] the UFOs failed', e); }   // THE UFOS (2026-11-20)
     }
     var _sjV = null, _sjV2 = null, _sjV3 = null, _sjM = null, _hqEarthC = null;
+    /* THE SPACESHIP, ONE ROOM (2026-12-24): the Sun outside the bridge's window (a disc, its darker limb and its corona on one card) and the ship's
+       readouts, each drawn once a page */
+    var _shipSunTexC = null, _shipScrC = {};
+    function _shipSun(U) {
+        if (!_shipSunTexC) {
+            var c = document.createElement('canvas'); c.width = c.height = 512; var x = c.getContext('2d'), gr = x.createRadialGradient(256, 256, 0, 256, 256, 256);
+            gr.addColorStop(0, 'rgba(255,250,226,1)'); gr.addColorStop(0.3, 'rgba(255,232,160,1)'); gr.addColorStop(0.385, 'rgba(255,176,70,1)'); gr.addColorStop(0.4, 'rgba(255,140,40,0.85)');
+            gr.addColorStop(0.48, 'rgba(255,110,30,0.42)'); gr.addColorStop(0.68, 'rgba(220,70,20,0.14)'); gr.addColorStop(1, 'rgba(120,30,10,0)');
+            x.fillStyle = gr; x.fillRect(0, 0, 512, 512);
+            _shipSunTexC = new THREE.CanvasTexture(c); try { _ewTexSetSRGB(_shipSunTexC, true); } catch (e) {}
+        }
+        var s = new THREE.Sprite(new THREE.SpriteMaterial({ map: _shipSunTexC, transparent: true, depthWrite: false, fog: false })); s.scale.set(48 * U, 48 * U, 1); return s;
+    }
+    function _shipScreenTex(view, asp) {
+        var id = view + '|' + asp.toFixed(2); if (_shipScrC[id]) return _shipScrC[id];
+        var H = asp > 5 ? 128 : asp > 1 ? 512 : 768, W = Math.round(H * asp), c = document.createElement('canvas'); c.width = W; c.height = H;
+        var x = c.getContext('2d'), rng = _mulberry32(view.length * 977 + view.charCodeAt(0)), i, j, tau = Math.PI * 2;
+        var AM = '#ffb648', CY = '#66d8ff', GR = '#7cf0a4', RD = '#ff6a4a', WH = '#e8f4ff';
+        var bg = function (a, b) { var q = x.createLinearGradient(0, 0, 0, H); q.addColorStop(0, a); q.addColorStop(1, b); x.fillStyle = q; x.fillRect(0, 0, W, H); };
+        var grid = function (col, n) { x.strokeStyle = col; x.lineWidth = 1; x.beginPath(); for (var k = n; k < W; k += n) { x.moveTo(k, 0); x.lineTo(k, H); } for (k = n; k < H; k += n) { x.moveTo(0, k); x.lineTo(W, k); } x.stroke(); };
+        var ln = function (col, lw, pts) { x.strokeStyle = col; x.lineWidth = lw; x.beginPath(); pts.forEach(function (q, k) { if (k) x.lineTo(q[0], q[1]); else x.moveTo(q[0], q[1]); }); x.stroke(); };
+        var disc = function (cx, cy, r, col) { x.fillStyle = col; x.beginPath(); x.arc(cx, cy, r, 0, tau); x.fill(); };
+        var circ = function (cx, cy, r, col, lw, a0, a1) { x.strokeStyle = col; x.lineWidth = lw || 2; x.beginPath(); x.arc(cx, cy, r, a0 || 0, a1 == null ? tau : a1); x.stroke(); };
+        var bars = function (bx, by, bw, bh, n, col) { for (var k = 0; k < n; k++) { var v = 0.25 + 0.7 * rng(), sw = bw / n; x.fillStyle = 'rgba(255,255,255,0.08)'; x.fillRect(bx + k * sw, by, sw * 0.7, bh); x.fillStyle = col; x.fillRect(bx + k * sw, by + bh * (1 - v), sw * 0.7, bh * v); } };
+        var rows = function (bx, by, bw, n, step, col) { for (var k = 0; k < n; k++) { x.fillStyle = col; x.fillRect(bx, by + k * step, bw * (0.35 + 0.6 * rng()), Math.max(2, step * 0.34)); } };   // lines of readout, no words
+        var wave = function (bx, by, bw, amp, f, col, lw, beat) { var q = []; for (var k = 0; k <= bw; k += 2) { var t = k / bw, y = beat ? (function () { var b = (t * f) % 1; return b > 0.4 && b < 0.44 ? -0.25 : b >= 0.44 && b < 0.48 ? 1 : b >= 0.48 && b < 0.52 ? -0.5 : 0.04 * Math.sin(t * 60); })() : Math.sin(t * f * tau) * (0.55 + 0.45 * Math.sin(t * 7)); q.push([bx + k, by - y * amp]); } ln(col, lw || 3, q); };
+        if (view === 'chart') {
+            bg('#06182c', '#030a16'); grid('rgba(102,216,255,0.10)', 32); for (i = 0; i < 260; i++) disc(rng() * W, rng() * H, 0.6 + rng() * 1.3, 'rgba(220,236,255,' + (0.3 + 0.6 * rng()).toFixed(2) + ')');
+            var sx = W * 0.36, sy = H * 0.54, pl = [[70, 7, '#c8b090'], [112, 10, '#e8c890'], [160, 12, '#5fb0ff'], [212, 9, '#e0703c'], [300, 24, '#e0b888'], [400, 19, '#ecd49a'], [500, 14, '#9fe0e8']];
+            pl.forEach(function (q, k) { x.strokeStyle = 'rgba(102,216,255,0.42)'; x.lineWidth = 1.5; x.beginPath(); x.ellipse(sx, sy, q[0] * H / 512, q[0] * 0.5 * H / 512, 0, 0, tau); x.stroke(); var a = 0.7 + k * 1.9; q.x = sx + Math.cos(a) * q[0] * H / 512; q.y = sy + Math.sin(a) * q[0] * 0.5 * H / 512; });
+            disc(sx, sy, 34, 'rgba(255,170,70,0.25)'); disc(sx, sy, 19, '#ffd884'); pl.forEach(function (q) { disc(q.x, q.y, q[1], q[2]); }); x.strokeStyle = '#ecd49a'; x.lineWidth = 3; x.beginPath(); x.ellipse(pl[5].x, pl[5].y, 34, 9, -0.3, 0, tau); x.stroke();
+            x.setLineDash([12, 9]); x.strokeStyle = AM; x.lineWidth = 3.5; x.beginPath(); x.moveTo(pl[2].x, pl[2].y); x.quadraticCurveTo(sx + 60, H * 0.08, pl[5].x, pl[5].y); x.stroke(); x.setLineDash([]); circ(pl[5].x, pl[5].y, 44, AM, 3); circ(pl[2].x, pl[2].y, 24, CY, 2);
+            rows(W - 150, 40, 120, 9, 17, 'rgba(255,182,72,0.85)'); bars(W - 150, H - 130, 124, 92, 7, CY);
+        } else if (view === 'ship') {
+            bg('#1d1206', '#0e0803'); grid('rgba(255,182,72,0.10)', 32);
+            var S = 'KKKK,P11P,M111111M,11111111,ss2222ss,222EE222,D22OO22D,D22OO22D,D222222D,Y2222222,Y2XGGX2B,Y2XGGX2B,Y2NNNN2B,22222222,22222222,2SS00CCC,2SS00CCC,2000000C,2CC0A000,2CC0000C,s000000C,s0000CC0,L00L,0000,L00L'.split(','), cs = Math.min(H * 0.66 / 8, W * 0.9 / 25), ox = (W - cs * 25) / 2, oy = H * 0.46 - cs * 4;
+            S.forEach(function (q, v) { var off = (8 - q.length) / 2; for (var u = 0; u < q.length; u++) { var ch = q[u], open = /[0-9s]/.test(ch); x.fillStyle = open ? 'rgba(255,182,72,' + (ch === '0' ? 0.14 : ch === '1' ? 0.2 : ch === 's' ? 0.42 : 0.28) + ')' : 'rgba(255,214,150,0.86)'; x.fillRect(ox + v * cs + 1, oy + (u + off) * cs + 1, cs - 2, cs - 2); } });
+            ln(AM, 4, [[ox + 2 * cs, oy], [ox + 22 * cs, oy], [ox + 22 * cs, oy + 2 * cs], [ox + 25 * cs, oy + 2 * cs], [ox + 25 * cs, oy + 6 * cs], [ox + 22 * cs, oy + 6 * cs], [ox + 22 * cs, oy + 8 * cs], [ox + 2 * cs, oy + 8 * cs]]); x.beginPath(); x.moveTo(ox + 2 * cs, oy); x.quadraticCurveTo(ox - 2.4 * cs, oy + 4 * cs, ox + 2 * cs, oy + 8 * cs); x.stroke();
+            circ(ox + 11 * cs, oy + 4 * cs, cs * 1.7, CY, 4); rows(28, H - 74, 190, 3, 18, AM); bars(W - 190, H - 84, 160, 58, 10, CY);
+        } else if (view === 'radar') {
+            bg('#04201c', '#020f0d'); var rx = W * 0.4, ry2 = H * 0.5, R0 = H * 0.44; [1, 0.75, 0.5, 0.25].forEach(function (k) { circ(rx, ry2, R0 * k, 'rgba(124,240,164,0.6)', 2); }); ln('rgba(124,240,164,0.5)', 1.5, [[rx - R0, ry2], [rx + R0, ry2]]); ln('rgba(124,240,164,0.5)', 1.5, [[rx, ry2 - R0], [rx, ry2 + R0]]);
+            for (i = 0; i < 26; i++) { x.fillStyle = 'rgba(124,240,164,' + (0.018 * (26 - i) * 0.5).toFixed(3) + ')'; x.beginPath(); x.moveTo(rx, ry2); x.arc(rx, ry2, R0, -0.9 - i * 0.03, -0.87 - i * 0.03); x.fill(); } ln(GR, 3, [[rx, ry2], [rx + Math.cos(-0.87) * R0, ry2 + Math.sin(-0.87) * R0]]);
+            [[0.4, 1.9], [0.7, 3.6], [0.55, -0.4], [0.86, 0.8]].forEach(function (q) { disc(rx + Math.cos(q[1]) * R0 * q[0], ry2 + Math.sin(q[1]) * R0 * q[0], 7, '#d8ffe4'); }); rows(W - 140, 46, 110, 14, 30, GR);
+        } else if (view === 'wave') {
+            bg('#241004', '#120702'); grid('rgba(255,182,72,0.13)', 40); wave(20, H * 0.24, W - 40, H * 0.15, 6, AM, 4); wave(20, H * 0.54, W - 40, H * 0.11, 13, '#ffe0a0', 3); bars(24, H * 0.72, W - 48, H * 0.22, 26, RD);
+        } else if (view === 'dash') {
+            bg('#0a1016', '#05080c'); var cw = W / 3; [['#062436', CY], ['#2a1604', AM], ['#062618', GR]].forEach(function (q, k) { x.fillStyle = q[0]; x.fillRect(k * cw + 6, 6, cw - 12, H - 12); x.strokeStyle = q[1]; x.lineWidth = 2; x.strokeRect(k * cw + 6, 6, cw - 12, H - 12); if (k === 0) { circ(k * cw + 60, H / 2, 40, q[1], 3); circ(k * cw + 60, H / 2, 22, q[1], 2); ln(q[1], 3, [[k * cw + 60, H / 2], [k * cw + 88, H / 2 - 28]]); rows(k * cw + 122, 24, cw - 150, 5, 18, q[1]); } else if (k === 1) wave(k * cw + 20, H / 2, cw - 40, 38, 5, q[1], 3); else bars(k * cw + 22, 22, cw - 40, H - 44, 14, q[1]); });
+        } else if (view === 'vitals') {
+            bg('#04202a', '#021016'); for (i = 0; i < 4; i++) { var y0 = 40 + i * H * 0.235, live = i === 1; x.strokeStyle = 'rgba(102,216,255,0.4)'; x.lineWidth = 2; x.strokeRect(18, y0, W - 36, H * 0.2); if (live) wave(28, y0 + H * 0.12, W - 56, H * 0.07, 3, GR, 4, true); else ln('rgba(255,106,74,0.9)', 3, [[28, y0 + H * 0.12], [W - 28, y0 + H * 0.12]]); disc(38, y0 + 20, 8, live ? GR : RD); }   // four pods, one still running
+        } else if (view === 'power') {
+            bg('#0c2412', '#051008'); circ(W / 2, H * 0.22, W * 0.32, 'rgba(124,240,164,0.3)', 16, Math.PI * 0.8, Math.PI * 2.2); circ(W / 2, H * 0.22, W * 0.32, GR, 16, Math.PI * 0.8, Math.PI * 1.75); ln(WH, 5, [[W / 2, H * 0.22], [W / 2 + W * 0.2, H * 0.22 - W * 0.17]]); bars(30, H * 0.46, W - 50, H * 0.24, 8, GR); rows(30, H * 0.76, W - 60, 8, 20, AM);
+        } else {
+            bg('#2a0c06', '#140503'); [0, 1].forEach(function (k) { var cy = H * (0.2 + 0.32 * k); circ(W / 2, cy, W * 0.3, 'rgba(255,255,255,0.18)', 14, Math.PI * 0.8, Math.PI * 2.2); circ(W / 2, cy, W * 0.3, k ? AM : RD, 14, Math.PI * 0.8, Math.PI * (k ? 1.9 : 1.3)); ln(WH, 5, [[W / 2, cy], [W / 2 + (k ? 60 : -50), cy - 60]]); }); rows(30, H * 0.7, W - 60, 11, 20, '#ffb090');
+        }
+        x.fillStyle = 'rgba(0,0,0,0.13)'; for (j = 0; j < H; j += 4) x.fillRect(0, j, W, 1.6);
+        var t = new THREE.CanvasTexture(c); try { _ewTexSetSRGB(t, true); } catch (e) {} t.anisotropy = 4; return (_shipScrC[id] = t);
+    }
     /* THE EARTH'S SHEETS (2026-11-20): drawn once a page, no file. Day (oceans deep to shallow at the coasts, green to desert land, darker high
        ground, ice at the poles), the cities' lights (only where there is land, read on the night side), the clouds (a sheet that drifts).
        3D value noise on the sphere, so the sheet meets itself at the date line and has no pinch at the poles. */
@@ -116881,7 +117025,7 @@ const ThreeRenderer = (function () {
     function _keyLampGain() { var v = _polishPref('keyLight'); if (typeof window !== 'undefined' && window.EW_NO_KEY_LIGHT) return 0; return (typeof v === 'number' && isFinite(v)) ? Math.max(0, v) * 2 : 1; }
     function _hqEnclosed(room) {
         if (!room) return false;
-        var S = room.shell || {}, sky = !!(S.open && S.sky);
+        var S = room.shell || {}, sky = !!(S.open && S.sky && !S.hull);   // `shell.hull` (THE SPACESHIP, 2026-12-24): an open shell under a roof of its own (a hull's vault): indoors, whatever sky is round it
         if (room.kind === 'bay') return true;
         return room.kind === 'box' && !sky;
     }
@@ -122441,6 +122585,9 @@ const ThreeRenderer = (function () {
                 C.mats.set(m, { p: m.clippingPlanes || null, ci: !!m.clipIntersection });
                 m.clippingPlanes = planes; m.clipIntersection = true; m.needsUpdate = true; n++; return;
             }
+            /* a copied room's looks (a stage room's fight) wear the shared planes at rest: added to them (`clipIntersection`: cut only where all cut)
+               the fight's plane cut nothing and the roof stayed over the board. The fight's plane stands in their place, theirs come back after. */
+            if (m.clippingPlanes === _EW_CUT_PL && _EW_CUT_PL !== null) { C.mats.set(m, _EW_CUT_PL); m.clippingPlanes = planes; m.clipIntersection = false; m.needsUpdate = true; n++; return; }
             C.mats.set(m, m.clippingPlanes || null);
             m.clippingPlanes = (m.clippingPlanes && m.clippingPlanes.length) ? m.clippingPlanes.concat(planes) : planes;
             m.needsUpdate = true; n++;
@@ -122455,7 +122602,7 @@ const ThreeRenderer = (function () {
         var C = _cut; _cut = null; if (!C) return;
         if (C.hid) { for (var hi = 0; hi < C.hid.length; hi++) C.hid[hi].visible = true; C.hid.length = 0; }   // THE INDOOR CUT's floor above
         if (C.wear) _cutWearSet(null);   // the shared planes rest; no look changes
-        C.mats.forEach(function (prev, m) { try { if (C.box) { m.clippingPlanes = prev.p; m.clipIntersection = prev.ci; } else m.clippingPlanes = prev; m.needsUpdate = true; } catch (e) {} });
+        C.mats.forEach(function (prev, m) { try { if (C.box) { m.clippingPlanes = prev.p; m.clipIntersection = prev.ci; } else { m.clippingPlanes = prev; if (prev !== null && prev === _EW_CUT_PL) m.clipIntersection = true; } m.needsUpdate = true; } catch (e) {} });
         C.mats.clear(); C.roots.length = 0;
     }
     /* is a world point (battle px) above the cut? (the sight-line fade and the camera's blockers ask) */
@@ -122515,6 +122662,9 @@ const ThreeRenderer = (function () {
             if (top === -Infinity) return;   // the viewer's fighters are not drawn yet: wait a frame
             var M = (typeof window !== 'undefined' && window.EW_CUT_M > 0) ? +window.EW_CUT_M : CUT_M;
             C.fixed = top + M * C.s;
+            /* a hull with two decks on one board (THE SPACESHIP, 2026-12-24: `shell.cutAt`, metres in the room): never cut under its upper deck, or a fight
+               on the lower deck takes away squares a fighter can climb to. Still one height, read once. */
+            try { var cR = _fw && _fw.H && _fw.H.room, cA = cR && cR.shell && +cR.shell.cutAt; if (cA > 0 && _fw.holder) { v.set(0, cA * _hqUnits(), 0).applyMatrix4(_fw.holder.matrixWorld); if (v.y > C.fixed) C.fixed = v.y; } } catch (eA) {}
         }
         C.y = C.fixed;
         C.plane.constant = C.y;
