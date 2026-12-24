@@ -271,6 +271,10 @@
   "size": 254488,
   "why": "optimizer kept the original (under 5 % gain)"
  },
+ "Assets/world/landmarks/leyline/ley_beam.glb": {
+  "size": 5656,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
  "Assets/world/nature/flora/giant_fern.glb": {
   "size": 26860,
   "why": "optimizer kept the original (under 5 % gain)"

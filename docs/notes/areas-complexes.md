@@ -13969,7 +13969,7 @@ the Sink) and one on the east (off the Shoulder 2 -> 1); the plan's ledge edges 
   file is not edited. data.js rows by hand: the day table, `HQ_AREA_MARKERS` (the Fence Gap), `ZONE_FLORA.estate`, `ZONE_LOOKS.estate`. The plan's
   rock steps climb a notch up the top's own face (54,27 -> 54,26). Every door of the three rooms resolves (checked through load-data.js).
 
-## AGARTHA, THE LABYRINTH CITY (2026-11-20, WORLD POLISH thread 9, the Agartha build; branch `claude/agartha-pilot`)
+## AGARTHA, THE LABYRINTH CITY [REPLACED 2026-12-24 by "AGARTHA, THE CRYSTAL CITY"] (2026-11-20, WORLD POLISH thread 9, the Agartha build; branch `claude/agartha-pilot`)
 
 mondo 11-20: the whole underground is ONE labyrinth ("victory road ... underground horror like the descent movie"), 6 plots deep, no climb over
 16 levels, every climb two-way, no underground river for now. Agartha's approved square plan: `docs/plans/world-polish/plans/ug-agartha.js`
@@ -16784,6 +16784,37 @@ The same room id, `site_prebuilt_heaven_plots`; the height plan he liked on 11-2
 - **THE HOIST** in the hall: a bridge `mover` with `look: 'cage', wood: true`, 24 s up to the lookout at 130.2 m; four ghost walls keep you on it. Two hidden decks cross the gate's passage on both terraces.
 - **THE HORIZON**: data.js `HQ_VISTAS.weenies` `babel_tower_far` at world plot 33, 30.5, within 1,500 m, `hubs: ['desert', 'ley']` (new word: only these zones see it). It stands at the end of the Ley Line.
 - Residents, finds, doors and links as before; the old square tower, its ziggurat stairs and the old houses' places are gone from T.js.
+
+## AGARTHA, THE CRYSTAL CITY (2026-12-24, the Cavern / Agartha / tunnels rebuild, part 1; mondo picked "Yes, build all of it")
+The 11-20 labyrinth is gone: `site_prebuilt_hollow_earth_ug_agartha` (same id, same box, same three doors) is ONE open cavern with a city that steps down to a lake round a 53 m crystal Spire, seen from every way in.
+- **THE FILES**: `docs/areas/cavern/agartha/plan.js` = the square plan (levels, stairs, buildings; it checks itself: every square reached, every flight ends at its floor). `python3 bake-agartha-city.py <out dir>` draws
+  `agartha_cave.glb` (rock, 93 K triangles, 2 draws) + `agartha_city.glb` (walls, stairs, houses, domes, 126 K, 10 draws) from it and writes `city.json` (doors, lamps, falls). `node bake-agartha.js` writes the room from both.
+  After a plan change run all three in that order, `--put` the two GLBs, `bake-map.js`. `bake-cave-kit.py` = the shared kit (smooth dug rock from a square mask, painted light, `small_model`), for the other caves too.
+- **THE GRID**: levels 134 / 126 / 124 / 118 / 114. Every house, stair, bridge and basin fills whole 3.5 m squares, the curves are inside them. Domes and towers are drawn over square feet.
+- **THE SPIRE** `agartha_spire.glb` is the one new Meshy model (also stands small as the Great Crystal and on the Inner Gate). Rock crystals, mushrooms, columns, fountain, torches = models the game had.
+- **THE LIGHT** is painted into the two GLBs (`ewbaked_*` materials); 90 real lamps for the people; `HQ_ROOM_LOOKS.agartha`, fog (0x14304c, 0.003). Lamps near the Spire are low on purpose: brighter ones whiten the floor in a fight.
+- **THE TERRAIN SHEET** is `marble_2`, hidden under the model: a sheet that reads as `rocks_*` makes a fight scatter black rocks.
+- `slope.cells` squares marked `low` = the model draws the floor (and any flight on it). A pool / stream row with `keep: true` = the bed is not carved, the model draws it.
+- The old maze's finds are in the caves in the rock. The Lemuria adit (N wall x -94.5) is still the hidden door ("suspicious angle", E, then walk in).
+- Checked 12-24: 1,855 squares reached, find-softlocks.js 0, the ways to the Long Tunnel and the North Pole walked, two fights on the grid, cloud WebGPU memory 0.26 GB (0.22 before). NOT checked: his PC, a guest's view.
+
+## THE LEY LINE, THE GATES + THE RING (2026-12-24, the Ley Line / Babel / Tenochtitlan rebuild, step 3; mondo picked "Yes, build the Ley Line": stone gates along the line + a tall ring)
+The whole Ley Line of the approved height plan stands now (the pilot's west half of 11-20 AND the unbuilt east half: `LEY_UPTO = 11` in after-v13.js, `X1 = 143` in `districts/Y-room.js`), in a new look.
+- **THE MODELS** `bake-leyline.py` (repo root, numpy, bake-babel.py's kit): 15 `ley_*` GLBs, `Assets/world/landmarks/leyline/`, catalogue group "The Ley Line". The builders are Göbekli Tepe's (ANCIENT, mondo 11-20): hewn grey stone, T-headed pillars
+  with arms, belts and hands, the tell's signs (H, crescent, disc) lit gold. Everything stands on whole 3.5 m squares: a gate's leg = 1 square, the bed = 2 wide, the ring's floor = 9 x 9, the watch tower = 2 x 2 + a flight of 3.
+- **THE BED OF LIGHT** (`ley_bed`, squares y 17..18, x 44..135) in its cut with stone walls (`ley_wall_1/2`) at the banks' own height. Crossed at the mouths, the Nexus and three slabs; never walked along (mondo 11-20).
+- **THE GATES**: fourteen over the bed + a great one at each mouth. The table `GATES` = [square, model]; the bake refuses a leg on open ground.
+- **THE RING** at the Nexus: eleven T-pillars 12-13.5 m high, a 9-square floor, a shaft of light 46 m high (`ley_beam`, material `ewcloud_leyline`: three-renderer.js gives it emissive 0.9) seen from the whole plain.
+- **THE WATCH TOWER** on the High Stone (the plan's second building): you climb its flight to an open top at level 8. The Rest House has a hewn look of its own (`ley_rest_house`; the `wall` rows stand inside its stone).
+- Eight shrines (`ley_niche`) with the old fittings, four of them on the east half. The old gold paint of the line, its forks and its ring, the old trilithon and the box niches are gone; the people, the menhirs in the scrub, the fires and the doors stay.
+- **ENGINE (data.js):** `slope.cells.sheer` may be a LIST OF RECTS (sheer only inside them: the land's own ledges keep their lean, else find-softlocks.js finds crevices at them); `gen.pits` takes `{x0,z0,x1,z1}` (a sheer cut: the straight raise never lifts
+  a node strictly inside) and `{…, shut: 1}` (the nodes ON the edge are closed too: without it the open line falls half a node out over the cut, a 58 m2 trap); a square marked `low` is drawn low under a flight too. A design's `solid` / `low` / `cuts` / `shut` / `sheer` /
+  `noTree` lists live in Y-room.js. bake-leylines.js: a slab counts as walked in the reach check; a mass corner beside the bed is level with it or at least 1.1 m up.
+- Babel's four little traps (inner corners of the round terraces) closed the same way (`shutAt` in bake-leylines.js).
+- **A prop's `face` counts from the NORTH, clockwise** (0 = the model's +Z looks north, 180 = south): Y-room.js `S()` turns it.
+- **WALKERS (three-renderer.js):** a person's path search refuses a stop on another piece of the nav grid at once (`_hqNavPieces`) and keeps its lists between searches: it cost 30-57 ms a time in this room (cloud). Every room gets it.
+- Checked 12-24: every named place reached from the door (23 spots), find-softlocks.js 0 traps and 0 crevices, 3 doors clear, find-doors.js 0 closed, fights with the move squares showing in the ring, at the watch tower, on the Flat and under the West Mouth's gate;
+  cloud WebGPU 47.9 FPS (46.0 before), pictures 149 -> 194 MB. NOT checked: his PC, an online guest's view.
 
 ## TENOCHTITLAN, THE PAINTED CITY (2026-12-24, the Ley Line / Babel / Tenochtitlan rebuild, step 2; mondo picked "Yes, build Tenochtitlan")
 - His word on the look: "techoticlan is a typo, not meant to be techno": the real Aztec city. Paint (red, turquoise, ochre, cream), fire the only light; never neon, a screen, a gear or a machine. Ids keep the

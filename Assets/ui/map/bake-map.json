@@ -255,9 +255,9 @@
   "nz": 36,
   "h0": -3.55,
   "hs": 0.25,
-  "v": "5bfe743b1c",
-  "bytes": 2165,
-  "s": "0.9"
+  "v": "71c1d2f50b",
+  "bytes": 2779,
+  "s": "2.1"
  },
  "site_prebuilt_gobekli_ow_babel": {
   "id": "site_prebuilt_gobekli_ow_babel",
@@ -265,8 +265,8 @@
   "nz": 96,
   "h0": -1.8,
   "hs": 0.25,
-  "v": "f2dc764d8a",
-  "bytes": 1446,
+  "v": "ce4d499db5",
+  "bytes": 1459,
   "s": "5.1"
  },
  "site_ow_l4": {
@@ -683,11 +683,11 @@
   "id": "site_prebuilt_hollow_earth_ug_agartha",
   "nx": 60,
   "nz": 48,
-  "h0": 0,
-  "hs": 0.33,
-  "v": "05777ae950",
-  "bytes": 611,
-  "s": "2.4"
+  "h0": 6.25,
+  "hs": 0.25,
+  "v": "636fcd14d6",
+  "bytes": 789,
+  "s": "0.3"
  },
  "site_prebuilt_hollow_earth_ug_hyperbolea": {
   "id": "site_prebuilt_hollow_earth_ug_hyperbolea",
