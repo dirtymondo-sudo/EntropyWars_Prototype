@@ -13392,6 +13392,10 @@ function _ewdCss() {
     ${D} .ewd-say .dlg-prompt strong { color: #f0d060; }
     ${D} .ewd-say .dlg-prompt-cursor { display: inline-block; color: #f0d060; animation: dlgPromptBlink 1.1s ease-in-out infinite; }
     ${D} .ewd-say .dlg-prompt-hint { display: inline-block; margin-left: 8px; font-size: 0.8em; color: #8d96ab; }
+    /* THE SECOND STEP (battle.js _promptStepHtml): bigger, gold glow, one beat every 1.4 s. em, so the footer's own fit still steps it down */
+    ${D} .ewd-say .dlg-step { display: block; width: max-content; max-width: 100%; font-size: 1.8em; line-height: 1.3; animation: dlgStepGlow 1.4s ease-in-out infinite; }
+    ${D} .ewd-say .dlg-step .dlg-prompt { color: #fff; font-weight: 600; text-shadow: 1px 1px 0 #000, 0 0 10px rgba(255,214,90,0.9), 0 0 22px rgba(255,190,50,0.55); }
+    ${D} .ewd-say .dlg-step .dlg-prompt-cursor { animation: none; }
     ${D} .ewd-say .dlg-effective { color: #55d38a; }
     ${D} .ewd-say .dlg-resist { color: #c87070; }
     ${D} .ewd-say .dlg-levelup { color: #ffe066; }

@@ -50917,6 +50917,12 @@
                 + (hint ? ' <span class="dlg-prompt-hint">' + hint + '</span>' : '');
         }
 
+        /* THE SECOND STEP's line: bigger and glowing at a medium beat, the one thing the player must do now (mondo 2026-12-24).
+           The look is CSS only: `.dlg-step` in styles-hud.css (the text box) + hud.js _ewdCss (the footer). */
+        function _promptStepHtml(text) {
+            return '<span class="dlg-step">' + _promptBarHtml(text) + '</span>';
+        }
+
         // Per-kind targeting instructions for the selected spell. Falls back
         // to SPELL_KIND_META flags so new kinds still get a sensible line.
         function _spellTargetPromptText(spell, esc) {
@@ -51125,14 +51131,14 @@
                     if (!state.comboPartner) return _promptBarHtml('Combo: select an adjacent ally to team up with.', 'ESC cancel');
                     const combo = (typeof getComboForUnits === 'function') ? getComboForUnits(unit, state.comboPartner) : null;
                     _dlgSecondStep = true;
-                    return _promptBarHtml('Choose a target for <strong>' + esc(_ctSp(combo?.name || 'Combo')) + '</strong>');   // THE SECOND STEP
+                    return _promptStepHtml('Choose a target for <strong>' + esc(_ctSp(combo?.name || 'Combo')) + '</strong>');   // THE SECOND STEP
                 }
                 if (am === 'spell') {
                     const spell = (unit.spells || []).find(s => s && s.name === state.selectedTool)
                         || (unit._raceAbilities || []).find(s => s && s.name === state.selectedTool);
                     if (!spell) return _promptBarHtml('Select an ability to cast.', 'ESC back');
                     const _step2 = _secondStepText(unit, spell, esc);   // THE SECOND STEP
-                    if (_step2) { _dlgSecondStep = true; return _promptBarHtml(_step2); }
+                    if (_step2) { _dlgSecondStep = true; return _promptStepHtml(_step2); }
                     { const _step = _twoStepSpellPrompt(unit, spell, pt, ptLabel, esc); if (_step) return _step; }   // THE STEP PROMPTS
                     // THE SELF-CAST CONFIRM: the caster is the only target, so there is nothing else to pick
                     // THE ESCAPE PICK: the player picks where the escape lands
@@ -51148,7 +51154,7 @@
                             return _promptBarHtml('<strong>' + esc(_ctSp(spell.name)) + '</strong> → ' + (_qaU ? '<strong>' + esc(_ctName(_qaU)) + '</strong>' : ptLabel) + ' — press CONFIRM to cast.', 'right-click to place it yourself');
                         }
                         _dlgSecondStep = true;
-                        return _promptBarHtml('Choose where to cast <strong>' + esc(_ctSp(spell.name)) + '</strong>');   // THE SECOND STEP
+                        return _promptStepHtml('Choose where to cast <strong>' + esc(_ctSp(spell.name)) + '</strong>');   // THE SECOND STEP
                     }
                     const _acf = ptLabel ? approachCastFrom(unit, pt.x, pt.y, pt.z) : null;
                     if (_acf) return _promptBarHtml(esc(_acf.verb) + ' + cast <strong>' + esc(_ctSp(spell.name)) + '</strong> → ' + ptLabel + ' — click to confirm.', 'or pick another target · ESC cancel');
