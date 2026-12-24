@@ -235,6 +235,42 @@
   "size": 48737516,
   "why": "optimizer kept the original (under 5 % gain)"
  },
+ "Assets/world/kits/dutchman/dut_bulkheads.glb": {
+  "size": 84920,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/kits/dutchman/dut_cabin.glb": {
+  "size": 250904,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/kits/dutchman/dut_hammock.glb": {
+  "size": 32212,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/kits/dutchman/dut_hatchway.glb": {
+  "size": 210168,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/kits/dutchman/dut_hold.glb": {
+  "size": 299816,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/kits/dutchman/dut_lashing.glb": {
+  "size": 98040,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/kits/dutchman/dut_mast.glb": {
+  "size": 69548,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/kits/dutchman/dut_overhead.glb": {
+  "size": 147596,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/kits/dutchman/dut_sides.glb": {
+  "size": 254488,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
  "Assets/world/nature/flora/giant_fern.glb": {
   "size": 26860,
   "why": "optimizer kept the original (under 5 % gain)"
