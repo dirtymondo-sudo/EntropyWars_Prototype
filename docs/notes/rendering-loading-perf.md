@@ -6613,6 +6613,26 @@ data: keep a room's rows packed as text until it is entered. Not done: not prove
 1.5 s after its last slow picture, so they hold ~90 normal pictures' sends. A 16 ms beat in fights now gives the dip's `hb`: the longest
 silence of the page's thread in the worst gap. Near the gap = the page's thread (garbage collection, layout, React); small = held outside.
 
+## ONLY WHERE THE GROUND MOVED (2026-12-24, master plan job 03, his Atlantis match rows 519-536)
+**The rows.** 42-54 FPS, JS 12-18 ms, draws 83-185, 14-46 gaps over 50 ms a minute, worst 93-295 ms. By class: (A) a spell dents the ground, 110-295 ms;
+(B) held outside our code with the page's thread free (`hb` 17-50), 160-270 ms, some with 1-7 new pipelines, some with none: STILL OPEN; (C) 'mask:
+projection walk' 65-285 ms; (D) single 32-44 ms spikes in 'bundle check' (likely garbage collection); (F) timers 45-111 ms, the CPU's act.
+**A, the dent** (three-renderer.js, `_fd*` before `_fieldDeformMesh`). `rebuildTerrain` in a field laid every vertex of the floor, the water and the paint
+again and measured it all for each dent, and each repaint. Each mesh now keeps its vertices by square (`m._ew_fd`) and the dig it wears;
+`_fdDirty` compares the plans, only vertices on changed squares (+1, paint +2) are laid, `_fdMeasurePart` sums only the normals of the triangles they
+touch, in the same order (same bits). The paint's triangle list stays one list: a triangle on a dug square is folded to a point.
+- `_fieldDentWarm` behind the match's card: the paint's cut along the lattice, the by-square lists, the rest normals (kept aside, so nothing drawn
+  changes before the first dent) and the sight trees. ~270 ms of the card in the cloud. A walked fight has no card: its first dent still does that work.
+- The sheets (`_liqDrape`, `_tdKept`, `_skinGeoKept`): a change drops only the reads within two squares; the room's own ground under a point (`nat`) is kept all
+  fight; a run of squares whose cells, tops and ground did not change wears the geometry it wore.
+- A floor copied for the fight takes a copy of its sight tree (`_bvhCopyTo`).
+- Off: `window.EW_DENT_ALL`. Check: `window.EW_DENT_CHECK = true` lays the old way beside it; `ThreeRenderer.hq.dev.dentStat()` = counts, `wrong` must be 0,
+  `log` = the last builds [pick, strata, mound, skins, whole] ms.
+**F, the log** (battle.js `_ctDecorate`): the store of coloured lines was emptied whenever the active unit changed. Whose turn it is matters only when both sides wear
+one name; only then is it in the key now. Off: `window.EW_CT_EVERY_TURN`.
+**C, the animals** (`_mkAnimalOut`): one measured in 100 ms. Suspected from his rows, never caught in the cloud's profile. Off: `window.EW_MASK_MEASURE_ALL`.
+**For B:** beacon dips `wd` = the counters of the picture inside the worst gap alone (`d` sums the whole dip), `wn` = names of pipelines made in it.
+
 ## THE SOFT GROUND EDGE (2026-12-24, the roads thread; mondo picked "Build all of it")
 - Where two NATURAL grounds meet (grass, dirt, sand, snow, ice, rock) the line between them wanders through up to 2.7 m instead of following the squares. Laid and built grounds (asphalt, paving, tiles, brick, planks,
   `calm_sandstone`) keep their straight line. Every outdoor room, no data: three-renderer.js `_hqSoftKey` / `_HQ_SOFT_RE` / `_HQ_HARD_RE` say which sheet is which, `_hqSoftShares` spreads the shares over the ground's own
