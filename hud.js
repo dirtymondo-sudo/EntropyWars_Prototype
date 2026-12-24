@@ -5103,7 +5103,7 @@ function HorologeMenu({ view, panels, fc, roman, unitName, subLine, unitTypes, p
       }
       return;
     }
-    if (viewKey === 'root') rootFrom.current = b.id;   // LOOSE PAPER: the command this menu was opened from
+    if (_panels[0] && _panels[0].key === 'root' && _panels[0].blades.includes(b)) rootFrom.current = b.id;   // LOOSE PAPER: the command this menu was opened from
     // firing a row also moves the cursor there, so ENTER / the desc bar
     // keep tracking the row the player actually used
     if (b.id !== 'end' && b.id !== 'cancel') { camSrc.current = 'click'; setSelId(b.id); }

@@ -8829,6 +8829,7 @@ html.ew-paper:not(.ew-mobile):not(#ewo):not(#ewo):not(#ewo):not(#ewo):not(#ewo):
     & :is(.ms-crt-bezel, .ms-crt-glass, .ms-crt-screen) { background: none !important; border: 0 !important; border-image: none !important; box-shadow: none !important; border-radius: 0 !important; padding: 0 !important; margin: 0 !important; inset: 0 !important; width: 100% !important; height: 100% !important; animation: none !important; transform: none !important; }
     & :is(.ms-crt-bezel, .ms-crt-glass, .ms-crt-screen)::before, & :is(.ms-crt-bezel, .ms-crt-glass, .ms-crt-screen)::after { display: none !important; }
     & .ms-tty { position: absolute !important; inset: 0 !important; width: auto !important; height: auto !important; padding: 0 !important; margin: 0 !important; zoom: 1 !important; font-family: var(--lp-ui) !important; }
+    & .ms-tty, & .ms-tty * { -webkit-text-fill-color: currentColor !important; }
     & .ms-tty * { font-family: inherit !important; letter-spacing: 0 !important; text-transform: none !important; zoom: 1 !important; }
     & .ms-tty-head { position: absolute !important; z-index: 6; left: calc(90 * var(--u)) !important; right: auto !important; top: calc(28 * var(--u)) !important; width: calc(900 * var(--u)) !important; height: auto !important; padding: 0 0 calc(10 * var(--u)) !important; border: 0 !important; background: linear-gradient(90deg, rgba(243,239,230,0.8), rgba(243,239,230,0)) 0 100% / 100% 1px no-repeat !important; }
     & .ms-tty-head > * { display: none !important; }
@@ -8870,6 +8871,9 @@ html.ew-paper:not(.ew-mobile):not(#ewo):not(#ewo):not(#ewo):not(#ewo):not(#ewo):
     & .ms-tty-seg { border: 0 !important; background: none !important; gap: calc(6 * var(--u)) !important; }
     & .ms-tty-seg > div { border: 1px solid rgba(243,239,230,0.45) !important; border-radius: 3px !important; background: none !important; color: var(--lp-cream) !important; font-size: max(12px, calc(21 * var(--u))) !important; font-weight: 600 !important; box-shadow: none !important; text-shadow: none !important; }
     & .ms-tty-seg > div.on { background: var(--lp-paper) !important; color: var(--lp-ink) !important; font-weight: 700 !important; }
+    & :is(.ms-tty-step, .ms-tty-ro) { height: auto !important; padding: calc(5 * var(--u)) calc(12 * var(--u)) !important; border: 1px solid rgba(243,239,230,0.45) !important; border-radius: 3px !important; background: none !important; }
+    & .ms-tty-step b, & .ms-tty-step b small, & .ms-tty-ro span { font-size: max(12px, calc(22 * var(--u))) !important; font-weight: 700 !important; color: var(--lp-cream) !important; } & .ms-tty-ro em { font-size: max(12px, calc(18 * var(--u))) !important; font-style: normal !important; color: var(--lp-dim) !important; }
+    & .ms-tty-step button { padding: 0 calc(16 * var(--u)) !important; border: 0 !important; background: none !important; font-size: max(16px, calc(30 * var(--u))) !important; line-height: 1 !important; color: var(--lp-cream) !important; } & .ms-tty-step button:hover { color: var(--lp-gold) !important; }
     & .ms-tty-assign { display: none !important; }   /* the slip on the picture says the same */
     /* the picture is the page */
     & .ms-tty-shotcol, & .ms-tty-shotbox { position: static !important; }
@@ -8926,6 +8930,7 @@ html.ew-paper:not(.ew-mobile):not(#ewo):not(#ewo):not(#ewo):not(#ewo):not(#ewo):
     & :is(.ms-crt-bezel, .ms-crt-glass, .ms-crt-screen) { background: none !important; border: 0 !important; border-image: none !important; box-shadow: none !important; border-radius: 0 !important; padding: 0 !important; margin: 0 !important; inset: 0 !important; width: 100% !important; height: 100% !important; transform: none !important; animation: none !important; }
     & :is(.ms-crt-bezel, .ms-crt-glass, .ms-crt-screen)::before, & :is(.ms-crt-bezel, .ms-crt-glass, .ms-crt-screen)::after { display: none !important; }
     & .pb-tty { position: absolute !important; inset: 0 !important; width: auto !important; height: auto !important; padding: 0 !important; margin: 0 !important; zoom: 1 !important; background: none !important; }
+    & .pb-tty *, & .pb-locker *, & .pb-window * { -webkit-text-fill-color: currentColor !important; }
     & .pb-tty * { font-family: var(--lp-ui) !important; letter-spacing: 0 !important; text-shadow: none !important; }
     & .pb-tty *:not(.pb-hero3d *, .pb-hero3d) { animation: none; }
     &:has(.pb-locker) .pb-tty { visibility: hidden !important; } &:has(.pb-locker) .pb-tty * { visibility: hidden !important; }
@@ -9125,7 +9130,7 @@ html.ew-paper:not(.ew-mobile):not(#ewo):not(#ewo):not(#ewo):not(#ewo):not(#ewo):
 html.ew-paper.ew-open-team:not(.ew-mobile) .sq-page.sq-room-on::after { background: linear-gradient(180deg, rgba(20,16,12,0.86) 0%, rgba(20,16,12,0.45) 13%, transparent 26%), linear-gradient(0deg, rgba(14,12,10,0.97) 0%, rgba(14,12,10,0.86) 21%, rgba(14,12,10,0.4) 30%, transparent 40%); }
 html.ew-paper.ew-open-team:not(.ew-mobile):not(#ewo):not(#ewo):not(#ewo):not(#ewo):not(#ewo):not(#ewo) #squadDeskPage {
     --pu: calc((100vw - 1920 * var(--u)) / 2 + 90 * var(--u));
-    & :is(.sq-head, .sq-bar, .sq-actions, .sq-drop, .sq-pick-panel) :is(*) { font-family: var(--lp-ui) !important; letter-spacing: 0 !important; }
+    & :is(.sq-head, .sq-bar, .sq-actions, .sq-drop, .sq-pick-panel) :is(*) { -webkit-text-fill-color: currentColor !important; font-family: var(--lp-ui) !important; letter-spacing: 0 !important; }
     & .sq-head { left: var(--pu) !important; right: auto !important; top: calc(28 * var(--u)) !important; width: calc(900 * var(--u)) !important; padding: 0 0 calc(10 * var(--u)) !important; background: linear-gradient(90deg, rgba(243,239,230,0.85), rgba(243,239,230,0)) 0 100% / 100% 1px no-repeat !important; }
     & .sq-head .sq-titles { display: flex !important; align-items: baseline !important; flex-direction: row-reverse !important; justify-content: flex-end !important; gap: calc(28 * var(--u)) !important; }
     & .sq-head .sq-title { font-family: var(--lp-air) !important; font-size: calc(56 * var(--u)) !important; font-weight: 400 !important; line-height: 1.2 !important; color: var(--lp-cream) !important; text-transform: none !important; text-shadow: var(--lp-halo) !important; }
