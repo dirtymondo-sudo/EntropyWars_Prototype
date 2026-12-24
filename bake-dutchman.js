@@ -24,7 +24,8 @@ let wn = 0;
 const wall = (axis, at, a, b, y0, h, t) => { const j = (++wn % 9) * 0.004;
     F.push(Object.assign({ k: 'wall' }, axis === 'u' ? { x0: r2(X(a) + j), z0: Z(at), x1: r2(X(b) - j), z1: Z(at) } : { x0: X(at), z0: r2(Z(a) + j), x1: X(at), z1: r2(Z(b) - j) }, { t: t || 0.2, ghost: true, rail: false, h, y: r2(y0 + h) }, y0 > 0 ? { y0 } : {})); };
 /* whole squares filled solid, h high from the floor y0 (three strips a square: one 3.5 m blocker is a capsule whose round ends reach over the next) */
-const fill = (u, v, y0, h, nu) => { for (let i = 0; i < 3; i++) { const z = r2(Z(v) + C * (i + 0.5) / 3);
+/* (over the space beside the hold a gun's square is solid from the bilge up: a fight reads the LOWEST top of a square, and took the floor under the guns for the deck: fighters stood inside the barrels) */
+const fill = (u, v, y0, h, nu) => { if (y0 === GUN && (v === 0 || v === 6) && u >= 6 && u < 13) { h += GUN; y0 = 0; } for (let i = 0; i < 3; i++) { const z = r2(Z(v) + C * (i + 0.5) / 3);
     F.push(Object.assign({ k: 'wall', x0: r2(X(u) + 0.6), z0: z, x1: r2(X(u + (nu || 1)) - 0.6), z1: z, t: 1.16, ghost: true, rail: false, h, y: r2(y0 + h) }, y0 > 0 ? { y0 } : {})); } };
 /* a model at square spot (u, v), its foot at y (metres from the bilge floor); never a blocker of its own: `fill` is what is solid */
 /* (NOTHING THAT STANDS IS TALLER THAN 1.98 m: a fight cuts the picture 2 m over the feet, and a gun or a crate sliced there shows its black inside) */
@@ -73,11 +74,13 @@ wall('u', 1, 6, 17, 0, IN); wall('u', 6, 6, 17, 0, IN); wall('v', 6, 1, 6, 0, IN
 const out = (u0, u1, v, h) => F.push({ k: 'wall', x0: r2(X(u0) + 1.75), z0: Z(v + 0.5), x1: r2(X(u1) - 1.75), z1: Z(v + 0.5), t: 3.46, ghost: true, rail: false, h, y: h });
 const OVER = TOP + 3;
 [-2, -1, 7, 8, 9].forEach(v => out(-3, 21, v, OVER)); for (let v = 0; v < 7; v++) { const b = (v === 0 || v === 6) ? 13 : (v === 1 || v === 5) ? 15 : 17; out(-3, (v === 0 || v === 6) ? 4 : 0, v, OVER); out(b, 21, v, OVER); }
-out(6, 13, 0, IN); out(6, 13, 6, IN);
+/* ... and the fight is told so in the room's own word (data.js hqFieldOutOf): a filled square alone is a ledge of three levels at most, and a jumper could climb onto it */
+const inShip = (u, v) => u >= 0 && u < 17 && (u < 4 ? v >= 1 && v < 6 : u < 13 ? v >= 0 && v < 7 : u < 15 ? v >= 1 && v < 6 : v >= 2 && v < 5);
+const FIELD_OUT = { nx: 24, nz: 12, x0: X(-3), z0: Z(-2), C, d: Buffer.from(Array.from({ length: 288 }, (_, i) => inShip(i % 24 - 3, Math.floor(i / 24) - 2) ? 0 : 3)).toString('base64') };
 /* the hatch's coaming and ropes */
 wall('u', 2, 9, 12, GUN, 1.1, 0.12); wall('u', 5, 9, 12, GUN, 1.1, 0.12); wall('v', 12, 2, 5, GUN, 1.1, 0.12); wall('v', 9, 2, 4, GUN, 1.1, 0.12);
 /* the main mast, from the bilge up through both decks */
-[[0, GUN - 0.3], [GUN, UP]].forEach(m => F.push(Object.assign({ k: 'wall', x0: r2(X(7.5) - 0.3), z0: Z(3.5), x1: r2(X(7.5) + 0.3), z1: Z(3.5), t: 1.7, ghost: true, rail: false, h: m[1], y: m[0] + m[1] }, m[0] ? { y0: m[0] } : {})));
+F.push({ k: 'wall', x0: r2(X(7.5) - 0.3), z0: Z(3.5), x1: r2(X(7.5) + 0.3), z1: Z(3.5), t: 1.7, ghost: true, rail: false, h: GUN + UP, y: GUN + UP });
 
 /* ════ THE SHIP'S OWN WOODWORK ════ */
 for (const k of Object.keys(KIT)) if (k !== 'dut_hammock' && k !== 'dut_lashing') props.push({ key: k, x: KIT[k].x, z: KIT[k].z, y: KIT[k].y, face: 180, sunk: true, noSeat: true, noBlock: true });
@@ -92,7 +95,7 @@ const heap = { crates: [['psx_wooden_crate_5', -.6, .5, 0, 3], ['psx_wooden_crat
 const stack = (name, u, v, y, turn, h) => { const s = turn === 180 ? -1 : 1; heap[name].forEach(q => put(q[0], u + 0.5 + s * q[1] / C, v + 0.5 + s * q[2] / C, y + q[3], (q[4] + (turn || 0)) % 360)); if (h !== 0) fill(u, v, y, h || 1.75); };
 
 /* ════ THE GUN DECK: eight guns run out, one square each; between them the powder, the shot, the ropes ════ */
-[5, 7, 9, 11].forEach(u => { put('ship_cannon', u + 0.5, 0.42, GUN, 90, { span: 2.5 }); fill(u, 0, GUN, 1.2); put('ship_cannon', u + 0.5, 6.58, GUN, 270, { span: 2.5 }); fill(u, 6, GUN, 1.2); });
+[5, 7, 9, 11].forEach(u => { put('ship_cannon', u + 0.5, 0.42, GUN, 90, { span: 2.5 }); fill(u, 0, GUN, 1.75); put('ship_cannon', u + 0.5, 6.58, GUN, 270, { span: 2.5 }); fill(u, 6, GUN, 1.75); });
 stack('powder', 6, 0, GUN, 0);
 put('skull_pile', 8.3, 0.45, GUN, 180); put('mh_crate', 8.75, 0.35, GUN, 20); put('mh_crate', 8.72, 0.7, GUN, 80); put('mh_crate', 8.74, 0.5, GUN + 0.65, 50); put('rope_coils', 8.45, 0.8, GUN, 40); fill(8, 0, GUN, 1.2);
 stack('crates', 10, 0, GUN, 180);
@@ -174,7 +177,7 @@ const room = {
         look: { name: 'THE FLYING DUTCHMAN', retro: { enabled: true, preset: 'dream', pixelSize: 1, ditherStrength: 0.34, grain: 0.025, tintAmount: 0.2, levels: 28 }, cin: { vignette: true, vigAmount: 0.3, vigSize: 0.6 }, nightMood: 0.45, bloom: 0.2 },
         sky: { night: 1, lock: 23, world: { kind: 'plain', sea: true, root: false, r: 70 }, tint: 3362922, tintAmt: 0.4, stars: 0.45, nebula: 0.4, fog: { color: 2374226, amount: 0.5, top: 0.06, band: 0.5, density: 0.007 }, scenery: 'sea' },
         plate: { x: X(12.95), z: Z(1.5), y: GUN + 2.7 } },
-    terrain: { floor: OLD, cliff: HULL, path: OLD, res: 0.4375, noise: { amp: 0, scale: 9 }, levelM: 3.5, ghostM: 1.75, crag: false, outer: false, noRescue: true, features: F },
+    terrain: { floor: OLD, cliff: HULL, path: OLD, res: 0.4375, noise: { amp: 0, scale: 9 }, levelM: 3.5, ghostM: 1.75, crag: false, outer: false, noRescue: true, fieldOut: FIELD_OUT, features: F },
     doors, counters: [], props, agents: [], npcSpots: npc, onlineSpots: [],
     lines: [
         '“Eight guns.” “Sixteen, on the rail.” “Eight down here.” “Eight you can see.”',
