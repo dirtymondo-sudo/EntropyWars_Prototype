@@ -53,11 +53,11 @@
   "id": "site_prebuilt_heaven_plots",
   "nx": 84,
   "nz": 96,
-  "h0": 3.5,
-  "hs": 0.25,
-  "v": "66c439156b",
-  "bytes": 585,
-  "s": "0.3"
+  "h0": 0,
+  "hs": 0.28,
+  "v": "0853dcfd23",
+  "bytes": 977,
+  "s": "0.7"
  },
  "site_prebuilt_antarctica_plots": {
   "id": "site_prebuilt_antarctica_plots",

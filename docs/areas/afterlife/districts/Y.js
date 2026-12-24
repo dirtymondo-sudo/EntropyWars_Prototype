@@ -1,4 +1,5 @@
-/* HEAVEN · Y · THE CITY (4 plots: row 0 of room `site_prebuilt_heaven_plots`)
+/* NOT READ ANY MORE (2026-12-24): Heaven is built whole by heaven-room.js beside this file. Kept as the record.
+   HEAVEN · Y · THE CITY (4 plots: row 0 of room `site_prebuilt_heaven_plots`)
    One thread a file (docs/plans/DISTRICT_THREAD_BRIEF.md); the tool is bake-afterlife.js.
    THE IDEA: the city on the highest cloud (28 m), behind the Gate and the fields: a marble street (sy 9-10) under white towers, and ROOM 777
    in its middle (squares 19-28 x 2-7, walk-in, its door south): the hotel where "checkout is never"; "Room 777 has no door on the inside".

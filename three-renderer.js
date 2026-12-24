@@ -86941,16 +86941,17 @@ const ThreeRenderer = (function () {
        casts the model in that metal: the room's own lit Lambert's sheet kept (the fur / the folds still read) under the metal's
        colour, a little shine. One material per (sheet, colour), shared. An animal under it holds still (`still`). */
     var _hqStatueCache = new Map();
-    function _hqStatuePick(hex) {
-        var col = (typeof hex === 'number') ? hex : 0xa0763c;
+    function _hqStatuePick(hex, gain) {   // gain (a prop row's `gain`, Heaven 12-24): the statue's own grey picture lifted to white stone
+        var col = (typeof hex === 'number') ? hex : 0xa0763c, gn = +gain > 0 ? +gain : 1;
         return function (node, sm) {
             var base = _hqPropMatPick(node, sm);
             if (!base) return null;
-            var k = base.uuid + '|' + col, m = _hqStatueCache.get(k);
+            var k = base.uuid + '|' + col + (gn !== 1 ? '|g' + gn : ''), m = _hqStatueCache.get(k);
             if (m) return m;
             m = new THREE.MeshPhongMaterial({ map: base.map || null, color: col, specular: 0x6a5030, shininess: 38,
                 transparent: base.transparent, opacity: base.opacity, side: base.side });
             m.emissive = new THREE.Color(col).multiplyScalar(0.12);
+            if (gn !== 1) { m.color.multiplyScalar(gn); m.emissive.multiplyScalar(2.5); m.emissiveMap = m.map; m.specular.setHex(0x222222); }
             m._ew_shared = true;
             _hqStatueCache.set(k, m);
             return m;
@@ -89312,7 +89313,7 @@ const ThreeRenderer = (function () {
        never walked (the outer ground is past the room's edge), kept off the passages' corridors. `canopy: { to, step, color }` */
     function _hqPlantCanopy(room, hx, hz, C, G, kinds, inNb) {
         if (typeof THREE.InstancedMesh !== 'function') return;
-        if (!room.terrain || room.terrain.outer === false) return;   // (no outer ground past the edge to stand on)
+        if (!room.terrain || room.terrain.outer === false || (room.terrain.outer && room.terrain.outer.none)) return;   // (no outer ground past the edge to stand on)
         if (typeof window !== 'undefined' && window.EW_HQ_NO_CANOPY) return;   // (the switch to compare the frame without it; re-enter the room)
         var U = _hqUnits(), to = Math.min(C.to || 60, (room.terrain && room.terrain.outer && room.terrain.outer.m) || HQ_OUTER_M), st = C.step || 3.4;
         var rng = _mulberry32((typeof hqHash === 'function') ? hqHash('canopy|' + (room.label || '')) : 9);
@@ -89764,9 +89765,10 @@ const ThreeRenderer = (function () {
                     var pathT = (!f.key && !kd.tread) ? _hqSheetLook(info).path : null;   // THE SHEET LOOKS: a tread in the room's path sheet wears its tint
                     var sTint = (S.floorColor != null && !(f.side || kd.side)) ? S.floorColor : null;   // THE GROUND TINT (2026-11-03): the flanks in the room's cliff sheet wear its floorColor, like the field's own cliffs
                     var ns = f.noShade ? '|ns' : '';   // THE STAIR INDOORS (2026-11-30, the Haunted House): a flight with `noShade: true` never takes the sun's shadow map (a house's upper floors are not in the map from below: the trees' shadows lay on its treads)
-                    var tk = 'tread|' + tread + '|' + tint + '|' + (pathT ? pathT.getHexString() : '') + ns, sk = 'side|' + side + '|' + sdl.zoom + '|' + (sdl.tint ? sdl.tint.getHexString() : '') + '|' + sTint + ns;
-                    if (!mats[tk]) { mats[tk] = _spSheet(tread, spec.look, tint); if (pathT) mats[tk].color.multiply(pathT); }
-                    if (!mats[sk]) { mats[sk] = _spSheet(side, spec.look, sTint); if (sdl.tint) mats[sk].color.multiply(sdl.tint); kOf[sk] = texK / sdl.zoom; }
+                    var gn = +f.gain > 0 ? +f.gain : 1, gs = gn !== 1 ? '|g' + gn : '', lift = function (m, e) { if (gn !== 1) { m.color.multiplyScalar(gn); m.emissive.setScalar(e); m.emissiveMap = m.map; } };   // `gain` on a flight (2026-12-24, Heaven): a mid-grey sheet lifted to white, as an arch part's
+                    var tk = 'tread|' + tread + '|' + tint + '|' + (pathT ? pathT.getHexString() : '') + ns + gs, sk = 'side|' + side + '|' + sdl.zoom + '|' + (sdl.tint ? sdl.tint.getHexString() : '') + '|' + sTint + ns + gs;
+                    if (!mats[tk]) { mats[tk] = _spSheet(tread, spec.look, tint); if (pathT) mats[tk].color.multiply(pathT); lift(mats[tk], 0.15); }
+                    if (!mats[sk]) { mats[sk] = _spSheet(side, spec.look, sTint); if (sdl.tint) mats[sk].color.multiply(sdl.tint); lift(mats[sk], 0.55); kOf[sk] = texK / sdl.zoom; }
                     _spEmit(fit.A, fr.P, fr.N, function (A, t) {
                         var mi = A.M[t], mat = A.mats[mi];
                         if (_spIsGlass(mat)) return 'glass';
@@ -89794,7 +89796,7 @@ const ThreeRenderer = (function () {
                 /* THE CHUNKS: in a big room a run goes to its plot's mesh (the bucket key carries the plot), one group per plot */
                 var ckH = (_hq && G === _hq.shellGroup && _hqChunkBig(_hq)) ? _hq : null, ckOf = {};
                 byModel[mk].forEach(function (r) {
-                    var ck = '';
+                    var ck = '', gk = +r.gain > 1 ? 'white' : 'body';   // (`gain` on the flight, Heaven 12-24: its stone railing is lifted to white)
                     if (ckH) { var ckx = r.arc ? r.arc.x : (r.x0 + r.x1) / 2, ckz = r.arc ? r.arc.z : (r.z0 + r.z1) / 2, ckg = _hqChunkGroup(ckH, ckx, ckz); ck = '@' + ckg._ew_chunk; ckOf[ck] = ckg; }
                     var arc = r.arc, len = arc ? Math.abs(arc.a1 - arc.a0) * D2R * arc.r : Math.hypot(r.x1 - r.x0, r.z1 - r.z0);
                     if (len < 0.2) return;
@@ -89816,10 +89818,11 @@ const ThreeRenderer = (function () {
                        piece is lifted), untextured pale steel: with the ground slab under it lifted by THE ZSEP the two traded pixels. Nothing of a
                        railing at or under its own foot is drawn: the slab's top, its sides in the ground, its underside. */
                     _spEmit(fit.A, P, Nf, function (A, t) { var o9 = t * 9; if (A.P[o9 + 1] <= 0.005 && A.P[o9 + 4] <= 0.005 && A.P[o9 + 7] <= 0.005) return null;
-                        return ((_spIsGlass(A.mats[A.M[t]]) || (glassy && _spPane(A, t))) ? 'glass' : 'body') + ck; }, texK, U, B);
+                        return ((_spIsGlass(A.mats[A.M[t]]) || (glassy && _spPane(A, t))) ? 'glass' : gk) + ck; }, texK, U, B);
                 });
                 _spFlush(B, G, function (rk) {
                     if (rk.indexOf('glass') === 0) return mats.glass || (mats.glass = _spGlass());
+                    if (rk.indexOf('white') === 0) { if (!mats.white) { mats.white = _spSheet('calm_marble', spec.look); mats.white.color.multiplyScalar(1.7); mats.white.emissive.setScalar(0.4); mats.white.emissiveMap = mats.white.map; } return mats.white; }
                     return mats.body || (mats.body = _spSheet(spec.look === 'wood' ? 'wood' : spec.look === 'stone' ? 'concrete' : null, spec.look));
                 }, '_ew_hqRailing', (ckH && ckH === _hq && ckH.chunks) ? function (rk) { var at = rk.indexOf('@'); return at >= 0 ? ckOf[rk.slice(at)] : null; } : null);
                 _objectsLanded = true;
@@ -89974,10 +89977,11 @@ const ThreeRenderer = (function () {
             var m = new THREE.Mesh(puffGeo, puffMat); m.position.set(x * U, y * U, z * U); m.scale.set(r * (sx || 1) * U, r * (sy || 0.62) * U, r * (sz || 1) * U); m.rotation.y = rng() * Math.PI * 2; m.castShadow = false; G.add(m); return m;
         };
         var voidRock = !!((info.void && !info.void.holesOnly) || (room.terrain && room.terrain.void));   // (a room whose only void is its gaps keeps its clouds)
+        var brightMat = null, bright = function (g) { if (!brightMat) { brightMat = treadMat.clone(); brightMat.color.multiplyScalar(g); brightMat.emissive.setScalar(0.5); brightMat.emissiveMap = brightMat.map; } return brightMat; };   // `gain` on a floating flight (Heaven, 12-24): white from below too
         floats.forEach(function (f) {
             /* THE ISLANDS (LEVEL_DESIGN_PLAN §5): a float plateau in a VOID room (or one wearing `under: 'rock'`) hangs a stepped rock
                underside that tapers to a point, not a cloud (`under: 'cloud'` keeps the puffs) */
-            if (f.bare) return;   // THE CUBE (2026-11-17): a plateau whose body is a placed piece (the Rubik's cube, a broken-off piece): only its walkable top
+            if (f.bare && f.k === 'plateau') return;   // THE CUBE (2026-11-17): a plateau whose body is a placed piece (the Rubik's cube, a broken-off piece): only its walkable top
             if (f.k === 'plateau' && (f.under === 'rock' || (voidRock && f.under !== 'cloud'))) { _hqBuildIslandRock(room, info, f, G, TM, rng); return; }
             if (f.k === 'plateau') {
                 var top = f.h - 0.12, round = !!f.r, rx = round ? f.r : f.w / 2, rz = round ? (f.rz || f.r) : f.d / 2, thick = Math.max(0.6, Math.min(1.6, 0.18 * Math.max(rx, rz) + 0.4));
@@ -89998,11 +90002,17 @@ const ThreeRenderer = (function () {
             } else {
                 /* the flight: the compiled treads */
                 var dx = f.x1 - f.x0, dz = f.z1 - f.z0, L = Math.hypot(dx, dz) || 1, ux2 = dx / L, uz2 = dz / L, yaw = Math.atan2(dx, dz);
+                if (+f.smooth > 1) {   // `smooth: n` (2026-12-24, Heaven): n real steps on a smooth climb (the field's four 1.3 m tiers were a jump each), one instanced draw
+                    var nS = Math.round(+f.smooth), dS = L / nS, rS = (f.h1 - f.h0) / nS, gS = new THREE.BoxGeometry(f.w * U, 0.3 * U, dS * 0.92 * U), iS = new THREE.InstancedMesh(gS, +f.gain > 1 ? bright(+f.gain) : treadMat, nS), oS = new THREE.Object3D(); _nrBoxUV(gS, f.w * U, 0.3 * U, dS * 0.92 * U, TM);
+                    for (var kS = 0; kS < nS; kS++) { var mS = (kS + 0.5) * dS; oS.position.set((f.x0 + ux2 * mS) * U, (f.h0 + rS * (kS + 0.5) - 0.13) * U, (f.z0 + uz2 * mS) * U); oS.rotation.y = yaw; oS.updateMatrix(); iS.setMatrixAt(kS, oS.matrix); }
+                    iS.instanceMatrix.needsUpdate = true; iS.castShadow = iS.receiveShadow = true; iS.frustumCulled = false; G.add(iS); return;
+                }
                 var tread = 2 * res, n = Math.max(1, Math.round(L / tread)), rise = (f.h1 - f.h0) / n, depth = L / n, tDepth = depth * 0.9, thick2 = 0.42;
                 for (var k2 = 0; k2 < n; k2++) {
                     var sMid = (k2 + 0.5) * depth, topY = f.h0 + rise * k2, cx = f.x0 + ux2 * sMid, cz = f.z0 + uz2 * sMid;
-                    var slab = new THREE.Mesh(new THREE.BoxGeometry(f.w * U, thick2 * U, tDepth * U), treadMat); _nrBoxUV(slab.geometry, f.w * U, thick2 * U, tDepth * U, TM);
+                    var slab = new THREE.Mesh(new THREE.BoxGeometry(f.w * U, thick2 * U, tDepth * U), +f.gain > 1 ? bright(+f.gain) : treadMat); _nrBoxUV(slab.geometry, f.w * U, thick2 * U, tDepth * U, TM);
                     slab.position.set(cx * U, (topY - thick2 / 2) * U + 0.34, cz * U); slab.rotation.y = yaw; slab.renderOrder = 1; slab.castShadow = true; G.add(slab);
+                    if (f.puffs === false) continue;   // HEAVEN, THE REBUILD (2026-12-24): the steps alone, the room draws its own clouds (terrain.cloudCards)
                     var pr2 = 0.45 + rng() * 0.25 + f.w * 0.12;
                     var pm = puff(cx + (rng() - 0.5) * f.w * 0.3, topY - thick2 - pr2 * 0.45, cz + (rng() - 0.5) * depth * 0.2, pr2, 0.55, f.w / (2 * pr2) + 0.3, 1.0); pm.rotation.y = yaw;
                 }
@@ -91874,6 +91884,96 @@ const ThreeRenderer = (function () {
         var m = info && info.room && info.room.terrain && info.room.terrain.waterLook, k = m && m[key];
         return (k && _LIQUID_STYLES[k]) ? k : key;
     }
+    /* THE CLOUD CARDS (2026-12-24, Heaven's rebuild; mondo: clouds are never 3D models). A room's `terrain.cloudCards`: { d: base64 int16 rows of
+       [x, y, z, radius (1/10 m), how solid (1/100)], sea: the cloud sea's height, far: how many banks stand on the horizon }. Every cloud is one soft flat
+       picture turned to the eye; a field of them is ONE mesh and one draw. The picture is drawn once in code (four puffs in one sheet). A field is laid
+       again (sorted far to near, turned) only when the eye has moved half a metre or turned a degree or so; the far banks stand still, facing the
+       room's middle. A card fades as the eye comes into it. Nothing here blocks, casts a shadow or changes with the clock.
+       Off: window.EW_NO_CLOUD_CARDS. */
+    var _hqCloudTex = null, _hqCloudSeaTex = null;
+    function _hqCloudPictures() {
+        if (_hqCloudTex) return true;
+        var cv = document.createElement('canvas'); cv.width = cv.height = 1024; var g = cv.getContext && cv.getContext('2d'); if (!g) return false;
+        var s = 5, rnd = function () { return (s = (s * 16807) % 2147483647) / 2147483647; };
+        for (var q = 0; q < 4; q++) {
+            var ox = (q % 2) * 512, oy = (q >> 1) * 512, lobes = []; g.save(); g.beginPath(); g.rect(ox, oy, 512, 512); g.clip();
+            for (var l = 0; l < 70; l++) { var t = rnd() * Math.PI * 2, d = Math.sqrt(rnd()) * 150; lobes.push([256 + Math.cos(t) * d * 1.15, 268 + Math.sin(t) * d * 0.72, 46 + rnd() * 58 * (1 - d / 220)]); }
+            lobes.sort(function (a, b) { return b[1] - a[1]; });
+            lobes.forEach(function (L) {   // warm white on top, blue in the belly
+                var lit = [250, 244, 232], sh = [108, 134, 200], m = Math.max(0, Math.min(1, (L[1] - 150) / 210)), mix = function (k) { return lit.map(function (v, i) { return Math.round(v + (sh[i] - v) * m * k); }).join(','); };
+                var gr = g.createRadialGradient(ox + L[0] - L[2] * 0.2, oy + L[1] - L[2] * 0.35, L[2] * 0.1, ox + L[0], oy + L[1], L[2]);
+                gr.addColorStop(0, 'rgba(' + mix(0.7) + ',.62)'); gr.addColorStop(0.45, 'rgba(' + mix(0.95) + ',.55)'); gr.addColorStop(0.8, 'rgba(' + mix(0.95) + ',.2)'); gr.addColorStop(1, 'rgba(' + mix(0.95) + ',0)'); g.fillStyle = gr; g.fillRect(ox, oy, 512, 512);
+            });
+            g.restore();
+        }
+        _hqCloudTex = new THREE.CanvasTexture(cv);
+        var c2 = document.createElement('canvas'); c2.width = c2.height = 1024; var h = c2.getContext('2d'); h.fillStyle = '#b9c9ec'; h.fillRect(0, 0, 1024, 1024);
+        for (var i = 0; i < 900; i++) {
+            var x = rnd() * 1024, y = rnd() * 1024, r = 22 + rnd() * 70, c = rnd() > 0.45 ? '240,238,234' : '160,180,224';
+            for (var a = -1024; a <= 1024; a += 1024) for (var b = -1024; b <= 1024; b += 1024) {
+                if (x + a < -r || x + a > 1024 + r || y + b < -r || y + b > 1024 + r) continue;
+                var gr = h.createRadialGradient(x + a, y + b, 0, x + a, y + b, r); gr.addColorStop(0, 'rgba(' + c + ',.55)'); gr.addColorStop(1, 'rgba(' + c + ',0)'); h.fillStyle = gr; h.fillRect(x + a - r, y + b - r, 2 * r, 2 * r);
+            }
+        }
+        _hqCloudSeaTex = new THREE.CanvasTexture(c2); _hqCloudSeaTex.wrapS = _hqCloudSeaTex.wrapT = THREE.RepeatWrapping; _hqCloudSeaTex.repeat.set(16, 16); _hqCloudSeaTex.anisotropy = 8;
+        return true;
+    }
+    function _hqCloudField(list, G, U, order, still) {
+        var n = list.length, geo = new THREE.BufferGeometry(), idx = new Uint32Array(n * 6);
+        for (var i = 0; i < n; i++) { var o = i * 4; idx.set([o, o + 1, o + 2, o, o + 2, o + 3], i * 6); }
+        geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 12), 3)); geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(n * 8), 2)); geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 16), 4));
+        geo.setIndex(new THREE.BufferAttribute(idx, 1));
+        var m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: _hqCloudTex, transparent: true, depthWrite: false, vertexColors: true, side: THREE.DoubleSide, fog: false }));
+        m.frustumCulled = false; m.castShadow = m.receiveShadow = false; m.renderOrder = order; m.name = 'hq:cloudcards'; m.raycast = function () {}; m.material._ew_liquid = true; G.add(m);   // (_ew_liquid: a cloud takes no ink)
+        var F = { mesh: m, list: list, geo: geo, n: n, U: U, still: !!still, d2: new Float32Array(n), ord: [] }; for (i = 0; i < n; i++) F.ord.push(i);
+        return F;
+    }
+    /* one field laid for an eye at (cx, cy, cz) metres whose right and up are r, u */
+    function _hqCloudLay(F, cx, cy, cz, r, u) {
+        var L = F.list, U = F.U, pos = F.geo.attributes.position.array, uv = F.geo.attributes.uv.array, col = F.geo.attributes.color.array, d2 = F.d2, i, k, p;
+        for (i = 0; i < F.n; i++) { p = L[i]; d2[i] = (p[0] - cx) * (p[0] - cx) + (p[1] - cy) * (p[1] - cy) + (p[2] - cz) * (p[2] - cz); }
+        F.ord.sort(function (a, b) { return d2[b] - d2[a]; });
+        for (k = 0; k < F.n; k++) {
+            i = F.ord[k]; p = L[i];
+            var R = p[3] * U * 1.55, R2 = R * 0.82, x = p[0] * U, y = p[1] * U, z = p[2] * U, fl = (i % 3 === 0) ? -1 : 1, near = Math.max(0, Math.min(1, (Math.sqrt(d2[i]) - p[3] * 0.5) / (p[3] * 1.1))), rx, ry, rz, ux, uy, uz;
+            if (F.still) { var l = Math.hypot(x, z) || 1; rx = -z / l; ry = 0; rz = x / l; ux = 0; uy = 1; uz = 0; } else { rx = r.x; ry = r.y; rz = r.z; ux = u.x; uy = u.y; uz = u.z; }
+            for (var j = 0; j < 4; j++) {
+                var a = (j === 1 || j === 2) ? 1 : -1, b = j > 1 ? 1 : -1, q = k * 12 + j * 3, w = k * 8 + j * 2, c = k * 16 + j * 4;
+                pos[q] = x + rx * a * R + ux * b * R2; pos[q + 1] = y + ry * a * R + uy * b * R2; pos[q + 2] = z + rz * a * R + uz * b * R2;
+                uv[w] = ((i % 2) + (a * fl > 0 ? 0.985 : 0.015)) * 0.5; uv[w + 1] = (((i >> 1) & 1) + (b > 0 ? 0.985 : 0.015)) * 0.5;
+                col[c] = 1; col[c + 1] = 0.985; col[c + 2] = 0.96; col[c + 3] = p[4] * (F.still ? 1 : near);
+            }
+        }
+        F.geo.attributes.position.needsUpdate = F.geo.attributes.uv.needsUpdate = F.geo.attributes.color.needsUpdate = true;
+    }
+    function _hqCloudCardsBuild(row, G, U) {
+        if (typeof window !== 'undefined' && window.EW_NO_CLOUD_CARDS) return;
+        if (!_hqCloudPictures()) return;
+        var bin = atob(row.d), n = bin.length / 10 | 0, near = [], far = [], sea = [], i, k, s = 11, rnd = function () { return (s = (s * 16807) % 2147483647) / 2147483647; };
+        var at = function (o) { var v = bin.charCodeAt(o) | (bin.charCodeAt(o + 1) << 8); return v > 32767 ? v - 65536 : v; };
+        for (i = 0; i < n; i++) near.push([at(i * 10) / 10, at(i * 10 + 2) / 10, at(i * 10 + 4) / 10, at(i * 10 + 6) / 10, at(i * 10 + 8) / 100]);
+        var y0 = row.sea != null ? row.sea : -22;
+        for (i = 0; i < (row.far || 0); i++) {
+            var t = rnd() * Math.PI * 2, R = 330 + rnd() * 230, c = [Math.cos(t) * R, y0 - 8 + rnd() * 30, Math.sin(t) * R, 40 + rnd() * 38, 1]; far.push(c);
+            if (i % 4 === 0) for (k = 0; k < 7; k++) far.push([c[0] + (rnd() - 0.5) * 70, c[1] + 20 + rnd() * 75, c[2] + (rnd() - 0.5) * 70, 28 + rnd() * 26, 1]);
+        }
+        for (i = 0; i < 320; i++) { var t2 = rnd() * 6.283, d = Math.sqrt(rnd()) * 330; sea.push([Math.cos(t2) * d, y0 + 1 + rnd() * 5, Math.sin(t2) * d, 11 + rnd() * 15, 0.9]); }
+        var bed = new THREE.Mesh(new THREE.CircleGeometry(1500 * U, 48), new THREE.MeshBasicMaterial({ map: _hqCloudSeaTex, fog: false })); bed.rotation.x = -Math.PI / 2; bed.position.y = y0 * U; bed.renderOrder = -2; bed.raycast = function () {}; bed.frustumCulled = false; bed.name = 'hq:cloudsea'; bed.material._ew_liquid = true; G.add(bed);
+        var fFar = _hqCloudField(far, G, U, -1, true); _hqCloudLay(fFar, 0, 0, 0);
+        _hqCloudLive(_hqCloudField(sea, G, U, 2)); _hqCloudLive(_hqCloudField(near, G, U, 4));
+    }
+    function _hqCloudLive(F) { F.x = 1e9; F.r = new THREE.Vector3(9, 9, 9); F.u = new THREE.Vector3(); F.mesh.onBeforeRender = function (rend, scene, cam) { _hqCloudTurn(F, cam); }; return F; }
+    /* a field turned to the camera that draws it, read in the field's OWN frame (a fight draws the room under the board's scale) */
+    var _hqCloudV = null, _hqCloudM = null;
+    function _hqCloudTurn(F, cam) {
+        if (!cam || !cam.isPerspectiveCamera) return;
+        var V = _hqCloudV || (_hqCloudV = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()]), M = _hqCloudM || (_hqCloudM = new THREE.Matrix4()), e, U = F.U;
+        M.copy(F.mesh.matrixWorld).invert().multiply(cam.matrixWorld); e = M.elements;
+        var x = e[12] / U, y = e[13] / U, z = e[14] / U; V[0].set(e[0], e[1], e[2]).normalize(); V[1].set(e[4], e[5], e[6]).normalize();
+        if (Math.abs(x - F.x) + Math.abs(y - F.y) + Math.abs(z - F.z) < 0.5 && V[0].dot(F.r) > 0.9998 && V[1].dot(F.u) > 0.9998) return;
+        F.x = x; F.y = y; F.z = z; F.r.copy(V[0]); F.u.copy(V[1]);
+        _hqCloudLay(F, x, y, z, F.r, F.u);
+    }
     var _hqFallTex = null;
     function _hqFallStreakTex() {
         if (_hqFallTex) return _hqFallTex;
@@ -92462,8 +92562,8 @@ const ThreeRenderer = (function () {
         else if (floatG && floatG.hull) { try { _hqBuildHull(room, info, G, TM, rng, floatG.hull); } catch (e) { console.warn('[HQ] the hull failed', e); } }   // THE HULL (2026-10-05): a starship under the plate
         else if (floatG && floatG.roof) { try { _hqBuildRooftop(room, info, G, TM, rng, floatG.roof); } catch (e) { console.warn('[HQ] the roof failed', e); } }   // THE ROOF OVER THE CITY (2026-10-05): the Vatican and the city under the terrace
         else if (floatG) { try { _hqBuildUnderside(room, info, G, TM, rng, floatG); } catch (e) { console.warn('[HQ] the underside failed', e); } }
-        else if (S.open && room.terrain.outer !== false && !_hqEdgeLandOn(room) && _hqSliceEnd > 0) { try { _hqSliceAsk = true; yield* _hqBuildOuterGround(room, info, G, field.material, TM, rng); } catch (e) { _hqSliceAsk = false; console.warn('[HQ] the outer ground failed', e); } }   // THE SMOOTH ATTACH: sliced on the stage
-        else if (S.open && room.terrain.outer !== false && !_hqEdgeLandOn(room)) { try { _hqBuildOuterGround(room, info, G, field.material, TM, rng); } catch (e) { console.warn('[HQ] the outer ground failed', e); } }
+        else if (S.open && room.terrain.outer !== false && !(room.terrain.outer && room.terrain.outer.none) && !_hqEdgeLandOn(room) && _hqSliceEnd > 0) { try { _hqSliceAsk = true; yield* _hqBuildOuterGround(room, info, G, field.material, TM, rng); } catch (e) { _hqSliceAsk = false; console.warn('[HQ] the outer ground failed', e); } }   // THE SMOOTH ATTACH: sliced on the stage
+        else if (S.open && room.terrain.outer !== false && !(room.terrain.outer && room.terrain.outer.none) && !_hqEdgeLandOn(room)) { try { _hqBuildOuterGround(room, info, G, field.material, TM, rng); } catch (e) { console.warn('[HQ] the outer ground failed', e); } }
         else if (S.open && !room.space) { try { _hqBuildRoomSides(room, info, G, TM); } catch (e) { console.warn('[HQ] the room\'s sides failed', e); } }   // JUST THE ROOM (2026-10-28)
         if (_hqSliceDue()) yield;
         /* ── THE WATER: the battle's animated sheet per key; a pool a disc, a stream a mitred ribbon ── */
@@ -92624,6 +92724,7 @@ const ThreeRenderer = (function () {
         try { _hqBuildMarks(room, info, G, U); } catch (e) { console.warn('[HQ] the paint failed', e); }
         /* THE SHAPES (EDITOR_PLAN E1): the textured-building rows — the city's lot builder, one merged batch for the room */
         if (info.texb && info.texb.length) { try { _hqBuildTexRows(info, G, U); } catch (e) { console.warn('[HQ] the textured buildings failed', e); } }
+        if (room.terrain.cloudCards) { try { _hqCloudCardsBuild(room.terrain.cloudCards, G, U); } catch (e) { console.warn('[HQ] the cloud cards failed', e); } }   // THE CLOUD CARDS (2026-12-24, Heaven)
         if (info.arch && info.arch.length) { try { _hqBuildArchRows(info, G, U); } catch (e) { console.warn('[HQ] the architecture rows failed', e); } }   // THE ARCHITECTURE (2026-11-13)
         if (info.texb && info.texb.length) { try { _hqBuildTexPacks(info, G, U, TM); } catch (e) { console.warn('[HQ] the pack buildings failed', e); } }   // THE PACK BUILDINGS (2026-11-03)
         if (info.texb && info.texb.length) { try { _hqBuildTexDoors(info, G, U); } catch (e) { console.warn('[HQ] the city doors failed', e); } }   // THE CITY DOORS (2026-11-13)
@@ -102175,7 +102276,12 @@ const ThreeRenderer = (function () {
             card.position.set(0, (fy(dd) + ch / 2 - (P.roof ? 0.02 : 0.3)) * U, -dd * U); card.renderOrder = 3; g.add(card);
         }
         /* THE CLOUD's banks either side */
-        if (look === 'cloud') {
+        var soft9 = look === 'cloud' && _hq && _hq.room && _hq.room.terrain && _hq.room.terrain.cloudCards && !window.EW_NO_CLOUD_CARDS && _hqCloudPictures();
+        if (soft9) {   // THE CLOUD CARDS (2026-12-24, Heaven): the banks are the room's own soft cards, no balls
+            var rng9 = _mulberry32((typeof hqHash === 'function') ? hqHash(String(door.id || 'cloud')) : 11), l9 = [];
+            for (var c9 = 0; c9 < L + 3; c9 += 1.1) [-1, 1].forEach(function (sd) { var r9 = 1.5 + rng9() * 1.2; l9.push([sd * (W / 2 + 0.6 + r9 * 0.8 + rng9() * 0.8), fy(c9) - 0.3 + rng9() * 0.7, -c9, r9, 0.95]); });
+            _hqCloudLive(_hqCloudField(l9, g, U, 4));
+        } else if (look === 'cloud') {
             var puffM = new THREE.MeshPhongMaterial({ color: 0xf6f7fb, shininess: 2 }); puffM.emissive = new THREE.Color(0x3a3c44);
             var prng = _mulberry32((typeof hqHash === 'function') ? hqHash(String(door.id || 'cloud')) : 11);
             for (var c = 0; c < L + 3; c += 1.6) [-1, 1].forEach(function (sd) {
@@ -103395,7 +103501,7 @@ const ThreeRenderer = (function () {
             var instO = {
                 anim: (p.anim != null) ? p.anim : cat.anim, nose: cat.turn || 0,
                 swim: swimM ? { r: (swimM.r || 2) * U * fs, v: (swimM.v || 1) * U * fs, bob: (swimM.bob || 0) * U, dir: swimM.dir || ((Math.round(((p.x || 0) + (p.z || 0)) * 4) & 1) ? -1 : 1) } : null,
-                fit: fitSpan ? 'span' : 'height', matPick: (cat.statue != null || p.statue != null) ? _hqStatuePick(p.statue != null ? p.statue : cat.statue) : (cat.petal != null ? function (n, mm) { return _hqPetalMat(_hqPropMatPick(n, mm) || mm, cat.petal); } : (p.tint != null ? _hqPropTintPick(p.tint) : _hqPropMatPick)),   // THE PETAL COLOURS
+                fit: fitSpan ? 'span' : 'height', matPick: (cat.statue != null || p.statue != null) ? _hqStatuePick(p.statue != null ? p.statue : cat.statue, p.gain) : (cat.petal != null ? function (n, mm) { return _hqPetalMat(_hqPropMatPick(n, mm) || mm, cat.petal); } : (p.tint != null ? _hqPropTintPick(p.tint) : _hqPropMatPick)),   // THE PETAL COLOURS
                 still: !!(cat.statue != null || p.statue != null),   // THE STATUES (2026-11-15, Chicago): a cast animal holds its pose
                 onDone: function (g, s, bb) {
                     try { _hqLampBulb(g, cat, p.key); } catch (eLB) {}   // THE LAMPS LOSE THE HALO: the lamp's own sheet is lit

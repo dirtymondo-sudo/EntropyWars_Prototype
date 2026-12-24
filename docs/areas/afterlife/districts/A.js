@@ -1,4 +1,5 @@
-/* HEAVEN · A · THE GATE (4 plots: row 2 of room `site_prebuilt_heaven_plots`)
+/* NOT READ ANY MORE (2026-12-24): Heaven is built whole by heaven-room.js beside this file. Kept as the record.
+   HEAVEN · A · THE GATE (4 plots: row 2 of room `site_prebuilt_heaven_plots`)
    One thread a file (docs/plans/DISTRICT_THREAD_BRIEF.md); the tool is bake-afterlife.js.
    THE IDEA: the top of the stair: one long landing of marble (24.5 m up) under a wall of cloud 7 m high that runs the whole width of
    Heaven; THE GATE is the one way through it (squares 23-24 x 24-25). "The gate is frosted for modesty. Ours." THE BOOK: the lectern at

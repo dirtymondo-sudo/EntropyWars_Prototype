@@ -16693,6 +16693,26 @@ Room `site_prebuilt_antarctica_plots`, same 72 x 72 squares, same doors, landing
   (2) a door plate's text standing in the lens threw an error every frame (`_occApplyFade`: troika text fades by its own opacities now).
 - PROBE TRAP: in playtest_city.js leave the mouse where it starts and the battle camera pans off the fighters (the pointer is at the screen's edge); give a `mouse` step first.
 
+## HEAVEN, THE REBUILD (2026-12-24, mondo: "Build it, no haze in Heaven")
+One of the areas mondo ordered rebuilt after the story area ranking ("everything should already have been built to fit neatly in the grid").
+The same room id, `site_prebuilt_heaven_plots`; the height plan he liked on 11-20 (`docs/plans/world-polish/plans/heaven.js`) is its base.
+- **WHERE IT LIVES:** `docs/areas/afterlife/districts/heaven-room.js` is the WHOLE room, in the room's own squares: `plan(home)` = squares,
+  heights, ways; `build(R)` = everything on them. `bake-afterlife.js` calls it in the block HEAVEN, THE REBUILD. The old district files
+  T, A, F, Y are no longer read; they stay as the record. Hell, the Catacombs and the Vatican bake exactly as before.
+- **THE PLACE:** the foot, the floating flights, the Gate, the Sun's Dial (12 squares across), the lawns, then the City on two levels under
+  THE TOWER OF ROOM 777 (9 x 9 squares, about 107 m, a gold halo), the landmark from every spot. Eleven doors, all open, all with insides.
+- **THE GRID:** every solid thing fills whole 3.5 m squares; a round thing (tower, fountain, dial, column) stands inside a whole-square
+  footprint. Levels are 1.75 m.
+- **THE CLOUD CARDS** (three-renderer.js `_hqCloudCardsBuild`; `terrain.cloudCards`): soft painted cloud pictures that turn to the camera, one
+  instanced draw a picture, in place of the 3D lumps. Off switch `window.EW_NO_CLOUD_CARDS`. In a room that has them the cloud exits use them
+  too.
+- **ENGINE KEYS ADDED:** `hqDivineShell({ clear: true })` (no haze); `terrain.outer: { none: true }` (no land drawn past the edge); a
+  floating flight's `smooth: n` (n small steps in one instanced draw; the old 1.31 m tiers could not be walked), `puffs: false` and
+  `gain` (white parts stay white); a plateau's `exact: { x, z, w, d }` (its drawn face stands straight on the square line).
+- **MOVED, NOT CUT:** every person, line, find, link and the three doors. 14 loose Greek columns and 16 castle tower props are now drawn as
+  part of the white buildings; nothing else of the old room is missing.
+- After a change: `node bake-afterlife.js`, `node bake-map.js site_prebuilt_heaven_plots`, then `find-softlocks.js` + `find-doors.js`.
+
 ## THE FLYING DUTCHMAN, BELOW DECK (2026-12-24, mondo picked "Build it as drawn")
 - ONE ROOM `site_prebuilt_revenge_below` (part `below`) stands for the three old ones (`_gundeck`, `_cabin`, `_hold`: `DOOR_HQ.retired`, their rows kept): great cabin 4 x 5, gun deck 9 x 7, crew
   berth 4 x 5, one floor down the hold 11 x 5 (its after part under water), an open hatch with a stair between them. No loading between decks. Written by `node bake-dutchman.js` (its header has the
