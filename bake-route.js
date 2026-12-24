@@ -256,6 +256,13 @@ for (let y = 0; y <= Dq; y++) for (let x = 0; x <= W; x++) {
 const slope = Buffer.alloc(W * Dq * 8);
 const writeSlope = () => { for (let cy = 0; cy < Dq; cy++) for (let cx = 0; cx < W; cx++) { const o = (cy * W + cx) * 8; [[0, 0], [1, 0], [0, 1], [1, 1]].forEach((q, k) => slope.writeInt16LE(Math.round(Hc[(cy + q[1]) * (W + 1) + cx + q[0]] * 100), o + k * 2)); } };
 writeSlope();
+/* THE RAISED SQUARES (2026-12-24, the roads thread): a hook's `ctx.level(sx0, sy0, sx1, sy1, h0, h1, axis)` stands a block of whole squares at a height,
+   its sides straight up (each square keeps its own four corners, as a joined district's `cells` do). With h1 + axis ('x' or 'y') it runs h0 -> h1 along
+   that axis: a ramp. The spec's `cliff` names the sheet its sides wear. */
+let SHEER = false;   // (`cells.sheer`: a step over a metre stands ON the squares' line, data.js THE SHEER SQUARES)
+const level = (sx0, sy0, sx1, sy1, h0, h1, axis) => { SHEER = true; const H = (x, y) => h1 == null ? h0 : h0 + (h1 - h0) * (axis === 'y' ? (y - sy0) / (sy1 - sy0) : (x - sx0) / (sx1 - sx0));
+    for (let y = sy0; y < sy1; y++) for (let x = sx0; x < sx1; x++) { if (plotOf(x, y) < 0) { console.error('bake-route: level square ' + x + ',' + y + ' is no route plot'); process.exit(1); }
+        [[0, 0], [1, 0], [0, 1], [1, 1]].forEach((q, k) => slope.writeInt16LE(Math.round(H(x + q[0], y + q[1]) * 100), (y * W + x) * 8 + k * 2)); } };
 /* A JOINED DISTRICT'S OWN CORNERS (2026-11-20, world polish thread 17, the Estate's room design; opt-in): an export with `cells` (its slope cells, four
    corners a square) keeps them on its own squares, so a ledge it lays is a drop here too (the shared corner grid above would smooth it into a slope).
    No other export has `cells`: every other room bakes as before. */
@@ -314,6 +321,8 @@ const pick = a => a[Math.floor(rnd() * a.length)];
    before the trees and the scatter so they keep off it. The spec's `places: { "<x>,<y>": "<id>" | false }` names one by hand (the design page's own
    list for the route comes first); otherwise the next of the plot's ground kind, never the same twice running. ── */
 const OWP = require('./ow-places.js'), PLACE_AT = {}, noPlace = [];
+/* the spec's `keep: [[sx0, sy0, sx1, sy1], …]` = the squares its hook builds on (2026-12-24): the places stand clear of them, on the nearest plot when their own is full */
+const KEEP = new Set(); (SPEC.keep || []).forEach(q => { for (let y = q[1]; y <= q[3]; y++) for (let x = q[0]; x <= q[2]; x++) KEEP.add(x + ':' + y); });
 { const at = (key, fx, fy, o) => { if (!CAT[key]) { errs.push('not in the catalogue: ' + key); return; } props.push(Object.assign({ key, x: r2(-HX + fx * C), z: r2(-HZ + fy * C) }, o || {})); };
   let last = null; const usedPl = {};
   PLOTS.forEach((p, pi) => { const key = p[0] + ',' + p[1], want = (SPEC.places || {})[key]; if (want === false) return;
@@ -323,14 +332,17 @@ const OWP = require('./ow-places.js'), PLACE_AT = {}, noPlace = [];
           for (let i = 0; i < list.length && !id; i++) { const c = list[(k0 + i) % list.length]; if (!usedPl[c] && byHand.indexOf(c) < 0) id = c; }
           for (let i = 0; i < list.length && !id; i++) { const c = list[(k0 + i) % list.length]; if (c !== last) id = c; } if (!id) id = list[k0]; }
       const x0 = (p[0] - BX0) * N, y0 = (p[1] - BY0) * N;
-      const find = r => { let best = null;
+      const findIn = (r, x0, y0) => { let best = null;
           for (let ly = 1 + r; ly < N - 1 - r; ly++) for (let lx = 1 + r; lx < N - 1 - r; lx++) { const cx = x0 + lx, cy = y0 + ly; let ok = true, dPath = 99;
-              for (let j = -r; j <= r && ok; j++) for (let i = -r; i <= r && ok; i++) if (cell[cy + j][cx + i] !== 'g' || taken.has((cx + i) + ':' + (cy + j))) ok = false;
+              for (let j = -r; j <= r && ok; j++) for (let i = -r; i <= r && ok; i++) if (cell[cy + j][cx + i] !== 'g' || taken.has((cx + i) + ':' + (cy + j)) || KEEP.has((cx + i) + ':' + (cy + j))) ok = false;
               if (!ok) continue;
               for (let j = -9; j <= 9; j++) for (let i = -9; i <= 9; i++) { const c = (cell[cy + j] || [])[cx + i]; if (c === 'p' || c === 'm' || c === 's') dPath = Math.min(dPath, Math.hypot(i, j)); }
               /* beside the path, never on it (every square of the patch is plain walked ground): the nearest such patch, a square clear of the path where there is room */
               const score = (dPath < r + 1.6 ? 20 : 0) + dPath + Math.hypot(lx - 5.5, ly - 5.5) * 0.05; if (!best || score < best[0]) best = [score, cx, cy]; }
           return best; };
+      const find = r => { const own = findIn(r, x0, y0); if (own || !KEEP.size) return own;
+          const near = PLOTS.filter(q => q !== p).sort((a, b) => Math.hypot(a[0] - p[0], a[1] - p[1]) - Math.hypot(b[0] - p[0], b[1] - p[1]));
+          for (const q of near) { const b = findIn(r, (q[0] - BX0) * N, (q[1] - BY0) * N); if (b) return b; } return null; };
       let pl = OWP.PLACES[id]; if (!pl) { errs.push('no such place: ' + id + ' (ow-places.js)'); return; }
       let best = find(pl.r);
       /* a narrow plot, or one with two paths on it: one of the small places of its ground kind instead (a hand-named place is never swapped: it is refused) */
@@ -448,7 +460,7 @@ if (RAISED && MEDIAN.length) {   // THE MEDIAN BARRIER: off the deck and its ram
         if (!near(prev, r) && !byDeck(r[0], r[1])) { const m = M(r[0] - u[0] * 0.35, r[1] - u[1] * 0.35); props.push({ key: 'traffic_barrel', x: m[0], z: m[1], face: 0 }); }
         if (!near(r, next) && !byDeck(r[2], r[3])) { const m = M(r[2] + u[0] * 0.35, r[3] + u[1] * 0.35); props.push({ key: 'traffic_barrel', x: m[0], z: m[1], face: 90 }); } });
 }
-const CTX = { ID, ROOM, LOOK, C, N, W, D: Dq, BX0, BY0, COLS, ROWS, PLOTS, cell, gx, gz, gcx, gcz, r2, walked, free, nearPath, plotOf, kindAt, groundAt, hAt, feat, props, npc, doors, marks, P, dec, tree, rnd, pick, taken, ENDS, CAT, F, TRAFFIC, clear, LINE: PARTS[0].LINE, SPEC, RAISED, ASPH, setPaint: (x, y, key) => { if (x >= 0 && y >= 0 && x < W && y < Dq && plotOf(x, y) >= 0) paint[y * W + x] = pal(key); } };
+const CTX = { ID, ROOM, LOOK, C, N, W, D: Dq, BX0, BY0, COLS, ROWS, PLOTS, cell, gx, gz, gcx, gcz, r2, walked, free, nearPath, plotOf, kindAt, groundAt, hAt, feat, props, npc, doors, marks, P, dec, tree, rnd, pick, taken, ENDS, CAT, F, TRAFFIC, clear, level, LINE: PARTS[0].LINE, SPEC, RAISED, ASPH, setPaint: (x, y, key) => { if (x >= 0 && y >= 0 && x < W && y < Dq && plotOf(x, y) >= 0) paint[y * W + x] = pal(key); } };
 if (HOOK && typeof HOOK.dress === 'function') HOOK.dress(CTX);
 if (SPEC.cars && LOOK === 'highway') { const c = SPEC.cars, pts = carPts;
     /* the polyline offset by `o` squares to the right of its way (a mitred corner), in metres */
@@ -653,12 +665,12 @@ L.push("            parti: " + J('A ' + LOOK + ' across ' + PLOTS.length + ' plo
 L.push("            typology: 'grid',");
 L.push("            plots: { cell: " + C + ", plot: " + PL + ", n: " + COLS + ", nx: " + COLS + ", nz: " + ROWS + ", mask: " + J(mask) + ", names: " + J(names) + " },");
 L.push("            terrain: {");
-L.push("                res: 1.75, floor: " + J(FLOOR) + ", cliff: 'rocks_5', path: 'dirt_2',");
+L.push("                res: 1.75, floor: " + J(FLOOR) + ", cliff: " + J(SPEC.cliff || 'rocks_5') + ", path: 'dirt_2',");
 L.push("                noise: { amp: 0.08, scale: 9 },");
 if (JOINS.some(J => J.grassField) || grounds.some(k => KIT[PJ.ground.key[Object.keys(PJ.ground.key).find(c => PJ.ground.key[c].kind === k)].kit].grass)) L.push("                grassField: true,");
 L.push("                /* THE HORIZON READS THE MAP: the land past every line is the world's own ground there, plot by plot (three-renderer.js _hqEdgeLandFn `world`) */");
 L.push("                backdrop: false, edges: { world: true, reach: 440, ways: " + J(ENDS.filter(e => e.onWall).map(e => Object.assign({ side: e.side, at: e.along }, e.spit ? { spit: e.spit, w: e.spitW } : {}))) + (EDGE_ROADS.length ? ", roads: " + J(EDGE_ROADS) : "") + ((HOOK && Array.isArray(HOOK.views)) ? ", views: " + J(HOOK.views) : "") + " },");   // a hook's `views` = THE VIEW CUTS (three-renderer.js: no tree of the land in that lane)
-L.push("                slope: { cells: { res: " + C + ", x0: " + gx(0) + ", z0: " + gz(0) + ", nx: " + W + ", nz: " + Dq + ", d: '" + slope.toString('base64') + "' } },");
+L.push("                slope: { cells: { res: " + C + ", x0: " + gx(0) + ", z0: " + gz(0) + ", nx: " + W + ", nz: " + Dq + ", d: '" + slope.toString('base64') + "'" + (SHEER ? ', sheer: true' : '') + " } },");
 L.push("                paint: { pal: " + J(PAL) + ", t: 'u8', res: " + (C / PR) + ", x0: " + r2(-HX + C / (2 * PR)) + ", z0: " + r2(-HZ + C / (2 * PR)) + ", nx: " + (W * PR) + ", nz: " + (Dq * PR) + ", d: '" + Buffer.from(paintOut).toString('base64') + "' },");
 if (BEDS.length) { L.push("                /* THE CROP BEDS (docs/areas/routes/" + ID + ".json `cropBeds`; flora.md G32): walked fields in rows; no scattered piece falls in one */"); L.push("                cropBeds: " + J(BEDS) + ","); L.push("                keepClear: { res: " + C + ", x0: " + gx(0) + ", z0: " + gz(0) + ", nx: " + W + ", nz: " + Dq + ", d: '" + Buffer.from(BEDCLEAR).toString('base64') + "' },"); }
 L.push("                /* every square that is not a `space` is ground nobody walks: a forest plot grows its trees there, open ground grows nothing */");

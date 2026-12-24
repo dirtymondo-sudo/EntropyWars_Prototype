@@ -32,9 +32,8 @@ module.exports = {
         at(ctx, 'trawler', 31, 58.5, { face: 90, span: 24, y: -1.3, sunk: true, pose: [0.16, 0, 0], mid: 3 });
         [['fish_boxes', 28.5, 55.5, 20], ['rope_coils', 28.5, 60.5, 0], ['lobster_traps', 29.5, 61.5, 40], ['mooring_bollard', 27.5, 57.5, 0], ['drying_fish', 27.5, 63.5, 90]].forEach(q => at(ctx, q[0], q[1], q[2], { face: q[3] }));
         /* THE LOOKOUT: a rock head two levels up over the sea, seven squares by seven, steps up from the road */
-        ctx.clear(25, 72, 35, 82);
-        ctx.feat({ k: 'plateau', x: X(32), z: Z(77.5), w: 6 * C, d: 7 * C, h: 3.5, edge: 0.05 });
-        ctx.feat({ k: 'ramp', x0: X(26), z0: Z(77), x1: X(29), z1: Z(77), w: 2 * C, h0: 0, h1: 3.5, edge: 0.05 });
+        ctx.clear(24, 72, 35, 82);
+        ctx.level(29, 74, 35, 81, 3.5); ctx.level(25, 77, 29, 79, 0, 3.5, 'x');
         for (let y = 74; y < 81; y++) for (let x = 29; x < 35; x++) ctx.setPaint(x, y, 'rocks_5');
         at(ctx, 'timber_lookout', 32.5, 75.5, { y: 3.5, face: 90 }); at(ctx, 'coin_telescope', 34.5, 78.5, { y: 3.5, face: 90 }); at(ctx, 'park_bench', 33.5, 79.5, { y: 3.5, face: 90 }); 
         /* THE GAP: two blocks of red rock, the road between them */

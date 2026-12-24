@@ -16799,3 +16799,13 @@ The same room id, `site_prebuilt_heaven_plots`; the height plan he liked on 11-2
 - Checked: every named place reached by the walker (stair landing, both shrines, court, star tower, houses, gardens, both causeways); fights with the move squares showing on the plaza, on the stair and on the pyramid's top.
   find-softlocks still lists 4 small traps, all in Babel's half and older than this. The great stair's side-wall squares follow the stair's height (else the stair's edge reads as a 14 m crevice).
 - Perf (cloud, WebGPU, plaza, one run each, about 30 % noise): 53.8 FPS before, 45.4 after; pictures 280 MB before, 312 MB after.
+
+## THE ROADS AND TRAILS, THE SIGHTS (2026-12-24, mondo picked "Build all of it" on the plan)
+- Plan, trial pictures, before / after: `/mnt/project-files/roads-rebuild/`. Models already in the game only; no new texture. Every way out, resident, find and place on the way stays.
+- **THE SOFT GROUND EDGE** (every outdoor room, no data): rendering-loading-perf.md, same name.
+- **THE HOOKS** (`docs/areas/routes/<ID>.js`, squares in each header): R11 the stone causeway one level over the reed flats (two sphinxes, a platform, steps to the marsh, a king on a stone court);
+  R10 the camper's lay-by, the beached trawler (6 x 2 squares), the lookout rock two levels up, two red rocks with the road between them; R5 snow with a gravel trail, the whale's ribs, the frozen lake, two ice
+  towers; L6 the beck and its bridge, the warming hut, the foot of the piste; R8 the ranch gate, the windpump, the oil field, telegraph poles.
+- **THE ROUTE KIT, NEW** (bake-route.js): `ctx.level(sx0, sy0, sx1, sy1, h0, h1, axis)` = whole squares at a height, sides straight up (turns on `cells.sheer`), or a ramp along `axis`; a spec's `cliff` = the sheet of
+  its steep sides; a spec's `keep: [[x0, y0, x1, y1] ...]` = the squares its hook builds on, so the places on the way stand clear of them; south-kit.js `place(ctx, id, sx, sy)` = one of the places set down by hand.
+  Giza's side: R11 now has `spawnOnPath`, so its bake needs no hand repair any more.

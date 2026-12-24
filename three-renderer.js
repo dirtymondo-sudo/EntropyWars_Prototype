@@ -91918,7 +91918,7 @@ const ThreeRenderer = (function () {
        own straight line. The paint itself (info.paint.P: what the walker, the grass and a fight read) is not touched. No new draw, no new sheet, nothing that
        repeats: the shares are worked out once when the room is built. Kill switch window.EW_NO_SOFT_EDGE. */
     var HQ_SOFT_EDGE_M = 2.7;
-    var _HQ_SOFT_RE = /(^|_)(grass|dirt|desert|sand|ice|snow|glacier|rocks?|leaves|wasteland|scorched|mud|moss|clover|rubble|gravel|forest)(_|$|\d)/, _HQ_HARD_RE = /^urban:|plank|brick|tile|wall|marble|flag|cobble|pav|floor|igloo|concrete|gold|roof|carpet/;
+    var _HQ_SOFT_RE = /(^|_)(grass|dirt|desert|sand|ice|snow|glacier|rocks?|leaves|wasteland|scorched|mud|moss|clover|rubble|gravel|forest)(_|$|\d)/, _HQ_HARD_RE = /^urban:|plank|brick|tile|wall|marble|flag|cobble|pav|floor|igloo|concrete|gold|roof|carpet|sandstone/;
     function _hqSoftKey(k) { k = String(k || ''); return !_HQ_HARD_RE.test(k) && (_HQ_SOFT_RE.test(k) || _calmNoTile(k)); }
     function _hqSoftOn(info) { return !!(info && info.paint && info.paint.pal && info.paint.pal.length && !info.paint.seam && !(typeof window !== 'undefined' && window.EW_NO_SOFT_EDGE)); }
     /* → (node k, slot table or null) => null (one sheet here: as painted) or [[slot, share], …] (slot 1..8; the floor's share is what is left) */

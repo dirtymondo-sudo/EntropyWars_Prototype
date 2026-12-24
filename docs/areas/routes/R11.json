@@ -2,6 +2,8 @@
   "about": "THE DELTA CAUSEWAY (route R11, One World phase 4.3, 2026-11-17): a dirt road from Giza's east side (row 32) to Göbekli Tepe's west side (row 31), two plots across the reed flats. The old secret robbers' tunnel `gobekli_giza` between the two (row 30) stays as it is: it is the tunnel, this is the road over the top. The road crosses on the line between rows 31 and 32, bends up a little and goes in at Göbekli's south-west corner plot; the plots south of it (19..20 x 32..33) are open flats off the road. Places (ow-places.js, ideas): the reed bed on the flats the page names. Bake: node bake-desert.js, node bake-leylines.js, then node bake-route.js R11.",
   "hub": "desert",
   "label": "THE DELTA CAUSEWAY",
+  "cliff": "calm_sandstone",
+  "spawnOnPath": true,
   "sub": "GIZA TO GÖBEKLI TEPE · A ROAD OVER THE REED FLATS · 8 PLOTS",
   "line": [[16.9, 32.0], [18.4167, 32.0], [18.4167, 31.625], [19.1, 31.625]],
   "ends": {
@@ -9,6 +11,7 @@
     "ow_v_17_32": { "room": "site_prebuilt_area51_ow_giza", "label": "GIZA", "sub": "THE CAUSEWAY · WEST TO THE PYRAMIDS", "desc": "The road runs west off the flats onto the sand, and the pyramids stand up over it." },
     "ow_v_19_31": { "room": "site_prebuilt_gobekli_ow_line", "label": "GÖBEKLI TEPE", "sub": "THE CAUSEWAY · EAST TO THE TELL", "desc": "The road climbs off the flats onto the tell's dry slope." }
   },
-  "places": { "18,32": "reedbed" },
+  "places": {"17,31": false, "17,32": false, "18,31": false, "18,32": false, "19,32": false, "20,32": false, "19,33": false, "20,33": false},
+  "names": {"17,31": "the wreck", "17,32": "the water tower", "18,31": "the bench", "18,32": "the reed bed", "19,32": "the lone scarecrow", "20,32": "the mine cart", "19,33": "the wayside cross", "20,33": "the carved pole"},
   "runOn": { "ow_v_17_32": {}, "ow_v_17_31": {} }
 }
