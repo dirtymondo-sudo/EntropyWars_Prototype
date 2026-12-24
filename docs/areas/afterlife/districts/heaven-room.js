@@ -79,6 +79,7 @@ function pack(P) {
             else { out.push(a); left.shift(); } } });
     return out;
 }
+exports.pack = pack;
 const col = (a, x, y, z, r, h) => { a.cyl(x, y, z, r * 1.45, 0.35, MB, WHT, wh({ seg: 12 })); a.cyl(x, y + 0.35, z, r, h - 1.1, PL, WHT, wh({ r2: r2(r * 0.86), seg: 12, cap: false })); a.cyl(x, y + h - 0.75, z, r * 0.9, 0.4, GD, null, gd({ r2: r2(r * 1.35), seg: 12 })); a.box(x, y + h - 0.35, z, r * 2.9, 0.35, r * 2.9, MB, WHT, wh({ under: true })); };
 const dome = (a, x, y, z, r, h, k, two) => { const o = k === 'l' ? [PL, LAP, bl(0.5, { seg: 24, rings: 8 })] : [GD, null, gd({ seg: 24, rings: 8 })]; if (two) o[2].ds = true;
     a.cyl(x, y, z, r * 1.08, 0.5, GD, null, gd(two ? { seg: 24, ri: r2(r * 0.96) } : { seg: 24 })); a.dome(x, y + 0.5, z, r, h, ...o); a.cyl(x, y + 0.4 + h, z, r * 0.16, r * 0.5, PL, WHT, wh({ seg: 10 })); a.cyl(x, y + 0.4 + h + r * 0.5, z, r * 0.2, r * 0.9, GD, null, gd({ r2: 0, seg: 10 })); };

@@ -16741,6 +16741,31 @@ The same room id, `site_prebuilt_heaven_plots`; the height plan he liked on 11-2
   part of the white buildings; nothing else of the old room is missing.
 - After a change: `node bake-afterlife.js`, `node bake-map.js site_prebuilt_heaven_plots`, then `find-softlocks.js` + `find-doors.js`.
 
+## HELL, THE REBUILD (2026-12-24, mondo: "Build it, no haze in Hell")
+The same room id, `site_prebuilt_hell_plots`; no floor, flight, bridge or way out moved. He liked the lava bowl; round it was bare black rock.
+- **WHERE IT LIVES:** `docs/areas/afterlife/districts/hell-room.js` = the masonry, the ground, the landmarks, laid by `bake-afterlife.js`. The
+  district files R, D, L, W still lay their own props, people and finds.
+- **THE PLACE:** 280 furnace arches, one a battle square, on every terrace face (bone on the upper ring, red brick round the bowl, black over
+  the sea); 75 barred cells on the outer rock; the Plinth, 38 m, white fire on top, four giant chains; the skull over the east wall with a
+  26 m lava fall and two smaller faces; horned piers, ribs, an ash skull (3 x 3 squares), cages, fire pits, burnt trees; the queue under its
+  NOW SERVING sign; red, amber and green fires on the platforms. Every arch is barred: no walk-in building in Hell (his word, 11-20).
+- **THE GRID:** a solid thing fills whole 3.5 m squares, a round one stands inside a whole-square footprint. The tool refuses a square that
+  gets cut off and anything at the end of a flight or a bridge. Nothing may stand up in a walkway's mouth (`onBridge`).
+- **ENGINE KEYS ADDED (any room):** `free: true` on a `fall` row (the lip hangs in the air: a mouth, a spout); `iron: true` on a flight (rusted
+  railings); `terrain.plays: '<ground>'` = the ground a FIGHT plays the floor as. hz_stone_10 plays as loose rock: without `plays` the board
+  grew boulders and two-step squares.
+- **`slope.cells.sheer` + res 0.875** = straight cliffs on the square line. A rope or ladder in a sheer room: its ends now find the node at
+  their own height (`hqTerrainClimbEdges` `flat`); before, the node ON the cliff line read as the low square and the climb was lost.
+- **A WALL HUNG OVER A LOWER FLOOR** needs `y0`, and its ends must not touch the higher ground (0.1 m short), or it stands to the ground and
+  shuts the way under it.
+- **ADDED WAY BACK:** a rope at square 33,32, the one low square on the shore with no way up.
+- **MOVED, NOT CUT:** a gravestone (4,41 to 6,44) and the Plinth's two wall chains (out to its new sides).
+- **THE CHAINS:** `node docs/areas/afterlife/hell-chains.js <hell_link.glb> <out.glb>` hangs the one link 119 times (one draw) and writes
+  `hell-chains.json`.
+- **THE COST** (cloud, Firefox WebGPU, 1280 x 720, the same three spots, old to new): draws 204 to 310, 63 to 96, 223 to 297; memory on the
+  card about 380 MB to 420 MB.
+- After a change: `node bake-afterlife.js`, `node bake-map.js site_prebuilt_hell_plots`, `node find-softlocks.js site_prebuilt_hell_plots`.
+
 ## THE FLYING DUTCHMAN, BELOW DECK (2026-12-24, mondo picked "Build it as drawn")
 - ONE ROOM `site_prebuilt_revenge_below` (part `below`) stands for the three old ones (`_gundeck`, `_cabin`, `_hold`: `DOOR_HQ.retired`, their rows kept): great cabin 4 x 5, gun deck 9 x 7, crew
   berth 4 x 5, one floor down the hold 11 x 5 (its after part under water), an open hatch with a stair between them. No loading between decks. Written by `node bake-dutchman.js` (its header has the
@@ -16830,6 +16855,23 @@ The whole Ley Line of the approved height plan stands now (the pilot's west half
 - Checked: every named place reached by the walker (stair landing, both shrines, court, star tower, houses, gardens, both causeways); fights with the move squares showing on the plaza, on the stair and on the pyramid's top.
   find-softlocks still lists 4 small traps, all in Babel's half and older than this. The great stair's side-wall squares follow the stair's height (else the stair's edge reads as a 14 m crevice).
 - Perf (cloud, WebGPU, plaza, one run each, about 30 % noise): 53.8 FPS before, 45.4 after; pictures 280 MB before, 312 MB after.
+
+## THE FROZEN SEA + PIRATES' COVE, REBUILT (2026-12-24, story area 11; mondo picked "Build all of it" on the plan + mock-ups)
+Plan page https://claude.ai/artifact/DFCpbzouaeDkPzip92og18; files, concepts and the raw Meshy models: `/mnt/project-files/frozen-sea-pirates-cove/`. It replaces `growCove` / `growFrozen`.
+- **WHERE IT IS WRITTEN**: `docs/areas/beach/frozen.js` and `docs/areas/beach/cove.js`, a letter a 3.5 m square (`plan` = squares + heights, `dress` = what stands there, `air`). `bake-beach.js`
+  `growPlan` / `bakePlan` lay them: four corners a square, paint, `terrain.fieldOut` (the squares a fight may not use), `terrain.sea.field: true` (a fight uses the room's own ground), and the walk
+  check: every `R.reach` place is reached on foot or the bake stops. Then `node bake-katana.js` (its Volcano block comes from the same tool; it must come out unchanged) and `node bake-map.js <room>`.
+- **THE FROZEN SEA** `site_prebuilt_bermuda_ow_frozen`, 6 x 3 plots (was 4 x 2): pack ice in floes of their own shapes with open leads and refrozen crossings between them, pressure ridges (3 x 1 squares),
+  small bergs, and THE GREAT BERG (57 m) in the middle: a stair up its west flank to a look-out shelf at 14.6 m, the Crack through it, the blue hall inside, and THE KRAKEN frozen in the wall behind
+  clear ice (the game's own Kraken with no bones, `ice_kraken`; it is only a sight, mondo's yes to it).
+- **PIRATES' COVE** `site_prebuilt_bermuda_ow_cove`, 5 x 4 plots (was 3 x 3): a cliff ring 12.85 m up you can walk all round, a stair up each side, the broken galleon (her stern half a hall of 5 x 11
+  squares on the beach, her bow half heeled over in the lagoon), the plank town with four stilt huts, the treasure cave, the waterfall, the guns and look-outs on the ring.
+- **HOW IT KEEPS TO THE SQUARES**: every solid thing fills whole squares and curves only show inside or over them. The cliff is `cove_cliff_face` / `_stack` stood along a smoothed line that cuts the
+  squares' corners; turf (`cov:cap:*`, convex plates cut on that line) is laid over the edge squares up to the rock rim. The floes' jagged edges are plates that lean out over the water.
+- **THE KIT**: `bake-cove-kit.py` (models-assets.md "THE COVE KIT"); it also writes `docs/areas/beach/cove-kit.json` (which squares the bergs and the bow cover).
+- **MEMORY + THE BLACK BERGS** (Firefox WebGPU, cloud, pictures on the card): Frozen Sea 314 MB (was 248), Cove 407 MB (was 306). The pack ice's far bergs (`_hqEdgeIce`, Antarctica too) drew BLACK in WebGPU
+  only: `material.flatShading` on a mesh with its own flat normals. The flag is gone; a new mesh with unshared corners needs `computeVertexNormals()` and nothing else.
+- Doors: the four boats and the trail to the North Pole keep their ids; their ends moved (`volcano_frozen` b, `frozen_camelot` a, `camelot_cove` b, `cove_antarctica` a). Residents, finds and natives as before.
 
 ## THE SEWERS REBUILT, PLAN 2 (2026-12-24, area 9 of the area rebuild brief; mondo tapped "Build all of it")
 
