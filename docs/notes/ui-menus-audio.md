@@ -3409,3 +3409,8 @@ name, tile label, "click to confirm" or key hints, unchanged while the aim moves
 the door pairs, lane doors (facing), Voodoo / Soul Bind / Sacrifice, the 3-tile walls (direction, then place), Tune + the Music
 Producer's pickers; combos and the quick-menu area placement say theirs in `_computePlayerPrompt`. The line takes the bar at once
 (`_dlgSecondStep`); the pick's own log line only says what was picked. A new two-part spell adds its line there.
+
+## THE RED CANCEL (mondo 2026-12-24: "the cancel button is always lit up purple ... A cancel button should be red")
+- Cause: aiming on the board, the list is often CANCEL alone, so the menu cursor's default row was CANCEL and wore the picked look for good (ENTER fires only CONFIRM there).
+- hud.js HorologeMenu `_isCxl` / `_selLit`: on the aim CANCEL is lit only under the mouse; leaving it with the mouse sends the cursor home to the list's own row (the ✓ pick).
+- Look: `_ewdCss` `CX` (both layouts, ids `cancel` + `quickAoeCancel`): BACK's red at rest; brighter red, white frame, yellow words when hovered / under the cursor. The panel's CONFIRM gets a gold ring on hover.
