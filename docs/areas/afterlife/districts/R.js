@@ -1,3 +1,4 @@
+/* 2026-12-24, HELL, THE REBUILD: the walls, ground, stairs' look, piers, Plinth and lava falls are in `hell-room.js`; this file still lays the district's own props, people and finds. */
 /* HELL · R · THE RIM (5 plots of room `site_prebuilt_hell_plots`: P00-00 the Fissure's End, P01-00 the Rim north, P02-00 the Warm Wall,
    P00-01 the Rim west, P01-03 the Rim south = THE MOUTH)
    One thread a file (docs/plans/DISTRICT_THREAD_BRIEF.md); the tool is bake-afterlife.js.
