@@ -6628,6 +6628,22 @@ Atlantis, so the 20 s went to other parties' looks and the effects EVERY match u
 matches of other parties on that map); with nothing learned 32 -> 33, 48 -> 30, 61 -> 50. What is left are looks the shipped list ties to ten units at once.
 **The gathering tool** now writes every map a row was met on and everybody whose turn (or death) brought it on (`s`), which names those.
 
+## WHAT LEFT THE SCENE LEAVES THE LIST (2026-12-24, master plan job 03, his rows 556-580)
+**The rows.** One Atlantis match, rows to 588, 32 minutes: 55 FPS at its start, 40-49 from minute 21, and freezes with NO work in them (JS 12-22 ms, no pipeline, no
+upload, `hb` as long as the gap = the page's own thread silent): 141 ms at 8 minutes, 218-257 at 17, 424-442 at 21, 103-354 after. Textures, objects and
+lights flat; `gq.slab` (THE VALUES IN ONE BUFFER, 4,096 slots each) 1 -> 9. Silent and growing with play = garbage collection over a pile.
+**The pile.** three r186 `RenderObjects._renderObjects` is a strong Set: a draw record per object x material x pass, holding the object, its node state
+and its value slots, let go only on a 'dispose' event of the object, its material or its geometry. Effects share those and are only removed.
+Cloud, his party, 200 s: 829 records made since the start still held, 399 of them for objects in no scene (ribbons, aim ghosts, effect meshes).
+**The fix** (three-renderer.js `_ewRoSetup`, `_ewRoSweep`, called where the value slots are freed): `RenderObjects.get` stamps the record; 10-80 records a frame
+are looked at, round and round the set; one first drawn in a fight, whose object hangs in no scene and that no pass asked for in 20 s, is disposed
+the way three does it. Pieces in a recorded group and everything first drawn on a walk are left alone. Off: `window.EW_KEEP_DRAW_RECORDS`.
+**Read:** `ThreeRenderer.uboStats().rec` = [records, let go, laps]; beacon `ro` = [records, let go, laps, value slots in use]; watch it stay level over a
+match, and the silent gaps (`hb` = `worst`, `wj` small) stop growing.
+**Check (cloud, one page):** the old way for 150 s of play, then the switch: records 941 -> 764 (182 let go), in no scene 184 -> 1, value slots 1,152 -> 966,
+the page's memory after a forced collection 261.8 -> 256.8 MB, about 28 KB a record. His 9 slabs are some 30,000 slots, one a record: several hundred MB
+by that measure (an estimate, NOT measured on his PC).
+
 ## ONLY WHERE THE GROUND MOVED (2026-12-24, master plan job 03, his Atlantis match rows 519-536)
 **The rows.** 42-54 FPS, JS 12-18 ms, draws 83-185, 14-46 gaps over 50 ms a minute, worst 93-295 ms. By class: (A) a spell dents the ground, 110-295 ms;
 (B) held outside our code with the page's thread free (`hb` 17-50), 160-270 ms, some with 1-7 new pipelines, some with none: STILL OPEN; (C) 'mask:
