@@ -911,7 +911,7 @@ the exploration mode ... match the ui theme of whatever the player has selected 
   "THE TEAM ROOM — THE HUD THEME" restyles the head, plate, arrows, action rows (gold cursor on the hot one), drop list and
   pick panel as HUD windows, so they follow hud.js HUD_THEMES (data-hud-theme) like the exploration HUD.
 
-## THE WALK IN (Select Your Team, 2026-12-24, token 20261224-teamwalk-01-cors)
+## THE WALK IN (Select Your Team, 2026-12-24, token 20261224-teamwalk-02-cors)
 mondo: "regarding the characters in the team select, we cant have them like, walk in and walk out of the office? so they dont just
 poop in randomly? ... This needs to be a complete AAA experience". Plan + mock-ups approved by his door pick ("dont use those doors, the texture looks
 all messed up" = never `leaf_wired_double` here; he took A, the dark wood half-window pair, `leaf_window_medium`).

@@ -3930,6 +3930,7 @@ function PartyBuilder(props) {
   const [previewState, setPreviewState] = React.useState(null);
   const [previewNote, setPreviewNote] = React.useState(null);
   const previewHoverTimer = React.useRef(0);
+  const libWant = React.useRef(null);   // THE HOVER WAITS
   const previewNoteTimer = React.useRef(0);
   /* ROSTER (Stage 4, §5.4): hovering a wall tile shows that vessel on the
      stage after a 220 ms debounce (cached GLBs swap instantly; uncached
@@ -4588,12 +4589,15 @@ function PartyBuilder(props) {
       if (units.length) ThreeRenderer.preloadUnitModels(units);
     } catch (e) {}
   }, [hiddenByTitle, JSON.stringify(st.partyBuilds || null), JSON.stringify(st.partyMeta || null)]);
+  /* THE HOVER WAITS (2026-12-24, mondo: "when you hover over a spell its supposed to play the full spell vfx"): a hover before
+     the library is in used to be dropped; now the last spell asked for (a hover, a click) plays the moment it lands, unless the
+     pointer has left it (libWant is cleared where the hover timer is). */
   const libWait = (fire, opts) => {
     if (libOkRef.current) { fire(); return; }
-    if (opts && opts.hover) return;
     const fx = window.ThreeVFXEffects;
+    libWant.current = fire;
     pbNote('LOADING SPELLS ' + (libProg.t ? (libProg.d + ' / ' + libProg.t) : '…'));
-    fx.warmSpellLibrary().then(() => { libOkRef.current = true; fire(); });
+    fx.warmSpellLibrary().then(() => { libOkRef.current = true; if (libWant.current === fire) { libWant.current = null; fire(); } });
   };
   /* MOVE PREVIEW triggers (plan §5.2 item 6). previewOff: the pause-menu
      Animation toggle or the kill-switch. pbPreview(spOrNull, opts): null =
@@ -4618,6 +4622,7 @@ function PartyBuilder(props) {
   const pbPreview = (sp, opts) => {
     opts = opts || {};
     if (previewHoverTimer.current) { clearTimeout(previewHoverTimer.current); previewHoverTimer.current = 0; }
+    libWant.current = null;
     if (previewOff) { if (!opts.hover) pbNote('PREVIEW OFF'); return; }
     const cv = window.EWCharViewer;
     if (!cv || typeof cv.playSpell !== 'function') return;
@@ -4785,6 +4790,7 @@ function PartyBuilder(props) {
   const treeNodeHoverOut = () => {
     setTechHover(null);
     if (previewHoverTimer.current) { clearTimeout(previewHoverTimer.current); previewHoverTimer.current = 0; }
+    libWant.current = null;
   };
   /* THE BORROW (an Adaptable kit): ＋ BROWSE on the BORROW tab opens the window; picking a spell equips it through the
      same verdict. */
