@@ -16665,7 +16665,7 @@ Room `site_prebuilt_antarctica_plots`, same 72 x 72 squares, same doors, landing
 - THE ORDER: `node bake-bug-nest.js --cells` (writes nest-cells.json: open squares, heights, lamps) -> `python3 bake-bug-nest.py` (the one model `bug_nest.glb`: earth, wood, root) ->
   `node bake-bug-nest.js` (data.js) -> `node bake-map.js site_prebuilt_fairy_forest_nest`. A changed model also needs `--put` + `find-unoptimized.js --fix --redo --keys`.
 - PLACES: Trunk Hall, Leaf Gallery, Fungus Garden, Honeypot Larder, Nursery, Web Den, Husk Cellar, Deepest Chamber (the mantis seat, empty). A leaf lift rides the shaft, 0 to 42 m.
-  The high way stops at a landing 28 m up, closed with comb: step 5 (the hive) opens it.
+  The high way stops at a landing 28 m up, where the hive opens (next section but one: THE GIANT TREE, THE HIVE).
 - WAYS OUT: root gate + anthill to the grounds, link `nest_long` to the Long Tunnel (`site_prebuilt_hollow_earth_ug_long`).
 - A FREE OPEN DOOR's `passage.deep` must be nearer the line than the arrival's 0.9 m (`deep: -0.5` here): at -0.9 you land on the trigger and are sent straight back.
 - THE BATTLE BOARD is read from data, never from meshes: `terrain.fieldOut` (data.js `hqFieldOutOf`), a digit a square: 1 = the ground there is no square, 2 = the slab over it is
@@ -16677,6 +16677,17 @@ Room `site_prebuilt_antarctica_plots`, same 72 x 72 squares, same doors, landing
 
 - NOT YET: the way in is a closed glow until step 4 (trunk hall + nest); the anthill's own way down opens with it. No people, no fights: the bugs move in at step 6, when the
   desert's old colony goes.
+
+## THE GIANT TREE, THE HIVE (2026-12-24, step 5 of the Bug Colony's own zone; mondo picked "Yes, build the hive")
+- THREE HALLS OF COMB at the top of the winding ledge, in the nest's own room: Guard Hall (y 70), Queen's Court (y 73.5, the bee queen's seat, empty) and Honey Hall. Plan =
+  `HIVE` in `docs/areas/bugs/nest-plan.js`; the walls are dug and papered in `bake-bug-nest.py` (`comb_part`, `wax`, `honey`). They stand on `bridge` slabs over the nest.
+- THE OUTSIDE: `bake-bug-hive.py <tree_rt_4.glb> <out>` = `bug_hive.glb` (the paper hive on the trunk + the lookout's bough, moss top at y 31.5), a sunk prop of the grounds.
+  THE LOOKOUT = deck `bugs:lookout`; door `lookout` in both rooms, walked both ways.
+- A SLAB MEETING RAISED GROUND must overlap it: the ground's first 0.875 m cell at a cliff edge is not walkable, so a slab that ends at the edge stops the walker.
+- FIVE MESHY PROPS `world/props/meshy/bugs/bug_*` (seat, honey vat, brood comb, wax pillar, pollen heap).
+- THE BOARD UP HERE needs `terrain.fieldStack` (seamless-field-encounter.md "THE STOREY THE FIGHT IS ON").
+- PROOF 12-24 (cloud): every hall and the lookout walked both ways, `find-softlocks.js` 0 in both rooms, fights in the Queen's Court and on the lookout start, frame and end at
+  the right height. Stepping off the lookout's edge drops you to the meadow, no trap. Not checked: his PC's frame rate; no residents until step 6.
 
 ## THE SPACESHIP, ONE ROOM (2026-12-24, mondo: "Build it")
 - One room now, walked end to end with no loading: `site_prebuilt_derelict_airlock`, 8 x 25 squares, written by `node bake-spaceship.js` between `SPACESHIP-BEGIN / END` in

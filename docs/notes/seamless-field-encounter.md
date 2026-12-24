@@ -1472,3 +1472,11 @@ site_prebuilt_downtown_streets --at=-357,150 --face=180 --settle=120000 --flags=
 - The master plan's job 10 ("Walk into battle", `docs/plans/implementation/references/Entropy-Wars-transition-audit.md`) is the larger
   change: the room stays in its own coordinates and only the battle layer moves, which removes this whole class of fault. Not started.
 Drawing only, each viewer's own: nothing relayed (RULE #2).
+
+## THE STOREY THE FIGHT IS ON (2026-12-24, the giant tree's hive)
+- A room with whole floors far over one another in one plan says `terrain.fieldStack: true` (opt-in; today the nest and the Bug Colony's grounds). Its board is only the storey
+  the walker stands on: data.js `hqFieldStoreyOf` drops a floor more than `HQ_FIELD_STOREY.far` (8 m) off the walker's feet unless one can walk to it across the board.
+  Before, levels were counted from the lowest floor: the hive, 50 m up, was "one level up", the lens hung under its floor and a step off it landed in the nest.
+  map.js passes the walker's `y` in `hqFieldFrame`'s first feet row; without a `y` the rule is off.
+- THE SEATS (map.js `_encounterPlaceSeats`, every room): on a two-floor square whose columns do not stand yet, the unit keeps the floor it asked for (was: level 0, so a fight
+  begun on a deck started on the ground under it).
