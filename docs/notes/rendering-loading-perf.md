@@ -6613,6 +6613,21 @@ data: keep a room's rows packed as text until it is entered. Not done: not prove
 1.5 s after its last slow picture, so they hold ~90 normal pictures' sends. A 16 ms beat in fights now gives the dip's `hb`: the longest
 silence of the page's thread in the worst gap. Near the gap = the page's thread (garbage collection, layout, React); small = held outside.
 
+### THE SUREST FIRST (2026-12-24, his rows 537-574)
+**Why effects were still built in play (72-93 a match).** Not because the list lacked them. The card wants what this map and these units use;
+with the browser's own list on top that was 447-464, his PC makes 129-133 in the card's 20 s, and the rest is never made (nothing is made in
+play). The order was: seen on this map or with one of these units first. After a few Atlantis matches nearly everything had been seen on
+Atlantis, so the 20 s went to other parties' looks and the effects EVERY match uses came after them.
+**Now** `_pbOdds(e, w, N)` = how likely this match asks for it, 0..1; `_pbQueue` sorts by it, the card waits for `_PB_WAIT` (.15) and up.
+- A row keeps two tellers apart: `e.m / e.u / e.n / e.s` = the shipped list (maps, units there every time, matches, casters), `e.o` = this browser
+  (`m`, `u`, `n` visits, `t` last). They were added into each other and saved back, so the counts grew by themselves. IndexedDB rows written now
+  carry `s: 1`; an older row counts as one visit.
+- A second match of the same visit adds its map and units too (it added nothing before).
+- A map's fog and light make their own version of an effect: what this browser never met on a map it has fought on counts a third.
+**Check:** recorded matches replayed against the real function: needed but not ready with 129 made, 58 -> 27, 52 -> 26, 78 -> 49 (two earlier
+matches of other parties on that map); with nothing learned 32 -> 33, 48 -> 30, 61 -> 50. What is left are looks the shipped list ties to ten units at once.
+**The gathering tool** now writes every map a row was met on and everybody whose turn (or death) brought it on (`s`), which names those.
+
 ## ONLY WHERE THE GROUND MOVED (2026-12-24, master plan job 03, his Atlantis match rows 519-536)
 **The rows.** 42-54 FPS, JS 12-18 ms, draws 83-185, 14-46 gaps over 50 ms a minute, worst 93-295 ms. By class: (A) a spell dents the ground, 110-295 ms;
 (B) held outside our code with the page's thread free (`hb` 17-50), 160-270 ms, some with 1-7 new pipelines, some with none: STILL OPEN; (C) 'mask:

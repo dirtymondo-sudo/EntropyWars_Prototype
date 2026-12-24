@@ -387,3 +387,12 @@ before / 240 s after; two matches never play the same): ground rebuild 648 -> 16
 Proof: 83 old-beside-new checks, 0 differences. NOT measured on his PC yet. The dips now carry `wd` (what the worst picture alone sent to the card)
 and `wn` (the pipelines made in it by name): READ THEM for the 160-270 ms gaps where the page's thread was free (`hb` 17-50), the biggest class
 left. Notes: rendering-loading-perf.md "ONLY WHERE THE GROUND MOVED".
+
+**Batch 9 (12-24, 21:00Z): THE SUREST FIRST.** His next two Atlantis matches (rows 537-574): 42-55 FPS, and 72-93 effects built in play again. The
+book knew them. His card WANTS 447-464 pipelines, a pipeline costs his PC ~150 ms, and the card's 20 s made 129-133. What it made first was
+wrong: everything ever met on Atlantis counted as Atlantis' own, other parties' looks included. (The one visit whose title stood long enough
+to make 820 had 31.) three-renderer.js now gives each one its odds and makes them in that order, and keeps what the browser saw apart from
+the shipped list. Replayed on three recorded matches (cloud, three parties, the other two matches in the browser's memory, 129 made):
+58, 52 and 78 needed effects not ready before, 27, 26 and 49 after. Of the 5 gaps over 200 ms in rows 556-563, 4 had a new pipeline in the
+worst picture or beside it; the smaller ones held outside our code (93-166 ms) mostly had none: still open. NOT measured on his PC. READ `bk`: [6th] = built in play, [8th] = [wanted, made, ms].
+Notes: rendering-loading-perf.md "THE SUREST FIRST". Next: the shipped list gathered again with every map and every caster on each row (`s`).

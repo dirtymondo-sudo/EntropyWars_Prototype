@@ -383,8 +383,8 @@ Room 1954, the looking-glass / dead tree pair, the wells.
 | THE HARBOUR (the Beach's sea room; no shore since 11-20) | `site_prebuilt_bermuda_beach` | x 12..19, y 2..11 | 80 | DISASTER CITY (walk on, the Long Pier); THE VOLCANO ISLAND (boat); LEYLINES (boat); THE BERMUDA TRIANGLE (boat); + 1 door to insides / DOOR HQ |
 | THE BERMUDA TRIANGLE | `site_prebuilt_bermuda_ow_triangle` | x 32..40, y 0..6 | 63 | THE DEEP (whirlpool); THE BEACH (boat); + 2 doors to insides / DOOR HQ |
 | THE VOLCANO ISLAND | `site_prebuilt_bermuda_ow_volcano` | x 22..27, y -19..-14 | 36 | THE BEACH (boat); THE FROZEN SEA (boat) |
-| PIRATES' COVE | `site_prebuilt_bermuda_ow_cove` | x -30..-28, y 31..33 | 9 | THE LOOKING-GLASS GARDEN (boat); ANTARCTICA (boat) |
-| THE FROZEN SEA | `site_prebuilt_bermuda_ow_frozen` | x 0..3, y -30..-29 | 8 | THE VOLCANO ISLAND (boat); THE LOOKING-GLASS GARDEN (boat); THE NORTH POLE (trail) |
+| PIRATES' COVE | `site_prebuilt_bermuda_ow_cove` | x -31..-27, y 30..33 | 20 | THE LOOKING-GLASS GARDEN (boat); ANTARCTICA (boat) |
+| THE FROZEN SEA | `site_prebuilt_bermuda_ow_frozen` | x -1..4, y -31..-29 | 18 | THE VOLCANO ISLAND (boat); THE LOOKING-GLASS GARDEN (boat); THE NORTH POLE (trail) |
 | THE COAST ROAD | `site_ow_r10` | x 15..17, y 12..28 | 38 | DISASTER CITY (walk on, the port quay's south end; since ONE BEACH 11-20); GIZA (walk on) |
 
 **LEYLINES**

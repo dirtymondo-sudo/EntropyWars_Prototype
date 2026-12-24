@@ -33,7 +33,7 @@ const MOOR = [   // the two ends of the old boat door, in the ROOM's metres: [x,
 function volcanoRoom() {
     const src = fs.readFileSync(path.join(REPO, 'data.js'), 'utf8'), a = src.indexOf('/* BEACH140-BEGIN'), b = src.indexOf('BEACH140-END');
     if (a < 0 || b < a) throw new Error('THE ISLANDS: no BEACH140 block in data.js (run node bake-beach.js)');
-    const o = vm.runInNewContext('({' + src.slice(a, src.lastIndexOf('/*', b)) + '})', { hqSeaShell: q => ({ __sea: q }) });
+    const o = vm.runInNewContext('({' + src.slice(a, src.lastIndexOf('/*', b)) + '})', { hqSeaShell: q => ({ __sea: q }), hqAncientShell: q => q, HQ_ROOM_LOOKS: new Proxy({}, { get: () => ({}) }) });
     if (!o[VOLCANO]) throw new Error('THE ISLANDS: the Volcano Island is not in the BEACH140 block');
     return o[VOLCANO];
 }

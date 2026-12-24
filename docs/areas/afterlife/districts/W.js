@@ -1,3 +1,4 @@
+/* 2026-12-24, HELL, THE REBUILD: the walls, ground, stairs' look, piers, Plinth and lava falls are in `hell-room.js`; this file still lays the district's own props, people and finds. */
 /* HELL · W · THE WALKWAYS (4 plots of room `site_prebuilt_hell_plots`: column 3: the High Platforms, the Walkways, the Lava Below, the Walkways east)
    One thread a file (docs/plans/DISTRICT_THREAD_BRIEF.md); the tool is bake-afterlife.js.
    THE IDEA: the east side of the pit has fallen in. Four platforms stand on pillars of rock at the rim's height (14 m) over a sea of lava; five
