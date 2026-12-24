@@ -6540,6 +6540,21 @@ sprites `*_px.png` same folders (Sprite AI). First-pass stats; finishers borrow 
 - Residents: cheerleader U x2 (quad, beat S) + S x1; point guard S x2 (data.js HQ_SPAWN_RULES), both uncommon. Proof: project files
   `cheer-guard/proof/` (probe `cheer-guard/probe_cg.js`).
 
+### THE POINT GUARD ON REAL HANDS (2026-12-24, mondo: "maybe it might be better to use an mpfb body ... I feel like he never actually passes or shoots the balls for his spells, which he should be doing")
+- WHY NO BALL FLEW: Chest Pass and Buzzer Beater also have an area look, and `resolveTravel` gave that look the travel ('aoe'), so `playProjectile` was never called. Now a row whose
+  `projectileOverride` is a basketball always THROWS it (rule 2c). The Alley-Oop's ball left long before his arms were up (`_executeAllySpellAnimation` now releases the cast on the lob).
+- THE BODY: race default = the MPFB male (sprites.js `RACE_CREATOR_LOOKS['point guard']`), "original model" keeps the Meshy one. His picked concept (project files `point-guard-passes/source/guard_m_a_1.png`) remade by
+  Meshy T2 -> `ewm_t2pointguard_outfit` + `_hat` (headband), his head sculpted -> `pointguardFace`, skin `ew_face_pointguard`, hair `mh_ew_pointguard`. The T2 man slouches: his torso cloth is slid forward
+  height by height and his straps lifted before the fit (`lean.py`), then every cloth point under the skin is lifted out and the hidden skin worked out again (`fitfix.py`), or his chest and shoulders come through the jersey. Scripts + sources: project files `point-guard-passes/source/`.
+- THE BALL HAND (three-renderer.js `_ballHang` / `_ballTick`; `hold: { ball: true }` in RACE_CREATOR_LOOK_DEFS): the ball hangs on the dribble's marker, both hands' fingers spread and cup.
+- THE FLIGHT OF THE BALL (`_ballPath`, `tw.ball.kind`): `pass` flat and hard; `shot` up, over and down through the rim (`EW_PG_RIM` 1.24 squares) onto the head; `slam` hand -> rim -> body; `home` off the body, one
+  bounce on the floor, into his hand. One ball: his hands stay empty while one is out. Air time = battle.js `_pgBallMs`. Chest Pass's bounce starts from the ball on the first body, not from him.
+- THE HOOP STANDS (three-vfx-effects.js `_ftHoopStand`, on the windup of Buzzer Beater, Alley-Oop, Slam Dunk): the hoop is there BEFORE the ball, at the ball's rim height; the burst rings that same hoop. Its pole
+  turns away from the lens. No stand (a skipped windup) = the old hoop with its own ball.
+- SLAM DUNK: `chargeStyle: 'dunk'` = an escape path (`_escStyleAt`): one flight to the rim, the slam at 0.72 of it (`EW_DUNK_HIT`, also battle.js), hang, drop. No sprint, so the Dunk clip plays through the air.
+- Online: the pose, the displacement (escStyle), the travel time and the spell phases were relayed already; the ball, the hoop and the slam are drawn from those on each side.
+- Probe: `playtest_ball.js` (game camera + a side camera; `STAY=<file>` keeps the page open for more acts). Fog hides him once the turn passes: the probe turns it off.
+
 ### THE SKINWALKER'S FACES (2026-11-24, mondo: "Skinwalker ... will need custom animations with his faces for his abilities"; plan OK'd "okay sounds good")
 Built in code, no new models. Four stolen faces (Meshy, decimated to 5k tris + 512 px JPEG) on R2
 `Assets/characters/races/skinwalker/male/faces/face_a..d.glb` = catalogue rows `skinwalker_face_a..d` (data.js, group "Meshy hand props"),
@@ -7686,6 +7701,12 @@ one colour a piece, kit as planned, male only. Race 'tangram', class specialist,
 - Looks: 'tgact' fx 'home' (a streak in his side colour along a tan's line home), 'blade' (the pinwheel's cut). His rows play no
   stock burst (ogQuiet_fx): the tans are the effect. Kill switch window.EW_NO_TANGRAM_VFX.
 - Probe: playtest_tangram.js (marks c / h / e: e600 = 600 ms after his turn ends, the tans fly home). Numbers wait the balance lab.
+
+**THE CLIP'S OWN POSE BACK (2026-12-24, mondo: "he's just spinning around really fast when he should be idle").** three.js' mixer
+writes a node only when the clip's value CHANGES. The Tangram's idle holds `ewTgBody` still, so the turn to the camera
+(`premultiply` in `_tgTick`) piled up every frame. A tick that turns / moves / scales a node "on top of the clip" now opens with
+`_tkBase(store, nodes)` and closes with `_tkKeep` (three-renderer.js, above `_tgTick`). Same fault, same fix: Saturn's moons, his
+lift in the finisher and his hourglass (`_saStep`), the Hydra's lunging neck (`_hyTick`). Use the pair in any new body tick.
 
 ## THE BLACK GOO, A SHAPE-SHIFTER (2026-12-02, thread "Rework the Black Goo as a shape-shifter")
 mondo approved the plan (https://claude.ai/artifact/MeRLfwmz3cR9JuphwCtN6n): the body pours into a shape for every cast; the model

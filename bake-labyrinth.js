@@ -152,7 +152,8 @@ count.falls = FALLS.length;
 const VAULT = [], DAMP = [0x7c766a, 0x6a6a58, 0x5c6450, 0x74695a, 0x66604f], grnd = mkRnd(9241), RUST = 'urban:MetalCorrugatedPainted2a';
 const PARTS = {}; PL.forEach(p => { PARTS[p.id] = []; });
 const partsOf = (x, y) => PARTS[plotOf(x, y).id], pox = p => gx(p.sx) + N * C / 2, poz = p => gz(p.sy) + N * C / 2;
-rects(open, (x, y, X, Y2) => ROOF[y][x] === ROOF[Y2][X] && LV[y][x] === LV[Y2][X], true).forEach(([x, y, w, h]) => {
+/* THE LOOK (2026-12-24, THE SEWERS REBUILT): a design with `look` draws its own tunnels, nodes and halls (docs/areas/sewers/look.js, called below) in place of this vault, its grime and its curtains */
+if (!DES.look) rects(open, (x, y, X, Y2) => ROOF[y][x] === ROOF[Y2][X] && LV[y][x] === LV[Y2][X], true).forEach(([x, y, w, h]) => {
     const p = plotOf(x, y), parts = PARTS[p.id], ox = pox(p), oz = poz(p), top = ROOF[y][x], yf = hAt(x, y), rock = (DES.districts[p.d] || {}).rock;   /* `rock` (a district cut in natural rock: the Cavern's palette, mondo 11-20) */
     const alongX = w >= h, span = (alongX ? h : w) * C + 0.7, len = (alongX ? w : h) * C + 0.1, rise = r2(Math.min(3.5, span / 3)), cx = r2(gx(x) + w * C / 2 - ox), cz = r2(gz(y) + h * C / 2 - oz);
     parts.push({ s: 'box', p: [cx, r2(top + 0.05), cz], size: [r2(w * C + 0.2), 0.2, r2(h * C + 0.2)], sides: false, top: false, under: true, key: 'bricks_2', tint: 0x4a463f });
@@ -172,7 +173,7 @@ rects(open, (x, y, X, Y2) => ROOF[y][x] === ROOF[Y2][X] && LV[y][x] === LV[Y2][X
             run = 0; } };
     side(true, y, x, w, -1, true); side(true, y + h - 1, x, w, 1, false); side(false, x, y, h, -1, true); side(false, x + w - 1, y, h, 1, false); });
 /* the curtains: where two open squares side by side have roofs at two heights, brick closes the step between the roofs */
-{ const lines = [];
+if (!DES.look) { const lines = [];
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { if (!open(x, y)) continue; for (const [dx, dy] of [[1, 0], [0, 1]]) { const X = x + dx, Y2 = y + dy; if (!open(X, Y2) || Math.abs(ROOF[y][x] - ROOF[Y2][X]) < 0.05) continue;
       const lo = Math.min(ROOF[y][x], ROOF[Y2][X]), hi = Math.max(ROOF[y][x], ROOF[Y2][X]); lines.push({ x, y, dx, lo, hi }); } }
   lines.forEach(l => { const p = plotOf(l.x, l.y), parts = PARTS[p.id], ox = pox(p), oz = poz(p);
@@ -206,6 +207,7 @@ const way = (o, x, y, sd) => { const e = wayAt(x, y, sd, o.link || o.id);
 (PLAN.doors || []).forEach((r, i) => { const o = DES.doors[i]; if (!o) throw new Error('room design: no row for the plan\'s door ' + i + ' (' + r[3] + ')'); way(o, r[0], r[1], r[2]); });
 (DES.ways || []).forEach(o => way(o, o.sq[0], o.sq[1], o.side));
 
+const LOOK = { WETSQ: new Set() };   // THE LOOK's own state (docs/areas/sewers/look.js); WETSQ = the squares it floods
 /* ── THE DRESSING: the design's dress(a) ── */
 const props = [], npc = [], DRESS = [], DECALS = [], taken = new Set(), rnd = mkRnd(4721);
 const place = (key, x, y, why) => { if (!open(x, y)) { errs.push(why + ' ' + key + ' on a closed square ' + x + ',' + y); return false; } if (T[y][x] === 'w') { errs.push(why + ' ' + key + ' in a sump ' + x + ',' + y); return false; }
@@ -214,7 +216,7 @@ const A = {
     W, H, N, C, gx, gz, gcx, gcz, r2, open, T, LV, hAt, roof: (x, y) => ROOF[y][x], plotOf, distOf, rnd, CHAN, FEET, PL,
     feat: f => F.push(f),
     /* a blocker on a square's middle (one a square) */
-    P(key, x, y, o) { if (!CAT[key]) { errs.push('not in the catalogue: ' + key); return; } if (o && o.near) { const q = A.free(x, y); if (!q) { errs.push(key + ': no free square near ' + x + ',' + y); return; } [x, y] = q; o = Object.assign({}, o); delete o.near; } if (!place(key, x, y, 'P')) return; if (CHAN.has(x + ',' + y)) { errs.push(key + ' stands in a channel ' + x + ',' + y); return; }
+    P(key, x, y, o) { if (!CAT[key]) { errs.push('not in the catalogue: ' + key); return; } if (o && o.near) { const q = A.free(x, y); if (!q) { errs.push(key + ': no free square near ' + x + ',' + y); return; } [x, y] = q; o = Object.assign({}, o); delete o.near; } if (!place(key, x, y, 'P')) return; if (CHAN.has(x + ',' + y) || (LOOK.WETSQ.has(x + ',' + y) && !(o && o.wet))) { errs.push(key + ' stands in the water ' + x + ',' + y); return; } if (o && o.wet) { o = Object.assign({}, o); delete o.wet; }
         if (taken.has(x + ',' + y)) { errs.push(key + ': square ' + x + ',' + y + ' is taken'); return; } taken.add(x + ',' + y); o = Object.assign({}, o);
         const px = r2(gcx(x) + (o.dx || 0)), pz = r2(gcz(y) + (o.dz || 0)); delete o.dx; delete o.dz; props.push(Object.assign({ key, x: px, z: pz }, o)); },
     /* decor off a square's middle (never blocks) */
@@ -235,7 +237,7 @@ const A = {
     /* hung from the vault: `y` = its top */
     ceil(key, x, y, drop, o) { if (!CAT[key]) { errs.push('not in the catalogue: ' + key); return; } if (!open(x, y)) { errs.push('ceil ' + key + ' over a closed square ' + x + ',' + y); return; }
         props.push(Object.assign({ key, x: gcx(x), z: gcz(y), ceil: true, y: r2(ROOF[y][x] - (drop || 2.2)), noBlock: true }, o || {})); },
-    native(race, x, y, face, say) { if (RACES.indexOf(race) < 0) { errs.push('not a unit: ' + race); return; } { const q = A.free(x, y); if (q) [x, y] = q; } if (!place(race, x, y, 'native')) return; if (CHAN.has(x + ',' + y)) { errs.push(race + ' stands in a channel ' + x + ',' + y); return; }
+    native(race, x, y, face, say) { if (RACES.indexOf(race) < 0) { errs.push('not a unit: ' + race); return; } { const q = A.free(x, y); if (q) [x, y] = q; } if (!place(race, x, y, 'native')) return; if (CHAN.has(x + ',' + y) || LOOK.WETSQ.has(x + ',' + y)) { errs.push(race + ' stands in the water ' + x + ',' + y); return; }
         if (taken.has(x + ',' + y)) { errs.push(race + ': square taken ' + x + ',' + y); return; } taken.add(x + ',' + y); const n = { x: gcx(x), z: gcz(y), face: face || 0, race }; if (say) n.say = say; npc.push(n); },
     grime(kind, x, y, r) { DECALS.push({ kind, x: r2(gcx(x) + (rnd() - 0.5) * 1.2), z: r2(gcz(y) + (rnd() - 0.5) * 1.2), y: hAt(x, y), r: r || 1.4, rot: Math.round(rnd() * 360) }); },
     /* a drawn part, room coordinates (one `arch` row for the whole dressing) */
@@ -244,7 +246,7 @@ const A = {
 };
 /* the nearest free square (open, dry, off the channels, the ladders' feet and the ways, not taken, one level) to x, y, within 3 */
 A.free = (x, y) => { const lv = open(x, y) ? LV[y][x] : null; for (let r = 0; r <= 3; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue; const a = x + dx, b = y + dy;
-        if (open(a, b) && T[b][a] !== 'w' && !CHAN.has(a + ',' + b) && !FEET.has(a + ',' + b) && !taken.has(a + ',' + b) && (lv == null || LV[b][a] === lv)) return [a, b]; } return null; };
+        if (open(a, b) && T[b][a] !== 'w' && !CHAN.has(a + ',' + b) && !LOOK.WETSQ.has(a + ',' + b) && !FEET.has(a + ',' + b) && !taken.has(a + ',' + b) && (lv == null || LV[b][a] === lv)) return [a, b]; } return null; };
 /* a run of track (rail_section a square + two steel rails, 0.14 m: stepped over, grindable), buffer stops at its ends */
 A.rails = (x0, y0, x1, y1, buffers) => { const horiz = y0 === y1, n = horiz ? Math.abs(x1 - x0) + 1 : Math.abs(y1 - y0) + 1, sx = Math.sign(x1 - x0), sy = Math.sign(y1 - y0);
     for (let i = 0; i < n; i++) { const x = x0 + sx * i, y = y0 + sy * i; if (!open(x, y) || CHAN.has(x + ',' + y)) { errs.push('rails over a closed square / a channel ' + x + ',' + y); return; } taken.add(x + ',' + y); props.push({ key: 'track_bed', x: gcx(x), z: gcz(y), face: horiz ? 90 : 0, noBlock: true }, { key: 'rail_section', x: gcx(x), z: gcz(y), face: horiz ? 90 : 0, noBlock: true }); }
@@ -264,7 +266,7 @@ A.kit = (letter, st) => { st = Object.assign({ lamp: 0xffc070, lampKey: 'cage_la
     /* A GRATE LIES IN THE FLOOR (2026-11-22, mondo: "there are grates standing up right"): the grate's file stands on edge (a wall grate) and it
        stood so in the middle of the channel's last square. `drain_grate_floor` is the same file lying down: as wide as the channel, over the
        channel's last two metres, its top a hand over the walk (the channel's bed is 0.8 m under the walk, the grate 0.45 m thick at this width, so it stands in the water) */
-    const grate = (ex, ey, dx, dy) => props.push({ key: 'drain_grate_floor', x: r2(gcx(ex) + dx * 0.6), z: r2(gcz(ey) + dy * 0.6), face: dx ? 90 : 0, span: 2.2, y: 0.24, noSeat: true, noBlock: true });
+    const grate = (ex, ey, dx, dy) => props.push({ key: 'drain_grate_floor', x: r2(gcx(ex) + dx * 0.6), z: r2(gcz(ey) + dy * 0.6), face: dx ? 90 : 0, span: 2.2, y: DES.look ? 0.04 : 0.24, noSeat: true, noBlock: true });
     CHRUNS.forEach(c => { if (!isW(c.x, c.y)) return; c.ends.forEach(([X, Y2, dx, dy], i) => { const ex = X - dx, ey = Y2 - dy;
         if (!open(X, Y2)) { /* the channel meets a wall: a culvert mouth in it (the start) or a grate (the end) */
             const face = dx > 0 ? 270 : dx < 0 ? 90 : dy > 0 ? 0 : 180;
@@ -274,6 +276,7 @@ A.kit = (letter, st) => { st = Object.assign({ lamp: 0xffc070, lampKey: 'cage_la
     /* the weirs: a concrete board across the lip, a sluice frame over it */
     WEIRS.forEach(w => { if (!isW(w.x, w.y)) return; const cx = gcx(w.x) + w.dx * (C / 2 - 0.15), cz = gcz(w.y) + w.dy * (C / 2 - 0.15), yf = hAt(w.x, w.y), ns = w.dx === 0, span = w.big ? 2.8 : 2.4;
         A.box(cx, yf - 0.45, cz, ns ? span : 0.3, 0.55, ns ? 0.3 : span, 'urban:ConcreteStriped1e', 0x7a7a72);
+        if (DES.look) { if (hAt(w.x, w.y) - hAt(w.x + w.dx, w.y + w.dy) > 9) return; /* (the shaft's balcony: a rail, no sluice) */ props.push({ key: 'sw_sluice', x: r2(cx - w.dx * 0.1), z: r2(cz - w.dy * 0.1), y: r2(yf - 0.35), face: ns ? 0 : 90, noSeat: true, sunk: true, noBlock: true }); k.weirs++; return; }
         for (const s of [-1, 1]) A.box(cx + (ns ? s * span / 2 : 0), yf - 0.4, cz + (ns ? 0 : s * span / 2), 0.12, 2.3, 0.12, null, 0x2c2e30);
         A.box(cx, yf + 1.85, cz, ns ? span + 0.1 : 0.14, 0.14, ns ? 0.14 : span + 0.1, null, 0x2c2e30);
         A.box(cx, yf + 1.3, cz, ns ? span - 0.2 : 0.05, 0.45, ns ? 0.05 : span - 0.2, 'urban:MetalCorrugatedPainted2a', 0x4a4a46);   // the gate, wound up
@@ -281,7 +284,7 @@ A.kit = (letter, st) => { st = Object.assign({ lamp: 0xffc070, lampKey: 'cage_la
         k.weirs++; });
     /* lamps: a cage lamp on a wall face every few squares of passage, the brick round it lit (drawn); a dead one has a rat under it */
     let n = 0;
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { if (!isW(x, y) || FEET.has(x + ',' + y) || T[y][x] === 'w') continue; const s = A.wallSide(x, y); if (!s) continue;
+    if (!DES.look) for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { if (!isW(x, y) || FEET.has(x + ',' + y) || T[y][x] === 'w') continue; const s = A.wallSide(x, y); if (!s) continue;
         if (((x * 7 + y * 13) % st.every) !== 0) continue; const v = DIR[s], yf = hAt(x, y), dead = (n++ % 4) === 3;
         props.push({ key: st.lampKey, x: r2(gcx(x) + v[0] * 1.55), z: r2(gcz(y) + v[1] * 1.55), ceil: true, y: r2(yf + 2.7), face: FACEOF[s], noBlock: true }); k.lamps++;
         if (dead) { props.push({ key: 'rat', x: r2(gcx(x) + v[0] * 1.1 + (v[0] ? 0 : 0.7)), z: r2(gcz(y) + v[1] * 1.1 + (v[1] ? 0 : 0.7)), face: (x * 67 + y * 131) % 360, noBlock: true }); continue; }
@@ -290,11 +293,11 @@ A.kit = (letter, st) => { st = Object.assign({ lamp: 0xffc070, lampKey: 'cage_la
         [[1.3, 1.5, 0.2], [2.4, 2.6, 0.1]].forEach(([w2, h2, g], i) => A.box(wx - v[0] * (0.01 + i * 0.005), yf + 2.45 - h2 / 2, wz - v[1] * (0.01 + i * 0.005), ns ? w2 : 0.02, h2, ns ? 0.02 : w2, 'bricks_2', 0xd8c49a, { glow: g, top: false, uv: 3.5 }));
         DRESS.push({ s: 'quad', flat: true, p: [r2(gcx(x) + v[0] * 0.9), r2(yf + 0.04), r2(gcz(y) + v[1] * 0.9)], size: [2.0, 2.0], key: 'urban:ConcreteStriped2c', tint: 0xffd8a0, glow: 0.12 }); }
     /* rubbish, stains and the odd rat in the bends (corners: two walls or more) */
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { if (!isW(x, y) || FEET.has(x + ',' + y) || CHAN.has(x + ',' + y) || T[y][x] !== 'g' || taken.has(x + ',' + y)) continue;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { if (!isW(x, y) || FEET.has(x + ',' + y) || CHAN.has(x + ',' + y) || LOOK.WETSQ.has(x + ',' + y) || T[y][x] !== 'g' || taken.has(x + ',' + y)) continue;
         let walls = 0; D4.forEach(([dx, dy]) => { if (!open(x + dx, y + dy)) walls++; }); if (walls < 2) continue; const r = (x * 31 + y * 17) % 9;
         const pick = st.rubbish[r]; if (r < st.rubbish.length) { if (pick) A.dec(pick, x, y); else A.grime('grime', x, y, 1.6); } }
     /* THE TIMBER SETS (a mine): a post on a wall face every third square, its cap under the vault's spring */
-    if (st.timber) for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { if (!isW(x, y) || T[y][x] !== 'g' || ((x + y) % 3)) continue; const s = A.wallSide(x, y); if (!s) continue;
+    if (st.timber && !DES.look) for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { if (!isW(x, y) || T[y][x] !== 'g' || ((x + y) % 3)) continue; const s = A.wallSide(x, y); if (!s) continue;
         const v = DIR[s], yf = hAt(x, y), ns = s === 'n' || s === 's', px = gcx(x) + v[0] * 1.55, pz = gcz(y) + v[1] * 1.55;
         A.box(px, yf, pz, 0.3, 2.9, 0.3, 'wood_planks', 0x6a5238); A.box(px - v[0] * 0.2, yf + 2.9, pz - v[1] * 0.2, ns ? 3.4 : 0.6, 0.3, ns ? 0.6 : 3.4, 'wood_planks', 0x5a4430); k.timber++; }
     count['kit' + letter] = k; };
@@ -325,7 +328,11 @@ A.mains = (x0, y0, x1, y1) => { const top = ROOF[y0][x0], xa = gx(x0), xb = gx(x
         A.box((xa + xb) / 2, py - t / 2, pz, xb - xa, t, t, RUST, [0x5a3622, 0x3e4a3a, 0x6a4a2a, 0x40403a][i], { uv: 3.5 });
         for (let x = xa + 1; x < xb - 0.5; x += 3.5) A.box(x, py - t / 2 - 0.08, pz, 0.2, t + 0.16, t + 0.16, RUST, 0x2a2420);
         for (let x = xa + 2.5; x < xb - 1; x += 7) A.box(x, py + t / 2, pz, 0.08, top - py, 0.08, RUST, 0x222222); }); };
+if (DES.look) { (PLAN.solid2 || []).forEach(q => { for (let y = q[1]; y <= q[3]; y++) for (let x = q[0]; x <= q[2]; x++) { if (FEET.has(x + ',' + y)) errs.push(q[4] + ' stands on a ladder\'s foot / a door ' + x + ',' + y); taken.add(x + ',' + y); } });
+    Object.assign(LOOK, { W, H, T, LV, open, Y, gx, gz, gcx, gcz, r2, plotOf, PARTS, pox, poz, props, FEET, DES, FALLS, WATER, count, CAT, A }); require('./docs/areas/sewers/look.js')(LOOK);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (open(x, y)) ROOF[y][x] = LOOK.roofAt(x, y); }
 DES.dress(A);
+if (DES.look) LOOK.lampPass();
 
 /* ── the walk check: every plot is reached from the spawn (a step of more than a ledge is crossed only by a climb, or down) ── */
 const SP = DES.spawn; if (!open(SP[0], SP[1])) throw new Error('the spawn is not open');
@@ -341,11 +348,15 @@ if (errs.length) throw new Error('THE LABYRINTH: ' + errs.length + ' problem(s):
 
 /* ── THE PAINT: one sheet a square ── */
 const paint = new Uint8Array(W * H);
-for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { if (!open(x, y)) continue; const d = distOf(x, y); paint[y * W + x] = 1 + (T[y][x] === 'c' ? d.chamber : d.floor); }   // (a paint value k draws pal[k - 1]; 0 = the room's own floor: a district's `floor` / `chamber` index pal itself)
+for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { if (!open(x, y)) continue; const d = distOf(x, y), hl = DES.look && LOOK.hallAt[x + ',' + y]; paint[y * W + x] = 1 + (hl && hl.floor != null ? (typeof hl.floor === 'function' ? hl.floor(x, y) : hl.floor) : T[y][x] === 'c' ? d.chamber : d.floor); }   // (a paint value k draws pal[k - 1]; 0 = the room's own floor: a district's `floor` / `chamber` index pal itself)
 
 /* ── WRITE ── */
 const VROWS = PL.map(p => ({ k: 'arch', id: 'lab:' + DES.part + ':' + p.id, x: r2(pox(p)), z: r2(poz(p)), rot: 0, y: 0, parts: PARTS[p.id] }));
-const ROWS = F.concat(WATER, FALLS, climbs, VROWS, DRESS.length ? [{ k: 'arch', id: 'lab:' + DES.part + ':dress', x: 0, z: 0, rot: 0, y: 0, parts: DRESS }] : []);
+/* THE SOLID SQUARES (a pillar, a tank, a train: `solid2` of the plan, [x0, y0, x1, y1, what, metres tall]): a ghost block over its whole squares, so
+   the walker is stopped at its face and a fight never offers its squares; the model or the drawn round thing is what is seen */
+const GHOSTS = DES.look ? (PLAN.solid2 || []).map(q => { const w = (q[2] - q[0] + 1) * C, d = (q[3] - q[1] + 1) * C, t = Math.min(w, d), xm = gx(q[0]) + w / 2, zm = gz(q[1]) + d / 2, a = Math.max(0.01, (w - t) / 2), b = d > w ? (d - t) / 2 : 0;
+    return { k: 'wall', x0: r2(xm - (b ? 0 : a)), z0: r2(zm - b), x1: r2(xm + (b ? 0 : a)), z1: r2(zm + b), h: q[5] || 4, t, ghost: true, rail: false }; }) : [];
+const ROWS = F.concat(GHOSTS, WATER, FALLS, climbs, VROWS, DRESS.length ? [{ k: 'arch', id: 'lab:' + DES.part + ':dress', x: 0, z: 0, rot: 0, y: 0, parts: DRESS }] : []);
 const TOP = Math.max.apply(null, ROOF.map(r => Math.max.apply(null, r))), SH = Math.ceil(TOP + 3), SPY = hAt(SP[0], SP[1]);
 const MK = DES.marker, L = [];
 L.push('        /* ' + MK + '-BEGIN — THE UNDERGROUND LABYRINTH (world polish thread 10, 2026-11-20): written by `node bake-labyrinth.js ' + DESF + '` from ' + 'the approved plan + the room design. Never hand-edit between the markers. */');
@@ -355,7 +366,7 @@ L.push("            sub: '" + DES.sub.replace(/'/g, "\\'") + "',");
 L.push("            kind: 'box', site: '" + DES.site + "', part: '" + DES.part + "',");
 if (DES.world) L.push('            world: ' + J(DES.world) + ',');
 L.push('            shell: hqSewerShell({ w: ' + W * C + ', d: ' + H * C + ', h: ' + SH + ', wallH: ' + SH + ', plate: { x: ' + gcx(SP[0]) + ', z: ' + gcz(SP[1]) + ', y: ' + r2(SPY + 3.2) + ' },');
-L.push('                                  mood: { lamp: 0xbfe8b0, glow: 0x9fd0a0, strip: 0xd8f0c8, light: 0xcfe8c0, ambient: 0.13 }, wallColor: 0x4e4a44, floorColor: 0x6c6e6a }),   // (no fog of its own: THE ONE AIR, mondo 11-20)');
+L.push('                                  mood: { lamp: 0xbfe8b0, glow: 0x9fd0a0, strip: 0xd8f0c8, light: 0xcfe8c0, ambient: ' + (DES.look ? DES.look.ambient : 0.13) + ' }, wallColor: 0x4e4a44, floorColor: 0x6c6e6a }),   // (no fog of its own: THE ONE AIR, mondo 11-20)');
 L.push("            parti: '" + DES.parti.replace(/'/g, "\\'") + "',");
 L.push("            typology: 'grid',");
 L.push('            plots: { cell: ' + C + ', plot: ' + N * C + ', nx: ' + PX + ', nz: ' + PY + ', mask: ' + J(Array.from({ length: PY }, (_, r) => Array.from({ length: PX }, (_, c) => plotAt[c + ',' + r] ? '#' : '.').join(''))) + ', names: ' + J(PL.map(p => [p.id, p.name, p.d, p.level])) + ', districts: ' + J(Object.fromEntries(Object.keys(DES.districts).map(k => [k, DES.districts[k].name]))) + ' },');
@@ -365,7 +376,7 @@ L.push('                noise: { amp: 0, scale: 5 }, crag: false,');
 L.push("                waterLook: { water: 'sewer_water', deep_water: 'sewer_deep' },");
 L.push("                paint: { pal: " + J(DES.pal) + ", t: 'u8', res: " + C + ', x0: ' + gcx(0) + ', z0: ' + gcz(0) + ', nx: ' + W + ', nz: ' + H + ", d: '" + Buffer.from(paint).toString('base64') + "' },");
 L.push('                /* every square that is not a `space` is the wall, brick to the roof */');
-L.push("                gen: { kind: 'plan', look: 'walls', wallKey: 'bricks_2', rim: 0, forceGrow: -0.3, noRescue: true },");
+L.push("                gen: { kind: 'plan', look: 'walls', wallKey: 'bricks_2', rim: 0, forceGrow: -0.3, noRescue: true" + (DES.look ? ', wallDraw: false' : '') + ' },');
 L.push('                features: [');
 ROWS.forEach(f => L.push('                    ' + J(f) + ','));
 L.push('                ],');

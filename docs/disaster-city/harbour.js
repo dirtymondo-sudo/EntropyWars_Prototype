@@ -55,7 +55,7 @@ const PEOPLE = [
 function seaRoom() {
     const src = fs.readFileSync(path.join(REPO, 'data.js'), 'utf8'), a = src.indexOf('/* BEACH140-BEGIN'), b = src.indexOf('BEACH140-END');
     if (a < 0 || b < a) throw new Error('THE HARBOUR: no BEACH140 block in data.js (run node bake-beach.js)');
-    const o = vm.runInNewContext('({' + src.slice(a, src.lastIndexOf('/*', b)) + '})', { hqSeaShell: q => ({ __sea: q }) });
+    const o = vm.runInNewContext('({' + src.slice(a, src.lastIndexOf('/*', b)) + '})', { hqSeaShell: q => ({ __sea: q }), hqAncientShell: q => q, HQ_ROOM_LOOKS: new Proxy({}, { get: () => ({}) }) });
     if (!o.site_prebuilt_bermuda_beach) throw new Error('THE HARBOUR: the sea room is not in the BEACH140 block');
     return o.site_prebuilt_bermuda_beach;
 }

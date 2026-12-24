@@ -152,7 +152,7 @@ const ThreeRenderer = (function () {
         }
     })();
     /* THE BUILD LINE (the perf lens): bump the stamp in every PR that changes this file's walk / fight drawing */
-    var _EW_TR_STAMP = '12-24 the pipeline book';
+    var _EW_TR_STAMP = '12-24 the surest first';
     function _ewBuildTok() {
         var sc = document.querySelectorAll('script[src*="three-renderer.js"]'), t = '';
         for (var i = 0; i < sc.length; i++) { var m = /[?&]v=([^&#]+)/.exec(sc[i].src || ''); if (m) { t = m[1]; break; } }
@@ -3014,6 +3014,20 @@ const ThreeRenderer = (function () {
             return true;
         } catch (e) { return false; }
     }
+    /* THE COPY HAS ITS TREE (2026-12-24): a floor is dug on a copy of its shape (_fwOwnGeo, _fieldDeformMesh), and the copy started with no tree:
+       the first sight lines after a fight's first dent walked all its triangles, then built one (125 ms of one picture in the cloud). The
+       copy has the same triangles in the same places, so it takes a copy of the tree: the boxes copied, the order shared, refit after the dent. */
+    function _bvhCopyTo(src, dst) {
+        try {
+            var lib = _bvhLib(), t = src && src.boundsTree;
+            if (!lib || !t || !dst || dst.boundsTree || !t._indirectBuffer || !Array.isArray(t._roots) || typeof lib.MeshBVH.deserialize !== 'function' || src._ew_bvhSig !== _bvhSig(src) || _bvhTris(src) !== _bvhTris(dst) || (typeof window !== 'undefined' && window.EW_BVH_NO_REFIT)) return false;
+            dst.boundsTree = lib.MeshBVH.deserialize({ version: 1, roots: t._roots.map(function (r) { return r.slice(0); }), index: null, indirectBuffer: t._indirectBuffer }, dst, { setIndex: false });
+            dst._ew_bvhSig = _bvhSig(dst); dst._ew_bvhSlow = 0; dst._ew_bvhIx = dst.index; dst._ew_bvhTopo = _bvhTopo(dst);
+            if (!dst._ew_bvhHooked) { dst._ew_bvhHooked = true; dst.addEventListener('dispose', function () { _bvhDrop(dst); }); }
+            _bvhStat.copies = (_bvhStat.copies | 0) + 1;
+            return true;
+        } catch (e) { dst.boundsTree = null; return false; }
+    }
     /* the tree for this geometry, built now if the window's budget allows (or the mesh has cost enough slow rays) */
     function _bvhTree(g, lib) {
         if (g.boundsTree) {
@@ -4857,6 +4871,7 @@ const ThreeRenderer = (function () {
 
         'proj-football':    { url: 'https://cdn.entropywars.net/Assets/loose_sprites/football.png',    glow: 0x8b5e3c },
         'proj-basketball':  { url: 'https://cdn.entropywars.net/Assets/loose_sprites/basketball.png',  glow: 0xce561c },
+        'proj-basketball-dunk': { url: 'https://cdn.entropywars.net/Assets/loose_sprites/basketball.png', glow: 0xce561c },
         'proj-basketball-arc': { url: 'https://cdn.entropywars.net/Assets/loose_sprites/basketball.png', glow: 0xce561c },   // THE BALL IS OUT (11-27): the high shot   // 2026-11-24 THE POINT GUARD
     };
 
@@ -4878,12 +4893,13 @@ const ThreeRenderer = (function () {
            cheer-guard/make_basketball.py), a touch big so it reads across the board, turning end over end */
         'proj-basketball': {
             url: 'https://cdn.entropywars.net/Assets/characters/gear/held/basketball_v3.glb',
-            lenTiles: 0.16, tumble: 7.0,
+            lenTiles: 0.12, tumble: -9.0,
         },
         'proj-basketball-arc': {   // the same ball on a high arc with backspin (Buzzer Beater, the Alley-Oop lob)
             url: 'https://cdn.entropywars.net/Assets/characters/gear/held/basketball_v3.glb',
-            lenTiles: 0.16, tumble: -4.0,
+            lenTiles: 0.12, tumble: -6.0,
         },
+        'proj-basketball-dunk': { url: 'https://cdn.entropywars.net/Assets/characters/gear/held/basketball_v3.glb', lenTiles: 0.12, tumble: -14.0 },   // 🏀 slammed down through the rim
         /* 2026-07-25: every gun spell's tracer is a real spinning round now
            (rifling roll around the flight axis). Sprite = loading fallback. */
         'proj-bullet': {
@@ -6495,12 +6511,13 @@ const ThreeRenderer = (function () {
         if (_fieldGround()) {
             _clearGroup(terrainGroup); tileMeshes.clear();
             _deltaPatchTops = {}; _liquidFlowTops = {};   // THE SKIN LINE: no tile-board sheet survives into a field
-            _fieldPickBuild(ts);   // THE CLICKS: an invisible quad per IN cell at its real top — screenToTile raycasts terrainGroup, and there was nothing in it
-            try { _fieldStrataBuild(ts); } catch (e) { console.warn('[HQ→battle] the strata failed', e); }   // THE STRATA: a column only where the engine dug or built
-            try { _fieldMoundBuild(ts); } catch (e) { console.warn('[HQ→battle] the mound failed', e); }   // THE EARTHWORK MOUND: Rampart's raise swells the ground
+            var tDm = performance.now();
+            _fieldPickBuild(ts); tDm = _dentMark(tDm);   // THE CLICKS: an invisible quad per IN cell at its real top — screenToTile raycasts terrainGroup, and there was nothing in it
+            try { _fieldStrataBuild(ts); } catch (e) { console.warn('[HQ→battle] the strata failed', e); } tDm = _dentMark(tDm);   // THE STRATA: a column only where the engine dug or built
+            try { _fieldMoundBuild(ts); } catch (e) { console.warn('[HQ→battle] the mound failed', e); } tDm = _dentMark(tDm);   // THE EARTHWORK MOUND: Rampart's raise swells the ground
             var _skinLava = [];
             _fieldFalls = [];   // THE FALLS: rebuilt with the skins
-            try { _fieldSkinBuild(ts, _skinLava); } catch (e) { console.warn('[HQ→battle] the skins failed', e); }   // THE SKINS: a sheet only where a spell changed the ground
+            try { _fieldSkinBuild(ts, _skinLava); } catch (e) { console.warn('[HQ→battle] the skins failed', e); } tDm = _dentMark(tDm);   // THE SKINS: a sheet only where a spell changed the ground
             _lastBoardW = _bw; _lastBoardH = _bh; _lastBuiltTileSize = ts;
             _lastTerrainVersion = state._terrainVersion || 0; _lastHeightVersion = state._heightVersion || 0; _lastVoxelVersion = state._voxelVersion || 0;
             _objectsDirty = true; _lavaMeshCache = null; _canopyMeshCache = null;
@@ -19131,7 +19148,70 @@ const ThreeRenderer = (function () {
         var p = loc(h1.clone().multiplyScalar((C.grip != null ? C.grip : 1.15) * len).addScaledVector(n1, (C.gap != null ? C.gap : 0.2) * len));
         return { q: q, p: p };
     }
+    /* ══ 🏀 THE BALL HAND (2026-12-24, the Point Guard on real hands) ══ A `hold` with `ball` on any body: the ball (`ewGearHeld`, the name THE UNIT
+       GEAR's ball has, so the throw, the hide and the way home find either) hangs off the hand with the dribble's marker (`ewDribble`, keyed by the
+       clip: _libBallTrack), and both hands are cupped once from the bind pose, the fingers spread round a ball's curve. _carryTick puts the ball
+       where the marker says after every clip, on every stage that calls it. */
+    var BALL_CURL = { index: [16, 20, 12], middle: [18, 22, 12], ring: [18, 22, 12], pinky: [16, 20, 12], thumb: [4, 10, 8] }, BALL_SPREAD = { index: 7, middle: 1, ring: -5, pinky: -11 };
+    var _ballRigs = (typeof WeakMap === 'function') ? new WeakMap() : null;   // body root -> its dribble state (never on userData: a clone copies that as JSON)
+    function _ballHand(m, handName) {
+        var hand = m.getObjectByName(handName), s = /^Left/.test(handName) ? 'l' : 'r', get = function (f, k) { return m.getObjectByName(f + '_0' + k + '_' + s); };
+        if (!hand || hand.userData._ewGrip || !get('middle', 1) || !get('middle', 3) || !get('index', 1) || !get('pinky', 1)) return;
+        m.updateMatrixWorld(true);
+        var wp = function (o) { return new THREE.Vector3().setFromMatrixPosition(o.matrixWorld); }, wq = function (o) { return o.getWorldQuaternion(new THREE.Quaternion()); };
+        var fdir = wp(get('middle', 3)).sub(wp(get('middle', 1))).normalize(), side = wp(get('index', 1)).sub(wp(get('pinky', 1))).normalize();
+        var n = s === 'r' ? new THREE.Vector3().crossVectors(side, fdir) : new THREE.Vector3().crossVectors(fdir, side); n.normalize();   // out of the palm
+        var set = [], D = Math.PI / 180, turn = function (b, axis, deg) { return new THREE.Quaternion().setFromAxisAngle(axis.clone().applyQuaternion(wq(b.parent).invert()), deg * D); };
+        Object.keys(BALL_CURL).forEach(function (f) {
+            var b1 = get(f, 1), b3 = get(f, 3); if (!b1 || !b3) return;
+            var dir = wp(b3).sub(wp(b1)).normalize(), ax = new THREE.Vector3().crossVectors(dir, n); if (ax.lengthSq() < 1e-6) return; ax.normalize();
+            for (var k = 1; k <= 3; k++) {
+                var b = get(f, k); if (!b) continue;
+                var q = turn(b, ax, BALL_CURL[f][k - 1]);
+                if (k === 1 && BALL_SPREAD[f]) q.multiply(turn(b, n, BALL_SPREAD[f] * (s === 'r' ? 1 : -1)));
+                set.push([b, q.multiply(b.quaternion)]);
+            }
+        });
+        set.forEach(function (e) { e[0].quaternion.copy(e[1]); });
+        hand.userData._ewGrip = true;   // (nothing else curls this hand)
+        m.updateMatrixWorld(true);
+    }
+    function _ballHang(m, hold, cat, bone, pxm) {
+        ['RightHand', 'LeftHand'].forEach(function (h) { try { _ballHand(m, h); } catch (e) { console.warn('[3D] ball hand failed', e); } });
+        m.updateMatrixWorld(true);
+        var V3 = THREE.Vector3, ws = bone.getWorldScale(new V3()), dia = (hold.h || 0.24) * pxm, rsc = m.getWorldScale(new V3()).y || 1;
+        var mount = new THREE.Group(); mount.name = 'ew_held_' + hold.key; mount.scale.setScalar(1 / (ws.x || 1));
+        var ball = new THREE.Group(); ball.name = 'ewGearHeld';
+        // at rest (no ball keys in the clip): in the palm. The hand's own frame: along the hand to the knuckles, out of the palm
+        var L = /^Left/.test(bone.name) ? 'l' : 'r', g = function (f) { return m.getObjectByName(f + '_01_' + L); };
+        if (g('index') && g('pinky')) {
+            var wp = function (o) { return new V3().setFromMatrixPosition(o.matrixWorld); }, W = wp(bone), I = wp(g('index')), P = wp(g('pinky')), K = I.clone().add(P).multiplyScalar(0.5).sub(W), sd = I.clone().sub(P).normalize();
+            var n = L === 'r' ? new V3().crossVectors(sd, K.clone().normalize()) : new V3().crossVectors(K.clone().normalize(), sd); n.normalize();
+            var bqi = bone.getWorldQuaternion(new THREE.Quaternion()).invert();
+            ball.position.copy(K.multiplyScalar(0.95).addScaledVector(n, dia * 0.56).applyQuaternion(bqi));
+        }
+        var inst = _miscModelInstance(_hqModelUrl(cat), true, dia, { fit: 'height', matPick: _hqPropMatPick, onDone: function (q) { q.traverse(function (o) { if (o.isMesh) { o._ew_noTwin = true; o.frustumCulled = false; o.castShadow = true; o.renderOrder = 2; } }); } });
+        inst.position.y = -dia / 2;   // (an instance stands on its base; the ball turns about its middle)
+        ball.add(inst); mount.add(ball); bone.add(mount);
+        mount.userData.hold = hold;
+        if (!m.getObjectByName('ewDribble')) {
+            var mk = new THREE.Group(); mk.name = 'ewDribble'; mk.position.set(1, 0, 0);
+            mk.userData = { r: dia / 2 / rsc, floor: 0, hand: bone.name, ball: 'ewGearHeld', palm: 0.1 };   // (palm: metres from the wrist to the middle of the palm, the body's own metres)
+            m.add(mk);
+        }
+        m.userData.ewBall = true;
+        return mount;
+    }
+    function _ballTick(m) {
+        if (!_ballRigs) return;
+        var S = _ballRigs.get(m), now = (typeof performance !== 'undefined' ? performance.now() : Date.now());
+        if (!S) { var mk = m.getObjectByName('ewDribble'); if (!mk) return; _ballRigs.set(m, S = { mk: mk, t: now }); }
+        var dt = Math.min(0.1, Math.max(0, (now - S.t) / 1000)); S.t = now;
+        m.updateMatrixWorld(true);
+        _dribbleTick(S, m, S.mk, dt);
+    }
     function _carryTick(m) {   // after the mixer: the carrying arm back where it holds (a fixed list, no search)
+        if (m.userData && m.userData.ewBall) { try { _ballTick(m); } catch (_be) { m.userData.ewBall = false; console.warn('[3D] ball tick failed', _be); } }   // 🏀 THE BALL HAND
         var C = m.userData && m.userData.ewCarry; if (!C || (typeof window !== 'undefined' && window.EW_NO_CARRY)) return;
         for (var sd in C) for (var i = 0; i < C[sd].length; i++) C[sd][i][0].quaternion.copy(C[sd][i][1]);
         m.updateMatrixWorld(true);
@@ -19145,6 +19225,7 @@ const ThreeRenderer = (function () {
         if (!cat || !cat.file || !D.assets || !D.assets.models) return null;
         var bone = m.getObjectByName(hold.bone || 'RightHand');
         if (!bone) return null;
+        if (hold.ball) return _ballHang(m, hold, cat, bone, ts * UNIT_SPRITE_SIZE_RATIO / HQ_TILE_M);   // 🏀 THE BALL HAND
         var carried = null; if (hold.carry) { try { carried = _carryPose(m, hold); } catch (_ce) { console.warn('[3D] carry failed', _ce); } }   // THE CARRY
         if (!hold.open && !carried) { try { _gripHand(m, hold.bone || 'RightHand'); } catch (_ge) { console.warn('[3D] grip failed', _ge); } }   // THE GRIP (creator bodies)
         var pxm = ts * UNIT_SPRITE_SIZE_RATIO / HQ_TILE_M;   // THE BIG SQUARES: the gun is the body's size
@@ -19321,6 +19402,7 @@ const ThreeRenderer = (function () {
     }
     function unitHideHeldFor(unitId, ms) {
         var P = _heldPrimary(unitId), h = P && P.base;
+        if (h && h.userData.hold && h.userData.hold.ball) h = null;   // 🏀 THE BALL HAND: the ball itself, below
         if (!h) {   /* THE UNIT GEAR's held piece (the Point Guard's ball) is not a `hold` prop: found on the rig by its name */
             var ge = _getUnitEntry(unitId), gr = _unitModelRigs.get(unitId), groot = (gr && gr.inner) || (ge && ge.model) || null;
             h = groot ? groot.getObjectByName('ewGearHeld') : null;
@@ -20237,12 +20319,12 @@ const ThreeRenderer = (function () {
         if (D === undefined) {
             var ud = mk.userData || {}, ball = model.getObjectByName(ud.ball || 'ewGearHeld'), hn = ud.hand || 'RightHand', hand = model.getObjectByName(hn);
             var other = model.getObjectByName(hn === 'RightHand' ? 'LeftHand' : 'RightHand');
-            D = S.drib = (ball && hand && hand.parent && ball.parent) ? { ball: ball, hand: hand, fore: hand.parent, other: (other && other.parent) ? other : null, base: ball.position.clone(), r: +ud.r || 0.1, floor: +ud.floor || 0, on: false } : null;
+            D = S.drib = (ball && hand && hand.parent && ball.parent) ? { ball: ball, hand: hand, fore: hand.parent, other: (other && other.parent) ? other : null, base: ball.position.clone(), r: +ud.r || 0.1, floor: +ud.floor || 0, palm: +ud.palm || 0, on: false } : null;
         }
         if (!D) return;
         var w = mk.position.y, k = mk.position.x, w2 = D.other ? mk.position.z : 0;
         if (!(w > 0.003) && !(w2 > 0.003)) { if (D.on) { D.ball.position.copy(D.base); D.on = false; } return; }
-        if (D.ball.visible === false) return;   // (thrown: out of the hands)
+        // (thrown, so not drawn: still kept where the clip has it, the ball coming home lands there)
         if (!_drA) { _drA = new THREE.Vector3(); _drB = new THREE.Vector3(); _drM = new THREE.Matrix4(); _drN = new THREE.Matrix4(); _drC = new THREE.Vector3(); _drD = new THREE.Vector3(); }
         D.hand.updateWorldMatrix(true, false);
         var mount = D.ball.parent; mount.updateMatrix();
@@ -20253,7 +20335,7 @@ const ThreeRenderer = (function () {
             _drA.setFromMatrixPosition(D.hand.matrixWorld).applyMatrix4(_drN);          // the wrist, in the body's frame
             _drB.setFromMatrixPosition(D.fore.matrixWorld).applyMatrix4(_drN);          // the elbow
             _drB.subVectors(_drA, _drB); _drB.y = 0;
-            var fl = _drB.length(); if (fl > 1e-6) _drA.addScaledVector(_drB, Math.min(1, D.r * 0.7 / fl));   // the palm: a little past the wrist, level
+            var fl = _drB.length(); if (fl > 1e-6) _drA.addScaledVector(_drB, Math.min(1, (D.palm || D.r * 0.7) / fl));   // the palm: a little past the wrist, level
             var lo = D.floor + D.r, hi = Math.max(lo, _drA.y - D.r * 0.9);
             _drA.y = lo + (hi - lo) * Math.max(0, Math.min(1, k));
             _drA.applyMatrix4(model.matrixWorld).applyMatrix4(_drM);
@@ -24830,12 +24912,36 @@ const ThreeRenderer = (function () {
         for (var id in _TG_HELD) if (u.status[id] > 0) return _TG_HELD[id];
         return null;
     }
+    /* THE CLIP'S OWN POSE BACK (2026-12-24, mondo: "he's just spinning around really fast when he should be idle"): three.js'
+       mixer writes a node only when the clip's value CHANGES, so a node a clip holds still (the Tangram's body in his idle) keeps
+       whatever a body tick turned it to, and a tick that turns it "on top of the clip" (premultiply / multiply / += / lerp) piles
+       up every frame. Such a tick opens with _tkBase(store, nodes) (what the last tick wrote is taken off again, unless the clip
+       wrote the node since) and closes with _tkKeep. _tkKeep's 1e-9 tells the tick's own values from a clip's (1 is a common one). */
+    function _tkBase(S, nodes) {
+        for (var i = 0; i < nodes.length; i++) {
+            var n = nodes[i]; if (!n) continue;
+            var r = S.get(n);
+            if (!r) S.set(n, r = { p: n.position.clone(), q: n.quaternion.clone(), s: n.scale.clone(), wp: n.position.clone(), wq: n.quaternion.clone(), ws: n.scale.clone() });
+            if (n.position.equals(r.wp)) n.position.copy(r.p); else r.p.copy(n.position);
+            if (n.quaternion.equals(r.wq)) n.quaternion.copy(r.q); else r.q.copy(n.quaternion);
+            if (n.scale.equals(r.ws)) n.scale.copy(r.s); else r.s.copy(n.scale);
+        }
+    }
+    function _tkKeep(S, nodes) {
+        for (var i = 0; i < nodes.length; i++) {
+            var n = nodes[i], r = n && S.get(n); if (!r) continue;
+            n.position.x += 1e-9; n.quaternion.x += 1e-9; n.scale.x += 1e-9;
+            r.wp.copy(n.position); r.wq.copy(n.quaternion); r.ws.copy(n.scale);
+        }
+    }
     var _tgV = new THREE.Vector3(), _tgV2 = new THREE.Vector3(), _tgQm = new THREE.Quaternion();
     function _tgTick(entry, uid, dt) {
         var m = entry.model; if (!m) return;
         var T = entry._ew_tg || (entry._ew_tg = { w: 0, form: null, spin: 0, loose: {}, nodes: null });
-        if (!T.nodes || T.model !== m) { T.nodes = {}; T.model = m; _TG_KEYS.forEach(function (k) { T.nodes[k] = m.getObjectByName('ewTg' + k); }); }
+        if (!T.nodes || T.model !== m) { T.nodes = {}; T.model = m; _TG_KEYS.forEach(function (k) { T.nodes[k] = m.getObjectByName('ewTg' + k); });
+            T.body = m.getObjectByName('ewTgBody'); T.tk = new Map(); T.all = [T.body].concat(_TG_KEYS.map(function (k) { return T.nodes[k]; })); }
         if (!T.nodes.LA) return;
+        _tkBase(T.tk, T.all);
         var u = _findUnit(uid), dying = !u || u.dead || u._dying || _deathTweens.has(uid);
         /* the held shape: eased in over the clip's pose, out while another move plays (its own clip ends in the shape: no pop) */
         var held = dying ? null : _tgHeldOf(u), shot = entry._ew_oneShot && _animNow() < entry._ew_oneShot.until ? entry._ew_oneShot.name : null;
@@ -24858,7 +24964,7 @@ const ThreeRenderer = (function () {
         }
         /* THE FLAT FIGURE FACES THE LENS (Paper Mario's rule): the seven stand in one plane, so the whole body turns on its
            post (yaw only) to show that plane to the camera, the running man's nose on whichever side he is heading */
-        var body = T.body || (T.body = m.getObjectByName('ewTgBody')), cam = _entCam(entry);
+        var body = T.body, cam = _entCam(entry);
         if (body && body.parent && cam && !dying) {
             body.parent.updateWorldMatrix(true, false);
             _tgV.copy(cam.position); body.parent.worldToLocal(_tgV);
@@ -24911,6 +25017,7 @@ const ThreeRenderer = (function () {
             }
             if (f >= 1 || dying) { if (r2.mesh.parent) r2.mesh.parent.remove(r2.mesh); delete T.loose[k]; }
         }
+        _tkKeep(T.tk, T.all);
     }
     function _tgDrop(entry) {   // the entry goes: its loose tans go with it (the meshes only: the geometry and wood are the body's)
         var T = entry && entry._ew_tg; if (!T) return;
@@ -25572,6 +25679,7 @@ const ThreeRenderer = (function () {
         var on = [0, 0, 0], idx = [], k;
         for (i = 0; i < n; i++) { var st = H ? (H[i].s | 0) % 3 : i % 3; idx.push([st, on[st]]); on[st]++; }
         var kk = Math.min(1, (dt || 0.016) * 6);
+        if (R.stk) { _tkBase(R.tk, R.stk); R.stk = null; }   // THE CLIP'S OWN POSE BACK: last frame's lunge off the neck
         var anim = entry._ew_curAnim; if (anim !== R.anim) { R.anim = anim; R.t0 = now || performance.now(); }
         var sd = _HY_STRIKE[anim], su = sd ? Math.min(1, ((now || performance.now()) - R.t0) / 1000 / sd) : 1;
         for (i = 0; i < _HY_HEADS; i++) {
@@ -25596,11 +25704,14 @@ const ThreeRenderer = (function () {
             if (striking) {
                 var back = _hyB(su, 0.0, 0.3, 0.5);
                 var ch2 = N.userData.ewHyChain || [];
+                if (!R.tk) R.tk = new Map();
+                _tkBase(R.tk, ch2);
                 for (j = 0; j < ch2.length; j++) {
                     var b = ch2[j]; if (!b) continue;
                     var w = j === ch2.length - 1 ? 1.2 : 1;
                     T.e.set((-0.22 * back + 0.3 * out) * w, 0, 0, 'XYZ'); T.q.setFromEuler(T.e); b.quaternion.multiply(T.q);
                 }
+                _tkKeep(R.tk, ch2); R.stk = ch2;
             }
         }
     }
@@ -26753,6 +26864,8 @@ const ThreeRenderer = (function () {
     function _saStep(R, uid, dt, now) {
         var i, m = R.root;
         var d = Math.min(0.1, dt || 0.016), cp = R.ctl.position, u = uid != null ? _findUnit(uid) : null, dying = uid != null && (_deathTweens.has(uid) || !!(u && (u.dead || u._dying)));
+        if (!R.tk) { R.tk = new Map(); R.tkN = [R.all, R.gn].concat(R.moon.slice(0, 5)); }
+        _tkBase(R.tk, R.tkN);   // THE CLIP'S OWN POSE BACK: the moons' own turn, the lift and the glass never pile up
         /* THE HARVEST: the whole of him goes up and holds (ThreeRenderer.saLift) */
         var lf = uid != null ? _saLifts[uid] : null, lift = 0, lpw = 0;
         if (lf) {
@@ -26816,6 +26929,7 @@ const ThreeRenderer = (function () {
                 if (run) { var f = ((now / 420) + i / G.grains.length) % 1; gr.position.set(0.006 * K.GS * Math.sin(i * 2.3 + now / 90), -f * len, 0.006 * K.GS * Math.cos(i * 1.7 + now / 110)); }
             }
         }
+        _tkKeep(R.tk, R.tkN);
         /* the glow: the edges and the core by `power`, the disk a little */
         var pwT = Math.max(-1, Math.min(1, cp.z)) + lpw; if (dying) pwT = Math.min(pwT, -0.6);
         R.pw += (pwT - R.pw) * Math.min(1, d * 8);
@@ -29081,7 +29195,7 @@ const ThreeRenderer = (function () {
             });
             tracks.push(new THREE.VectorKeyframeTrack('Hips.position', times, hipsPos));
             if (supSide) _libSupportCurl(setup, supSide).forEach(function (c) { tracks.push(new THREE.QuaternionKeyframeTrack(c.name + '.quaternion', [0, dur], c.q.concat(c.q))); });
-            if (ballRef && modelEntry && modelEntry.root && modelEntry.root.getObjectByName('ewDribble')) tracks.push(_libBallTrack(dur, ballRef));   // THE DRIBBLE (only a body that carries the ball's marker)
+            if (ballRef && modelEntry && modelEntry.root && ((def.hold && def.hold.ball) || modelEntry.root.getObjectByName('ewDribble'))) tracks.push(_libBallTrack(dur, ballRef));   // THE DRIBBLE (only a body that carries the ball's marker)
             if (cen) tracks = _cenMerge(cen, slot, tracks, dur);   // 🐎 THE CENTAUR
             var baked = new THREE.AnimationClip('EWLib_' + key, dur, tracks);
             if (travXZ) baked.userData = { ewTravel: _libTravelCurve(times, travXZ, (ref && typeof ref.strikeAt === 'number') ? ref.strikeAt - t0 : -1) };
@@ -29889,7 +30003,7 @@ const ThreeRenderer = (function () {
                `RACE_MODELS_3D['door agent']`) parents the catalogue GLB to a hand bone of THIS model, so
                it rides the rig cache with the body — the same holder rule as the building's held props */
             if (def.hold) { try { _unitAttachHeld(m, def.hold, ts); } catch (_he) { console.warn('[3D] held prop failed', _he); } }
-            entry._ew_carry = m.userData.ewCarry ? m : null;   // THE CARRY
+            entry._ew_carry = (m.userData.ewCarry || m.userData.ewBall) ? m : null;   // THE CARRY + THE BALL HAND
             if (def.hold2) { try { _unitAttachHeld(m, def.hold2, ts); } catch (_he2) { console.warn('[3D] second held prop failed', _he2); } }   // THE WEAPONS IN THE HANDS 11-22: the other hand (the Shogun's war fan)
             try { _unitGearSync(unit, inner, ts); } catch (_ge) { console.warn('[3D] gear failed', _ge); }   // THE GEAR ON THE BODY (row 24)
 
@@ -42849,7 +42963,8 @@ const ThreeRenderer = (function () {
        style). The look round the body (feathers, splash, bones, web) is three-vfx-effects.js _ESC_LOOKS. */
     /* kickflip was drawn by _escStyleAt but missing here, so the Skater's ollie fell back to the plain vault (the Karate Frog
        pass, 2026-11-17); frogleap / flykick = the Karate Frog's vault over his target and his flying kick's run-in */
-    var _ESC_STYLES = { fly: 1, swing: 1, eject: 1, dive: 1, blink: 1, kickflip: 1, frogleap: 1, flykick: 1, scurry: 1, court: 1 };
+    var _ESC_STYLES = { fly: 1, swing: 1, eject: 1, dive: 1, blink: 1, kickflip: 1, frogleap: 1, flykick: 1, scurry: 1, court: 1, dunk: 1 };
+    var EW_DUNK_HIT = 0.72, EW_DUNK_UP = 0.5, EW_DUNK_OVER = 0.58;   // 🏀 the dunk: the slam's moment in the flight, how high his feet are then, how far past his landing square he hangs (squares)
     function _escSmooth(x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }
     function _escStyleAt(style, u, ts) {
         var o = { h: _escSmooth(u), dy: 0, hide: false, gone: false, air: false };
@@ -42887,6 +43002,13 @@ const ThreeRenderer = (function () {
             o.h = _escSmooth(u);
             o.dy = ts * 0.55 * Math.sin(Math.PI * Math.min(1, u * 0.92));
             o.air = u > 0.04 && u < 0.98;
+        }
+        else if (style === 'dunk') {
+            /* 🏀 Slam Dunk: off the floor at once, up to the rim (past his landing square: `over`), a hang there through the slam, then down and back onto his feet */
+            var dk = Math.min(1, u / (EW_DUNK_HIT - 0.12)), dl = Math.max(0, (u - EW_DUNK_HIT - 0.04) / (0.96 - EW_DUNK_HIT)); dl = Math.min(1, dl);
+            o.h = 0.35 * dk + 0.65 * _escSmooth(dk); o.over = _escSmooth(dk) * (1 - _escSmooth(dl));
+            o.dy = ts * EW_DUNK_UP * (u < EW_DUNK_HIT ? Math.sin(Math.PI / 2 * dk) : 1 - dl * dl);
+            o.air = false; o.slam = u >= EW_DUNK_HIT;
         }
         else if (style === 'eject') {
             /* punched straight up, drifts over, comes down slower than it went */
@@ -43566,6 +43688,12 @@ const ThreeRenderer = (function () {
                 _updateSubmersionClip(ue, tw.toX, tw.toY, _dpToSY, ts);
                 var sink = ue.group._ew_subSink || 0;
                 if (esc) { wy += esc.dy; tw._air = esc.air && t < 1; }
+                if (esc && esc.over != null) {   /* 🏀 the dunk hangs at the rim, toward the body he faces (he turns to it on the way) */
+                    var _dkU = _unitById.get(uid), _dkF = (_dkU && _dkU.facing) || null, _dkL = _dkF ? Math.hypot(_dkF.dx || 0, _dkF.dy || 0) : 0;
+                    if (_dkL > 0) { if (tw.ox == null) { tw.ox = _dkF.dx / _dkL; tw.oz = _dkF.dy / _dkL; } tw.ox += (_dkF.dx / _dkL - tw.ox) * 0.25; tw.oz += (_dkF.dy / _dkL - tw.oz) * 0.25; }
+                    if (tw.ox != null) { wx += tw.ox * esc.over * EW_DUNK_OVER * ts; wz += tw.oz * esc.over * EW_DUNK_OVER * ts; }
+                    if (esc.slam && !tw.slammed) { tw.slammed = true; if (_dkL > 0 && _dpVisible) try { startProjectileTween(tw.toX, tw.toY, tw.toX + Math.round(_dkF.dx / _dkL), tw.toY + Math.round(_dkF.dy / _dkL), 'proj-basketball-dunk', 170, tw.toZ, getHeightAt(tw.toX + Math.round(_dkF.dx / _dkL), tw.toY + Math.round(_dkF.dy / _dkL))); } catch (_dke) {} }
+                }
                 ue.group.position.set(wx, wy - sink, wz);
                 ue.group._ew_spriteTopY = wy + _unitTopOff(ue.group);
             }
@@ -44756,7 +44884,13 @@ const ThreeRenderer = (function () {
         if (!projectileGroup || !scene) return;
         if (projClass === 'proj-basketball-carry') return;   // THE BALL IS OUT: the Slam Dunk, the ball stays in his hand
         var _bh = null;   // THE BALL IS OUT: his own ball (it leaves his hands, in his ball's own paint, and lands in them again)
-        if (projClass && projClass.indexOf('proj-basketball') === 0) { try { _bh = _ret ? _ballHeldOf(_ballOut && _ballOut.uid) : _ballThrown(fromX, fromY, toX, toY, flyMs, toZ); } catch (_be) { _bh = null; } }
+        var _isBall = !!projClass && projClass.indexOf('proj-basketball') === 0, _ballFrom = null;
+        if (_isBall) {
+            if (_ret && _ballOut) _ballFrom = _ballOut.last;   // home: from where it lies
+            else if (_ballOut && performance.now() < _ballOut.until && _ballOut.last && (fromX !== _ballOut.fx || fromY !== _ballOut.fy)) _ballFrom = _ballOut.last;   // a bounce on: the same ball, off the body it hit
+            try { _bh = _ret ? _ballHeldOf(_ballOut && _ballOut.uid) : _ballThrown(fromX, fromY, toX, toY, flyMs, toZ, !!_ballFrom); } catch (_be) { _bh = null; }
+            if (_ballFrom && _ballFrom.mesh) { origin = _ballFrom.mesh.position.clone(); _ballFrom.ballGone = true; }
+        }
         if (_bh && _bh.at && !_ret && !origin) origin = _bh.at;
         var ts = CONFIG.tileSize || BASE_TILE;
         var info = _getProjSpriteInfo(projClass);
@@ -44909,7 +45043,45 @@ const ThreeRenderer = (function () {
             travelDZ: endZ - startZ
         };
         if (_ret && _bh && _bh.at) { tw.endX = _bh.at.x; tw.endY = _bh.at.y; tw.endZ = _bh.at.z; tw.travelDX = tw.endX - startX; tw.travelDY = tw.endY - startY; tw.travelDZ = tw.endZ - startZ; }   // home: into his hands
+        if (_isBall) {   /* 🏀 THE FLIGHT OF THE BALL (2026-12-24): a pass, a shot through the rim, the way home off the floor (_ballPath) */
+            var _bdx = tw.endX - tw.startX, _bdz = tw.endZ - tw.startZ, _bl = Math.sqrt(_bdx * _bdx + _bdz * _bdz) || 1;
+            tw.arcHeight = 0; tw.ballR = ts * (_PROJ_MODELS[projClass] ? _PROJ_MODELS[projClass].lenTiles : 0.12) / 2;
+            var kind = _ret ? 'home' : projClass === 'proj-basketball-arc' ? 'shot' : projClass === 'proj-basketball-dunk' ? 'slam' : 'pass';
+            tw.ball = { kind: kind, uid: _ballOut ? _ballOut.uid : null, ts: ts, floor0: fromSY, floor1: toSY, tiles: _bl / ts };
+            if (kind === 'pass') { tw.endY = toSY + ts * 0.56; tw.endX -= _bdx / _bl * ts * 0.17; tw.endZ -= _bdz / _bl * ts * 0.17; }   // on the chest, not inside it
+            if (kind === 'slam') { tw.ball.rimY = toSY + ts * EW_PG_RIM; tw.endY = toSY + ts * 0.62; tw.ball.rx = tw.endX - _bdx / _bl * ts * 0.1; tw.ball.rz = tw.endZ - _bdz / _bl * ts * 0.1; }   // his hand, the rim (0.1 of a square short of the body), the body
+            if (kind === 'shot') { tw.ball.rimY = toSY + ts * EW_PG_RIM; tw.endY = toSY + ts * 0.62; }
+            if (_ballOut && !_ret) { _ballOut.last = tw; _ballOut.fx = fromX; _ballOut.fy = fromY; }
+        }
         _projTweens.push(tw);
+    }
+
+    /* 🏀 where the ball is at t (0..1). pass: flat and hard, a touch of loft. shot: up off the fingers, over, down through the rim at
+       EW_PG_RIM squares over the floor (the hoop three-vfx-effects.js stands there has the same rim) at 0.82 of the flight, then onto the head
+       under it. home: off the body, one bounce on the floor, up into his hand (the hand is followed: he may be dribbling again). */
+    var EW_PG_RIM = 1.24;
+    if (typeof window !== 'undefined') window.EW_PG_RIM = EW_PG_RIM;
+    function _ballPath(tw, t, out) {
+        var B = tw.ball, ts = B.ts;
+        if (B.kind === 'home') {
+            if (t > 0.3) { var hh = _ballHeldOf(B.uid); if (hh && hh.at) { tw.endX = hh.at.x; tw.endY = hh.at.y; tw.endZ = hh.at.z; } }
+            var u = t, f = 0.46, fy = B.floor0 + tw.ballR + (B.floor1 - B.floor0) * f;
+            out.set(tw.startX + (tw.endX - tw.startX) * u, 0, tw.startZ + (tw.endZ - tw.startZ) * u);
+            if (t < f) { var a = t / f; out.y = tw.startY + (fy - tw.startY) * a * a + ts * 0.16 * 4 * a * (1 - a) * (1 - a); }
+            else { var b = (t - f) / (1 - f); out.y = fy + (tw.endY - fy) * b + Math.max(ts * 0.1, ts * 0.34 - (tw.endY - fy) * 0.35) * 4 * b * (1 - b); }
+            return out;
+        }
+        if (B.kind === 'slam') {   // thrown DOWN: hand -> through the rim -> the body
+            if (t < 0.35) { var s0 = t / 0.35; return out.set(tw.startX + (B.rx - tw.startX) * s0, tw.startY + (B.rimY - tw.startY) * s0, tw.startZ + (B.rz - tw.startZ) * s0); }
+            var s1 = (t - 0.35) / 0.65; return out.set(B.rx + (tw.endX - B.rx) * s1 * s1, B.rimY + (tw.endY - B.rimY) * s1, B.rz + (tw.endZ - B.rz) * s1 * s1);
+        }
+        if (B.kind === 'shot') {
+            var k = 0.82, H = ts * (0.42 + 0.13 * B.tiles);
+            if (t < k) { var p = t / k; out.set(tw.startX + (tw.endX - tw.startX) * p, tw.startY + (B.rimY - tw.startY) * p + H * 4 * p * (1 - p), tw.startZ + (tw.endZ - tw.startZ) * p); }
+            else { var q = (t - k) / (1 - k); out.set(tw.endX, B.rimY + (tw.endY - B.rimY) * q * (0.7 + 0.3 * q), tw.endZ); }
+            return out;
+        }
+        return out.set(tw.startX + (tw.endX - tw.startX) * t, tw.startY + (tw.endY - tw.startY) * t + ts * (0.04 + 0.03 * B.tiles) * 4 * t * (1 - t), tw.startZ + (tw.endZ - tw.startZ) * t);
     }
 
     /* THE BALL IS OUT (2026-11-27, mondo: "The ball doesnt even move when he does chest pass"). The Point Guard has ONE ball. When a
@@ -44926,10 +45098,10 @@ const ThreeRenderer = (function () {
         var v = new THREE.Vector3(); try { h.updateWorldMatrix(true, false); h.getWorldPosition(v); } catch (e) { v = null; }
         return { ball: h, at: (v && isFinite(v.x + v.y + v.z)) ? v : null };
     }
-    function _ballThrown(fromX, fromY, toX, toY, flyMs, toZ) {
+    function _ballThrown(fromX, fromY, toX, toY, flyMs, toZ, on) {   // on: a bounce on, the ball is out already
         if ((typeof window !== 'undefined' && window.EW_NO_BALL_RETURN) || typeof state === 'undefined' || !state || !Array.isArray(state.units)) return;
         var now = performance.now(), owner = null, fx = Math.round(fromX), fy = Math.round(fromY);
-        for (var i = 0; i < state.units.length; i++) {
+        for (var i = 0; !on && i < state.units.length; i++) {
             var u = state.units[i]; if (!u || u.dead || u.x !== fx || u.y !== fy) continue;
             var en = _getUnitEntry(u.id), df = en && (en.modelDef || en._ew_def);
             if (df && df.weaponProj === 'proj-basketball') owner = u.id;
@@ -44941,18 +45113,20 @@ const ThreeRenderer = (function () {
         var held = _ballHeldOf(owner); if (held && !own) held.at = null;   // (a bounce on leaves the square it hit, not his hands)
         if (_ballOut) clearTimeout(_ballOut.t);
         flyMs = Math.max(40, flyMs || 320);
-        var back = Math.max(300, Math.min(650, flyMs * 0.85)), B = _ballOut = { uid: owner, until: now + flyMs + back + 200 };
-        unitHideHeldFor(owner, flyMs + back + 20);
+        var back = 460 + 70 * Math.min(8, Math.abs(toX - fromX) + Math.abs(toY - fromY)), rest = 320;   // rest: the ball on the body it hit (a bounce on takes it from there, ~190 ms after the hit; the parked ball lasts 420)
+        var B = _ballOut = { uid: owner, until: now + flyMs + rest + back + 200 };
+        unitHideHeldFor(owner, flyMs + rest + back + 10);
         B.t = setTimeout(function () {
             if (_ballOut !== B) return;
             var ou = null; for (var k = 0; k < state.units.length; k++) if (state.units[k] && state.units[k].id === owner) ou = state.units[k];
             var oe = _getUnitEntry(owner);
             if (!ou || ou.dead || !oe || !oe.group || oe.group.visible === false) return;   // (a hidden thrower: no hop that gives his square away)
             try { startProjectileTween(toX, toY, ou.x, ou.y, 'proj-basketball', back, toZ, ou.z, null, true); } catch (e) {}
-        }, flyMs);
+        }, flyMs + rest);
         return held;
     }
 
+    var _ballV = null;
     function _updateProjectileTweens() {
         if (_projTweens.length === 0) return;
         var now = _animNow();
@@ -44961,6 +45135,22 @@ const ThreeRenderer = (function () {
         while (i--) {
             var tw = _projTweens[i];
             var t = Math.min((now - tw.startTime) / tw.durationMs, 1);
+            if (tw.ball) {   // 🏀 THE FLIGHT OF THE BALL
+                if (!_ballV) _ballV = new THREE.Vector3();
+                var _over = now - tw.startTime - tw.durationMs, _gone = tw.ballGone || (_over > (tw.ball.kind === 'home' ? 0 : 420));
+                /* one ball: his hands stay empty as long as one of these is out (a hit pause holds the ball in the air too, a timer would not know), and it is in them the moment it lands */
+                if (tw.ball.uid != null && !tw.ballGone) {
+                    if (_gone && tw.ball.kind === 'home') { var _hb = _ballHeldOf(tw.ball.uid); if (_hb) { clearTimeout(_hb.ball.userData._showT); _hb.ball.visible = true; } }
+                    else if (!_gone && !(now - tw.ball.hideAt < 120)) { tw.ball.hideAt = now; unitHideHeldFor(tw.ball.uid, 420); }
+                }
+                if (_gone) { projectileGroup.remove(tw.mesh); _disposeProjModel(tw); _projTweens.splice(i, 1); continue; }
+                _ballPath(tw, t, _ballV);
+                if (_over > 0) { var _ov = Math.min(1, _over / 150); _ballV.y += tw.ball.ts * 0.12 * _ov * (2 - _ov); }   // it pops up off the body it hit
+                tw.mesh.position.copy(_ballV);
+                tw.mesh.rotation.y = Math.atan2(tw.endX - tw.startX, tw.endZ - tw.startZ);
+                if (tw.spinner) tw.spinner.rotation.x = ((now - tw.startTime) / 1000) * (tw.ball.kind === 'home' ? 9 : tw.tumble);
+                continue;
+            }
 
             var wx = tw.startX + (tw.endX - tw.startX) * t;
             var wy = tw.startY + (tw.endY - tw.startY) * t;
@@ -59922,7 +60112,7 @@ const ThreeRenderer = (function () {
        in the picture. A listed skinned piece that is no unit's body is now asked first: a ball round its root bone, wide enough
        for the pose it was measured in one and a half times over (measured once, by three's own skinned bounds; it turns and swims with
        the bone), against the camera's view. Outside = not drawn, and it drew nothing. A unit's body is never asked. Off: window.EW_MASK_ALL_ANIMALS. */
-    var _mkA = { f: null, m: null, s: null, v: null, asked: 0, out: 0 };
+    var _mkA = { next: 0, f: null, m: null, s: null, v: null, asked: 0, out: 0 };
     function _mkFrustum(camera) {
         if (!_mkA.f) { _mkA.f = new THREE.Frustum(); _mkA.m = new THREE.Matrix4(); _mkA.s = new THREE.Sphere(); _mkA.v = new THREE.Vector3(); }
         _mkA.m.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
@@ -59933,6 +60123,11 @@ const ThreeRenderer = (function () {
         if (!b || K === false) return false;
         _mkA.asked++;
         if (!K) {
+            /* ONE MEASURED AT A TIME (12-24): the first picture that asks a room's thirty animals measured every one of them, each over all
+               its skinned points: one picture of 65 to 285 ms in his Atlantis match. One in 100 ms now; the ones still to come are drawn
+               meanwhile, as they were before the ball. Off: window.EW_MASK_MEASURE_ALL. */
+            var tA = performance.now(); if (tA < _mkA.next && !(typeof window !== 'undefined' && window.EW_MASK_MEASURE_ALL)) return false;
+            _mkA.next = tA + 100;
             try {
                 o.computeBoundingSphere();   // the skinned bounds of the pose it stands in
                 var S = _mkA.s.copy(o.boundingSphere).applyMatrix4(o.matrixWorld), k0 = b.matrixWorld.getMaxScaleOnAxis();
@@ -65804,7 +65999,7 @@ const ThreeRenderer = (function () {
          match's card, which waits for the ones this map and these units use (at most _PB_CARD_MS). Never in play.
        The picture cannot change: a pipeline from the book is byte for byte the one three asked for, or it is not used.
        Each seat online has its own; nothing relayed. Off: window.EW_NO_PIPE_BOOK or ?pipebook=0. ThreeRenderer.pipeBook() counts. */
-    var _PB_URL = 'https://cdn.entropywars.net/Assets/data/pipe_book.json', _PB_CAP = 1600, _PB_CARD_MS = 20000;
+    var _PB_URL = 'https://cdn.entropywars.net/Assets/data/pipe_book.json', _PB_CAP = 1600, _PB_CARD_MS = 20000, _PB_WAIT = .15;
     var _pBook = { on: false, dev: null, mods: {}, bgl: {}, pl: {}, pipes: {}, fly: {}, codes: {}, book: {}, used: {}, dirty: {}, codeKept: {},
                 q: [], busy: 0, need: null, asked: 0, hit: 0, warmed: 0, bad: 0, playNew: 0, playLog: [], shipped: 0, learned: 0, warmMs: 0, loaded: null, db: null, timer: 0, sceneTag: '' };
     function _pbOff() { try { return !!window.EW_NO_PIPE_BOOK || /[?&]pipebook=0\b/.test(location.search); } catch (e) { return true; } }
@@ -65863,18 +66058,21 @@ const ThreeRenderer = (function () {
         } catch (e) {}
         return { m: '', u: null };
     }
-    /* the tags of a used pipeline: up to four maps (more = every map), and the units that were there EVERY time (none left = everyone's) */
-    function _pbTag(e, w, now) {
-        if (w.m && e.m !== '*') { if (!e.m) e.m = []; if (e.m.indexOf(w.m) < 0) e.m.push(w.m); if (e.m.length > 4) e.m = '*'; }
+    /* the tags of a used pipeline: up to twelve maps (more = every map), and the units that were there EVERY time (none left = everyone's);
+       n = on how many visits it was used (a second match of the same visit adds its tags, not a visit) */
+    function _pbTag(e, w, now, again) {
+        if (w.m && e.m !== '*') { if (!e.m) e.m = []; if (e.m.indexOf(w.m) < 0) e.m.push(w.m); if (e.m.length > 12) e.m = '*'; }
         if (w.m && w.m.charAt(0) === 'b') e.u = e.u ? e.u.filter(function (r) { return w.u.indexOf(r) >= 0; }) : w.u.slice();
-        e.n = (e.n | 0) + 1; e.t = now;
+        if (window._PB_UNIT) { if (!e.s) e.s = []; if (e.s.indexOf(window._PB_UNIT) < 0) e.s.push(window._PB_UNIT); }   // the gathering tool: everybody whose turn asked for it
+        if (!again) e.n = (e.n | 0) + 1; e.t = now;
     }
     function _pbUsed(key, desc) {
         _pBook.asked++;
-        if (_pBook.used[key]) return;
-        _pBook.used[key] = 1;
-        var e = _pBook.book[key]; if (!e) e = _pBook.book[key] = { d: desc, n: 0 };
-        _pbTag(e, _pbWhere(), Date.now());
+        var w = _pbWhere(), s = w.m + '|' + (w.u || []).join(), was = _pBook.used[key];
+        if (was === s) return;
+        _pBook.used[key] = s;
+        var e = _pBook.book[key]; if (!e) e = _pBook.book[key] = { d: desc };
+        _pbTag(e.o || (e.o = { n: 0 }), w, Date.now(), was !== undefined);   // (.o = what THIS browser saw; e.m, e.u, e.n = the shipped list's word)
         _pBook.dirty[key] = 1; _pbArm(4000);
     }
     /* a new pipeline inside play, for F3 / the console (what the book did not know) */
@@ -65883,6 +66081,8 @@ const ThreeRenderer = (function () {
         _pBook.playNew++;
         if (_pBook.playLog.length < 200) _pBook.playLog.push([Math.round(performance.now()), String(label || '').slice(0, 60), key]);
     }
+    /* the names of the pipelines made in play between two times (the dip log's worst gap) */
+    function _pbNewIn(a, b) { var L = _pBook.playLog, out = []; for (var i = L.length - 1; i >= 0 && L[i][0] >= a - 1 && out.length < 4; i--) if (L[i][0] <= b) out.push(L[i][1]); return out; }
     /* nobody is playing: the title is up, or a loading card is */
     function _pbQuiet() {
         try {
@@ -65953,16 +66153,18 @@ const ThreeRenderer = (function () {
     /* the two lists: the game's own, then what this browser learned */
     function _pbLoad() {
         var B = _pBook; if (B.loaded) return B.loaded;
-        var add = function (k, e) {
-            var h = B.book[k]; if (!h) { B.book[k] = e; return; }
-            if (h.m !== '*') { if (e.m === '*') h.m = '*'; else if (e.m) { h.m = (h.m || []).concat(e.m.filter(function (x) { return (h.m || []).indexOf(x) < 0; })); if (h.m.length > 4) h.m = '*'; } }
-            if (e.u) h.u = h.u ? h.u.filter(function (r) { return e.u.indexOf(r) >= 0; }) : e.u;
-            h.n = (h.n | 0) + (e.n | 0); h.t = Math.max(h.t || 0, e.t || 0);
+        /* the shipped word and this browser's own are kept apart (joined, a map's look met once by ten units counted as the map's for good).
+           An own row from before the split (no .s) has the two mixed: one visit is all it can vouch for */
+        var ship1 = function (k, e) { var h = B.book[k] || (B.book[k] = { d: e.d }); h.m = e.m; h.u = e.u; h.n = e.n | 0; h.s = e.s; };
+        var own1 = function (k, e) {
+            var h = B.book[k] || (B.book[k] = { d: e.d }), a = h.o, o = { m: e.m, u: e.u, n: e.s ? e.n | 0 : 1, t: e.t || 0 };
+            if (a) { o.n += a.n; o.t = a.t; o.m = a.m === '*' || o.m === '*' ? '*' : (o.m || []).concat((a.m || []).filter(function (x) { return (o.m || []).indexOf(x) < 0; })); o.u = o.u && a.u ? o.u.filter(function (r) { return a.u.indexOf(r) >= 0; }) : o.u || a.u; }   // used already, before the list was read
+            h.o = o;
         };
         var ship = fetch(_PB_URL + (typeof window._ewPbVer === 'string' ? window._ewPbVer : ''), { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (J) {
             if (!J || J.v !== 1) return;
             for (var h in J.codes) if (B.codes[h] === undefined) B.codes[h] = J.codes[h];
-            for (var k in J.pipes) { var e = J.pipes[k]; if (B.codes[e.d.v.module] === undefined) continue; B.shipped++; add(k, e); }
+            for (var k in J.pipes) { var e = J.pipes[k]; if (B.codes[e.d.v.module] === undefined) continue; B.shipped++; ship1(k, e); }
         }).catch(function () {});
         var own = new Promise(function (done) {
             var rq; try { rq = indexedDB.open('ew_pipebook', 1); } catch (e) { done(); return; }
@@ -65982,7 +66184,7 @@ const ThreeRenderer = (function () {
                     };
                     tx.oncomplete = function () {
                         for (var h in C) { B.codeKept[h] = 1; if (B.codes[h] === undefined) B.codes[h] = C[h]; }
-                        P.forEach(function (x) { B.learned++; add(x[0], x[1]); });
+                        P.forEach(function (x) { B.learned++; own1(x[0], x[1]); });
                         done();
                     };
                     tx.onerror = tx.onabort = function () { done(); };
@@ -65997,30 +66199,45 @@ const ThreeRenderer = (function () {
         try {
             var tx = B.db.transaction(['code', 'pipe'], 'readwrite'), cs = tx.objectStore('code'), ps = tx.objectStore('pipe');
             var kc = function (h) { if (h && !B.codeKept[h] && B.codes[h] !== undefined) { B.codeKept[h] = 1; cs.put(B.codes[h], h); } };
-            for (var k in D) { var e = B.book[k]; if (!e) continue; kc(e.d.v.module); if (e.d.f) kc(e.d.f.module); ps.put(e, k); }
+            for (var k in D) { var e = B.book[k], o = e && e.o; if (!o) continue; kc(e.d.v.module); if (e.d.f) kc(e.d.f.module); ps.put({ d: e.d, m: o.m, u: o.u, n: o.n, t: o.t, s: 1 }, k); }
         } catch (e) {}
     }
     function _pbArm(ms) { if (_pBook.timer) return; _pBook.timer = setTimeout(function () { _pBook.timer = 0; _pbSave(); }, ms); }
-    /* does this pipeline belong to the match (or the room) about to start? */
-    /* how surely a match / a room asks for it: 3 = this map's or these units' own, 2 = nearly every match had it, 1 = a few had it, 0 = not here */
-    function _pbFits(e, w) {
-        if (!e.m || e.m === '*') return 2;
-        if (e.m.indexOf(w.m) >= 0) return 3;
-        if (!e.u || !e.u.length || !w.u) return e.m.length > 1 ? 1 : 0;           // another map's own piece; met on a few maps: maybe
-        return e.u.some(function (r) { return w.u.indexOf(r) >= 0; }) ? 3 : 0;    // a unit's look, wherever it was met
+    /* THE SUREST FIRST (2026-12-24, his rows 537-568): his matches WANTED 447-464 and the card's 20 s made 129-133 of them, then 70-93 were
+       made in play; the visit whose title stood long enough for all of them had 31. Not one was missing for want of being known: the time
+       went to the wrong ones. Everything once met on this map counted as the map's own, also the looks of the ten units of some
+       other match there. So each is given its ODDS, 0..1, that this match (or room) asks for it, and they are made in that order:
+       · met with some units: how many of those are here now (one unit's own look says all, one match's ten little);
+       · the shipped list knows everybody who brought it on (.s) and every map: one of them here .9, half of that on another map;
+       · met on this map: with nobody in particular .9; by this browser, once, with ten others: .45 (two recorded matches on one map with
+         no unit in common shared that much); more often, some one unit's: only when that unit is here;
+       · else on how many of the shipped list's matches, or of this browser's visits, it was used; a third of that when this browser has
+         fought on this map before and never met it here (a map's fog and light make its own version of every effect).
+       w null (the title, nobody chosen yet): this browser's own first, by how often, then the shipped ones by how often. */
+    function _pbOdds(e, w, N) {
+        var o = e.o, p = 0, sh = N.ship ? (e.n | 0) / N.ship : 0, own = o && N.own ? o.n / N.own : 0;
+        if (!w) return o ? .5 + own / 2 : sh / 2;
+        var met = function (x) { return !!x.m && x.m !== '*' && x.m.indexOf(w.m) >= 0; };
+        var here = function (x) { return x.u.filter(function (r) { return w.u.indexOf(r) >= 0; }).length / x.u.length; };
+        var theirs = function (x) { return !!(w.u && x.u && x.u.length); };   // some units' own (a walked room has no units: its map alone tells)
+        if (e.n && e.s) p = Math.max(met(e) || !N.map ? sh : sh * .35, (e.s.some(function (r) { return w.u && w.u.indexOf(r) >= 0; }) ? .9 : e.s.length > 2 ? .4 : 0) * (met(e) || !N.map ? 1 : .5));
+        else if (e.n) p = Math.max(N.here && !(o && (met(o) || o.m === '*')) ? sh * .35 : sh, .9 * (theirs(e) ? here(e) : met(e) ? 1 : 0));
+        if (o) p = Math.max(p, theirs(o) ? Math.max(here(o), met(o) && o.u.length > 5 ? .45 : 0) : met(o) ? .9 : 0, o.n > 1 && (met(o) || o.m === '*') ? own : 0);
+        return p;
     }
-    /* line up what is not made yet: for a match / a room only what fits it, the surest first (the card waits for those and not for
-       the maybes, which come after them), on the title everything, the most used first. -> what the card waits for */
+    /* line up what is not made yet, the likeliest first. -> what the card waits for (_PB_WAIT and up; the rest comes after, nothing waits) */
     function _pbQueue(w) {
-        var B = _pBook, L = [], F = {};
-        for (var k in B.book) {
-            var e = B.book[k], f = w ? _pbFits(e, w) : 2;
-            if (!f || B.pipes[k] || B.fly[k] || e.bad || B.codes[e.d.v.module] === undefined || (e.d.f && B.codes[e.d.f.module] === undefined)) continue;
-            F[k] = f; L.push(k);
+        var B = _pBook, L = [], F = {}, N = { ship: 0, own: 0, here: 0, map: 0 }, k, e;
+        for (k in B.book) { e = B.book[k]; N.ship = Math.max(N.ship, e.n | 0); if (w && e.s && e.m && e.m.indexOf(w.m) >= 0) N.map = 1; if (e.o) { N.own = Math.max(N.own, e.o.n); if (w && e.o.m && e.o.m.indexOf(w.m) >= 0) N.here = 1; } }
+        for (k in B.book) {
+            e = B.book[k];
+            if (B.pipes[k] || B.fly[k] || e.bad || B.codes[e.d.v.module] === undefined || (e.d.f && B.codes[e.d.f.module] === undefined)) continue;
+            F[k] = _pbOdds(e, w, N); L.push(k);
         }
-        L.sort(function (a, b) { return F[b] - F[a] || (B.book[b].n | 0) - (B.book[a].n | 0); });
+        var t = function (k) { var o = B.book[k].o; return o ? o.t : 0; };
+        L.sort(function (a, b) { return F[b] - F[a] || t(b) - t(a); });
         B.q = L; _pbPump();
-        return L.filter(function (k) { return F[k] > 1; });
+        return L.filter(function (k) { return F[k] >= _PB_WAIT; });
     }
     function _pbPump() {
         var B = _pBook;
@@ -66053,7 +66270,7 @@ const ThreeRenderer = (function () {
         var B = _pBook;
         if (cmd === 'export') {
             var J = { v: 1, codes: {}, pipes: {} };
-            for (var k in B.used) { var e = B.book[k]; J.pipes[k] = { d: e.d, m: e.m, u: e.u, n: 1 }; J.codes[e.d.v.module] = B.codes[e.d.v.module]; if (e.d.f) J.codes[e.d.f.module] = B.codes[e.d.f.module]; }
+            for (var k in B.used) { var e = B.book[k], o = e.o || {}; J.pipes[k] = { d: e.d, m: o.m, u: o.u, s: o.s, n: 1 }; J.codes[e.d.v.module] = B.codes[e.d.v.module]; if (e.d.f) J.codes[e.d.f.module] = B.codes[e.d.f.module]; }
             return J;
         }
         return { on: B.on, book: Object.keys(B.book).length, shipped: B.shipped, learned: B.learned, made: Object.keys(B.pipes).length, asked: B.asked, handedOver: B.hit, warmed: B.warmed, failed: B.bad,
@@ -70524,12 +70741,13 @@ const ThreeRenderer = (function () {
             if (st) st.calm = false;
             if (!st) st = D.st = { at: new Date().toISOString().slice(11, 19), t: D.lastT0, lastAt: t0, frames: 0, worst: 0, minFps: 999, js: 0, gap: 0, tm: 0, out: 0, parts: {}, where: _dipWhere(), c0: P.c, room: (_hq && _hq.opts && _hq.opts.room) || '' };
             var outF = Math.max(0, iv - P.cpu - tmGap - ldGap);
-            st.lastAt = t0; st.frames++; st.js += P.cpu; st.gap += iv; st.tm += tmGap; st.ldm = (st.ldm || 0) + ldGap; st.out += outF; if (tmTop > (st.tmTop || 0)) { st.tmTop = tmTop; st.tmN = _ewTmrName(tmF); } if (D.fightAt && t0 - D.fightAt < 6000) { st.fight = true; if (D.actAt && Math.abs(D.actAt - D.fightAt) < 6000) st.lay = D.actMs; } else if (_hq && !_hq.ready) st.loadF = (st.loadF | 0) + 1; if (iv > st.worst) { st.worst = iv; st.wJs = P.cpu; st.wTm = tmGap; st.wLd = ldGap; st.wOut = outF; st.wHb = _hbt.hole; st.wTop = ''; if (P.parts) { var wk = '', wv = 0; for (var wp in P.parts) if (P.parts[wp] > wv) { wv = P.parts[wp]; wk = wp; } if (wk) st.wTop = wk + ' ' + Math.round(wv); } } if (P.bn) { var sbn = st.bn || (st.bn = {}); for (var bi = 0; bi < P.bn.length; bi++) sbn[P.bn[bi]] = (sbn[P.bn[bi]] | 0) + 1; } if (fps < st.minFps) st.minFps = fps;   // (loadF: a frame under the load card)
+            st.lastAt = t0; st.frames++; st.js += P.cpu; st.gap += iv; st.tm += tmGap; st.ldm = (st.ldm || 0) + ldGap; st.out += outF; if (tmTop > (st.tmTop || 0)) { st.tmTop = tmTop; st.tmN = _ewTmrName(tmF); } if (D.fightAt && t0 - D.fightAt < 6000) { st.fight = true; if (D.actAt && Math.abs(D.actAt - D.fightAt) < 6000) st.lay = D.actMs; } else if (_hq && !_hq.ready) st.loadF = (st.loadF | 0) + 1; if (iv > st.worst) { st.worst = iv; st.wJs = P.cpu; st.wD = P.c0 ? _dipDelta(P.c, P.c0) : null; st.wNew = _pbNewIn(D.prev && D.prevT0 ? D.prevT0 : t0 - iv, t0); st.wTm = tmGap; st.wLd = ldGap; st.wOut = outF; st.wHb = _hbt.hole; st.wTop = ''; if (P.parts) { var wk = '', wv = 0; for (var wp in P.parts) if (P.parts[wp] > wv) { wv = P.parts[wp]; wk = wp; } if (wk) st.wTop = wk + ' ' + Math.round(wv); } } if (P.bn) { var sbn = st.bn || (st.bn = {}); for (var bi = 0; bi < P.bn.length; bi++) sbn[P.bn[bi]] = (sbn[P.bn[bi]] | 0) + 1; } if (fps < st.minFps) st.minFps = fps;   // (loadF: a frame under the load card)
             var PM2 = P.parts; if (PM2) for (var pk in PM2) st.parts[pk] = (st.parts[pk] || 0) + PM2[pk];
             var S2 = P.sub; if (S2) for (var sk in S2) st.parts['> ' + sk] = (st.parts['> ' + sk] || 0) + S2[sk];
         } else if (D.st) { D.st.calm = true; if (t0 - D.st.lastAt > 1500) _dipClose(D, now); }
         var skC = D.skCpu || 0; D.skCpu = 0;   // the JS of the callbacks since the last picture that drew none: this picture's too
-        D.prev = { cpu: cpu, parts: F ? F.parts : null, sub: F ? F.sub : null, c: _dipCounters(), bn: D.fb };
+        var c0P = P ? P.c : null; D.prevT0 = t0;   // THE WORST PICTURE'S OWN SENDS (12-24): what this picture alone asked of the card, beside the dip's sums
+        D.prev = { cpu: cpu, c0: c0P, parts: F ? F.parts : null, sub: F ? F.sub : null, c: _dipCounters(), bn: D.fb };
         D.lastT0 = t0;
         try { _drTick(t0, iv, loadNow); } catch (eDr) {}   // THE DYNAMIC RESOLUTION
         try { _perfBeaconFrame(t0, cpu + skC, F, M); if (!loadNow && !_perfBeaconOff()) { _pbTailPing(performance.now()); _pbGpuPing(); _pbSpeedPing(t0); _gpFrameEnd(performance.now()); } } catch (ePb) {}   // THE PERF BEACON (+ THE FRAME'S TAIL)
@@ -71002,7 +71220,7 @@ const ThreeRenderer = (function () {
                 var top = st.top; if (!top) { top = []; for (var tk in st.parts) top.push([tk, st.parts[tk]]); top.sort(function (x, y) { return y[1] - x[1]; }); top = top.slice(0, 4); }   // (a dip still open: its parts so far)
                 return { at: st.at, len: Math.round(st.len != null ? st.len : st.lastAt - st.t), fps: st.minFps, worst: Math.round(st.worst || 0), frames: st.frames, js: Math.round(st.js || 0), gap: Math.round(st.gap || 0), tm: Math.round(st.tm || 0), out: Math.round(st.out || 0),
                     top: top.map(function (x) { return [String(x[0]).slice(0, 60), Math.round(x[1])]; }), d: st.d || null, where: String(st.where || '').slice(0, 80), fight: st.fight ? 1 : 0, tmN: String(st.tmN || '').slice(0, 60), open: st.d ? 0 : 1,
-                    wj: Math.round(st.wJs || 0), wt: Math.round(st.wTm || 0), wo: Math.round(st.wOut || 0), wl: Math.round(st.wLd || 0), hb: Math.round(st.wHb || 0) };   // the dip's worst frame: the game's JS, its timers, outside the page, model landings
+                    wj: Math.round(st.wJs || 0), wt: Math.round(st.wTm || 0), wo: Math.round(st.wOut || 0), wl: Math.round(st.wLd || 0), hb: Math.round(st.wHb || 0), wd: st.wD || null, wn: (st.wNew || []).map(function (x) { return String(x).slice(0, 48); }) };   // the dip's worst frame: the game's JS, its timers, outside the page, model landings
             };
             var dips = newDips ? D.log.slice(-Math.min(6, newDips, D.log.length)).map(dipRow) : [];
             if (D.st && D.st.frames) dips.push(dipRow(D.st));   // the dip the window ends in (a minute that never left 30 FPS is one long open dip)
@@ -71954,7 +72172,8 @@ const ThreeRenderer = (function () {
         }
 
         var tv = state._terrainVersion || 0, hv = state._heightVersion || 0, vv = state._voxelVersion || 0;
-        if (tv !== _lastTerrainVersion || hv !== _lastHeightVersion || vv !== _lastVoxelVersion) rebuildTerrain();
+        if (tv !== _lastTerrainVersion || hv !== _lastHeightVersion || vv !== _lastVoxelVersion) { var tRb = performance.now(); _dentStat.at = []; rebuildTerrain(); tRb = performance.now() - tRb; _dentStat.ms += tRb; _dentStat.at.push(Math.round(tRb * 10) / 10); _dentStat.log.push(_dentStat.at); if (_dentStat.log.length > 24) _dentStat.log.shift(); }
+        else if (_fieldGroundArmed && _ewScCardUp() && performance.now() > _dentWarmAt) { _dentWarmAt = performance.now() + 1000; _fieldDentWarm(); }   // THE CUT, READY: behind the match's loading card
         var wv = state._wallVersion || 0;
         if (wv !== _lastWallVersion) { rebuildWalls(); _lastWallVersion = wv; _shadowsDirty = true; }
         var tdSer = _computeTerrainDecoSerial();
@@ -90001,7 +90220,7 @@ const ThreeRenderer = (function () {
                 /* THE CHUNKS: in a big room a run goes to its plot's mesh (the bucket key carries the plot), one group per plot */
                 var ckH = (_hq && G === _hq.shellGroup && _hqChunkBig(_hq)) ? _hq : null, ckOf = {};
                 byModel[mk].forEach(function (r) {
-                    var ck = '', gk = +r.gain > 1 ? 'white' : 'body';   // (`gain` on the flight, Heaven 12-24: its stone railing is lifted to white)
+                    var ck = '', gk = +r.gain > 1 ? 'white' : r.iron ? 'iron' : 'body';   // (`gain` on the flight, Heaven 12-24: its stone railing is lifted to white)
                     if (ckH) { var ckx = r.arc ? r.arc.x : (r.x0 + r.x1) / 2, ckz = r.arc ? r.arc.z : (r.z0 + r.z1) / 2, ckg = _hqChunkGroup(ckH, ckx, ckz); ck = '@' + ckg._ew_chunk; ckOf[ck] = ckg; }
                     var arc = r.arc, len = arc ? Math.abs(arc.a1 - arc.a0) * D2R * arc.r : Math.hypot(r.x1 - r.x0, r.z1 - r.z0);
                     if (len < 0.2) return;
@@ -90028,6 +90247,7 @@ const ThreeRenderer = (function () {
                 _spFlush(B, G, function (rk) {
                     if (rk.indexOf('glass') === 0) return mats.glass || (mats.glass = _spGlass());
                     if (rk.indexOf('white') === 0) { if (!mats.white) { mats.white = _spSheet('calm_marble', spec.look); mats.white.color.multiplyScalar(1.7); mats.white.emissive.setScalar(0.4); mats.white.emissiveMap = mats.white.map; } return mats.white; }
+                    if (rk.indexOf('iron') === 0) { if (!mats.iron) { mats.iron = _spSheet('hz_metal_03', spec.look); mats.iron.color.multiplyScalar(0.75); } return mats.iron; }   // (`iron: true` on the flight, Hell 12-24: a rusted iron fence)
                     return mats.body || (mats.body = _spSheet(spec.look === 'wood' ? 'wood' : spec.look === 'stone' ? 'concrete' : null, spec.look));
                 }, '_ew_hqRailing', (ckH && ckH === _hq && ckH.chunks) ? function (rk) { var at = rk.indexOf('@'); return at >= 0 ? ckOf[rk.slice(at)] : null; } : null);
                 _objectsLanded = true;
@@ -92262,6 +92482,7 @@ const ThreeRenderer = (function () {
             var a = (+f.face || 0) * Math.PI / 180, dx = Math.sin(a), dz = -Math.cos(a), px = -dz, pz = dx, w = (+f.w > 0 ? +f.w : 3.5) * 0.96;
             /* the water above and below the lip (a square's worth each way), else the ground */
             var up = hqTerrainFluidAt(info, f.x - dx * 1.75, f.z - dz * 1.75), dn = hqTerrainFluidAt(info, f.x + dx * 1.75, f.z + dz * 1.75);
+            if (f.free) up = null;   // (12-24, Hell's stone faces: `free: true` = the lip hangs in the air over the lower liquid, its height is the row's own y0)
             var y0 = (up && isFinite(up.y)) ? up.y : isFinite(f.y0) ? +f.y0 : hqTerrainHeight(info, f.x - dx * 1.75, f.z - dz * 1.75);
             var y1 = (dn && isFinite(dn.y) && dn.y < y0 - 0.3) ? dn.y : isFinite(f.y1) ? +f.y1 : hqTerrainHeight(info, f.x + dx * 1.75, f.z + dz * 1.75);
             var h = y0 - y1; if (!(h > 0.4)) return;
@@ -92936,7 +93157,8 @@ const ThreeRenderer = (function () {
         if (info.texb && info.texb.length) { try { _hqBuildTexDoors(info, G, U); } catch (e) { console.warn('[HQ] the city doors failed', e); } }   // THE CITY DOORS (2026-11-13)
         try { _hqBuildZoneDecals(room, info, G, U); } catch (e) { console.warn('[HQ] the zone stains failed', e); }   // THE ZONE LOOKS (2026-11-18)
         /* THE HALLS (D.U.M.B., 2026-09-17): the floor plan's own walls — the mask's boundary traced by data.js _hqTTraceMaskWalls, drawn to the ceiling in the plan's sheet; the walker never reads them (the mass is) */
-        for (var pwi = 0, pws = info.planWalls || []; pwi < pws.length; pwi++) { drawWall(pws[pwi]); if ((pwi & 15) === 15 && _hqSliceDue()) yield; }
+        for (var pwi = 0, pws = (room.terrain.gen && room.terrain.gen.wallDraw === false) ? [] : (info.planWalls || []); pwi < pws.length; pwi++)   /* `gen.wallDraw: false` (THE SEWERS REBUILT, 2026-12-24): the room's own arch rows draw its walls, each district in its own sheet and shape; the mass stays solid */
+            { drawWall(pws[pwi]); if ((pwi & 15) === 15 && _hqSliceDue()) yield; }
         if (info.genPlan && info.gen && info.gen.kind === 'halls') { try { _hqBuildHallsLights(room, info, G, TM, rng); } catch (e) { console.warn('[HQ] the halls’ strip lights failed', e); } }
         if (info.genPlan && info.gen && info.gen.kind === 'ley') { try { _hqBuildLeyVeins(room, info, G, TM, rng); } catch (e) { console.warn('[HQ] the ley veins failed', e); } }   // THE LEY LINES (2026-09-18): the walls light themselves
         if (_hqSliceDue()) yield;
@@ -93833,14 +94055,22 @@ const ThreeRenderer = (function () {
                     if (wPrev) wRun += Math.hypot(wU[0] - wPrev[0], wU[1] - wPrev[1]);
                     wPrev = wU; wS.push([w0[0], w0[1], wnx, wnz, wRun]);
                 }
+                /* `jag` (THE SEWERS REBUILT, 2026-12-24): rough rock. Every point of the section between the line's two ends moves up to this many metres, by its own place
+                   (the same place always moves the same way, so two pieces that share a point stay joined); the ends and a section's feet (`y` 0) stay on the line */
+                var wJag = +P.jag || 0, wJ = function (w0, q, k) {
+                    if (!wJag || k === 0 || k === wS.length - 1 || q[1] < 0.05) return q;
+                    var sx = Math.sin((pp[0] + w0[0]) * 12.9898 + (pp[2] + w0[1]) * 78.233 + q[0] * 37.719 + q[1] * 4.581) * 43758.5453, sy = Math.sin((pp[0] + w0[0]) * 39.346 + (pp[2] + w0[1]) * 11.135 + q[0] * 83.155 + q[1] * 7.913) * 24634.6345;
+                    return [q[0] + (sx - Math.floor(sx) - 0.5) * 2 * wJag, q[1] + (sy - Math.floor(sy) - 0.5) * 2 * wJag];
+                };
                 var wV = 0;
                 for (var wj = 0; wj + 1 < wF.length; wj++) {
                     var wA = wF[wj], wB = wF[wj + 1], wL = Math.hypot(wB[0] - wA[0], wB[1] - wA[1]); if (wL < 1e-4) continue;
                     var wK = (P.keys && P.keys[wj] !== undefined) ? P.keys[wj] : key; if (wK === false) { wV += wL; continue; }
                     var gs = grp(wK || null, (P.tints && P.tints[wj] != null) ? P.tints[wj] : null), wlo = [], whi = [];
                     for (var wk = 0; wk < wS.length; wk++) { var ws = wS[wk];
-                        wlo.push(put(gs, [ws[0] + ws[2] * wA[0], wA[1], ws[1] + ws[3] * wA[0]], [ws[4] / mu, wV / mv]));
-                        whi.push(put(gs, [ws[0] + ws[2] * wB[0], wB[1], ws[1] + ws[3] * wB[0]], [ws[4] / mu, (wV + wL) / mv])); }
+                        var jA = wJ(ws, wA, wk), jB = wJ(ws, wB, wk);
+                        wlo.push(put(gs, [ws[0] + ws[2] * jA[0], jA[1], ws[1] + ws[3] * jA[0]], [ws[4] / mu, wV / mv]));
+                        whi.push(put(gs, [ws[0] + ws[2] * jB[0], jB[1], ws[1] + ws[3] * jB[0]], [ws[4] / mu, (wV + wL) / mv])); }
                     for (var wq2 = 0; wq2 + 1 < wS.length; wq2++) { if (P.flip) gs.idx.push(wlo[wq2], whi[wq2 + 1], wlo[wq2 + 1], wlo[wq2], whi[wq2], whi[wq2 + 1]); else gs.idx.push(wlo[wq2], wlo[wq2 + 1], whi[wq2 + 1], wlo[wq2], whi[wq2 + 1], whi[wq2]); }
                     wV += wL;
                 }
@@ -114379,7 +114609,7 @@ const ThreeRenderer = (function () {
             var g = new THREE.BufferGeometry();
             g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
             g.computeVertexNormals();
-            var m = _hqMat('ice_1', 1, 1, { color: 0xffffff, shininess: shin, specular: 0x88aacc }); m.vertexColors = true; m.flatShading = true; m.emissive = new THREE.Color(emis); m.needsUpdate = true;   /* ice is never grey in its own shade: the shadow side stays blue-white */
+            var m = _hqMat('ice_1', 1, 1, { color: 0xffffff, shininess: shin, specular: 0x88aacc }); m.vertexColors = true; m.emissive = new THREE.Color(emis); m.needsUpdate = true;   /* no flatShading: the triangles share no corners, so computeVertexNormals is flat already, and in WebGPU the flag drew the bergs black (2026-12-24) */   /* ice is never grey in its own shade: the shadow side stays blue-white */
             var me = new THREE.Mesh(g, m); me.frustumCulled = false; me.name = 'hq_edge_ice'; grp.add(me); return me;
         };
         E.ice = [mk(P, UV, C, 12, 0x566b7e), mk(BP, BUV, BC, 40, 0x5d7c96)];
@@ -122092,7 +122322,7 @@ const ThreeRenderer = (function () {
             if ((refY === undefined || refY === null) && G.lows && _fieldDeckGone(G, x, y)) refY = G.lowAt(x, y);   // THE FLOOR, NOT THE ROOF
             if (refY !== undefined && refY !== null && G.lows) { var fl = G.floorNear(x, y, refY); if (fl && fl.low) { top = fl.m; onLow = true; } }
             var dug = (drawn && drawn.plan !== undefined) ? !!(drawn.plan && drawn.plan.dug.length) : ((typeof _fieldDeformDug === 'function') && _fieldDeformDug());   // typeof: the highlights-conform test evals the block alone
-            var mnd = (!bare && typeof _fieldMoundPlanLive === 'function') ? _fieldMoundPlanLive() : null;
+            var mnd = bare ? null : (drawn && drawn.mound !== undefined) ? drawn.mound : (typeof _fieldMoundPlanLive === 'function') ? _fieldMoundPlanLive() : null;
             if (!feet && !dug && !onLow && !(mnd && mnd.has[x + ',' + y]) && !bare) return null;
             var base = G.floorY + top * G.s;
             if (onLow && !feet) return base;
@@ -122100,6 +122330,11 @@ const ThreeRenderer = (function () {
             if (!onLow && G.decks && G.decks[y] && String(G.decks[y]).charAt(x) === '1') return base;
             if (feet) {
                 var rx = wx * T.C / ts + T.x0, rz = wz * T.C / ts + T.z0;   // battle px → room metres (the matrix's rule, inverted)
+                /* ONLY WHERE THE GROUND MOVED: the room's own ground under a point is the same all fight; the drape's reads keep it past a dig
+                   (`drawn.nat`: this square's store) and only the dig's share below is read again */
+                var nat = (drawn && drawn.nat) || null, nk = nat ? wx + ',' + wz + (onLow ? 'l' : '') + (out && out.free ? 'f' : '') : null, kept = nat ? nat.get(nk) : undefined;
+                if (kept !== undefined) { base += kept[0]; if (out && kept[1]) out.cl = true; }
+                else {
                 var m = null;
                 try { m = hqTerrainFeet(info, rx, rz, top); } catch (e) { m = null; }
                 /* THE TRUE DRAPE: a dry sheet lies on the floor as drawn, where a walker from the cell's level could not stand too (a
@@ -122113,6 +122348,8 @@ const ThreeRenderer = (function () {
                 /* out.cl: THE TRUE DRAPE's sign of a cliff past the reach; out.free: a dry sheet reads the cell's ground wherever it lies */
                 if (!(out && out.free)) { if (dy > cap) { dy = cap; if (out) out.cl = true; } else if (dy < -cap) { dy = -cap; if (out) out.cl = true; } }
                 base += dy;
+                if (nat) nat.set(nk, [dy, !!(out && out.cl)]);
+                }
             }
             if (onLow) return base;   // a deck cell is never dug or raised (THE NO-DEFORM FLAG 'B')
             var d = G.deltaAt(x, y), dgy = dug ? (drawn ? _fieldDeformDyDrawn(wx, wz, drawn) : _fieldDeformDyAt(wx, wz)) : 0;
@@ -123125,7 +123362,8 @@ const ThreeRenderer = (function () {
         /* THE GAP (2026-10-24): a Fissure cell (state.gapTiles, cut to the bed) is no bowl — its floor is flat to its edges and
            the ground beside it never leans into it, so the wall is sheer (_fieldDeformMesh stands the floor's edge vertices on
            the cell's edge, _fieldStrataBuild faces it with the bed's rock) */
-        var isGap = function (x, y) { return !!(gap && gap[x + ',' + y] && at(x, y) < 0); };
+        var gapM = null; if (gap) { gapM = new Uint8Array(W * H); for (var gc = 0; gc < dug.length; gc++) if (gap[dug[gc].x + ',' + dug[gc].y]) gapM[dug[gc].y * W + dug[gc].x] = 1; }
+        var isGap = function (x, y) { return gapM !== null && x >= 0 && y >= 0 && x < W && y < H && gapM[y * W + x] === 1; };
         var dyAt = function (tx, tz) {   // tiles in → the drop (≤ 0, the elev's units) out
             if (!dug.length) return 0;
             var cx = Math.floor(tx), cz = Math.floor(tz), fx = tx - cx, fz = tz - cz;
@@ -123139,7 +123377,7 @@ const ThreeRenderer = (function () {
             return (1 - ax) * (1 - az) * dc + ax * (1 - az) * ex + (1 - ax) * az * ez + ax * az * ec;
         };
         var gapAny = false; if (gap) for (var gi = 0; gi < dug.length; gi++) if (isGap(dug[gi].x, dug[gi].y)) { gapAny = true; break; }
-        return { dug: dug, dyAt: dyAt, band: band, isGap: gapAny ? isGap : null };
+        return { dug: dug, dyAt: dyAt, band: band, isGap: gapAny ? isGap : null, D: D, W: W, H: H };
     }
     var _fieldStrataMats = null;
     var FIELD_DEFORM_BAND = 0.3;   // tiles — the wall of a dig either side of the cell's edge (HQ_FIELD_RULES.strata.deformBand overrides)
@@ -123313,13 +123551,136 @@ const ThreeRenderer = (function () {
         geo.boundingSphere.radius = Math.sqrt(m);
         return true;
     }
+    /* ══ ONLY WHERE THE GROUND MOVED (2026-12-24, master plan job 03; mondo's Atlantis match, rows 519-536: the 110-295 ms holds of the
+       page were a spell denting the ground) ══ Every dent, and every repaint of a square, laid EVERY vertex of the floor, the water and
+       the paint again and measured all of it, to move the few squares round the spell. Each floor mesh now keeps which of its vertices
+       stand on which square and the dig it wears: the next dig is compared square by square, and only the vertices on the squares
+       that changed (and one square round them: a bowl's wall leans on its neighbours) are laid again, by the same sums; then only the
+       normals of the triangles they touch. A repaint that moves nothing touches nothing. Same numbers out, bit for bit
+       (window.EW_DENT_CHECK = true lays the old way beside it and counts the differences: ThreeRenderer.dentStat()).
+       The paint's list of triangles stays one list for the fight: a triangle on a dug square is folded to a point (it draws nothing)
+       in place of a new shorter list each time, so the renderer and the sight lines keep what they built. Off: window.EW_DENT_ALL. */
+    var _dentStat = { full: 0, part: 0, skip: 0, verts: 0, ms: 0, checked: 0, wrong: 0, warm: 0, skins: 0, skinsKept: 0, cells: 0, cellsKept: 0, at: [], log: [] }, _dentWarmAt = 0;
+    function _dentMark(t) { var n = performance.now(); if (_dentStat.at.length < 12) _dentStat.at.push(Math.round((n - t) * 10) / 10); return n; }   // [pick, strata, mound, skins, whole] ms of a build (dentStat().log)
+    function _dentAll() { return typeof window !== 'undefined' && !!(window.EW_DENT_ALL || window.EW_DENT_SLOW); }
+    function _fdMwSame(a, e) { for (var i = 0; i < 16; i++) if (a[i] !== e[i]) return false; return true; }
+    /* the squares of this plan that differ from the dig the mesh wears, and `r` squares round them → a mask over (W + 2) × (H + 2), or null */
+    function _fdDirty(d, plan, r) {
+        var W = plan.W, H = plan.H, X = W + 2, out = null, x, y, i;
+        for (y = 0; y < H; y++) for (x = 0; x < W; x++) {
+            i = y * W + x;
+            var g = plan.isGap && plan.isGap(x, y) ? 1 : 0;
+            if (plan.D[i] === d.D[i] && g === d.gap[i]) continue;
+            d.D[i] = plan.D[i]; d.gap[i] = g;
+            out = out || new Uint8Array(X * (H + 2));
+            for (var b = Math.max(-1, y - r); b <= Math.min(H, y + r); b++) for (var a = Math.max(-1, x - r); a <= Math.min(W, x + r); a++) out[(b + 1) * X + a + 1] = 1;
+        }
+        return out;
+    }
+    /* the vertices by the square they stand on (the ones off the board are left out: no dig reaches them); cellOf(i) → the mask's square or -1 */
+    function _fdBase(m, geo, ts, plan, cellOf) {
+        var n = geo.attributes.position.count, C = (plan.W + 2) * (plan.H + 2), at = new Int32Array(n), start = new Int32Array(C + 1), i, c, k = 0;
+        for (i = 0; i < n; i++) { c = at[i] = cellOf(i); if (c >= 0) { start[c + 1]++; k++; } }
+        for (c = 0; c < C; c++) start[c + 1] += start[c];
+        var list = new Int32Array(k), put = start.slice(0, C);
+        for (i = 0; i < n; i++) if (at[i] >= 0) list[put[at[i]]++] = i;
+        return (m._ew_fd = { geo: geo, P: geo.attributes.position.array, mw: Float64Array.from(m.matrixWorld.elements), ts: ts, W: plan.W, H: plan.H, band: plan.band,
+                             D: new Float64Array(plan.W * plan.H), gap: new Uint8Array(plan.W * plan.H), start: start, list: list, up: new Uint8Array(n), moved: 0, adj: null, meas: false });
+    }
+    function _fdMeshBase(m, geo, ts, plan, o) {
+        var v = new THREE.Vector3(), mw = m.matrixWorld, X = plan.W + 2, pad = (plan.band + 0.05) * ts, x1 = plan.W * ts + pad, z1 = plan.H * ts + pad;
+        return _fdBase(m, geo, ts, plan, function (k) { v.set(o[k * 3], o[k * 3 + 1], o[k * 3 + 2]).applyMatrix4(mw); return (v.x < -pad || v.x > x1 || v.z < -pad || v.z > z1) ? -1 : (Math.floor(v.z / ts) + 1) * X + Math.floor(v.x / ts) + 1; });
+    }
+    function _fdMarksBase(m, geo, ts, plan, o) {
+        var v = new THREE.Vector3(), mw = m.matrixWorld, Wt = geo._ew_marksW, X = plan.W + 2, Wd = plan.W, Hd = plan.H, nv = geo.attributes.position.count, n, i0 = Infinity, j0 = Infinity, i1 = -Infinity, j1 = -Infinity;
+        var d = _fdBase(m, geo, ts, plan, function (k) {
+            if (Wt[k * 5] !== Wt[k * 5]) return -1;
+            v.set(o[k * 3], o[k * 3 + 1], o[k * 3 + 2]).applyMatrix4(mw);
+            var a = Math.floor(v.x / ts), b = Math.floor(v.z / ts);
+            if (a < -2 || b < -2 || a > Wd + 1 || b > Hd + 1) return -1;
+            a = a < -1 ? -1 : a > Wd ? Wd : a; b = b < -1 ? -1 : b > Hd ? Hd : b;
+            return (b + 1) * X + a + 1;
+        });
+        d.I = Uint32Array.from(geo._ew_marksI); d.dug = new Uint8Array(Wd * Hd);
+        d.ix = nv > 65535 ? new THREE.Uint32BufferAttribute(geo._ew_marksI, 1) : new THREE.Uint16BufferAttribute(geo._ew_marksI, 1);
+        geo.setIndex(d.ix);
+        for (n = 0; n < nv; n++) { var ci = Wt[n * 5], cj = Wt[n * 5 + 1]; if (ci !== ci) continue; if (ci < i0) i0 = ci; if (ci > i1) i1 = ci; if (cj < j0) j0 = cj; if (cj > j1) j1 = cj; }
+        d.i0 = i0; d.j0 = j0; d.ni = i1 >= i0 ? i1 - i0 + 2 : 0; d.nodes = new Float64Array(d.ni * (j1 >= j0 ? j1 - j0 + 2 : 0));   // the field's nodes the paint reads
+        return d;
+    }
+    function _fdBaseOk(d, m, geo, ts, plan) { return !!d && d.geo === geo && d.P === geo.attributes.position.array && d.ts === ts && d.W === plan.W && d.H === plan.H && d.band === plan.band && _fdMwSame(d.mw, m.matrixWorld.elements); }
+    function _fdNote(d, plan) { for (var i = 0, n = plan.W * plan.H; i < n; i++) { d.D[i] = plan.D[i]; d.gap[i] = plan.isGap && plan.isGap(i % plan.W, Math.floor(i / plan.W)) ? 1 : 0; } }
+    /* each vertex's triangles, in the list's order (the sums below add them in the order the whole measure does) */
+    function _fdAdj(I, nI, nV) {
+        var s = new Int32Array(nV + 1), i, v;
+        for (i = 0; i < nI; i++) s[I[i] + 1]++;
+        for (i = 0; i < nV; i++) s[i + 1] += s[i];
+        var t = new Int32Array(nI), put = s.slice(0, nV);
+        for (i = 0; i < nI; i++) { v = I[i]; t[put[v]++] = (i / 3) | 0; }
+        return { s: s, t: t, seen: new Uint8Array(nV) };
+    }
+    /* _fdMeasure for a dent that moved only the vertices in `L`: I = the whole list of triangles */
+    function _fdMeasurePart(geo, d, L, I, nI) {
+        var pos = geo.attributes.position, nor = geo.attributes.normal, P = pos.array, N = nor.array, nV = pos.count, i, j, k, a, b, c, x, y, z;
+        var A = d.adj || (d.adj = _fdAdj(I, nI, nV)), S = A.s, T = A.t, seen = A.seen, R = [];
+        for (i = 0; i < L.length; i++) for (j = S[L[i]]; j < S[L[i] + 1]; j++) {
+            k = T[j] * 3;
+            a = I[k]; b = I[k + 1]; c = I[k + 2];
+            if (!seen[a]) { seen[a] = 1; R.push(a); } if (!seen[b]) { seen[b] = 1; R.push(b); } if (!seen[c]) { seen[c] = 1; R.push(c); }
+        }
+        for (i = 0; i < R.length; i++) {
+            var v = R[i], o = v * 3; seen[v] = 0;
+            N[o] = 0; N[o + 1] = 0; N[o + 2] = 0;
+            for (j = S[v]; j < S[v + 1]; j++) {
+                k = T[j] * 3; a = I[k] * 3; b = I[k + 1] * 3; c = I[k + 2] * 3;
+                var bx = P[b], by = P[b + 1], bz = P[b + 2];
+                var ux = P[c] - bx, uy = P[c + 1] - by, uz = P[c + 2] - bz, wx = P[a] - bx, wy = P[a + 1] - by, wz = P[a + 2] - bz;
+                N[o] += uy * wz - uz * wy; N[o + 1] += uz * wx - ux * wz; N[o + 2] += ux * wy - uy * wx;
+            }
+            x = N[o]; y = N[o + 1]; z = N[o + 2];
+            var q = 1 / (Math.sqrt(x * x + y * y + z * z) || 1);
+            N[o] = x * q; N[o + 1] = y * q; N[o + 2] = z * q;
+        }
+        nor.needsUpdate = true;
+        _fdBounds(geo, P, nV * 3);
+        return R.length;
+    }
+    function _fdBounds(geo, P, n3) {
+        var x0 = Infinity, y0 = Infinity, z0 = Infinity, x1 = -Infinity, y1 = -Infinity, z1 = -Infinity, i, x, y, z;
+        for (i = 0; i < n3; i += 3) {
+            x = P[i]; y = P[i + 1]; z = P[i + 2];
+            if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (z < z0) z0 = z; if (z > z1) z1 = z;
+        }
+        if (!geo.boundingBox) geo.boundingBox = new THREE.Box3();
+        if (!geo.boundingSphere) geo.boundingSphere = new THREE.Sphere();
+        geo.boundingBox.min.set(x0, y0, z0); geo.boundingBox.max.set(x1, y1, z1);
+        var C = geo.boundingSphere.center; geo.boundingBox.getCenter(C);
+        var cx = C.x, cy = C.y, cz = C.z, m = 0;
+        for (i = 0; i < n3; i += 3) { x = cx - P[i]; y = cy - P[i + 1]; z = cz - P[i + 2]; var dd = x * x + y * y + z * z; if (dd > m) m = dd; }
+        geo.boundingSphere.radius = Math.sqrt(m);
+    }
+    /* dev: is this mesh what the old way makes of it? `lay(i, out)` = a vertex's place by the full read; `used` = the vertices a drawn triangle has */
+    function _fdCheck(m, geo, lay, I, nI) {
+        var pos = geo.attributes.position, n = pos.count, P = pos.array, i, bad = 0, out = [0, 0, 0], g = new THREE.BufferGeometry(), Q = new Float32Array(P.length);
+        for (i = 0; i < n; i++) { lay(i, out); Q[i * 3] = out[0]; Q[i * 3 + 1] = out[1]; Q[i * 3 + 2] = out[2]; if (Q[i * 3] !== P[i * 3] || Q[i * 3 + 1] !== P[i * 3 + 1] || Q[i * 3 + 2] !== P[i * 3 + 2]) bad++; }
+        g.setAttribute('position', new THREE.BufferAttribute(Q, 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(P.length), 3));
+        g.setIndex(new THREE.BufferAttribute(I.slice(0, nI), 1)); _fdMeasure(g);
+        var A = g.attributes.normal.array, B = geo.attributes.normal && geo.attributes.normal.array, used = new Uint8Array(n), badN = 0;
+        for (i = 0; i + 2 < nI; i += 3) if (I[i] !== I[i + 1]) { used[I[i]] = used[I[i + 1]] = used[I[i + 2]] = 1; }
+        if (B) for (i = 0; i < n; i++) if (used[i] && (A[i * 3] !== B[i * 3] || A[i * 3 + 1] !== B[i * 3 + 1] || A[i * 3 + 2] !== B[i * 3 + 2])) badN++;
+        if (g.boundingSphere.radius !== geo.boundingSphere.radius) bad++;
+        g.dispose(); _dentStat.checked++;
+        if (bad || badN) { _dentStat.wrong++; console.warn('[DENT CHECK] ' + (m.name || m.type) + ': ' + bad + ' places, ' + badN + ' normals differ of ' + n); }
+    }
     function _fieldDeformMesh(m, ts, plan) {
         if (typeof THREE === 'undefined') return false;
         _fdM = _fdM || new THREE.Matrix4(); _fdInv = _fdInv || new THREE.Matrix4(); _fdV = _fdV || new THREE.Vector3();
         m.updateWorldMatrix(true, false);
         var mw = m.matrixWorld;
-        if (m._ew_parkClone && !m._ew_parkOwnGeo && m.geometry) { m.geometry = m.geometry.clone(); m._ew_parkOwnGeo = true; }   // THE PARKED ROOM: the walk's floor is not the fight's to dig
+        var gWas = m.geometry;
+        if (m._ew_parkClone && !m._ew_parkOwnGeo && m.geometry) { m.geometry = m.geometry.clone(); m._ew_parkOwnGeo = true; _bvhCopyTo(gWas, m.geometry); }   // THE PARKED ROOM: the walk's floor is not the fight's to dig
         _fwOwnGeo(m);   // THE FIGHT IN THE WALKED ROOM: the walk's floor is dug on a copy of its geometry (its own back on the way out)
+        if (m._ew_fd && m.geometry !== gWas && m._ew_fd.geo === gWas) { m._ew_fd.geo = m.geometry; m._ew_fd.P = m.geometry.attributes.position.array; }   // (made ready on the walk's own shape: the copy has the same numbers)
         /* a box room's floor is ONE quad — the first dig subdivides it (≈ four vertices a tile) in the same frame + UVs */
         var geo = m.geometry, prm = geo.parameters;
         if (prm && prm.width > 0 && prm.height > 0 && (prm.widthSegments || 1) < 4 && !m._ew_fieldOrigGeo) {
@@ -123343,10 +123704,11 @@ const ThreeRenderer = (function () {
             if (f > 1 - gS && g0 !== gs(c + 1)) return c + 1;
             return t;
         };
-        for (var i = 0, n = pos.count; i < n; i++) {
+        /* one vertex, laid; → did it move */
+        var lay = function (i) {
             var ox = o[i * 3], oy = o[i * 3 + 1], oz = o[i * 3 + 2];
             v.set(ox, oy, oz).applyMatrix4(mw);
-            if (v.x < x0 || v.x > x1 || v.z < z0 || v.z > z1) { pos.setXYZ(i, ox, oy, oz); continue; }
+            if (v.x < x0 || v.x > x1 || v.z < z0 || v.z > z1) { v.set(ox, oy, oz); return false; }
             var tx = v.x / ts, tz = v.z / ts;
             var dy = plan.dyAt(tx, tz);
             var sx2 = tx, sz2 = tz;
@@ -123355,12 +123717,31 @@ const ThreeRenderer = (function () {
                 sx2 = snapA(tx, function (c) { return isGap(c, cz0); });
                 sz2 = snapA(tz, function (c) { return isGap(cx0, c); });
             }
-            if (!dy && sx2 === tx && sz2 === tz) { pos.setXYZ(i, ox, oy, oz); continue; }
+            if (!dy && sx2 === tx && sz2 === tz) { v.set(ox, oy, oz); return false; }
             v.x = sx2 * ts; v.z = sz2 * ts;
-            v.y += dy; v.applyMatrix4(_fdInv); pos.setXYZ(i, v.x, v.y, v.z); moved++;
+            v.y += dy; v.applyMatrix4(_fdInv); return true;
+        };
+        /* ONLY WHERE THE GROUND MOVED */
+        var d = m._ew_fd, ixA = geo.index, part = !_dentAll() && _fdBaseOk(d, m, geo, ts, plan), i, n = pos.count, up;
+        if (part) {
+            var dirty = _fdDirty(d, plan, 1);
+            if (!dirty) { _dentStat.skip++; m._ew_fieldDeformed = d.moved > 0 || !!m._ew_fieldOrigGeo; return d.moved > 0; }
+            if (d.rest) { geo.attributes.normal.array.set(d.rest); d.rest = null; }   // the first dig measures the whole floor: measured already (_fieldDentWarm)
+            var L = [];
+            for (var c = 0; c < dirty.length; c++) if (dirty[c]) for (var q = d.start[c]; q < d.start[c + 1]; q++) {
+                i = d.list[q]; up = lay(i) ? 1 : 0; pos.setXYZ(i, v.x, v.y, v.z); d.moved += up - d.up[i]; d.up[i] = up; L.push(i);
+            }
+            moved = d.moved; pos.needsUpdate = true; _dentStat.part++; _dentStat.verts += L.length;
+            if (d.meas && ixA) _fdMeasurePart(geo, d, L, ixA.array, ixA.count - ixA.count % 3); else { try { d.meas = _fdMeasure(geo); } catch (e) {} }
+        } else {
+            _dentStat.full++;
+            d = null;
+            if (!_dentAll()) { d = _fdMeshBase(m, geo, ts, plan, o); _fdNote(d, plan); }
+            for (i = 0; i < n; i++) { up = lay(i) ? 1 : 0; pos.setXYZ(i, v.x, v.y, v.z); moved += up; if (d) d.up[i] = up; }
+            pos.needsUpdate = true;
+            try { var ms = _fdMeasure(geo); if (d) { d.moved = moved; d.meas = ms; } } catch (e) {}
         }
-        pos.needsUpdate = true;
-        try { _fdMeasure(geo); } catch (e) {}
+        if (typeof window !== 'undefined' && window.EW_DENT_CHECK && ixA) _fdCheck(m, geo, function (k, out) { lay(k); out[0] = v.x; out[1] = v.y; out[2] = v.z; }, ixA.array, ixA.count);
         m._ew_fieldDeformed = moved > 0 || !!m._ew_fieldOrigGeo;
         return moved > 0;
     }
@@ -123435,38 +123816,120 @@ const ThreeRenderer = (function () {
         g._ew_marksW = new Float32Array(W); g._ew_marksI = I; g._ew_marksT = new Int32Array(TT);
         return g;
     }
+    /* THE CUT, READY (2026-12-24): cutting the paint along the field's lattice is the dearest part of a fight's FIRST dent (25-140 ms), and it
+       depends on the room and the board alone: cut once behind the loading card (_fieldDentWarm), worn at the first dent */
+    function _fmCutTake(m, ts) {
+        var K = m._ew_fmCut; if (!K) return null; m._ew_fmCut = null;
+        m.updateMatrix(); m.updateWorldMatrix(true, false);
+        if (K.src === m.geometry && K.ts === ts && K.key === _fieldGroundCache.key && _fdMwSame(K.mw, m.matrixWorld.elements)) return K.geo;
+        K.geo.dispose(); return null;
+    }
+    function _fieldDentWarm() {
+        if (_dentAll() || !_fieldGroundArmed || !_fieldGround() || (typeof window !== 'undefined' && (window.EW_NO_MARKS_DEFORM || window.EW_HQ_NO_FIELD_DEFORM))) return 0;
+        var ts = CONFIG.tileSize || BASE_TILE, t0 = performance.now(), n = 0, plan = _fieldDeformPlanLive();
+        if (!plan || plan.dug.length) return 0;
+        _fieldFloorMeshes().forEach(function (m) {
+            if (m._ew_fieldOrigGeo || m._ew_fieldDeformed || !m.geometry || !m.geometry.attributes.position) return;
+            try {
+                m.updateMatrix(); m.updateWorldMatrix(true, false);
+                var src = m.geometry, d = m._ew_fd, pos = src.attributes.position;
+                if (m._ew_hqMarks) {
+                    var K = m._ew_fmCut; if (K && K.src === src && _fdMwSame(K.mw, m.matrixWorld.elements) && K.key === _fieldGroundCache.key) return;
+                    var g = _fieldMarksCut(m, ts); if (!g) return;
+                    m._ew_fmCut = { src: src, ts: ts, key: _fieldGroundCache.key, mw: Float64Array.from(m.matrixWorld.elements), geo: g };
+                    d = _fdMarksBase(m, g, ts, plan, g.attributes.position.array); d.meas = _fdMeasure(g);
+                    if (d.meas) d.adj = _fdAdj(d.I, d.I.length, g.attributes.position.count);
+                    if (_bvhLib() && _bvhGeoOk(g) && !g.boundsTree) _bvhBuild(g, _bvhLib(), _bvhTris(g));   // its tree for the sight lines
+                    n++; return;
+                }
+                var prm = src.parameters; if (prm && prm.width > 0 && prm.height > 0 && (prm.widthSegments || 1) < 4) return;   // a box room's one quad is cut at its first dig
+                if (_fdBaseOk(d, m, src, ts, plan) || !src.index || !src.attributes.normal) return;
+                if (_bvhLib() && _bvhGeoOk(src) && !src.boundsTree) _bvhBuild(src, _bvhLib(), _bvhTris(src));   // its tree for the sight lines (kept through the dents, _bvhRefit)
+                d = _fdMeshBase(m, src, ts, plan, pos.array);
+                /* the normals of the floor at rest as the first dig measures them, kept aside: what is drawn until then does not change */
+                var t = new THREE.BufferGeometry(); t.setAttribute('position', pos); t.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(pos.count * 3), 3)); t.setIndex(src.index);
+                if (_fdMeasure(t)) { d.rest = t.attributes.normal.array; d.meas = true; d.adj = _fdAdj(src.index.array, src.index.count - src.index.count % 3, pos.count); } else m._ew_fd = null;
+                n++;
+            } catch (e) { m._ew_fd = null; m._ew_fmCut = null; }
+        });
+        if (n) _dentStat.warm += Math.round(performance.now() - t0);
+        return n;
+    }
     function _fieldDeformMarks(m, ts, plan) {
         if (typeof THREE === 'undefined') return false;
         if (typeof window !== 'undefined' && window.EW_NO_MARKS_DEFORM) { _fieldDeformRestoreMesh(m); return false; }   // the switch: the paint stays flat (the old look)
         var L = m._ew_hqMarks;
         if (_fw && !m._ew_fieldOrigGeo && m._ew_bRec) _fwCut(m);   // THE FIGHT IN THE WALKED ROOM: out of its merged square first
-        if (!m._ew_fieldOrigGeo) { var cut = _fieldMarksCut(m, ts); if (!cut) return false; m._ew_fieldOrigGeo = m.geometry; m.geometry = cut; m._ew_fieldOrig = new Float32Array(cut.attributes.position.array); }
+        if (!m._ew_fieldOrigGeo) { var cut = _fmCutTake(m, ts) || _fieldMarksCut(m, ts); if (!cut) return false; m._ew_fieldOrigGeo = m.geometry; m.geometry = cut; m._ew_fieldOrig = new Float32Array(cut.attributes.position.array); }
         var geo = m.geometry, pos = geo.attributes.position, Wt = geo._ew_marksW, o = m._ew_fieldOrig; if (!Wt || !o) return false;
         _fmV = _fmV || new THREE.Vector3(); _fdInv = _fdInv || new THREE.Matrix4();
         m.updateWorldMatrix(true, false);
         var mw = m.matrixWorld, pw = m.parent.matrixWorld, v = _fmV, G = _fieldGround(); if (!G) return false;
         _fdInv.copy(mw).invert();
-        var pad = (plan.band + 0.05) * ts, x0 = -pad, x1 = G.W * ts + pad, z0 = -pad, z1 = G.H * ts + pad, moved = 0, nodeDy = new Map();
+        var pad = (plan.band + 0.05) * ts, x0 = -pad, x1 = G.W * ts + pad, z0 = -pad, z1 = G.H * ts + pad, moved = 0, nodeDy = new Map(), nodes = null, d;
         /* the drop the field takes at its node (i, j) — the same read _fieldDeformMesh makes at that vertex */
         var dyNode = function (i, j) {
-            var k = (i + 32768) * 65536 + (j + 32768), d = nodeDy.get(k); if (d !== undefined) return d;   // (a node by number: a name a corner was a quarter of the dent)
+            var k, dn;
+            if (nodes) { k = (j - d.j0) * d.ni + i - d.i0; dn = nodes[k]; if (dn === dn) return dn; }
+            else { k = (i + 32768) * 65536 + (j + 32768); dn = nodeDy.get(k); if (dn !== undefined) return dn; }   // (a node by number: a name a corner was a quarter of the dent)
             v.set((L.x0 + i * L.res) * L.U, 0, (L.z0 + j * L.res) * L.U).applyMatrix4(pw);
-            d = (v.x < x0 || v.x > x1 || v.z < z0 || v.z > z1) ? 0 : (plan.dyAt(v.x / ts, v.z / ts) || 0);
-            nodeDy.set(k, d); return d;
+            dn = (v.x < x0 || v.x > x1 || v.z < z0 || v.z > z1) ? 0 : (plan.dyAt(v.x / ts, v.z / ts) || 0);
+            if (nodes) nodes[k] = dn; else nodeDy.set(k, dn);
+            return dn;
         };
-        for (var n = 0, nv = pos.count; n < nv; n++) {
+        /* one corner of the paint, laid; → did it move */
+        var lay = function (n) {
             var ox = o[n * 3], oy = o[n * 3 + 1], oz = o[n * 3 + 2], ci = Wt[n * 5];
-            if (ci !== ci) { pos.setXYZ(n, ox, oy, oz); continue; }   // NaN: off the board
+            if (ci !== ci) { v.set(ox, oy, oz); return false; }   // NaN: off the board
             var cj = Wt[n * 5 + 1], hf = Wt[n * 5 + 2], fx = Wt[n * 5 + 3], fz = Wt[n * 5 + 4], dy;
             if (!hf) dy = (1 - fx - fz) * dyNode(ci, cj) + fx * dyNode(ci + 1, cj) + fz * dyNode(ci, cj + 1);            // a, b, c
             else dy = (1 - fz) * dyNode(ci + 1, cj) + (1 - fx) * dyNode(ci, cj + 1) + (fx + fz - 1) * dyNode(ci + 1, cj + 1);   // b, c, d
-            if (!dy) { pos.setXYZ(n, ox, oy, oz); continue; }
-            v.set(ox, oy, oz).applyMatrix4(mw); v.y += dy; v.applyMatrix4(_fdInv); pos.setXYZ(n, v.x, v.y, v.z); moved++;
+            if (!dy) { v.set(ox, oy, oz); return false; }
+            v.set(ox, oy, oz).applyMatrix4(mw); v.y += dy; v.applyMatrix4(_fdInv); return true;
+        };
+        var I0 = geo._ew_marksI, TQ = geo._ew_marksT, old = _dentAll();
+        /* ONLY WHERE THE GROUND MOVED: a corner reads the field's nodes of its cell, half a metre round it: two squares round a change */
+        d = m._ew_fd;
+        var part = !old && _fdBaseOk(d, m, geo, ts, plan) && d.ix && geo.index === d.ix, dirty = null, Lv = null, n, nv = pos.count, up;
+        if (part) {
+            dirty = _fdDirty(d, plan, 2);
+            if (!dirty) { _dentStat.skip++; m._ew_fieldDeformed = true; return d.moved > 0; }
+            Lv = []; nodes = d.nodes; nodes.fill(NaN);
+            for (var c = 0; c < dirty.length; c++) if (dirty[c]) for (var q = d.start[c]; q < d.start[c + 1]; q++) {
+                n = d.list[q]; up = lay(n) ? 1 : 0; pos.setXYZ(n, v.x, v.y, v.z); d.moved += up - d.up[n]; d.up[n] = up; Lv.push(n);
+            }
+            moved = d.moved; _dentStat.part++; _dentStat.verts += Lv.length;
+        } else {
+            _dentStat.full++; d = null; nodes = null;
+            if (!old && I0 && TQ) {
+                d = _fdMarksBase(m, geo, ts, plan, o);
+                _fdNote(d, plan); nodes = d.nodes; nodes.fill(NaN);
+            }
+            for (n = 0; n < nv; n++) { up = lay(n) ? 1 : 0; pos.setXYZ(n, v.x, v.y, v.z); moved += up; if (d) d.up[n] = up; }
+            if (d) d.moved = moved;
         }
         pos.needsUpdate = true;
         /* the paint on a DUG square went with its blocks: the square shows its own dug ground (the bed, THE SKINS' sheet) — only the
            paint on the squares beside it bends down the bowl's wall */
-        var I0 = geo._ew_marksI, TQ = geo._ew_marksT;
+        if (d) {
+            var A = d.ix.array, I = d.I, chg = false, k2, now = new Uint8Array(G.W * G.H);
+            for (k2 = 0; k2 < now.length; k2++) { now[k2] = G.deltaAt(k2 % G.W, Math.floor(k2 / G.W)) < 0 ? 1 : 0; if (now[k2] !== d.dug[k2]) chg = true; }
+            if (chg) {
+                for (var t2 = 0, tn2 = I.length / 3; t2 < tn2; t2++) {
+                    var ax = TQ[t2 * 2], ay = TQ[t2 * 2 + 1]; if (!(ax >= 0 && ay >= 0 && ax < G.W && ay < G.H)) continue;
+                    var dgN = now[ay * G.W + ax]; if (dgN === d.dug[ay * G.W + ax]) continue;
+                    A[t2 * 3] = I[t2 * 3]; A[t2 * 3 + 1] = I[dgN ? t2 * 3 : t2 * 3 + 1]; A[t2 * 3 + 2] = I[dgN ? t2 * 3 : t2 * 3 + 2];
+                }
+                d.dug = now;
+                var follow = geo.boundsTree && geo._ew_bvhIx === d.ix && geo._ew_bvhTopo === _bvhTopo(geo);
+                d.ix.needsUpdate = true;
+                if (follow) geo._ew_bvhTopo = _bvhTopo(geo);   // the sight lines' tree: the same triangles, some folded to a point: measured again, not built again
+            }
+            if (part && d.meas) _fdMeasurePart(geo, d, Lv, I, I.length); else { try { d.meas = _fdMeasure(geo); } catch (e) {} }
+            if (typeof window !== 'undefined' && window.EW_DENT_CHECK) _fdCheck(m, geo, function (k, out) { lay(k); out[0] = v.x; out[1] = v.y; out[2] = v.z; }, A, A.length);
+            m._ew_fieldDeformed = true;
+            return moved > 0;
+        }
         if (I0 && TQ) {
             var keep = [], dugK = {};
             for (var t = 0, tn = I0.length / 3; t < tn; t++) {
@@ -123482,6 +123945,7 @@ const ThreeRenderer = (function () {
     }
     function _fieldDeformRestoreMesh(m) {
         if (!m || !m._ew_fieldDeformed) return;
+        m._ew_fd = null;   // ONLY WHERE THE GROUND MOVED: the next dig starts from the floor as it was
         if (m._ew_fieldOrigGeo) { var sub = m.geometry; m.geometry = m._ew_fieldOrigGeo; m._ew_fieldOrigGeo = null; try { sub.dispose(); } catch (e) {} m._ew_fieldOrig = null; }
         else if (m._ew_fieldOrig && m.geometry && m.geometry.attributes.position) { var pos = m.geometry.attributes.position; pos.array.set(m._ew_fieldOrig); pos.needsUpdate = true; try { _fdMeasure(m.geometry); } catch (e) {} }
         m._ew_fieldDeformed = false;
@@ -123724,8 +124188,8 @@ const ThreeRenderer = (function () {
             var g = o.ground(u * ts, v * ts, x, y, ref, out);
             return (g === null || g === undefined || !isFinite(g)) ? null : g;
         };
-        for (i = 0; i < cells.length; i++) in_[cells[i].x + ',' + cells[i].y] = true;
-        var has = function (x, y) { return !!in_[x + ',' + y]; };
+        var gw = G.W + 6; in_ = new Uint8Array(gw * (G.H + 6)); for (i = 0; i < cells.length; i++) in_[(cells[i].y + 3) * gw + cells[i].x + 3] = 1;
+        var has = function (x, y) { return in_[(y + 3) * gw + x + 3] === 1; };
         var ox = (o.origin ? o.origin.x : 0) * ts, oz = (o.origin ? o.origin.y : 0) * ts, rep = o.rep || ts * 2, lift = o.lift || 0;
         var seed = ((o.origin ? o.origin.x * 73 + o.origin.y * 151 : 0) | 0) + 11;
         var nse = function (u, v) { return (typeof _hqTNoise === 'function') ? _hqTNoise(u, v, 0.9, seed) : Math.sin(u * 3.1 + v * 1.7) * Math.cos(v * 2.3 - u * 0.9); };
@@ -123820,14 +124284,14 @@ const ThreeRenderer = (function () {
         };
         /* THE TRUE DRAPE: every cell's drape first, so a vertex two cells share takes the larger POKE lift of the two (a lift on one
            side only opened a hairline step on the border, the floor seen through it) */
-        var tdC = {}, tdUp = {};
+        var tdC = {}, tdW = G.W * S + 1, tdUp = td ? new Float32Array(tdW * (G.H * S + 1)) : null, tdUpN = 0;
         var tdOf = function (cx, cy, top) {
             var ck = cx + ',' + cy; if (tdC[ck]) return tdC[ck];
-            return (tdC[ck] = _trueDrapeCell(cx, cy, S, ts, function (uu, vv, out) { return gAt(uu, vv, cx, cy, top, out); }, !o.cellUV));
+            return (tdC[ck] = _tdKept(cx, cy, S, top, !o.cellUV, o.tag ? o.tag(cx, cy) : null, function () { return _trueDrapeCell(cx, cy, S, ts, function (uu, vv, out) { return gAt(uu, vv, cx, cy, top, out); }, !o.cellUV); }));
         };
         var tdUpOf = function (cx, cy) {
-            var out = null;
-            for (var jj = 0; jj <= S; jj++) for (var kk = 0; kk <= S; kk++) { var w = tdUp[(cx * S + kk) + ',' + (cy * S + jj)]; if (w > 0) { out = out || new Float32Array(S1 * S1); out[jj * S1 + kk] = w; } }
+            var out = null; if (!tdUpN) return out;
+            for (var jj = 0; jj <= S; jj++) for (var kk = 0; kk <= S; kk++) { var w = tdUp[(cy * S + jj) * tdW + cx * S + kk]; if (w > 0) { out = out || new Float32Array(S1 * S1); out[jj * S1 + kk] = w; } }
             return out;
         };
         if (td) {
@@ -123838,7 +124302,7 @@ const ThreeRenderer = (function () {
                 var r = tdOf(e[0], e[1], e[2]); if (!r.up) return;
                 for (var jj = 0; jj <= S; jj++) for (var kk = 0; kk <= S; kk++) {
                     var w = r.up[jj * S1 + kk]; if (!(w > 0)) continue;
-                    var vk = (e[0] * S + kk) + ',' + (e[1] * S + jj); if (!(tdUp[vk] >= w)) tdUp[vk] = w;
+                    var vk = (e[1] * S + jj) * tdW + e[0] * S + kk; tdUpN++; if (!(tdUp[vk] >= w)) tdUp[vk] = w;
                 }
             });
         }
@@ -123889,10 +124353,11 @@ const ThreeRenderer = (function () {
         if (!cells || !cells.length) return null;
         var td = !!o.ground && _trueDrapeOn();   // THE TRUE DRAPE: finer, every vertex read, the poke lifted
         var W = G.W, H = G.H, S = td ? DRAPE_SKIN_SEGS : LIQ_SEGS, near = 0.3 * G.elev, ts = G.ts, lift = o.lift || 0, i, c;
-        var inB = {}; for (i = 0; i < cells.length; i++) inB[cells[i].x + ',' + cells[i].y] = true;
-        var body = function (x, y) { return !!inB[x + ',' + y]; };
-        var inD = null; if (o.deep) { inD = {}; for (i = 0; i < o.deep.length; i++) inD[o.deep[i].x + ',' + o.deep[i].y] = true; }
-        var deep = function (x, y) { return !!inD[x + ',' + y]; };
+        /* (which square is which by number, 2 squares past the board: each vertex asks a dozen times) */
+        var gw = W + 4, inB = new Uint8Array(gw * (H + 4)); for (i = 0; i < cells.length; i++) inB[(cells[i].y + 2) * gw + cells[i].x + 2] = 1;
+        var body = function (x, y) { return inB[(y + 2) * gw + x + 2] === 1; };
+        var inD = null; if (o.deep) { inD = new Uint8Array(gw * (H + 4)); for (i = 0; i < o.deep.length; i++) inD[(o.deep[i].y + 2) * gw + o.deep[i].x + 2] = 1; }
+        var deep = function (x, y) { return inD[(y + 2) * gw + x + 2] === 1; };
         var inN = null; if (o.near) { inN = {}; for (i = 0; i < o.near.length; i++) inN[o.near[i].x + ',' + o.near[i].y] = true; }
         /* a ground cell beside the body at the body's own level wears the fade (the fringe); any other neighbour (a wall up, a drop
            down, a hole) is a hard edge the water runs up to, so it counts as covered and the water stays whole to it */
@@ -123923,7 +124388,8 @@ const ThreeRenderer = (function () {
             return (lvl[k] = ok);
         };
         var nextTo = function (x, y) { for (var dy = -1; dy <= 1; dy++) for (var dx = -1; dx <= 1; dx++) if ((dx || dy) && body(x + dx, y + dy)) return true; return false; };
-        var shore = function (x, y) { return body(x, y) || (!fringeOk(x, y) && nextTo(x, y)); };
+        var shK = new Uint8Array(gw * (H + 4));
+        var shore = function (x, y) { var q = (y + 2) * gw + x + 2, r = shK[q]; if (!r) r = shK[q] = (body(x, y) || (!fringeOk(x, y) && nextTo(x, y))) ? 1 : 2; return r === 1; };
         /* the cells drawn: the body (or, for the deep sheet, the deep cells and the body round them) + the fringe */
         var draw = [], seen = {};
         var add = function (x, y, top) { var k = x + ',' + y; if (seen[k] || x < 0 || y < 0 || x >= W || y >= H) return; seen[k] = true; draw.push({ x: x, y: y, top: top }); };
@@ -123948,21 +124414,21 @@ const ThreeRenderer = (function () {
         var pos = [], uv = [], nrm = [], col = [], idx = [], nV = 0;
         var S1 = S + 1;
         /* THE TRUE DRAPE: every cell's drape first, so a vertex two cells share takes the larger POKE lift (no hairline step) */
-        var tdC = {}, tdUp = {};
+        var tdC = {}, tdW = W * S + 1, tdUp = td ? new Float32Array(tdW * (H * S + 1)) : null, tdUpN = 0;
         var tdOf = function (cc) {
             var ck = cc.x + ',' + cc.y; if (tdC[ck]) return tdC[ck];
-            return (tdC[ck] = _trueDrapeCell(cc.x, cc.y, S, ts, function (uu, vv, out) { return gAt(uu, vv, cc.x, cc.y, cc.top, out); }));
+            return (tdC[ck] = _tdKept(cc.x, cc.y, S, cc.top, false, o.tag ? o.tag(cc.x, cc.y) : null, function () { return _trueDrapeCell(cc.x, cc.y, S, ts, function (uu, vv, out) { return gAt(uu, vv, cc.x, cc.y, cc.top, out); }); }));
         };
         var tdUpOf = function (cx, cy) {
-            var out = null;
-            for (var jj = 0; jj <= S; jj++) for (var kk = 0; kk <= S; kk++) { var w = tdUp[(cx * S + kk) + ',' + (cy * S + jj)]; if (w > 0) { out = out || new Float32Array(S1 * S1); out[jj * S1 + kk] = w; } }
+            var out = null; if (!tdUpN) return out;
+            for (var jj = 0; jj <= S; jj++) for (var kk = 0; kk <= S; kk++) { var w = tdUp[(cy * S + jj) * tdW + cx * S + kk]; if (w > 0) { out = out || new Float32Array(S1 * S1); out[jj * S1 + kk] = w; } }
             return out;
         };
         if (td) draw.forEach(function (cc) {
             var r = tdOf(cc); if (!r.up) return;
             for (var jj = 0; jj <= S; jj++) for (var kk = 0; kk <= S; kk++) {
                 var w = r.up[jj * S1 + kk]; if (!(w > 0)) continue;
-                var vk = (cc.x * S + kk) + ',' + (cc.y * S + jj); if (!(tdUp[vk] >= w)) tdUp[vk] = w;
+                var vk = (cc.y * S + jj) * tdW + cc.x * S + kk; tdUpN++; if (!(tdUp[vk] >= w)) tdUp[vk] = w;
             }
         });
         for (i = 0; i < draw.length; i++) {
@@ -124089,17 +124555,74 @@ const ThreeRenderer = (function () {
     }
     /* THE DRAPE's reads, kept between builds (a spreading liquid rebuilds the skins every step): one room, one dig plan
        (_fieldDeformPlanLive is per height version), a cell's top in the key (a raise / a dig changes it) */
-    var _liqDrape = { key: null, plan: null, map: null };
-    function _liqDrapeSampler() {
-        var key = _fieldGroundCache.key, plan = (typeof _fieldDeformPlanLive === 'function') ? _fieldDeformPlanLive() : null;
+    var _liqDrape = { key: null, plan: null, map: null, fp: null, cells: null, ver: 0 };
+    /* ONLY WHERE THE GROUND MOVED (2026-12-24): what each square's ground is made of (its dig or raise, a gap, a mound, a monument's floor).
+       A build after a change drops only the reads of the squares within two of one that changed (the floor's lattice reaches half a
+       metre out of a square, the bowl one square more); the rest of the board keeps its reads and its finished cells. */
+    function _liqGroundNote() {
+        var G = _fieldGround(); if (!G) return null;
+        var K = _liqDrape, key = _fieldGroundCache.key, W = G.W, H = G.H, n = W * H, i, x, y;
+        var gap = (typeof state !== 'undefined' && state && state.gapTiles) || null, mo = _fieldMoundPlanLive(), monM = _monumentMap();
+        var fp = new Array(n);
+        for (y = 0; y < H; y++) for (x = 0; x < W; x++) {
+            i = y * W + x; var d = G.deltaAt(x, y), f = d ? '' + d : '';
+            if (gap || mo || monM) { var k = x + ',' + y; if (gap && gap[k]) f += 'g'; if (mo && mo.has[k]) f += 'm'; if (monM) { var fl = monM.get(k); if (fl !== undefined && fl !== null) f += 'f' + fl; } }
+            fp[i] = f;
+        }
         var tdOn = _trueDrapeOn();
-        if (_liqDrape.key !== key || _liqDrape.plan !== plan || _liqDrape.td !== tdOn || !_liqDrape.map || _liqDrape.map.size > 400000) { _liqDrape.key = key; _liqDrape.plan = plan; _liqDrape.td = tdOn; _liqDrape.map = new Map(); }
-        var M = _liqDrape.map, fn = (_fieldGroundArmed && tdOn) ? _fieldGroundSampler() : null, o = { dy: 0, cl: false }, ctx = fn ? _fieldDrawnCtx() : null;
+        if (_dentAll() || K.key !== key || K.td !== tdOn || !K.cells || K.cells.length !== n) { K.key = key; K.td = tdOn; K.cells = new Array(n); K.nat = new Array(n); K.fp = fp; K.map = new Map(); _skinGeoDrop(); return G; }
+        for (y = 0; y < H; y++) for (x = 0; x < W; x++) {
+            i = y * W + x; if (fp[i] === K.fp[i]) continue;
+            for (var b = Math.max(0, y - 2); b <= Math.min(H - 1, y + 2); b++) for (var a = Math.max(0, x - 2); a <= Math.min(W - 1, x + 2); a++) K.cells[b * W + a] = undefined;
+            K.map = new Map();
+        }
+        K.fp = fp;
+        return G;
+    }
+    /* a finished cell of a sheet, kept with the square's reads; `tag` = how its ground is read (null: never kept) */
+    function _tdKept(cx, cy, S, top, dry, tag, make) {
+        var K = _liqDrape, G = _fieldGround(), i = (G && cx >= 0 && cy >= 0 && cx < G.W && cy < G.H) ? cy * G.W + cx : -1;
+        if (i < 0 || !tag || !K.cells || _dentAll()) return make();
+        var c = K.cells[i] || (K.cells[i] = { m: new Map(), td: {} }), k = tag + '|' + S + '|' + (dry ? 1 : 0) + '|' + top, r = c.td[k];
+        _dentStat.cells++;
+        if (r === undefined) r = c.td[k] = make(); else _dentStat.cellsKept++;
+        return r;
+    }
+    /* THE SHEETS KEPT: a run of squares whose cells, tops and ground (three squares round it) are what they were wears the shape it wore */
+    var _skinGeos = new Map(), _skinGeoRun = 0;
+    function _skinGeoDrop() { _skinGeos.forEach(function (e) { try { if (e.geo) e.geo.dispose(); } catch (x) {} }); _skinGeos.clear(); }
+    function _skinGeoKept(tag, cells, yOf, make) {
+        var K = _liqDrape, G = _fieldGround();
+        if (!G || !K.fp || _dentAll()) return make();
+        var W = G.W, H = G.H, seen = new Uint8Array(W * H), k = [tag], i, c;
+        for (i = 0; i < cells.length; i++) { c = cells[i]; k.push(c.x, c.y);
+            for (var b = Math.max(0, c.y - 3); b <= Math.min(H - 1, c.y + 3); b++) for (var a = Math.max(0, c.x - 3); a <= Math.min(W - 1, c.x + 3); a++) seen[b * W + a] = 1; }
+        for (i = 0; i < seen.length; i++) if (seen[i]) k.push(K.fp[i]);
+        k = k.join(',');
+        var e = _skinGeos.get(k);
+        _dentStat.skins++;
+        if (e) { e.run = _skinGeoRun; _dentStat.skinsKept++; if (typeof window !== 'undefined' && window.EW_DENT_CHECK) _skinGeoCheck(tag, e.geo, make()); return e.geo; }
+        var g = make(); if (g) g._ew_shared = true;   // (this store lets it go, not the terrain's own sweep)
+        _skinGeos.set(k, { geo: g, run: _skinGeoRun });
+        return g;
+    }
+    function _skinGeoSweep() { _skinGeos.forEach(function (e, k) { if (e.run < _skinGeoRun) { _skinGeos.delete(k); try { if (e.geo) e.geo.dispose(); } catch (x) {} } }); _skinGeoRun++; }
+    function _skinGeoCheck(tag, A, B) {
+        var bad = !A !== !B ? 1 : 0;
+        if (A && B) { ['position', 'color', 'uv'].forEach(function (n) { var a = A.attributes[n].array, b = B.attributes[n].array; if (a.length !== b.length) { bad++; return; } for (var i = 0; i < a.length; i++) if (a[i] !== b[i]) { bad++; break; } }); if (A.index.count !== B.index.count) bad++; }
+        if (B) B.dispose(); _dentStat.checked++; if (bad) { _dentStat.wrong++; console.warn('[DENT CHECK] sheet ' + tag + ' differs'); }
+    }
+    function _liqDrapeSampler() {
+        var tdOn = _trueDrapeOn(), Gd = _liqGroundNote(), C = _liqDrape.cells, Wd = Gd ? Gd.W : 0, Hd = Gd ? Gd.H : 0, M0 = _liqDrape.map || (_liqDrape.map = new Map()), N0 = _liqDrape.nat || (_liqDrape.nat = []);
+        var fn = (_fieldGroundArmed && tdOn) ? _fieldGroundSampler() : null, o = { dy: 0, cl: false }, ctx = fn ? _fieldDrawnCtx() : null, keep = !_dentAll();
+        if (ctx) ctx.mound = _fieldMoundPlanLive();   // read once a build, not once a point
         /* THE TRUE DRAPE: the ground as the floor mesh draws it; `out` (an object) gets the dig's share in out.dy */
         return function (wx, wz, x, y, ref, out) {
+            var ci = (C && x >= 0 && y >= 0 && x < Wd && y < Hd) ? y * Wd + x : -1, M = ci < 0 ? M0 : (C[ci] || (C[ci] = { m: new Map(), td: {} })).m;
             var fr = !!(out && out.free), mk = wx + ',' + wz + ',' + x + ',' + y + ',' + ref + (fr ? 'f' : ''), e = M.get(mk), g;
             if (e !== undefined) { if (out) { out.dy = e[1]; out.cl = e[2]; } return e[0]; }
             o.dy = 0; o.cl = false; o.free = fr;
+            if (ctx) ctx.nat = (ci < 0 || !keep) ? null : (N0[ci] || (N0[ci] = new Map()));
             g = fn ? fn(wx, wz, x, y, ref, false, ctx, o) : _fieldGroundSampleAt(wx, wz, x, y, ref);
             if (g === undefined || (g !== null && !isFinite(g))) g = null;
             e = [g, g === null ? 0 : (o.dy || 0), !!o.cl]; M.set(mk, e);
@@ -124623,10 +125146,11 @@ const ThreeRenderer = (function () {
                        pulled the sheet up every wall. The walls are the strata's own sides (the room's bed). */
                     var gGap = (typeof state !== 'undefined' && state && state.gapTiles) ? state.gapTiles : null;
                     var gFn = gGap ? function (wx, wz, x, y, ref, out) { return gGap[x + ',' + y] ? null : gFn0(wx, wz, x, y, ref, out); } : gFn0;
-                    var parts = [{ key: bk, geo: _liqBlendGeo(bG, bodies[bk], bY, { lift: 0.9 + gLift, ground: gFn }), order: LIQ_BLEND_ORDER }];
-                    if (deeps[bk] && deeps[bk].length) parts.push({ key: 'deep_water', over: true, geo: _liqBlendGeo(bG, bodies[bk], bY, { lift: 1.05 + gLift, deep: deeps[bk], near: deeps[bk], ground: gFn }), order: LIQ_BLEND_ORDER + 1 });
+                    var gTag = function (x, y) { return gGap && gGap[x + ',' + y] ? 'n' : 'g'; };   // ONLY WHERE THE GROUND MOVED: how this cell's ground is read
+                    var parts = [{ key: bk, geo: _skinGeoKept('liq', bodies[bk], bY, function () { return _liqBlendGeo(bG, bodies[bk], bY, { lift: 0.9 + gLift, ground: gFn, tag: gTag }); }), order: LIQ_BLEND_ORDER }];
+                    if (deeps[bk] && deeps[bk].length) parts.push({ key: 'deep_water', over: true, geo: _skinGeoKept('deep' + deeps[bk].map(function (c) { return c.x + '.' + c.y; }).join(' '), bodies[bk], bY, function () { return _liqBlendGeo(bG, bodies[bk], bY, { lift: 1.05 + gLift, deep: deeps[bk], near: deeps[bk], ground: gFn, tag: gTag }); }), order: LIQ_BLEND_ORDER + 1 });
                     parts.forEach(function (pt) {
-                        var bm = pt.geo && _liqBlendMat(pt.key, pt.over); if (!bm) { if (pt.geo) pt.geo.dispose(); return; }
+                        var bm = pt.geo && _liqBlendMat(pt.key, pt.over); if (!bm) { if (pt.geo && !pt.geo._ew_shared) pt.geo.dispose(); return; }
                         var mesh = new THREE.Mesh(pt.geo, bm);
                         mesh.raycast = function () {}; mesh._ew_fieldStrata = true; mesh._ew_fieldSkin = pt.key; mesh.name = 'field_skin_liquid';
                         mesh.castShadow = false; mesh.receiveShadow = false; mesh.renderOrder = pt.order;
@@ -124641,16 +125165,18 @@ const ThreeRenderer = (function () {
                 if (!fade) return;
                 /* THE DRAPE ON THE DRY SKINS: ice, sand, scorch … lie on the true ground under every vertex, a highlight's lift over it
                    (not a climbing run: its rise lifts the sheet with its strata) */
-                var gDry = null, dLift = 0;
+                var gDry = null, dLift = 0, dTag = null;
                 if (!fluid && !rq) {
                     var gS = _liqDrapeSampler();   // THE WALL TOPS: a monument cell keeps its floor's flat sheet (the ground read there is the stone's top)
                     var gGapD = (typeof state !== 'undefined' && state && state.gapTiles) ? state.gapTiles : null;   // THE GAP's floor: flat on its bed, never up its walls (as the liquids)
                     gDry = function (wx, wz, x, y, ref, out) { return (monFloor(x, y) !== null || (gGapD && gGapD[x + ',' + y])) ? null : gS(wx, wz, x, y, ref, out); };
+                    dTag = function (x, y) { return (monFloor(x, y) !== null || (gGapD && gGapD[x + ',' + y])) ? 'n' : 'g'; };
                     dLift = HL_FIELD_LIFT * ts;
                 }
                 _fieldPatchRuns(byKey[bk]).forEach(function (run) {
                     var low = run.some(function (c) { return G.deltaAt(c.x, c.y) < 0; });
-                    var geo = _fieldPatchGeo(G, run, yOf, { lift: (fluid ? 0.9 : 0.7) + dLift, solid: fluid, fringe: !fluid, cellUV: fluid, origin: _fieldPatchOrigin(run, yOf, low), rep: rep, ground: gDry });
+                    var org = _fieldPatchOrigin(run, yOf, low), mk = function () { return _fieldPatchGeo(G, run, yOf, { lift: (fluid ? 0.9 : 0.7) + dLift, solid: fluid, fringe: !fluid, cellUV: fluid, origin: org, rep: rep, ground: gDry, tag: dTag }); };
+                    var geo = gDry ? _skinGeoKept('dry' + (org ? org.x + ' ' + org.y : ''), run, yOf, mk) : mk();
                     if (!geo) return;
                     var mesh = new THREE.Mesh(geo, [fade, fade]);
                     mesh.raycast = function () {}; mesh._ew_fieldStrata = true; mesh._ew_fieldSkin = k; mesh.name = 'field_skin_patch';
@@ -124662,6 +125188,7 @@ const ThreeRenderer = (function () {
         }
         /* THE FALLS: the liquid pours over every sheer edge it runs off (the sheets stop at THE CLIFF LINE) */
         if (liqCells && grp) { try { _fieldFallBuild(G, liqCells, grp, ts); } catch (e) { console.warn('[HQ→battle] the falls failed', e); } }
+        _skinGeoSweep();
         if (grp) { terrainGroup.add(grp); _shadowsDirty = true; }
         return n;
     }
@@ -124741,6 +125268,7 @@ const ThreeRenderer = (function () {
         _fieldSeedRelease(); _envSnapPending = false; _fieldCycle = null;
         var st = _fieldGroundState; _fieldGroundState = null;
         try { _cutDrop(); } catch (eCut) {}   // THE CUT
+        try { _skinGeoDrop(); _liqDrape.key = null; _liqDrape.cells = null; _liqDrape.nat = null; _liqDrape.map = null; } catch (eSk) {}   // ONLY WHERE THE GROUND MOVED: the fight's kept sheets go
         try { if (st && st.keyLamp && st.keyLamp.parent) st.keyLamp.parent.remove(st.keyLamp); } catch (e) {}   // THE KEY LIGHT
         try { if (typeof ThreePost !== 'undefined' && ThreePost.setFieldLight) ThreePost.setFieldLight(null); } catch (e) {}
         try { if (typeof scene !== 'undefined' && scene && st) scene.fog = st.prevFog || null; } catch (e) {}
@@ -125034,7 +125562,7 @@ const ThreeRenderer = (function () {
         if (!mine) return;
         if (m._ew_bRec) _fwCut(m);
         m._ew_fwGeo = m.geometry; F.geos.push({ o: m, g: m.geometry });
-        m.geometry = m.geometry.clone(); m._ew_fieldOrig = null;
+        m.geometry = m.geometry.clone(); m._ew_fieldOrig = null; _bvhCopyTo(m._ew_fwGeo, m.geometry);
     }
     /* a walked prop that sank with a dug cell: its merged meshes draw themselves (the merged square holds them where they stood) */
     function _fwSunk(o) {
@@ -132951,6 +133479,7 @@ const ThreeRenderer = (function () {
         sightList: function () { return Object.assign({}, _osStat); },   // THE SHORT SIGHT LIST
         maskAnimals: function () { return { asked: _mkA.asked, out: _mkA.out, one: _mkA.one | 0 }; },   // THE ANIMALS OFF THE SCREEN, ONE DRAW AN ANIMAL
         bunIdle: function (cam) { return { empty: _ewBun.idleE | 0, emptyReplays: _ewBun.idleR | 0, movers: _ewBun.idleM | 0, out: cam ? (_ewBun.last || []).filter(function (g) { return g.isBundleGroup && !g.static && _ewBunIdle(g, cam); }) : null }; },   // THE EMPTY RECORDINGS + THE MOVERS OFF THE SCREEN (cam: which moving groups are out right now)
+        dentStat: function (o) { if (o && o.warm) _fieldDentWarm(); return Object.assign({}, _dentStat, { trees: _bvhStat.trees, refits: _bvhStat.refits | 0, treesAgain: _bvhStat.again | 0, treeCopies: _bvhStat.copies | 0 }); },   // ONLY WHERE THE GROUND MOVED (dev): what the dents laid again
         bvhWhy: function (start) { return _bvhWhyRead(start); },   // WHICH RAYS WALK A TREE
         walkStats: function () { return { made: _ewWf.made, skip: _ewWf.skip }; },   // THE WALK'S OWN LIST: lists made, visits left out (a probe's read)
         tailStats: function () { var T = _pbTail; return { mean: T.n ? Math.round(T.sum / T.n * 100) / 100 : 0, n: T.n, late: T.late, worst: Math.round(T.worst * 10) / 10 }; },   // THE FRAME'S TAIL (a probe's read)
