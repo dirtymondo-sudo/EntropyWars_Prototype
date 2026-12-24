@@ -25,11 +25,11 @@ Where each model STANDS (which map, room, spell) is MODEL_INDEX.md; this file is
 | MakeHuman parts, baked by Claude in Blender | yes (parts) | 20 |
 | mondo's own model | yes | 1 |
 | mondo's own model, texture by Meshy AI (Retexture on his UVs) | yes (mesh) | 2 |
-| Meshy AI | no | 1478 |
+| Meshy AI | no | 1482 |
 | Meshy AI, reworked by Claude | no | 46 |
 | Claude in Blender | no | 105 |
 | Claude in code (three.js, no file) | no | 116 |
-| Built by Claude in code (a bake tool writes the file) | no (pack bark picture) | 51 |
+| Built by Claude in code (a bake tool writes the file) | no (pack bark picture) | 61 |
 | Motion capture (real actors), cut into loops by Claude | yes (motion) | 2 |
 | **UNSORTED** (no SOURCES row yet) | ? | 7 |
 
@@ -3815,6 +3815,21 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | leaf_window_medium | `Assets/world/hq/models/DOOR WITH MEDIUM WINDOW.glb` | Asset pack (author not recorded yet) | Door leaves (mondo's upload, author not recorded) |
 | leaf_wooden | `Assets/world/hq/models/Wooden Door.glb` | Asset pack (author not recorded yet) | Door leaves (mondo's upload, author not recorded) |
 
+### TENOCHTITLAN (2026-12-24): the pyramid, ball court, star tower, skull rack and painted houses, built in code by bake-tenochtitlan.py on small tinted copies of the game's own wall sheets — Built by Claude in code (a bake tool writes the file) (10)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| tn_ball_court | `Assets/world/landmarks/tenochtitlan/tn_ball_court.glb` | Built by Claude in code (a bake tool writes the file) | TENOCHTITLAN (2026-12-24): the pyramid, ball court, star tower, skull rack and painted houses, built in code by bake-tenochtitlan.py on small tinted copies of the game's own wall sheets |
+| tn_house_cream | `Assets/world/landmarks/tenochtitlan/tn_house_cream.glb` | Built by Claude in code (a bake tool writes the file) | TENOCHTITLAN (2026-12-24): the pyramid, ball court, star tower, skull rack and painted houses, built in code by bake-tenochtitlan.py on small tinted copies of the game's own wall sheets |
+| tn_house_garden | `Assets/world/landmarks/tenochtitlan/tn_house_garden.glb` | Built by Claude in code (a bake tool writes the file) | TENOCHTITLAN (2026-12-24): the pyramid, ball court, star tower, skull rack and painted houses, built in code by bake-tenochtitlan.py on small tinted copies of the game's own wall sheets |
+| tn_house_open_cream | `Assets/world/landmarks/tenochtitlan/tn_house_open_cream.glb` | Built by Claude in code (a bake tool writes the file) | TENOCHTITLAN (2026-12-24): the pyramid, ball court, star tower, skull rack and painted houses, built in code by bake-tenochtitlan.py on small tinted copies of the game's own wall sheets |
+| tn_house_open_red | `Assets/world/landmarks/tenochtitlan/tn_house_open_red.glb` | Built by Claude in code (a bake tool writes the file) | TENOCHTITLAN (2026-12-24): the pyramid, ball court, star tower, skull rack and painted houses, built in code by bake-tenochtitlan.py on small tinted copies of the game's own wall sheets |
+| tn_house_red | `Assets/world/landmarks/tenochtitlan/tn_house_red.glb` | Built by Claude in code (a bake tool writes the file) | TENOCHTITLAN (2026-12-24): the pyramid, ball court, star tower, skull rack and painted houses, built in code by bake-tenochtitlan.py on small tinted copies of the game's own wall sheets |
+| tn_house_tall | `Assets/world/landmarks/tenochtitlan/tn_house_tall.glb` | Built by Claude in code (a bake tool writes the file) | TENOCHTITLAN (2026-12-24): the pyramid, ball court, star tower, skull rack and painted houses, built in code by bake-tenochtitlan.py on small tinted copies of the game's own wall sheets |
+| tn_pyramid | `Assets/world/landmarks/tenochtitlan/tn_pyramid.glb` | Built by Claude in code (a bake tool writes the file) | TENOCHTITLAN (2026-12-24): the pyramid, ball court, star tower, skull rack and painted houses, built in code by bake-tenochtitlan.py on small tinted copies of the game's own wall sheets |
+| tn_skull_rack | `Assets/world/landmarks/tenochtitlan/tn_skull_rack.glb` | Built by Claude in code (a bake tool writes the file) | TENOCHTITLAN (2026-12-24): the pyramid, ball court, star tower, skull rack and painted houses, built in code by bake-tenochtitlan.py on small tinted copies of the game's own wall sheets |
+| tn_star_tower | `Assets/world/landmarks/tenochtitlan/tn_star_tower.glb` | Built by Claude in code (a bake tool writes the file) | TENOCHTITLAN (2026-12-24): the pyramid, ball court, star tower, skull rack and painted houses, built in code by bake-tenochtitlan.py on small tinted copies of the game's own wall sheets |
+
 ### The Flying Dutchman's woodwork (hull ribs, beams, bulkheads, stern windows, hatch, mast, hammock, cargo ropes): written by Claude in plain Python, no Blender (bake-dutchman-kit.py, mondo's OK 2026-12-24), in the game's own wood sheets — Built by Claude in code (a bake tool writes the file) (9)
 
 | catalogue key | file (R2 bucket path) | made by | source |
@@ -4047,6 +4062,15 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | owl_statue | `Assets/world/props/meshy/owl_statue.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept -> image-to-3D) for the Woods' horror pass, mondo's OK 2026-11-15 |
 | woods_cabin | `Assets/world/props/meshy/woods_cabin_open.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept -> image-to-3D) for the Woods' horror pass, mondo's OK 2026-11-15 |
 | woods_cabin_shut | `Assets/world/props/meshy/woods_cabin.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept -> image-to-3D) for the Woods' horror pass, mondo's OK 2026-11-15 |
+
+### Tenochtitlan's carved stones (2026-12-24) — Meshy AI (4)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| tn_chacmool | `Assets/world/landmarks/tenochtitlan/tn_chacmool.glb` | Meshy AI | Tenochtitlan's carved stones (2026-12-24) |
+| tn_eagle_statue | `Assets/world/landmarks/tenochtitlan/tn_eagle_statue.glb` | Meshy AI | Tenochtitlan's carved stones (2026-12-24) |
+| tn_serpent_head | `Assets/world/landmarks/tenochtitlan/tn_serpent_head.glb` | Meshy AI | Tenochtitlan's carved stones (2026-12-24) |
+| tn_sun_stone | `Assets/world/landmarks/tenochtitlan/tn_sun_stone.glb` | Meshy AI | Tenochtitlan's carved stones (2026-12-24) |
 
 ### Bus stop · Elbolilloduro · CC0 (piece cut out in Blender) — Asset pack (3)
 
