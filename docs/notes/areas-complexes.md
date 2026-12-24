@@ -16923,3 +16923,22 @@ Area 12 of the area rebuild. Districts B, S, P, C rebuilt in look; the Colosseum
 - THE PALACE (P): the Archive reads as three storeys and has a gallery (a ramp on the east side, two sides of walk), the Observatory stands on stone feet with a dome.
 - THE CLOISTER (C): roofed arches round the garth, cypresses for the four pines, a round temple over the Cistern's well, a walk-in gardener's shed.
 - Checks: find-softlocks 0 traps in the rebuilt districts (4 narrow slots in the Colosseum, not touched), find-doorways 11 of 11 clear, find-collision: nothing open refuses the walker, no drawn floor he falls through.
+
+## THE D.U.M.B. REBUILT — the collider, the war room, the back yard, the vats (2026-12-24, the area rebuild, mondo: "Build all of it")
+
+- **THE COLLIDER HALL** (P06-03, one open plot, floor level 0, 24.6 m high): the detector (`dumb_detector`, 24.5 m across) on 7 x 6 squares (x 76..82, y 39..44), decks round it at
+  the ring's floor (10.5), a gallery, two stairs + a ladder to the pit, a crane.
+- **THE RING**: a vaulted tunnel in swept pieces, one a plot (K.js `tunnel`), ribs, pipes, a cable tray; the beam pipe on the outer row, a magnet every second square. Every square of that row
+  is a whole solid block (3.25 m high to the walker, so nobody gets up on it and drops behind).
+- **THE WAR ROOM** (C.js): round table 4 x 4, console tiers 2 deep one level up on both sides, the big board (`hq:dumb_world`), an anteroom with a runner. **THE BACK YARD**: the bunker pool as a fake
+  garden (painted sky + mural sheets `hq:dumb_sky`, `hq:dumb_skytop`, a house front one square deep, a false sun). **THE VAT HALL** (R.js): 13 vats, a square each, lit by the vats.
+- **THE LIGHTS**: `R.light` = a real lamp anywhere (catalogue `lamp_light`), `R.lamp` and `R.strip` light their room too; a plot's look has `lit`, `litN` (how many of its strips are real), `beams`, `dado`, `ribs`,
+  `wallUv`, `glow`. About 490 lamps (the lamp grid's cap is 600 a room). The old rule of ten real lights is gone. Sheets with `gain` 2 were made for a dark room: about 1.2 under real lamps.
+- **WHOLE SQUARES**: `R.solid(u, v, nu, nv, h)` fills squares. A plain thick `wall` row ends in a ROUND CAP that bulges half its thickness into the next square; both the kit and the ring use `block: true`
+  (square ends that reach t / 2 past the line). A prop inside a solid block needs `sunk: true` + a room-floor `y` or it is lifted onto the block's top (the bake does it: `SOLIDS`).
+- **PICTURES WITH A TOP** (three-renderer.js `_TEX_UPRIGHT`): in Chrome on WebGPU a bitmap sheet hung upside down (turned at the decode and at the upload). `dumb_*.png` keep the `<img>` path; add a new
+  map, mural or poster to that pattern. They have no compressed twin for the same reason.
+- KEPT: Sub-Level 7, the White Rooms, Classroom 7, every resident, find, door, lift and way out.
+- CHECKED 12-24: bake walk 49 / 49 plots, all ways out; find-softlocks 0 traps, 0 crevices (22 dips as before); a real fight in the war room on the walked floor. Cloud Firefox WebGPU, old base against new, six spots:
+  pictures 594..636 MB -> 656..714 MB, draws in the ring 857 -> 1,166 a frame. Not measured on his PC.
+- Raw models, pictures before / after, plan: project files `dumb-rebuild/`.
