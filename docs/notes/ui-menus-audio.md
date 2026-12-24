@@ -3409,6 +3409,8 @@ name, tile label, "click to confirm" or key hints, unchanged while the aim moves
 the door pairs, lane doors (facing), Voodoo / Soul Bind / Sacrifice, the 3-tile walls (direction, then place), Tune + the Music
 Producer's pickers; combos and the quick-menu area placement say theirs in `_computePlayerPrompt`. The line takes the bar at once
 (`_dlgSecondStep`); the pick's own log line only says what was picked. A new two-part spell adds its line there.
+The line is `.dlg-step` (battle.js `_promptStepHtml`): 1.8x the bar's text, white with a gold glow, one blink every 1.4 s (`dlgStepGlow`, opacity
+only); CSS in styles-hud.css + hud.js `_ewdCss`. mondo asked for the blink; it marks ONLY the second step, so it keeps meaning "do this now".
 
 ## THE RED CANCEL (mondo 2026-12-24: "the cancel button is always lit up purple ... A cancel button should be red")
 - Cause: aiming on the board, the list is often CANCEL alone, so the menu cursor's default row was CANCEL and wore the picked look for good (ENTER fires only CONFIRM there).
