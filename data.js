@@ -119125,9 +119125,9 @@ var ZONE_FLORA = (function () {
     /* THE GROUND RULES (11-25, flora.md section 0, G5): ferns and low bushes grow BY standing things (trunks, rocks, props), in groups, never sprinkled over open lawn */
     const NEAR = { fern: true, bush: true };
     const L = (mix, per, clump, g) => ({ mix: M[mix], n: per, clump: clump || 0, g: g === 'g', near: NEAR[mix] || undefined });
-    /* G33 THE DRIFTS (12-24, flora.md, from mondo's Invasion Day): the wildflowers of open grass stand in loose patches. m = a patch's size, share = how many of the
+    /* G34 THE DRIFTS (12-24, flora.md, from mondo's Invasion Day): the wildflowers of open grass stand in loose patches. m = a patch's size, share = how many of the
        patches carry flowers, n = flowers a square metre in the thick of one, odd = the share of another kind among them, rest = what is left of the scatter between,
-       size = x the plant's own (they stand over the grass). `mown: m` on a climate = G34: the kept verge beside its paths and roads (GROUND_RULES.mown) */
+       size = x the plant's own (they stand over the grass). `mown: m` on a climate = G35: the kept verge beside its paths and roads (GROUND_RULES.mown) */
     const DSZ = { hp_bluebell: 0.8, rf_flower_4: 1.0, rf_flower_1: 1.1, rf_flower_10: 1.35, hp_daisy: 1.15, rf_flower_2: 1.5, hp_orange_flower: 0.9, hp_purple_flower: 1.0 };
     const DR = (kinds, o) => Object.assign({ kinds, m: 11, share: 0.38, n: 0.7, odd: 0.14, rest: 0.2, size: 1.3, sizes: DSZ }, o || {});
     return {
@@ -119513,7 +119513,7 @@ const CROP_FIELDS = {
    `ew_crop_beds.png` (bake-crop-beds.py: three strips, each `stripM` metres of row that meets itself). `h` = the card's height, the plant about nine tenths of it (all under a walker's
    chest: a field is walked through, a fight stands in it). In a fight the plants
    on the board's own squares are cut to `cut` of their height (0 = the bare tilled ground), so no body, square or ring is hidden. Drawn by three-renderer.js THE CROP BEDS. No
-   blocker, no rule reads them. Off: window.EW_NO_CROP_BEDS. Notes: flora.md G32. */
+   blocker, no rule reads them. Off: window.EW_NO_CROP_BEDS. Notes: flora.md G33. */
 const CROP_BEDS = {
     sheet: 'asset:world/nature/flora/ew_crop_beds.png', strips: 3, stripM: 2, rows: 0.875, seg: 1.75, chunk: 14, reach: 170, cut: 0, foot: 0.45, shade: [0.84, 1.1],
     crops: {
