@@ -16705,6 +16705,8 @@ Room `site_prebuilt_antarctica_plots`, same 72 x 72 squares, same doors, landing
 - `open: true` (not a closed box) because a box shell's own walls would hide the hull's curve. So `shell.suns` do nothing here: the light is `light_glow` props (the lamp grid, WebGPU).
 - THE MAIN DECK: same size, squares and arena picks. The four 3.5 m boxes are the same block rows as ghosts, with eight crates each and `dut_lashing` over them. Two boats, rope and barrels stand off the
   arena squares. THE CAPTAIN'S SKYLIGHT was at y 3 under the 7 m poop since the room was doubled (you came up inside the deck): y 7 now.
+- A fight's squares: what is not the ship's (and the mast's square) is out by the room's own word (`terrain.fieldOut`, written by the bake). A filled square alone is a ledge of three levels at most: move squares showed over the sea.
+- NOT EXPLAINED: four cloud Firefox runs (WebGPU on the software card) never reached the battle after the strike; seven later runs, three of them under load, all did. `playtest_handover.js` now prints the strike's answer and, 20 s on with no fight, the state + a picture (`no_fight`).
 - `find-softlocks.js` still names two crevices, one dip and eight slots below deck: the first three are floor beside cargo, the slots are the stairs' own edges; all are walked out of.
 - Memory (cloud Firefox, WebGPU, textures): the old rooms 118 / 122 / 89 MB one at a time, the whole ship 226 MB; draws a frame 151 / 163 / 106 against 452.
 - `links.natatorium_dutchman` was dead at both ends before this change; its Dutchman end names the new bilge.
