@@ -38798,6 +38798,7 @@ const ThreeRenderer = (function () {
     function _occFieldBig(root) {
         var big = false;
         root.traverse(function (o) {
+            if (o._ew_hqProp && o._ew_hqProp.giant) big = true;
             if (big || !o.isMesh) return;
             if (o._ew_hqInst || o._ew_hqTerrain || o._ew_hqOuter || o._ew_hqGround || o._ew_hqTexBuilding || o._ew_hqRoadMark || o._ew_hqRoad || o._ew_hqBackdrop) { big = true; return; }
             var g = o.geometry, n = g ? (g.index ? g.index.count : (g.attributes && g.attributes.position ? g.attributes.position.count : 0)) : 0;
@@ -86881,6 +86882,7 @@ const ThreeRenderer = (function () {
         var gwm = tex && /^ewglow_([0-9a-f]{6})_(\d+)/.exec(sm.name || ''); if (gwm) { lm.emissive = new THREE.Color(parseInt(gwm[1], 16)); lm.emissiveMap = tex; lm.emissiveIntensity = +gwm[2] / 100; }
         /* THE GIANT TREE (2026-12-24): a painted leaf sheet (`ewleaf_*`, bake-trees.py's rule) on a PROP: its own picture lifts the shade, as on a tree row */
         if (tex && !sm.emissiveMap && /^ewleaf_/.test(sm.name || '')) { lm.emissive = new THREE.Color(0xffffff); lm.emissiveMap = tex; lm.emissiveIntensity = 0.2; }
+        if (/^ewcloud_/.test(sm.name || '')) { lm.transparent = true; lm.depthWrite = false; lm.emissiveIntensity = 0.22; if (node) node.castShadow = node.receiveShadow = false; }   // THE CLOUDS (2026-12-24, Babel's top): soft cards laid over each other, no card hides the one behind it
         /* A COBWEB IS ONLY ITS THREADS (2026-11-22, mondo in the Sewers: "spiderweb decals ... still have a black background"): the pack's web is
            a card whose sheet is clear but for the threads (black under the clear part). The card wrote depth, so the water, stains and
            glows behind it were cut out in its whole rectangle; and a pass that draws it unblended showed the black. It writes no depth
@@ -94785,7 +94787,8 @@ const ThreeRenderer = (function () {
             if (W.grass > 0) { var kg = sm(d / 14), rollG = 3.4 * _hqEdgeFbm(x / 62 + 5.1, z / 62 + 2.7) * sm(d / 40) + 10 * _hqEdgeFbm(x / 170 + 1.3, z / 170 + 8.8) * sm((d - 90) / 240);
                 y += W.grass * ((e2 + lift) * (1 - kg) + (e2 * (1 - 0.6 * sm((d - 30) / 160)) + 0.45 + rollG) * kg); }
             if (W.snow > 0) { var kn = sm(d / 14), rollS = 2.4 * _hqEdgeFbm(x / 70 + 9.4, z / 70 + 3.6) * sm(d / 40) + 13 * _hqEdgeFbm(x / 190 + 4.2, z / 190 + 6.1) * sm((d - 90) / 240);
-                y += W.snow * ((e2 + lift) * (1 - kn) + (e2 * (1 - 0.6 * sm((d - 30) / 160)) + 0.45 + rollS) * kn); }
+                var hs = Math.max(+(E[kx] || {}).hold || 0, +(E[kz] || {}).hold || 0), hk = hs > 0 ? sm((e2 - 0.45 * hs) / (0.4 * hs)) : 0;   /* THE WALL RUNS ON (2026-12-24, Antarctica): a side's `hold: m` = an edge that stands over about `m` metres (the Ice Wall) keeps its own height to the horizon, it does not sink into the plain */
+                y += W.snow * ((e2 + lift) * (1 - kn) + (e2 * (1 - 0.6 * (1 - hk) * sm((d - 30) / 160)) + 0.45 + rollS * (1 - 0.7 * hk)) * kn); }
             /* THE GATE'S LANE IS LEVEL (2026-11-22, THE ROAD OF THE NEXT ROOM RUNS ON): past an open seam the walker goes on 6 m at the gate's own floor
                height and the road past the line lies there, so in the seam's lane the land is the gate's floor (no lift, no ditch, no dune through the
                road) for 10 m, easing back to its own shape by 26 m out and 14 m to each side */
@@ -95226,7 +95229,7 @@ const ThreeRenderer = (function () {
                     if (((d2 * 4.3) % 1) < 0.6) { var uq = (d2 * 8.9) % 1; plantTree(kindsU[(uq * kindsU.length) | 0], hOf(1.6 + uq * 1.4), px + (((a * 7.7) % 1) - 0.5) * 3.6, pz + (((b2 * 5.3) % 1) - 0.5) * 3.6, P.y * U); planted++; }
                     if (c2 > (P.d < 10 ? 0.92 : 0.6)) continue; plantTree(kindsB[(d2 * kindsB.length) | 0], hOf(6.5 + ((d2 * 5.7) % 1) * 6), px, pz, P.y * U); planted++; }   // THE BELT: no open field past the line
                 else if ((P.W.grass || 0) > 0.6 && P.d > 4) { if (c2 > 0.045 * thin) continue; plantTree(kindsG[(d2 * kindsG.length) | 0], hOf(6 + d2 * 5), px, pz, P.y * U); planted++; }   // open green country: a tree here and there
-                else if ((P.W.snow || 0) > 0.6 && P.d > (E.snowTrees ? 2.2 : 4)) { var snB = beltOn && P.d < 17 && !wayGap(P.side, px, pz); if (snB && ((d2 * 3.1) % 1) < 0.45) { if (c2 < 0.8) rockAt(px, pz, P.y, d2); continue; }   /* THE BELT in the snow: pines and rocks along the line */ if (c2 > (snB ? 0.85 : (+E.snowTrees || 0.03) * thin)) continue;   /* `edges.snowTrees: p` (2026-11-20, the Snowy Pines three plots wide): a room in a snow WOOD, its pines run on past its line (p = how many of the lattice points grow one; 0.03 = open tundra) */ plantTree(E.snowTrees ? kindsSW[(d2 * kindsSW.length) | 0] : kindsS[(d2 * kindsS.length) | 0], hOf(5.5 + d2 * 4), px, pz, P.y * U); planted++; }   // tundra: a few snow pines
+                else if ((P.W.snow || 0) > 0.6 && P.d > (E.snowTrees ? 2.2 : 4)) { if ((E[P.side] || {}).bare) continue; var snB = beltOn && P.d < 17 && !wayGap(P.side, px, pz); if (snB && ((d2 * 3.1) % 1) < 0.45) { if (c2 < 0.8) rockAt(px, pz, P.y, d2); continue; }   /* THE BELT in the snow: pines and rocks along the line */ if (c2 > (snB ? 0.85 : (+E.snowTrees || 0.03) * thin)) continue;   /* `edges.snowTrees: p` (2026-11-20, the Snowy Pines three plots wide): a room in a snow WOOD, its pines run on past its line (p = how many of the lattice points grow one; 0.03 = open tundra) */ plantTree(E.snowTrees ? kindsSW[(d2 * kindsSW.length) | 0] : kindsS[(d2 * kindsS.length) | 0], hOf(5.5 + d2 * 4), px, pz, P.y * U); planted++; }   // tundra: a few snow pines
                 else if ((P.W.scrub || 0) + (P.W.mesa || 0) + P.W.desert > 0.6 && P.d > 4) {   // THE DRY LAND'S PLANTS: a scrub side grows dead trees by itself; any dry side grows what its `plants: { kinds, p, h: [lo, hi] }` says (the room's own cactus runs on past its line)
                     var PL = (E[P.side] || {}).plants || E.plants || ((P.W.scrub || 0) > 0.5 ? { kinds: ['tree_5', 'tree_6', 'tree_5', 'pine_2'], p: 0.09, h: [3, 6.5] } : null);   // (`edges.plants` = every side's, the way the Desert's rooms write it: it was never read before 11-27)
                     var inBelt = beltOn && P.d < 17 && !wayGap(P.side, px, pz), hasPL = !!(PL && PL.kinds && PL.kinds.length);
@@ -96584,8 +96587,8 @@ const ThreeRenderer = (function () {
             } else if (M.look === 'cage') {
                 /* THE LIFT CAGE (2026-12-01, the South Shaft: the cage that carries you down the shaft to Hollow Earth): the carried slab drawn as a
                    miner's cage, a steel deck, a post at each corner, barred sides along the line's two long sides, open at both ends (you walk on and
-                   off across the line), a roof with its lamp. It runs on the room's own guide ropes (a static row); no envelope, no glow sprite. */
-                var cst = new THREE.MeshLambertMaterial({ color: 0x4a5058 }), bar = new THREE.MeshLambertMaterial({ color: 0x2e3238 }), yel = new THREE.MeshLambertMaterial({ color: 0xd8a020 }), lmp = new THREE.MeshBasicMaterial({ color: 0xfff0c0 });
+                   off across the line), a roof with its lamp (`wood: true` = Babel's hoist, the same cage in timber). It runs on the room's own guide ropes (a static row); no envelope, no glow sprite. */
+                var cst = new THREE.MeshLambertMaterial({ color: M.wood ? 0x8a6238 : 0x4a5058 }), bar = new THREE.MeshLambertMaterial({ color: M.wood ? 0x5e4024 : 0x2e3238 }), yel = new THREE.MeshLambertMaterial({ color: M.wood ? 0xb08040 : 0xd8a020 }), lmp = new THREE.MeshBasicMaterial({ color: 0xfff0c0 });
                 m.material = [cst, cst, cst, cst, cst, cst];
                 var cb = function (w, h, d, x, y, z, mat) { var q = new THREE.Mesh(new THREE.BoxGeometry(w * U, h * U, d * U), mat); q.position.set(x * U, y * U, z * U); q.castShadow = false; q._ew_bunOut = true; g.add(q); return q; };
                 var chw = b.w / 2, chl = L / 2, CH = 2.7;
@@ -97126,6 +97129,8 @@ const ThreeRenderer = (function () {
         /* THE GIANT TREE (2026-12-24): the Bug Colony's, at its true place on every horizon round it (data.js HQ_VISTAS.weenies); the way in faces the model's +z */
         giant_tree:     { url: 'https://cdn.entropywars.net/Assets/world/nature/flora/giant_tree.glb', w: 180, d: 180, h: 182, rise: 1, own: true, lift: 0.8 },
         giant_tree_far: { url: 'https://cdn.entropywars.net/Assets/world/nature/flora/giant_tree_far.glb', w: 180, d: 180, h: 182, rise: 1, own: true, lift: 0.8 },
+        /* THE TOWER OF BABEL (2026-12-24): Babel's, with its crown and its clouds; the gate looks west at face 0 */
+        babel_tower_far: { url: 'https://cdn.entropywars.net/Assets/world/landmarks/babel/babel_tower_far.glb', w: 128, d: 128, h: 154, rise: 1, own: true, lift: 0.5 },
     };
     var HQ_VISTA_LIFT = 0x2e2e2e;   // how much of a piece's own colour shows with no light on it
     var _vistaMats = {};
@@ -97138,7 +97143,7 @@ const ThreeRenderer = (function () {
     function _vistaPiece(key, wU, rise) {
         var K = HQ_VISTA_KIT[key]; if (!K) return null;
         var g = _miscModelInstance(K.url || (HQ_VISTA_BASE + K.file), true, wU, { fit: 'span', matPick: function (n, mm) { n.castShadow = false; n.receiveShadow = false; n._ew_pixelate = false;
-            if (K.own) { var m2 = _vistaMat(key + ':' + ((mm && (mm.name || (mm.map && mm.map.uuid))) || ''), mm); if (K.lift) { var hz = Math.max(0, Math.min(1, ((+K._far || 0) - 150) / 900)); m2.color.setScalar(1.45 - 0.35 * hz); m2.emissive.setRGB(K.lift * (1 - 0.1 * hz), K.lift * (1 + 0.25 * hz), K.lift * (1 + 0.75 * hz)); }   /* a landmark's own light: its shadow side is never black, and it goes paler and bluer with the distance */ if (mm && (mm.alphaTest || mm.transparent) && !m2.alphaTest) { m2.alphaTest = 0.5; m2.side = THREE.DoubleSide; m2.needsUpdate = true; } return m2; }
+            if (K.own) { var m2 = _vistaMat(key + ':' + ((mm && (mm.name || (mm.map && mm.map.uuid))) || ''), mm); if (K.lift) { var hz = Math.max(0, Math.min(1, ((+K._far || 0) - 150) / 900)); m2.color.setScalar(1.45 - 0.35 * hz); m2.emissive.setRGB(K.lift * (1 - 0.1 * hz), K.lift * (1 + 0.25 * hz), K.lift * (1 + 0.75 * hz)); }   /* a landmark's own light: its shadow side is never black, and it goes paler and bluer with the distance */ if (mm && /^ewcloud_/.test(mm.name || '')) { m2.transparent = true; m2.depthWrite = false; } else if (mm && (mm.alphaTest || mm.transparent) && !m2.alphaTest) { m2.alphaTest = 0.5; m2.side = THREE.DoubleSide; m2.needsUpdate = true; } return m2; }
             return _vistaMat(key, mm); } });
         g.scale.y = (rise != null) ? rise : K.rise; g._ew_vista = key;
         return g;
@@ -97332,6 +97337,30 @@ const ThreeRenderer = (function () {
             if (it.orb) { var a = it.orb.a + it.orb.w * t; o.position.set(Math.cos(a) * it.orb.r * TR.U, (it.orb.y + Math.sin(t * it.orb.f + it.orb.a) * it.orb.amp) * TR.U, Math.sin(a) * it.orb.r * TR.U); }
         }
     }
+    /* THE AURORA (2026-12-24, Antarctica's rebuild): `shell.sky.aurora: true` hangs a few long curtains of light over the south and the north sky, past the
+       room's land. They are night lamps of the horizon (H.sky.clockLamps): black, so nothing, by day, and up with the lamps at dusk. One picture, one
+       draw a curtain, no light of their own. */
+    function _hqBuildAurora(H, room) {
+        var U = _hqUnits(), ext = _hqRoomExtentM(room) + 160, cv = document.createElement('canvas'); cv.width = 256; cv.height = 128;
+        var g = cv.getContext('2d'), rng = _mulberry32(0xA0B0A);
+        for (var x = 0; x < 256; x++) {   // rays: each column its own strength and height, bright at the foot, fading up; the two ends fade out
+            var e = Math.pow(Math.sin(Math.PI * x / 255), 0.8), k = e * (0.45 + 0.35 * Math.sin(x * 0.13) * Math.sin(x * 0.037 + 1) + 0.2 * rng()), top = 20 + 30 * (0.5 + 0.5 * Math.sin(x * 0.071 + 2)) * rng();
+            var gr = g.createLinearGradient(0, top, 0, 128);
+            gr.addColorStop(0, 'rgba(120,70,200,0)'); gr.addColorStop(0.45, 'rgba(120,70,200,' + (0.35 * k).toFixed(3) + ')'); gr.addColorStop(0.8, 'rgba(60,255,170,' + (0.9 * k).toFixed(3) + ')'); gr.addColorStop(0.93, 'rgba(120,255,200,' + k.toFixed(3) + ')'); gr.addColorStop(1, 'rgba(120,255,200,0)');
+            g.fillStyle = gr; g.fillRect(x, 0, 1, 128);
+        }
+        var tex = new THREE.CanvasTexture(cv), group = new THREE.Group(); group.name = 'hqAurora'; group.renderOrder = -39;
+        [[4, 1.0, 0.62, 1.7, 0xbfffe0], [46, 1.2, 0.7, 1.5, 0x9fe8ff], [-46, 1.1, 0.66, 1.6, 0xc0ffd0], [176, 1.3, 0.5, 1.8, 0xb0f0ff]].forEach(function (q, i) {   // [bearing (0 = north), distance, height, width, tint]
+            var R = ext * q[1] * U, w = R * q[3], h = R * 0.42, geo = new THREE.PlaneGeometry(w, h, 40, 1), P = geo.getAttribute('position');
+            for (var v = 0; v < P.count; v++) { var u = P.getX(v) / w; P.setZ(v, (Math.sin(u * 9 + i * 2) * 0.05 + Math.sin(u * 21 + i) * 0.018 + u * u * 0.5) * R); }
+            var mat = new THREE.MeshBasicMaterial({ map: tex, color: q[4], transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
+            var m = new THREE.Mesh(geo, mat), a = q[0] * Math.PI / 180;
+            m.position.set(Math.sin(a) * R, R * q[2] + h * 0.45, -Math.cos(a) * R); m.rotation.y = Math.atan2(-m.position.x, -m.position.z); m.renderOrder = -39; m.frustumCulled = false;
+            m._ew_glowC = mat.color.clone(); if (H.sky && H.sky.clockLamps) H.sky.clockLamps.push(m);
+            group.add(m); H.fxPulse && H.fxPulse.push({ mat: mat, mesh: null, baseOp: 0.85, opAmp: 0.15, baseScl: 1, sclAmp: 0, spd: 0.18 + i * 0.05, phase: i * 1.7 });
+        });
+        H.scene.add(group);
+    }
     function _hqBuildSky(room, Hx) {
         /* Hx: the record to build into (the main menu scene, 2026-09-08); default the live visit */
         var S = room.shell, sky = S.sky, H = Hx || _hq;
@@ -97359,6 +97388,7 @@ const ThreeRenderer = (function () {
         else if (Array.isArray(sky.landmarks) && sky.landmarks.length) { try { _hqBuildLandmarks(H, sky.landmarks, 6000); } catch (e) { console.warn('[HQ] landmarks failed', e); } }
         var vrows = _hqVistaRows(room, H === _hq ? (H.opts && H.opts.room) : null); if (vrows && vrows.length) { try { _hqBuildVistas(H, room, vrows); } catch (e) { console.warn('[HQ] the vistas failed', e); } }   // THE VISTAS (2026-11-29): the far ranges past the room's land
         if (theme === 'trip') { try { _tripBuildSky(H, room, sky); } catch (e) { console.warn('[HQ] the trip sky failed', e); } return; }   // THE INSIDE OF THE CUBE (2026-11-27)
+        if (sky.aurora) { try { _hqBuildAurora(H, room); } catch (e) { console.warn('[HQ] the aurora failed', e); } }
         if (theme === 'none') return;
         var roster = _hzThemeRoster(theme) || _hzCosmicRoster();
         var dens = (sky.density != null) ? sky.density : 1;
@@ -103283,7 +103313,7 @@ const ThreeRenderer = (function () {
             grp.userData.ewRow = p;   // THE EDITOR (EDITOR_PLAN E0): the row this prop was placed from (selection, the live drag)
             if (p.vy) grp.scale.y = p.vy;   // THE CROPS VARY: a row's own height, the plan kept
             if (box && typeof p.wall === 'string') grp._ew_hqWall = p.wall;   // THE ROOM ROUND THE FIELD: a wall prop fades with its wall
-            if (!onWall && !onCeil && !flip) grp._ew_hqProp = { key: p.key, foot: cat.foot || 0 };   // THE SINK (delivery 9): a floor prop the field's deform may carry down with a dug cell
+            if (!onWall && !onCeil && !flip) grp._ew_hqProp = { key: p.key, foot: cat.foot || 0, giant: cat.woodUnder > 0 };   // THE SINK (delivery 9): a floor prop the field's deform may carry down with a dug cell
             /* the spot: a wall point pushed in by `depth` (known now for proc props, on load for GLBs), else the free spot */
             function place(depth) {
                 if (box) grp.position.set((box.wx + box.nx * (0.02 + depth / 2)) * U, y * U, (box.wz + box.nz * (0.02 + depth / 2)) * U);
@@ -103421,6 +103451,9 @@ const ThreeRenderer = (function () {
             var inst = cat.bot ? _sbotModel(cat, U, { scale: fs, onDone: instO.onDone })   // THE SEDAN BOT (2026-11-27): its own file, its parts kept apart
                      : packed ? _carPackModel(cat.pack, U, { hq: true, rng: _carPackRng(p), snow: _carPackSnowy(room), paint: p.paint, scale: fs, onDone: instO.onDone })
                               : _miscModelInstance(_hqModelUrl(cat), true, target, instO);
+            /* THE POSE (2026-12-24, the Spaceship in Antarctica's ice): a row's `pose: [rx, ry, rz]` (radians, turned about the model's middle, `mid` metres over its
+               foot) lays a model at any angle; the row's `y` is then the middle's height */
+            if (Array.isArray(p.pose)) { var pv = new THREE.Group(); pv.rotation.order = 'YZX'; pv.rotation.set(+p.pose[0] || 0, +p.pose[1] || 0, +p.pose[2] || 0); var pi = new THREE.Group(); pi.position.y = -(+p.mid || 0) * U; pi.add(inst); pv.add(pi); inst = pv; }
             grp.add(inst); if (cat.bot) { grp._ew_botInst = inst; grp._ew_mover = true; grp._ew_bunOut = true; }   // (its panels move inside it while it stands: never in a recording, THE MOVERS OUT)
             if (cat.glow && _hqLampHalo(p.key)) {
                 var gl = _hzGlowSprite(cat.glow.size * U, cat.glow.color, 0.5, 0.05, 0.03, 0.4);
@@ -117716,6 +117749,8 @@ const ThreeRenderer = (function () {
         snow:      { color: 0xffffff, size: 7.0, alpha: 0.9,  vel: -0.9,  wander: 0.6,  wind: 0.8,  add: false, hMax: 10,  nMul: 1.2 },
         ash:       { color: 0x9a8a80, size: 6.5, alpha: 0.75, vel: -0.45, wander: 0.5,  wind: 0.6,  add: false, hMax: 8,   nMul: 1.0 },
         rain:      { color: 0xbfd8ff, size: 1.0, alpha: 0.5,  vel: -11,   wander: 0.0,  wind: 1.2,  add: false, hMax: 12,  nMul: 1.5, streak: 0.5 },
+        /* DRIFT (2026-12-24, Antarctica's rebuild): loose snow blown low over the ground, knee high, swinging back and forth on the gusts */
+        drift:     { color: 0xffffff, size: 5.5, alpha: 0.7,  vel: -0.12, wander: 5.5,  wind: 0,    add: false, hMax: 1.5, y0: 0.05, nMul: 0.8 },
         /* STEAM (2026-12-01, the South Hole: mondo's picture, steam coming up out of the pit): big soft pale puffs that rise slowly and drift */
         steam:     { color: 0xeef4fa, size: 22,  alpha: 0.22, vel: 0.7,   wander: 0.9,  wind: 0.4,  add: false, hMax: 22,  nMul: 0.6 },
     };
@@ -124550,7 +124585,7 @@ const ThreeRenderer = (function () {
         /* one read of the piece: is it big (never faded), its floors, its props, its plates */
         var big = false, plates = null;
         c.traverse(function (o) {
-            if (o._ew_hqProp) F.props.push(o);
+            if (o._ew_hqProp) { F.props.push(o); if (o._ew_hqProp.giant) big = true; }   // (a walk-in giant, Babel's tower: opened by the window round the fighters, never faded away whole with the floor they stand on)
             if (o.isCSS2DObject || (o.name === 'hq_plate' && o._ew_text)) { (plates || (plates = [])).push(o); return; }
             if (!o.isMesh) return;
             if (o.geometry && o.geometry.attributes && o.geometry.attributes.position && !o._ew_fieldStrata && !o._ew_hqOuter && !o._ew_hqGround && !o._ew_hqBackdrop && (o._ew_hqTerrain || o._ew_hqPart === 'floor' || o._ew_hqMarks)) F.floors.push(o);
@@ -127871,7 +127906,7 @@ const ThreeRenderer = (function () {
         if (typeof hqRoomClock !== 'function' || typeof hqWorldSun !== 'function' || !room || !room.shell || !room.shell.sky) return null;
         var C = null; try { C = hqRoomClock(id); } catch (e) { C = null; }
         if (!C) return null;
-        var CK = HQ_WORLD_CLOCK, sky = room.shell.sky, sun = hqWorldSun(C.locked ? C.hour : (C.hold != null ? C.hold : hour));   // (`hold`: a scene room's fixed hour, lit by the clock)
+        var CK = HQ_WORLD_CLOCK, sky = room.shell.sky, sun = hqWorldSun(C.locked ? C.hour : (C.hold != null ? C.hold : hour), C.noonEl);   // (`hold`: a scene room's fixed hour, lit by the clock)
         var out = { locked: C.locked, sun: sun, sunDome: _hqClkV(hqWorldDir(sun.sunAz, sun.sunEl, C.rot)), moonDome: _hqClkV(hqWorldDir(sun.moonAz, sun.moonEl, C.rot)),
                     dusk: C.locked ? 0 : sun.dusk, lamp: C.locked ? 1 : sun.lamp };
         if (C.locked) return out;

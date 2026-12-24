@@ -74,8 +74,8 @@ wall('u', 1, 6, 17, 0, IN); wall('u', 6, 6, 17, 0, IN); wall('v', 6, 1, 6, 0, IN
 const out = (u0, u1, v, h) => F.push({ k: 'wall', x0: r2(X(u0) + 1.75), z0: Z(v + 0.5), x1: r2(X(u1) - 1.75), z1: Z(v + 0.5), t: 3.46, ghost: true, rail: false, h, y: h });
 const OVER = TOP + 3;
 [-2, -1, 7, 8, 9].forEach(v => out(-3, 21, v, OVER)); for (let v = 0; v < 7; v++) { const b = (v === 0 || v === 6) ? 13 : (v === 1 || v === 5) ? 15 : 17; out(-3, (v === 0 || v === 6) ? 4 : 0, v, OVER); out(b, 21, v, OVER); }
-/* ... and the fight is told so in the room's own word (data.js hqFieldOutOf): a filled square alone is a ledge of three levels at most, and a jumper could climb onto it */
-const inShip = (u, v) => u >= 0 && u < 17 && (u < 4 ? v >= 1 && v < 6 : u < 13 ? v >= 0 && v < 7 : u < 15 ? v >= 1 && v < 6 : v >= 2 && v < 5);
+/* ... and the fight is told so in the room's own word (data.js hqFieldOutOf): a filled square alone is a ledge of three levels at most, and a jumper could climb onto it (the mast's square too) */
+const inShip = (u, v) => !(u === 7 && v === 3) && u >= 0 && u < 17 && (u < 4 ? v >= 1 && v < 6 : u < 13 ? v >= 0 && v < 7 : u < 15 ? v >= 1 && v < 6 : v >= 2 && v < 5);
 const FIELD_OUT = { nx: 24, nz: 12, x0: X(-3), z0: Z(-2), C, d: Buffer.from(Array.from({ length: 288 }, (_, i) => inShip(i % 24 - 3, Math.floor(i / 24) - 2) ? 0 : 3)).toString('base64') };
 /* the hatch's coaming and ropes */
 wall('u', 2, 9, 12, GUN, 1.1, 0.12); wall('u', 5, 9, 12, GUN, 1.1, 0.12); wall('v', 12, 2, 5, GUN, 1.1, 0.12); wall('v', 9, 2, 4, GUN, 1.1, 0.12);

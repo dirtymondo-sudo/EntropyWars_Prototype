@@ -25,11 +25,11 @@ Where each model STANDS (which map, room, spell) is MODEL_INDEX.md; this file is
 | MakeHuman parts, baked by Claude in Blender | yes (parts) | 20 |
 | mondo's own model | yes | 1 |
 | mondo's own model, texture by Meshy AI (Retexture on his UVs) | yes (mesh) | 2 |
-| Meshy AI | no | 1462 |
+| Meshy AI | no | 1473 |
 | Meshy AI, reworked by Claude | no | 46 |
 | Claude in Blender | no | 105 |
 | Claude in code (three.js, no file) | no | 116 |
-| Built by Claude in code (a bake tool writes the file) | no (pack bark picture) | 42 |
+| Built by Claude in code (a bake tool writes the file) | no (pack bark picture) | 49 |
 | Motion capture (real actors), cut into loops by Claude | yes (motion) | 2 |
 | **UNSORTED** (no SOURCES row yet) | ? | 7 |
 
@@ -1744,7 +1744,7 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | home_yellow_iron | `Assets/world/packs/aquicor_psx_home_interior/home_yellow_iron.glb` | Asset pack | PSX Low-Poly Home Interior Props Pack · AQUICOR (CGTrader) · bought by mondo, the pack README's licence: personal + commercial use and changes allowed, no redistributing or repackaging the assets as-is (some pictures derived from modified Freepik resources) · 323 pieces cut out of the pack's one GLB by bake-home-pack.py, meshes and pictures unchanged |
 | home_yellow_small_square_soap_bar_01 | `Assets/world/packs/aquicor_psx_home_interior/home_yellow_small_square_soap_bar_01.glb` | Asset pack | PSX Low-Poly Home Interior Props Pack · AQUICOR (CGTrader) · bought by mondo, the pack README's licence: personal + commercial use and changes allowed, no redistributing or repackaging the assets as-is (some pictures derived from modified Freepik resources) · 323 pieces cut out of the pack's one GLB by bake-home-pack.py, meshes and pictures unchanged |
 
-### Meshy AI (mondo) — Meshy AI (300)
+### Meshy AI (mondo) — Meshy AI (301)
 
 | catalogue key | file (R2 bucket path) | made by | source |
 | --- | --- | --- | --- |
@@ -1752,6 +1752,7 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | ancient_walkway | `Assets/world/props/meshy/Meshy_AI_ancient_walkway_0917035609_texture.glb` | Meshy AI | Meshy AI (mondo) |
 | ancient_well | `Assets/world/props/meshy/Meshy_AI_an_ancient_well_0922010024_texture.glb` | Meshy AI | Meshy AI (mondo) |
 | angel_statue | `Assets/world/props/meshy/Meshy_AI_angel_statue_0917035332_texture.glb` | Meshy AI | Meshy AI (mondo) |
+| ant_spaceship | `Assets/world/props/meshy/Meshy_AI_spaceship_0727195825_texture.glb` | Meshy AI | Meshy AI (mondo) |
 | arrow | `Assets/fx/spell_props/Meshy_AI_arrow_0713025846_texture.glb` | Meshy AI | Meshy AI (mondo) |
 | astronaut | `Assets/world/props/meshy/Meshy_AI_dead_astronaut_0912231349_texture.glb` | Meshy AI | Meshy AI (mondo) |
 | babel_crane | `Assets/world/props/meshy/Meshy_AI_a_scaffold_crane_0912231516_texture.glb` | Meshy AI | Meshy AI (mondo) |
@@ -3749,6 +3750,21 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | ship_nordic | `Assets/world/props/meshy/ships/ship_nordic.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology low poly; THE ALIEN SHIPS, one per alien race, mondo OK on every piece 2026-11-20; originals in project files alien-ships/) |
 | ship_reptilian | `Assets/world/props/meshy/ships/ship_reptilian.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology low poly; THE ALIEN SHIPS, one per alien race, mondo OK on every piece 2026-11-20; originals in project files alien-ships/) |
 
+### Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d low poly, the ice sheets then brightened: the `_2` files are the ones in the game; ANTARCTICA REBUILT, mondo 2026-12-24 "Build all of it"; originals in project files antarctica-rebuild/models/) — Meshy AI (10)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| ant_black_peak | `Assets/world/props/meshy/antarctica/black_peak.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d low poly, the ice sheets then brightened: the `_2` files are the ones in the game; ANTARCTICA REBUILT, mondo 2026-12-24 "Build all of it"; originals in project files antarctica-rebuild/models/) |
+| ant_ice_bridge | `Assets/world/props/meshy/antarctica/ice_bridge_2.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d low poly, the ice sheets then brightened: the `_2` files are the ones in the game; ANTARCTICA REBUILT, mondo 2026-12-24 "Build all of it"; originals in project files antarctica-rebuild/models/) |
+| ant_ice_slab | `Assets/world/props/meshy/antarctica/ice_slab_2.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d low poly, the ice sheets then brightened: the `_2` files are the ones in the game; ANTARCTICA REBUILT, mondo 2026-12-24 "Build all of it"; originals in project files antarctica-rebuild/models/) |
+| ant_ice_slab_ledge | `Assets/world/props/meshy/antarctica/ice_slab_ledge_2.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d low poly, the ice sheets then brightened: the `_2` files are the ones in the game; ANTARCTICA REBUILT, mondo 2026-12-24 "Build all of it"; originals in project files antarctica-rebuild/models/) |
+| ant_ice_slab_wide | `Assets/world/props/meshy/antarctica/ice_slab_wide_2.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d low poly, the ice sheets then brightened: the `_2` files are the ones in the game; ANTARCTICA REBUILT, mondo 2026-12-24 "Build all of it"; originals in project files antarctica-rebuild/models/) |
+| ant_ice_tower | `Assets/world/props/meshy/antarctica/ice_tower_2.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d low poly, the ice sheets then brightened: the `_2` files are the ones in the game; ANTARCTICA REBUILT, mondo 2026-12-24 "Build all of it"; originals in project files antarctica-rebuild/models/) |
+| ant_iceberg_arch | `Assets/world/props/meshy/antarctica/iceberg_arch_2.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d low poly, the ice sheets then brightened: the `_2` files are the ones in the game; ANTARCTICA REBUILT, mondo 2026-12-24 "Build all of it"; originals in project files antarctica-rebuild/models/) |
+| ant_iceberg_flat | `Assets/world/props/meshy/antarctica/iceberg_flat_2.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d low poly, the ice sheets then brightened: the `_2` files are the ones in the game; ANTARCTICA REBUILT, mondo 2026-12-24 "Build all of it"; originals in project files antarctica-rebuild/models/) |
+| ant_icebreaker | `Assets/world/props/meshy/antarctica/icebreaker.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d low poly, the ice sheets then brightened: the `_2` files are the ones in the game; ANTARCTICA REBUILT, mondo 2026-12-24 "Build all of it"; originals in project files antarctica-rebuild/models/) |
+| ant_serac | `Assets/world/props/meshy/antarctica/serac_2.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d low poly, the ice sheets then brightened: the `_2` files are the ones in the game; ANTARCTICA REBUILT, mondo 2026-12-24 "Build all of it"; originals in project files antarctica-rebuild/models/) |
+
 ### Farm / zoo animals (mondo's upload) — Asset pack (author not recorded yet) (10)
 
 | catalogue key | file (R2 bucket path) | made by | source |
@@ -3949,6 +3965,17 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | giant_tree | `Assets/world/nature/flora/giant_tree.glb` | Built by Claude in code (a bake tool writes the file) | THE GIANT TREE of the Bug Colony (2026-12-24), its hollow log, grass, fern and web: 180 m, trunk with the root gate, roots, boughs, leaf masses, vines, moss and its pictures all built by `python3 bake-giant-tree.py` (the pack oak gives its leaf green and the grain of its bark); `_far` = the light copy for horizons |
 | giant_tree_far | `Assets/world/nature/flora/giant_tree_far.glb` | Built by Claude in code (a bake tool writes the file) | THE GIANT TREE of the Bug Colony (2026-12-24), its hollow log, grass, fern and web: 180 m, trunk with the root gate, roots, boughs, leaf masses, vines, moss and its pictures all built by `python3 bake-giant-tree.py` (the pack oak gives its leaf green and the grain of its bark); `_far` = the light copy for horizons |
 | giant_web | `Assets/world/nature/flora/giant_web.glb` | Built by Claude in code (a bake tool writes the file) | THE GIANT TREE of the Bug Colony (2026-12-24), its hollow log, grass, fern and web: 180 m, trunk with the root gate, roots, boughs, leaf masses, vines, moss and its pictures all built by `python3 bake-giant-tree.py` (the pack oak gives its leaf green and the grain of its bark); `_far` = the light copy for horizons |
+
+### THE TOWER OF BABEL (2026-12-24): the hollow round tower, its crown, clouds, kiln, brick stack and far copy, built in code by bake-babel.py on small tinted copies of the game's own wall sheets — Built by Claude in code (a bake tool writes the file) (6)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| babel_brick_stack | `Assets/world/landmarks/babel/babel_brick_stack.glb` | Built by Claude in code (a bake tool writes the file) | THE TOWER OF BABEL (2026-12-24): the hollow round tower, its crown, clouds, kiln, brick stack and far copy, built in code by bake-babel.py on small tinted copies of the game's own wall sheets |
+| babel_clouds | `Assets/world/landmarks/babel/babel_clouds.glb` | Built by Claude in code (a bake tool writes the file) | THE TOWER OF BABEL (2026-12-24): the hollow round tower, its crown, clouds, kiln, brick stack and far copy, built in code by bake-babel.py on small tinted copies of the game's own wall sheets |
+| babel_crown | `Assets/world/landmarks/babel/babel_crown.glb` | Built by Claude in code (a bake tool writes the file) | THE TOWER OF BABEL (2026-12-24): the hollow round tower, its crown, clouds, kiln, brick stack and far copy, built in code by bake-babel.py on small tinted copies of the game's own wall sheets |
+| babel_kiln | `Assets/world/landmarks/babel/babel_kiln.glb` | Built by Claude in code (a bake tool writes the file) | THE TOWER OF BABEL (2026-12-24): the hollow round tower, its crown, clouds, kiln, brick stack and far copy, built in code by bake-babel.py on small tinted copies of the game's own wall sheets |
+| babel_tower | `Assets/world/landmarks/babel/babel_tower.glb` | Built by Claude in code (a bake tool writes the file) | THE TOWER OF BABEL (2026-12-24): the hollow round tower, its crown, clouds, kiln, brick stack and far copy, built in code by bake-babel.py on small tinted copies of the game's own wall sheets |
+| babel_tower_far | `Assets/world/landmarks/babel/babel_tower_far.glb` | Built by Claude in code (a bake tool writes the file) | THE TOWER OF BABEL (2026-12-24): the hollow round tower, its crown, clouds, kiln, brick stack and far copy, built in code by bake-babel.py on small tinted copies of the game's own wall sheets |
 
 ### Beach Props Pack · Elegant Crow (itch.io, name your own price; the author OKs commercial use) · OBJ -> GLB by Claude (Disaster City Bayside interiors) — Asset pack (6)
 
@@ -4198,6 +4225,12 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | catalogue key | file (R2 bucket path) | made by | source |
 | --- | --- | --- | --- |
 | abandoned_house | `Assets/world/packs/elbolilloduro/ebd_abandonedhouse_house.glb` | Asset pack | Abandoned House · Elbolilloduro · CC0 (the house exterior cut out in Blender, basement cut; DOOR_HQ.catalogue abandoned_house past the Haunted grounds) |
+
+### the winged bull of Babel's gate (2026-12-24) — Meshy AI (1)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| babel_guardian | `Assets/world/landmarks/babel/babel_guardian.glb` | Meshy AI | the winged bull of Babel's gate (2026-12-24) |
 
 ### THE FLORA FIELD: every small plant of the Retro Foliage kit (AFGameAssets) and the hand-painted flowers in one file on one sheet (bake-foliage.py); three-renderer.js grows it round the walker by climate (data.js ZONE_FLORA) — Asset pack (1)
 
@@ -4791,6 +4824,7 @@ These rows draw mondo's car pack (GGBot low-poly cars, Assets/vehicles/, `_CAR_P
 | vault | `Assets/world/props/meshy/Meshy_AI_a_bank_vault_0912231605_texture.glb` | Meshy AI | Meshy AI (mondo) |
 | vhs_player | `Assets/world/props/meshy/Meshy_AI_a_vhs_player_0922010233_texture.glb` | Meshy AI | Meshy AI (mondo) |
 | vhs_tape | `Assets/world/props/meshy/Meshy_AI_a_vhs_tape_0922010141_texture.glb` | Meshy AI | Meshy AI (mondo) |
+| vista_babel_tower_far (THE VISTAS, a far mountain) | `Assets/world/vistas/vista_babel_tower_far.glb` | Built by Claude in code (a bake tool writes the file) | THE VISTAS (2026-11-29): the far mountains outside a map, built by bake-vistas.py from open elevation surveys (Mapzen / AWS Terrain Tiles, SRTM, public domain: Licancabur, the Panamint Range, the Calico Mountains, Monument Valley, Fitz Roy, the San Gabriels); mesh thinned in code, colour sheet painted in code from the land's own slope, water flow and height. No pack picture. |
 | vista_cone (THE VISTAS, a far mountain) | `Assets/world/vistas/vista_cone.glb` | Built by Claude in code (a bake tool writes the file) | THE VISTAS (2026-11-29): the far mountains outside a map, built by bake-vistas.py from open elevation surveys (Mapzen / AWS Terrain Tiles, SRTM, public domain: Licancabur, the Panamint Range, the Calico Mountains, Monument Valley, Fitz Roy, the San Gabriels); mesh thinned in code, colour sheet painted in code from the land's own slope, water flow and height. No pack picture. |
 | vista_cruiser (THE VISTAS, a far mountain) | `Assets/world/vistas/vista_cruiser.glb` | Built by Claude in code (a bake tool writes the file) | THE VISTAS (2026-11-29): the far mountains outside a map, built by bake-vistas.py from open elevation surveys (Mapzen / AWS Terrain Tiles, SRTM, public domain: Licancabur, the Panamint Range, the Calico Mountains, Monument Valley, Fitz Roy, the San Gabriels); mesh thinned in code, colour sheet painted in code from the land's own slope, water flow and height. No pack picture. |
 | vista_front (THE VISTAS, a far mountain) | `Assets/world/vistas/vista_front.glb` | Built by Claude in code (a bake tool writes the file) | THE VISTAS (2026-11-29): the far mountains outside a map, built by bake-vistas.py from open elevation surveys (Mapzen / AWS Terrain Tiles, SRTM, public domain: Licancabur, the Panamint Range, the Calico Mountains, Monument Valley, Fitz Roy, the San Gabriels); mesh thinned in code, colour sheet painted in code from the land's own slope, water flow and height. No pack picture. |

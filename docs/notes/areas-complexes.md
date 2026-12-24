@@ -16639,9 +16639,25 @@ green) writes `giant_tree.glb` (39.5k wood + 36.3k leaf triangles) and `giant_tr
   walker; leaves and moss never. A row's `sunk: true` = its `y` is the height of the model's LOWEST point from the room's floor, whatever ground is there.
 - NEW MODELS: five by Meshy (`bug_*`: ant mound, cocoon, comb, curled leaf, lily pad), five in code (`giant_log`, `giant_grass_1/2`, `giant_fern`, `giant_web`: bake-giant-tree.py).
 - An insect's catalogue size is its `span`: a row's `h` does nothing on it (the tool turns `h` into `span` for such keys).
+- NOT YET: the way in is a closed glow until step 4 (trunk hall + nest); the anthill's own way down opens with it. No people, no fights: the bugs move in at step 6, when the
+  desert's old colony goes.
+
+## ANTARCTICA REBUILT, PLAN 4 (2026-12-24, owner side, thread "Rebuild Antarctica's visuals"; mondo picked "Build all of it" on the plan page)
+Room `site_prebuilt_antarctica_plots`, same 72 x 72 squares, same doors, landings, people and finds. Tool order: `node docs/plans/world-zones/draw-antarctica.js` (the plan + layout.json; never pipe it into `head`), then `node bake-antarctica.js`.
+- **THE ICE WALL is 70 m** (top 89.25): two tiers, rows 10-17 under, rows 10-12 over. The old walk is the ledge at 54.25, rows 13-16. Its look = Meshy slabs and towers (`ant_ice_slab`, `_ledge`, `ant_ice_tower`), `slab(kind, at, line, out, w, y0, h, proud)` in `districts/room.js`. The mass square behind a slab LEANS BACK from the square line (K in the wall's body), so the slab's face stands on the line itself and the neighbour square is whole. A tower's head stays under the ledge (it reaches in under the walk); towers block nothing of their own, their squares are solid ground.
+- **THE WINDOW** (squares 37-39, rows 10-12) looks from the ledge down on the ship. The lower north slabs stop under its floor.
+- **THE WALL RUNS ON** past both ends: `terrain.edges.w/e.hold: 40` (three-renderer.js, the edge land keeps the height of an edge higher than 40 m) + nine great slabs a side. `bare` now also works on a `snow` side: no pines.
+- **THE BLUE CANYON**: floor 3.5 m, 5 to 7 squares wide, two stairs (two squares wide), the Plank, the Ice Bridge and the Snow Bridge overhead; blue lamps with no body on the floor.
+- **THE SPACESHIP** (`ant_spaceship`, his own model, 68 m): a prop row's new `pose: [rx, ry, rz]` + `mid` (THE POSE, three-renderer.js) lays any model at any angle about its middle. Checked against the model's points: nothing under 8 m over the way to the Collar. The two hull vaults are gone; the Collar door did not move.
+- **THE SHORE**: the red icebreaker in a dock cut in the ice (`ant_icebreaker`), bergs, one with a way through two squares wide (`ant_iceberg_arch`), black peaks (`ant_black_peak`), seracs.
+- **AIR + SKY**: air kind `drift` (loose snow, knee high); `shell.sky.aurora: true` (THE AURORA, up at dusk with the night lamps); data.js `HQ_WORLD_CLOCK.lowSun` = a room's own noon height of the sun (24 degrees here).
+- Ground sheet `calm_glacier` (own picture, `Assets/world/terrain/calm/calm_glacier_2.png` + its compressed twin). The pads are packed snow with steel grating by the doors.
+
+
 - THE WAYS IN (step 4): the arch in the trunk (door `gate`) and the hole at the great mound's foot (door `hill`; the mound is `sunk` 4.15 m so its own hole stands on the ground).
 - THE BATTLE GRID (mondo 12-24): every solid thing stands on whole 3.5 m squares (1 x 1, 2 x 2, the great mound 5 x 5), moved there by the tool; `terrain.fieldOut` names them.
 - NOT YET: no people, no fights: the bugs move in at step 6, when the desert's old colony goes.
+- FIGHTS stand on the room's own ground: the sea row carries `field: true` (without it a room with a sea plane falls back to a made-up board). Checked 12-24 with a real fight at 30,-46.
 
 ## THE GIANT TREE, THE INSIDE (2026-12-24, step 4 of the Bug Colony's own zone; mondo picked "Yes, build the inside")
 - ROOM `site_prebuilt_fairy_forest_nest` (hub `bugs`): the hall in the trunk (hollow, a high way winding up the wood, a shaft in its floor) and the ant nest under it, y 42 at
@@ -16689,6 +16705,24 @@ green) writes `giant_tree.glb` (39.5k wood + 36.3k leaf triangles) and `giant_tr
 - `open: true` (not a closed box) because a box shell's own walls would hide the hull's curve. So `shell.suns` do nothing here: the light is `light_glow` props (the lamp grid, WebGPU).
 - THE MAIN DECK: same size, squares and arena picks. The four 3.5 m boxes are the same block rows as ghosts, with eight crates each and `dut_lashing` over them. Two boats, rope and barrels stand off the
   arena squares. THE CAPTAIN'S SKYLIGHT was at y 3 under the 7 m poop since the room was doubled (you came up inside the deck): y 7 now.
-- `find-softlocks.js` still names one crevice, one dip and eight slots below deck: the first two are the hold's floor beside cargo, the slots are the stairs' own edges; all are walked out of.
+- `find-softlocks.js` still names two crevices, one dip and eight slots below deck: the first three are floor beside cargo, the slots are the stairs' own edges; all are walked out of.
 - Memory (cloud Firefox, WebGPU, textures): the old rooms 118 / 122 / 89 MB one at a time, the whole ship 226 MB; draws a frame 151 / 163 / 106 against 452.
 - `links.natatorium_dutchman` was dead at both ends before this change; its Dutchman end names the new bilge.
+
+## BABEL, THE HOLLOW TOWER (2026-12-24, the Ley Line / Babel / Technoticlan rebuild, step 1; mondo picked "Yes, but the tower first")
+- Why: he agreed the area looked weak and asked for rebuilds that "fit neatly in the grid" (curves are fine). Plan + mock-ups + stand-in code: `/mnt/project-files/leyline-babel-rebuild/`.
+  Step 2 (Technoticlan) and step 3 (the Line) wait for his look at this one.
+- **THE TOWER** (`bake-babel.py`, numpy, no Blender: `python3 bake-babel.py <dir with the Horror_* sheets> <out>`; never pipe it into `head`): `babel_tower.glb` 0..130 m (two round terraces, the
+  drum of eleven tiers with real see-through arches, a ramp winding round it, a gate house in the west, the hall), `babel_crown.glb` (the unfinished top, stands at y 130), `babel_clouds.glb`,
+  `babel_kiln.glb` (7 x 7 squares), `babel_brick_stack.glb` (3 x 2), `babel_tower_far.glb` (the horizon's light copy, crown and clouds in it), + `babel_guardian.glb` (Meshy, the winged bull;
+  its sheet toned to the sand). The tints are baked into the models' OWN small sheet copies (the game ignores a prop's material colour); the originals are untouched.
+  Clouds = cards both sides by hand, material `ewcloud_*` (see-through, writes no depth, throws no shadow). R2 `Assets/world/landmarks/babel/`.
+- **THE GRID RULE**: `docs/areas/leylines/babel-foot.json` (written by the tool) = every square of the tower: walked at a whole level, or solid. A square a round wall touches is solid and wears a
+  plinth or a parapet. A round terrace needs FOUR squares (three leaves broken bits). `districts/T.js` lays them with `ctx.sq(x, y, h, solid, low)`; proof = a fight on terrace 1 with the move squares showing.
+- **THE SHEER SQUARES** (data.js hqTerrainCompile, `terrain.slope.cells.sheer`): in a room with own squares a step of over a metre stands ON the line between two squares (the field used to lean
+  half a square out, through the round walls). `cells.low` (a byte a square) = a model draws this square's floor: the ground under it is drawn at the room's floor, the walk and a fight read the true height.
+- **A FLIGHT OVER OWN SQUARES**: a `ramp` row's h0 / h1 are ADDED to the squares its ends touch: 0, 0 from a level 0 square to a level 4 one = a stair to the terrace. (0, 7 made it twice as steep and nobody could climb it.)
+- **IN A FIGHT** a prop with `woodUnder` (a walk-in giant) is never faded whole (its floor went with it): it is opened round the fighters by THE WINDOWED BLOCKERS.
+- **THE HOIST** in the hall: a bridge `mover` with `look: 'cage', wood: true`, 24 s up to the lookout at 130.2 m; four ghost walls keep you on it. Two hidden decks cross the gate's passage on both terraces.
+- **THE HORIZON**: data.js `HQ_VISTAS.weenies` `babel_tower_far` at world plot 33, 30.5, within 1,500 m, `hubs: ['desert', 'ley']` (new word: only these zones see it). It stands at the end of the Ley Line.
+- Residents, finds, doors and links as before; the old square tower, its ziggurat stairs and the old houses' places are gone from T.js.
