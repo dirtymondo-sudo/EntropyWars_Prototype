@@ -4291,7 +4291,7 @@
                change); the card only says RANDOM. The drawn id rides friendly-config as before, so both seats build the same
                board. Online is 4v4 — the squad was picked before the lobby. */
             /* THE ARENA SIZES (2026-10-17, mondo: "add 9x9, 10x10, and 11x11 maps ... an option to play 5v5"): the room's team size is
-               the host's squad (picked 4v4 or 5v5 on the squad desk, map.js _sqSetTeam) — 5v5 deals the 9×9 / 11×11 arenas, 4v4 the
+               the host's squad (always 5 since 12-24, map.js SQ_DEPLOY) — 5v5 deals the 9×9 / 11×11 arenas, 4v4 the
                10×10 / 12×12 ones (data.js hqArenaPvpPool, by GAME_MODES teamSize). The MAP list names each site once and the BOARD
                SIZE list picks its cut; either may stay Random. A guest whose squad is short of the room's size cannot lock in
                (_ewSquadAutoLock says so). Clash stays 4v4 on its stage. */

@@ -246,25 +246,10 @@
            lobby (online.js copies it to NET._squad at room-full and locks it in by itself — no builder, no lobby wait).
            Online is always 4v4 (a team under 4 cannot queue); VS CPU fields up to 4 (a smaller team plays NvN). The
            main menu drops the pick (_showTitlePage), so a squad never leaks into a later launch. */
-        /* THE ARENA SIZES (2026-10-17, mondo: "an option to play 5v5"): the desk's 4v4 / 5v5 switch sets how many cross (SQ_DEPLOY,
-           remembered in localStorage ew_sq_team). 5v5 plays the 9×9 / 11×11 arenas (VS CPU's SIZE field, the friendly room, the 5v5
-           Quick Play queue); 4v4 the 10×10 / 12×12 ones and every other board as before. A 5v5 squad needs 5 vessels, online or not. */
-        /* 5v5 THE DEFAULT (mondo 2026-12-16: "let's make 5v5 the PvP default"): the desk opens on 5v5; 4v4 stays one click away and a
-           desk the player set to 4v4 stays there (the stored '4') */
-        let SQ_DEPLOY = 5;
-        try { if (localStorage.getItem('ew_sq_team') === '4') SQ_DEPLOY = 4; } catch (e) {}
+        /* ALWAYS 5v5 (mondo 2026-12-24: "its all 5v5 so it shouldnt be an option or a button"): the desk's 4v4 / 5v5 switch is
+           gone; five cross, on the 9×9 / 11×11 arenas. A squad needs 5 vessels, online or not. */
+        const SQ_DEPLOY = 5;
         window._sqTeamSize = () => SQ_DEPLOY;
-        function _sqSetTeam(n) {
-            n = (n === 5) ? 5 : 4;
-            if (n === SQ_DEPLOY) return;
-            SQ_DEPLOY = n;
-            try { localStorage.setItem('ew_sq_team', String(n)); } catch (e) {}
-            try { playSfx('uiCursorMove'); } catch (e) {}
-            _sqRandomFit();   // THE RANDOM TEAM
-            _sqAheadRolls = []; _sqAheadFill();   // THE TEAM AHEAD, in the new size
-            _sqRender();
-            _sqRoomTeam();
-        }
         let _sqMode = 'online';   // 'online' | 'cpu'
         let _sqNext = 'hub';      // online: 'hub' | 'quickplay' | 'friendly'
         let _sqFocusId = null;    // the focused card's team id (keys + the new-team highlight)
@@ -340,7 +325,7 @@
         const _sqBodies = slots => slots.map(s => ({ race: s.race, gender: s.gender, appearance: s.appearance || null }));
         function _sqAheadOn() { try { return !window.EW_PERF_LOW && typeof ThreeRenderer !== 'undefined' && !!ThreeRenderer.teamRoom; } catch (e) { return false; } }
         function _sqAheadTake() {
-            _sqAheadRolls = _sqAheadRolls.filter(r => r.length === SQ_DEPLOY && !_sqGone(r).length);   // the 4v4 / 5v5 switch, the Demo switch
+            _sqAheadRolls = _sqAheadRolls.filter(r => r.length === SQ_DEPLOY && !_sqGone(r).length);   // the Demo switch
             if (!_sqAheadRolls.length) return null;
             let i = 0;
             try { i = Math.max(0, _sqAheadRolls.findIndex(r => ThreeRenderer.teamRoom.aheadHas(_sqBodies(r)))); } catch (e) {}
@@ -368,14 +353,7 @@
             } catch (e) { console.warn('[SQUAD] team ahead', e); }
         }
         window._sqRandomDrop = function () { _sqRandom = null; if (_sqFocusId === SQ_RANDOM_ID) _sqFocusId = null; };
-        /* THE ARENA SIZES switch with a roll on the desk: 5v5 adds one more random unit, 4v4 drops the last one */
-        function _sqRandomFit() {
-            if (!_sqRandom) return;
-            const s = _sqRandom.slots;
-            if (s.length > SQ_DEPLOY) _sqRandom.slots = s.slice(0, SQ_DEPLOY);
-            else if (s.length < SQ_DEPLOY) _sqRandom.slots = s.concat(_sqRandomMetas(SQ_DEPLOY - s.length, s.map(_sqRaceKey)).map(_sqRandomSlot));
-        }
-        function _sqNeed() { return (_sqMode === 'online' || SQ_DEPLOY === 5) ? SQ_DEPLOY : 1; }
+        function _sqNeed() { return SQ_DEPLOY; }
         /* ONE OF EACH (mondo, 2026-10-20: "disallow more than one of the same unit on a single team"): a unit is its race. A
            team saved before the rule is never touched — the desk flags it and will not deploy the same race twice (THE PICK
            refuses a second one); the forge (Edit) is where it gets fixed. */
@@ -543,11 +521,11 @@
             const kicker = document.getElementById('sqKicker'), sub = document.getElementById('sqSub'), count = document.getElementById('sqCount'), foot = document.getElementById('sqFoot');
             const online = _sqMode === 'online';
             /* THE ROOM (PvP demo lobby, 2026-11-11): the title bar's third line did not fit the bar (cut off, with a scrollbar)
-               online — the kicker carries the team size (it follows the 4v4 / 5v5 switch) and, from an invite link, the room
+               online — the kicker carries the team size and, from an invite link, the room
                being joined; the online sub line stays empty (styles-base.css hides an empty one) */
             const invite = online && _sqNext === 'invite' && window._ewInvite;
             if (kicker) kicker.textContent = online ? ('ONLINE PVP · ' + (invite ? 'JOINING ROOM ' + window._ewInvite : SQ_DEPLOY + 'V' + SQ_DEPLOY)) : 'PLAY VS CPU';
-            if (sub) sub.textContent = online ? '' : (SQ_DEPLOY === 5 ? 'Pick a team of 5, then pick the map (5v5 on the 9×9 and 11×11 arenas).' : 'Pick a team, then pick the map.');
+            if (sub) sub.textContent = online ? '' : 'Pick a team of 5, then pick the map.';
             const presets = _sqPresets();
             const max = (window.ProfileSystem && window.ProfileSystem.MAX_TEAM_PRESETS) || 20;
             const saved = _sqSavedCount();   // THE RANDOM TEAM is not a saved team
@@ -608,13 +586,11 @@
                 + `<div class="sq-plate-foot">`
                 + (gone.length ? `<span class="sq-card-warn">${_sqEsc(_sqGoneText(gone))} · Edit the team</span>`
                     : twice.length ? `<span class="sq-card-warn">${_sqEsc(_sqTwiceText(twice))} · Edit the team</span>`
-                    : locked ? `<span class="sq-card-warn">Needs ${SQ_DEPLOY} vessels to play ${SQ_DEPLOY === 5 ? '5v5' : 'online'}</span>`
+                    : locked ? `<span class="sq-card-warn">Needs ${SQ_DEPLOY} vessels to play</span>`
                     : over ? `<span class="sq-card-tag">Pick ${SQ_DEPLOY} of ${n}</span>`
                     : `<span class="sq-card-date${rnd ? '' : ' is-when'}">${rnd ? 'Not saved · Random again for another team' : when && !isNaN(when) ? 'Last used ' + when.toLocaleDateString() : 'Ready'}</span>`)
                 + `</div>`;
-            if (acts) acts.innerHTML = `<span class="sq-team-size" role="group" aria-label="Team size">`
-                + [4, 5].map(k => `<button class="sq-ghost sq-size-btn${SQ_DEPLOY === k ? ' is-on' : ''}" data-sq-team="${k}">${k}v${k}</button>`).join('') + `</span>`
-                + `<button class="sq-ghost" data-sq-random>Random</button>`
+            if (acts) acts.innerHTML = `<button class="sq-ghost" data-sq-random>Random</button>`
                 + `<button class="sq-ghost" data-sq-edit="${_sqEsc(t.id)}">Edit</button>`   // THE RANDOM TEAM, KEPT: a roll opens in the forge too
                 + (_sqSavedCount() < max ? `<button class="sq-ghost" data-sq-new>New Team</button>` : '')
                 + `<button class="sq-cta${locked ? '' : ' is-ready'}" data-sq-go${locked ? ' disabled' : ''}>Deploy</button>`;
@@ -1121,8 +1097,6 @@
             if (_sqDropOpen && !e.target.closest('#sqDrop')) _sqDropSet(false);
             const step = e.target.closest('[data-sq-step]');
             if (step) { _sqStep(parseInt(step.getAttribute('data-sq-step'), 10) || 1); return; }
-            const tsz = e.target.closest('[data-sq-team]');
-            if (tsz) { _sqSetTeam(parseInt(tsz.getAttribute('data-sq-team'), 10)); return; }   // THE ARENA SIZES: 4v4 / 5v5
             const ed = e.target.closest('[data-sq-edit]');
             if (ed) { _sqForge(ed.getAttribute('data-sq-edit')); return; }
             if (e.target.closest('[data-sq-new]')) { _sqForge(null); return; }
@@ -3377,7 +3351,7 @@
             const self = arm && arm.from === m.id;
             const cls = 'hq-pp-card' + (_hqPause.member === m.id ? ' sel' : '') + (v.down ? ' down' : '') + (arm ? (tgt ? ' tgt' : (self ? ' src' : ' dim')) : '') + (m.you ? ' you' : '');
             const shift = i < HQ_PARTY_RULES.shift ? 1 : 2;
-            return `<div class="${cls}" data-member="${_hqEsc(m.id)}" role="button" tabindex="0"${arm && !tgt ? ' aria-disabled="true"' : ''}>`
+            return `<div class="${cls}" data-member="${_hqEsc(m.id)}" role="button" tabindex="0"${arm ? '' : ' draggable="true"'}${arm && !tgt ? ' aria-disabled="true"' : ''}>`
                 + `<span class="hq-pp-face${po && po.kind === 'sprite' ? ' sprite' : ''}"${po ? ` style="background-image:url('${po.url}')"` : ''}>${v.down ? '<i class="hq-pp-downstamp">DOWN</i>' : ''}</span>`
                 + `<span class="hq-pp-id"><b>${_hqEsc(name)}${m.you ? ' <i class="hq-pp-you">YOU</i>' : ''}</b><i>${_hqPauseLvChip(m)}${_hqEsc(_hqPauseRaceLabel(m, u))}</i>`
                 + `<span class="hq-pp-vit"><span class="hq-pp-vbar hp"><i style="width:${(v.pct * 100).toFixed(1)}%"></i></span><em>HP ${v.hp} / ${v.hpMax}</em></span>`
@@ -3388,35 +3362,33 @@
                 + (arm ? '' : _hqPauseCardQuickHtml(m, rec, units, v, u))
                 + `</div>`;
         }
-        /* THE QUICK ACTIONS ON THE CARD (2026-09-20): swap · relieve · every heal spell the member can cast here · the potions in their
-           pockets (used on THEM at once) · the bag's potions (on them at once) · the sheet. A heal on ONE target arms the pick like the
-           sheet's USE; healAll / selfHeal cast at once. Every refused button says why in its title. */
+        /* THE CARD'S BUTTONS (2026-12-24, mondo: "i really dont like the swap and relieve button on every unit's card, can we simplify
+           that. and 'sheet' should be 'info'"): INFO, plus a heal spell or a potion ONLY while it can be used right now. SWAP = drag the
+           card onto another one (or an open slot); SWAP and RELIEVE as buttons stay on the member's own page. A heal on ONE target arms
+           the pick like the page's USE; healAll / selfHeal cast at once. */
         function _hqPauseCardQuickHtml(m, rec, units, v, u) {
             const id = _hqEsc(m.id);
-            let h = '<span class="hq-pp-quick">';
-            h += `<button class="hq-btn hq-btn-xs" data-party-act="swap:${id}" title="Trade slots — a shift change; slot 1 is THE LEAD, the one you walk the building as">⇄ SWAP</button>`;
-            h += m.you ? '' : `<button class="hq-btn hq-btn-xs danger" data-party-act="relieve:${id}" title="Off duty — back on call">RELIEVE</button>`;
+            let h = `<span class="hq-pp-quick"><button class="hq-btn hq-btn-xs sheet" data-member-sheet="${id}">INFO</button>`;
             /* the heal spells */
             const field = (typeof window.hqPartyFieldSpells === 'function') ? window.hqPartyFieldSpells(u, m) : [];
             field.slice(0, 4).forEach(sp => {
                 const targets = window.hqPartyFieldTargets(_hqProfile(), units, m.id, sp);
                 const can = !v.down && v.mp >= (sp.cost | 0) && targets.length;
-                const why = v.down ? 'DOWN' : v.mp < (sp.cost | 0) ? 'NOT ENOUGH MP' : !targets.length ? (sp.kind === 'revive' ? 'NOBODY IS DOWN' : 'EVERYONE IS FULL') : '';
-                h += `<button class="hq-btn hq-btn-xs heal" data-party-act="cast:${id}:${_hqEsc(sp.id)}"${can ? '' : ' disabled'} title="${_hqEsc(why || (sp.cost | 0) + ' MP · ' + (sp.kind === 'healAll' ? 'the whole party' : sp.kind === 'selfHeal' ? 'self' : sp.kind === 'revive' ? 'a down member' : 'pick a member'))}">♥ ${_hqEsc(String(sp.name || sp.id).toUpperCase())}${sp.kind === 'healAll' ? ' · ALL' : sp.kind === 'selfHeal' ? ' · SELF' : ''}</button>`;
+                if (!can) return;
+                h += `<button class="hq-btn hq-btn-xs heal" data-party-act="cast:${id}:${_hqEsc(sp.id)}" title="${_hqEsc((sp.cost | 0) + ' MP · ' + (sp.kind === 'healAll' ? 'the whole party' : sp.kind === 'selfHeal' ? 'self' : sp.kind === 'revive' ? 'a down member' : 'pick a member'))}">♥ ${_hqEsc(String(sp.name || sp.id).toUpperCase())}${sp.kind === 'healAll' ? ' · ALL' : sp.kind === 'selfHeal' ? ' · SELF' : ''}</button>`;
             });
             /* the pockets, on this member at once */
             const fi = (typeof window.hqPartyFieldItems === 'function') ? window.hqPartyFieldItems(m) : [];
             fi.forEach(it => {
-                const ok = _hqPauseItemOk(it.key, v), why = _hqPauseItemWhy(it.key, v);
-                h += `<button class="hq-btn hq-btn-xs item" data-party-act="itemon:${id}:${_hqEsc(it.key)}:${id}"${ok ? '' : ' disabled'} title="${_hqEsc(why || it.name + ' from their own pocket')}">${it.icon} ×${it.n}</button>`;
+                if (!_hqPauseItemOk(it.key, v)) return;
+                h += `<button class="hq-btn hq-btn-xs item" data-party-act="itemon:${id}:${_hqEsc(it.key)}:${id}" title="${_hqEsc(it.name + ' from their own pocket')}">${it.icon} ×${it.n}</button>`;
             });
             /* the bag, on this member at once */
             const bag = (typeof window.hqPartyBagItems === 'function') ? window.hqPartyBagItems(_hqProfile()) : [];
             bag.forEach(it => {
-                const ok = _hqPauseItemOk(it.key, v), why = _hqPauseItemWhy(it.key, v);
-                h += `<button class="hq-btn hq-btn-xs item bag" data-party-act="itemon:bag:${_hqEsc(it.key)}:${id}"${ok ? '' : ' disabled'} title="${_hqEsc(why || it.name + ' from THE BAG')}">${it.icon} BAG ×${it.n}</button>`;
+                if (!_hqPauseItemOk(it.key, v)) return;
+                h += `<button class="hq-btn hq-btn-xs item bag" data-party-act="itemon:bag:${_hqEsc(it.key)}:${id}" title="${_hqEsc(it.name + ' from THE BAG')}">${it.icon} BAG ×${it.n}</button>`;
             });
-            h += `<button class="hq-btn hq-btn-xs sheet" data-member-sheet="${id}" title="The full sheet">SHEET ▸</button>`;
             return h + '</span>';
         }
         /* can THIS item land on a member at these vitals? (the same rule data.js hqPartyUseItem applies) */
@@ -3503,11 +3475,11 @@
             if (!arm) return '';
             const from = rec.members.find(m => m.id === arm.from); const who = from ? _hqEsc(_hqMemberName(from)) : '';
             let what = '';
-            if (arm.kind === 'swap') what = `<b>⇄ SWAP</b><span>${who} TRADES SLOTS WITH… PICK A CARD (AN EMPTY SLOT MOVES THEM TO THE END OF THE ORDER)</span>`;
+            if (arm.kind === 'swap') what = `<b>⇄ SWAP</b><span>Pick who trades places with ${who}</span>`;
             else if (arm.kind === 'cast') what = `<b>♥ ${_hqEsc(arm.spell.name)}</b><span>${who} CASTS ON… PICK A CARD · ${arm.spell.cost | 0} MP</span>`;
             else if (arm.kind === 'item') what = `<b>${_hqEsc(arm.name)}</b><span>${arm.from === 'bag' ? 'FROM THE BAG, ON…' : who + ' HANDS IT TO…'} PICK A CARD</span>`;
             let extra = '';
-            if (arm.kind === 'swap') { const S = window.hqPartyShifts(_hqProfile()); if (S.members.length < HQ_PARTY_RULES.roster) extra = `<button class="hq-btn hq-btn-sm" data-party-act="swapto:end">TO THE END OF THE ORDER</button>`; }
+            if (arm.kind === 'swap') { const S = window.hqPartyShifts(_hqProfile()); if (S.members.length < HQ_PARTY_RULES.roster) extra = `<button class="hq-btn hq-btn-sm" data-party-act="swapto:end">MOVE TO LAST</button>`; }
             return `<div class="hq-pp-arm">${what}${extra}<button class="hq-btn hq-btn-sm" data-party-act="cancel">CANCEL</button></div>`;
         }
         function _hqPauseHeadHtml() {
@@ -3553,12 +3525,12 @@
                 for (let k = 0; k < R.shift; k++) {
                     const m = list[k];
                     if (m) h += _hqPauseCardHtml(m, base + k, rec, units, arm);
-                    else h += `<div class="hq-pp-empty"><b>OPEN SLOT</b><span>${base + k + 1 === 1 ? '' : 'ENLIST FROM ON CALL BELOW'}</span></div>`;
+                    else h += `<div class="hq-pp-empty"><b>OPEN SLOT</b></div>`;
                 }
                 return h + '</div>';
             };
             html += _hqPauseCaptivesHtml();   // STORY SPELL LEARNING step 4 (2026-11-25): the captives wait for a decision, on top
-            html += shiftHtml(R.labels.first, S.first, 0, 'SENT OUT FIRST · THE BOARD');
+            html += shiftHtml(R.labels.first, S.first, 0, 'SENT OUT FIRST · DRAG A CARD TO SWAP');
             html += shiftHtml(R.labels.second, S.second, R.shift, 'THE BENCH · ⇄ SWITCH IN AND OUT DURING THE FIGHT');
             /* ON CALL: every unlocked vessel not on the party */
             const oc = window.hqPartyOnCall(_hqProfile());
@@ -3571,7 +3543,7 @@
                     return `<div class="hq-pp-oc"><b>${_hqEsc(String(o.label).toUpperCase())}</b><span>${gs}</span></div>`;
                 }).join('') + `</div>`;
             }
-            html += `<p class="hq-panel-note">Click a member for the sheet — SWAP a slot (slot 1 is THE LEAD: whoever stands there is the one you walk the building as), RELIEVE them, or USE a heal spell or a potion on the party (FIELD MEDICINE: the caster's own MP, no board). Health carries between encounters; a member at 0 stays DOWN until a revive or THE COT in Medical (Room 1111), which rests the whole party for free. An EXIT (a loss) wakes the party treated.</p>`;
+            html += `<p class="hq-panel-note">Drag a card onto another to swap them (slot 1 is THE LEAD: whoever stands there is the one you walk the building as). INFO opens a member: their kit, SWAP and RELIEVE. When someone is hurt, the heal spells and potions that can help show on the cards (FIELD MEDICINE: the caster's own MP, no board). Health carries between encounters; a member at 0 stays DOWN until a revive or THE COT in Medical (Room 1111), which rests the whole party for free. An EXIT (a loss) wakes the party treated.</p>`;
             return html;
         }
         /* ══ STORY SPELL LEARNING, THE CAPTIVES (mondo 2026-11-25 — the plan's mock-up 2): each captive is KEEP IN THE PARTY (the old
@@ -4167,7 +4139,7 @@
                 const r = _hqPartyTx(p => window.hqPartySwap(p, arm.from, a === 'end' ? window.hqPartyRecord(p).members.length : a));
                 P.arm = null;
                 if (r && r.ok) {
-                    say(r.leadChanged ? `<b>SWAPPED</b> ${nameOf(r.lead)} IS THE LEAD — YOU WALK THE BUILDING AS THEM` : `<b>SWAPPED</b> THE ORDER IS THE SHIFT`); try { playSfx('uiButtonConfirm'); } catch (e) {}
+                    say(r.leadChanged ? `<b>SWAPPED</b> ${nameOf(r.lead)} IS THE LEAD — YOU WALK THE BUILDING AS THEM` : `<b>SWAPPED</b>`); try { playSfx('uiButtonConfirm'); } catch (e) {}
                     if (r.leadChanged) { try { if (typeof window._hqRefreshAvatar === 'function') window._hqRefreshAvatar(); } catch (e) {} }   // THE LEAD (2026-09-23): slot 1 is the walker — the rig swaps in place under the pause menu
                 }
                 else say(`<b>NO</b> ${r && r.reason === 'you' ? 'YOU LEAD THE FIRST SHIFT' : r && r.reason === 'down' ? 'A DOWN UNIT CANNOT LEAD — HEAL THEM FIRST' : 'THAT SWAP IS NOT ALLOWED'}`, true);
@@ -4477,12 +4449,12 @@
             if (gr) { const id = gr.getAttribute('data-lo-gear'); _hqPause.loGear = (_hqPause.loGear === id) ? null : id; _hqPause.keepScroll = true; try { playSfx('uiCursorMove'); } catch (err) {} _hqPauseRender(); return; }
             const lrow = e.target.closest('.hq-lo-row');
             if (lrow) { _hqLoDetail(lrow); return; }
-            /* THE QUICK ACTIONS (2026-09-20): SHEET ▸ on a card; a WALK-TO button (the cot, the dispensary) drops the menu and goes */
+            /* THE QUICK ACTIONS (2026-09-20): INFO on a card; a WALK-TO button (the cot, the dispensary) drops the menu and goes */
             const sheet = e.target.closest('[data-member-sheet]');
             if (sheet) { _hqPause.member = sheet.getAttribute('data-member-sheet'); _hqPause.arm = null; try { playSfx('uiButtonConfirm'); } catch (err) {} _hqPauseRender(); return; }
             const walk = e.target.closest('[data-pause-room]');
             if (walk) { const room = walk.getAttribute('data-pause-room'), at = walk.getAttribute('data-pause-at') || null; _hqPauseDrop(); _hqSuspended = false; window._hqDoAction({ room, at }); return; }
-            const mem = e.target.closest('[data-member]');
+            const mem = e.target.closest('[data-member]');   // the card itself opens INFO too
             if (mem) {
                 const id = mem.getAttribute('data-member');
                 const arm = _hqPause.arm;
@@ -4496,6 +4468,24 @@
             if (fn) { _hqPauseFn(fn.getAttribute('data-pause-fn')); return; }
             if (e.target.classList.contains('hq-pause-scrim')) window._hqClosePause();
         });
+        /* DRAG TO SWAP (2026-12-24): a party card dropped on another trades slots with it; on an open slot it goes to the end of the order */
+        let _hqPpDrag = null;
+        const _hqPpDropAt = (e) => { const c = _hqPpDrag && e.target.closest && e.target.closest('#hqPause .hq-pp-card, #hqPause .hq-pp-empty'); return (c && c.getAttribute('data-member') !== _hqPpDrag) ? c : null; };
+        const _hqPpDropMark = (c) => document.querySelectorAll('#hqPause .hq-pp-drop').forEach(x => { if (x !== c) x.classList.remove('hq-pp-drop'); });
+        document.addEventListener('dragstart', (e) => {
+            const c = _hqPause && !_hqPause.arm && e.target.closest && e.target.closest('#hqPause .hq-pp-card[draggable]'); if (!c) return;
+            _hqPpDrag = c.getAttribute('data-member');
+            try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', _hqPpDrag); } catch (err) {}
+            c.classList.add('hq-pp-drag');
+        });
+        document.addEventListener('dragover', (e) => { if (!_hqPpDrag) return; const c = _hqPpDropAt(e); _hqPpDropMark(c); if (c) { e.preventDefault(); c.classList.add('hq-pp-drop'); } });
+        document.addEventListener('drop', (e) => {
+            const c = _hqPpDropAt(e); if (!c || !_hqPause) return;
+            e.preventDefault();
+            _hqPause.arm = { kind: 'swap', from: _hqPpDrag }; _hqPpDrag = null; _hqPause.keepScroll = true;
+            _hqPartyAct('swapto:' + (c.getAttribute('data-member') || 'end'));
+        });
+        document.addEventListener('dragend', () => { _hqPpDrag = null; _hqPpDropMark(null); document.querySelectorAll('#hqPause .hq-pp-drag').forEach(x => x.classList.remove('hq-pp-drag')); });
         /* open a counter's panel without walking to it (the M key / the strip's DIRECTORY button; Q no longer opens DISPATCH, mondo 11-30) */
         function _hqOpenCounter(id) {
             const room = _hqRoom();
