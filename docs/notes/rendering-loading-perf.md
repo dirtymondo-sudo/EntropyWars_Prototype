@@ -6584,6 +6584,9 @@ shadow and mask variants: a second match in the cloud still made 58 in play.
 `createBindGroupLayout`, `createPipelineLayout`, `createRenderPipeline(Async)` are wrapped.
 - A shader text is named by its content; three's session-wide `NodeBuffer_<id>` names are renumbered per text, so the same look is
   the same text on every visit and for every object. Same text, layout or descriptor = the same GPU object handed over.
+- three lays the shared values (camera, fog, clock) out in the order their nodes were MADE this session, so another visit wrote the same
+  look in another order (30 of 41 looks a second visit made again). `_pbOrderSetup` gives them one fixed order: name, kind, age. Two
+  fresh browsers then asked for the very same pipelines (88 and 70, none of the 70 missing from the 88).
 - Every pipeline used goes to IndexedDB `ew_pipebook` with its maps (`b:<map>` fight, `w:<room>` walk) and the units that were there
   EVERY time. Oldest out over 1,600.
 - The shipped list: `Assets/data/pipe_book.json` on R2, written by `bake-pipe-book.js` (`--gather`, `--pack`, then `sync-zip.js --put`).

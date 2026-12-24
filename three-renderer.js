@@ -65613,6 +65613,36 @@ const ThreeRenderer = (function () {
         var ids = {}, n = 0;
         return s.replace(/\bNodeBuffer_(\d+)/g, function (all, d) { var k = ids[d]; if (k === undefined) k = ids[d] = n++; return 'NodeBuffer_' + k; });
     }
+    /* THE SAME TEXT EVERY VISIT, the order half: three lays the values every look shares (camera, fog, clock) out in the order their nodes
+       were MADE this session, so the same look read another way round after another menu (cloud: 30 of the 41 looks a second visit made
+       again differed by nothing else). Laid out by name, then kind, then age instead: the same values, the same bytes, one fixed order.
+       three asks the list to sort itself just before it names the group, so the list brings its own rule. */
+    function _pbUniSort(a, b) {
+        var x = a.name, y = b.name, ax = /^nodeUniform\d/.test(x), ay = /^nodeUniform\d/.test(y);
+        if (ax !== ay) return ax ? 1 : -1;
+        if (!ax && x !== y) return x < y ? -1 : 1;
+        var tx = String(a.nodeUniform.type), ty = String(b.nodeUniform.type);
+        return tx !== ty ? (tx < ty ? -1 : 1) : a.nodeUniform.node.id - b.nodeUniform.node.id;
+    }
+    function _pbUniListSort() { return Array.prototype.sort.call(this, _pbUniSort); }
+    function _pbOrderSetup(r) {
+        var N = r && r._nodes; if (_pbOff() || !_pBook.on || !N || typeof N._createNodeBuilder !== 'function' || N._ewPbOrder) return;
+        N._ewPbOrder = true;
+        var cnb = N._createNodeBuilder;
+        N._createNodeBuilder = function () {
+            var nb = cnb.apply(this, arguments), P = nb;
+            while (P && !Object.prototype.hasOwnProperty.call(P, '_getBindGroup')) P = Object.getPrototypeOf(P);
+            if (P && !P._ewPbOrder) {
+                P._ewPbOrder = true;
+                var gbg = P._getBindGroup;
+                P._getBindGroup = function (name, bindings) {
+                    for (var i = 0; i < bindings.length; i++) { var b = bindings[i]; if (b && b.isNodeUniformsGroup && b.uniforms && b.uniforms.sort !== _pbUniListSort) Object.defineProperty(b.uniforms, 'sort', { value: _pbUniListSort }); }
+                    return gbg.apply(this, arguments);
+                };
+            }
+            return nb;
+        };
+    }
     /* what is on screen now: the map + the units of a fight, or the walked room */
     function _pbWhere() {
         try {
@@ -66635,6 +66665,7 @@ const ThreeRenderer = (function () {
             try { _ewGpuUboSlab(r); } catch (e) { console.warn('[ThreeRenderer] node renderer: every piece keeps its own value buffer', e); }   // THE VALUES IN ONE BUFFER
             try { _ewGpuGeoSlab(r); } catch (e) { console.warn('[ThreeRenderer] node renderer: every shape keeps its own GPU buffers', e); }   // THE SHAPES IN A FEW BUFFERS
             _ewGpuInterleaveFix(r);
+            try { _pbOrderSetup(r); } catch (e) { console.warn('[ThreeRenderer] node renderer: the shared values keep their session order', e); }   // THE PIPELINE BOOK
             try { _ewKeepSetup(r); } catch (e) { console.warn('[ThreeRenderer] node renderer: the kept shaders failed', e); }
             try { _ewScSetup(r); } catch (e) { console.warn('[ThreeRenderer] node renderer: the shader cache failed', e); }
             try { _ewLateSetup(r); } catch (e) { console.warn('[ThreeRenderer] node renderer: the late look failed', e); }
