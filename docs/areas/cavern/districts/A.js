@@ -3,7 +3,7 @@
    BRIEF: a shining city of white terraces round THE SPIRE (P04-03), which is lit from inside and lights the city (the room's second big
    light). The upper city (level 4): the Gallery, the Upper Terrace, the Adit Terrace (where the Crystal Adit comes out). The Spire's
    terrace (2): the Lower Terrace and its canal, the Spire, the Lemuria Stair (Mount Shasta; the Woods' trail). The lower city (0): the Lake
-   (deep; the canal pours into it), the Plaza, the East Gate (Technoticlan), the Pier, the Inner Gate (Bay 3's door), the Admiral's Tunnel
+   (deep; the canal pours into it), the Plaza, the East Gate (Tenochtitlan), the Pier, the Inner Gate (Bay 3's door), the Admiral's Tunnel
    (Antarctica). Who lives here: crystal guardian, nordic, machine elves; the Loch Ness Monster in the lake.
    STANDS (first build): the Spire, columns along the paved ways, crystals, the fountain and benches of the Plaza, the telescope and
    lectern on the Upper Terrace, the old room's braziers and garden rings, the BATTLE marker, six bystanders with the old lines.

@@ -990,7 +990,7 @@
         {"n":"The Ant Road (label mine)","x":24,"y":36,"was":"P04-02"},
         {"n":"The Meadow (label mine)","x":25,"y":36,"was":"P05-02"}
       ]},
-    {"id":"leyZ","hub":"ley","zone":"Leylines","name":"Technoticlan","state":"moves","layer":"surface","x":28,"y":34,"w":5,"h":3,"shape":"block","count":15,"today":{"room":"site_prebuilt_gobekli_ancient","districts":["Z"],"at":[4,4]},
+    {"id":"leyZ","hub":"ley","zone":"Leylines","name":"Tenochtitlan","state":"moves","layer":"surface","x":28,"y":34,"w":5,"h":3,"shape":"block","count":15,"today":{"room":"site_prebuilt_gobekli_ancient","districts":["Z"],"at":[4,4]},
       "plots": [
         {"n":"The Garden Islets (label mine)","x":28,"y":34,"was":"P04-04"},
         {"n":"The Ball Court","x":29,"y":34,"was":"P05-04"},
@@ -2233,7 +2233,7 @@
     {"name":"the tube","from":"dR","to":"dK","kind":"ride","note":"a ride between stations, no plots"},
     {"name":"the tube","from":"dK","to":"dS","kind":"ride","note":"a ride between stations, no plots"},
     {"name":"the tube","from":"dS","to":"dP","kind":"ride","note":"a ride between stations, no plots"},
-    {"name":"the deep road to Technoticlan","from":"cavH","to":"leyZ","kind":"ride","note":"a ride between stations, no plots"},
+    {"name":"the deep road to Tenochtitlan","from":"cavH","to":"leyZ","kind":"ride","note":"a ride between stations, no plots"},
     {"name":"the sub","from":"deepS","to":"deepA","kind":"ride","note":"a ride between stations, no plots"},
     {"name":"the sub","from":"deepA","to":"deepT","kind":"ride","note":"a ride between stations, no plots"}
   ],

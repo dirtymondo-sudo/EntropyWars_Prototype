@@ -16731,9 +16731,17 @@ The same room id, `site_prebuilt_heaven_plots`; the height plan he liked on 11-2
 - Memory (cloud Firefox, WebGPU, textures): the old rooms 118 / 122 / 89 MB one at a time, the whole ship 226 MB; draws a frame 151 / 163 / 106 against 452.
 - `links.natatorium_dutchman` was dead at both ends before this change; its Dutchman end names the new bilge.
 
+## TENOCHTITLAN, THE NAME (2026-12-24; mondo: "techoticlan is a typo, not meant to be techno")
+- The city on the lake is **Tenochtitlan**, the real Aztec capital. "Technoticlan" was a misspelling that earlier threads read as "techno-Aztec". NO neon, screens,
+  holograms, gears or machines there. Older notes that say Technoticlan mean this place. Paint (red, turquoise, ochre), never light; fire is the only light.
+- Renamed everywhere a player reads it. THE IDS KEEP THE OLD SPELLING (`prebuilt_technoticlan`, `site_prebuilt_technoticlan_templecity`, link ids, `_NR_BUILDERS.technoticlan`).
+- Taken out: the glowing lines on the pyramid, the ball court and the Round Tower (`districts/Z.js`: painted bands now), the hologram, neon tubes, purple / teal floor and cyan fog
+  of the battle boards, the scenery's pulsing strips, the "neon and a firmware update" line in the site file.
+- Homes (data.js POINT_OF_ENTRY): Robot, Mech, Cyborg to Cyberpunk City (mondo 11-20: "future is for the cyberpunk city"), Super Sentai to Downtown (Hero Plaza). Quetzalcoatl stays.
+
 ## BABEL, THE HOLLOW TOWER (2026-12-24, the Ley Line / Babel / Technoticlan rebuild, step 1; mondo picked "Yes, but the tower first")
 - Why: he agreed the area looked weak and asked for rebuilds that "fit neatly in the grid" (curves are fine). Plan + mock-ups + stand-in code: `/mnt/project-files/leyline-babel-rebuild/`.
-  Step 2 (Technoticlan) and step 3 (the Line) wait for his look at this one.
+  Step 2 (Tenochtitlan) and step 3 (the Line) wait for his look at this one.
 - **THE TOWER** (`bake-babel.py`, numpy, no Blender: `python3 bake-babel.py <dir with the Horror_* sheets> <out>`; never pipe it into `head`): `babel_tower.glb` 0..130 m (two round terraces, the
   drum of eleven tiers with real see-through arches, a ramp winding round it, a gate house in the west, the hall), `babel_crown.glb` (the unfinished top, stands at y 130), `babel_clouds.glb`,
   `babel_kiln.glb` (7 x 7 squares), `babel_brick_stack.glb` (3 x 2), `babel_tower_far.glb` (the horizon's light copy, crown and clouds in it), + `babel_guardian.glb` (Meshy, the winged bull;

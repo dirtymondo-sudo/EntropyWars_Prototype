@@ -79,7 +79,7 @@ module.exports = {
         ['label', 111.5, 4, 'THE HIGH STONE', 'place'], ['label', 111.5, 5.2, 'open top · a board fits', 'note'], ['label', 118, 0.6, 'watch tower', 'note'],
         ['thin', [[140, 21, 0], [140, 26, 0], [136, 26, 0], [136, 30, 0]], { to: 'a secret: the last niche, south of the East Mouth' }], ['area', 134, 31, 138, 33, 'g', 0],
     ],
-    doors: [[0, 31, 'W', 'the Delta Causeway (to Giza)', 0], [30, 35, 'S', 'Bug Colony', 0], [143, 18, 'E', 'Babel + Technoticlan', 0]],
+    doors: [[0, 31, 'W', 'the Delta Causeway (to Giza)', 0], [30, 35, 'S', 'Bug Colony', 0], [143, 18, 'E', 'Babel + Tenochtitlan', 0]],
     landmarks: [
         { name: 'Göbekli Tepe (the tell)', at: [17, 16], tall: 5 }, { name: 'The Nexus ring', at: [90, 18], tall: 4 }, { name: 'The Niches', at: [53, 16], tall: 2 },
         { name: 'The Watch Tower', at: [117, 1], tall: 4 }, { name: 'The Lone Stone', at: [76, 10], tall: 3 }],

@@ -10,7 +10,7 @@ const DC = { K: '#ffb060', H: '#ffe060', A: '#70e8ff' };
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const WAYS = [   // [plot, side, label]
   ['P00-00', 'n', 'HELL · the Pit (cave_hell)'], ['P03-00', 'n', 'THE D.U.M.B. · Sub-Level 7 (cave_dumb)'], ['P05-00', 'e', 'THE SEWERS · the Old Workings (workings_oubliette)'], ['P05-00', 'n', 'DOOR HQ · the dungeon (hidden)'],
-  ['P05-03', 'e', 'THE MOUNTAINS · Mount Shasta (shasta_lemuria) + the Woods\' trail'], ['P05-04', 'e', 'TECHNOTICLAN (technoticlan_agartha)'], ['P05-05', 's', 'ANTARCTICA (antarctica_polar)'],
+  ['P05-03', 'e', 'THE MOUNTAINS · Mount Shasta (shasta_lemuria) + the Woods\' trail'], ['P05-04', 'e', 'TENOCHTITLAN (technoticlan_agartha)'], ['P05-05', 's', 'ANTARCTICA (antarctica_polar)'],
   ['P04-05', 's', 'BAY 3 · Agartha'], ['P02-05', 's', 'ANTARCTICA (hollow_byrd) + BAY 3 · Hollow'], ['P02-01', 'well', 'the Haunted House\'s cellar well'], ['P02-02', 'well', 'the Estate\'s well'] ];
 let o = '<svg xmlns="http://www.w3.org/2000/svg" width="' + (W + 2 * M + 130) + '" height="' + (H + 2 * M + 60) + '" font-family="Verdana, sans-serif"><rect width="100%" height="100%" fill="#14110f"/>';
 o += '<text x="' + M + '" y="48" fill="#fff" font-size="30" font-weight="bold">THE CAVERN · PLOT PLAN 2 · 6 x 6 plots (252 x 252 m)</text><text x="' + M + '" y="78" fill="#bbb" font-size="15">K The Cavern (dark, three tiers 4 / 8 / 12) · H Hollow Earth (open under the Inner Sun) · A Agartha (the crystal city, terraces 0 / 2 / 4). A number = the plot\'s level (1 = 1.75 m).</text>';
