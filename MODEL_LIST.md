@@ -25,7 +25,7 @@ Where each model STANDS (which map, room, spell) is MODEL_INDEX.md; this file is
 | MakeHuman parts, baked by Claude in Blender | yes (parts) | 20 |
 | mondo's own model | yes | 1 |
 | mondo's own model, texture by Meshy AI (Retexture on his UVs) | yes (mesh) | 2 |
-| Meshy AI | no | 1493 |
+| Meshy AI | no | 1501 |
 | Meshy AI, reworked by Claude | no | 46 |
 | Claude in Blender | no | 105 |
 | Claude in code (three.js, no file) | no | 116 |
@@ -3971,6 +3971,19 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | mil_m3 | `Assets/world/packs/bitsoft_military_vehicles/mil_m3.glb` | Asset pack | Military Vehicles · BitSoft (fab.com / itch.io / cgtrader) · bought by mondo; the readme's licence: personal and commercial use, no resale as an asset · each vehicle written out of the pack's one .blend as its own GLB by bake-military-pack.py (nose to +Z, wheels at y 0; meshes and pictures unchanged; rotors and the turret kept as their own nodes) |
 | mil_tree1 | `Assets/world/packs/bitsoft_military_vehicles/mil_tree1.glb` | Asset pack | Military Vehicles · BitSoft (fab.com / itch.io / cgtrader) · bought by mondo; the readme's licence: personal and commercial use, no resale as an asset · each vehicle written out of the pack's one .blend as its own GLB by bake-military-pack.py (nose to +Z, wheels at y 0; meshes and pictures unchanged; rotors and the turret kept as their own nodes) |
 | mil_tree2 | `Assets/world/packs/bitsoft_military_vehicles/mil_tree2.glb` | Asset pack | Military Vehicles · BitSoft (fab.com / itch.io / cgtrader) · bought by mondo; the readme's licence: personal and commercial use, no resale as an asset · each vehicle written out of the pack's one .blend as its own GLB by bake-military-pack.py (nose to +Z, wheels at y 0; meshes and pictures unchanged; rotors and the turret kept as their own nodes) |
+
+### Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology low poly, then fitted to whole battle squares; THE SEWERS REBUILT, mondo 2026-12-24 "Build all of it"; originals in project files sewers-rebuild/models/) — Meshy AI (8)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| sw_cistern_column | `Assets/world/props/meshy/sewers/sw_cistern_column.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology low poly, then fitted to whole battle squares; THE SEWERS REBUILT, mondo 2026-12-24 "Build all of it"; originals in project files sewers-rebuild/models/) |
+| sw_fatberg | `Assets/world/props/meshy/sewers/sw_fatberg.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology low poly, then fitted to whole battle squares; THE SEWERS REBUILT, mondo 2026-12-24 "Build all of it"; originals in project files sewers-rebuild/models/) |
+| sw_iron_ring | `Assets/world/props/meshy/sewers/sw_iron_ring.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology low poly, then fitted to whole battle squares; THE SEWERS REBUILT, mondo 2026-12-24 "Build all of it"; originals in project files sewers-rebuild/models/) |
+| sw_pipe_mouth | `Assets/world/props/meshy/sewers/sw_pipe_mouth.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology low poly, then fitted to whole battle squares; THE SEWERS REBUILT, mondo 2026-12-24 "Build all of it"; originals in project files sewers-rebuild/models/) |
+| sw_sluice | `Assets/world/props/meshy/sewers/sw_sluice.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology low poly, then fitted to whole battle squares; THE SEWERS REBUILT, mondo 2026-12-24 "Build all of it"; originals in project files sewers-rebuild/models/) |
+| sw_steel_tank | `Assets/world/props/meshy/sewers/sw_steel_tank.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology low poly, then fitted to whole battle squares; THE SEWERS REBUILT, mondo 2026-12-24 "Build all of it"; originals in project files sewers-rebuild/models/) |
+| sw_storm_pillar | `Assets/world/props/meshy/sewers/sw_storm_pillar.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology low poly, then fitted to whole battle squares; THE SEWERS REBUILT, mondo 2026-12-24 "Build all of it"; originals in project files sewers-rebuild/models/) |
+| sw_tunnel_rib | `Assets/world/props/meshy/sewers/sw_tunnel_rib.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology low poly, then fitted to whole battle squares; THE SEWERS REBUILT, mondo 2026-12-24 "Build all of it"; originals in project files sewers-rebuild/models/) |
 
 ### THE FROZEN SEA + PIRATES' COVE: the broken galleon's two halves, the cave, the clear ice (built in code from sheets already in the game), the two Great Berg halves (Meshy, cut to the squares) and the Kraken as it froze (the game's own, no bones); bake-cove-kit.py — Built by Claude in code (a bake tool writes the file) (7)
 

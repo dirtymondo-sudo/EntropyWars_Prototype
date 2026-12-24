@@ -113,10 +113,10 @@ exports.dress = (R, X) => {
     [[12, 31], [45, 31], [27, 20], [60, 26]].forEach(q => p('snow_heap', q[0], q[1]));
     p('canvas_tent', 24, 31, { face: 160 }); p('canvas_tent', 28, 31, { face: 200 }); p('campfire', 26, 32); p('snow_sled', 23, 33, { face: 40 }); near('wooden_barrel', 29, 32); near('fish_boxes', 27, 30); near('lantern_post', 25, 30);
     p('ice_fishing_hole', 26, 28); p('ice_fishing_hole', 23, 29);
-    [[16, 26], [17, 27], [19, 26], [18, 24], [33, 22], [35, 23]].forEach(q => near('ocean_penguin', q[0], q[1]));
+    [[16, 26], [17, 27], [19, 26], [18, 24], [33, 22], [34, 23]].forEach(q => near('ocean_penguin', q[0], q[1]));
     [[62, 20], [47, 26], [43, 2]].forEach(q => near('ocean_seal_resting', q[0], q[1]));
     P.push({ key: 'ocean_humpback', x: mx(6), z: mz(10), y: -2.2, hover: 0, swim: { r: 11, v: 1.1, bob: 0.8 } });
-    [[40, 11, 270], [30, 30, 200]].forEach(q => R.npc.push({ x: mx(q[0]), z: mz(q[1]), face: q[2], race: 'yeti' }));
+    [[40, 11, 270], [31, 32, 200]].forEach(q => R.npc.push({ x: mx(q[0]), z: mz(q[1]), face: q[2], race: 'yeti' }));
 };
 /* THE AIR: snow falling on all of it, loose snow blown low over the open floes and down the Crack */
 exports.air = R => [{ x0: R.gx(0), z0: R.gz(18), x1: R.gx(W), z1: R.gz(H), kind: 'drift', n: 520 }, { x0: R.gx(4), z0: R.gz(2), x1: R.gx(26), z1: R.gz(18), kind: 'drift', n: 260 }, { x0: R.gx(50), z0: R.gz(2), x1: R.gx(70), z1: R.gz(18), kind: 'drift', n: 260 }, { x0: R.gx(0), z0: R.gz(0), x1: R.gx(W), z1: R.gz(H), kind: 'snow', wind: 1.4 }];

@@ -114,7 +114,7 @@ exports.dress = (R, X) => {
     /* ── THE CAMP on the beach (the old camp's own things, and more of them) ── */
     p('canvas_tent', 23, 12, { face: 135 }); p('canvas_tent', 36, 13, { face: 225 }); p('canvas_tent', 38, 14, { face: 250 }); p('campfire', 23, 14); p('campfire', 36, 15);
     p('sea_chest', 25, 14, { face: 190 }); p('sea_chest', 33, 14, { face: 170 }); p('skull_pile', 22, 15); p('pirate_flag', 26, 16, { h: 5 }); p('pirate_flag', 33, 16, { h: 5 });
-    [[24, 16], [35, 16], [21, 15], [38, 16]].forEach(q => p('tiki_torch', q[0], q[1])); near('rope_coils', 27, 15); near('rope_coils', 32, 15); near('ship_anchor', 34, 13, { h: 1.6 });
+    [[24, 16], [35, 16], [21, 15], [37, 16]].forEach(q => p('tiki_torch', q[0], q[1])); near('rope_coils', 27, 15); near('rope_coils', 32, 15); near('ship_anchor', 34, 13, { h: 1.6 });
     [[29.2, 18.9, 30], [39.6, 18.6, 100], [21.2, 22.4, 60]].forEach(b => set('meshy_rowboat', b[0], b[1], { y: -0.1, face: b[2], sunk: true, noSeat: true }));
     /* ── THE PLANK TOWN: its walks on piles, four huts on stilts with ladders up ── */
     const pile = {}; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (c[y][x] === 'p') [[0, 0], [1, 0], [0, 1], [1, 1]].forEach(([a, b]) => { pile[(x + a) + ',' + (y + b)] = [x + a, y + b]; });
