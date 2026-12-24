@@ -17,7 +17,7 @@
 'use strict';
 const TORCH = 'cave_torch';
 /* the chambers: [name, x0, y0, x1, y1] (the plan's flats) */
-const CH = { camp: [26, 2, 33, 9], shelf: [2, 2, 9, 9], cross: [2, 14, 9, 21], grotto: [2, 26, 9, 33], mouth: [38, 26, 45, 33], oub: [50, 26, 57, 33] };
+const CH = { camp: [26, 2, 33, 9], shelf: [2, 2, 9, 9], cross: [2, 12, 23, 23], grotto: [2, 26, 9, 33], mouth: [38, 26, 45, 33], oub: [50, 26, 57, 33] };
 const FISSURE = [64, 16, 67, 19];
 /* the pits: the square the ladder lands in, and what is in it */
 const PITS = [[17, 8, 'bones'], [53, 3, 'bones'], [17, 32, 'nest'], [68, 5, 'nest'], [32, 17, 'crystal'], [68, 17, 'crystal'], [29, 32, 'camp'], [41, 3, 'squeeze'], [39, 17, 'sump']];
@@ -28,17 +28,19 @@ module.exports = {
         label: 'THE CAVERN',
         sub: 'THE LAST CAMP · THE CROSSROADS · THE OUBLIETTE · THE FISSURE · THE MOUTH OF HOLLOW EARTH',
         parti: 'A labyrinth of rock 40 metres deep: from the last camp at the top the passages split, climb, drop off cliffs and down waterfalls through six great chambers to the cells at the bottom; the Fissure breathes hot air from Hell, and the Mouth opens on the long way down to Hollow Earth.',
-        ceil: 3, ceilChamber: 6, tallChambers: { 'Chamber 0,1': 6, 'Chamber 3,2': 3 },   // the Crossroads is the great chamber: its roof stands 21 m over its floor
+        ceil: 3, ceilChamber: 6, tallChambers: { 'Chamber 0,1': 8, 'Chamber 3,2': 3 },   // the Crossroads is the great chamber: its roof stands 21 m over its floor
+        cave: { top: 0 },   // THE DUG CAVES (2026-12-24): the rock is one drawn model (cave-shell.js, bake-caves.py)
+        sumpAt: (x, y) => (x >= 66 && (y === 20 || y === 21 || (y >= 12 && y <= 15 && x >= 68))) ? 'lava' : null,
         ladderLook: 'ropeladder',   // mondo 11-20: rope ladders (two ropes, wooden rungs), the explorers' own
         spawn: [29, 4], spawnFace: 180,
-        mood: { light: 0xffb070, ambient: 0.14, hero: false },
+        mood: { light: 0xffd0a0, ambient: 0.5, hero: false },
         fallKey: 'swamp',   // mondo 11-20: the Cavern's falls murky (Hollow Earth keeps its blue water)
         /* THE SHEETS (mondo 11-20: "don't use the calm textures, use from the urban decay or horror pack"): every surface wears a horror-pack sheet
            (Screaming Brain Studios, `hz_<family>_<nn>`): the rock black and cracked, the floor dark cracked stone, the ledge faces rough brown */
-        tex: { floor: 'hz_stone_02', wall: 'hz_stone_01', dado: 'hz_stone_02', trim: 'hz_stone_01', ceiling: 'hz_stone_01', cliff: 'hz_stone_10', path: 'hz_floor_03',
+        tex: { floor: 'marble_2', wall: 'hz_stone_01', dado: 'hz_stone_02', trim: 'hz_stone_01', ceiling: 'hz_stone_01', cliff: 'hz_stone_10', path: 'hz_floor_03',
                genWall: 'hz_stone_01', roof: 'hz_stone_01', stalactite: 'hz_stone_02' },
         /* the paint: 1 the hot rock by the Fissure · 2 (spare) · 3 mud (the pits, the camp) · 4 mineral stone (the crystal pockets, the Shelf) */
-        pal: ['hz_stone_10', 'hz_stone_02', 'hz_floor_03', 'hz_stone_06'],
+        pal: ['marble_2', 'marble_2', 'dirt_2', 'marble_light'],
         plotNames: { '2,0': 'The Last Camp', '0,0': 'The Shelf', '0,1': 'The Crossroads', '0,2': 'The Grotto', '3,2': 'The Mouth', '4,2': 'The Oubliette', '5,1': 'The Fissure',
             '1,0': 'The High Gallery', '3,0': 'The Wet Run', '4,0': 'The Long Shelf', '5,0': 'The Hot Gallery', '1,1': 'The Narrows', '2,1': 'The Cliff Gallery', '3,1': 'The Knot',
             '4,1': 'The Falls', '1,2': 'The Low Gallery', '2,2': 'The Dead End', '5,2': 'The Drip' },
@@ -71,6 +73,14 @@ module.exports = {
         { at: [57, 30], side: 'e', id: 'dungeon', secret: true, label: 'A DRAUGHT', sub: 'THE WALL MOVES', action: { room: 'dungeon', at: 'oubliette' },   // THE OUBLIETTE (82): DOOR HQ's fourth cell
           desc: 'A draught along the back wall, and the back wall moves. On the other side the building keeps a cell it says is vacant.' },
     ],
+    /* THE PLACES' ROCK (bake-caves.py THEMES): each plot its own stone and light */
+    theme(ctx, x, y) {
+        if (x >= 2 && x <= 23 && y >= 12 && y <= 23) return x >= 20 && y >= 16 && y <= 17 && x > 23 ? 'slate' : 'hall';
+        for (const [px, py, what] of PITS) if (what === 'crystal' && Math.abs(x - px) <= 1 && Math.abs(y - py) <= 1 && ctx.lv(x, y) < ctx.lv(px, py) + 0.5) return 'crystal';
+        const p = ctx.plotOf(x, y), k = p ? p.bx + ',' + p.by : '';
+        return { '0,0': 'crystal', '1,0': 'flow', '2,0': 'flow', '3,0': 'slate', '4,0': 'slate', '5,0': 'basalt', '0,1': 'hall', '1,1': 'hall', '2,1': 'slate', '3,1': 'flow', '4,1': 'slate', '5,1': 'basalt',
+            '0,2': 'grotto', '1,2': 'grotto', '2,2': 'red', '3,2': 'jungle', '4,2': 'brick', '5,2': 'flow' }[k] || 'slate';
+    },
     /* THE PAINT: 0 the cave floor · 1 obsidian (the hot side) · 2 dungeon stone (the Oubliette) · 3 dirt (the pits, the camp) · 4 crystal */
     paint(ctx, x, y) {
         const p = ctx.plotOf(x, y); if (!p) return 0;
@@ -84,7 +94,7 @@ module.exports = {
         const at = (x, y, dy, color, intensity, dist, decay) => ({ x: ctx.gcx(x), y: ctx.r2(ctx.h(x, y) + dy), z: ctx.gcz(y), color, intensity, dist, decay });
         return [
             at(65, 17, 1.2, 0xff4a18, 1.6, 40, 1.4),     // THE FISSURE: Hell's red, out of the crack
-            at(6, 16, 5.5, 0xffa860, 1.1, 34, 1.5),      // THE CROSSROADS: the camp-fire glow round the Needle
+            at(18, 18, 9, 0xffa860, 1.2, 46, 1.4),      // THE CROSSROADS: the fires' glow round the Needle
             at(44, 33, 0.4, 0xfff0b0, 1.0, 30, 1.6),     // THE MOUTH: Hollow Earth's sun, from far below
             at(5, 4, 1.0, 0x7fd8ff, 0.8, 26, 1.6),       // THE SHELF: the crystals' cold light
         ];
@@ -92,51 +102,26 @@ module.exports = {
     dress(ctx) {
         const { r2, rnd, C } = ctx, PUT = (key, x, y, o) => { if (ctx.free(x, y)) ctx.P(key, x, y, o); }, DEC = (key, x, y, o) => { if (ctx.open(x, y)) ctx.dec(key, x, y, o); };
         const pick = a => a[Math.floor(rnd() * a.length)];
-        /* ── THE ROCK KIT: every wall foot of the labyrinth wears boulders (squashed domes half in the wall) and stalagmites (point up),
-           in four dark greys (obsidian by the Fissure); one `arch` row a plot. Drawn only: nothing here blocks a walk. ── */
-        const TINT = [0xffffff, 0xe6e2da, 0xf0ece4, 0xd6d2ca], HOTT = [0xffffff, 0xf0e0dc, 0xe0d4d0];   // near white: the horror sheet's own colour shows
-        for (let by = 0; by < ctx.H / ctx.N; by++) for (let bx = 0; bx < ctx.W / ctx.N; bx++) {
-            const hot = HOT.includes(bx + ',' + by), key = hot ? 'hz_stone_10' : 'hz_stone_02', ox = ctx.gx(bx * ctx.N) + ctx.N * C / 2, oz = ctx.gz(by * ctx.N) + ctx.N * C / 2, parts = [];
-            for (let y = by * ctx.N; y < (by + 1) * ctx.N; y++) for (let x = bx * ctx.N; x < (bx + 1) * ctx.N; x++) { if (!ctx.open(x, y)) continue;
-                ctx.rockSides(x, y).forEach(s => { if (rnd() > 0.9) return; const v = { n: [0, -1], s: [0, 1], w: [-1, 0], e: [1, 0] }[s], t = (rnd() - 0.5) * 2.6;
-                    const wx = ctx.gcx(x) - ox + v[0] * 1.75 + (v[0] ? 0 : t), wz = ctx.gcz(y) - oz + v[1] * 1.75 + (v[1] ? 0 : t), y0 = ctx.h(x, y), tn = hot ? pick(HOTT) : pick(TINT);
-                    /* the rock behind this face: a big piece only where it is two squares thick (a thin wall between two passages takes a small one, never pokes through) */
-                    const thick = !ctx.open(x + 2 * v[0], y + 2 * v[1]) && !ctx.wet(x + 2 * v[0], y + 2 * v[1]), k = thick ? rnd() : 0.6 + rnd() * 0.2;
-                    if (k < 0.3) { const r = 0.8 + rnd() * 1.1; parts.push({ s: 'dome', p: [r2(wx), y0, r2(wz)], r: r2(r), rz: r2(r * (0.7 + rnd() * 0.5)), h: r2(0.6 + rnd() * 1.6), seg: 7, rings: 3, key, tint: tn, uv: 2.5 }); }
-                    else if (k < 0.55 && thick) { /* a slumped mass of rock half out of the wall, over the walker's head */ const r = 1.5 + rnd() * 0.9; parts.push({ s: 'dome', p: [r2(wx + v[0] * 0.4), y0, r2(wz + v[1] * 0.4)], r: r2(r), rz: r2(r * (0.8 + rnd() * 0.4)), h: r2(2.2 + rnd() * 2.6), seg: 8, rings: 4, key, tint: tn, uv: 3 }); }
-                    else if (k < 0.8 || !thick) { const hh = 0.7 + rnd() * 2.2; parts.push({ s: 'cyl', p: [r2(wx - v[0] * 0.7), y0, r2(wz - v[1] * 0.7)], r: r2(0.16 + hh * 0.13), r2: 0.03, h: r2(hh), seg: 6, key, tint: tn, uv: 2.5 }); }
-                    else { /* a flowstone curtain up the wall, floor to roof (thick rock only) */ parts.push({ s: 'cyl', p: [r2(wx), y0, r2(wz)], r: r2(0.9 + rnd() * 0.5), r2: r2(0.45 + rnd() * 0.3), h: r2(ctx.ceil(x, y) - y0 + 0.2), seg: 7, key, tint: tn, uv: 3.5 }); } }); }
-            if (parts.length) ctx.feat({ k: 'arch', id: 'ug:cavern:rock:' + bx + '_' + by, x: r2(ox), z: r2(oz), rot: 0, base: 0, parts });
-        }
-        /* ── THE STALAGMITES (mondo 11-20: "you can't see how these other underground threads are doing stalagmites and just do that??"): the
-           Tunnel-Way's recipe (docs/areas/underground/tunnel-way/room.js, THE GREAT CHAMBER): a tall cone to a needle point in light stone, a
-           cluster of smaller points round its foot, its stalactite hanging over it nearly meeting it, and a stone inside it as its body (so you
-           walk round it). Two big ones in each chamber, a small one in a corner of each junction; bake-ug.js THE WALK CHECK keeps every way open. ── */
-        const TONE = [0xf0ece6, 0xe4e0d8, 0xffffff];
-        const stalagmite = (x, y, big) => { if (!ctx.free(x, y)) return false; const b = ctx.h(x, y), roof = ctx.ceil(x, y) - b, H0 = Math.min(roof - 1.2, big ? 5 + rnd() * 2.6 : 2.4 + rnd() * 1.4), R0 = big ? 1.05 + rnd() * 0.3 : 0.6 + rnd() * 0.2, parts = [];
-            if (H0 < 1.8) return false;
-            parts.push({ s: 'cyl', p: [0, 0, 0], r: r2(R0), r2: 0.1, h: r2(H0), seg: 9, key: 'hz_stone_07', tint: TONE[0], uv: 2.5 });
-            const sat = big ? [[1.1, 0.5, 0.48, 0.55], [-0.9, 0.8, 0.36, 0.45], [0.4, -1.1, 0.6, 0.6], [-0.8, -0.7, 0.25, 0.4], [1.3, -0.5, 0.2, 0.32]] : [[0.6, 0.3, 0.45, 0.35], [-0.5, -0.4, 0.3, 0.3]];
-            sat.forEach(([dx, dz, f, r]) => parts.push({ s: 'cyl', p: [dx, 0, dz], r, r2: 0.05, h: r2(H0 * f), seg: 7, key: 'hz_stone_07', tint: TONE[Math.floor(rnd() * 3)], uv: 2 }));
-            const drop = Math.min(roof - H0 - 0.4, big ? 3.2 : 1.8); if (drop > 0.6) parts.push({ s: 'cyl', p: [0, r2(roof - drop), 0], r: 0.1, r2: r2(big ? 1.0 : 0.6), h: r2(drop), seg: 8, key: 'hz_stone_02', tint: 0xe4e0d8, uv: 2 });   // its stalactite
-            ctx.feat({ k: 'arch', id: 'ug:cavern:stalagmite:' + x + '_' + y, x: ctx.gcx(x), z: ctx.gcz(y), rot: 0, base: b, parts });
-            ctx.P('sarsen', x, y, { h: r2(Math.min(2.6, H0 * 0.5)), face: Math.round(rnd() * 360) });   // its body, inside the drawn cone
-            return true; };
-        const CHS = [[26, 2, 33, 9], [2, 2, 9, 9], [2, 14, 9, 21], [2, 26, 9, 33], [38, 26, 45, 33], [50, 26, 57, 33]];
+        /* ── THE STALAGMITES: dripstone on its own square, drawn with the rock (bake-caves.py), its stalactite over it ── */
+        const stalagmite = (x, y, big) => { if (!ctx.free(x, y)) return false; const roof = ctx.ceil(x, y) - ctx.h(x, y), h = r2(Math.min(roof - 1.2, big ? 4.5 + rnd() * 3 : 2 + rnd() * 1.4)); if (h < 1.5) return false;
+            ctx.fill(x, y); ctx.extras.push({ t: 'mite', x: ctx.gcx(x), z: ctx.gcz(y), y: ctx.h(x, y), h, r: r2(big ? 1.35 : 0.9) }); return true; };
+        const CHS = [[26, 2, 33, 9], [2, 2, 9, 9], [2, 26, 9, 33], [38, 26, 45, 33], [50, 26, 57, 33]];
         CHS.forEach(([x0, y0, x1, y1]) => { const c = ctx.walled(x0, y0, x1, y1, 2).filter(([x, y]) => (x === x0 || x === x1) && (y === y0 || y === y1)); let n = 0;
             for (const [x, y] of c.sort(() => rnd() - 0.5)) { if (n >= 2) break; if (stalagmite(x, y, true)) n++; } });
         for (let by = 0; by < 3; by++) for (let bx = 0; bx < 6; bx++) { const x0 = bx * 12 + 4, y0 = by * 12 + 4; if (CHS.some(r => r[0] <= x0 && r[2] >= x0 && r[1] <= y0 && r[3] >= y0)) continue;
             const c = ctx.walled(x0, y0, x0 + 3, y0 + 3, 2).filter(([x, y]) => (x === x0 || x === x0 + 3) && (y === y0 || y === y0 + 3)).sort(() => rnd() - 0.5);
             for (const [x, y] of c) if (stalagmite(x, y, false)) break; }
-        /* ── THE CROSSROADS: THE NEEDLE (the plan's landmark at 6,18), a column of dripstone floor to roof in the great chamber ── */
-        { const x = 6, y = 18, top = ctx.ceil(x, y) - ctx.h(x, y), b = ctx.h(x, y); ctx.taken.add(x + ',' + y);
-          ctx.feat({ k: 'arch', id: 'ug:cavern:needle', x: ctx.gcx(x), z: ctx.gcz(y), rot: 0, base: b, parts: [
-              { s: 'cyl', p: [0, 0, 0], r: 1.6, r2: 0.45, h: r2(top * 0.6), seg: 9, key: 'hz_stone_07', tint: 0xbcb6a8, uv: 3 }, { s: 'cyl', p: [0, r2(top * 0.55), 0], r: 0.4, r2: 1.6, h: r2(top * 0.45 + 0.2), seg: 9, key: 'hz_stone_07', tint: 0xb0aa9c, uv: 3 },
-              { s: 'dome', p: [0, 0, 0], r: 2.4, h: 0.8, seg: 10, rings: 3, key: 'hz_stone_07', tint: 0x9e9888, uv: 3 }, { s: 'cyl', p: [1.5, 0, 0.9], r: 0.5, r2: 0.04, h: 2.6, seg: 6, key: 'hz_stone_07', tint: 0xb0aa9c }, { s: 'cyl', p: [-1.2, 0, -1.4], r: 0.4, r2: 0.04, h: 1.9, seg: 6, key: 'hz_stone_07', tint: 0xbcb6a8 } ] });
-          ctx.feat({ k: 'wall', x0: r2(ctx.gcx(x) - 1), z0: ctx.gcz(y), x1: r2(ctx.gcx(x) + 1), z1: ctx.gcz(y), h: 3, t: 2, ghost: true }); }
-        PUT('signpost', 4, 15, { face: 135 }); PUT('brazier', 3, 20); PUT('brazier', 9, 15);
-        DEC('cnd_clump_5', 7, 20); DEC('cnd_clump_4', 4, 17); DEC('skull', 7, 20); DEC('cave_stone', 8, 21); DEC('cave_stone', 2, 14);
-        PUT('menhir', 2, 21, { face: 30 }); PUT('ocean_rock_5', 9, 21, { face: 120 }); PUT('cave_stone', 2, 14, { face: 300 }); PUT('cave_stone', 9, 17, { face: 10 });
+        /* ── THE CROSSROADS (12-24): one hall of 22 x 12 squares under a 40 m roof: THE NEEDLE (dripstone floor to roof on 3 x 3 squares), a pool with
+           a fall out of the south wall, the old signpost, the people round their fires ── */
+        for (let y = 17; y <= 19; y++) for (let x = 12; x <= 14; x++) ctx.fill(x, y);
+        ctx.extras.push({ t: 'needle', x: ctx.gcx(13), z: ctx.gcz(18), y: ctx.h(13, 18), r: 5 });
+        ctx.extras.push({ t: 'spring', x: ctx.gx(5), z: ctx.gcz(22), y: r2(ctx.h(8, 20) - 0.35), up: 19, dir: [0, 1], w: 4.2 });
+        [[2, 13], [23, 13], [22, 22], [9, 23], [23, 19]].forEach(([x, y]) => stalagmite(x, y, true)); [[7, 14], [20, 21], [13, 22]].forEach(([x, y]) => stalagmite(x, y, false));
+        PUT('signpost', 10, 16, { face: 135 }); PUT('brazier', 10, 20); PUT('brazier', 16, 16); PUT('brazier', 21, 15); PUT('campfire', 17, 20, { noLight: true });
+        [[8, 20], [8, 22], [2, 19], [7, 19], [4, 19]].forEach(([x, y]) => { DEC('woods_glowcap', x, y, { h: 1.2 }); DEC('mushroom2', x, y); DEC('woods_glowcap', x, y); });
+        [[9, 12], [11, 12], [13, 12], [15, 12]].forEach(([x, y], i) => PUT(i % 2 ? 'crystal_cluster' : 'meshy_crystal_shards', x, y, { h: i % 2 ? 2.2 : 2.8, face: i * 70 }));
+        DEC('cnd_clump_5', 11, 20); DEC('cnd_clump_4', 15, 17); DEC('skull', 11, 20); DEC('skull', 18, 14); DEC('firewood_stack', 18, 21); DEC('sleeping_bag', 16, 21); DEC('backpack', 18, 19);
+        PUT('menhir', 19, 13, { face: 30 }); PUT('cave_stone', 2, 16, { face: 300 }); PUT('cave_stone', 16, 23, { face: 10 }); PUT('ocean_rock_5', 21, 23, { face: 120 });
         PUT('cave_stone', 9, 9, { face: 30 }); PUT('ocean_rock_5', 2, 33, { face: 80 }); PUT('ore_heap', 45, 27, { face: 0 }); PUT('cave_stone', 57, 33, { face: 250 });
         /* ── THE LAST CAMP: the explorers' camp at the top, by the rope up; nobody in it ── */
         PUT('canvas_tent', 27, 3, { face: 160 }); PUT('canvas_tent', 32, 3, { face: 200 });
@@ -160,7 +145,7 @@ module.exports = {
         DEC('hw_body', 55, 32); DEC('skull_pile', 51, 30); DEC('skull', 54, 29); DEC('hw_part_3', 52, 33); DEC('cnd_clump_5', 53, 31); DEC('hw_candles', 57, 33);
         DEC('rat', 51, 28); DEC('rat', 56, 29); DEC('psx_cobweb_1', 57, 26); DEC('psx_cobweb_2', 50, 33);
         /* ── THE FISSURE: the hot rock; braziers someone keeps lit, and the crack to Hell ── */
-        PUT('brazier', 67, 19); PUT('brazier', 64, 19); DEC('skull', 66, 18); DEC('hw_stone_2', 67, 16); PUT('stone_altar', 66, 17, { face: 0 });
+        PUT('brazier', 64, 19); DEC('skull', 66, 18); DEC('hw_stone_2', 67, 16); PUT('stone_altar', 66, 17, { face: 0 });
         /* ── THE PITS ── */
         PITS.forEach(([px, py, what]) => { const sq = ctx.squares(px - 1, py - 1, px + 1, py + 1).filter(([x, y]) => ctx.lv(x, y) === ctx.lv(px, py) && !(x === px && y === py));
             const at = i => sq[i % Math.max(1, sq.length)] || [px, py];
@@ -182,7 +167,7 @@ module.exports = {
         for (let i = 0; i < 110 && walls.length; i++) { const [x, y] = walls[Math.floor(rnd() * walls.length)], k = rnd();
             DEC(k < 0.25 ? 'cave_stone' : k < 0.4 ? 'psx_cobweb_1' : k < 0.48 ? 'hw_web' : k < 0.56 ? 'skull' : k < 0.62 ? 'femur' : k < 0.7 ? 'rat' : k < 0.76 ? 'spider' : k < 0.84 ? 'hw_stone_2' : k < 0.9 ? 'mushroom2' : k < 0.93 ? 'psx_flashlight_1' : 'ocean_rock_5', x, y); }
         /* ── the bats, high in the big chambers ── */
-        [[30, 8], [5, 19], [8, 14], [42, 30], [55, 30], [3, 3]].forEach(([x, y], i) => DEC(['bat_black', 'bat_brown', 'bat_grey'][i % 3], x, y, { y: r2(ctx.ceil(x, y) - 1.5) }));
+        [[30, 8], [10, 18], [16, 14], [42, 30], [55, 30], [3, 3]].forEach(([x, y], i) => DEC(['bat_black', 'bat_brown', 'bat_grey'][i % 3], x, y, { y: r2(ctx.ceil(x, y) - 1.5) }));
     },
     people(ctx) {
         ctx.npc('gnome', 5, 15, 180); ctx.npc('mole man', 8, 19, 270); ctx.npc('goblin', 3, 18, 90);

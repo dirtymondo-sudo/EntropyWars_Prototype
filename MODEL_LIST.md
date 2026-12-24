@@ -29,7 +29,7 @@ Where each model STANDS (which map, room, spell) is MODEL_INDEX.md; this file is
 | Meshy AI, reworked by Claude | no | 46 |
 | Claude in Blender | no | 105 |
 | Claude in code (three.js, no file) | no | 116 |
-| Built by Claude in code (a bake tool writes the file) | no (pack bark picture) | 78 |
+| Built by Claude in code (a bake tool writes the file) | no (pack bark picture) | 79 |
 | Motion capture (real actors), cut into loops by Claude | yes (motion) | 2 |
 | **UNSORTED** (no SOURCES row yet) | ? | 7 |
 
@@ -4308,6 +4308,12 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | catalogue key | file (R2 bucket path) | made by | source |
 | --- | --- | --- | --- |
 | car_sedan_bot | `Assets/world/vehicles/sedan_bot/ew_sedan_bot_f.glb` | Meshy AI | Meshy image-to-3D, cut into panels + rigged core (bake-sedan-bot.py) |
+
+### THE DUG CAVES (2026-12-24): the rock, floors and dripstone of the Cavern and the tunnels, built in code by bake-caves.py — Built by Claude in code (a bake tool writes the file) (1)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| cave_cavern | `Assets/world/landmarks/caves/cave_cavern.glb` | Built by Claude in code (a bake tool writes the file) | THE DUG CAVES (2026-12-24): the rock, floors and dripstone of the Cavern and the tunnels, built in code by bake-caves.py |
 
 ### Meshy AI parts (the cutscene's AV cart, a new wood-cased TV, the haunted remote) put together by Claude in code (project files cursed-tv/models/assemble.mjs): the casters split off the cart so each wheel spins, rabbit ears + power cable built in code; no bones, the rig is three-renderer.js THE CURSED TV (2026-11-17) — Meshy AI, reworked by Claude (1)
 

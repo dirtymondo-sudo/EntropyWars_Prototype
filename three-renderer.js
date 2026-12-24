@@ -69013,6 +69013,9 @@ const ThreeRenderer = (function () {
     /* one square, asked once: 2 = water, 1 = wall / building / cliff / outside the room, 0 = open ground */
     function _hqMmAsk(i, j) {
         var cx = (i + 0.5) * HQMM_SQ, cz = (j + 0.5) * HQMM_SQ, q = HQMM_SQ / 4, solid = 0;
+        /* THE DUG CAVES (2026-12-24): a square the room itself calls rock (`terrain.fieldOut`, bit 4) is a wall, whatever ground or water lies under the drawn stone */
+        var fo = _hmm.fo; if (!fo || fo.r !== _hq.room) { fo = _hmm.fo = { r: _hq.room, f: null }; try { fo.f = typeof hqFieldOutOf === 'function' ? hqFieldOutOf(_hq.room) : null; } catch (e0) {} }
+        if (fo.f && fo.f(cx, cz) & 4) return 1;
         try { if (_hq.terrain && typeof hqTerrainFluidAt === 'function' && hqTerrainFluidAt(_hq.terrain, cx, cz)) return 2; } catch (e) {}
         for (var s = 0; s < 4; s++) {
             var x = cx + ((s & 1) ? q : -q), z = cz + ((s & 2) ? q : -q);
@@ -92425,7 +92428,7 @@ const ThreeRenderer = (function () {
             var a = (+f.face || 0) * Math.PI / 180, dx = Math.sin(a), dz = -Math.cos(a), px = -dz, pz = dx, w = (+f.w > 0 ? +f.w : 3.5) * 0.96;
             /* the water above and below the lip (a square's worth each way), else the ground */
             var up = hqTerrainFluidAt(info, f.x - dx * 1.75, f.z - dz * 1.75), dn = hqTerrainFluidAt(info, f.x + dx * 1.75, f.z + dz * 1.75);
-            var y0 = (up && isFinite(up.y)) ? up.y : isFinite(f.y0) ? +f.y0 : hqTerrainHeight(info, f.x - dx * 1.75, f.z - dz * 1.75);
+            var y0 = (up && isFinite(up.y) && !(isFinite(f.y0) && +f.y0 > up.y + 2)) ? up.y : isFinite(f.y0) ? +f.y0 : hqTerrainHeight(info, f.x - dx * 1.75, f.z - dz * 1.75);
             var y1 = (dn && isFinite(dn.y) && dn.y < y0 - 0.3) ? dn.y : isFinite(f.y1) ? +f.y1 : hqTerrainHeight(info, f.x + dx * 1.75, f.z + dz * 1.75);
             var h = y0 - y1; if (!(h > 0.4)) return;
             var key = f.key || (up && up.key) || 'water'; if (key === 'deep_water') key = 'water';

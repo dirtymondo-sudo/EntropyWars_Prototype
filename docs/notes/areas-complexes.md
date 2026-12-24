@@ -16830,3 +16830,23 @@ The whole Ley Line of the approved height plan stands now (the pilot's west half
 - Checked: every named place reached by the walker (stair landing, both shrines, court, star tower, houses, gardens, both causeways); fights with the move squares showing on the plaza, on the stair and on the pyramid's top.
   find-softlocks still lists 4 small traps, all in Babel's half and older than this. The great stair's side-wall squares follow the stair's height (else the stair's edge reads as a 14 m crevice).
 - Perf (cloud, WebGPU, plaza, one run each, about 30 % noise): 53.8 FPS before, 45.4 after; pictures 280 MB before, 312 MB after.
+
+## THE DUG CAVES (2026-12-24, the Cavern / Agartha / tunnels rebuild, part 2; mondo picked "Yes, build all of it")
+The Cavern's box walls are gone: the rock, floors, cliffs and roof are ONE drawn model a room, dug round the approved plan's squares. Every square, level, ladder, door, link, person and find stays
+(but the Crossroads, opened to 22 x 12 squares under a 40 m roof, and one 2-square pool alcove behind its pool, now rock).
+- **THE STEPS** (always all three, in this order): `node bake-ug.js cavern --cells` (writes `docs/areas/cavern/caves/cavern.json`: squares, levels, roof heights, themes, lamps, set pieces) ->
+  `python3 bake-caves.py cavern <out dir>` (writes `cave_cavern.glb` + `caves/cavern.out.json`) -> `node bake-ug.js cavern` (the room). The catalogue row's `h` = the `h` the .py prints. GLB on R2:
+  `Assets/world/landmarks/caves/`, then its optimized copy (RULE #1f), then `node bake-map.js <room>`.
+- **THE HOOK**: a design file's `room.cave` turns it on in `bake-ug.js` (no `space` rows, no roof block, no `gen`); `docs/areas/cavern/cave-shell.js` is the shared half. The design gives `theme(ctx, x, y)`
+  (a name of `THEMES` in bake-caves.py: rock, floor, light, dripstone, dress), `ctx.extras` (`mite`, `needle`, `spring`), `room.sumpAt` (which liquid a pool holds).
+- **THE GRID**: walls stand 0.9 m or more OUTSIDE the open squares, floors are flat and whole, a dripstone fills its own square (the Needle 3 x 3). `terrain.fieldOut` 7 = rock (bit 4: the small map draws
+  it as a wall), 3 = filled. In the data the rock squares stand 100 m high, so the walker, the people and find-softlocks all read them as walls.
+- **WHAT BIT**: a face stands SHEER on its square's line here, so a ladder is 0.2 m off the line and names its `head` (data.js hqTerrainClimbs), else it leads nowhere (find-softlocks caught 9 traps); a
+  pool is ONE `stream` row with `rects` (whole squares, run on under the rock beside it: data.js hqFluidGrid) over a FLAT square, its carve makes the shore; streams here need `absY`.
+- **THE PLACES** of the Cavern: the Last Camp red, the west chamber crystal, the ledges slate, the Crossroads a high hall of flowstone + glow-worms, the Fissure basalt with lava (the game's own), the Grotto
+  green, the Mouth of Hollow Earth warm jungle light, the Oubliette brick.
+- **THE LONG + WEST TUNNELS** (same squares, levels, doors, links; `bake-underground.js` has the same hook, the design's `cave: '<key>'` + `theme(ctx, x, y)`): `node bake-underground.js long-tunnel --cells`,
+  `python3 bake-caves.py long <out dir>`, `node bake-underground.js long-tunnel` (`west-tunnel` / `west`). The theme goes by plot, so each stretch has its own rock and light. The ant Nest's door
+  (`link_nest_long`, the giant tree's bottom) keeps its square. The old `cyl` rock pillars are drawn dripstones on their squares.
+- **THE SOUTH SHAFT** (`node bake-ug.js shaft --cells`, `python3 bake-caves.py shaft <out dir>`, `node bake-ug.js shaft`): only its rock and light are new. `room.cave` there says `sky` (no roof: a well, open at the top),
+  `ownFloor` (the room keeps drawing its own floors, stages and ledges) and `bands` (stone by height: red basalt at the warm foot, dark slate over it, ice at the top).
