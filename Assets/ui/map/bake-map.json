@@ -683,11 +683,11 @@
   "id": "site_prebuilt_hollow_earth_ug_agartha",
   "nx": 60,
   "nz": 48,
-  "h0": 0,
-  "hs": 0.33,
-  "v": "05777ae950",
-  "bytes": 611,
-  "s": "2.4"
+  "h0": 6.25,
+  "hs": 0.25,
+  "v": "636fcd14d6",
+  "bytes": 789,
+  "s": "0.4"
  },
  "site_prebuilt_hollow_earth_ug_hyperbolea": {
   "id": "site_prebuilt_hollow_earth_ug_hyperbolea",
