@@ -86870,6 +86870,8 @@ const ThreeRenderer = (function () {
         /* THE FLORIDA PACK'S PALM (2026-11-30): its fronds are flat cards seen from both sides; from under the crown every card is a back face, lit by
            the ambient alone, and the whole crown read as a black cut-out against the sky. The frond's own picture lights it a little from within. */
         if (tex && !sm.emissiveMap && /Florida_\w*PalmFrond/i.test(sm.name || '')) { lm.emissive = new THREE.Color(0xffffff); lm.emissiveMap = tex; lm.emissiveIntensity = 0.34; }
+        /* THE GIANT TREE (2026-12-24): a painted leaf sheet (`ewleaf_*`, bake-trees.py's rule) on a PROP: its own picture lifts the shade, as on a tree row */
+        if (tex && !sm.emissiveMap && /^ewleaf_/.test(sm.name || '')) { lm.emissive = new THREE.Color(0xffffff); lm.emissiveMap = tex; lm.emissiveIntensity = 0.2; }
         /* A COBWEB IS ONLY ITS THREADS (2026-11-22, mondo in the Sewers: "spiderweb decals ... still have a black background"): the pack's web is
            a card whose sheet is clear but for the threads (black under the clear part). The card wrote depth, so the water, stains and
            glows behind it were cut out in its whole rectangle; and a pass that draws it unblended showed the black. It writes no depth
