@@ -34391,7 +34391,7 @@
                 // Save the tween TARGETS, not the live (possibly mid-flight)
                 // values: if an action interrupts a camera move, restoring to
                 // the interpolated halfway point looks broken.
-                this._savedState = { x: this._tx, y: this._ty, zoom: this._tz,
+                this._savedState = { x: this._tx, y: this._ty, zoom: _aimWideHome() || this._tz,   // (THE CAST IN VIEW: his own zoom)
                     tilt: this._tt, yaw: this._tyaw,
                     camZ: this._tcz, elevZ: this._tElev };
                 // a menu two-shot is never the view to come back to: the tactical one it left is
@@ -35289,6 +35289,7 @@
                 // shift along right by mx, along ground-forward (-sY, -cY) by my / cT
                 fx += mx * rX + (-sY) * (my / cT);
                 fz += mx * rZ + (-cY) * (my / cT);
+                if (opts && opts.at) { fx = opts.at.x * ts + ts / 2; fz = opts.at.y * ts + ts / 2; }   // THE CAST IN VIEW: how close may a view centred HERE stand
                 const camX = (fx - ts / 2) / ts, camY = (fz - ts / 2) / ts;
                 const fy = (typeof camera._naturalElevAt === 'function') ? (camera._naturalElevAt(camX, camY) || 0) : 0;
                 // minimum frame: ±TILE_PICK_MIN_HALF tiles round the focal (THE CONFIRM FRAME passes its own)
@@ -35305,7 +35306,8 @@
                     if (csh > 80 && csw > 80) for (const u of (state.units || [])) {
                         if (!u || u.dead || !inSet.has(u.x + ',' + u.y)) continue;
                         const hr = { hw: 0 };
-                        const room = 2 * Math.min(csh * 0.3, ThreeRenderer.headRoomPx(u.id, hr) || 0) / csh;
+                        // (THE CAST IN VIEW passes a fixed room: the live one is read at the OLD distance, where a plate is wide open)
+                        const room = 2 * Math.min(csh * 0.3, (opts && opts.headPx > 0) ? opts.headPx : (ThreeRenderer.headRoomPx(u.id, hr) || 0)) / csh;
                         if (!(room > 0)) continue;
                         const lv = Number.isFinite(u.z) ? u.z : hAt(u.x, u.y);
                         pts.push([u.x * ts + ts / 2, (Math.max(0, lv) + CONFIRM_FRAME_BODY) * ts, u.y * ts + ts / 2, room,
@@ -35330,7 +35332,7 @@
                     dist = Math.max(dist, sx / (tanH * mHp) - along, sy / (tanV * mVp) - along);
                 }
                 if (!(dist > 0)) return null;
-                return { x: camX, y: camY, zoom: Math.max(0.15, Math.min(10.0, bd / dist)), fa, opts };
+                return { x: camX, y: camY, zoom: Math.max(0.15, Math.min((opts && opts.maxZoom > 0) ? opts.maxZoom : 10.0, bd / dist)), fa, opts };
             } catch (e) { return null; }
         }
         /* ══ THE CLEAR DROP (2026-11-08) ══ mondo (Infernal Hurl on the Hell arena, the landing pick up: "for infernal hurl
@@ -35576,8 +35578,10 @@
                     const f2 = u ? ((fr.opts && fr.opts.clearDrop && _clearDropFrame(u, tiles, fr.opts)) || _tilePickFrame(u, tiles, null, fr.opts)) : null;
                     if (!f2) return;
                     f2.zoom = _refitZoom(fr.zoom, f2.zoom);   // THE REFIT ONLY WIDENS
+                    const _wh = fr.home > 0 ? _aimWideHome() : 0;   // THE CAST IN VIEW: his own zoom rides along
                     camera.moveTo({ x: f2.x, y: f2.y, zoom: f2.zoom, tilt: Number.isFinite(f2.tilt) ? f2.tilt : _pickTilt(), duration: 360, easing: 'easeInOut',
                         _allowZoomChange: true, _bypassCap: true, _fogAllowed: true });
+                    if (_wh > 0) { f2.home = _wh; _aimWide = { home: _wh, z: camera._tz }; }
                     _tilePickArmRefit(u, tiles, f2);
                 }
             };
@@ -35598,6 +35602,8 @@
         function _pickKeptZoom() {
             if (window.EW_NO_PICK_KEEP_ZOOM) return 0;
             try {
+                const wh = _aimWideHome();
+                if (wh > 0) return wh;                                       // THE CAST IN VIEW widened the last aim: the zoom it left
                 const mh = camera._menuShot && camera._menuShot.home;
                 if (mh && mh.zoom > 0) return mh.zoom;                       // a menu two-shot is up: the view it left
                 const pv = camera._preCineView;
@@ -35626,6 +35632,68 @@
             }
             return { x, y };
         }
+        /* THE CAST IN VIEW (2026-12-24, mondo, an area spell picked from an enemy's quick menu: "the camera zooms out to show more of
+           the map, which is correct, but then when confirming the spell, it zooms back into a closeup of the caster, which is wrong.
+           How am i supposed to confirm what I cant see anymore?"). THE KEPT ZOOM went back to the zoom he played his turn at, and a
+           close one held only the caster. While a spell waits on its CONFIRM, everything the cast is about (the caster, the
+           footprint, the unit it was picked for, their words) stays on screen: the kept view is used only when it shows all of
+           that, else the view stands back just far enough (THE RANGE FIT over those tiles, never the whole reach), and never closer
+           than the two-shot he picked the spell from. His own zoom is remembered (_aimWide) and comes back when the aim ends: the
+           cast's return, a cancel, the next spell. A wheel zoom (any other move) forgets it, his hand's zoom then stands. Viewer-local
+           camera, nothing relayed. Kill switch: window.EW_NO_CAST_IN_VIEW. */
+        const CAST_VIEW_HEAD_PX = 90;   // room over a head for its portrait card / plate once the view stands back
+        let _aimWide = null;   // { home: the player's own zoom, z: the widened one }
+        function _aimWideHome() {
+            if (!_aimWide) return 0;
+            if (!(Math.abs(camera._tz - _aimWide.z) < 1e-4)) { _aimWide = null; return 0; }
+            return _aimWide.home;
+        }
+        function _castWideFrame(unit, opts, keepZ, focus) {
+            if (window.EW_NO_CAST_IN_VIEW || !opts || !opts.cast || !opts.cast.length) return null;
+            const top = opts.shotZoom > 0 ? Math.min(keepZ, opts.shotZoom) : keepZ;
+            if (top >= keepZ) {
+                const at = _tilePickFrame(unit, opts.cast, null, { minHalf: 0, at: focus, headPx: CAST_VIEW_HEAD_PX });
+                if (!at || at.zoom >= keepZ) return null;   // the kept view already shows the whole cast
+            }
+            const fr = _tilePickFrame(unit, opts.cast, null, { minHalf: opts.minHalf, maxZoom: top, headPx: CAST_VIEW_HEAD_PX });
+            if (fr) fr.home = keepZ;
+            return fr;
+        }
+        /* what a cast at (x, y) is about, as tiles for the fit: the footprint, the caster and `tgt`, feet and head */
+        function _castFrameTiles(unit, spell, x, y, tgt) {
+            const hAt = (tx, ty) => (typeof getHeightAt === 'function') ? (getHeightAt(tx, ty) || 0) : 0;
+            let tiles = [];
+            try { tiles = (getSpellAoeFootprint(spell, x, y, unit) || []).filter(t => t && isInside(t.x, t.y)); } catch (e) { tiles = []; }
+            tiles.push({ x, y });
+            for (const b of [unit, tgt]) {
+                if (!b) continue;
+                const lv = Number.isFinite(b.z) ? b.z : hAt(b.x, b.y);
+                tiles.push({ x: b.x, y: b.y, z: lv }, { x: b.x, y: b.y, z: lv + CONFIRM_FRAME_BODY });
+            }
+            return tiles;
+        }
+        /* the fit waits for the menus to settle: at the click the closing list and the opening CONFIRM panel both cover the screen, and
+           a frame solved for that sliver stood absurdly far out, then came back in. Dropped when anything else took over meanwhile. */
+        let _castViewSeq = 0;
+        function _castViewSoon(unit, frame) {
+            camera._clearFit = null;   // the two-shot's own refit would move for the closing list first
+            const ptKey = () => (state.pendingTarget ? state.pendingTarget.x + ',' + state.pendingTarget.y : '');
+            const seq = ++_castViewSeq, pt = ptKey(), tool = state.selectedTool, uid = unit.id;
+            let last = null, n = 0, same = 0;
+            const step = () => {
+                if (seq !== _castViewSeq || ptKey() !== pt || state.phase !== 'battle' || state._actionExecuting || state._userPanning || state._userOrbiting
+                    || state.actionMode !== 'spell' || state.selectedTool !== tool || state._blitzActiveUnitId !== uid || camera._cineShotId != null) return;
+                const fa = _menuFreeArea(true);
+                same = (last && Math.abs(fa.cx - last.cx) < 0.02 && Math.abs(fa.cy - last.cy) < 0.02 && Math.abs(fa.hw - last.hw) < 0.02 && Math.abs(fa.hh - last.hh) < 0.02) ? same + 1 : 0;
+                last = fa;
+                if (same >= 2 || ++n >= 12) { try { frame(); } catch (e) { /* camera only */ } return; }
+                next();
+            };
+            const next = () => setTimeout(() => requestAnimationFrame(step), 50);   // (a sample a drawn frame: on a slow one the menus stand still between draws)
+            next();
+        }
+        const _castViewOn = () => !window.EW_NO_CAST_IN_VIEW && !window.EW_NO_PICK_KEEP_ZOOM;
+        window._ewMenuShotZoom = () => (camera._menuShot && camera._menuShot.pose && camera._menuShot.pose.zoom) || 0;
         function _frameSpellTilePick(unit, tiles, range, opts) {
             const _keepZ = _pickKeptZoom();   // THE KEPT ZOOM: read before the shot's own state is let go below
             camera._tpsHold = false;
@@ -35634,6 +35702,14 @@
             camera._releaseCineSubject(420);
             if (_keepZ > 0) {
                 const f = _pickKeptFocus(unit, opts && opts.focus, _keepZ);
+                const w = _castWideFrame(unit, opts, _keepZ, f);   // THE CAST IN VIEW
+                if (w) {
+                    camera.moveTo({ x: w.x, y: w.y, zoom: w.zoom, tilt: _pickTilt(), duration: 380, easing: 'easeInOut',
+                        _allowZoomChange: true, _bypassCap: true, _fogAllowed: true });
+                    _aimWide = { home: w.home, z: camera._tz };
+                    _tilePickArmRefit(unit, opts.cast, w);
+                    return;
+                }
                 camera.moveTo({ x: f.x, y: f.y, zoom: _keepZ, tilt: _pickTilt(), duration: 380, easing: 'easeInOut',
                     _allowZoomChange: true, _bypassCap: true, _fogAllowed: true });
                 return;
@@ -35659,25 +35735,20 @@
            (_frameQuickAoePlace). Viewer-local camera: the guest arms its own quick menu, nothing relayed. */
         const CONFIRM_FRAME_BODY = 1.2;   // a body's height in tile levels above its tile, kept in the frame
         const CONFIRM_FRAME_MIN_HALF = 1.5;   // the range fit never frames tighter than ±3 tiles: the CONFIRM step ±1.5
-        function _frameQuickAoeConfirm(unit, spell, x, y, fromId) {
+        function _frameQuickAoeConfirm(unit, spell, x, y, fromId, shotZoom) {
             if (!unit || !spell || !Number.isFinite(x) || !Number.isFinite(y)) return false;
             const tgt = fromId != null ? (state.units || []).find(u => u.id === fromId && !u.dead) : null;
             if (!_fogCamAllSeen(unit, ...(tgt ? [tgt] : []))) return false;
-            const hAt = (tx, ty) => (typeof getHeightAt === 'function') ? (getHeightAt(tx, ty) || 0) : 0;
-            let tiles = [];
-            try { tiles = (getSpellAoeFootprint(spell, x, y, unit) || []).filter(t => t && isInside(t.x, t.y)); } catch (e) { tiles = []; }
-            tiles.push({ x, y });
-            for (const b of [unit, tgt]) {
-                if (!b) continue;
-                const lv = Number.isFinite(b.z) ? b.z : hAt(b.x, b.y);
-                tiles.push({ x: b.x, y: b.y, z: lv }, { x: b.x, y: b.y, z: lv + CONFIRM_FRAME_BODY });
-            }
-            _frameSpellTilePick(unit, tiles, spell.range || 3, { minHalf: CONFIRM_FRAME_MIN_HALF, focus: { x, y } });
+            const tiles = _castFrameTiles(unit, spell, x, y, tgt);
+            const frame = () => _frameSpellTilePick(unit, tiles, spell.range || 3, { minHalf: CONFIRM_FRAME_MIN_HALF, focus: { x, y }, cast: tiles, shotZoom });
+            if (_castViewOn()) _castViewSoon(unit, frame); else frame();
             return true;
         }
         function _frameQuickAoePlace(unit, spell) {
             if (!unit || !spell) return false;
             if (!_fogCamAllSeen(unit)) return false;
+            // THE CAST IN VIEW: the CONFIRM step's view holds the footprint; placing it yourself goes on from there
+            if (!window.EW_NO_CAST_IN_VIEW && !window.EW_NO_PICK_KEEP_ZOOM) return true;
             _frameSpellTilePick(unit, _tilePickTiles(unit, 'spell', spell), spell.range || 3);
             return true;
         }
@@ -36472,7 +36543,7 @@
             camera._preCineView = {
                 tilt: Math.min(camera._tt, REST_TILT_MAX),
                 yaw: camera._tyaw,
-                zoom: camera._tz
+                zoom: _aimWideHome() || camera._tz   // THE CAST IN VIEW: the return lands on his own zoom
             };
         }
 
@@ -37603,7 +37674,7 @@
                         tilt: pre ? pre.tilt : restT,
                         yaw: pre ? pre.yaw : restY,
                         zoom: pre ? pre.zoom
-                            : (tactical ? camera._tz : getRestZoom())
+                            : (_aimWideHome() || (tactical ? camera._tz : getRestZoom()))
                     }
                 };
             }
@@ -37765,6 +37836,14 @@
         /* hud.js: the menu left every target view without a camera move of its own
            (the quick menu closed, ESC) → back to the tactical view it came from */
         window._ewMenuCamHome = function (force) {
+            /* THE CAST IN VIEW: an aim that stood back to show its cast was backed out of: his own zoom comes back */
+            const _wh = camera._menuShot ? 0 : _aimWideHome();
+            if (_wh > 0 && state.phase === 'battle' && !state._actionExecuting && camera._cineShotId == null && !state.actionMode) {
+                const _wu = getSelectedUnit();
+                camera.moveTo({ x: _wu ? _wu.x : camera._tx, y: _wu ? _wu.y : camera._ty, zoom: _wh, duration: MENU_CAM_MS, easing: 'easeInOut',
+                    _allowZoomChange: true, _bypassCap: true, _fogAllowed: true });
+                return;
+            }
             if (!camera._menuShot || state.phase !== 'battle' || state._actionExecuting || camera._cineShotId != null) return;
             if (!force && (state.actionMode === 'attack' || state.actionMode === 'spell' || state.actionMode === 'item')) return;
             // THE ATTACK HOLD: the menu resets to its root as the swing starts — the
@@ -73504,7 +73583,8 @@
                 const spell = (unit.spells || []).find(s => s.name === toolName) || (unit._raceAbilities || []).find(s => s.name === toolName);
                 const _tileAim = spell && ((!isSpellSelfCast(spell)
                     && (isSpellTileTargeted(spell) || spell.orientable)) || spell.kind === 'escape');   // THE ESCAPE PICK: a board read
-                if (_tileAim && _fogCamAllSeen(unit)) {
+                // (THE CAST IN VIEW: armed from a quick menu, its two-shot holds until the CONFIRM step frames the cast, one move)
+                if (_tileAim && !(window._ewQuickArm && _castViewOn()) && _fogCamAllSeen(unit)) {
                     // Free-aim tile picking is a BOARD read → tactical
                     // overhead, zoomed to fit the spell's range rings.
                     _frameSpellTilePick(unit, _tilePickTiles(unit, 'spell', spell), spell?.range || 3);
@@ -73645,10 +73725,11 @@
                             const _pkKeepZ = _pickKeptZoom();
                             if (_pkKeepZ > 0) {
                                 /* THE KEPT ZOOM: the zoom stays; the view slides part of the way to the picked target */
-                                if (!state.cameraDisabled && _fogCamAllSeen(unit, _pk.unit || _pk)) {
-                                    const _pkF = _pickKeptFocus(unit, _pk, _pkKeepZ);
-                                    camera.moveTo({ x: _pkF.x, y: _pkF.y, zoom: _pkKeepZ, tilt: _pickTilt(), duration: 380, easing: 'easeInOut',
-                                        _allowZoomChange: true, _bypassCap: true, _fogAllowed: true });
+                                if (!state.cameraDisabled && !(window._ewQuickArm && _castViewOn()) && _fogCamAllSeen(unit, _pk.unit || _pk)) {
+                                    /* (THE CAST IN VIEW: no closer than shows the caster and the whole footprint) */
+                                    const _pkFrame = () => _frameSpellTilePick(unit, _pkTiles, spell.range || 3, { minHalf: CONFIRM_FRAME_MIN_HALF, focus: { x: _pk.x, y: _pk.y },
+                                        cast: _castFrameTiles(unit, spell, _pk.x, _pk.y, _pk.unit) });
+                                    if (_castViewOn()) _castViewSoon(unit, _pkFrame); else _pkFrame();
                                 }
                             } else
                             if (!state.cameraDisabled && _fogCamAllSeen(unit, _pk.unit || _pk)
