@@ -9,7 +9,7 @@
 'use strict';
 const C = 3.5, N = 48, r2 = v => Math.round(v * 100) / 100, gx = c => -84 + c * C, mx = c => gx(c + 0.5);
 
-/* ══ THE SHEETS: few on purpose, one mesh a sheet a quarter of the room ══ [key, tint, more] */
+/* ══ THE SHEETS: few on purpose ══ [key, tint, more] */
 const M = {
     bone: ['hz_misc_12', 0xe8c8a0, { gain: 1.6, glow: 0.1 }], brick: ['hz_brick_05', 0xffb090, { gain: 1.7, glow: 0.12 }], block: ['hz_brick_09', 0xc89880, { gain: 1.6, glow: 0.06 }],
     black: ['hz_stone_01', 0xd8b8a8, { gain: 2, glow: 0.06 }], rust: ['hz_metal_03', 0xb07858, { gain: 1.5 }], red: ['hz_stone_10', 0xc88878, { gain: 1.5 }],
@@ -36,8 +36,8 @@ exports.plan = PLAN => { PLAN.stairs.forEach(s => { s.key = 'hz_brick_09'; s.sid
 exports.build = R => {
     const { hh, cell, PLAN } = R, H = hh, errs = R._.errs, stair = (x, y) => PLAN.stairs.some(s => x >= s.x0 && x < s.x1 && y >= s.y0 && y < s.y1);
     const base = (x, y) => cell[y][x] === 'L' ? -0.2 : H[y][x], rock = (x, y) => !R.inb(x, y) || cell[y][x] === 'R';
-    /* THE COLLECTOR: every piece goes to its quarter of the room; one row a quarter = one mesh a sheet, culled by the quarter */
-    const Q = {}, put = (kind, o, m, x) => { const k = kind + (o.p[0] < 0 ? 'w' : 'e') + (o.p[2] < 0 ? 'n' : 's'), s = M[m]; (Q[k] = Q[k] || []).push(Object.assign(o, { key: s[0], tint: s[1] }, s[2], x || {})); }, p = (x, y, z) => [r2(x), r2(y), r2(z)];
+    /* THE COLLECTOR: every piece goes into one of three rows for the whole room (the stone casts a shadow, `iron` is solid and casts none, `far` is drawn only), so a sheet is as few draws as it can be */
+    const Q = {}, put = (kind, o, m, x) => { const k = m === 'lava' || m === 'ember' || m === 'dark' ? 'far' : m === 'rust' && kind === 's' ? 'iron' : kind, s = M[m]; (Q[k] = Q[k] || []).push(Object.assign(o, { key: s[0], tint: s[1] }, s[2], x || {})); }, p = (x, y, z) => [r2(x), r2(y), r2(z)];
     let kind = 's';
     const box = (x, y, z, w, h, d, m, o) => put(kind, { s: 'box', p: p(x, y, z), size: [r2(w), r2(h), r2(d)] }, m, o), cyl = (x, y, z, r, h, m, o) => put(kind, { s: 'cyl', p: p(x, y, z), r: r2(r), h: r2(h) }, m, o);
     const quad = (x, y, z, w, h, m, o) => put(kind, { s: 'quad', p: p(x, y, z), size: [r2(w), r2(h)] }, m, o), arch = (x, y, z, w, h, d, hole, m, o) => put(kind, { s: 'archw', p: p(x, y, z), size: [r2(w), r2(h), r2(d)], hole: hole.map(r2) }, m, o);
@@ -138,7 +138,7 @@ exports.build = R => {
     [[25, 25], [32, 25], [25, 31], [32, 31]].forEach(([x, y]) => lamp(mx(x), 2.5, mx(y), 0xff6a20, 2.6, 34)); for (let y = 3; y < 46; y += 8) [37, 45].forEach(x => lamp(mx(x), 3, mx(y), 0xff6a20, 2.6, 34));
     [6, 24].forEach(h => lamp(71, h, -7, 0xff7a28, 3, 40)); lamp(59.5, 14, -68, 0xff7a28, 2, 24); lamp(52.5, 14, 68, 0xff7a28, 2, 24); LIT.filter((q, i) => q[3] || i % 4 === 0).forEach(q => lamp(q[0], q[1], q[2], 0xff7030, 1.8, 16));
 
-    Object.keys(Q).sort().forEach(k => R.ARCH.push({ k: 'arch', id: 'aft:hell:' + k, x: 0, z: 0, rot: 0, y: 0, cast: k[0] !== 'f', solid: k[0] === 'f' ? false : undefined, parts: require('./heaven-room.js').pack(Q[k]) }));
+    Object.keys(Q).sort().forEach(k => R.ARCH.push({ k: 'arch', id: 'aft:hell:' + k, x: 0, z: 0, rot: 0, y: 0, cast: k === 's', solid: k === 'far' ? false : undefined, parts: require('./heaven-room.js').pack(Q[k]) }));
     Object.assign(R.count, { bays, cells, lamps: LIT.length });
     /* every end of every flight and bridge is still reached round the blocked squares */
     { const free = (x, y) => R.walk(x, y) && !BL.has(x + ':' + y), BL = new Set(); [PIERS, POSTS, GIB, BEACONS, STONES, PITS, TREES].forEach(l => l.forEach(q => BL.add(q[0] + ':' + q[1]))); RIBS.forEach(y => { BL.add('3:' + y); BL.add('7:' + y); }); for (let y = 41; y < 44; y++) for (let x = 2; x < 5; x++) BL.add(x + ':' + y); BL.add('19:17'); BL.add('20:17'); BL.add('29:28');

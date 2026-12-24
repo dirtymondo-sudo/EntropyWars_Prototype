@@ -1,3 +1,4 @@
+/* 2026-12-24, HELL, THE REBUILD: the walls, ground, stairs' look, piers, Plinth and lava falls are in `hell-room.js`; this file still lays the district's own props, people and finds. */
 /* HELL · L · THE BOWL (4 plots of room `site_prebuilt_hell_plots`: P02-01 the Lava Lake, P01-02 the Bowl, P02-02 the Plinth, P02-03 the Far Shore)
    One thread a file (docs/plans/DISTRICT_THREAD_BRIEF.md); the tool is bake-afterlife.js.
    THE IDEA: the floor of the pit (3.5 m over the lava) round the lake. THE PLINTH stands on its island (squares 28-30 x 27-29), reached by the

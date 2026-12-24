@@ -1,3 +1,4 @@
+/* 2026-12-24, HELL, THE REBUILD: the walls, ground, stairs' look, piers, Plinth and lava falls are in `hell-room.js`; this file still lays the district's own props, people and finds. */
 /* HELL · D · THE DESCENT (3 plots of room `site_prebuilt_hell_plots`: P01-01 the Descent, P00-02 the Alcove, P00-03 the Ash Flats)
    One thread a file (docs/plans/DISTRICT_THREAD_BRIEF.md); the tool is bake-afterlife.js.
    THE IDEA: the way down. THE DESCENT: the second terrace (8.75 m) and its flights. THE ALCOVE: a hollow in the rim's west wall (squares 2-3 x
