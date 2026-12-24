@@ -45062,7 +45062,7 @@ const ThreeRenderer = (function () {
         var held = _ballHeldOf(owner); if (held && !own) held.at = null;   // (a bounce on leaves the square it hit, not his hands)
         if (_ballOut) clearTimeout(_ballOut.t);
         flyMs = Math.max(40, flyMs || 320);
-        var back = 460 + 70 * Math.min(8, Math.abs(toX - fromX) + Math.abs(toY - fromY)), rest = 150;   // rest: the ball on the body it hit (a bounce on takes it from there)
+        var back = 460 + 70 * Math.min(8, Math.abs(toX - fromX) + Math.abs(toY - fromY)), rest = 320;   // rest: the ball on the body it hit (a bounce on takes it from there, ~190 ms after the hit; the parked ball lasts 420)
         var B = _ballOut = { uid: owner, until: now + flyMs + rest + back + 200 };
         unitHideHeldFor(owner, flyMs + rest + back + 10);
         B.t = setTimeout(function () {

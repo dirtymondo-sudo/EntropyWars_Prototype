@@ -6545,7 +6545,7 @@ sprites `*_px.png` same folders (Sprite AI). First-pass stats; finishers borrow 
   `projectileOverride` is a basketball always THROWS it (rule 2c). The Alley-Oop's ball left long before his arms were up (`_executeAllySpellAnimation` now releases the cast on the lob).
 - THE BODY: race default = the MPFB male (sprites.js `RACE_CREATOR_LOOKS['point guard']`), "original model" keeps the Meshy one. His picked concept (project files `point-guard-passes/source/guard_m_a_1.png`) remade by
   Meshy T2 -> `ewm_t2pointguard_outfit` + `_hat` (headband), his head sculpted -> `pointguardFace`, skin `ew_face_pointguard`, hair `mh_ew_pointguard`. The T2 man slouches: his torso cloth is slid forward
-  height by height before the fit (`lean.py`), or the chest comes through the jersey. Scripts + sources: project files `point-guard-passes/source/`.
+  height by height and his straps lifted before the fit (`lean.py`), then every cloth point under the skin is lifted out and the hidden skin worked out again (`fitfix.py`), or his chest and shoulders come through the jersey. Scripts + sources: project files `point-guard-passes/source/`.
 - THE BALL HAND (three-renderer.js `_ballHang` / `_ballTick`; `hold: { ball: true }` in RACE_CREATOR_LOOK_DEFS): the ball hangs on the dribble's marker, both hands' fingers spread and cup.
 - THE FLIGHT OF THE BALL (`_ballPath`, `tw.ball.kind`): `pass` flat and hard; `shot` up, over and down through the rim (`EW_PG_RIM` 1.24 squares) onto the head; `slam` hand -> rim -> body; `home` off the body, one
   bounce on the floor, into his hand. One ball: his hands stay empty while one is out. Air time = battle.js `_pgBallMs`. Chest Pass's bounce starts from the ball on the first body, not from him.
