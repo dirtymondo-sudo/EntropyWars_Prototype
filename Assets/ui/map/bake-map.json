@@ -5,9 +5,9 @@
   "nz": 48,
   "h0": 0,
   "hs": 0.25,
-  "v": "38f459bc48",
-  "bytes": 490,
-  "s": "1.1"
+  "v": "cf3fad81f0",
+  "bytes": 893,
+  "s": "0.3"
  },
  "site_prebuilt_northpole_plots": {
   "id": "site_prebuilt_northpole_plots",
@@ -437,7 +437,7 @@
   "hs": 0.25,
   "v": "7e2915518e",
   "bytes": 925,
-  "s": "5.7"
+  "s": "8.1"
  },
  "site_prebuilt_bermuda_ow_cove": {
   "id": "site_prebuilt_bermuda_ow_cove",
@@ -447,7 +447,7 @@
   "hs": 0.25,
   "v": "abddb48159",
   "bytes": 1176,
-  "s": "1.5"
+  "s": "1.9"
  },
  "site_ow_dh1": {
   "id": "site_ow_dh1",

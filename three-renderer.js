@@ -90164,7 +90164,7 @@ const ThreeRenderer = (function () {
                 /* THE CHUNKS: in a big room a run goes to its plot's mesh (the bucket key carries the plot), one group per plot */
                 var ckH = (_hq && G === _hq.shellGroup && _hqChunkBig(_hq)) ? _hq : null, ckOf = {};
                 byModel[mk].forEach(function (r) {
-                    var ck = '', gk = +r.gain > 1 ? 'white' : 'body';   // (`gain` on the flight, Heaven 12-24: its stone railing is lifted to white)
+                    var ck = '', gk = +r.gain > 1 ? 'white' : r.iron ? 'iron' : 'body';   // (`gain` on the flight, Heaven 12-24: its stone railing is lifted to white)
                     if (ckH) { var ckx = r.arc ? r.arc.x : (r.x0 + r.x1) / 2, ckz = r.arc ? r.arc.z : (r.z0 + r.z1) / 2, ckg = _hqChunkGroup(ckH, ckx, ckz); ck = '@' + ckg._ew_chunk; ckOf[ck] = ckg; }
                     var arc = r.arc, len = arc ? Math.abs(arc.a1 - arc.a0) * D2R * arc.r : Math.hypot(r.x1 - r.x0, r.z1 - r.z0);
                     if (len < 0.2) return;
@@ -90191,6 +90191,7 @@ const ThreeRenderer = (function () {
                 _spFlush(B, G, function (rk) {
                     if (rk.indexOf('glass') === 0) return mats.glass || (mats.glass = _spGlass());
                     if (rk.indexOf('white') === 0) { if (!mats.white) { mats.white = _spSheet('calm_marble', spec.look); mats.white.color.multiplyScalar(1.7); mats.white.emissive.setScalar(0.4); mats.white.emissiveMap = mats.white.map; } return mats.white; }
+                    if (rk.indexOf('iron') === 0) { if (!mats.iron) { mats.iron = _spSheet('hz_metal_03', spec.look); mats.iron.color.multiplyScalar(0.75); } return mats.iron; }   // (`iron: true` on the flight, Hell 12-24: a rusted iron fence)
                     return mats.body || (mats.body = _spSheet(spec.look === 'wood' ? 'wood' : spec.look === 'stone' ? 'concrete' : null, spec.look));
                 }, '_ew_hqRailing', (ckH && ckH === _hq && ckH.chunks) ? function (rk) { var at = rk.indexOf('@'); return at >= 0 ? ckOf[rk.slice(at)] : null; } : null);
                 _objectsLanded = true;
@@ -92425,6 +92426,7 @@ const ThreeRenderer = (function () {
             var a = (+f.face || 0) * Math.PI / 180, dx = Math.sin(a), dz = -Math.cos(a), px = -dz, pz = dx, w = (+f.w > 0 ? +f.w : 3.5) * 0.96;
             /* the water above and below the lip (a square's worth each way), else the ground */
             var up = hqTerrainFluidAt(info, f.x - dx * 1.75, f.z - dz * 1.75), dn = hqTerrainFluidAt(info, f.x + dx * 1.75, f.z + dz * 1.75);
+            if (f.free) up = null;   // (12-24, Hell's stone faces: `free: true` = the lip hangs in the air over the lower liquid, its height is the row's own y0)
             var y0 = (up && isFinite(up.y)) ? up.y : isFinite(f.y0) ? +f.y0 : hqTerrainHeight(info, f.x - dx * 1.75, f.z - dz * 1.75);
             var y1 = (dn && isFinite(dn.y) && dn.y < y0 - 0.3) ? dn.y : isFinite(f.y1) ? +f.y1 : hqTerrainHeight(info, f.x + dx * 1.75, f.z + dz * 1.75);
             var h = y0 - y1; if (!(h > 0.4)) return;
