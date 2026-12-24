@@ -6664,3 +6664,9 @@ touch, in the same order (same bits). The paint's triangle list stays one list: 
 one name; only then is it in the key now. Off: `window.EW_CT_EVERY_TURN`.
 **C, the animals** (`_mkAnimalOut`): one measured in 100 ms. Suspected from his rows, never caught in the cloud's profile. Off: `window.EW_MASK_MEASURE_ALL`.
 **For B:** beacon dips `wd` = the counters of the picture inside the worst gap alone (`d` sums the whole dip), `wn` = names of pipelines made in it.
+
+## THE SOFT GROUND EDGE (2026-12-24, the roads thread; mondo picked "Build all of it")
+- Where two NATURAL grounds meet (grass, dirt, sand, snow, ice, rock) the line between them wanders through up to 2.7 m instead of following the squares. Laid and built grounds (asphalt, paving, tiles, brick, planks,
+  `calm_sandstone`) keep their straight line. Every outdoor room, no data: three-renderer.js `_hqSoftKey` / `_HQ_SOFT_RE` / `_HQ_HARD_RE` say which sheet is which, `_hqSoftShares` spreads the shares over the ground's own
+  corners once, at the build; GLSL in `_hqTerrainMat`, TSL in `_ewNodeTerrain`. No new mesh, picture or draw. Fights, walking and the paint data are untouched. Off: `EW_NO_SOFT_EDGE = true` before entering.
+- A new natural sheet whose name is not in `_HQ_SOFT_RE` keeps a hard line: add its word there.

@@ -16856,6 +16856,19 @@ The whole Ley Line of the approved height plan stands now (the pilot's west half
   find-softlocks still lists 4 small traps, all in Babel's half and older than this. The great stair's side-wall squares follow the stair's height (else the stair's edge reads as a 14 m crevice).
 - Perf (cloud, WebGPU, plaza, one run each, about 30 % noise): 53.8 FPS before, 45.4 after; pictures 280 MB before, 312 MB after.
 
+## THE ROADS AND TRAILS, THE SIGHTS (2026-12-24, mondo picked "Build all of it" on the plan)
+- Plan, trial pictures, before / after: `/mnt/project-files/roads-rebuild/`. Models already in the game only; no new texture. Every way out, resident, find and place on the way stays.
+- **THE SOFT GROUND EDGE** (every outdoor room, no data): rendering-loading-perf.md, same name.
+- **THE HOOKS** (`docs/areas/routes/<ID>.js`, squares in each header): R11 the stone causeway one level over the reed flats (two sphinxes, a platform, steps to the marsh, a king on a stone court);
+  R10 the camper's lay-by, the beached trawler (6 x 2 squares), the lookout rock two levels up, two red rocks with the road between them; R5 snow with a gravel trail, the whale's ribs, the frozen lake, two ice
+  towers; L6 the beck and its bridge, the warming hut, the foot of the piste; R8 the ranch gate, the windpump, the oil field, telegraph poles.
+- **THE ROUTE KIT, NEW** (bake-route.js): `ctx.level(sx0, sy0, sx1, sy1, h0, h1, axis)` = whole squares at a height, sides straight up (turns on `cells.sheer`), or a ramp along `axis`; a spec's `cliff` = the sheet of
+  its steep sides; a spec's `keep: [[x0, y0, x1, y1] ...]` = the squares its hook builds on, so the places on the way stand clear of them; south-kit.js `place(ctx, id, sx, sy)` = one of the places set down by hand.
+  Giza's side: R11 now has `spawnOnPath`, so its bake needs no hand repair any more.
+- `flat(sx0, sy0, sx1, sy1, h, m)` eases land to one height (the marsh under the causeway); a spec's `spawnOnPath: true` keeps the arrival square on the path when the hook's clearing would move it (R11, L6).
+- **MEASURED** (same spots, old room | new, draws a frame, WebGL): R11 619 | 548, 390 | 339, 448 | 403; R10 285 | 269, 606 | 576; R5 752 | 732, 413 | 405; L6 240 | 307 (the bridge), 176 | 160; R8 704 | 724, 494 | 464. WebGPU memory on R11: 205 MB textures + 61 MB buffers, was 202 + 65.
+- **A LAID MODEL IS SOLID AS IT LIES** (three-renderer.js `_mcFor`, `o.pose`): a row with `pose` that blocks (the heeled trawler, the Sewers' tipped metro car; Antarctica's Spaceship is `noBlock`) had its mesh collider upright and `mid` metres too high, so its hull was walked under. The collider now takes the pose.
+
 ## THE FROZEN SEA + PIRATES' COVE, REBUILT (2026-12-24, story area 11; mondo picked "Build all of it" on the plan + mock-ups)
 Plan page https://claude.ai/artifact/DFCpbzouaeDkPzip92og18; files, concepts and the raw Meshy models: `/mnt/project-files/frozen-sea-pirates-cove/`. It replaces `growCove` / `growFrozen`.
 - **WHERE IT IS WRITTEN**: `docs/areas/beach/frozen.js` and `docs/areas/beach/cove.js`, a letter a 3.5 m square (`plan` = squares + heights, `dress` = what stands there, `air`). `bake-beach.js`
@@ -16942,3 +16955,44 @@ Area 12 of the area rebuild. Districts B, S, P, C rebuilt in look; the Colosseum
 - CHECKED 12-24: bake walk 49 / 49 plots, all ways out; find-softlocks 0 traps, 0 crevices (22 dips as before); a real fight in the war room on the walked floor. Cloud Firefox WebGPU, old base against new, six spots:
   pictures 594..636 MB -> 656..714 MB, draws in the ring 857 -> 1,166 a frame. Not measured on his PC.
 - Raw models, pictures before / after, plan: project files `dumb-rebuild/`.
+
+## CAME A LOT REBUILT (2026-12-24, area 13 of the area rebuild brief; mondo tapped "Build all of it")
+The castle outside, every room of the palace, the village and the town wall. The Snowy Pines, the Garden, the Fairy Forest and the Forest were not touched. Every person, line, find, door, link, gate, shop and quest step is kept. Plan and pictures: `/mnt/project-files/camelot-rebuild/`.
+- **WHY IT WAS DARK:** data.js `ZONE_LOOKS.zones.camelot` maps `castle_wall` to the horror brick. The two rebuilt rooms switch that off with `byRoom` null rows, so the crisp pale sheet draws. No sheet was repainted.
+- **OUTSIDE (`districts/K.js`):** the walked ramps are `hide: true` and drawn as `cam:steps` (stone treads, red runner, gold edges, cheek walls), `solid: false`: the ramp is what is walked. Parapets = `ctx.stoneRail`. Lawns with flower corners in the courts.
+- **THE TOWN WALL (`bake-camelot.js`):** a drum is 2 x 2 squares, set HALF A SQUARE OUT of the wall's line, and the curtain wall runs on through it at full width, so the walk is never pinched. Corner towers are 3 x 3. `BLOCK()` gives a tower its whole battle squares. `townHead()` = piers, round room, cone. A ghost wall closes the walk's outer edge through each drum: without it there are 18 traps on the bank behind them.
+- **TRAPS FOUND:** `hqRoundBlock`'s top draws BLACK (its wedges close to a point): lay a thin disc over it. `rail` rows alone draw a plain band: the tool draws the stone and leaves a ghost wall. `urban:WoodPanelling1a` is not on R2 (draws white). `PlasterMasonry1g` is a coffer grid (ceilings only).
+- **THE ROOMS (`bake-camelot-castle.js`):** `line()` lines a room (dado panels, wall cloth or plaster, mouldings, floor, coffered ceiling), `win()` a pointed stone window bay, `WB()` stands a piece against its wall (face 0 = the south wall of a square, 90 = west), `oakTable()`, `rug()`, `canopy()`. The tool writes NOTHING when a check stop is unreached: read its "52/52 stops" line.
+- **`shell.propShadow: false`** (three-renderer.js `_flagMeshShadows`): in that room only the characters cast; furniture threw long black shapes under a ceiling. The palace uses it.
+- **MODELS:** two Meshy models only, `cam_round_table` (7 m, `block`) and `cam_knight_chair`; optimized copies listed.
+- **NUMBERS** (cloud Firefox WebGPU, same spots, before -> after; main moved on in between, so not all of the drop is this change): kingdom 2,939 / 3,052 / 3,253 -> 1,767 / 1,664 / 1,849 draws, about 0.70 -> 0.62 GB; palace 500 / 648 -> 351 / 433 draws, 0.49 -> 0.52 GB.
+- **CHECKS:** palace 52 of 52 stops, all five doors, 0 traps; kingdom 0 traps and the same 5 narrow slots as before; one real fight won in the field.
+- The cottages, Stables and Armoury already stood on whole squares: nothing was moved.
+## THE DUG CAVES (2026-12-24, the Cavern / Agartha / tunnels rebuild, part 2; mondo picked "Yes, build all of it")
+The Cavern's box walls are gone: the rock, floors, cliffs and roof are ONE drawn model a room, dug round the approved plan's squares. Every square, level, ladder, door, link, person and find stays
+(but the Crossroads, opened to 22 x 12 squares under a 40 m roof, and one 2-square pool alcove behind its pool, now rock).
+- **THE STEPS** (always all three, in this order): `node bake-ug.js cavern --cells` (writes `docs/areas/cavern/caves/cavern.json`: squares, levels, roof heights, themes, lamps, set pieces) ->
+  `python3 bake-caves.py cavern <out dir>` (writes `cave_cavern.glb` + `caves/cavern.out.json`) -> `node bake-ug.js cavern` (the room). The catalogue row's `h` = the `h` the .py prints. GLB on R2:
+  `Assets/world/landmarks/caves/`, then its optimized copy (RULE #1f), then `node bake-map.js <room>`.
+- **THE HOOK**: a design file's `room.cave` turns it on in `bake-ug.js` (no `space` rows, no roof block, no `gen`); `docs/areas/cavern/cave-shell.js` is the shared half. The design gives `theme(ctx, x, y)`
+  (a name of `THEMES` in bake-caves.py: rock, floor, light, dripstone, dress), `ctx.extras` (`mite`, `needle`, `spring`), `room.sumpAt` (which liquid a pool holds).
+- **THE GRID**: walls stand 0.9 m or more OUTSIDE the open squares, floors are flat and whole, a dripstone fills its own square (the Needle 3 x 3). `terrain.fieldOut` 7 = rock (bit 4: the small map draws
+  it as a wall), 3 = filled. In the data the rock squares stand 100 m high, so the walker, the people and find-softlocks all read them as walls.
+- **WHAT BIT**: a face stands SHEER on its square's line here, so a ladder is 0.2 m off the line and names its `head` (data.js hqTerrainClimbs), else it leads nowhere (find-softlocks caught 9 traps); a
+  pool is ONE `stream` row with `rects` (whole squares, run on under the rock beside it: data.js hqFluidGrid) over a FLAT square, its carve makes the shore; streams here need `absY`.
+- **THE PLACES** of the Cavern: the Last Camp red, the west chamber crystal, the ledges slate, the Crossroads a high hall of flowstone + glow-worms, the Fissure basalt with lava (the game's own), the Grotto
+  green, the Mouth of Hollow Earth warm jungle light, the Oubliette brick.
+- **THE LONG + WEST TUNNELS** (same squares, levels, doors, links; `bake-underground.js` has the same hook, the design's `cave: '<key>'` + `theme(ctx, x, y)`): `node bake-underground.js long-tunnel --cells`,
+  `python3 bake-caves.py long <out dir>`, `node bake-underground.js long-tunnel` (`west-tunnel` / `west`). The theme goes by plot, so each stretch has its own rock and light. The ant Nest's door
+  (`link_nest_long`, the giant tree's bottom) keeps its square. The old `cyl` rock pillars are drawn dripstones on their squares.
+- **THE SOUTH SHAFT** (`node bake-ug.js shaft --cells`, `python3 bake-caves.py shaft <out dir>`, `node bake-ug.js shaft`): only its rock and light are new. `room.cave` there says `sky` (no roof: a well, open at the top),
+  `ownFloor` (the room keeps drawing its own floors, stages and ledges) and `bands` (stone by height: red basalt at the warm foot, dark slate over it, ice at the top).
+
+## ATLANTIS + THE DEEP, REBUILT (2026-12-24, area 16 of the story area brief; mondo: "Build all of it")
+- **The plan is one file, `docs/areas/deep/open-floor.js`** (room frame, `{deep, floor}` each with `squares()` = heights + paint and `dress()` = props), called by `bake-deep.js`; `node bake-deep.js` writes both rooms. The district files C / R / S / T keep the city, station crew and Trench content.
+- **Atlantis' open floor:** the Long Road (4 squares wide) from the South Gate through the old town and under the aqueduct to the 25 m nameless statue (Claude's idea, approved with the plan), the glowing chasm with its bridge, the look-out over the Trench, the Coral Gardens east of the city, solid cliffs in the old empty corner. Letters: X cliff, y crag, z chasm rim, e chasm floor, C coral terrace.
+- **Cliffs** = `cove_cliff_face` along smoothed lines, foot and height read from the levels, never above level 22 (higher pokes through the sea's surface). Its BACK is flat and blank: only stand it where the back is in rock.
+- **The Trench:** the great chimney, `cove_cliff_stack` spires, a whale's skeleton in the dinosaur one's place. **The city:** `stones()` maps the marble pieces to three stones and two roof tiles; the temple has a lit window drum.
+- **The Sea Floor:** the Station on legs, 20 m kelp with walkable lanes, the Spire, coral heads on the reef.
+- **THE SEA FROM BELOW** (`_hqSeaRoof`, three-renderer.js; `sea.field: true` on a drowned room): two sliding copies of the water picture overhead that follow the camera by whole tiles and fade out at 90 to 170 m. No light beams (mondo). `sky.light` = a room's own hemisphere light; `rig` = its sun, in a fight too.
+- **Checked:** soft locks 0, collision ~98 % agreement, a fight on the Long Road and back, every way of both rooms, WebGPU pictures. Graphics memory (cloud, WebGPU): Atlantis 0.22 -> 0.31 GB, Sea Floor 0.22 -> 0.26 GB. Frame rate not measured on mondo's PC.

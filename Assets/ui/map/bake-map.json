@@ -25,9 +25,9 @@
   "nz": 72,
   "h0": -0.8,
   "hs": 0.25,
-  "v": "b0701122ed",
-  "bytes": 852,
-  "s": "2.8"
+  "v": "8c7b7dae77",
+  "bytes": 966,
+  "s": "5.0"
  },
  "site_prebuilt_bermuda_beach": {
   "id": "site_prebuilt_bermuda_beach",
@@ -105,9 +105,9 @@
   "nz": 192,
   "h0": -0.17,
   "hs": 0.25,
-  "v": "4a43a29675",
-  "bytes": 4690,
-  "s": "1.9"
+  "v": "8412f0ffa1",
+  "bytes": 8500,
+  "s": "4.0"
  },
  "site_prebuilt_moon_plots": {
   "id": "site_prebuilt_moon_plots",
@@ -213,11 +213,11 @@
   "id": "site_ow_l6",
   "nx": 36,
   "nz": 72,
-  "h0": -0.78,
+  "h0": -0.93,
   "hs": 0.25,
-  "v": "c9d76d710b",
-  "bytes": 1003,
-  "s": "0.4"
+  "v": "44ce2e2513",
+  "bytes": 1054,
+  "s": "22.0"
  },
  "site_prebuilt_camelot_ow_forest": {
   "id": "site_prebuilt_camelot_ow_forest",
@@ -345,9 +345,9 @@
   "nz": 36,
   "h0": 12.05,
   "hs": 0.25,
-  "v": "c94d332d7d",
-  "bytes": 720,
-  "s": "0.2"
+  "v": "06d2c1cf0b",
+  "bytes": 764,
+  "s": "0.3"
  },
  "site_prebuilt_hollow_earth_ow_long": {
   "id": "site_prebuilt_hollow_earth_ow_long",
@@ -395,9 +395,9 @@
   "nz": 36,
   "h0": -1.11,
   "hs": 0.25,
-  "v": "d4caacc5be",
-  "bytes": 725,
-  "s": "0.6"
+  "v": "1eb696776c",
+  "bytes": 660,
+  "s": "2.6"
  },
  "site_prebuilt_bermuda_ow_volcano": {
   "id": "site_prebuilt_bermuda_ow_volcano",
@@ -465,9 +465,9 @@
   "nz": 72,
   "h0": -0.88,
   "hs": 0.25,
-  "v": "92c8bfed50",
-  "bytes": 2190,
-  "s": "0.8"
+  "v": "0873f635db",
+  "bytes": 2186,
+  "s": "2.6"
  },
  "site_ow_r9": {
   "id": "site_ow_r9",
@@ -595,9 +595,9 @@
   "nz": 84,
   "h0": -0.74,
   "hs": 0.25,
-  "v": "82a25ddb73",
-  "bytes": 3020,
-  "s": "2.1"
+  "v": "e88f539237",
+  "bytes": 3690,
+  "s": "10.6"
  },
  "site_prebuilt_shasta_ow_lodge": {
   "id": "site_prebuilt_shasta_ow_lodge",
@@ -615,9 +615,9 @@
   "nz": 204,
   "h0": -1.17,
   "hs": 0.25,
-  "v": "8abc5126e3",
-  "bytes": 2640,
-  "s": "1.2"
+  "v": "fc1df45876",
+  "bytes": 2650,
+  "s": "3.9"
  },
  "site_prebuilt_bermuda_katana": {
   "id": "site_prebuilt_bermuda_katana",
@@ -644,30 +644,30 @@
   "nx": 36,
   "nz": 60,
   "h0": 0,
-  "hs": 0.25,
-  "v": "00894c4112",
-  "bytes": 601,
-  "s": "1.9"
+  "hs": 0.4,
+  "v": "04237f09fb",
+  "bytes": 446,
+  "s": "0.3"
  },
  "site_prebuilt_hollow_earth_ug_west": {
   "id": "site_prebuilt_hollow_earth_ug_west",
   "nx": 48,
   "nz": 36,
-  "h0": 0,
-  "hs": 0.25,
-  "v": "28ded7c491",
-  "bytes": 563,
-  "s": "1.5"
+  "h0": 0.95,
+  "hs": 0.39,
+  "v": "91bd3541e2",
+  "bytes": 421,
+  "s": "0.3"
  },
  "site_prebuilt_hollow_earth_ug_cavern": {
   "id": "site_prebuilt_hollow_earth_ug_cavern",
   "nx": 72,
   "nz": 36,
-  "h0": 2.3,
-  "hs": 0.25,
-  "v": "9f2d97d143",
-  "bytes": 705,
-  "s": "1.6"
+  "h0": 2.7,
+  "hs": 0.39,
+  "v": "658ac6c831",
+  "bytes": 596,
+  "s": "0.5"
  },
  "site_prebuilt_hollow_earth_ug_hollow": {
   "id": "site_prebuilt_hollow_earth_ug_hollow",
@@ -705,9 +705,9 @@
   "nz": 24,
   "h0": 0,
   "hs": 0.44,
-  "v": "226bcf7311",
-  "bytes": 176,
-  "s": "0.3"
+  "v": "e75e8f68ef",
+  "bytes": 163,
+  "s": "0.1"
  },
  "site_prebuilt_fairy_forest_bugs": {
   "id": "site_prebuilt_fairy_forest_bugs",
