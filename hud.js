@@ -2715,7 +2715,7 @@ function TurnColumn({ st }) {
     const sr = side ? side.getBoundingClientRect() : null;
     /* the panel's name plate ("YOUR TURN") stands on the bay's top edge: the column sits above the plate, not on it */
     const plate = side && side.classList.contains('ewd-actor') ? side.querySelector(':scope > .ewd-plate') : null;
-    const ptop = plate ? plate.getBoundingClientRect().top : Infinity;
+    const pbr = plate ? plate.getBoundingClientRect() : null, ptop = pbr && pbr.height ? pbr.top : Infinity;   // LOOSE PAPER hides the plate: a hidden one has no place
     let bottom, docked = false;
     if (sr && sr.height > 0) { bottom = lr.bottom - Math.min(sr.top, ptop) + 8 * s; docked = true; }
     else if (cmdRef.current && geoRef.current.docked && geoRef.current.bottom != null) { bottom = geoRef.current.bottom; docked = true; }
@@ -4764,6 +4764,9 @@ if (typeof window !== 'undefined' && !window._ewHrlgPtrOn) {
    three picks (dFocus: the right side with nothing picked, dAp: AP icons in the panel, dCone: the zoom cone). Viewer-
    local: nothing on state, nothing relayed. Kill switch (console): window.EW_CLASSIC_PANEL = true. */
 let _ewdLive = false;   // the panel is on screen (QuickPeek / ApPress / TacticWatch step aside for it)
+/* LOOSE PAPER (2026-12-24, styles-base.css "LOOSE PAPER"): the look of the battle panel, Select Your Team, the party
+   builder and the map select. hud.js sbSignal puts ew-paper on <html> (UI Maker > Layout > Battle panel > Look). */
+function ewPaperOn() { return document.documentElement.classList.contains('ew-paper'); }
 function _ewDeckCfg() {
   const c = (typeof window !== 'undefined' && window._ewDeck) || {};
   return { on: !(typeof window !== 'undefined' && window.EW_CLASSIC_PANEL) && c.on !== false,
@@ -4952,6 +4955,7 @@ function HorologeMenu({ view, panels, fc, roman, unitName, subLine, unitTypes, p
   const activePanel = _panels.length ? _panels[_panels.length - 1] : null;
   const blades = activePanel ? activePanel.blades : [];
   const viewKey = activePanel ? activePanel.key : 'none';
+  const rootFrom = useRef(null);
 
   // ── cursor selection: tracked by row ID so the list keeps its heading
   // when availability re-sorts costs or AP ticks re-render us.
@@ -5099,6 +5103,7 @@ function HorologeMenu({ view, panels, fc, roman, unitName, subLine, unitTypes, p
       }
       return;
     }
+    if (viewKey === 'root') rootFrom.current = b.id;   // LOOSE PAPER: the command this menu was opened from
     // firing a row also moves the cursor there, so ENTER / the desc bar
     // keep tracking the row the player actually used
     if (b.id !== 'end' && b.id !== 'cancel') { camSrc.current = 'click'; setSelId(b.id); }
@@ -5482,7 +5487,7 @@ function HorologeMenu({ view, panels, fc, roman, unitName, subLine, unitTypes, p
     const mkB = (b, i, on, armed) => h(HorologeBlade, {
       key: b.id, b: b, idx: i,
       sel: on && i === selIdx && _selLit,
-      active: !!armed || (b.id !== 'end' && b.id !== 'cancel' && (am === b.id || b.selected)),
+      active: !!armed || (armed !== null && b.id !== 'end' && b.id !== 'cancel' && (am === b.id || b.selected)),
       muted: !on, fireId: on ? fireId : null, confirmBtn: null,
       onFire: on ? fireBlade : (b2, e) => {
         if (b2.id === 'end' || b2.id === 'cancel') return;
@@ -5569,6 +5574,12 @@ function HorologeMenu({ view, panels, fc, roman, unitName, subLine, unitTypes, p
       const armed = p.blades.map((b, i) => (b && !b.tbtn && b.id !== 'end' && b.id !== 'cancel' && (am === b.id || b.selected)) ? mkB(b, i, false, true) : null).filter(Boolean);
       return armed.length ? h('div', { key: 'anc' + k, className: 'ewd-armed', title: 'Back to this menu' }, armed) : null;
     });
+    /* LOOSE PAPER (2026-12-24): the command list stays standing on the left of an open menu (full layout; a clicked
+       unit's or square's quick menu keeps its own room). Its rows work as the classic layout's: the command you came
+       from steps back, any other one goes straight there. */
+    const rootP = (ewPaperOn() && !ds.c && !_sideM && _panels.length > 1 && _panels[0].key === 'root') ? _panels[0] : null;
+    const rootEl = rootP ? h('div', { key: 'rootcol', className: 'ewd-bay ewd-rootcol' },
+      rootP.blades.map((b, i) => (b && !b.tbtn) ? mkB(b, i, false, rootFrom.current ? (b.id === rootFrom.current ? true : null) : undefined) : null)) : null;
     const cmdEl = h('div', { key: 'cmd', className: 'ewd-bay ewd-cmd' + (viewKey === 'root' ? ' root' : '') },
       h('span', { className: 'ewd-plate gold' }, plateTxt),
       crumbs,
@@ -5648,7 +5659,7 @@ function HorologeMenu({ view, panels, fc, roman, unitName, subLine, unitTypes, p
 
     return h('div', {
       ref: rigRef,
-      className: 'hrlg-rig ewd' + (ds.c ? ' ewd-c' : '') + (view !== 'root' ? ' ewd-sub' : '') + (focusEl ? '' : ' ewd-nofocus'),
+      className: 'hrlg-rig ewd' + (ds.c ? ' ewd-c' : '') + (view !== 'root' ? ' ewd-sub' : '') + (focusEl ? '' : ' ewd-nofocus') + (rootEl ? ' ewd-hasroot' : ''),
       style: { '--hfc': fc, '--hfc-soft': fc + '55', '--hfc-faint': fc + '1a', '--ewd-s': ds.s.toFixed(3) },
       onMouseDown: (e) => { if (e.button === 2) _hrlgRightPress(e, () => { if (backable) pressBack(); }); },
       onContextMenu: (e) => {
@@ -5656,7 +5667,7 @@ function HorologeMenu({ view, panels, fc, roman, unitName, subLine, unitTypes, p
         if (_hrlgRc || performance.now() - _hrlgRcEndT < 600) return;
         if (backable) pressBack();
       },
-    }, actorEl, cmdEl, focusEl, h(DeckFoot, { key: 'foot', keys }));
+    }, actorEl, rootEl, cmdEl, focusEl, h(DeckFoot, { key: 'foot', keys }));
   }
 
   return h('div', {
@@ -20516,7 +20527,8 @@ FLOAT_KINDS.forEach(([k]) => { UX_DEF[fcKey(k)] = ''; UX_DEF[fkKey(k, 'Font')] =
 Object.assign(UX_DEF, { dPanel: 'one', dFocus: 'self', dAp: 'panel', dCone: false,
   /* its colours (mondo 2026-11-11: "is this new HUD compatible with the ui maker? I want to change it to all black") */
   dLook: 'blue', dBgTop: 'rgba(22,24,42,0.96)', dBgBot: 'rgba(4,4,9,0.97)', dEdge: '#e8e4d8', dRow: '#0c0d16', dRowEdge: '#262838',
-  dSel1: '#9b38ff', dSel2: '#3d7bff', dPlate: '#000000' });
+  dSel1: '#9b38ff', dSel2: '#3d7bff', dPlate: '#000000',
+  paper: true });   // LOOSE PAPER, every screen it dresses
 function uxOf() { return Object.assign({}, UX_DEF, db.ux || {}); }
 /* pass 10's shared bar keys → the tower's and the entropy's own (a look saved before pass 11 keeps its bars) */
 const UX_SPLIT = { sSlant: ['sTowerSlant', 'sEntSlant'], sFade: ['sTowerFade', 'sEntFade'], sTicks: ['sTowerTicks', 'sEntTicks'],
@@ -21097,6 +21109,7 @@ function sbSignal() {
   /* THE OPEN LOOK (2026-12-24): the classes styles-base.css "THE OPEN LOOK" hangs on. A Fill or an Edge picked for the
      scoreboard's panel is a box asked for, so it wins over the open look */
   const C = document.documentElement.classList;
+  if (C.contains('ew-paper') !== !!X.paper) { C.toggle('ew-paper', !!X.paper); try { window.dispatchEvent(new Event('ew-deck')); } catch (e) {} }
   C.toggle('ew-open-team', !!X.tOpen); C.toggle('ew-open-score', X.sPanel === 'open' && !X.sPanelCol && !X.sEdgeCol);
   const k = JSON.stringify(L); if (k === _sbSent) return;
   _sbSent = k; window._ewSbLook = L;
@@ -22242,7 +22255,9 @@ function qpStatSizes(X) {
 /* THE ONE BATTLE PANEL's own settings (the Battle panel piece) */
 function deckForm() {
   const X = uxOf();
-  return sec('dpanel', 'Battle panel', xp(fSeg('Right side with nothing picked', 'dFocus', [['self', 'My stats + square', 'The acting unit\'s own stats, element box and the square it stands on'], ['empty', 'Nothing', 'The right side shows only when a unit, square or target is picked']], X.dFocus)
+  return sec('dpaper', 'Look', xCheck('Loose Paper (battle, team select, party builder, map select)', 'paper', X.paper)
+      + '<div class="uim-note">On: words stand on a soft shade and what you pick turns to paper. Off: the windows below come back, with your colours, skins and sizes.</div>')
+    + sec('dpanel', 'Battle panel', xp(fSeg('Right side with nothing picked', 'dFocus', [['self', 'My stats + square', 'The acting unit\'s own stats, element box and the square it stands on'], ['empty', 'Nothing', 'The right side shows only when a unit, square or target is picked']], X.dFocus)
     + fSeg('AP icons', 'dAp', [['panel', 'In the panel', 'Under the HP / MP bars'], ['top', 'Top left', 'Where the AP press icons piece puts them']], X.dAp))
     + xCheck('Zoom cone (turn icon to the card)', 'dCone', X.dCone))
     + sec('dlook', 'Battle panel colours', xp(fSeg('Colours', 'dLook', [['blue', 'Night blue', 'The panel as it shipped: dark blue windows, white frames'], ['black', 'All black', 'Black windows, black rows and tabs, the white frames and the purple-blue picked row kept'], ['own', 'My colours', 'Pick each colour below']], X.dLook)

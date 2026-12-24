@@ -3432,3 +3432,21 @@ the mock-ups in `/mnt/project-files/ui-redesign-20261224/`).
 - The arrows are drawn with clip-path: in the pixel font `‹` came out as ":".
 - "Last used <date>" is hidden in this look (`.is-when`); warnings and "Not saved" still show.
 - The weather + zodiac pill beside the scoreboard wore the same box and lost it with the scoreboard.
+
+## LOOSE PAPER (2026-12-24, mondo picked blend B of six mock-ups; "keep the type badges", "keep the turn clock the way it was")
+One look for the battle HUD, Select Your Team, the party builder (+ Saved teams + its small windows) and the map select. Words
+stand bare on a soft dark shade; the ONE thing you are on is paper (cream slip, clipped photo, sheet), the go button is a green
+stamp, Back is a red slip bottom left. The MAIN MENU keeps its own look (his word); so does the character creator page.
+- Where: `styles-base.css`, last block "LOOSE PAPER" (vars `--lp-*` on `html.ew-paper`: air = Marcellus, ui = Archivo Narrow, type =
+  Courier Prime, stamp = Saira Stencil One). On/off: `<html class="ew-paper">`, put on by hud.js `sbSignal` from UX_DEF `paper` (UI Maker >
+  Battle panel > Look). Off = the old windows with every UI Maker setting, untouched. Desktop only (`:not(.ew-mobile)`), except the battle.
+- The six `:not(#ewo)` are weight against the UI Maker's !important sheets. Inside, use nested `&` rules; a blanket font rule goes in
+  `:where()` or it beats the exact ones. `--u` = 1 px of a 1920 x 1080 screen, `--pu` = the page's left/right margin.
+- Battle: the command list stays standing left of an open submenu (hud.js HorologeMenu `rootEl` / `ewd-rootcol`, full layout only). The
+  actor's plate is hidden, so TurnColumn `measure()` ignores a plate with no height, or the turn clock flies off the top.
+- Select Your Team needs `ew-open-team` too. The unit names hang above the plate at the units' spacing (188u for five, 206u for four):
+  if map.js TR_SPOTS or the room camera moves, move those. `_sqFitPlate` returns early in this look (it shrank the names).
+- Party builder: absolute places over the old grid; excluded while `.pb-body[data-tab="gear"]` (the creator) is open. THE FIT
+  (EWFitText) still shrinks what runs out of its box; after a font change it refits on resize.
+- A new row / chip / window on these screens needs a look here too, or it shows up as a black box on paper.
+
