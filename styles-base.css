@@ -8520,3 +8520,105 @@ button.pb-lo-sechd:hover { color: var(--ph); }
 @media (max-width: 1500px) { .pb-lo-tools .pb-mini span { display: none; } }
 @media (max-width: 1500px) { .pb-lo-slot .pb-lo-cost { display: none; } .pb-lo-slot { gap: 4px; } }
 .ms-crt-forge .pb-body > .pb-party .pb-party-slots { gap: 14px; }
+
+/* ═══ THE OPEN LOOK (2026-12-24, mondo: "I really dont like these big ugly black boxes with barely any text in them" + the
+   scoreboard "in a black box with white outline") ═══ Select Your Team and the battle scoreboard without boxes: words stand on
+   a soft dark fade, the buttons are slim strips that fade out. The classes are put on <html> by hud.js sbSignal: ew-open-team
+   (UI Maker, any Squad desk piece > "Open look") and ew-open-score (UI Maker > Scoreboard > Panel > "Open"), both on by
+   default. The :not(#ewo) run is weight: these rules must win over the UI Maker's !important sheets while the look is on.
+   --u = one pixel of a 1920 x 1080 screen, so the page keeps its proportions in any window. */
+html.ew-open-team:not(.ew-mobile) #squadDeskPage { --u: min(calc(100vh / 1080), calc(100vw / 1920)); --sqf: "Indira K", "Cormorant SC", Georgia, serif; }
+html.ew-open-team:not(.ew-mobile) .sq-page.sq-room-on::after { background:
+    linear-gradient(180deg, rgba(6,4,10,0.86) 0%, rgba(6,4,10,0.62) 9%, transparent 21%),
+    linear-gradient(0deg, rgba(6,4,10,0.95) 0%, rgba(6,4,10,0.88) 17%, rgba(6,4,10,0.45) 27%, transparent 36%); }
+html.ew-open-team:not(.ew-mobile):not(#ewo):not(#ewo):not(#ewo):not(#ewo):not(#ewo):not(#ewo) #squadDeskPage {
+    & .sq-shell { width: 100% !important; max-width: none !important; }
+    & .sq-body { overflow: visible !important; }
+    & .sq-head, & .sq-plate, & .sq-actions, & .sq-bar { background: none !important; border: 0 !important; border-image: none !important; box-shadow: none !important; border-radius: 0 !important; backdrop-filter: none !important; }
+    & .sq-head, & .sq-bar, & .sq-actions { translate: none !important; scale: none !important; rotate: none !important; }
+    & .sq-head *, & .sq-bar *, & .sq-actions * { zoom: 1 !important; font-family: var(--sqf) !important; }
+    /* the title, on the wall */
+    & .sq-head { position: fixed !important; left: calc(56 * var(--u)) !important; right: calc(56 * var(--u)) !important; top: calc(30 * var(--u)) !important;
+        width: auto !important; max-width: none !important; height: auto !important; margin: 0 !important; padding: 0 !important; overflow: visible !important;
+        display: flex !important; flex-direction: row !important; align-items: center !important; gap: calc(30 * var(--u)) !important; animation: none !important; }
+    & .sq-title { font-size: calc(64 * var(--u)) !important; line-height: 1.05 !important; margin: 0 !important; white-space: nowrap; }
+    & .sq-kicker:empty, & .sq-sub:empty { display: none !important; }
+    & .sq-count { margin-left: auto !important; padding: 0 !important; background: none !important; border: 0 !important; border-image: none !important; box-shadow: none !important;
+        font-size: max(12px, calc(24 * var(--u))) !important; letter-spacing: 0.04em !important; text-transform: none !important; color: #d9d3c6 !important; text-shadow: 0 2px 6px #000 !important; }
+    /* every button: a slim strip */
+    & .sq-back, & .sq-ghost, & .sq-cta { border: 0 !important; border-image: none !important; border-radius: 0 !important; box-shadow: none !important; margin: 0 !important; animation: none !important; rotate: none !important;
+        display: flex !important; align-items: center !important; height: auto !important; min-height: 0 !important; overflow: visible !important; box-sizing: border-box !important; line-height: 1.1 !important;
+        letter-spacing: 0.05em !important; text-transform: none !important; white-space: nowrap; transition: background-color .12s, color .12s, padding .12s, filter .12s !important; }
+    & .sq-back { gap: 0.35em; padding: calc(9 * var(--u)) calc(26 * var(--u)) calc(9 * var(--u)) calc(18 * var(--u)) !important; font-size: max(13px, calc(27 * var(--u))) !important;
+        color: #fff !important; background: linear-gradient(180deg, #b8372f, #8a211c) !important; text-shadow: 0 1px 2px rgba(0,0,0,0.6) !important;
+        clip-path: polygon(calc(12 * var(--u)) 0, 100% 0, calc(100% - 12 * var(--u)) 100%, 0 100%); }
+    & .sq-back span { font-size: 1.5em !important; line-height: 0.6 !important; color: inherit !important; }
+    & .sq-back:hover, & .sq-back:focus-visible { filter: brightness(1.25) !important; }
+    & .sq-actions { position: fixed !important; inset: auto !important; left: 0 !important; top: calc(188 * var(--u)) !important; width: calc(400 * var(--u)) !important; height: auto !important; max-height: none !important;
+        display: flex !important; flex-direction: column !important; align-items: stretch !important; gap: calc(8 * var(--u)) !important; padding: 0 !important; margin: 0 !important; overflow: visible !important; }
+    & .sq-ghost, & .sq-cta { width: 100% !important; justify-content: flex-start !important; padding: calc(13 * var(--u)) calc(30 * var(--u)) calc(13 * var(--u)) calc(56 * var(--u)) !important;
+        font-size: max(13px, calc(31 * var(--u))) !important; color: #f6f1e6 !important; text-shadow: 0 2px 4px rgba(0,0,0,0.85) !important;
+        background: linear-gradient(90deg, rgba(10,7,14,0.88) 0%, rgba(10,7,14,0.7) 55%, rgba(10,7,14,0) 100%) !important; }
+    & .sq-ghost::before, & .sq-cta::before { left: calc(24 * var(--u)) !important; font-size: 0.75em !important; color: inherit !important; }
+    & .sq-ghost:hover, & .sq-ghost:focus-visible { color: #1a1206 !important; text-shadow: none !important; background: linear-gradient(90deg, #ffd878 0%, #ffd878 60%, rgba(255,216,120,0) 100%) !important; }
+    & .sq-team-size { display: flex !important; gap: 0 !important; margin: 0 0 calc(10 * var(--u)) !important; padding: 0 calc(110 * var(--u)) 0 calc(56 * var(--u)) !important; }
+    & .sq-size-btn { flex: 1 1 0 !important; width: auto !important; justify-content: center !important; padding: calc(9 * var(--u)) 0 !important; background: rgba(10,7,14,0.86) !important; color: #b9b1a2 !important; }
+    & .sq-size-btn:hover, & .sq-size-btn:focus-visible { background: rgba(60,48,30,0.95) !important; color: #fff !important; }
+    & .sq-size-btn.is-on { background: #f3ead6 !important; color: #17110a !important; text-shadow: none !important; }
+    & .sq-cta { margin-top: calc(12 * var(--u)) !important; padding-top: calc(17 * var(--u)) !important; padding-bottom: calc(17 * var(--u)) !important; font-size: max(15px, calc(40 * var(--u))) !important;
+        color: #fff !important; background: linear-gradient(90deg, #15803d 0%, #1f9d4d 55%, rgba(31,157,77,0) 100%) !important; }
+    & .sq-cta:hover:not(:disabled), & .sq-cta:focus-visible:not(:disabled) { filter: brightness(1.25) !important; }
+    & .sq-cta:disabled { opacity: 1 !important; color: #8f8a86 !important; background: linear-gradient(90deg, rgba(28,26,32,0.92), rgba(28,26,32,0)) !important; }
+    /* the team, on the dark floor */
+    & .sq-dock { position: static !important; }
+    & .sq-bar { position: fixed !important; left: 50% !important; right: auto !important; bottom: calc(26 * var(--u)) !important; top: auto !important; transform: translateX(-50%); animation: none !important;
+        width: calc(1240 * var(--u)) !important; max-width: none !important; height: auto !important; overflow: visible !important; padding: 0 !important; margin: 0 !important; gap: calc(12 * var(--u)) !important; align-items: center !important; }
+    & .sq-plate { flex: 1 1 0 !important; width: auto !important; height: auto !important; padding: 0 calc(20 * var(--u)) !important; overflow: visible !important; animation: none !important; }
+    & .sq-plate-sheen { display: none !important; }
+    & .sq-plate-top { justify-content: center; align-items: baseline; gap: calc(18 * var(--u)) !important; padding: 0 !important; border: 0 !important; }
+    & .sq-plate-name { flex: 0 1 auto !important; white-space: nowrap !important; font-size: calc(46 * var(--u)) !important; line-height: 1.15 !important; color: #fff !important; text-shadow: 0 3px 8px #000 !important; }
+    & .sq-plate-n, & .sq-plate-of { font-size: max(12px, calc(23 * var(--u))) !important; letter-spacing: 0.03em !important; color: #cfc7b6 !important; text-transform: lowercase !important; }
+    & .sq-plate-caret { font-size: max(12px, calc(24 * var(--u))) !important; color: #ffd878 !important; }
+    & .sq-plate:hover .sq-plate-name, & .sq-plate:focus-visible .sq-plate-name, & .sq-plate.is-open .sq-plate-name { color: #ffd878 !important; }
+    & .sq-plate-faces { justify-content: center; gap: 0 calc(16 * var(--u)) !important; margin-top: calc(10 * var(--u)) !important; }
+    & .sq-plate-slot { flex: 1 1 0 !important; max-width: calc(190 * var(--u)) !important; gap: calc(12 * var(--u)) !important; }
+    & .sq-plate-slot .sq-face { width: calc(104 * var(--u)) !important; height: calc(104 * var(--u)) !important; border: calc(2 * var(--u)) solid rgba(255,255,255,0.75) !important; box-shadow: 0 4px 12px rgba(0,0,0,0.7) !important; }
+    & .sq-plate-slot em { font-size: max(11px, calc(23 * var(--u))) !important; line-height: 1.05 !important; color: #f6f1e6 !important; text-shadow: 0 2px 4px #000 !important; letter-spacing: 0.02em !important; }
+    & .sq-face > .ml-chip.on-face { zoom: 1 !important; height: auto !important; bottom: calc(-9 * var(--u)) !important; font-size: max(9px, calc(14 * var(--u))) !important; line-height: 1 !important; padding: calc(3 * var(--u)) calc(7 * var(--u)) !important; }
+    & .sq-plate-foot { margin-top: calc(8 * var(--u)) !important; text-align: center; font-size: max(12px, calc(20 * var(--u))) !important; letter-spacing: 0.02em !important; text-transform: none !important; }
+    & .sq-plate-foot * { font-size: inherit !important; letter-spacing: inherit !important; }
+    & .sq-plate-foot:has(> .is-when) { display: none !important; }   /* "Last used 12/24/2026" says nothing the pick needs */
+    & .sq-card-stamp { top: calc(-6 * var(--u)) !important; }
+    /* THE LIST over the plate */
+    & .sq-drop { border: 0 !important; border-image: none !important; border-radius: 0 !important; background: rgba(12,9,16,0.95) !important; box-shadow: 0 10px 40px rgba(0,0,0,0.7) !important; padding: calc(8 * var(--u)) 0 !important; scale: none !important; translate: none !important; }
+    & .sq-drop * { zoom: 1 !important; font-family: var(--sqf) !important; }
+    & .sq-drop-row { margin: 0 !important; padding: calc(9 * var(--u)) calc(28 * var(--u)) !important; gap: calc(20 * var(--u)) !important; border: 0 !important; border-image: none !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; scale: none !important; translate: none !important; rotate: none !important; }
+    & .sq-drop-faces { flex: 0 0 auto !important; overflow: visible !important; }
+    & .sq-drop-faces .sq-face { width: calc(48 * var(--u)) !important; height: calc(48 * var(--u)) !important; margin-left: calc(-6 * var(--u)) !important; border: 1px solid rgba(255,255,255,0.6) !important; }
+    & .sq-drop-faces .ml-chip { display: none !important; }
+    & .sq-drop-name { font-size: max(13px, calc(30 * var(--u))) !important; text-transform: none !important; letter-spacing: 0.03em !important; color: #f6f1e6 !important; }
+    & .sq-drop-n { font-size: max(12px, calc(22 * var(--u))) !important; text-transform: lowercase !important; letter-spacing: 0.02em !important; color: #cfc7b6 !important; }
+    & .sq-drop-row.is-locked .sq-drop-n { color: #ff9a92 !important; }
+    & .sq-drop-row.is-focus { background: rgba(255,216,120,0.2) !important; }
+    & .sq-drop-row:hover, & .sq-drop-row:focus-visible { background: #ffd878 !important; }
+    & .sq-drop-row:hover *, & .sq-drop-row:focus-visible * { color: #1a1206 !important; text-shadow: none !important; }
+    /* the arrows are drawn, not typed: the pixel font's ‹ came out as ":" */
+    & .sq-arrow { flex: 0 0 auto !important; width: calc(84 * var(--u)) !important; height: calc(120 * var(--u)) !important; background: none !important; border: 0 !important; border-image: none !important; box-shadow: none !important; color: #f6f1e6 !important; }
+    & .sq-arrow span { font-size: 0 !important; width: calc(34 * var(--u)) !important; height: calc(60 * var(--u)) !important; background: currentColor !important; filter: drop-shadow(0 2px 3px #000);
+        clip-path: polygon(100% 0, 100% 24%, 42% 50%, 100% 76%, 100% 100%, 0 50%); }
+    & .sq-arrow[data-sq-step="1"] span { clip-path: polygon(0 0, 0 24%, 58% 50%, 0 76%, 0 100%, 100% 50%); }
+    & .sq-arrow:hover:not(:disabled) { color: #ffd878 !important; }
+}
+/* the scoreboard: the score stands on the field, a soft shade behind it instead of the box */
+html.ew-open-score:not(#ewo):not(#ewo):not(#ewo):not(#ewo):not(#ewo):not(#ewo) .ew-scoreboard .ew-score-plate,
+html.ew-open-score:not(#ewo):not(#ewo):not(#ewo):not(#ewo):not(#ewo):not(#ewo) .ew-matchmeta .ew-meta-plate { background: none !important; border: 0 !important; border-image: none !important; box-shadow: none !important; animation: none !important; }
+html.ew-open-score .ew-scoreboard .ew-score-plate::before { content: ''; position: absolute; z-index: -1; inset: -60% -45% -40%; pointer-events: none;
+    background: radial-gradient(closest-side, rgba(6,4,10,0.88) 0%, rgba(6,4,10,0.7) 50%, transparent 100%); }
+html.ew-open-score .ew-scoreboard .ew-scoreboard-sheen { display: none; }
+html.ew-open-score .ew-scoreboard .ew-sb-mode { border-bottom: 0 !important; }
+html.ew-open-score .ew-scoreboard .ew-sb-scores { zoom: 1.45; margin: -2px 0 1px; }
+html.ew-open-score .ew-scoreboard .ew-sb-num, html.ew-open-score .ew-scoreboard .ew-sb-line { text-shadow: 0 0 2px #000, 0 1px 0 #000, 0 2px 5px #000 !important; }
+html.ew-open-score .ew-matchmeta .ew-meta-plate { position: relative; }
+html.ew-open-score .ew-matchmeta .ew-meta-plate::before { content: ''; position: absolute; z-index: -1; inset: -40px -40px -14px -50px; pointer-events: none;
+    background: radial-gradient(closest-side, rgba(6,4,10,0.7), rgba(6,4,10,0.4) 55%, transparent 100%); }
+html.ew-open-score .ew-matchmeta .ew-meta-plate > * { text-shadow: 0 0 2px #000, 0 1px 4px #000; }

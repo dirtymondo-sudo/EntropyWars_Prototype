@@ -610,7 +610,7 @@
                     : twice.length ? `<span class="sq-card-warn">${_sqEsc(_sqTwiceText(twice))} · Edit the team</span>`
                     : locked ? `<span class="sq-card-warn">Needs ${SQ_DEPLOY} vessels to play ${SQ_DEPLOY === 5 ? '5v5' : 'online'}</span>`
                     : over ? `<span class="sq-card-tag">Pick ${SQ_DEPLOY} of ${n}</span>`
-                    : `<span class="sq-card-date">${rnd ? 'Not saved · Random again for another team' : when && !isNaN(when) ? 'Last used ' + when.toLocaleDateString() : 'Ready'}</span>`)
+                    : `<span class="sq-card-date${rnd ? '' : ' is-when'}">${rnd ? 'Not saved · Random again for another team' : when && !isNaN(when) ? 'Last used ' + when.toLocaleDateString() : 'Ready'}</span>`)
                 + `</div>`;
             if (acts) acts.innerHTML = `<span class="sq-team-size" role="group" aria-label="Team size">`
                 + [4, 5].map(k => `<button class="sq-ghost sq-size-btn${SQ_DEPLOY === k ? ' is-on' : ''}" data-sq-team="${k}">${k}v${k}</button>`).join('') + `</span>`
@@ -654,6 +654,8 @@
         }
         function _sqKeepActsNow(acts) {
             if (!acts || !acts.isConnected || !acts.getClientRects().length || document.documentElement.classList.contains('uim-live')) return;   // the UI Maker's Layout view places it as set
+            /* THE OPEN LOOK (styles-base.css): the open screen places its own title, buttons and team, nothing to measure */
+            if (document.documentElement.classList.contains('ew-open-team')) { ['height', 'overflow', 'translate'].forEach(k => acts.style.removeProperty(k)); return; }
             /* THE STRAY SCROLLBAR: a UI Maker height shorter than its buttons gave the row a scrollbar; it grows to fit them */
             acts.style.removeProperty('height');
             if (acts.scrollHeight > acts.clientHeight) acts.style.setProperty('height', (acts.scrollHeight + acts.offsetHeight - acts.clientHeight) + 'px', 'important');

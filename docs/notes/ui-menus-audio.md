@@ -3406,3 +3406,19 @@ should loop around"; no boxed stats ("just make a normal table"), no BATTLE / FI
 - Cause: aiming on the board, the list is often CANCEL alone, so the menu cursor's default row was CANCEL and wore the picked look for good (ENTER fires only CONFIRM there).
 - hud.js HorologeMenu `_isCxl` / `_selLit`: on the aim CANCEL is lit only under the mouse; leaving it with the mouse sends the cursor home to the list's own row (the ✓ pick).
 - Look: `_ewdCss` `CX` (both layouts, ids `cancel` + `quickAoeCancel`): BACK's red at rest; brighter red, white frame, yellow words when hovered / under the cursor. The panel's CONFIRM gets a gold ring on hover.
+
+## THE OPEN LOOK: Select Your Team + the scoreboard without boxes (2026-12-24)
+mondo 12-24: "I really dont like these big ugly black boxes with barely any text in them ... Similar to the black boxes on
+this screen, i also dont like the scoreboard during the battle, for the same reason, its just in a black box with white
+outline ... So basically just fix this screen and the scoreboard". A quick fix, not the redesign (that waits for his pick of
+the mock-ups in `/mnt/project-files/ui-redesign-20261224/`).
+- All the looks are one block at the end of styles-base.css, "THE OPEN LOOK", under two classes on `<html>` that hud.js
+  `sbSignal` sets from the UI Maker's store: `ew-open-team` (`tOpen`, on by default; tick box on every Squad desk piece) and
+  `ew-open-score` (`sPanel: 'open'`, the new default of Scoreboard > Panel; a Fill or an Edge picked there wins over it).
+  Off = the old boxes with every UI Maker move, size and skin, nothing was deleted. The `:not(#ewo)` run is only weight.
+- While the team look is on the page places its own title, buttons, team plate and list (UI Maker moves of the Squad desk
+  pieces do nothing) and `_sqKeepActsNow` steps aside. Every size is `--u` = one pixel of 1920 x 1080, so any window keeps
+  the proportions; words never go under 11 px. Phones (`ew-mobile`) keep their own layout.
+- The arrows are drawn with clip-path: in the pixel font `‹` came out as ":".
+- "Last used <date>" is hidden in this look (`.is-when`); warnings and "Not saved" still show.
+- The weather + zodiac pill beside the scoreboard wore the same box and lost it with the scoreboard.
