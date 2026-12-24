@@ -92641,8 +92641,13 @@ const ThreeRenderer = (function () {
             catch (e) { console.warn('[HQ] the terrain’s tree kit failed', e); TK = null; }
         }
         if (TK && info.texb && info.texb.length) { try { _hqBuildTexPrisms(info, G, U, TK); } catch (e) { console.warn('[HQ] the prism buildings failed', e); } }
+        /* THE SIGHT GAPS (2026-12-24, data.js HQ_VISTAS.weenies[].gaps): a tree that would stand between one of the room's view spots and the Giant Tree grows only as tall as
+           the sight line lets it (never under 1.3 m; a young tree in its place, its blocker as before). */
+        var gapKeep = false, sightGaps = []; try { if (typeof hqSightGaps === 'function' && !(typeof window !== 'undefined' && window.EW_NO_SIGHT_GAPS)) sightGaps = hqSightGaps(roomId); } catch (e) { sightGaps = []; }
         var plantTree = function (kind, h, px, pz, py, face, tint) {
             if (!TK) return null;
+            if (sightGaps.length && h > 0 && !gapKeep) { var hm = h * TM * 1.3 / U, cap = hqSightCap(sightGaps, px, pz, hm * 0.22, py / U); if (cap < hm) h = Math.max(1.3, cap) * U / (TM * 1.3); }
+            if (typeof window !== 'undefined' && window._ewPlantLog) window._ewPlantLog.push([+px.toFixed(1), +pz.toFixed(1), +(py / U).toFixed(1), +(h * TM * 1.3 / U).toFixed(1), kind]);
             var tg = null;
             try { tg = _nrTree(TK, kind, tint != null ? { h: h, tint: tint } : { h: h }); } catch (e) { tg = null; }
             if (!tg) return null;
@@ -92669,7 +92674,8 @@ const ThreeRenderer = (function () {
             }
             var tall = t.kind === 'tree_4', dead = _foliageDead(t.kind);
             var h = t.h || (tall ? 5.0 + rng() * 1.2 : dead ? 2.3 : 2.6 + rng() * 0.6);
-            var tg = _HQ_SHIP_TREES[t.kind] ? null : plantTree(t.kind, h, t.x, t.z, t.y * U, t.face);   // THE GALLEON: a mast / the capstan / the helm is the ship's own (_hqBuildGalleon), still a blocker
+            gapKeep = (t.r || 0) >= 1.5;   // a hand-set giant trunk is never cut down by a sight gap
+            var tg = _HQ_SHIP_TREES[t.kind] ? null : plantTree(t.kind, h, t.x, t.z, t.y * U, t.face); gapKeep = false;   // THE GALLEON: a mast / the capstan / the helm is the ship's own (_hqBuildGalleon), still a blocker
             var blk = new THREE.Object3D(); blk.position.set(t.x * U, t.y * U, t.z * U); G.add(blk);
             /* THE TRUNK (2026-12-05): the disc is the trunk the model draws (its crown is never solid), read when the model lands; until
                then no wider than half a metre. A row's `r` is the most it may be (a mast, a ship's piece keeps its own) */
@@ -97100,6 +97106,9 @@ const ThreeRenderer = (function () {
            Lambert a sheet; rise 1). It stands past the room's line, where no walker, swimmer or boat goes (the room's box stops them), so it has no blocker
            and no inside. A row's `y` is its keel, as typed (no sink, no row step). Nose at the model's +z: `face` 0 = nose south. */
         cruiser: { url: 'https://cdn.entropywars.net/Assets/world/packs/bitsoft_military_vehicles/mil_cg47.glb', w: 173, d: 173, h: 51.3, rise: 1, own: true },
+        /* THE GIANT TREE (2026-12-24): the Bug Colony's, at its true place on every horizon round it (data.js HQ_VISTAS.weenies); the way in faces the model's +z */
+        giant_tree:     { url: 'https://cdn.entropywars.net/Assets/world/nature/flora/giant_tree.glb', w: 180, d: 180, h: 182, rise: 1, own: true, lift: 0.8 },
+        giant_tree_far: { url: 'https://cdn.entropywars.net/Assets/world/nature/flora/giant_tree_far.glb', w: 180, d: 180, h: 182, rise: 1, own: true, lift: 0.8 },
     };
     var HQ_VISTA_LIFT = 0x2e2e2e;   // how much of a piece's own colour shows with no light on it
     var _vistaMats = {};
@@ -97112,7 +97121,7 @@ const ThreeRenderer = (function () {
     function _vistaPiece(key, wU, rise) {
         var K = HQ_VISTA_KIT[key]; if (!K) return null;
         var g = _miscModelInstance(K.url || (HQ_VISTA_BASE + K.file), true, wU, { fit: 'span', matPick: function (n, mm) { n.castShadow = false; n.receiveShadow = false; n._ew_pixelate = false;
-            if (K.own) { var m2 = _vistaMat(key + ':' + ((mm && (mm.name || (mm.map && mm.map.uuid))) || ''), mm); if (mm && (mm.alphaTest || mm.transparent) && !m2.alphaTest) { m2.alphaTest = 0.5; m2.side = THREE.DoubleSide; m2.needsUpdate = true; } return m2; }
+            if (K.own) { var m2 = _vistaMat(key + ':' + ((mm && (mm.name || (mm.map && mm.map.uuid))) || ''), mm); if (K.lift) { var hz = Math.max(0, Math.min(1, ((+K._far || 0) - 150) / 900)); m2.color.setScalar(1.45 - 0.35 * hz); m2.emissive.setRGB(K.lift * (1 - 0.1 * hz), K.lift * (1 + 0.25 * hz), K.lift * (1 + 0.75 * hz)); }   /* a landmark's own light: its shadow side is never black, and it goes paler and bluer with the distance */ if (mm && (mm.alphaTest || mm.transparent) && !m2.alphaTest) { m2.alphaTest = 0.5; m2.side = THREE.DoubleSide; m2.needsUpdate = true; } return m2; }
             return _vistaMat(key, mm); } });
         g.scale.y = (rise != null) ? rise : K.rise; g._ew_vista = key;
         return g;
@@ -97128,6 +97137,7 @@ const ThreeRenderer = (function () {
             else if (r.side === 'e') { x = frame.x1 + out + dz / 2; z = at; rot = -Math.PI / 2; }
             else if (r.side === 'w') { x = frame.x0 - out - dz / 2; z = at; rot = Math.PI / 2; }
             else { x = +r.x || 0; z = +r.z || 0; rot = (+r.face || 0) * Math.PI / 180; }
+            if (K.lift) K._far = Math.hypot(x, z);
             var p = _vistaPiece(r.k, w * U, r.rise); if (!p) return;
             if (K.own) p.position.set(x * U, (+r.y || 0) * U, z * U); else
             p.position.set(x * U, ((+r.y || 0) - ((r.sink != null) ? +r.sink : w * 0.004) - ri * 6 - (+frame.deep || 0)) * U, z * U);   // (no two pieces' feet at one height: 6 m apart, more than the depth buffer's step at 2 km, they flickered against each other; `deep` = under a ground sheet that runs out beneath them)
