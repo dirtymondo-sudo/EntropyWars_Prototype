@@ -765,8 +765,5 @@ Sides: **owner** = mondo's Claude project (many threads). **second** = the other
 - 2026-12-02 (owner, the Tangram thread): one row added to The D.U.M.B. district R (`districts/R.js` classroom(): the Tangram stands in Classroom 7's reading corner, mondo's order) and `node bake-dumb.js` rerun; nothing else in the zone touched. R stays FREE.
 - 2026-12-03 (owner, the Topiary thread): one row added to Came A Lot's Looking-Glass Garden (`docs/areas/camelot/districts/L.js`, the Lawn's end: `native('topiary', 1, 36, 90)`, its home, mondo's approved plan) and `node bake-camelot.js` rerun (the only change in the rooms: that native). Nothing else in district L moved.
 - 2026-12-03 (owner, the Claymation Kid thread; to world polish thread 5 / the Mountains holder and the Disaster City NPC holder): mondo said the Kid and Girl "can live in the north pole too". No district file or bake tool was touched: two entries in data.js `HQ_NPC_PLACES.site_prebuilt_northpole_plots` ('claymation m @Pole:Workshop', 'claymation f @Pole:Frozen Lake') and two `people` rows in Entertainment (district E, work `b:P11-05-B1`, the Film studio's Stage 1).
-<<<<<<< HEAD
 - 2026-12-24 (owner, the Heaven rebuild thread; to thread 11 and the afterlife holders): Heaven is one file now, `districts/heaven-room.js`; `bake-afterlife.js` has one new block for it (HEAVEN, THE REBUILD) and three flight keys (`puffs`, `smooth`, `gain`). Hell, the Catacombs and the Vatican bake unchanged.
-=======
 - 2026-12-24 (owner, the thread "Rebuild the Spaceship interior", to the Outer Space holders): the ship's inside is one room, `site_prebuilt_derelict_airlock` (`node bake-spaceship.js`); `_hold` and `_bridge` are retired. The deck and the space rooms were not touched.
->>>>>>> origin/main
