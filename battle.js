@@ -952,7 +952,7 @@
             },
             'point guard': {   // 2026-11-24 THE POINT GUARD: every throw of his is the basketball
                 /* THE BALL IS OUT (11-27): the Alley-Oop is a high lob, and he CARRIES the ball into the Slam Dunk (no throw: three-renderer.js draws nothing for 'proj-basketball-carry') */
-                projectileClass: (u, sp) => (sp && sp.id === 'pgAlleyOop') ? 'proj-basketball-arc' : (sp && sp.id === 'pgSlamDunk') ? 'proj-basketball-carry' : 'proj-basketball',
+                projectileClass: (u, sp) => (sp && sp.id === 'pgAlleyOop') ? 'proj-basketball-arc' : (sp && sp.id === 'pgSlamDunk') ? 'proj-basketball-carry' : (sp && sp.projectileOverride === 'proj-basketball-arc') ? 'proj-basketball-arc' : 'proj-basketball',
                 applyTo: 'all',
             },
             'honda civic': {
@@ -2833,7 +2833,9 @@
                vault — the run is the clip's, the strike its strike frame. */
             const _chTrv = _castClipTravel(unit, spell);
             const _chClip = !!(_chTrv && !_chTrv.back);
-            const chargeMs = _chClip ? Math.max(200, _chTrv.strikeMs) : Math.max(200, dist * 150);
+            /* 🏀 the dunk (chargeStyle 'dunk'): one long flight; the slam at the rim is 0.72 of it (three-renderer.js EW_DUNK_HIT) and is the strike */
+            const _dunk = spell.chargeStyle === 'dunk', _dunkFly = ms => Math.round(ms / 0.72);
+            const chargeMs = _dunk ? 420 + 90 * dist : _chClip ? Math.max(200, _chTrv.strikeMs) : Math.max(200, dist * 150);
 
             playSfx(spellLaunchSfx(spell));
             focusUnitPanel(target.id);
@@ -2844,11 +2846,12 @@
             // place instead of feeding a zero-length path to the follow cam.
             if (dist < 1) {
                 _spellFocusCamera(unit, target.x, target.y);
+                if (_dunk) { faceStrikeTarget(unit, target); _releaseCastSprite(unit, 760); if (!_skipVisuals()) window.setTimeout(() => animateDisplacement(unit, fromX, fromY, fromX, fromY, _dunkFly(520), { escStyle: 'dunk' }), 240); }   // from where he stands: straight up to the rim
                 window.setTimeout(() => {
                     if (!_skipVisuals()) shakeBoard('normal');
                     _applyDamageSpellHit(unit, spell, target, spellPower, 'none');
-                }, actionMs(200));
-                return actionMs(600);
+                }, _dunk ? 760 : actionMs(200));
+                return _dunk ? 1250 : actionMs(600);
             }
 
             // Camera: THE CHARGE SHOT (2026-08-03) — beat 1 braces on the
@@ -2881,6 +2884,7 @@
             // The clip starts ON the chase cut (the lead is traded out of the
             // hold), so its strike frame lands at _chargeDelay + chargeMs.
             if (_chClip) _releaseCastSprite(unit, _chargeDelay + _chTrv.strikeMs);
+            else if (_dunk) _releaseCastSprite(unit, _chargeDelay + chargeMs);
             const _runCharge = () => {
                 setUnitFacing(unit, landTile.x - fromX, landTile.y - fromY);   // ⟶ THE STRIKE FACE: the body runs its lane
                 unit.x = landTile.x;
@@ -2896,7 +2900,7 @@
                         waitMs: 300, fallbackMs: chargeMs
                     });
                 } else {
-                    animateDisplacement(unit, fromX, fromY, landTile.x, landTile.y, chargeMs, spell.chargeStyle ? { escStyle: spell.chargeStyle } : { leap: true, charge: true });
+                    animateDisplacement(unit, fromX, fromY, landTile.x, landTile.y, _dunk ? _dunkFly(chargeMs) : chargeMs, spell.chargeStyle ? { escStyle: spell.chargeStyle } : { leap: true, charge: true });
                 }
                 resolveTileArrival(unit, { via: 'self' });   // ⛓ the charge's landing
                 addLog(`${_ctName(unit)} charges from ${coordLabel(fromX, fromY)} to ${coordLabel(landTile.x, landTile.y)}!`);
@@ -2928,7 +2932,7 @@
                lands WITH the strike on arrival, not ~1.3 s later on the estimate */
             _stageRetimeBurst(unit, spell, { x: target.x, y: target.y }, _chargeDelay + chargeMs);
 
-            return Math.max(_chargeDelay + chargeMs + actionMs(360), actionMs(600));
+            return Math.max(_chargeDelay + (_dunk ? _dunkFly(chargeMs) + 120 : chargeMs + actionMs(360)), actionMs(600));
         }
 
         // ═══════════════════════════════════════════════════════════════════

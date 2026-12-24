@@ -12952,7 +12952,7 @@ const RACE_ABILITIES = {
            a hoop drops in over the victim (three-vfx-effects.js pgSlam). Assist marks it like any of his hits. */
         { id: 'pgSlamDunk', name: 'Slam Dunk', tier: 3, families: ['basketball'], cost: 70, apCost: 1, cooldownRounds: 2, spellType: 'human',
           animClip: { name: 'Dunk', lib: 12, ts: 0.8, strikeAt: 0.72 },   // THE BASKETBALL CLIPS (11-27): the arm up over the rim, thrown down at 0.72 s
-          element: 'physical', type: 'damage', kind: 'damage', damageType: 'physical', dmg: 145, range: 3, chargeToTarget: true,
+          element: 'physical', type: 'damage', kind: 'damage', damageType: 'physical', dmg: 145, range: 3, chargeToTarget: true, chargeStyle: 'dunk',
           statusEffects: [{ id: 'stagger', duration: 1 }],
           desc: 'Takes off from 3 squares out. Leaps onto a Single Enemy within 3 and dunks on it for MEDIUM physical damage, leaving it Staggered for 1 round. Cooldown: 2 rounds.' },
     ],

@@ -4857,6 +4857,7 @@ const ThreeRenderer = (function () {
 
         'proj-football':    { url: 'https://cdn.entropywars.net/Assets/loose_sprites/football.png',    glow: 0x8b5e3c },
         'proj-basketball':  { url: 'https://cdn.entropywars.net/Assets/loose_sprites/basketball.png',  glow: 0xce561c },
+        'proj-basketball-dunk': { url: 'https://cdn.entropywars.net/Assets/loose_sprites/basketball.png', glow: 0xce561c },
         'proj-basketball-arc': { url: 'https://cdn.entropywars.net/Assets/loose_sprites/basketball.png', glow: 0xce561c },   // THE BALL IS OUT (11-27): the high shot   // 2026-11-24 THE POINT GUARD
     };
 
@@ -4884,6 +4885,7 @@ const ThreeRenderer = (function () {
             url: 'https://cdn.entropywars.net/Assets/characters/gear/held/basketball_v3.glb',
             lenTiles: 0.12, tumble: -6.0,
         },
+        'proj-basketball-dunk': { url: 'https://cdn.entropywars.net/Assets/characters/gear/held/basketball_v3.glb', lenTiles: 0.12, tumble: -14.0 },   // 🏀 slammed down through the rim
         /* 2026-07-25: every gun spell's tracer is a real spinning round now
            (rifling roll around the flight axis). Sprite = loading fallback. */
         'proj-bullet': {
@@ -42814,7 +42816,8 @@ const ThreeRenderer = (function () {
        style). The look round the body (feathers, splash, bones, web) is three-vfx-effects.js _ESC_LOOKS. */
     /* kickflip was drawn by _escStyleAt but missing here, so the Skater's ollie fell back to the plain vault (the Karate Frog
        pass, 2026-11-17); frogleap / flykick = the Karate Frog's vault over his target and his flying kick's run-in */
-    var _ESC_STYLES = { fly: 1, swing: 1, eject: 1, dive: 1, blink: 1, kickflip: 1, frogleap: 1, flykick: 1, scurry: 1, court: 1 };
+    var _ESC_STYLES = { fly: 1, swing: 1, eject: 1, dive: 1, blink: 1, kickflip: 1, frogleap: 1, flykick: 1, scurry: 1, court: 1, dunk: 1 };
+    var EW_DUNK_HIT = 0.72, EW_DUNK_UP = 0.5, EW_DUNK_OVER = 0.58;   // 🏀 the dunk: the slam's moment in the flight, how high his feet are then, how far past his landing square he hangs (squares)
     function _escSmooth(x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }
     function _escStyleAt(style, u, ts) {
         var o = { h: _escSmooth(u), dy: 0, hide: false, gone: false, air: false };
@@ -42852,6 +42855,13 @@ const ThreeRenderer = (function () {
             o.h = _escSmooth(u);
             o.dy = ts * 0.55 * Math.sin(Math.PI * Math.min(1, u * 0.92));
             o.air = u > 0.04 && u < 0.98;
+        }
+        else if (style === 'dunk') {
+            /* 🏀 Slam Dunk: off the floor at once, up to the rim (past his landing square: `over`), a hang there through the slam, then down and back onto his feet */
+            var dk = Math.min(1, u / (EW_DUNK_HIT - 0.12)), dl = Math.max(0, (u - EW_DUNK_HIT - 0.04) / (0.96 - EW_DUNK_HIT)); dl = Math.min(1, dl);
+            o.h = 0.35 * dk + 0.65 * _escSmooth(dk); o.over = _escSmooth(dk) * (1 - _escSmooth(dl));
+            o.dy = ts * EW_DUNK_UP * (u < EW_DUNK_HIT ? Math.sin(Math.PI / 2 * dk) : 1 - dl * dl);
+            o.air = false; o.slam = u >= EW_DUNK_HIT;
         }
         else if (style === 'eject') {
             /* punched straight up, drifts over, comes down slower than it went */
@@ -43531,6 +43541,12 @@ const ThreeRenderer = (function () {
                 _updateSubmersionClip(ue, tw.toX, tw.toY, _dpToSY, ts);
                 var sink = ue.group._ew_subSink || 0;
                 if (esc) { wy += esc.dy; tw._air = esc.air && t < 1; }
+                if (esc && esc.over != null) {   /* 🏀 the dunk hangs at the rim, toward the body he faces (he turns to it on the way) */
+                    var _dkU = _unitById.get(uid), _dkF = (_dkU && _dkU.facing) || null, _dkL = _dkF ? Math.hypot(_dkF.dx || 0, _dkF.dy || 0) : 0;
+                    if (_dkL > 0) { if (tw.ox == null) { tw.ox = _dkF.dx / _dkL; tw.oz = _dkF.dy / _dkL; } tw.ox += (_dkF.dx / _dkL - tw.ox) * 0.25; tw.oz += (_dkF.dy / _dkL - tw.oz) * 0.25; }
+                    if (tw.ox != null) { wx += tw.ox * esc.over * EW_DUNK_OVER * ts; wz += tw.oz * esc.over * EW_DUNK_OVER * ts; }
+                    if (esc.slam && !tw.slammed) { tw.slammed = true; if (_dkL > 0 && _dpVisible) try { startProjectileTween(tw.toX, tw.toY, tw.toX + Math.round(_dkF.dx / _dkL), tw.toY + Math.round(_dkF.dy / _dkL), 'proj-basketball-dunk', 170, tw.toZ, getHeightAt(tw.toX + Math.round(_dkF.dx / _dkL), tw.toY + Math.round(_dkF.dy / _dkL))); } catch (_dke) {} }
+                }
                 ue.group.position.set(wx, wy - sink, wz);
                 ue.group._ew_spriteTopY = wy + _unitTopOff(ue.group);
             }
@@ -44883,9 +44899,10 @@ const ThreeRenderer = (function () {
         if (_isBall) {   /* 🏀 THE FLIGHT OF THE BALL (2026-12-24): a pass, a shot through the rim, the way home off the floor (_ballPath) */
             var _bdx = tw.endX - tw.startX, _bdz = tw.endZ - tw.startZ, _bl = Math.sqrt(_bdx * _bdx + _bdz * _bdz) || 1;
             tw.arcHeight = 0; tw.ballR = ts * (_PROJ_MODELS[projClass] ? _PROJ_MODELS[projClass].lenTiles : 0.12) / 2;
-            var kind = _ret ? 'home' : projClass === 'proj-basketball-arc' ? 'shot' : 'pass';
+            var kind = _ret ? 'home' : projClass === 'proj-basketball-arc' ? 'shot' : projClass === 'proj-basketball-dunk' ? 'slam' : 'pass';
             tw.ball = { kind: kind, uid: _ballOut ? _ballOut.uid : null, ts: ts, floor0: fromSY, floor1: toSY, tiles: _bl / ts };
             if (kind === 'pass') { tw.endY = toSY + ts * 0.56; tw.endX -= _bdx / _bl * ts * 0.17; tw.endZ -= _bdz / _bl * ts * 0.17; }   // on the chest, not inside it
+            if (kind === 'slam') { tw.ball.rimY = toSY + ts * EW_PG_RIM; tw.endY = toSY + ts * 0.62; tw.ball.rx = tw.endX - _bdx / _bl * ts * 0.1; tw.ball.rz = tw.endZ - _bdz / _bl * ts * 0.1; }   // his hand, the rim (0.1 of a square short of the body), the body
             if (kind === 'shot') { tw.ball.rimY = toSY + ts * EW_PG_RIM; tw.endY = toSY + ts * 0.62; }
             if (_ballOut && !_ret) { _ballOut.last = tw; _ballOut.fx = fromX; _ballOut.fy = fromY; }
         }
@@ -44906,6 +44923,10 @@ const ThreeRenderer = (function () {
             if (t < f) { var a = t / f; out.y = tw.startY + (fy - tw.startY) * a * a + ts * 0.16 * 4 * a * (1 - a) * (1 - a); }
             else { var b = (t - f) / (1 - f); out.y = fy + (tw.endY - fy) * b + Math.max(ts * 0.1, ts * 0.34 - (tw.endY - fy) * 0.35) * 4 * b * (1 - b); }
             return out;
+        }
+        if (B.kind === 'slam') {   // thrown DOWN: hand -> through the rim -> the body
+            if (t < 0.35) { var s0 = t / 0.35; return out.set(tw.startX + (B.rx - tw.startX) * s0, tw.startY + (B.rimY - tw.startY) * s0, tw.startZ + (B.rz - tw.startZ) * s0); }
+            var s1 = (t - 0.35) / 0.65; return out.set(B.rx + (tw.endX - B.rx) * s1 * s1, B.rimY + (tw.endY - B.rimY) * s1, B.rz + (tw.endZ - B.rz) * s1 * s1);
         }
         if (B.kind === 'shot') {
             var k = 0.82, H = ts * (0.42 + 0.13 * B.tiles);
@@ -44970,6 +44991,11 @@ const ThreeRenderer = (function () {
             if (tw.ball) {   // 🏀 THE FLIGHT OF THE BALL
                 if (!_ballV) _ballV = new THREE.Vector3();
                 var _over = now - tw.startTime - tw.durationMs, _gone = tw.ballGone || (_over > (tw.ball.kind === 'home' ? 0 : 420));
+                /* one ball: his hands stay empty as long as one of these is out (a hit pause holds the ball in the air too, a timer would not know), and it is in them the moment it lands */
+                if (tw.ball.uid != null && !tw.ballGone) {
+                    if (_gone && tw.ball.kind === 'home') { var _hb = _ballHeldOf(tw.ball.uid); if (_hb) { clearTimeout(_hb.ball.userData._showT); _hb.ball.visible = true; } }
+                    else if (!_gone && !(now - tw.ball.hideAt < 120)) { tw.ball.hideAt = now; unitHideHeldFor(tw.ball.uid, 420); }
+                }
                 if (_gone) { projectileGroup.remove(tw.mesh); _disposeProjModel(tw); _projTweens.splice(i, 1); continue; }
                 _ballPath(tw, t, _ballV);
                 if (_over > 0) { var _ov = Math.min(1, _over / 150); _ballV.y += tw.ball.ts * 0.12 * _ov * (2 - _ov); }   // it pops up off the body it hit

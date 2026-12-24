@@ -76658,12 +76658,15 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     function _ftHoopStand(o) {
         return function (sx, sy, p) {
             if (_ftOff() || p.tx == null || _ftGone(p.tx, p.ty) || (p.tx === sx && p.ty === sy)) return;
-            var F = _nrvFrame(p.tx, p.ty), ts = F.ts, d = _ftDir(p.tx, p.ty, sx, sy, F), C = _psSide(p), at = (o.at || 0) * ts, hp = _ftHoop(F, d.x * at, d.z * at, o.lit != null ? o.lit : C[0], d);
+            var F = _nrvFrame(p.tx, p.ty), ts = F.ts, d = _ftDir(p.tx, p.ty, sx, sy, F), C = _psSide(p), at = (o.at || 0) * ts; if (at) d = p.tx !== sx ? _ftDir(p.tx, p.ty, sx, p.ty, F) : d;   // (the dunk: the side he lands on, battle.js picks the same)
+            var hp = _ftHoop(F, d.x * at, d.z * at, o.lit != null ? o.lit : C[0], d);
             if (!hp) { _sigDisposeGroup(F.g); return; }
             var k = (window.EW_PG_RIM || 1.24) * ts / hp.rimY, T = _ftStands[p.tx + ',' + p.ty] = { hit: null, el: 0 }; hp.g.scale.setScalar(k);
             var glow = _pzMesh(new THREE.TorusGeometry(hp.rimR * k, ts * 0.012, 6, 28), _pzGlow(o.lit != null ? o.lit : C[0]), F.g, d.x * at, hp.rimY * k, d.z * at); glow.rotation.x = Math.PI / 2;
             var dust = _ftDust(F, 6, ts * 0.2, 0xdddddd, { v: 0.6, size: 0.6, op: 0.3 }), base = hp.g.rotation.x;
             return _sigRunOwned(F.g, 6500, function (el) {
+                /* the pole never stands between the lens and the body: facing him, or facing the lens when the cut looks from behind the stand (the rim stays put) */
+                var lens = _nbCamDir(F), face = lens.x * d.x + lens.z * d.z < 0.15 ? lens : d; if (!T.face || T.face.x * face.x + T.face.z * face.z < 0.7) { T.face = { x: face.x, z: face.z }; hp.g.rotation.y = Math.atan2(face.x, face.z); }
                 T.el = el; var end = (T.hit != null ? T.hit + 850 : 5200), up = _sigClamp01((el - end) / 420), dr = _sigClamp01(el / 280), h = T.hit != null ? el - T.hit : -1;
                 var y = ts * 3.2 * (1 - _sigEaseOutCubic(dr)) + ts * 3.4 * up * up + (dr >= 1 && el < 460 ? Math.sin((el - 280) / 180 * Math.PI) * ts * 0.04 : 0);
                 hp.g.position.y = y; _ftVis(hp.B, Math.min(1, el / 120) * (1 - up));
@@ -76766,7 +76769,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         };
         if (!SPELL_MAP[id]) SPELL_MAP[id] = { impact: 'lmxQuiet_fx', aoe: 'lmxQuiet_fx', aura: 'lmxQuiet_fx' };
     });
-    Object.assign(_BUG_ON_WINDUP, { pgBuzzerBeater: _ftHoopStand({ lit: _FT.buzzer, strobe: true, shake: 0.03 }), pgAlleyOop: _ftHoopStand({ shake: 0.02 }), pgSlamDunk: _ftHoopStand({ lit: 0xffffff, shake: 0.09, at: 0.42 }), nrNetToss: _ftNetFly, nrShieldBash: _ftArmShield(false), nrComeAtMe: _ftArmShield(true), nrArrowRain: _ftArrowRain, nrBushidoEdict: _ftEdictRise,
+    Object.assign(_BUG_ON_WINDUP, { pgBuzzerBeater: _ftHoopStand({ lit: _FT.buzzer, strobe: true, shake: 0.03 }), pgAlleyOop: _ftHoopStand({ shake: 0.02 }), pgSlamDunk: _ftHoopStand({ lit: 0xffffff, shake: 0.09, at: 0.1 }), nrNetToss: _ftNetFly, nrShieldBash: _ftArmShield(false), nrComeAtMe: _ftArmShield(true), nrArrowRain: _ftArrowRain, nrBushidoEdict: _ftEdictRise,
         cenWildHerd: _ftHerd, cenSagittarius: _ftSagDraw, nrMalaSnap: _ftMalaOut, nrNirvanaPalm: _ftBuddhaRise });
     /* ════ 🔧🧹🚚🌾🎥 THE TRADES (2026-11-28, spell polish thread 1; mondo: "see which spells only use generic vfx+animations ... and
        bring them up to par with the rest of the spells with unique animations and fleshed out vfx"). The Mechanic, the Janitor,
