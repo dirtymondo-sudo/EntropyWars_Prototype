@@ -16659,6 +16659,24 @@ green) writes `giant_tree.glb` (39.5k wood + 36.3k leaf triangles) and `giant_tr
 - PROOF 12-24 (cloud, WebGL): all tunnels walked, every way in and out both ways, leaf lift ridden, `find-softlocks.js` 0 in both rooms, fights started in the Web Den
   and the Deepest Chamber with the Move squares up (none in the hall). Not checked: his PC's frame rate; no residents until step 6.
 
+- NOT YET: the way in is a closed glow until step 4 (trunk hall + nest); the anthill's own way down opens with it. No people, no fights: the bugs move in at step 6, when the
+  desert's old colony goes.
+
+## THE SPACESHIP, ONE ROOM (2026-12-24, mondo: "Build it")
+- One room now, walked end to end with no loading: `site_prebuilt_derelict_airlock`, 8 x 25 squares, written by `node bake-spaceship.js` between `SPACESHIP-BEGIN / END` in
+  data.js (the plan is the tool's `MAP`, a letter a square). `_hold` and `_bridge` are retired into it; the deck outside is as it was. Fore to aft: THE BRIDGE (pilot pit
+  under the window, command deck a level up, the hologram = SET COURSE), THE CREW DECK (two halls round the glass engine room), THE HOLD (two decks), THE AIRLOCK.
+- THE WINDOW shows where the course is set (`hqShipApplyCourse` writes `_course`; three-renderer.js proc `ship_space`): Moon, Mars, Saturn, Earth, the Singularity; no course = the Sun.
+  Screens = proc `ship_screen` (views chart / ship / radar / wave / dash / vitals / power / air), drawn once in code, never on a timer.
+- THE STICK is a way (`ways.stick`): walking into it flies out, no E. Its two squares must stay walkable.
+- `shell.hull: true` = an open shell with a roof of its own counts as indoors (`_hqEnclosed`: the indoor cut and key light). `shell.cutAt: 3.65` = a fight never cuts the room
+  under the upper deck. `keyLamp: 0.3` = the white airlock is not burnt out.
+- NOT A STAGE ANY MORE (`HQ_WORLD.zones.derelict.joins` is empty): a room in a joined stage cannot be the fight's own room (`_fwCan`), so a fight there was a copy.
+  The price: the hatch to the deck is a door with a short load.
+- FIXED ON THE WAY, every room: (1) a copied room's looks already wore the cut's planes at rest, so the fight's cut did nothing and the roof stayed on (`_cutScan`);
+  (2) a door plate's text standing in the lens threw an error every frame (`_occApplyFade`: troika text fades by its own opacities now).
+- PROBE TRAP: in playtest_city.js leave the mouse where it starts and the battle camera pans off the fighters (the pointer is at the screen's edge); give a `mouse` step first.
+
 ## BABEL, THE HOLLOW TOWER (2026-12-24, the Ley Line / Babel / Technoticlan rebuild, step 1; mondo picked "Yes, but the tower first")
 - Why: he agreed the area looked weak and asked for rebuilds that "fit neatly in the grid" (curves are fine). Plan + mock-ups + stand-in code: `/mnt/project-files/leyline-babel-rebuild/`.
   Step 2 (Technoticlan) and step 3 (the Line) wait for his look at this one.
