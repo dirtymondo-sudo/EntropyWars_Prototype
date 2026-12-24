@@ -19,7 +19,9 @@ const LAYOUT = JSON.parse(fs.readFileSync(path.join(REPO, 'docs/areas/antarctica
 /* THE SOUTH HOLE (PLAN 3, 2026-12-01): the pit's middle (a square corner), radius, rings and heights, from the layout (draw-antarctica.js `PIT`) */
 const PIT = LAYOUT.pit || null;
 const C = 3.5, N = 12, G = 6, W = N * G, PL = N * C, HALF = W * C / 2, LEVEL = 1.75, ROOM = 'site_prebuilt_antarctica_plots', OLD = 'site_prebuilt_antarctica_station';
-const WALL_H = 35, CRACK = 15, SEA_BED = -5;   // THE CRACK STAYS OVER THE SEA: the room's sea (terrain.sea, y 0) fills every hollow under 0, so the crevasse's lip (level 10 = 17.5 m) is higher than it is deep (seen 11-16: the first build's crack was full of sea)
+const WALL_H = 35, SEA_BED = -5;   // THE CANYON STAYS OVER THE SEA: the room's sea (terrain.sea, y 0) fills every hollow under 0, so its floor is at 3.5 m
+/* PLAN 4 (2026-12-24): the wall's two tiers, the canyon (floor, lips, bridges, stairs) and what stands on whole squares of its own (draw-antarctica.js) */
+const WALL = LAYOUT.wall, CANYON = LAYOUT.canyon;
 const r2 = v => Math.round(v * 100) / 100, gx = c => r2(-HALF + c * C), gc = c => r2(-HALF + (c + 0.5) * C);
 const J = v => JSON.stringify(v).replace(/"([a-zA-Z_][a-zA-Z0-9_]*)":/g, '$1:').replace(/'/g, "\\'").replace(/"/g, "'");
 const D = require('./load-data.js').loadGameData();
@@ -30,7 +32,7 @@ const cell = PLAN.cells.map(r => r.split(''));
 const plot = {}; PLAN.plots.forEach(p => { p.x = +p.id.slice(1, 3); p.y = +p.id.slice(4, 6); if (!'HWCSOF'.includes(p.d)) throw new Error('district? ' + p.id); plot[p.id] = p; });
 const Pxy = (x, y) => plot['P0' + Math.max(0, Math.min(G - 1, x)) + '-0' + Math.max(0, Math.min(G - 1, y))];
 const distAt = (x, y) => Pxy(Math.floor(x / N), Math.floor(y / N)).d;
-const MASS = { x: 1, r: 1, k: 1, a: 1, z: 1, h: 1, o: 1 };   // o = THE SOUTH HOLE (PLAN 3): its floor is a black glowing hole 13 m down, under steam
+const MASS = { x: 1, X: 1, r: 1, k: 1, z: 1, h: 1, o: 1, Q: 1, B: 1, S: 1, n: 1 };   // o = THE SOUTH HOLE (PLAN 3): its floor is a black glowing hole 13 m down, under steam
 const F = [], props = [], doors = [], npc = [], ARCH = [], flats = [], count = {}, taken = new Set();
 const feat = o => { F.push(o); return o; };
 const setRect = (x0, y0, x1, y1, ch) => { for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) cell[y][x] = ch; };
@@ -112,16 +114,27 @@ const surface = (sx, sy, c, ch) => { if (!inR(sx, sy)) throw new Error('surface 
    road's outer edge, and eases back to the plots' own heights over `RIM_EASE` squares (smoothstep) */
 const RIM_EASE = 4, RING = PIT ? PIT.r + PIT.lip + PIT.road : 0;
 const pitD = (xm, zm) => Math.hypot((xm + HALF) / C - PIT.cx, (zm + HALF) / C - PIT.cy);
+/* THE LIPS (PLAN 4): the ground along the canyon stands at one height (`CANYON.lip`) for two squares out from it, so every bridge meets it level, and eases
+   back to the plots' own heights over five more; from the wall's foot north the ground is the foot's own (`WALL.foot`) */
+const CANCOL = []; for (let x = 0; x <= W; x++) { let a = 99, b = -1; for (const q of [x - 1, x]) if (q >= 0 && q < W) for (let y = 0; y < W; y++) if ('vd'.includes(cell[y][q])) { a = Math.min(a, y); b = Math.max(b, y + 1); } CANCOL.push(b < 0 ? null : [a, b]); }
+for (let x = 0; x <= W; x++) if (!CANCOL[x]) CANCOL[x] = CANCOL[x < W / 2 ? 2 : W - 2];
+const sm01 = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
+function ground0(xm, zm) { let h = groundP(xm, zm); const cx = (xm + HALF) / C, cy = (zm + HALF) / C, i = Math.max(0, Math.min(W - 1, Math.floor(cx))), f = Math.max(0, Math.min(1, cx - i)), a = CANCOL[i][0] * (1 - f) + CANCOL[i + 1][0] * f, b = CANCOL[i][1] * (1 - f) + CANCOL[i + 1][1] * f;
+    const d = cy < a ? a - cy : cy > b ? cy - b : 0, k = 1 - sm01((d - 2) / 5); h = h * (1 - k) + CANYON.lip * k;
+    const n = sm01((WALL.y1 + 3.5 - cy) / 3) * sm01((cy - (WALL.y0 - 4)) / 3); return h * (1 - n) + WALL.foot * n; }
 function ground(xm, zm) { const h = ground0(xm, zm); if (!PIT) return h; const d = pitD(xm, zm); if (d <= RING) return PIT.rim; if (d >= RING + RIM_EASE) return h;
     const t = (d - RING) / RIM_EASE, s = t * t * (3 - 2 * t); return PIT.rim * (1 - s) + h * s; }
-function ground0(xm, zm) {
+function groundP(xm, zm) {
     const px = (xm + HALF) / PL - 0.5, pz = (zm + HALF) / PL - 0.5, i = Math.max(0, Math.min(G - 2, Math.floor(px))), j = Math.max(0, Math.min(G - 2, Math.floor(pz)));
     const t = v => Math.min(1, Math.max(0, (v - 1 / 6) / (2 / 3))), u = t(px - i), v = t(pz - j);
     return (LV(i, j) * (1 - u) + LV(i + 1, j) * u) * (1 - v) + (LV(i, j + 1) * (1 - u) + LV(i + 1, j + 1) * u) * v;
 }
+const vnoise = (x, y, s) => { const h = (a, b) => { const t = Math.sin(a * 127.1 + b * 311.7 + s * 74.7) * 43758.5453; return t - Math.floor(t); };
+    const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
+    return (h(xi, yi) * (1 - u) + h(xi + 1, yi) * u) * (1 - v) + (h(xi, yi + 1) * (1 - u) + h(xi + 1, yi + 1) * u) * v; };
 const CTX = {};
 Object.keys(DISTRICTS).forEach(k => { const rnd = mkRnd(7919 * k.charCodeAt(0));
-    CTX[k] = { d: k === 'room' ? null : k, C, N, G, W, HALF, LEVEL, WALL_H, gx, gc, r2, PLAN, plot, cell, setRect, open, inR, distAt, feat, props, npc, taken, building, put, look, sheet,
+    CTX[k] = { LAYOUT, vnoise, d: k === 'room' ? null : k, C, N, G, W, HALF, LEVEL, WALL_H, gx, gc, r2, PLAN, plot, cell, setRect, open, inR, distAt, feat, props, npc, taken, building, put, look, sheet,
         U, WD, WD2, FLR, GLS, COR, P, dec: decWith(rnd), native, rnd, flat: (x0, y0, x1, y1) => { flats.push([x0, y0, x1, y1]); }, sayOf, O_ST, BUILT,
         groundAt: (sx, sy) => r2(ground(gc(sx), gc(sy))), surface, OVR, LINKS, link: (a, b) => LINKS.push([a, b]) }; });
 const run = stage => Object.keys(DISTRICTS).forEach(k => { const m = DISTRICTS[k]; if (m && typeof m[stage] === 'function') { curD = k === 'room' ? null : k; try { m[stage](CTX[k]); } finally { curD = null; } } });
@@ -173,12 +186,10 @@ if (errs.length) throw new Error('misplaced:\n  ' + errs.join('\n  '));
 
 /* ── THE HEIGHTS: one height a plot (layout `level`, 1 = 1.75 m over the sea), flat over the plot's middle four squares, a straight grade over the
    eight squares to the next plot's middle. Then the mass: a corner whose four squares are all one kind of mass takes that kind's shape.
-   · x THE ICE WALL: sheer, 35 m over its foot in two squares, a broken crest · r ICE RIDGE: 4 to 11 m, jagged · k DEEP DRIFT: a soft swell
-   · a THE CREVASSE: a slot 15 m down · z THE SEA: its bed (the shelf's edge stays up: an ice foot 1.75 m over the water) · h THE HULL: level (the hull is drawn).
+   · x / X THE ICE WALL's two tiers, v / d THE CANYON and its stairs: whole squares with their own four corners (room.js) · r ICE RIDGE: 4 to 11 m, jagged ·
+   k DEEP DRIFT: a soft swell · z THE SEA: its bed (the shelf's edge stays up: an ice foot 1.75 m over the water) · h THE SHIP'S ICE: a broken mound ·
+   n / S / B a peak, a serac, a berg: the model stands on it.
    Under and round each building the ground is levelled. ── */
-const vnoise = (x, y, s) => { const h = (a, b) => { const t = Math.sin(a * 127.1 + b * 311.7 + s * 74.7) * 43758.5453; return t - Math.floor(t); };
-    const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
-    return (h(xi, yi) * (1 - u) + h(xi + 1, yi) * u) * (1 - v) + (h(xi, yi + 1) * (1 - u) + h(xi + 1, yi + 1) * u) * v; };
 const distOf = ch => { const d = new Int16Array(W * W).fill(-1), q = [];
     for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) if (ch.indexOf(cell[y][x]) < 0) { d[y * W + x] = 0; q.push(x, y); }
     for (let i = 0; i < q.length; i += 2) { const x = q[i], y = q[i + 1], v = d[y * W + x]; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = x + dx, Y = y + dy; if (inR(X, Y) && d[Y * W + X] < 0) { d[Y * W + X] = v + 1; q.push(X, Y); } } }
@@ -192,12 +203,13 @@ for (let cy = 0; cy <= W; cy++) for (let cx = 0; cx <= W; cx++) {
         n[ch] = (n[ch] || 0) + 1; cnt++;
         if (!MASS[ch]) massAll = false; if (ch === 'x') dmin.x = Math.min(dmin.x, dX[y * W + x]); if (ch === 'r') dmin.r = Math.min(dmin.r, dRr[y * W + x]); if (ch === 'k') dmin.k = Math.min(dmin.k, dK[y * W + x]); }
     const nz = vnoise(cx / 4.2, cy / 4.2, 3) * 0.6 + vnoise(cx / 1.6, cy / 1.6, 9) * 0.4;
-    if (n.x === cnt) { h += Math.min(WALL_H, 20 * dmin.x - 2) * (0.9 + 0.2 * nz); if (onT > -Infinity) h = onT + 0.35 + 1.3 * nz; }   // THE PARAPET: the crest beside a walk on the Wall stands 0.35 to 1.65 m over it (broken ice; you see over it)
-    else if (n.a === cnt) h -= CRACK * (0.85 + 0.3 * nz);
-    else if (n.z === cnt) h = SEA_BED;
+    const wet = (n.z || 0) + (n.Q || 0), solid = (n.n || 0) + (n.S || 0) + (n.B || 0);
+    if (n.X || n.x) h += 0;   // the wall is its own squares' heights (room.js `plan`: THE OWN HEIGHTS); the ground beside it stays the foot's
+    else if (wet && massAll) h = SEA_BED;
+    else if (solid === cnt) h += 2.5;   // a peak, a serac, a berg: the model is the shape; the ground swells inside it
     else if (n.k === cnt) h += Math.min(2.6, 1.3 * dmin.k) * (0.7 + 0.6 * nz);
-    else if (n.h === cnt) h += 0;
-    else if (massAll && (n.r || n.x)) h += n.x ? 9 * (0.7 + 0.6 * nz) : Math.min(11, 4.5 * Math.min(dmin.r, 3)) * (0.55 + 0.9 * nz);   // a ridge; where a ridge meets the wall, the wall's foot
+    else if (n.h === cnt) h += 1.2 + 3.4 * nz;   // the broken ice the Spaceship lies in
+    else if (massAll && n.r) h += Math.min(11, 4.5 * Math.min(dmin.r, 3)) * (0.55 + 0.9 * nz);   // a ridge
     Hc[cy * (W + 1) + cx] = h;
 }
 flats.forEach(([x0, y0, x1, y1]) => { const ref = ground(gx((x0 + x1) / 2), gx((y0 + y1) / 2));
@@ -218,10 +230,11 @@ const spaces = [];
       for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) used[(cy + j) * W + cx + i] = 1;
       spaces.push({ k: 'space', x: r2(gx(cx) + w * C / 2), z: r2(gx(cy) + h * C / 2), w: w * C, d: h * C }); } }
 /* ── THE PAINT: one sheet a square (0 = the room's own snow) ── */
-const PAL = ['ice_1', 'igloo', 'wood_planks', 'obsidian', 'urban:MetalCorrugated1a'], paint = new Uint8Array(W * W);
-for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) { const ch = cell[y][x];
-    paint[y * W + x] = ch === 'T' ? 0 : (ch === 'i' || ch === 'x' || ch === 'r' || ch === 'a' || ch === 'z' || ch === 'p') ? 1 :   /* a track is ice the sledges polished (`igloo`, the pal's second sheet, read as brick paving on screen: not used) */
-         (ch === 'b' || ch === 'B' || ch === 'g') ? 3 : ch === 'f' ? (distAt(x, y) === 'H' ? 5 : 3) : (ch === 'h' || ch === 'o') ? 4 : (ch === 'q' || ch === 'e') ? 1 : 0; }   // PLAN 3: the hole's floor obsidian-black, its ledge and ramp ice, the tunnel's floor timber
+const PAL = ['ice_1', 'calm_glacier', 'wood_planks', 'obsidian', 'urban:MetalCorrugated1a', 'urban:MetalSubwayGrill1a', 'rocks_5'], paint = new Uint8Array(W * W);
+const byB = (x, y) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => inR(x + a, y + b) && cell[y + b][x + a] === 'B' && !(LAYOUT.bergs.flat.concat([LAYOUT.bergs.arch])).some(q => x + a >= q[0] && x + a <= q[2] && y + b >= q[1] && y + b <= q[3]));
+const PAINT = { i: 1, p: 1, z: 1, Q: 1, r: 1, A: 1, j: 1, v: 2, d: 2, x: 0, X: 0, T: 0, S: 1, g: 3, o: 4, q: 1, e: 1, n: 7, h: 1 };
+for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) { const ch = cell[y][x];   // (the pads' timber floors are gone, 12-24: packed snow, a steel grating at a hut's walls; `B` = a building here, or a berg)
+    paint[y * W + x] = ch === 'B' ? (y >= 60 ? 1 : 3) : ch === 'f' ? (distAt(x, y) === 'H' ? 5 : byB(x, y) ? 6 : 0) : (PAINT[ch] || 0); }
 
 /* ── checks: every prop key and unit exists; every plot is walked to from the spawn with no step steeper than the walker climbs ── */
 const CAT = vm.runInContext('DOOR_HQ.catalogue', D), RACES = vm.runInContext('AVAILABLE_RACES', D);
@@ -259,18 +272,18 @@ L.push("        " + ROOM + ": {");
 L.push("            label: 'ANTARCTICA',");
 L.push("            sub: 'THE SHELF ICE · THE STATION · THE CREVASSE · THE ICE WALL · THE HULL IN THE ICE',");
 L.push("            kind: 'box', site: 'prebuilt_antarctica', part: 'plots',");
-L.push("            shell: hqAncientShell({ w: " + (2 * HALF) + ", d: " + (2 * HALF) + ", h: 20, wallH: 20, floor: 'ice', apron: 'ice', skirt: 'ice_1', apronColor: 0xeef4ff, floorColor: 0xeef4ff, plate: { x: " + SPM.x + ", z: " + SPM.z + ", y: 5.0 }," + ATMOS + "\n" +
+L.push("            shell: hqAncientShell({ w: " + (2 * HALF) + ", d: " + (2 * HALF) + ", h: 20, wallH: 20, floor: 'ice', apron: 'ice', skirt: 'calm_glacier', apronColor: 0xeef4ff, floorColor: 0xeef4ff, plate: { x: " + SPM.x + ", z: " + SPM.z + ", y: 5.0 }," + ATMOS + "\n" +
     "                                    mood: { lamp: 0xffb060, glow: 0xff9a40, strip: 0xffd8a0, light: 0xf0f6ff, ambient: 0.62 },\n" +
-    "                                    sky: { night: 0, world: { kind: 'plain', ground: 'ice', groundColor: 0xe8f0ff }, tint: 0xa8c8ea, tintAmt: 0.35, stars: 0.5, nebula: 0.7, day: 1, clouds: 0.45, fog: { color: 0xd4e4f2, amount: 0.5, top: 0.05, band: 0.5, density: 0.006 }, scenery: 'none' },\n" +
+    "                                    sky: { night: 0, world: { kind: 'plain', ground: 'ice', groundColor: 0xe8f0ff }, tint: 0xa8c8ea, tintAmt: 0.35, stars: 0.5, nebula: 0.7, day: 1, clouds: 0.45, fog: { color: 0xd4e4f2, amount: 0.5, top: 0.05, band: 0.5, density: 0.006 }, scenery: 'none', aurora: true },\n" +
     "                                    look: HQ_ROOM_LOOKS.white }),");
 L.push("            parti: 'The frozen end of the world on thirty-six plots, walked south to north: the sea and the shelf ice, a station on its pads, a crevasse right across the traverse, a wall of ice with one cut through it, and behind the wall a hull nobody drilled for.',");
 L.push("            typology: 'grid',");
 L.push("            plots: { cell: " + C + ", plot: " + PL + ", n: " + G + ", names: " + J(PLAN.plots.map(p => [p.id, p.name.replace(' (label mine)', ''), p.d, p.level])) + " },");
 L.push("            terrain: {");
-L.push("                res: 0.875, floor: 'ice', cliff: 'ice_1', path: 'ice_1',   // a quarter square a node (2026-11-20, thread 13: was 1.75, the Mountains' grain; at half a square the slope test sampled the square lines, so a stair one square wide between higher squares read as a cliff)");
+L.push("                res: 0.875, floor: 'ice', cliff: 'calm_glacier', path: 'ice_1',   // a quarter square a node (2026-11-20, thread 13: was 1.75, the Mountains' grain; at half a square the slope test sampled the square lines, so a stair one square wide between higher squares read as a cliff)");
 L.push("                noise: { amp: 0.08, scale: 8 },");
-L.push("                sea: { y: 0, key: 'water' },");
-L.push("                backdrop: false, edges: { reach: 440, n: { kind: 'mountain' }, w: { kind: 'mountain' }, e: { kind: 'mountain' }, s: { kind: 'coast' } },");
+L.push("                sea: { y: 0, key: 'water', field: true },   // field: a fight stands on this room's own ground (2026-12-24; before, every fight here was a made-up board)");
+L.push("                backdrop: false, edges: { reach: 440, noBelt: true, n: { kind: 'snow', bare: true }, w: { kind: 'snow', bare: true, hold: 40 }, e: { kind: 'snow', bare: true, hold: 40 }, s: { kind: 'coast' } },   // PLAN 4: white ground all round, no tree; `hold: 40` = the Ice Wall (an edge over 40 m) runs on at its own height to the horizon");
 L.push("                slope: { cells: { res: " + C + ", x0: " + gx(0) + ", z0: " + gx(0) + ", nx: " + W + ", nz: " + W + ", d: '" + slope.toString('base64') + "' } },");
 L.push("                paint: { pal: " + J(PAL) + ", t: 'u8', res: " + C + ", x0: " + gc(0) + ", z0: " + gc(0) + ", nx: " + W + ", nz: " + W + ", d: '" + Buffer.from(paint).toString('base64') + "' },");
 L.push("                /* THE MASS IS THE HEIGHT SHEET: every square that is not a `space` is wall, ridge, drift, crevasse, sea or hull; no tree stands anywhere */");
