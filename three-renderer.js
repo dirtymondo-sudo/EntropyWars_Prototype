@@ -118704,6 +118704,9 @@ const ThreeRenderer = (function () {
         _lt = _lensMark('tick: stage + portals + warm', _lt);
         _hqTickRipples(dt);   // THE RIPPLES (5.3): the wader's / the swimmer's / the skiff's rings
         if (!_polishOff('wind', 'EW_HQ_NO_WIND')) _EW_WIND.value = now * 0.001 * (((_hqLightRules().wind || {}).speed) || 1);   // THE WIND (5.1): the foliage's shared clock (a frozen clock = still trees)
+        /* THE GRASS CLOCK IN THE WALK (2026-12-24): only the fight's frame moved it, so in a walked room the blades, the small plants and the crops stood stock still */
+        if (!_polishOff('wind', 'EW_HQ_NO_WIND') && !window.EW_DISABLE_GRASS_WIND) _grassWindTime.value = now * 0.001;
+        else if (typeof window.EW_GRASS_WIND_T === 'number') _grassWindTime.value = window.EW_GRASS_WIND_T;   // stopped clock set by hand (motion proof frames)
         _hqTickMotionBlur(H);   // THE THIRD PASS 6.4: the deck at speed, the long fall
         try { _cutWearTick(H); } catch (eCw) {}   // THE CUT IS WORN FROM THE DOOR: before the card's warm-up builds a look
         try { _hqRewarmTick(H); } catch (eRw) { H.rewarmDone = true; }   // THE SECOND WARM
