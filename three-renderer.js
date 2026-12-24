@@ -92197,9 +92197,12 @@ const ThreeRenderer = (function () {
         if (!any || !(res > 0) || res > 3.6) return null;
         var R = Math.max(1, Math.floor(HQ_SOFT_EDGE_M / res + 0.01)), K = [];
         for (var j = -R; j <= R; j++) for (var i = -R; i <= R; i++) { var d = Math.hypot(i, j) * res / HQ_SOFT_EDGE_M; if (d <= 1.02) K.push([i, j, Math.exp(-2.2 * d * d)]); }
+        var F = Int32Array.from(K, function (q) { return q[1] * nx + q[0]; });
         return function (k, slot) {
             var v = P[k]; if (!nat[v]) return null;
             var ci = k % nx, cj = (k - ci) / nx, S = null, sum = 0, mixd = false;
+            /* most of a room is one sheet all round: a plain read of the neighbours first (the city's million nodes) */
+            if (ci >= R && cj >= R && ci < nx - R && cj < nz - R) { var same = true; for (var f = 0; f < F.length; f++) if (P[k + F[f]] !== v) { same = false; break; } if (same) return null; }
             for (var q = 0; q < K.length; q++) { var x = ci + K[q][0], y = cj + K[q][1]; if (x < 0 || y < 0 || x >= nx || y >= nz) continue; var u = P[y * nx + x]; if (u !== v) { if (!nat[u]) continue; mixd = true; } (S || (S = {}))[u] = (S[u] || 0) + K[q][2]; sum += K[q][2]; }
             if (!mixd) return null;
             var out = []; for (var u2 in S) { var s2 = slot ? (slot[u2] | 0) : +u2; if (s2 > 0 && s2 <= 8) out.push([s2, S[u2] / sum]); }
