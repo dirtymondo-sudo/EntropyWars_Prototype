@@ -1,3 +1,4 @@
+/* GONE 2026-12-24: the Bug Colony is its own zone beside the Woods (bake-bug-colony.js). Kept only because the home frame is laid from it. */
 /* LEYLINES · district B · BUG COLONY (9 plots: P03..P05 x rows 00..02; squares x 36..71, y 0..35). NEW: on mondo's own zone list; every plot
    name is a plain label. One thread a file.
    THE REDESIGN (mondo 11-17, the Leylines One World thread: "a giant beehive on a giant tree above ground, and the anthill underground" + "at

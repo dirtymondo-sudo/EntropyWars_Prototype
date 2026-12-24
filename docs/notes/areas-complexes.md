@@ -11265,7 +11265,7 @@ The old room `site_prebuilt_gobekli_ancient` is in `DOOR_HQ.retired` (-> the Lin
 |---|---|---|---|---|---|
 | `site_prebuilt_gobekli_ow_line` | THE LINE: Göbekli Tepe (G) + the Ley Line (Y) east of it | 19..30 x 29..31 | 12 x 3 | 18 | `bake-leylines.js` |
 | `site_prebuilt_gobekli_ow_babel` | Babel (T), the wild link L16 (2 plots, rule 4: the tool lays them), Technoticlan (Z) | 28..34 x 29..36 | 7 x 8 | 29 | `bake-leylines.js` |
-| `site_prebuilt_gobekli_ow_bugs` | the wild link L14, Bug Colony (B), the wild link L15 | 21..27 x 32..36 | 7 x 5 | 15 | `node bake-route.js L14` (`docs/areas/routes/L14.json`: `with` L15, `join` B from `bake-leylines.js --export ow_bugs`) |
+| GONE 12-24: `site_prebuilt_gobekli_ow_bugs` | the wild link L14, Bug Colony (B), the wild link L15 | 21..27 x 32..36 | 7 x 5 | 15 | `node bake-route.js L14` (`docs/areas/routes/L14.json`: `with` L15, `join` B from `bake-leylines.js --export ow_bugs`) |
 | `site_prebuilt_gobekli_ow_henge` | Stonehenge (S), alone on the plain north-west | -31..-29 x -9..-7 | 3 x 3 | 9 | `bake-leylines.js` |
 
 Bake order: `node bake-leylines.js`, then `node bake-route.js L14`, then `node bake-map.js <the four rooms>` and `--put` the pictures.
@@ -11304,6 +11304,8 @@ Bake order: `node bake-leylines.js`, then `node bake-route.js L14`, then `node b
   21 lines are there. The five MISSING lines are the ones above (the room-wide cave stones now a row a room, the two ring ditches, the Giza tunnel's door on Göbekli
   Tepe's west wall, the one lake row). The extras are the seams, the stoppers, the trail plots and the kit's dressing.
 - Proof pictures: `docs/plans/one-world/proof/leylines_*.jpg`.
+
+(GONE 12-24: this desert colony was removed, see "THE BUG COLONY, THE BUGS MOVE IN".)
 
 ## BUG COLONY, THE GIANT TREE + THE ANT NEST (2026-11-17, owner side, the Leylines One World thread)
 - **LATER (mondo 11-17: "fine for now but that tree looks terrible ... will need exterior/interior passes later")**: an exterior pass (remake the Giant Tree first) and an interior pass (Hive + Ant Nest) are on the plan: docs/plans/one-world/BUILD_PLAN.md "Phase 6: the dressing passes".
@@ -16639,7 +16641,7 @@ green) writes `giant_tree.glb` (39.5k wood + 36.3k leaf triangles) and `giant_tr
   walker; leaves and moss never. A row's `sunk: true` = its `y` is the height of the model's LOWEST point from the room's floor, whatever ground is there.
 - NEW MODELS: five by Meshy (`bug_*`: ant mound, cocoon, comb, curled leaf, lily pad), five in code (`giant_log`, `giant_grass_1/2`, `giant_fern`, `giant_web`: bake-giant-tree.py).
 - An insect's catalogue size is its `span`: a row's `h` does nothing on it (the tool turns `h` into `span` for such keys).
-- NOT YET: the way in is a closed glow until step 4 (trunk hall + nest); the anthill's own way down opens with it. No people, no fights: the bugs move in at step 6, when the
+- NOT YET: the way in is a closed glow until step 4 (trunk hall + nest); the anthill's own way down opens with it. The bugs moved in at step 6, when the
   desert's old colony goes.
 
 ## ANTARCTICA REBUILT, PLAN 4 (2026-12-24, owner side, thread "Rebuild Antarctica's visuals"; mondo picked "Build all of it" on the plan page)
@@ -16673,9 +16675,9 @@ Room `site_prebuilt_antarctica_plots`, same 72 x 72 squares, same doors, landing
 - PAINTED LAMPLIGHT: a material named `ewbaked_*` is drawn unlit with its vertex colours (the lamps are baked into the earth by `lit()`); `ewglow_<hex>_<percent>` = self-lit by its
   own picture; proc `lamp_light` = a lamp with no body. File props give no lamp, so every lamp is its own row.
 - PROOF 12-24 (cloud, WebGL): all tunnels walked, every way in and out both ways, leaf lift ridden, `find-softlocks.js` 0 in both rooms, fights started in the Web Den
-  and the Deepest Chamber with the Move squares up (none in the hall). Not checked: his PC's frame rate; no residents until step 6.
+  and the Deepest Chamber with the Move squares up (none in the hall). Not checked: his PC's frame rate; residents: step 6, below.
 
-- NOT YET: the way in is a closed glow until step 4 (trunk hall + nest); the anthill's own way down opens with it. No people, no fights: the bugs move in at step 6, when the
+- NOT YET: the way in is a closed glow until step 4 (trunk hall + nest); the anthill's own way down opens with it. The bugs moved in at step 6, when the
   desert's old colony goes.
 
 ## THE GIANT TREE, THE HIVE (2026-12-24, step 5 of the Bug Colony's own zone; mondo picked "Yes, build the hive")
@@ -16687,7 +16689,22 @@ Room `site_prebuilt_antarctica_plots`, same 72 x 72 squares, same doors, landing
 - FIVE MESHY PROPS `world/props/meshy/bugs/bug_*` (seat, honey vat, brood comb, wax pillar, pollen heap).
 - THE BOARD UP HERE needs `terrain.fieldStack` (seamless-field-encounter.md "THE STOREY THE FIGHT IS ON").
 - PROOF 12-24 (cloud): every hall and the lookout walked both ways, `find-softlocks.js` 0 in both rooms, fights in the Queen's Court and on the lookout start, frame and end at
-  the right height. Stepping off the lookout's edge drops you to the meadow, no trap. Not checked: his PC's frame rate; no residents until step 6.
+  the right height. Stepping off the lookout's edge drops you to the meadow, no trap. Not checked: his PC's frame rate; residents: step 6, below.
+
+## THE BUG COLONY, THE BUGS MOVE IN (2026-12-24, step 6 of 6; mondo picked "Yes, move in, remove the desert one")
+
+- WHO LIVES WHERE (data.js `HQ_NPC_PLACES`; the squares, loops and lines = `PEOPLE` / `TALK` in `bake-bug-colony.js` + `bake-bug-nest.js`):
+  GROUNDS: Antperson x3 (Anthill, Ant Road, Leaf Cutters), Cicada Brood (Cocoon Trees), Moth Queen (Mushroom Ring; she had no home before),
+  Mantid (Flower Field), Voidweaver (Web Hollow). INSIDE: Bee Queen before her seat in the hive, Mantid before the seat in the Deepest Chamber,
+  an Antperson in the trunk hall and five in the chambers, Cicada Brood (Cicada Cellar), Voidweaver (Web Den). Butterfly Girl stays in the Fairy Forest.
+- THE AUTHORED LOOP: a spot's own `way: [[x, z], ...]` is its walk (`hqPlacesExpand` uses it before it draws random points). A room with floors
+  over floors needs it: random points can land on another floor.
+- GONE: the rooms `site_prebuilt_gobekli_ow_bugs`, `_hive`, `_nest`, the links L14 + L15, `docs/areas/routes/L14.json`, their map picture, the seams
+  `ow_h_21_32` (the Line) and `ow_v_28_34` (Tenochtitlan). `DOOR_HQ.retired` sends the old ids to the new rooms. `after-v13.js` row 13 takes B, L14 and
+  L15 off `plots.json`. bake-leylines.js: `GONE = 'B'`; `districts/B.js` stays on disk because the home frame is still laid from it.
+- CHECKED: every bug seen in place, a fight in the Deepest Chamber and one on the grounds, both old trail ends, no door to a missing room.
+  PROBE TRAP: playtest_handover.js can show the battle camera sliding off to the right: the virtual screen's own pointer rests at x 1270 = an edge pan.
+  Not checked: his PC's frame rate.
 
 ## THE SPACESHIP, ONE ROOM (2026-12-24, mondo: "Build it")
 - One room now, walked end to end with no loading: `site_prebuilt_derelict_airlock`, 8 x 25 squares, written by `node bake-spaceship.js` between `SPACESHIP-BEGIN / END` in
@@ -16767,6 +16784,24 @@ The same room id, `site_prebuilt_heaven_plots`; the height plan he liked on 11-2
 - **THE HOIST** in the hall: a bridge `mover` with `look: 'cage', wood: true`, 24 s up to the lookout at 130.2 m; four ghost walls keep you on it. Two hidden decks cross the gate's passage on both terraces.
 - **THE HORIZON**: data.js `HQ_VISTAS.weenies` `babel_tower_far` at world plot 33, 30.5, within 1,500 m, `hubs: ['desert', 'ley']` (new word: only these zones see it). It stands at the end of the Ley Line.
 - Residents, finds, doors and links as before; the old square tower, its ziggurat stairs and the old houses' places are gone from T.js.
+
+## THE LEY LINE, THE GATES + THE RING (2026-12-24, the Ley Line / Babel / Tenochtitlan rebuild, step 3; mondo picked "Yes, build the Ley Line": stone gates along the line + a tall ring)
+The whole Ley Line of the approved height plan stands now (the pilot's west half of 11-20 AND the unbuilt east half: `LEY_UPTO = 11` in after-v13.js, `X1 = 143` in `districts/Y-room.js`), in a new look.
+- **THE MODELS** `bake-leyline.py` (repo root, numpy, bake-babel.py's kit): 15 `ley_*` GLBs, `Assets/world/landmarks/leyline/`, catalogue group "The Ley Line". The builders are Göbekli Tepe's (ANCIENT, mondo 11-20): hewn grey stone, T-headed pillars
+  with arms, belts and hands, the tell's signs (H, crescent, disc) lit gold. Everything stands on whole 3.5 m squares: a gate's leg = 1 square, the bed = 2 wide, the ring's floor = 9 x 9, the watch tower = 2 x 2 + a flight of 3.
+- **THE BED OF LIGHT** (`ley_bed`, squares y 17..18, x 44..135) in its cut with stone walls (`ley_wall_1/2`) at the banks' own height. Crossed at the mouths, the Nexus and three slabs; never walked along (mondo 11-20).
+- **THE GATES**: fourteen over the bed + a great one at each mouth. The table `GATES` = [square, model]; the bake refuses a leg on open ground.
+- **THE RING** at the Nexus: eleven T-pillars 12-13.5 m high, a 9-square floor, a shaft of light 46 m high (`ley_beam`, material `ewcloud_leyline`: three-renderer.js gives it emissive 0.9) seen from the whole plain.
+- **THE WATCH TOWER** on the High Stone (the plan's second building): you climb its flight to an open top at level 8. The Rest House has a hewn look of its own (`ley_rest_house`; the `wall` rows stand inside its stone).
+- Eight shrines (`ley_niche`) with the old fittings, four of them on the east half. The old gold paint of the line, its forks and its ring, the old trilithon and the box niches are gone; the people, the menhirs in the scrub, the fires and the doors stay.
+- **ENGINE (data.js):** `slope.cells.sheer` may be a LIST OF RECTS (sheer only inside them: the land's own ledges keep their lean, else find-softlocks.js finds crevices at them); `gen.pits` takes `{x0,z0,x1,z1}` (a sheer cut: the straight raise never lifts
+  a node strictly inside) and `{…, shut: 1}` (the nodes ON the edge are closed too: without it the open line falls half a node out over the cut, a 58 m2 trap); a square marked `low` is drawn low under a flight too. A design's `solid` / `low` / `cuts` / `shut` / `sheer` /
+  `noTree` lists live in Y-room.js. bake-leylines.js: a slab counts as walked in the reach check; a mass corner beside the bed is level with it or at least 1.1 m up.
+- Babel's four little traps (inner corners of the round terraces) closed the same way (`shutAt` in bake-leylines.js).
+- **A prop's `face` counts from the NORTH, clockwise** (0 = the model's +Z looks north, 180 = south): Y-room.js `S()` turns it.
+- **WALKERS (three-renderer.js):** a person's path search refuses a stop on another piece of the nav grid at once (`_hqNavPieces`) and keeps its lists between searches: it cost 30-57 ms a time in this room (cloud). Every room gets it.
+- Checked 12-24: every named place reached from the door (23 spots), find-softlocks.js 0 traps and 0 crevices, 3 doors clear, find-doors.js 0 closed, fights with the move squares showing in the ring, at the watch tower, on the Flat and under the West Mouth's gate;
+  cloud WebGPU 47.9 FPS (46.0 before), pictures 149 -> 194 MB. NOT checked: his PC, an online guest's view.
 
 ## TENOCHTITLAN, THE PAINTED CITY (2026-12-24, the Ley Line / Babel / Tenochtitlan rebuild, step 2; mondo picked "Yes, build Tenochtitlan")
 - His word on the look: "techoticlan is a typo, not meant to be techno": the real Aztec city. Paint (red, turquoise, ochre, cream), fire the only light; never neon, a screen, a gear or a machine. Ids keep the

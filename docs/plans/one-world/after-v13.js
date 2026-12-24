@@ -64,10 +64,10 @@ const MTN = (() => { const ids = { K: 'mtnK', P: 'mtnP', O: 'mtn', D: 'shasta' }
     return out; })();
 /* 8. THE LEY LINE GROWS (world polish thread 12, mondo's OK on docs/plans/world-polish/plans/leylines-line.js, 11-20: "Yes that's fine" to the 18 new
       plots): the Line's room keeps its 12 x 3 box (19..30 x 29..31); new plots stand in its empty cells north and south of the Ley Line's nine (the plan's
-      plots with no level today, box x + 19, y + 29). THE PILOT (11-20) adds the west half's ten (box x 3..7: the West Mouth to the Nexus); the east eight come
-      with the rest of the build (LEY_UPTO = 11). The ground under them is dry scrub (`s`), as the Line's own. bake-leylines.js builds them (district Y, the
+      plots with no level today, box x + 19, y + 29). THE PILOT (11-20) adds the west half's ten (box x 3..7: the West Mouth to the Nexus); the east eight came
+      with the rest of the build (LEY_UPTO = 11, 12-24). The ground under them is dry scrub (`s`), as the Line's own. bake-leylines.js builds them (district Y, the
       room design docs/areas/leylines/districts/Y-room.js). */
-const LEY_UPTO = 7, LEYP = require('../world-polish/plans/leylines-line.js');
+const LEY_UPTO = 11, LEYP = require('../world-polish/plans/leylines-line.js');
 const LEY_NEW = LEYP.plots.filter(q => q[4] == null && q[0] <= LEY_UPTO).map(q => [q[2], 19 + q[0], 29 + q[1]]);
 const dL = grow('leyY', LEY_NEW); LEY_NEW.forEach(([, x, y]) => set(x, y, 's'));
 /* 10. THE VALLEY ROAD'S CITY END IS WOODS (2026-11-22, mondo: "there should be woods/trees all along that dirt path leading back into the city, since going
@@ -122,5 +122,11 @@ if (t.indexOf('{"id":"bugT"') < 0) { const i = t.indexOf('    {"id":"estT"'), j 
       note: 'the ends of the Valley Road and the Badlands Highway under the bigger city (after-v13.js row 11); bake-map.js allows these and no other' };
   const line = '  "cityOver": ' + JSON.stringify(CO) + ',\n', m = /  "cityOver": .*\n/.exec(t);
   if (m) t = t.replace(m[0], line); else { const i = t.indexOf('  "v": '); if (i < 0) throw new Error('no v line'); t = t.slice(0, i) + line + t.slice(i); } }
+/* 13. BUG COLONY LEFT LEYLINES (2026-12-24, mondo: "i dont like how its in the desert"; on the last step's card: "Yes, move in, remove the desert one"): its nine
+       plots (23..25 x 34..36) are free scrub again and the wild links L14 and L15, which led only to it, are gone. Göbekli Tepe, Babel and Tenochtitlan still join
+       by the Line and the trail below Babel (L16). Its new home is row 12, `bugT`. */
+{ const i = t.indexOf('    {"id":"leyB"'); if (i >= 0) { const j = t.indexOf('\n      ]}', i); if (j < 0) throw new Error('no end of leyB'); let e = j + 9; if (t[e] === ',') e++; t = t.slice(0, i) + t.slice(e + 1); }
+  ['L14', 'L15'].forEach(id => { const k = t.indexOf('    {"id":"' + id + '"'); if (k < 0) throw new Error('no link ' + id); const e = t.indexOf('\n      ]}', k), head = t.slice(k, t.indexOf('\n', k));
+      t = t.slice(0, k) + head + '\n      "plots": [\n\n      ],\n      "meets": [\n' + t.slice(e); }); }
 JSON.parse(t); fs.writeFileSync(FILE, t);
 [d, dW, dF, dC, dE, dR, dL].concat(MTN).forEach(d => console.log('plots.json: ' + d.name + ' ' + d.count + ' plots, ' + d.w + ' x ' + d.h + ' at ' + d.x + ',' + d.y)); console.log(n + ' ground letters changed to T');
