@@ -16641,3 +16641,23 @@ green) writes `giant_tree.glb` (39.5k wood + 36.3k leaf triangles) and `giant_tr
 - An insect's catalogue size is its `span`: a row's `h` does nothing on it (the tool turns `h` into `span` for such keys).
 - NOT YET: the way in is a closed glow until step 4 (trunk hall + nest); the anthill's own way down opens with it. No people, no fights: the bugs move in at step 6, when the
   desert's old colony goes.
+
+## HEAVEN, THE REBUILD (2026-12-24, mondo: "Build it, no haze in Heaven")
+One of the areas mondo ordered rebuilt after the story area ranking ("everything should already have been built to fit neatly in the grid").
+The same room id, `site_prebuilt_heaven_plots`; the height plan he liked on 11-20 (`docs/plans/world-polish/plans/heaven.js`) is its base.
+- **WHERE IT LIVES:** `docs/areas/afterlife/districts/heaven-room.js` is the WHOLE room, in the room's own squares: `plan(home)` = squares,
+  heights, ways; `build(R)` = everything on them. `bake-afterlife.js` calls it in the block HEAVEN, THE REBUILD. The old district files
+  T, A, F, Y are no longer read; they stay as the record. Hell, the Catacombs and the Vatican bake exactly as before.
+- **THE PLACE:** the foot, the floating flights, the Gate, the Sun's Dial (12 squares across), the lawns, then the City on two levels under
+  THE TOWER OF ROOM 777 (9 x 9 squares, about 107 m, a gold halo), the landmark from every spot. Eleven doors, all open, all with insides.
+- **THE GRID:** every solid thing fills whole 3.5 m squares; a round thing (tower, fountain, dial, column) stands inside a whole-square
+  footprint. Levels are 1.75 m.
+- **THE CLOUD CARDS** (three-renderer.js `_hqCloudCardsBuild`; `terrain.cloudCards`): soft painted cloud pictures that turn to the camera, one
+  instanced draw a picture, in place of the 3D lumps. Off switch `window.EW_NO_CLOUD_CARDS`. In a room that has them the cloud exits use them
+  too.
+- **ENGINE KEYS ADDED:** `hqDivineShell({ clear: true })` (no haze); `terrain.outer: { none: true }` (no land drawn past the edge); a
+  floating flight's `smooth: n` (n small steps in one instanced draw; the old 1.31 m tiers could not be walked), `puffs: false` and
+  `gain` (white parts stay white); a plateau's `exact: { x, z, w, d }` (its drawn face stands straight on the square line).
+- **MOVED, NOT CUT:** every person, line, find, link and the three doors. 14 loose Greek columns and 16 castle tower props are now drawn as
+  part of the white buildings; nothing else of the old room is missing.
+- After a change: `node bake-afterlife.js`, `node bake-map.js site_prebuilt_heaven_plots`, then `find-softlocks.js` + `find-doors.js`.

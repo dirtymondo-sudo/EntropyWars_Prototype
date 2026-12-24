@@ -1,4 +1,5 @@
-/* HEAVEN · T · THE STAIRWAY (8 plots: rows 3-4 of room `site_prebuilt_heaven_plots`)
+/* NOT READ ANY MORE (2026-12-24): Heaven is built whole by heaven-room.js beside this file. Kept as the record.
+   HEAVEN · T · THE STAIRWAY (8 plots: rows 3-4 of room `site_prebuilt_heaven_plots`)
    One thread a file (docs/plans/DISTRICT_THREAD_BRIEF.md); the tool is bake-afterlife.js.
    THE IDEA: "the stair that only goes up". The foot (3.5 m; the telescope lands you on its south side, the Sky Bridge to Camelot's castle is
    its west side), then four floating flights (the tool's) with a landing each: 8.75 m (the pool that "heals the stairs", the Healing Zone

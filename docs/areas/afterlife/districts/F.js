@@ -1,4 +1,5 @@
-/* HEAVEN · F · THE CLOUD FIELDS (4 plots: row 1 of room `site_prebuilt_heaven_plots`: the Terraces, the Sun, the Cloud Fields, the Cloud Paths)
+/* NOT READ ANY MORE (2026-12-24): Heaven is built whole by heaven-room.js beside this file. Kept as the record.
+   HEAVEN · F · THE CLOUD FIELDS (4 plots: row 1 of room `site_prebuilt_heaven_plots`: the Terraces, the Sun, the Cloud Fields, the Cloud Paths)
    One thread a file (docs/plans/DISTRICT_THREAD_BRIEF.md); the tool is bake-afterlife.js.
    THE IDEA: behind the Gate. "Is this the queue?" "This is the field." THE SUN: a dial of marble and gold on the floor in the field's middle.
    THE TERRACES: two steps of cloud (26.25 m, 28 m) up to the city's level. THE CLOUD PATHS: islands and narrow paths over open sky in the
