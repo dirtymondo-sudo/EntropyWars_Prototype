@@ -9,8 +9,8 @@
 //        real VS CPU boards (Firefox WebGPU), ten units a match, another map each: every unit fires each of its spells and its
 //        basic attack through the real engine calls, the camera goes round, units fade and die. One <n>.book.json a match; one
 //        already there is skipped and one whose page died goes on at its unit, so run it again until all are there. Needs `npm start`. About 3 minutes a match; two shards fit 4 cores.
-//   node bake-pipe-book.js --pack <dir> [<dir> …] --out pipe_book.json
-//        joins them: tags (maps, units) are joined the way the game joins them, and what one map alone used stays tagged to it.
+//   node bake-pipe-book.js --pack <dir> [<dir> …] --out pipe_book.json [--with <the list before>]
+//        joins them: every map a pipeline was met on, everybody whose turn brought it on (s), in how many matches (n).
 //   then: node sync-zip.js --put pipe_book.json Assets/data/pipe_book.json     (the game re-reads it, no ?v= token)
 //
 // WHEN: after a change to shaders, lights, post or a batch of new units or spells. An old book is never wrong, only less useful:
@@ -23,7 +23,7 @@ const say = (...a) => { if (process.env.LIVE) console.log('  ', new Date().toISO
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 /* ───────── pack ───────── */
-function pack(dirs, out) {
+function pack(dirs, out, older) {
   const J = { v: 1, codes: {}, pipes: {} }; let files = 0;
   for (const dir of dirs) for (const f of fs.readdirSync(dir).filter(x => /\.book\.json$/.test(x)).sort()) {
     const B = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')); files++;
@@ -31,16 +31,22 @@ function pack(dirs, out) {
     for (const k in B.pipes) {
       const e = B.pipes[k], h = J.pipes[k];
       J.codes[e.d.v.module] = B.codes[e.d.v.module]; if (e.d.f) J.codes[e.d.f.module] = B.codes[e.d.f.module];
-      if (!h) { J.pipes[k] = { d: e.d, m: e.m, u: e.u, n: 1 }; continue; }
-      if (h.m !== '*') { h.m = e.m === '*' ? '*' : [...new Set([...(h.m || []), ...(e.m || [])])]; if (h.m.length > 4) h.m = '*'; }
+      if (!h) { J.pipes[k] = { d: e.d, m: e.m, u: e.u, s: e.s || [], n: 1 }; continue; }
+      if (h.m !== '*') { h.m = e.m === '*' ? '*' : [...new Set([...(h.m || []), ...(e.m || [])])]; }   // every map it was met on: a map's fog and light make its own version of an effect
       if (e.u) h.u = h.u ? h.u.filter(r => e.u.includes(r)) : e.u;
+      h.s = [...new Set([...h.s, ...(e.s || [])])];   // everybody whose turn brought it on
       h.n++;
     }
     console.log(f, Object.keys(B.pipes).length, 'pipelines,', Object.keys(J.pipes).length - had, 'new');
   }
+  if (older) {   // what the last list knew and no match here met (another unit on another map): kept with its own words, no casters (.s) known
+    const O = JSON.parse(fs.readFileSync(older, 'utf8')); let kept = 0;
+    for (const k in O.pipes) if (!J.pipes[k]) { const e = O.pipes[k]; J.pipes[k] = e; J.codes[e.d.v.module] = O.codes[e.d.v.module]; if (e.d.f) J.codes[e.d.f.module] = O.codes[e.d.f.module]; kept++; }
+    console.log(older, kept, 'more kept from it');
+  }
   fs.writeFileSync(out, JSON.stringify(J));
   const P = Object.values(J.pipes);
-  console.log(files, 'matches ->', P.length, 'pipelines,', Object.keys(J.codes).length, 'shader texts,', (fs.statSync(out).size / 1e6).toFixed(1), 'MB; met on every map', P.filter(e => e.m === '*' || !e.m).length, '· in one match only', P.filter(e => e.n === 1).length);
+  console.log(files, 'matches ->', P.length, 'pipelines,', Object.keys(J.codes).length, 'shader texts,', (fs.statSync(out).size / 1e6).toFixed(1), 'MB; met on ten maps and more', P.filter(e => e.m && e.m.length >= 10).length, '· in one match only', P.filter(e => e.n === 1).length);
 }
 
 /* ───────── gather ───────── */
@@ -127,7 +133,7 @@ async function gather(dir) {
         await sleep(1900);
       } }
       /* everybody falls: the death fades */
-      await page.evaluate(() => { window._PB_UNIT = ''; const st = GAME.state; st.units.slice().forEach((u, k) => setTimeout(() => { try { u.hp = 1; u.maxHp = 1; const by = st.units.find(x => x.player !== u.player); applyDamageToUnit(u, 99, by ? by.name : '', { attacker: by }); } catch (e) {} try { if (u.hp > 0) u.hp = 0; } catch (e) {} }, k * 400)); }); await sleep(7000);
+      await page.evaluate(() => { window._PB_UNIT = ''; const st = GAME.state; st.units.slice().forEach((u, k) => setTimeout(() => { try { u.hp = 1; u.maxHp = 1; const by = st.units.find(x => x.player !== u.player); window._PB_UNIT = u.race; applyDamageToUnit(u, 99, by ? by.name : '', { attacker: by }); } catch (e) {} try { if (u.hp > 0) u.hp = 0; } catch (e) {} }, k * 900)); }); await sleep(12000);
       const B = await keep(12); fs.writeFileSync(file, JSON.stringify(B)); fs.unlinkSync(part);
       console.log('#' + i, map, P.M[i].join(' '), '|', Object.keys(B.pipes).length, 'pipelines |', JSON.stringify(tally), Math.round((Date.now() - t0) / 1000) + ' s', got.bad ? '\n   ' + got.bad.slice(0, 500) : '');
     } catch (e) { console.log('#' + i, 'FAILED', String(e.message).split('\n')[0]); }
@@ -136,5 +142,5 @@ async function gather(dir) {
   await Promise.race([b.close(), sleep(5000)]); process.exit(0);
 }
 if (args[0] === '--gather') gather(args[1]).catch(e => { console.error(e); process.exit(1); });
-else if (args[0] === '--pack') pack(args.slice(1).filter((x, i, L) => x !== '--out' && L[i - 1] !== '--out'), arg('--out', 'pipe_book.json'));
+else if (args[0] === '--pack') pack(args.slice(1).filter((x, i, L) => !/^--(out|with)$/.test(x) && !/^--(out|with)$/.test(L[i - 1] || '')), arg('--out', 'pipe_book.json'), arg('--with', ''));
 else console.log(fs.readFileSync(__filename, 'utf8').split('\n').filter(l => /^\/\//.test(l)).join('\n'));

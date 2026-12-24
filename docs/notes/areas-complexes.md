@@ -16741,6 +16741,31 @@ The same room id, `site_prebuilt_heaven_plots`; the height plan he liked on 11-2
   part of the white buildings; nothing else of the old room is missing.
 - After a change: `node bake-afterlife.js`, `node bake-map.js site_prebuilt_heaven_plots`, then `find-softlocks.js` + `find-doors.js`.
 
+## HELL, THE REBUILD (2026-12-24, mondo: "Build it, no haze in Hell")
+The same room id, `site_prebuilt_hell_plots`; no floor, flight, bridge or way out moved. He liked the lava bowl; round it was bare black rock.
+- **WHERE IT LIVES:** `docs/areas/afterlife/districts/hell-room.js` = the masonry, the ground, the landmarks, laid by `bake-afterlife.js`. The
+  district files R, D, L, W still lay their own props, people and finds.
+- **THE PLACE:** 280 furnace arches, one a battle square, on every terrace face (bone on the upper ring, red brick round the bowl, black over
+  the sea); 75 barred cells on the outer rock; the Plinth, 38 m, white fire on top, four giant chains; the skull over the east wall with a
+  26 m lava fall and two smaller faces; horned piers, ribs, an ash skull (3 x 3 squares), cages, fire pits, burnt trees; the queue under its
+  NOW SERVING sign; red, amber and green fires on the platforms. Every arch is barred: no walk-in building in Hell (his word, 11-20).
+- **THE GRID:** a solid thing fills whole 3.5 m squares, a round one stands inside a whole-square footprint. The tool refuses a square that
+  gets cut off and anything at the end of a flight or a bridge. Nothing may stand up in a walkway's mouth (`onBridge`).
+- **ENGINE KEYS ADDED (any room):** `free: true` on a `fall` row (the lip hangs in the air: a mouth, a spout); `iron: true` on a flight (rusted
+  railings); `terrain.plays: '<ground>'` = the ground a FIGHT plays the floor as. hz_stone_10 plays as loose rock: without `plays` the board
+  grew boulders and two-step squares.
+- **`slope.cells.sheer` + res 0.875** = straight cliffs on the square line. A rope or ladder in a sheer room: its ends now find the node at
+  their own height (`hqTerrainClimbEdges` `flat`); before, the node ON the cliff line read as the low square and the climb was lost.
+- **A WALL HUNG OVER A LOWER FLOOR** needs `y0`, and its ends must not touch the higher ground (0.1 m short), or it stands to the ground and
+  shuts the way under it.
+- **ADDED WAY BACK:** a rope at square 33,32, the one low square on the shore with no way up.
+- **MOVED, NOT CUT:** a gravestone (4,41 to 6,44) and the Plinth's two wall chains (out to its new sides).
+- **THE CHAINS:** `node docs/areas/afterlife/hell-chains.js <hell_link.glb> <out.glb>` hangs the one link 119 times (one draw) and writes
+  `hell-chains.json`.
+- **THE COST** (cloud, Firefox WebGPU, 1280 x 720, the same three spots, old to new): draws 204 to 310, 63 to 96, 223 to 297; memory on the
+  card about 380 MB to 420 MB.
+- After a change: `node bake-afterlife.js`, `node bake-map.js site_prebuilt_hell_plots`, `node find-softlocks.js site_prebuilt_hell_plots`.
+
 ## THE FLYING DUTCHMAN, BELOW DECK (2026-12-24, mondo picked "Build it as drawn")
 - ONE ROOM `site_prebuilt_revenge_below` (part `below`) stands for the three old ones (`_gundeck`, `_cabin`, `_hold`: `DOOR_HQ.retired`, their rows kept): great cabin 4 x 5, gun deck 9 x 7, crew
   berth 4 x 5, one floor down the hold 11 x 5 (its after part under water), an open hatch with a stair between them. No loading between decks. Written by `node bake-dutchman.js` (its header has the
@@ -16831,6 +16856,105 @@ The whole Ley Line of the approved height plan stands now (the pilot's west half
   find-softlocks still lists 4 small traps, all in Babel's half and older than this. The great stair's side-wall squares follow the stair's height (else the stair's edge reads as a 14 m crevice).
 - Perf (cloud, WebGPU, plaza, one run each, about 30 % noise): 53.8 FPS before, 45.4 after; pictures 280 MB before, 312 MB after.
 
+## THE FROZEN SEA + PIRATES' COVE, REBUILT (2026-12-24, story area 11; mondo picked "Build all of it" on the plan + mock-ups)
+Plan page https://claude.ai/artifact/DFCpbzouaeDkPzip92og18; files, concepts and the raw Meshy models: `/mnt/project-files/frozen-sea-pirates-cove/`. It replaces `growCove` / `growFrozen`.
+- **WHERE IT IS WRITTEN**: `docs/areas/beach/frozen.js` and `docs/areas/beach/cove.js`, a letter a 3.5 m square (`plan` = squares + heights, `dress` = what stands there, `air`). `bake-beach.js`
+  `growPlan` / `bakePlan` lay them: four corners a square, paint, `terrain.fieldOut` (the squares a fight may not use), `terrain.sea.field: true` (a fight uses the room's own ground), and the walk
+  check: every `R.reach` place is reached on foot or the bake stops. Then `node bake-katana.js` (its Volcano block comes from the same tool; it must come out unchanged) and `node bake-map.js <room>`.
+- **THE FROZEN SEA** `site_prebuilt_bermuda_ow_frozen`, 6 x 3 plots (was 4 x 2): pack ice in floes of their own shapes with open leads and refrozen crossings between them, pressure ridges (3 x 1 squares),
+  small bergs, and THE GREAT BERG (57 m) in the middle: a stair up its west flank to a look-out shelf at 14.6 m, the Crack through it, the blue hall inside, and THE KRAKEN frozen in the wall behind
+  clear ice (the game's own Kraken with no bones, `ice_kraken`; it is only a sight, mondo's yes to it).
+- **PIRATES' COVE** `site_prebuilt_bermuda_ow_cove`, 5 x 4 plots (was 3 x 3): a cliff ring 12.85 m up you can walk all round, a stair up each side, the broken galleon (her stern half a hall of 5 x 11
+  squares on the beach, her bow half heeled over in the lagoon), the plank town with four stilt huts, the treasure cave, the waterfall, the guns and look-outs on the ring.
+- **HOW IT KEEPS TO THE SQUARES**: every solid thing fills whole squares and curves only show inside or over them. The cliff is `cove_cliff_face` / `_stack` stood along a smoothed line that cuts the
+  squares' corners; turf (`cov:cap:*`, convex plates cut on that line) is laid over the edge squares up to the rock rim. The floes' jagged edges are plates that lean out over the water.
+- **THE KIT**: `bake-cove-kit.py` (models-assets.md "THE COVE KIT"); it also writes `docs/areas/beach/cove-kit.json` (which squares the bergs and the bow cover).
+- **MEMORY + THE BLACK BERGS** (Firefox WebGPU, cloud, pictures on the card): Frozen Sea 314 MB (was 248), Cove 407 MB (was 306). The pack ice's far bergs (`_hqEdgeIce`, Antarctica too) drew BLACK in WebGPU
+  only: `material.flatShading` on a mesh with its own flat normals. The flag is gone; a new mesh with unshared corners needs `computeVertexNormals()` and nothing else.
+- Doors: the four boats and the trail to the North Pole keep their ids; their ends moved (`volcano_frozen` b, `frozen_camelot` a, `camelot_cove` b, `cove_antarctica` a). Residents, finds and natives as before.
+
+## THE SEWERS REBUILT, PLAN 2 (2026-12-24, area 9 of the area rebuild brief; mondo tapped "Build all of it")
+
+The approved maze of 11-20 stays (ways, ladders, one-way drops, doors, levels, natives); seven places are dug bigger and each of the five
+sections has its own tunnel shape, sheet and light. Page with the mock-ups: https://claude.ai/artifact/KZMVhTbu5cicvk3vdRwzHs.
+Pictures before / after: `/mnt/project-files/sewers-rebuild/`.
+
+- **THE PLAN** `docs/plans/world-polish/plans/ug-sewers-2.js` = plan 1 + `steps` on top. `solid2` = whole squares something stands on (pillars,
+  columns, tanks, the train, the riser, the fatberg). Check it: `node docs/plans/world-polish/draw-plan.js <plan>`.
+- **THE BUILD** `node bake-labyrinth.js docs/areas/sewers/districts/room.js`. A design that names `look` hands every wall, vault, ledge face and lamp to
+  `docs/areas/sewers/look.js` (the engine: how a square is drawn, its header is the manual); the Sewers' own styles and halls are
+  `docs/areas/sewers/districts/look.js`. Props, doors and natives stay in `districts/room.js`. A design with no `look` bakes as before (the other undergrounds).
+- **TUNNEL / NODE / HALL**: a stretch 1-2 squares wide walled on both sides is a swept section (round, box, rock); every other passage square is a
+  node with a higher ceiling, so a round mouth is always seen whole in a wall; a hall is a rectangle with its own walls, vault and `build(S, h)`.
+  Every face looks INTO the open ground only: a battle camera over the vault sees through it.
+- **THE SECTIONS** (`district`): W red brick + stone ribs + rusted pipes + amber; R stained concrete, steel dado, hazard line, green; T iron rings,
+  cables, warm; H mint paint over dark green, cold tubes, 4.2 m ceiling; O rough rock (`jag`), timber sets, lanterns.
+- **THE HALLS**: the Great Shaft (8 x 8, 42 m; the balcony's rail is open at its middle, that is the plan's one-way drop), the Storm Hall (8 x 20, 17 m),
+  the Cistern (8 x 10), the Junction's riser (2 x 2), the Sludge Pit's tank (4 x 4), the Settling Tank's two tanks (3 x 3), the Ghost Station (train 5 x 1 in a
+  track half a level down), the Depot (wreck 5 x 1), the Holding Cells (8 x 8), four rock halls. The Junction, Ghost Station, Depot, Sludge Pit and Settling Tank
+  have no fully empty 8 x 8 any more (said in the plan he approved).
+- **THE MODELS**: eight Meshy props `sw_*` (catalogue group `Meshy props · The Sewers`, R2 `Assets/world/props/meshy/sewers/`), fitted to whole squares:
+  rib, iron ring, pipe mouth, sluice, cistern column, storm pillar, steel tank, fatberg. The rib's underside is faced with one swept course of stone (`stoneRib`).
+- **THE LIGHT**: one lamp per ~9 m a section (`lampGap`), `lampK` = one factor on every lamp, `ambient`. No lamp moves. Classic WebGL lights
+  ten prop lamps only, so a classic cloud picture is far darker than the game: judge it with `EW_PROBE_GL=firefox … --gpu=webgpu` (Chromium WebGPU pictures of this room come out black).
+- **three-renderer.js**: `gen.wallDraw: false` (the traced plan walls stand for the walker, not drawn), sweep part option `jag` (rough rock).
+- **SOLID SQUARES**: each `solid2` row is written as a ghost block (`k: 'wall', ghost: true`) over its whole squares: the walker stops at its face and a fight
+  never offers its squares. (A prop's own blocker stops the walker only, not a fight on a terrain room.)
+- **data.js `hqTerrainDoorY`**: a free passage that stands in a labyrinth's rock (no field height) uses its row's own `y`; the Gantry Tunnel to the D.U.M.B. read floor 0 and
+  could not be walked through (older than this rebuild).
+- **probe-fast.js**: a room is ready 20 s after its gate even if the network never rests (the next room's files stream in behind the walker).
+- **MEASURED** (cloud, Chromium WebGPU, before -> after): peak GPU memory 260 -> 273 MB; draws at the Sludge Pit 4,854 -> 4,460; triangles there 1.5 -> 2.9 M; lamps lit 3 to 5 -> 362
+  (mean 6 a ground square, most 20); a lamp costs every pixel over its ground square whatever its height, so the shaft has two to four real ones a course.
+- Checked: 0 unreached squares, 0 soft-locks, the 13 ways link both ways, one real fight in the Storm Hall and back. NOT checked: his PC's frame rate; online.
+- Unchanged: water, sludge and falls (the one liquid rule), fog, every native, line and find.
+
+## THE VATICAN, THE REBUILD (2026-12-24, mondo chose "Build it, with 6 Meshy models")
+Area 12 of the area rebuild. Districts B, S, P, C rebuilt in look; the Colosseum (O), the Gardens (G) and the Catacombs (K) untouched; every person, door, find and link kept.
+- WHY IT WAS BROWN: `ZONE_LOOKS.zones.vatican` (data.js) swaps the plaster sheet for one blotchy brown sheet, and the Basilica was plaster from floor to lantern. `docs/areas/afterlife/vatican-kit.js`
+  (`KIT.M` = the materials) names sheets the zone look does not swap. Do not name `zl_*` plaster on a new Vatican wall. The room's terrain `cliff` stays `bricks_3`: the Campanile's stump and the hedge maze draw with it.
+- THE KIT: `pen` / `wall` (openings with frames), `block(R, x, y, w, d, y0, h)` = a whole-square ghost wall (what a fight reads), `batter` = a leaning stone foot round a terrain mount,
+  `cityWall(R)` = the city wall as drawn stone boxes on its own squares (the ground under them is flattened, block walls stand in), `house` = the outside of a small walk-in.
+- THE GRID: every colonnade column pair, front column, altar post, tempietto column and observatory pier stands on whole squares; curves (roofs, domes, the arcs' entablature) run over them.
+- `block` also names its squares in the room's `terrain.fieldOut` (written by the bake): without it a lone filled square is a ledge in a fight (move squares and a fighter 6 m up on a column). A wall row is ROUND at both
+  ends, half its thickness past them: `block` stops its line short, else one column blocks half the next square as well.
+- `floor: true` on a prop = it stands on the terrain, not on the highest drawn top over it. Needed under every arch and roof and on a pedestal, else the prop climbs onto the roof.
+- THE BASILICA (B): pale stone, framed windows, a six-column front with a pediment, a bigger dome; cream inside with a gilded vault. The altar's canopy, the crest and the attic's saints are Meshy models (models-assets.md "THE VATICAN'S SIX MODELS").
+- THE SQUARE (S): two roofed arcs with saints on the roof, temple-front ends, a walk-in gatehouse, and the four corners: stalls NW, flags NE, a small fountain SW, the great bell in a stone frame SE.
+- THE PALACE (P): the Archive reads as three storeys and has a gallery (a ramp on the east side, two sides of walk), the Observatory stands on stone feet with a dome.
+- THE CLOISTER (C): roofed arches round the garth, cypresses for the four pines, a round temple over the Cistern's well, a walk-in gardener's shed.
+- Checks: find-softlocks 0 traps in the rebuilt districts (4 narrow slots in the Colosseum, not touched), find-doorways 11 of 11 clear, find-collision: nothing open refuses the walker, no drawn floor he falls through.
+
+## THE D.U.M.B. REBUILT — the collider, the war room, the back yard, the vats (2026-12-24, the area rebuild, mondo: "Build all of it")
+
+- **THE COLLIDER HALL** (P06-03, one open plot, floor level 0, 24.6 m high): the detector (`dumb_detector`, 24.5 m across) on 7 x 6 squares (x 76..82, y 39..44), decks round it at
+  the ring's floor (10.5), a gallery, two stairs + a ladder to the pit, a crane.
+- **THE RING**: a vaulted tunnel in swept pieces, one a plot (K.js `tunnel`), ribs, pipes, a cable tray; the beam pipe on the outer row, a magnet every second square. Every square of that row
+  is a whole solid block (3.25 m high to the walker, so nobody gets up on it and drops behind).
+- **THE WAR ROOM** (C.js): round table 4 x 4, console tiers 2 deep one level up on both sides, the big board (`hq:dumb_world`), an anteroom with a runner. **THE BACK YARD**: the bunker pool as a fake
+  garden (painted sky + mural sheets `hq:dumb_sky`, `hq:dumb_skytop`, a house front one square deep, a false sun). **THE VAT HALL** (R.js): 13 vats, a square each, lit by the vats.
+- **THE LIGHTS**: `R.light` = a real lamp anywhere (catalogue `lamp_light`), `R.lamp` and `R.strip` light their room too; a plot's look has `lit`, `litN` (how many of its strips are real), `beams`, `dado`, `ribs`,
+  `wallUv`, `glow`. About 490 lamps (the lamp grid's cap is 600 a room). The old rule of ten real lights is gone. Sheets with `gain` 2 were made for a dark room: about 1.2 under real lamps.
+- **WHOLE SQUARES**: `R.solid(u, v, nu, nv, h)` fills squares. A plain thick `wall` row ends in a ROUND CAP that bulges half its thickness into the next square; both the kit and the ring use `block: true`
+  (square ends that reach t / 2 past the line). A prop inside a solid block needs `sunk: true` + a room-floor `y` or it is lifted onto the block's top (the bake does it: `SOLIDS`).
+- **PICTURES WITH A TOP** (three-renderer.js `_TEX_UPRIGHT`): in Chrome on WebGPU a bitmap sheet hung upside down (turned at the decode and at the upload). `dumb_*.png` keep the `<img>` path; add a new
+  map, mural or poster to that pattern. They have no compressed twin for the same reason.
+- KEPT: Sub-Level 7, the White Rooms, Classroom 7, every resident, find, door, lift and way out.
+- CHECKED 12-24: bake walk 49 / 49 plots, all ways out; find-softlocks 0 traps, 0 crevices (22 dips as before); a real fight in the war room on the walked floor. Cloud Firefox WebGPU, old base against new, six spots:
+  pictures 594..636 MB -> 656..714 MB, draws in the ring 857 -> 1,166 a frame. Not measured on his PC.
+- Raw models, pictures before / after, plan: project files `dumb-rebuild/`.
+
+## CAME A LOT REBUILT (2026-12-24, area 13 of the area rebuild brief; mondo tapped "Build all of it")
+The castle outside, every room of the palace, the village and the town wall. The Snowy Pines, the Garden, the Fairy Forest and the Forest were not touched. Every person, line, find, door, link, gate, shop and quest step is kept. Plan and pictures: `/mnt/project-files/camelot-rebuild/`.
+- **WHY IT WAS DARK:** data.js `ZONE_LOOKS.zones.camelot` maps `castle_wall` to the horror brick. The two rebuilt rooms switch that off with `byRoom` null rows, so the crisp pale sheet draws. No sheet was repainted.
+- **OUTSIDE (`districts/K.js`):** the walked ramps are `hide: true` and drawn as `cam:steps` (stone treads, red runner, gold edges, cheek walls), `solid: false`: the ramp is what is walked. Parapets = `ctx.stoneRail`. Lawns with flower corners in the courts.
+- **THE TOWN WALL (`bake-camelot.js`):** a drum is 2 x 2 squares, set HALF A SQUARE OUT of the wall's line, and the curtain wall runs on through it at full width, so the walk is never pinched. Corner towers are 3 x 3. `BLOCK()` gives a tower its whole battle squares. `townHead()` = piers, round room, cone. A ghost wall closes the walk's outer edge through each drum: without it there are 18 traps on the bank behind them.
+- **TRAPS FOUND:** `hqRoundBlock`'s top draws BLACK (its wedges close to a point): lay a thin disc over it. `rail` rows alone draw a plain band: the tool draws the stone and leaves a ghost wall. `urban:WoodPanelling1a` is not on R2 (draws white). `PlasterMasonry1g` is a coffer grid (ceilings only).
+- **THE ROOMS (`bake-camelot-castle.js`):** `line()` lines a room (dado panels, wall cloth or plaster, mouldings, floor, coffered ceiling), `win()` a pointed stone window bay, `WB()` stands a piece against its wall (face 0 = the south wall of a square, 90 = west), `oakTable()`, `rug()`, `canopy()`. The tool writes NOTHING when a check stop is unreached: read its "52/52 stops" line.
+- **`shell.propShadow: false`** (three-renderer.js `_flagMeshShadows`): in that room only the characters cast; furniture threw long black shapes under a ceiling. The palace uses it.
+- **MODELS:** two Meshy models only, `cam_round_table` (7 m, `block`) and `cam_knight_chair`; optimized copies listed.
+- **NUMBERS** (cloud Firefox WebGPU, same spots, before -> after; main moved on in between, so not all of the drop is this change): kingdom 2,939 / 3,052 / 3,253 -> 1,767 / 1,664 / 1,849 draws, about 0.70 -> 0.62 GB; palace 500 / 648 -> 351 / 433 draws, 0.49 -> 0.52 GB.
+- **CHECKS:** palace 52 of 52 stops, all five doors, 0 traps; kingdom 0 traps and the same 5 narrow slots as before; one real fight won in the field.
+- The cottages, Stables and Armoury already stood on whole squares: nothing was moved.
 ## THE DUG CAVES (2026-12-24, the Cavern / Agartha / tunnels rebuild, part 2; mondo picked "Yes, build all of it")
 The Cavern's box walls are gone: the rock, floors, cliffs and roof are ONE drawn model a room, dug round the approved plan's squares. Every square, level, ladder, door, link, person and find stays
 (but the Crossroads, opened to 22 x 12 squares under a 40 m roof, and one 2-square pool alcove behind its pool, now rock).

@@ -16,7 +16,7 @@
 'use strict';
 const U = n => 'urban:' + n, PLAS = U('PlasterWallPainted1a'), TILE = U('TileGeneric1a'), FIB = U('FibreCeilingTile1a');
 const WHITE = { wall: PLAS, tint: 0xffffff, gain: 2.1, band: null, ceil: FIB, ceilTint: 0xf4f4f6, light: null };
-const CLONE = { wall: U('MetalCorrugatedPainted2a'), tint: 0x8c98a4, gain: 1.8, band: 0x4080ff, ceil: U('MetalSubwayGrill2a'), ceilTint: 0x7a808a, light: 0x60a0ff, every: 3 };
+const CLONE = { wall: U('MetalWallRibbed1a'), tint: 0x9aa8b0, gain: 1.6, band: 0x40e0a0, ceil: U('MetalConduit2a'), ceilTint: 0x6a747c, light: 0x60a0ff, every: 6, litN: 1, dado: { key: U('VentWalls1a'), tint: 0xa8b4b8, h: 1.75 }, beams: { step: 2, w: 0.45, h: 0.8, key: U('MetalBeams1a'), tint: 0x7a868c } };
 
 /* ════ THE WHITE ROOMS (16 x 12 squares; the Desert's own builder, its squares unchanged) ════ */
 function whiteRooms(ctx) {
@@ -40,7 +40,7 @@ function whiteRooms(ctx) {
     R.wall('v', 12, 9, 12, Object.assign({ doors: [[10.5, 'leaf_office']] }, wh));
     R.wall('u', 8, 5, 12, Object.assign({ doors: [[8.5, 'leaf_hospital', 1]] }, wh));
     /* the low rooms' ceilings (3.5 m); the cell row's hall, hall D and the dayroom stand open to the roof (7 m) */
-    [[0, 0, 2, 8], [0, 8, 5, 12], [6, 0, 10, 3], [10, 0, 12, 3], [12, 0, 16, 3], [12, 3, 16, 6], [6, 4, 10, 7], [6, 3, 10, 4], [12, 6, 16, 9], [12, 9, 16, 12]].forEach(q => R.ceil(q[0], q[1], q[2], q[3], 3.5, FIB, 0xf4f4f6, { gain: 1.9 }));
+    [[0, 0, 2, 8], [0, 8, 5, 12], [6, 0, 10, 3], [10, 0, 12, 3], [12, 0, 16, 3], [12, 3, 16, 6], [6, 4, 10, 7], [6, 3, 10, 4], [12, 6, 16, 9], [12, 9, 16, 12]].forEach(q => R.ceil(q[0], q[1], q[2], q[3], 3.5, FIB, 0xf4f4f6, { gain: 1.18 }));
     /* THE OBSERVATION FLOOR (3.5 m): over the long hall and the cross hall, one-way glass down into the cell row and the dayroom */
     R.deck(5, 0, 6, 8, 3.5, TILE); R.deck(5.8, 7, 12, 8, 3.5, TILE);
     R.stair(10.5, 4, 10.5, 7, 1, 0, 3.5, 'precast');                                                                       // up from hall D, beside the station
@@ -74,8 +74,8 @@ function whiteRooms(ctx) {
     R.B('psx_tv_table_1', 11, 11, 270); R.dec('tube_tv', 11.5, 11.5, 270, { y: 0.55 }); R.B('curved_couch', 9, 11, 90); R.B('tulip_table', 6, 9, 0); R.B('tulip_table', 8, 9, 0);                                                              // (never `round_table`: that is Camelot's, four metres of oak)
     for (const q of [[6.5, 8.9, 0], [6.5, 10.1, 180], [5.9, 9.5, 90], [8.5, 10.1, 180], [9.1, 9.5, 270], [7.9, 9.5, 90]]) R.dec('molded_chair', q[0], q[1], q[2]);
     R.B('potted_plant', 5, 11, 0); R.dec('rug_round', 10, 10.4); R.B('air_hockey_table', 6, 11, 90);
-    for (const q of [[1, 2], [1, 6], [2.5, 10], [8, 1.5], [11, 1.5], [14, 1.5], [14, 4.5], [8, 5.5], [14, 7.5], [14, 10.5]]) R.lamp(q[0], q[1], 3.45);
-    for (const q of [[3.5, 2], [3.5, 6], [8.5, 10], [11.5, 5]]) R.lamp(q[0], q[1], 6.95);
+    for (const q of [[1, 2], [1, 6], [2.5, 10], [8, 1.5], [11, 1.5], [14, 1.5], [14, 4.5], [8, 5.5], [14, 7.5], [14, 10.5]]) R.lamp(q[0], q[1], 3.45, undefined, { i: 0.3, dist: 10 });
+    for (const q of [[3.5, 2], [3.5, 6], [8.5, 10], [11.5, 5]]) R.lamp(q[0], q[1], 6.95, undefined, { i: 0.3, dist: 10 });
     for (const q of [[3.5, 2.4], [8.5, 10.4]]) R.bulb(q[0], q[1], q[1] > 9 && q[0] > 5 && q[0] < 12 || q[0] === 3.5 ? 6.8 : 3.3);
     R.who('grey', 1.5, 5.5, 90, ['“…” “How long have you been here?” “…” “Since before it was here.”']);
     R.who('grey', 1.5, 2.5, 90, ['“…” “Room 5150.” “…” “That is the other building.” “…” “It is every building.”']);
@@ -111,8 +111,8 @@ function whiteRooms(ctx) {
    THE LEVELS (absolute): the Labs + the White Rooms 3.5 · the Dream Wing 5.25 (a plateau) · the Range's gallery 8.75 · THE TANKS 3.5 (a level
    under the Wing) · the card rooms + the back lobby 3.5 · the vats + Disposal 0 · THE GANTRY + Control 3.5. Ledges: a gap in the gallery's
    rail on each side (a 3.5 m drop to the Range's floor), two on the gantry (3.5 m down to the vats, one into Disposal). ════ */
-const DREAM = { key: U('PlasterWallGeneric1a'), tint: 0xe6eaee, gain: 2.0 }, RANGEW = { key: U('MetalPanelPainted1a'), tint: 0xf4f6f8, gain: 2.1 },
-      LABW = { key: U('TileGeneric1a'), tint: 0xdcefe9, gain: 2.0 }, CTRLW = { key: U('MetalPanelPainted2a'), tint: 0x9aa8b4, gain: 1.9 }, GRILL = U('MetalSubwayGrill1a');
+const DREAM = { key: U('PlasterWallGeneric1a'), tint: 0xe6eaee, gain: 1.24 }, RANGEW = { key: U('MetalPanelPainted1a'), tint: 0xf4f6f8, gain: 1.30 },
+      LABW = { key: U('TileGeneric1a'), tint: 0xdcefe9, gain: 1.24 }, CTRLW = { key: U('MetalPanelPainted2a'), tint: 0x9aa8b4, gain: 1.18 }, GRILL = U('MetalSubwayGrill1a');
 function research(ctx) {
     const { C } = ctx, O = ctx.O;
     /* ── THE DREAM WING + THE LABS: u = x − 12, v = y − 24, heights over 3.5 m ── */
@@ -136,7 +136,7 @@ function research(ctx) {
     wall('u', 4, 7, 9, DREAM, ON(7, { doors: [[7.5, 'leaf_office']] })); wall('u', 7, 7, 9, DREAM, ON(7)); wall('v', 9, 5, 9, DREAM, ON(7));
     wall('u', 10, 5, 7, DREAM, ON(7, { doors: [[5.5, 'leaf_hospital']] })); wall('u', 10, 7, 9, DREAM, ON(7, { doors: [[7.5, 'leaf_office']] }));
     wall('u', 12, 4, 8, LABW, { h: 7 });   /* the bio lab's north wall, under the corridor's edge */
-    R.ceil(7, 4, 9, 10, W1 + 3.2, FIB, 0xe8ecee, { gain: 1.9 });
+    R.ceil(7, 4, 9, 10, W1 + 3.2, FIB, 0xe8ecee, { gain: 1.18 });
     /* THE RANGE: the psychic training hall, white panels, its gallery a level up on three sides */
     wall('v', 13, 2, 10, RANGEW, ON(8.75, { doors: [[2.5, 'leaf_security', 1]] }));
     wall('v', 21, 2, 10, RANGEW, ON(8.75, { doors: [[6.5, 'leaf_security']] })); wall('u', 10, 13, 21, RANGEW, ON(8.75, { doors: [[15.5, 'leaf_office']] }));
@@ -146,17 +146,17 @@ function research(ctx) {
     R.guard('u', 3, 14, 20, G, 0xc8ccd2); R.guard('v', 14, 3, 6, G, 0xc8ccd2); R.guard('v', 20, 3, 6, G, 0xc8ccd2);   /* the gaps at v 6..7 = THE LEDGES */
     /* CARDS A + CARDS B (a sender, a receiver: as far apart as the wing allows), the back lobby down to Corridor Five */
     wall('u', 4, 21, 23, DREAM, { h: 3.5, doors: [[22.5, 'leaf_office']] }); wall('u', 8, 21, 23, DREAM, { h: 3.5, doors: [[22.5, 'leaf_office']] });
-    R.ceil(21, 2, 23, 4, 3.5, FIB, 0xe8ecee, { gain: 1.9 }); R.ceil(21, 8, 23, 10, 3.5, FIB, 0xe8ecee, { gain: 1.9 });
+    R.ceil(21, 2, 23, 4, 3.5, FIB, 0xe8ecee, { gain: 1.18 }); R.ceil(21, 8, 23, 10, 3.5, FIB, 0xe8ecee, { gain: 1.18 });
     /* PREP + THE STORE, low rooms off the Range and the south corridor */
     wall('v', 13, 10, 12, DREAM, ON(7, { doors: [[10.5, 'leaf_office']] })); wall('v', 17, 10, 12, DREAM, ON(W1 + 3.5, { doors: [[11.5, 'leaf_office']] }));
-    R.ceil(13, 10, 20, 12, W1 + 3.5, FIB, 0xe8ecee, { gain: 1.9 });
+    R.ceil(13, 10, 20, 12, W1 + 3.5, FIB, 0xe8ecee, { gain: 1.18 });
     /* THE LABS (the floor of the room, 3.5 m): the bio lab behind glass, Specimens through it, the autopsy theatre behind a window, the cold store */
     wall('v', 8, 12, 17, LABW, { h: 5.25, doors: [[14.5, 'leaf_glass']] }); wall('v', 4, 12, 17, LABW, { h: 5.25, doors: [[14.5, 'leaf_office']] });
     R.pane('u', 17, 4, 8, { h: 3.2, doors: [[5.5, 'leaf_glass']] }); wall('u', 17, 4, 8, LABW, { y0: 3.2, h: 2.05, walk: false });
     wall('u', 20, 7, 8, LABW, { h: 5.25 }); window('u', 20, 8, 12, LABW, 0, 5.25);
     wall('v', 7, 20, 24, LABW, { h: 5.25, doors: [[21.5, 'leaf_hospital']] });
     wall('v', 4, 20, 23, LABW, { h: 5.25, doors: [[21.5, 'leaf_vault']] }); wall('u', 23, 1, 4, LABW, { h: 5.25 }); R.ceil(1, 20, 4, 23, 3.0, U('MetalSubwayGrill2a'), 0xb8c0c8);
-    R.ceil(1, 12, 8, 17, 3.4, FIB, 0xe8ecee, { gain: 1.9 }); R.ceil(7, 20, 12, 24, 4.2, FIB, 0xe8ecee, { gain: 1.9 });
+    R.ceil(1, 12, 8, 17, 3.4, FIB, 0xe8ecee, { gain: 1.18 }); R.ceil(7, 20, 12, 24, 4.2, FIB, 0xe8ecee, { gain: 1.18 });
 
     /* ── THE DRESSING (THE LISTS: docs/plans/world-polish/thread8/FITS_THE_DUMB.md) ── */
     const y1 = 0.78;   // a table top
@@ -203,10 +203,10 @@ function research(ctx) {
     up('THE RANGE', 12.95, 3.3, 90, 1.5); R.label('CARDS A', 22.5, 4.05, 0); R.label('CARDS B', 22.5, 7.95, 180); up('PREP', 12.95, 11.3, 90); up('STORE', 16.95, 10.6, 90);
     R.label('BIO LAB', 5.5, 17.05, 0); R.label('SPECIMENS', 4.05, 14.5, -90, 1.5); R.label('AUTOPSY', 6.95, 21.5, 90, 1.3); R.label('COLD STORE', 4.05, 21.5, -90, 1.6);
     R.sign('THE LABS', 10, 17.05, 3.0, 2.4, 0.5, 0, '#18302a', '#e8f4ee', 'stencil');
-    /* the drawn lamps (the base has ten real lights; none of them is Research's) */
-    for (const q of [[3.5, 5], [3.5, 8], [10, 3], [8, 5.5], [8, 8.5], [8, 11], [12, 11]]) R.lamp(q[0], q[1], W1 + (q[0] === 8 && q[1] < 10 ? 3.15 : 5.1));
-    for (const q of [[15.5, 4.5], [18.5, 4.5], [15.5, 7.5], [18.5, 7.5]]) R.lamp(q[0], q[1], 8.6);
-    for (const q of [[5.5, 14], [2, 14], [9.5, 18], [5.5, 18.5], [9.5, 22], [5.5, 21.5], [2.5, 21.5], [9.5, 15]]) R.lamp(q[0], q[1], q[1] > 19 && q[0] > 7 ? 4.15 : q[1] > 19 && q[0] < 4 ? 2.95 : 3.35);
+    /* the drawn lamps (each one lights its room since the rebuild, 2026-12-24) */
+    for (const q of [[3.5, 5], [3.5, 8], [10, 3], [8, 5.5], [8, 8.5], [8, 11], [12, 11]]) R.lamp(q[0], q[1], W1 + (q[0] === 8 && q[1] < 10 ? 3.15 : 5.1), undefined, { i: 0.45, dist: 10 });
+    for (const q of [[15.5, 4.5], [18.5, 4.5], [15.5, 7.5], [18.5, 7.5]]) R.lamp(q[0], q[1], 8.6, undefined, { i: 0.45, dist: 10 });
+    for (const q of [[5.5, 14], [2, 14], [9.5, 18], [5.5, 18.5], [9.5, 22], [5.5, 21.5], [2.5, 21.5], [9.5, 15]]) R.lamp(q[0], q[1], q[1] > 19 && q[0] > 7 ? 4.15 : q[1] > 19 && q[0] < 4 ? 2.95 : 3.35, undefined, { i: 0.45, dist: 10 });
     /* the people (the old rooms' own lines) */
     R.who('telepath', 4, 6.5, 180, ctx.sayOf(O.dreamlab, 'telepath', 0)); R.who('dreameater', 2.5, 9.4, 60, ctx.sayOf(O.dreamlab, 'dreameater'));
     R.who('telepath', 16.5, 7.5, 0, ctx.sayOf(O.dreamlab, 'telepath', 1)); R.who('professor', 6.5, 16.3, 0);
@@ -232,11 +232,13 @@ function research(ctx) {
     V.wall('u', 10, 15, 19, Object.assign({}, CTRLW, { y0: GY, h: 4.6 })); V.ceil(15, 6, 19, 10, GY + 4.6, U('MetalPanelPainted2a'), 0x8a96a0);
     /* the back door to the Stair's store room (Sub-Level 7) */
     V.wall('v', 23, 3, 4, Object.assign({}, CTRLW, { h: 3.5, doors: [[3.5, 'leaf_office']] })); V.label('SERVICE', 22.95, 3.5, 90);
-    /* THE VAT HALL: the vats in two rows, lit from under; the pumps, the pipe, the hoist */
-    for (const u of [5, 6, 7, 8, 9]) { V.B('meshy_molten_cryo_tube', u, 2, 180); V.box(u + 0.5, 2.5, 0.02, 0.9, 0.04, 0.9, null, 0x60c0ff, { glow: 1 }); }
-    for (const u of [4, 5, 6, 7]) { V.B('meshy_molten_cryo_tube', u, 9, 0); V.box(u + 0.5, 9.5, 0.02, 0.9, 0.04, 0.9, null, 0x60c0ff, { glow: 1 }); }
+    /* THE VAT HALL (2026-12-24): thirteen tall vats, a square each, five north of the gantry and eight south of it, and nearly no other light */
+    [[3, [5, 6, 7, 8, 9]], [8, [3, 4, 5, 6, 7]], [10, [4, 5, 6]]].forEach(q => q[1].forEach((u, i) => { const v = q[0]; V.dec('dumb_vat', u + 0.5, v + 0.5, [0, 180, 90, 270][(u + v) % 4], { noBlock: true }); V.solid(u, v, 1, 1, 4.6);
+        V.cyl(u + 0.5, v + 0.5, 4.6, 0.3, 4.1, U('MetalConduit2a'), 0xa0aab0, { gain: 1.5, uv: 1.75 }); V.light(u + 0.5, v + (v > 9 ? 0.1 : 0.95), 2.4, 0x58ffb0, i % 2 ? 0.75 : 0.95, 7.5); }));
+    for (const v of [3.5, 8.5]) { V.part({ s: 'sweep', p: [V.X(6), 7.3, V.Z(v)], prof: [0, 1, 2, 3, 4, 5, 6, 7, 8].map(k => [ctx.r2(Math.cos(k * Math.PI / 4) * 0.35), ctx.r2(Math.sin(k * Math.PI / 4) * 0.35)]), path: [[-17, 0, 0, 1], [17, 0, 0, 1]], key: U('MetalPipePainted4a'), tint: 0xffffff, gain: 1.6, uv: 1.75, ds: true }); }
+    V.strip(3, 1, 7.6, 'u', 0xffe0b0, { i: 0.9, dist: 11 }); V.strip(12, 8, 7.6, 'u', 0xffe0b0, { i: 0.7, dist: 10 }); V.strip(1.5, 7, 7.6, 'v', 0xffb070, { i: 0.6, dist: 9 });
     V.B('iso_tank', 1, 9, 90); V.B('centrifugal_pump', 1, 6, 90); V.B('centrifugal_pump', 9, 9, 0); V.hung('gauge_board', 1.05, 4.5, 90, 1.4); V.dec('valve_wheel', 1.1, 7.5, 90, { y: 1.2 });
-    V.dec('chain_hoist', 7.5, 3.7, 0, { y: 6.5 }); V.dec('radiation_drum', 3.6, 8.4, 30); V.dec('radiation_drum', 3.3, 9.6, 80); V.hung('pipe_run', 5.5, 10.95, 180, 2.6); V.dec('hose_rack', 10.8, 3.5, 270);
+    V.dec('chain_hoist', 7.5, 3.7, 0, { y: 6.5 }); V.dec('radiation_drum', 2.5, 10.4, 30); V.dec('radiation_drum', 1.4, 10.5, 80); V.hung('pipe_run', 5.5, 10.95, 180, 2.6); V.dec('hose_rack', 10.8, 3.5, 270);
     V.B('steel_table', 10, 9, 270); V.dec('clipboard_flat', 10.5, 9.4, 20, { y: 0.78 }); V.dec('psx_dosimeter_1', 10.6, 9.7, 0, { y: 0.78 }); V.dec('security_camera', 1.2, 2.2, 135, { y: 5.5 });
     V.sign('CLONE RESEARCH', 3.0, 2.05, GY + 2.2, 3.6, 0.55, 0, '#bcd4ff', '#18202c', 'stencil'); V.label('THE VAT HALL', 6.5, 2.05, 0, 1.9);
     /* DISPOSAL: the furnace, the chute, the conveyor to it, BATCH 12 on its cots, the other one */
@@ -247,9 +249,9 @@ function research(ctx) {
     /* CONTROL's desk */
     V.B('retro_control_panel', 16, 6, 0, { y: GY }); V.dec('monitor_stack', 17.5, 6.25, 0, { y: 1.2 }); V.dec('crt_terminal', 17.6, 6.6, 0, { y: GY + 0.78 }); V.dec('computer_chair_grey', 17.5, 7.4, 180, { y: GY });
     V.dec('clipboard_flat', 18.4, 8.6, 0, { y: GY }); V.label('CONTROL', 14.95, 8.4, 90);
-    for (const q of [[3.5, 4], [7, 4], [7, 7.5], [4.5, 8.5], [9.5, 8], [17, 3], [20.5, 3], [17, 8], [21, 8.5]]) V.lamp(q[0], q[1], 8.6);
+    for (const q of [[17, 3], [20.5, 3], [21, 8.5]]) V.lamp(q[0], q[1], 8.0, 0xffd8a8, { i: 1.3, dist: 15 });
     V.lamp(17, 8, GY + 4.5);
-    V.who('mad scientist', 6.5, 8, 340, ctx.sayOf(O.clonevats, 'mad scientist')); V.who('android', 20.5, 5.5, 270, ctx.sayOf(O.clonevats, 'android'));
+    V.who('mad scientist', 6.5, 7.5, 180, ctx.sayOf(O.clonevats, 'mad scientist')); V.who('android', 20.5, 5.5, 270, ctx.sayOf(O.clonevats, 'android'));
     V.done();
     const cl = O.clonevats.n.find(n => n.clone); if (cl) ctx.npc.push({ x: V.X(16.5), z: V.Z(4.5), face: 90, clone: true, say: cl.say });
 }
@@ -263,7 +265,7 @@ function polishResearch(ctx) {
     V.box(21.35, 6.5, 0.02, 0.9, 0.04, 1.8, null, 0xff4020, { glow: 1 }); V.sign('INCINERATOR', 22.94, 4.9, 3.7, 2.4, 0.4, 90, '#ff8040', '#1a0c08', 'stencil');
     for (const q of [[18.5, 1.2], [19.5, 1.2]]) V.dec('iv_stand', q[0], q[1] + 0.4); V.hung('wall_clock', 13.05, 2.5, 90, 2.8);
     V.done();
-    const R2 = ctx.room('P01-02', 0, 0, 24, 24, 'research2'); R2.bulb(17, 6, 8.5); R2.done();   // THE RANGE's real light
+    const R2 = ctx.room('P01-02', 0, 0, 24, 24, 'research2'); R2.done();   // THE RANGE's real light
     for (const g of [['puddle', 'P01-04', 6, 4], ['puddle', 'P01-04', 9, 9], ['oil', 'P01-04', 2, 6], ['grime', 'P01-04', 4, 10], ['blood', 'P02-04', 8, 6], ['scorch', 'P02-04', 9, 6], ['grime', 'P02-04', 3, 9], ['blood', 'P02-04', 5, 2],
         ['grime', 'P01-03', 8, 6], ['puddle', 'P01-03', 2, 9], ['blood', 'P01-03', 8, 9]]) ctx.grime(g[0], g[1], g[2], g[3], 1.2);
 }
@@ -353,7 +355,7 @@ function classroom(ctx) {
     R.sign('CLASSROOM 7', 3.5, 7.06, 2.75, 2.2, 0.36, 0, '#ffffff', '#2a4a7a', 'bungee'); R.label('STAFF ONLY', 5.5, 9.05, 0, 1.3); R.label('OBSERVATION', 5.5, 3.05, 0, 1.5);
     /* the lamps (drawn: the base's ten real lights are taken): the class and the hall bright, the booth two, warm and low, so the glass
        reads as a mirror from the bright side */
-    for (const q of [[2.9, 4.2], [4.2, 4.2], [2.9, 5.9], [4.2, 5.9], [1, 5], [1, 8.5], [3.5, 8.5], [1.5, 10.5], [4, 10.5], [5.5, 6]]) R.lamp(q[0], q[1], H - 0.02);
+    for (const q of [[2.9, 4.2], [4.2, 4.2], [2.9, 5.9], [4.2, 5.9], [1, 5], [1, 8.5], [3.5, 8.5], [1.5, 10.5], [4, 10.5], [5.5, 6]]) R.lamp(q[0], q[1], H - 0.02, undefined, { i: 0.3, dist: 9 });
     for (const q of [[1.5, 1.2], [4, 1.2]]) R.lamp(q[0], q[1], H - 0.02, 0x8a7050);
     /* the people: five, a small room (the Professor teaches; the twins; one man behind the glass; the class's tangram set) */
     R.who('professor', 3.0, 4.6, 90, ['“Again. Which card?” “The star.” “Good. And which card am I going to hold up next?”', '“Eyes on the sheet, not on the mirror. There is nothing in the mirror.”']);
@@ -372,13 +374,13 @@ function classroom(ctx) {
     P.wall('v', 0, 2, 4, Object.assign({}, DREAM, { h: 3.5 }));
     P.ceil(0, 0, 1, 4, 3.4, FIB, 0xf2ecdc, { gain: 1.9 });
     P.sign('CLASSROOM 7', 0.5, 0.08, 2.75, 1.9, 0.32, 0, '#ffffff', '#2a4a7a', 'bungee'); P.hung('exit_sign', 0.5, 3.95, 180, 2.6);
-    for (const v of [1, 3]) P.lamp(0.5, v, 3.38);
+    for (const v of [1, 3]) P.lamp(0.5, v, 3.38, undefined, { i: 0.3, dist: 8 });
     P.done();
 }
 
 module.exports = {
-    look: { wall: U('TileSubway1a'), tint: 0xd0d4d8, gain: 2.2, band: 0x50c0a0, ceil: U('FibreCeilingTile2a'), ceilTint: 0xb8bcc0, light: 0xd8fff0, every: 3 },
-    looks: { 'P01-01': WHITE, 'P02-01': WHITE, 'P01-04': CLONE, 'P02-04': CLONE, 'P02-02': { wall: U('MetalPanelPainted1a'), tint: 0xeef0f2, gain: 2.1, band: 0x50c0a0, ceil: U('FibreCeilingTile2a'), ceilTint: 0xc8ccd0, light: 0xf0fff8, every: 3 } },
+    look: { wall: U('TileSubway1a'), wallUv: [3.5, 3.5], tint: 0xd0d4d8, gain: 1.36, band: null, ceil: U('FibreCeilingTile1a'), ceilTint: 0xb8bcc0, light: 0xd8fff0, every: 8, litN: 1, lit: 0.35, beams: { step: 2, w: 0.3, h: 0.35, key: U('MetalPanelPainted1a'), tint: 0xa8b0b4 } },
+    looks: { 'P01-01': WHITE, 'P02-01': WHITE, 'P01-04': Object.assign({}, CLONE, { light: null }), 'P02-04': CLONE, 'P02-02': { wall: U('MetalPanelPainted1a'), tint: 0xeef0f2, gain: 1.30, band: 0x50c0a0, ceil: U('FibreCeilingTile2a'), ceilTint: 0xc8ccd0, light: 0xf0fff8, every: 7, litN: 1, lit: 0.4, dado: { key: U('RubberNonSlip4a'), tint: 0xd0ffe8, h: 1.75 }, beams: { step: 2, w: 0.35, h: 0.5, key: U('MetalPanelPainted1a'), tint: 0xb0b8bc } } },
     build(ctx) {
                 whiteRooms(ctx);
         research(ctx); polishResearch(ctx); classroom(ctx);
