@@ -105,9 +105,9 @@
   "nz": 192,
   "h0": -0.17,
   "hs": 0.25,
-  "v": "4a43a29675",
-  "bytes": 4690,
-  "s": "1.9"
+  "v": "8412f0ffa1",
+  "bytes": 8500,
+  "s": "4.0"
  },
  "site_prebuilt_moon_plots": {
   "id": "site_prebuilt_moon_plots",
@@ -217,7 +217,7 @@
   "hs": 0.25,
   "v": "44ce2e2513",
   "bytes": 1054,
-  "s": "25.8"
+  "s": "22.0"
  },
  "site_prebuilt_camelot_ow_forest": {
   "id": "site_prebuilt_camelot_ow_forest",
@@ -345,9 +345,9 @@
   "nz": 36,
   "h0": 12.05,
   "hs": 0.25,
-  "v": "c94d332d7d",
-  "bytes": 720,
-  "s": "0.2"
+  "v": "06d2c1cf0b",
+  "bytes": 764,
+  "s": "0.3"
  },
  "site_prebuilt_hollow_earth_ow_long": {
   "id": "site_prebuilt_hollow_earth_ow_long",
@@ -397,7 +397,7 @@
   "hs": 0.25,
   "v": "1eb696776c",
   "bytes": 660,
-  "s": "3.0"
+  "s": "2.6"
  },
  "site_prebuilt_bermuda_ow_volcano": {
   "id": "site_prebuilt_bermuda_ow_volcano",
@@ -467,7 +467,7 @@
   "hs": 0.25,
   "v": "0873f635db",
   "bytes": 2186,
-  "s": "3.0"
+  "s": "2.6"
  },
  "site_ow_r9": {
   "id": "site_ow_r9",
@@ -597,7 +597,7 @@
   "hs": 0.25,
   "v": "e88f539237",
   "bytes": 3690,
-  "s": "10.2"
+  "s": "10.6"
  },
  "site_prebuilt_shasta_ow_lodge": {
   "id": "site_prebuilt_shasta_ow_lodge",
@@ -617,7 +617,7 @@
   "hs": 0.25,
   "v": "fc1df45876",
   "bytes": 2650,
-  "s": "4.6"
+  "s": "3.9"
  },
  "site_prebuilt_bermuda_katana": {
   "id": "site_prebuilt_bermuda_katana",

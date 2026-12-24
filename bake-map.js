@@ -87,7 +87,7 @@ const KIND_RX = [
     [14, /gold|gilded/i], [11, /cloud|heaven|holy|halo/i], [5, /snow|ice|frost|glacier|polar|tundra|igloo/i], [10, /lava|magma|ember/i],
     [9, /scorch|ash|burnt|char|obsidian|basalt|soot|wasteland/i], [12, /mars|rust|red_?rock|clay|terracotta|flesh|storm/i], [13, /crystal|astral|void|nebula|cosmic|gem|glow/i],
     [15, /metal|steel|grate|plate|iron|chrome|hull|tech|scifi|sci_fi|panel|holo|alumin/i],
-    [8, /wood|plank|deck|board|parquet|bamboo/i], [7, /^urban:|dungeon|concrete|asphalt|road|slab|tile|cobble|brick|flagstone|marble|pave|sidewalk|stone_floor|floor|carpet|terrazzo|granite|limestone|sandstone_block|street/i],
+    [8, /wood|plank|deck|board|parquet|bamboo/i], [7, /^urban:|dungeon|concrete|asphalt|road|slab|tile|cobble|brick|flagstone|marble|pave|paving|sidewalk|stone_floor|floor|carpet|terrazzo|granite|limestone|sandstone_block|street/i],
     [4, /sand|desert|dune|beach|shore/i], [2, /grass_dark|dark_fantasy|swamp|marsh|bog|moss|jungle|fern/i], [1, /grass|lawn|meadow|turf|leaf|leaves|forest|field|hay|corn|crop|garden/i],
     [3, /dirt|mud|soil|earth|path|trail|ground|loam|peat|farm/i], [6, /rock|stone|cliff|rubble|gravel|crater|regolith|moon|lunar|cave|cavern|pebble|boulder|slate/i],
 ];
