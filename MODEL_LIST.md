@@ -19,17 +19,17 @@ Where each model STANDS (which map, room, spell) is MODEL_INDEX.md; this file is
 
 | made by | human-made? | count |
 | --- | --- | --- |
-| Asset pack | yes | 1928 |
+| Asset pack | yes | 1927 |
 | Asset pack (author not recorded yet) | yes | 182 |
 | MakeHuman community asset | yes | 547 |
 | MakeHuman parts, baked by Claude in Blender | yes (parts) | 20 |
 | mondo's own model | yes | 1 |
 | mondo's own model, texture by Meshy AI (Retexture on his UVs) | yes (mesh) | 2 |
-| Meshy AI | no | 1473 |
+| Meshy AI | no | 1478 |
 | Meshy AI, reworked by Claude | no | 46 |
 | Claude in Blender | no | 105 |
 | Claude in code (three.js, no file) | no | 116 |
-| Built by Claude in code (a bake tool writes the file) | no (pack bark picture) | 49 |
+| Built by Claude in code (a bake tool writes the file) | no (pack bark picture) | 51 |
 | Motion capture (real actors), cut into loops by Claude | yes (motion) | 2 |
 | **UNSORTED** (no SOURCES row yet) | ? | 7 |
 
@@ -3480,6 +3480,29 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | weight_bench | `Assets/world/props/meshy/weight_bench.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept -> image-to-3D) for the Disaster City interiors, Southside pass 2 (mondo 11-13 22:33: "make meshy versions of them"); claims list project files meshy/interior-claims.md |
 | wing_chun_dummy | `Assets/world/props/meshy/wing_chun_dummy.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept -> image-to-3D) for the Disaster City interiors, Southside pass 2 (mondo 11-13 22:33: "make meshy versions of them"); claims list project files meshy/interior-claims.md |
 
+### Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BUG COLONY, mondo 2026-12-24; originals in project files bug-colony-tree/meshy/) — Meshy AI (18)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| bug_ant_mound | `Assets/world/props/meshy/bugs/bug_ant_mound.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BUG COLONY, mondo 2026-12-24; originals in project files bug-colony-tree/meshy/) |
+| bug_bell_caps | `Assets/world/props/meshy/bugs/bug_bell_caps.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BUG COLONY, mondo 2026-12-24; originals in project files bug-colony-tree/meshy/) |
+| bug_brood_comb | `Assets/world/props/meshy/bugs/bug_brood_comb.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BUG COLONY, mondo 2026-12-24; originals in project files bug-colony-tree/meshy/) |
+| bug_cicada_shell | `Assets/world/props/meshy/bugs/bug_cicada_shell.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BUG COLONY, mondo 2026-12-24; originals in project files bug-colony-tree/meshy/) |
+| bug_cocoon | `Assets/world/props/meshy/bugs/bug_cocoon.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BUG COLONY, mondo 2026-12-24; originals in project files bug-colony-tree/meshy/) |
+| bug_comb_chunk | `Assets/world/props/meshy/bugs/bug_comb_chunk.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BUG COLONY, mondo 2026-12-24; originals in project files bug-colony-tree/meshy/) |
+| bug_curled_leaf | `Assets/world/props/meshy/bugs/bug_curled_leaf.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BUG COLONY, mondo 2026-12-24; originals in project files bug-colony-tree/meshy/) |
+| bug_egg_pile | `Assets/world/props/meshy/bugs/bug_egg_pile.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BUG COLONY, mondo 2026-12-24; originals in project files bug-colony-tree/meshy/) |
+| bug_fungus_comb | `Assets/world/props/meshy/bugs/bug_fungus_comb.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BUG COLONY, mondo 2026-12-24; originals in project files bug-colony-tree/meshy/) |
+| bug_honey_vat | `Assets/world/props/meshy/bugs/bug_honey_vat.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BUG COLONY, mondo 2026-12-24; originals in project files bug-colony-tree/meshy/) |
+| bug_honeypot | `Assets/world/props/meshy/bugs/bug_honeypot.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BUG COLONY, mondo 2026-12-24; originals in project files bug-colony-tree/meshy/) |
+| bug_larva | `Assets/world/props/meshy/bugs/bug_larva.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BUG COLONY, mondo 2026-12-24; originals in project files bug-colony-tree/meshy/) |
+| bug_lily_pad | `Assets/world/props/meshy/bugs/bug_lily_pad.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BUG COLONY, mondo 2026-12-24; originals in project files bug-colony-tree/meshy/) |
+| bug_mantis_throne | `Assets/world/props/meshy/bugs/bug_mantis_throne.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BUG COLONY, mondo 2026-12-24; originals in project files bug-colony-tree/meshy/) |
+| bug_pollen_heap | `Assets/world/props/meshy/bugs/bug_pollen_heap.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BUG COLONY, mondo 2026-12-24; originals in project files bug-colony-tree/meshy/) |
+| bug_queen_seat | `Assets/world/props/meshy/bugs/bug_queen_seat.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BUG COLONY, mondo 2026-12-24; originals in project files bug-colony-tree/meshy/) |
+| bug_root_arch | `Assets/world/props/meshy/bugs/bug_root_arch.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BUG COLONY, mondo 2026-12-24; originals in project files bug-colony-tree/meshy/) |
+| bug_wax_pillar | `Assets/world/props/meshy/bugs/bug_wax_pillar.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BUG COLONY, mondo 2026-12-24; originals in project files bug-colony-tree/meshy/) |
+
 ### Trailer Park · Elbolilloduro · CC0 (one whole trailer cut out of the scene in Blender; DOOR_HQ.catalogue trailer_home_N in Area 51 + Skinwalker rooms) — Asset pack (18)
 
 | catalogue key | file (R2 bucket path) | made by | source |
@@ -3682,24 +3705,6 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | woods_gasplant | `Assets/world/props/meshy/ew_plant_gasplant.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (THE GARDEN: the plants the seeds grow into + the apple of the apple tree; plant concepts approved by mondo 2026-11-12) |
 | woods_healflower | `Assets/world/props/meshy/ew_plant_healflower.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (THE GARDEN: the plants the seeds grow into + the apple of the apple tree; plant concepts approved by mondo 2026-11-12) |
 | woods_thornvine | `Assets/world/props/meshy/ew_plant_thornvine.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (THE GARDEN: the plants the seeds grow into + the apple of the apple tree; plant concepts approved by mondo 2026-11-12) |
-
-### Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BUG COLONY, mondo 2026-12-24; originals in project files bug-colony-tree/meshy/) — Meshy AI (13)
-
-| catalogue key | file (R2 bucket path) | made by | source |
-| --- | --- | --- | --- |
-| bug_ant_mound | `Assets/world/props/meshy/bugs/bug_ant_mound.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BUG COLONY, mondo 2026-12-24; originals in project files bug-colony-tree/meshy/) |
-| bug_bell_caps | `Assets/world/props/meshy/bugs/bug_bell_caps.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BUG COLONY, mondo 2026-12-24; originals in project files bug-colony-tree/meshy/) |
-| bug_cicada_shell | `Assets/world/props/meshy/bugs/bug_cicada_shell.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BUG COLONY, mondo 2026-12-24; originals in project files bug-colony-tree/meshy/) |
-| bug_cocoon | `Assets/world/props/meshy/bugs/bug_cocoon.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BUG COLONY, mondo 2026-12-24; originals in project files bug-colony-tree/meshy/) |
-| bug_comb_chunk | `Assets/world/props/meshy/bugs/bug_comb_chunk.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BUG COLONY, mondo 2026-12-24; originals in project files bug-colony-tree/meshy/) |
-| bug_curled_leaf | `Assets/world/props/meshy/bugs/bug_curled_leaf.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BUG COLONY, mondo 2026-12-24; originals in project files bug-colony-tree/meshy/) |
-| bug_egg_pile | `Assets/world/props/meshy/bugs/bug_egg_pile.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BUG COLONY, mondo 2026-12-24; originals in project files bug-colony-tree/meshy/) |
-| bug_fungus_comb | `Assets/world/props/meshy/bugs/bug_fungus_comb.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BUG COLONY, mondo 2026-12-24; originals in project files bug-colony-tree/meshy/) |
-| bug_honeypot | `Assets/world/props/meshy/bugs/bug_honeypot.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BUG COLONY, mondo 2026-12-24; originals in project files bug-colony-tree/meshy/) |
-| bug_larva | `Assets/world/props/meshy/bugs/bug_larva.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BUG COLONY, mondo 2026-12-24; originals in project files bug-colony-tree/meshy/) |
-| bug_lily_pad | `Assets/world/props/meshy/bugs/bug_lily_pad.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BUG COLONY, mondo 2026-12-24; originals in project files bug-colony-tree/meshy/) |
-| bug_mantis_throne | `Assets/world/props/meshy/bugs/bug_mantis_throne.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BUG COLONY, mondo 2026-12-24; originals in project files bug-colony-tree/meshy/) |
-| bug_root_arch | `Assets/world/props/meshy/bugs/bug_root_arch.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BUG COLONY, mondo 2026-12-24; originals in project files bug-colony-tree/meshy/) |
 
 ### Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3D; the six gate_poster_* = Meshy pictures on a flat board written by mkposter.py) for THE GATE CLASSROOM, Classroom 7 in the D.U.M.B. (mondo 2026-12-04: "use meshy to make the overhead projector and anything else that we dont have") — Meshy AI (12)
 
@@ -4115,6 +4120,13 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | spell_one_bat_wing | `Assets/characters/gear/wings/Meshy_AI_one_bat_wing_1027074652_texture.glb` | Meshy AI | Meshy AI (single wing, mirrored in code) |
 | spell_one_dragon_wing | `Assets/characters/gear/wings/Meshy_AI_one_dragon_wing_1027074659_texture.glb` | Meshy AI | Meshy AI (single wing, mirrored in code) |
 
+### THE BUG COLONY: the giant tree's ant nest + honeycomb halls and the bee hive outside, built in code from the pack bark and mondo's own ground sheets (bake-giant-tree.py, bake-bug-nest.py, bake-bug-hive.py) — Built by Claude in code (a bake tool writes the file) (2)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| bug_hive | `Assets/world/nature/flora/bug_hive.glb` | Built by Claude in code (a bake tool writes the file) | THE BUG COLONY: the giant tree's ant nest + honeycomb halls and the bee hive outside, built in code from the pack bark and mondo's own ground sheets (bake-giant-tree.py, bake-bug-nest.py, bake-bug-hive.py) |
+| bug_nest | `Assets/world/nature/flora/bug_nest.glb` | Built by Claude in code (a bake tool writes the file) | THE BUG COLONY: the giant tree's ant nest + honeycomb halls and the bee hive outside, built in code from the pack bark and mondo's own ground sheets (bake-giant-tree.py, bake-bug-nest.py, bake-bug-hive.py) |
+
 ### Pizzeria PSX · Elbolilloduro · CC0 (piece cut out in Blender) — Asset pack (2)
 
 | catalogue key | file (R2 bucket path) | made by | source |
@@ -4231,12 +4243,6 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | catalogue key | file (R2 bucket path) | made by | source |
 | --- | --- | --- | --- |
 | babel_guardian | `Assets/world/landmarks/babel/babel_guardian.glb` | Meshy AI | the winged bull of Babel's gate (2026-12-24) |
-
-### THE FLORA FIELD: every small plant of the Retro Foliage kit (AFGameAssets) and the hand-painted flowers in one file on one sheet (bake-foliage.py); three-renderer.js grows it round the walker by climate (data.js ZONE_FLORA) — Asset pack (1)
-
-| catalogue key | file (R2 bucket path) | made by | source |
-| --- | --- | --- | --- |
-| bug_nest | `Assets/world/nature/flora/bug_nest.glb` | Asset pack | THE FLORA FIELD: every small plant of the Retro Foliage kit (AFGameAssets) and the hand-painted flowers in one file on one sheet (bake-foliage.py); three-renderer.js grows it round the walker by climate (data.js ZONE_FLORA) |
 
 ### Meshy image-to-3D, cut into panels + rigged core (bake-sedan-bot.py) — Meshy AI (1)
 
