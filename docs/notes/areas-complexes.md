@@ -16825,6 +16825,8 @@ Area 12 of the area rebuild. Districts B, S, P, C rebuilt in look; the Colosseum
 - THE KIT: `pen` / `wall` (openings with frames), `block(R, x, y, w, d, y0, h)` = a whole-square ghost wall (what a fight reads), `batter` = a leaning stone foot round a terrain mount,
   `cityWall(R)` = the city wall as drawn stone boxes on its own squares (the ground under them is flattened, block walls stand in), `house` = the outside of a small walk-in.
 - THE GRID: every colonnade column pair, front column, altar post, tempietto column and observatory pier stands on whole squares; curves (roofs, domes, the arcs' entablature) run over them.
+- `block` also names its squares in the room's `terrain.fieldOut` (written by the bake): without it a lone filled square is a ledge in a fight (move squares and a fighter 6 m up on a column). A wall row is ROUND at both
+  ends, half its thickness past them: `block` stops its line short, else one column blocks half the next square as well.
 - `floor: true` on a prop = it stands on the terrain, not on the highest drawn top over it. Needed under every arch and roof and on a pedestal, else the prop climbs onto the roof.
 - THE BASILICA (B): pale stone, framed windows, a six-column front with a pediment, a bigger dome; cream inside with a gilded vault. The altar's canopy, the crest and the attic's saints are Meshy models (models-assets.md "THE VATICAN'S SIX MODELS").
 - THE SQUARE (S): two roofed arcs with saints on the roof, temple-front ends, a walk-in gatehouse, and the four corners: stalls NW, flags NE, a small fountain SW, the great bell in a stone frame SE.

@@ -76,9 +76,10 @@ function pack(P) {
     return out;
 }
 /* whole squares nobody walks: one unseen wall as thick as the block, so a square is free or taken, never half (R = the district's ctx) */
-exports.block = (R, x, y, w, d, y0, h) => { const X0 = R.gx(x), X1 = R.gx(x + w), Z0 = R.gz(y), Z1 = R.gz(y + d), t = r2(Math.min(w, d) * 3.5 - 0.3);
-    if (w >= d) R.wall(X0 + 0.15, (Z0 + Z1) / 2, X1 - 0.15, (Z0 + Z1) / 2, y0, h, { t }); else R.wall((X0 + X1) / 2, Z0 + 0.15, (X0 + X1) / 2, Z1 - 0.15, y0, h, { t });
-    for (let j = 0; j < d; j++) for (let i = 0; i < w; i++) R.take(x + i, y + j); };
+exports.FOUT = new Set();
+exports.block = (R, x, y, w, d, y0, h) => { const X0 = R.gx(x), X1 = R.gx(x + w), Z0 = R.gz(y), Z1 = R.gz(y + d), t = r2(Math.min(w, d) * 3.5 - 0.3), e = t / 2 + 0.1;   // (a wall row is round at both ends, half its thickness past them: the line stops short by that, else the next square is blocked too)
+    if (w >= d) R.wall(X0 + e, (Z0 + Z1) / 2, X1 - e, (Z0 + Z1) / 2, y0, h, { t }); else R.wall((X0 + X1) / 2, Z0 + e, (X0 + X1) / 2, Z1 - e, y0, h, { t });
+    for (let j = 0; j < d; j++) for (let i = 0; i < w; i++) { R.take(x + i, y + j); exports.FOUT.add((x + i) + ':' + (y + j)); } };   // fout: no square of a fight (terrain.fieldOut), else a lone post reads as a ledge to stand on
 /* a leaning stone foot round a raised piece of ground (squares x0..x1 x y0..y1, from height h0 to h1): the ground's own face leans 0.9 m, so the stone leans with it. `gaps` = [side, from, to]
    where a stair comes up (N/S: sx, E/W: sy); `sides` = the faces drawn */
 exports.batter = (R, id, x0, y0, x1, y1, h0, h1, gaps, sides) => exports.look(R, id, 0, 0, 0, 0, a => { const X0 = R.gx(x0), X1 = R.gx(x1), Z0 = R.gz(y0), Z1 = R.gz(y1), on = s => !sides || sides.indexOf(s) >= 0, H = h1 - h0;
