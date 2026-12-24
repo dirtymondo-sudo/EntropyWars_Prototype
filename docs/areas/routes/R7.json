@@ -54,5 +54,88 @@
   "-12,14": "jetty",
   "-11,14": "boat",
   "-12,12": "scarecrows"
+ },
+ "cropBeds": {
+  "about": "THE CROP BEDS (2026-12-24, mondo: Invasion Day's crop fields for the Estate; flora.md G32): sunflowers, wheat, lavender on the open grass between County Lane and the footpath, and lavender + wheat on the footpath's far side. Squares of the room, both ends in. `skip` = the hay corner and the jetty.",
+  "soil": "dirt_4",
+  "keep": [
+   "hw_scarecrow",
+   "hw_scarecrow_2",
+   "hw_pumpkin",
+   "plough",
+   "hay_bale",
+   "hay_cart",
+   "hay_rack",
+   "pitchfork",
+   "wheelbarrow"
+  ],
+  "beds": [
+   {
+    "crop": "sunflower",
+    "along": "z",
+    "sq": [
+     22,
+     83,
+     31,
+     94
+    ]
+   },
+   {
+    "crop": "wheat",
+    "along": "z",
+    "sq": [
+     22,
+     97,
+     31,
+     106
+    ],
+    "skip": [
+     [
+      28,
+      99,
+      31,
+      103
+     ]
+    ]
+   },
+   {
+    "crop": "lavender",
+    "along": "z",
+    "sq": [
+     22,
+     109,
+     31,
+     118
+    ],
+    "skip": [
+     [
+      29,
+      111,
+      31,
+      115
+     ]
+    ]
+   },
+   {
+    "crop": "lavender",
+    "along": "z",
+    "sq": [
+     13,
+     91,
+     15,
+     101
+    ]
+   },
+   {
+    "crop": "wheat",
+    "along": "z",
+    "sq": [
+     13,
+     104,
+     15,
+     117
+    ]
+   }
+  ]
  }
 }
