@@ -64,10 +64,10 @@ const MTN = (() => { const ids = { K: 'mtnK', P: 'mtnP', O: 'mtn', D: 'shasta' }
     return out; })();
 /* 8. THE LEY LINE GROWS (world polish thread 12, mondo's OK on docs/plans/world-polish/plans/leylines-line.js, 11-20: "Yes that's fine" to the 18 new
       plots): the Line's room keeps its 12 x 3 box (19..30 x 29..31); new plots stand in its empty cells north and south of the Ley Line's nine (the plan's
-      plots with no level today, box x + 19, y + 29). THE PILOT (11-20) adds the west half's ten (box x 3..7: the West Mouth to the Nexus); the east eight come
-      with the rest of the build (LEY_UPTO = 11). The ground under them is dry scrub (`s`), as the Line's own. bake-leylines.js builds them (district Y, the
+      plots with no level today, box x + 19, y + 29). THE PILOT (11-20) adds the west half's ten (box x 3..7: the West Mouth to the Nexus); the east eight came
+      with the rest of the build (LEY_UPTO = 11, 12-24). The ground under them is dry scrub (`s`), as the Line's own. bake-leylines.js builds them (district Y, the
       room design docs/areas/leylines/districts/Y-room.js). */
-const LEY_UPTO = 7, LEYP = require('../world-polish/plans/leylines-line.js');
+const LEY_UPTO = 11, LEYP = require('../world-polish/plans/leylines-line.js');
 const LEY_NEW = LEYP.plots.filter(q => q[4] == null && q[0] <= LEY_UPTO).map(q => [q[2], 19 + q[0], 29 + q[1]]);
 const dL = grow('leyY', LEY_NEW); LEY_NEW.forEach(([, x, y]) => set(x, y, 's'));
 /* 10. THE VALLEY ROAD'S CITY END IS WOODS (2026-11-22, mondo: "there should be woods/trees all along that dirt path leading back into the city, since going

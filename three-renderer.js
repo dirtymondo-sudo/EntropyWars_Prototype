@@ -86978,7 +86978,7 @@ const ThreeRenderer = (function () {
         var gwm = tex && /^ewglow_([0-9a-f]{6})_(\d+)/.exec(sm.name || ''); if (gwm) { lm.emissive = new THREE.Color(parseInt(gwm[1], 16)); lm.emissiveMap = tex; lm.emissiveIntensity = +gwm[2] / 100; }
         /* THE GIANT TREE (2026-12-24): a painted leaf sheet (`ewleaf_*`, bake-trees.py's rule) on a PROP: its own picture lifts the shade, as on a tree row */
         if (tex && !sm.emissiveMap && /^ewleaf_/.test(sm.name || '')) { lm.emissive = new THREE.Color(0xffffff); lm.emissiveMap = tex; lm.emissiveIntensity = 0.2; }
-        if (/^ewcloud_/.test(sm.name || '')) { lm.transparent = true; lm.depthWrite = false; lm.emissiveIntensity = 0.22; if (node) node.castShadow = node.receiveShadow = false; }   // THE CLOUDS (2026-12-24, Babel's top): soft cards laid over each other, no card hides the one behind it
+        if (/^ewcloud_/.test(sm.name || '')) { lm.transparent = true; lm.depthWrite = false; lm.emissiveIntensity = /leyline/.test(sm.name) ? 0.9 : 0.22; if (node) node.castShadow = node.receiveShadow = false; }   // THE CLOUDS (2026-12-24, Babel's top): soft cards laid over each other, no card hides the one behind it (the Ley Line's shaft of light shines by itself)
         /* A COBWEB IS ONLY ITS THREADS (2026-11-22, mondo in the Sewers: "spiderweb decals ... still have a black background"): the pack's web is
            a card whose sheet is clear but for the threads (black under the clear part). The card wrote depth, so the water, stains and
            glows behind it were cut out in its whole rectangle; and a pass that draws it unblended showed the black. It writes no depth

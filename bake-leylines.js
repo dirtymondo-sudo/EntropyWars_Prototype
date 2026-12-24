@@ -361,23 +361,29 @@ STAND.forEach(S => {
     if (S.design) { const Dz = S.design, B = Dz.B, X0 = Dz.x0, X1 = Dz.x1, LEVEL = 1.75, LROWS = Dz.lineRows;
         if (Wn !== B.W || Dn !== B.H || R.wx !== Dz.wx || R.wy !== Dz.wy) throw new Error(S.id + ': the plan is not this room (' + Wn + ' x ' + Dn + ' at ' + R.wx + ',' + R.wy + ')');
         (Dz.extra || []).forEach(([x0, y0, x1, y1, t, l]) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { B.T[y][x] = t; B.L[y][x] = l; delete B.RAMP[x + ',' + y]; } });   // the design's own squares on top of the plan
+        /* the design's SOLID squares (12-24: a gate's leg or a ring stone fills one whole square of the paving): level like the paving round them, nobody walks them; its LOW ones: a model draws their floor */
+        const solidD = (x, y) => Dz.solid.has(x + ',' + y), lowD = (x, y) => Dz.low.has(x + ',' + y);
         const des = (x, y) => { if (!inR(x, y) || x < X0 || x > X1) return false; const e = R.plotOfSq(x, y); return !!e && Dz.letters.indexOf(e.district) >= 0; };
         const slabAt = (x, y) => Dz.slabs.find(b => LROWS.indexOf(y) >= 0 && x >= b[0] && x <= b[1]) || null;
         const lineSq = (x, y) => des(x, y) && (B.T[y][x] === 'y' || !!slabAt(x, y));
-        const openD = (x, y) => des(x, y) && !lineSq(x, y) && B.OPEN.indexOf(B.T[y][x]) >= 0;
+        const planOpen = (x, y) => des(x, y) && !lineSq(x, y) && B.OPEN.indexOf(B.T[y][x]) >= 0;
+        const openD = (x, y) => planOpen(x, y) && !solidD(x, y);
         const WAYT = 'pPqQdD', onWay = (x, y) => openD(x, y) && (WAYT.indexOf(B.T[y][x]) >= 0 || !!B.RAMP[x + ',' + y]);
         const lv = (x, y) => lineSq(x, y) ? 0 : B.L[y][x];
         const hOpen = (x, y, sx, sy) => { const rp = B.RAMP[x + ',' + y]; return (B.L[y][x] + (rp ? 0.25 * (rp[0] * sx + rp[1] * sy) : 0)) * LEVEL; };
         /* a mass square's corner: the highest open square's corner it touches (the mass hides the face of a drop), else the open ground round it, weighted */
         const cornerH = (X, Y) => { const T4 = [[X - 1, Y - 1, 1, 1], [X, Y - 1, -1, 1], [X - 1, Y, 1, -1], [X, Y, -1, -1]]; if (T4.some(q => !des(q[0], q[1]))) return hAt(X, Y);
-            let top = null; T4.forEach(q => { if (openD(q[0], q[1])) { const h = hOpen(q[0], q[1], q[2], q[3]); if (top == null || h > top) top = h; } }); if (top != null) return top;
+            let top = null; T4.forEach(q => { if (planOpen(q[0], q[1]) && !lowD(q[0], q[1])) { const h = hOpen(q[0], q[1], q[2], q[3]); if (top == null || h > top) top = h; } }); if (top != null) return top;
+            if (LROWS.indexOf(Y) >= 0 || LROWS.indexOf(Y - 1) >= 0) { const L4 = T4.some(q => lineSq(q[0], q[1])); if (L4) { const h = massH(X, Y); return h < 0.55 ? 0 : Math.max(1.1, h); } }   // (beside the Line's bed: level with it, or a bank with a sheer stone side; never a low slope running into it)
+            return massH(X, Y); };
+        const massH = (X, Y) => {
             let sw = 0, sh = 0; for (let dy = -5; dy < 5; dy++) for (let dx = -5; dx < 5; dx++) { const x = X + dx, y = Y + dy; if (!openD(x, y)) continue; const d2 = (dx + 0.5) * (dx + 0.5) + (dy + 0.5) * (dy + 0.5), w = 1 / (d2 * d2); sw += w; sh += w * B.L[y][x] * LEVEL; }
             return sw ? sh / sw : R.plotOfSq(Math.min(Wn - 1, X), Math.min(Dn - 1, Y)).level * LEVEL; };
         const CH = new Float32Array((Wn + 1) * (Dn + 1)); for (let Y = 0; Y <= Dn; Y++) for (let X = 0; X <= Wn; X++) CH[Y * (Wn + 1) + X] = cornerH(X, Y);
-        const corner = (x, y, qx, qy) => openD(x, y) ? hOpen(x, y, qx ? 1 : -1, qy ? 1 : -1) : lineSq(x, y) ? 0 : CH[(y + qy) * (Wn + 1) + x + qx];
+        const corner = (x, y, qx, qy) => planOpen(x, y) ? hOpen(x, y, qx ? 1 : -1, qy ? 1 : -1) : lineSq(x, y) ? 0 : CH[(y + qy) * (Wn + 1) + x + qx];
         for (let y = 0; y < Dn; y++) for (let x = 0; x < Wn; x++) { if (!des(x, y)) continue; const o = (y * Wn + x) * 8; [[0, 0], [1, 0], [0, 1], [1, 1]].forEach((q, k) => slope2.writeInt16LE(Math.round(corner(x, y, q[0], q[1]) * 100), o + k * 2));
             c2[y][x] = lineSq(x, y) ? 'G' : openD(x, y) ? (WAYT.indexOf(B.T[y][x]) >= 0 ? 'p' : B.T[y][x] === 'c' || B.T[y][x] === 'k' ? 'c' : 'g') : ' ';
-            const pv = lineSq(x, y) ? Dz.paint.line : !openD(x, y) ? Dz.paint.mass : Dz.paint[B.T[y][x].toLowerCase()] != null ? Dz.paint[B.T[y][x].toLowerCase()] : Dz.paint.g;
+            const pv = lineSq(x, y) ? Dz.paint.line : !planOpen(x, y) ? Dz.paint.mass : Dz.paint[B.T[y][x].toLowerCase()] != null ? Dz.paint[B.T[y][x].toLowerCase()] : Dz.paint.g;
             for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) paint2[(2 * y + j) * PW + 2 * x + i] = pv; }
         /* the home frame's pieces on the designed squares: a gold fork or a niche of the home line goes (the plan has no forks; the design lays the niches
            again on their banks); a blocking piece on the walk or the Line goes; a person on a square nobody walks steps to the nearest open, level square */
@@ -385,28 +391,30 @@ STAND.forEach(S => {
         for (let i = featsOut.length - 1; i >= 0; i--) { const f = featsOut[i]; if (f.x == null || f.k === 'scatter') continue; const [x, y] = sqOfm(f.x, f.z); if (!des(x, y)) continue;
             if (Dz.dropHome(f)) { gone.push(f.id || f.k); featsOut.splice(i, 1); } }
         for (let i = propsOut.length - 1; i >= 0; i--) { const p = propsOut[i], [x, y] = sqOfm(p.x, p.z); if (!des(x, y)) continue; const c = CAT[p.key];
-            if (lineSq(x, y) || onWay(x, y) && c && c.block || Dz.dropProp(p, openD(x, y))) { gone.push(p.key + '@' + x + ',' + y); propsOut.splice(i, 1); } }
+            if (lineSq(x, y) || onWay(x, y) && c && c.block || Dz.dropProp(p, openD(x, y), x, y)) { gone.push(p.key + '@' + x + ',' + y); propsOut.splice(i, 1); } }
         let stepped = 0; R.npc.forEach(n => { const [x, y] = sqOfm(n.x, n.z); if (!des(x, y) || openD(x, y) && !onWay(x, y)) return; let best = null;
             for (let r = 1; r < 8 && !best; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { const X = x + dx, Y = y + dy; if (openD(X, Y) && !onWay(X, Y) && (!best || Math.abs(dx) + Math.abs(dy) < best[0])) best = [Math.abs(dx) + Math.abs(dy), X, Y]; }
             if (!best) throw new Error(S.id + ' design: nowhere to stand ' + n.race + ' near ' + x + ',' + y); n.x = R.gcx(best[1]); n.z = R.gcz(best[2]); stepped++; });
         /* THE LEDGES WEAR ROCK: a slab on the face of every drop between two open squares (drawn only: the walker still walks off it) */
         { const parts = [], abox = (x, y, z, w, h, d) => ({ s: 'box', p: [r2(x), r2(y), r2(z)], size: [r2(w), r2(h), r2(d)], key: 'rocks_5', tint: 0xc8b89a, uv: [3.5, 3.5], gain: GAIN });
-          for (let y = 0; y < Dn; y++) for (let x = 0; x < Wn; x++) { if (!openD(x, y) || B.RAMP[x + ',' + y]) continue;
+          for (let y = 0; y < Dn; y++) for (let x = 0; x < Wn; x++) { if (!openD(x, y) || lowD(x, y) || B.RAMP[x + ',' + y]) continue;
               for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = x + dx, Y = y + dy; if (!openD(X, Y) || B.RAMP[X + ',' + Y]) continue; const drop = B.L[y][x] - B.L[Y][X]; if (drop < 0.6) continue;
                   parts.push(abox(R.gcx(x) + dx * (C / 2 + 0.25), B.L[Y][X] * LEVEL - 0.1, R.gcz(y) + dy * (C / 2 + 0.25), dx ? 0.5 : C, drop * LEVEL + 0.18, dx ? C : 0.5)); } }
           if (parts.length) featsOut.push({ k: 'arch', id: 'ley:y:ledges', x: 0, z: 0, y: 0, parts }); Dz.ledgeFaces = parts.length; }
         /* THE SLABS: a stone bridge over the Line's bed from bank to bank */
         Dz.slabs.forEach((b, i) => { const xm = (R.gx(b[0]) + R.gx(b[1] + 1)) / 2, z0 = R.gz(LROWS[0]), z1 = R.gz(LROWS[LROWS.length - 1] + 1);
             featsOut.push({ k: 'bridge', absY: true, id: 'ley:y:slab' + i, x0: r2(xm), z0: r2(z0 - 0.4), x1: r2(xm), z1: r2(z1 + 0.4), w: r2((b[1] - b[0] + 1) * C), y: r2(b[2] * LEVEL), thick: 0.8, rails: false, key: 'rock_wall_1' }); });
-        DES = { des, openD, lineSq, onWay, lv, LEVEL, B, stepped, gone, sqH: (x, y) => { const o = (y * Wn + x) * 8; return (slope2.readInt16LE(o) + slope2.readInt16LE(o + 2) + slope2.readInt16LE(o + 4) + slope2.readInt16LE(o + 6)) / 400; } };
+        const lowDz = Buffer.alloc(Wn * Dn); Dz.low.forEach(k => { const [x, y] = k.split(','); lowDz[+y * Wn + +x] = 1; });
+        DES = { lowB: lowDz.toString('base64'), slabAt: (x, y) => des(x, y) ? slabAt(x, y) : null, des, openD, lineSq, onWay, lv, LEVEL, B, stepped, gone, sqH: (x, y) => { const o = (y * Wn + x) * 8; return (slope2.readInt16LE(o) + slope2.readInt16LE(o + 2) + slope2.readInt16LE(o + 4) + slope2.readInt16LE(o + 6)) / 400; } };
         /* what stands on the design: Y-room.js `dress(a)`, in room squares */
         const n0 = propsOut.length, f0 = featsOut.length;
-        Dz.dress({ C, N, r2, gx: R.gx, gz: R.gz, gcx: R.gcx, gcz: R.gcz, sheet, GAIN, STONE, U, LEVEL, open: openD, onWay, line: lineSq, level: (x, y) => lv(x, y), h: (x, y) => lv(x, y) * LEVEL, B,
+        Dz.dress({ C, N, r2, gx: R.gx, gz: R.gz, gcx: R.gcx, gcz: R.gcz, sheet, GAIN, STONE, U, LEVEL, open: openD, onWay, line: lineSq, corner, level: (x, y) => lv(x, y), h: (x, y) => lv(x, y) * LEVEL, B,
             feat: f => featsOut.push(f), look: (id, x, z, rot, fn, y) => { const a = sheet(); fn(a); const row = { k: 'arch', id: 'ley:y:' + id + ':look', x: r2(x), z: r2(z), rot: rot || 0, parts: a.P }; if (y != null) row.y = r2(y); featsOut.push(row); return row; },
             P: (key, sx, sy, o) => { if (!CAT[key]) throw new Error('Y-room.js: not in the catalogue: ' + key); o = Object.assign({}, o); const inMass = !!o.mass; delete o.mass;
                 if (!des(sx, sy)) throw new Error('Y-room.js: ' + key + ' off the designed squares at ' + sx + ',' + sy);
                 if (inMass ? openD(sx, sy) || lineSq(sx, sy) : !openD(sx, sy) || onWay(sx, sy) && CAT[key].block) throw new Error('Y-room.js: ' + key + (inMass ? ' (mass) on an open square ' : ' not on open ground beside the walk ') + sx + ',' + sy);
                 const px = r2(R.gcx(sx) + (o.dx || 0)), pz = r2(R.gcz(sy) + (o.dz || 0)); delete o.dx; delete o.dz; propsOut.push(Object.assign({ key, x: px, z: pz }, o)); },
+            stone: (key, x, z, y, face) => { if (!CAT[key]) throw new Error('Y-room.js: not in the catalogue: ' + key); propsOut.push({ key, x: r2(x), z: r2(z), y: r2(y), sunk: true, face: face || 0 }); },   // a model that brings its own ground (absolute height)
             native: (race, sx, sy, face, say) => { if (RACES.indexOf(race) < 0) throw new Error('not a unit: ' + race); if (!openD(sx, sy) || onWay(sx, sy)) throw new Error('Y-room.js: ' + race + ' not on open ground at ' + sx + ',' + sy); const n = { x: R.gcx(sx), z: R.gcz(sy), face: face || 0, race }; if (say) n.say = say; R.npc.push(n); },
             sayOf, OLD });
         console.log(S.id + ' THE ROOM DESIGN: squares ' + X0 + '..' + X1 + ', ' + Dz.ledgeFaces + ' ledge faces, ' + Dz.slabs.length + ' slabs, ' + stepped + ' people stepped, ' + gone.length + ' home pieces gone (' + gone.slice(0, 40).join(' ') + (gone.length > 40 ? ' …' : '') + '), Y-room.js: ' + (propsOut.length - n0) + ' props, ' + (featsOut.length - f0) + ' rows');
@@ -459,8 +467,8 @@ STAND.forEach(S => {
     else if (S.spawn.seam) { const { d, bq } = seamDoor[S.spawn.seam], v = SIDE4[d.side]; sp = near(bq[0] - v[0] * 2, bq[1] - v[1] * 2); }
     else { const dd = R.doors.find(q => q.id === S.spawn.door); sp = near(...sqOf(dd.x, dd.z + S.spawn.back * C)); }
     /* ── every plot is reached on foot from the spawn (the home rule: no step steeper than the walker climbs; plateaus are their own) ── */
-    { const hC = (x, y) => DES ? DES.sqH(x, y) : (hAt(x, y) + hAt(x + 1, y) + hAt(x, y + 1) + hAt(x + 1, y + 1)) / 4, seen = new Uint8Array(Wn * Dn), st = [sp]; seen[sp[1] * Wn + sp[0]] = 1; let steep = 0;
-      while (st.length) { const [x, y] = st.pop(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = x + dx, Y = y + dy; if (!walk(X, Y) || seen[Y * Wn + X]) continue;
+    { const slab = (x, y) => DES && DES.slabAt ? DES.slabAt(x, y) : null, hC = (x, y) => slab(x, y) ? slab(x, y)[2] * 1.75 : DES ? DES.sqH(x, y) : (hAt(x, y) + hAt(x + 1, y) + hAt(x, y + 1) + hAt(x + 1, y + 1)) / 4, seen = new Uint8Array(Wn * Dn), st = [sp]; seen[sp[1] * Wn + sp[0]] = 1; let steep = 0;
+      while (st.length) { const [x, y] = st.pop(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = x + dx, Y = y + dy; if (!walk(X, Y) && !slab(X, Y) || seen[Y * Wn + X]) continue;   /* (a slab over the Line's bed is walked) */
           if (Math.abs(hC(X, Y) - hC(x, y)) / C > 0.3 && !(DES && hC(X, Y) < hC(x, y))) { steep++; continue; }   /* (a designed room: a ledge is walked off, downhill only) */ seen[Y * Wn + X] = 1; st.push([X, Y]); } }
       const cold = R.order.filter(e => { for (let ly = 0; ly < N; ly++) for (let lx = 0; lx < N; lx++) if (seen[(e.row * N + ly) * Wn + e.col * N + lx]) return false; return true; }).map(e => e.name);
       if (cold.length) throw new Error(S.id + ': plots not reached on foot: ' + cold.join(', '));
@@ -517,7 +525,7 @@ ROOMS_OUT.forEach(o => { const { S, R } = o; if (S.kit) return;
     const w = 2 * R.HX, d = 2 * R.HZ, atmos = o.air.length ? " atmos: " + J({ kind: 'dust', color: 0xe8d8b8, n: Math.max(20, Math.round(60 * S.list.length / 63)), zones: o.air }) + "," : "";
     const zones = [], Dz = o.DES && S.design || null, GEN = Dz ? Dz.gen : { depth: 5.25, maxTrees: 0, treeH: [5.5, 8.5], kinds: ['tree_53'] };
     /* a designed room: no tree on the Line's bed; the mass of a designed plot grows the design's scrub (Y-room.js `gen`); every other cell nothing (open ground) */
-    if (Dz) zones.push({ x0: R.gx(Dz.x0), z0: R.gz(Dz.lineRows[0]), x1: R.gx(Dz.x1 + 1), z1: R.gz(Dz.lineRows[Dz.lineRows.length - 1] + 1), none: true });
+    if (Dz) zones.push({ x0: R.gx(Dz.x0), z0: R.gz(Dz.lineRows[0]), x1: R.gx(Dz.x1 + 1), z1: R.gz(Dz.lineRows[Dz.lineRows.length - 1] + 1), none: true }, ...Dz.noTree.map(([x, y]) => ({ x0: R.gx(x), z0: R.gz(y), x1: R.gx(x + 1), z1: R.gz(y + 1), none: true })));
     for (let r = 0; r < R.rows; r++) for (let c = 0; c < R.cols; c++) { const e = R.at[c + ',' + r], mine = Dz && e && Dz.letters.indexOf(e.district) >= 0 && c * N >= Dz.x0 && (c + 1) * N - 1 <= Dz.x1;
         zones.push(Object.assign({ x0: R.gx(c * N), z0: R.gz(r * N), x1: R.gx((c + 1) * N), z1: R.gz((r + 1) * N) }, mine ? { kinds: GEN.kinds, treeH: GEN.treeH } : { none: true })); }
     L.push("        " + S.id + ": {");
@@ -538,11 +546,11 @@ ROOMS_OUT.forEach(o => { const { S, R } = o; if (S.kit) return;
     L.push("                noise: { amp: 0.06, scale: 9 },");
     L.push("                /* THE HORIZON READS THE MAP: the land past every line is the world's own ground there, plot by plot (three-renderer.js _hqEdgeLandFn `world`) */");
     L.push("                backdrop: false, edges: { world: true, reach: 440, ways: " + J(o.ways) + " },");
-    L.push("                slope: { cells: { res: " + C + ", x0: " + R.gx(0) + ", z0: " + R.gz(0) + ", nx: " + R.W + ", nz: " + R.D + (o.DES && o.DES.own ? ", sheer: true, low: '" + o.DES.lowB + "'" : "") + ", d: '" + o.slope.toString('base64') + "' } },");
+    L.push("                slope: { cells: { res: " + C + ", x0: " + R.gx(0) + ", z0: " + R.gz(0) + ", nx: " + R.W + ", nz: " + R.D + (o.DES ? ", sheer: true, low: '" + o.DES.lowB + "'" : "") + ", d: '" + o.slope.toString('base64') + "' } },");
     L.push("                paint: { pal: " + J(PAL) + ", t: 'u8', res: " + (C / 2) + ", x0: " + r2(-R.HX + C / 4) + ", z0: " + r2(-R.HZ + C / 4) + ", nx: " + (2 * R.W) + ", nz: " + (2 * R.D) + ", d: '" + Buffer.from(o.paint).toString('base64') + "' },");
     L.push("                marks: [],");
     L.push("                /* OPEN GROUND ON THE PLOTS: every square of a plot is a `space`; a cell of the box that is no plot of this room is ground nobody walks (no trees grow) */");
-    L.push("                gen: { kind: 'plan', look: 'trees', seed: 7, rim: 0, forceGrow: 0, treeGap: " + (GEN.gap || 2.6) + ", treeIn: 0.9, spacing: 3.5, depth: " + GEN.depth + ", maxTrees: " + GEN.maxTrees + ", treeH: " + J(GEN.treeH) + ", kinds: " + J(GEN.kinds) + ", zones: " + J(zones) + " },");
+    L.push("                gen: { kind: 'plan', look: 'trees', seed: 7, rim: 0, forceGrow: 0, treeGap: " + (GEN.gap || 2.6) + ", treeIn: 0.9, spacing: 3.5, depth: " + GEN.depth + ", maxTrees: " + GEN.maxTrees + ", treeH: " + J(GEN.treeH) + ", kinds: " + J(GEN.kinds) + (Dz ? ", pits: " + J(Dz.cuts.map(([a, b, c, d]) => ({ x0: R.gx(a), z0: R.gz(b), x1: R.gx(c + 1), z1: R.gz(d + 1) }))) : '') + ", zones: " + J(zones) + " },");
     L.push("                features: [");
     o.feats.forEach(f => L.push("                    " + J(f) + ","));
     L.push("                ],");
