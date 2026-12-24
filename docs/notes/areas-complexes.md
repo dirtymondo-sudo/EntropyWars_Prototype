@@ -16592,3 +16592,23 @@ card lesson is on the sheet). KIT LESSONS: `R.sign`'s `ry` -90 looks EAST (the k
 front is -Z (face 180 looks south); a prop on a wall's line (a table against the mirror's sill) needs `floor: true, noSeat: true` or it stands on
 the wall's top. PROOF: WebGL pictures in `/mnt/project-files/gate-classroom/proof2/`; the cloud's WebGPU drew only part of this room (the old
 desks missing too), so WebGPU waits mondo's own look. Props: models-assets.md "THE GATE CLASSROOM PROPS".
+
+## THE GIANT TREE (2026-12-24, step 1 of the Bug Colony's own zone)
+
+mondo 12-24: the Bug Colony is "really weak"; "make the bug colony a big tree that you can go into and the deeper you go its like the ant colony
+underground ... its own area/zone in or next to the woods, and the big tree can be a weenie seen from other areas"; on the first plan (140 m):
+"it could a little taller/bigger" (now 180 m). He picked "Yes, build the tree" and sees every step before the next one starts.
+THE PLAN: https://claude.ai/artifact/CQsYUGGuR1NH9rGMpEb4YW (pictures + tools in `/mnt/project-files/bug-colony-tree/`). Six steps: 1 the tree, 2 the
+tree on every zone's horizon + gaps in the Woods' trees, 3 the grounds (forest plots x -22..-18, y -7..-3, walked in from the Old Road and the Redwood
+Trail), 4 the trunk hall + the nest, 5 the hive + the lookout, 6 the bugs move in and the desert colony goes.
+
+BUILT (step 1): `python3 bake-giant-tree.py <tree_rt_4.glb> <out dir>` (code, no Blender, no Meshy; bake-trees.py's brushes, the pack oak's bark and
+green) writes `giant_tree.glb` (39.5k wood + 36.3k leaf triangles) and `giant_tree_far.glb` (7.3k in all, for horizons).
+- STANDING IT: a catalogue PROP (`giant_tree`, `giant_tree_far`), never a tree row: a tree kind gets a random size, turn and seat, and this one has a
+  door. Its box is exactly 180 x 182 x 180 (y -2 to 180) so the prop is never recentred or resized: `floor: false, y: -2, face: 180`.
+- WHAT IS WHERE (in the file): the way in between two roots faces +Z (11 m wide, 15 m high, a glowing sheet at its end), the low bough for the hive and
+  the lookout goes +X, nine roots, three of them arches to walk under.
+- `ewleaf_*` sheets on a prop light themselves a little (`_hqPropMatPick`), or the crown is black from below.
+- NOT DONE: it stands in no room yet; collision and the door come with the grounds (step 3).
+- SEEN FROM (180 m stand-in, the real rooms): reads from the Old Road, the Snowy Pines, Came A Lot, the Ski Lodge, a Vatican street, the Lake (900 m).
+  Hidden on the Redwood Trail, in most of the Fairy Forest and in the Clearing (needs gaps, step 2). Not tried: Disaster City.
