@@ -1942,10 +1942,13 @@
            the arrival's neighbours in the same breath. Play then opens on cached files. */
         let _hqWarmedArrival = false;
         let _hqWarmSoonT = null;
-        /* the spell props go onto the disk store while the menu stands (bytes only, one at a time, never ahead of a model a
-           screen asked for), so the battle's loading card reads them off the disk */
+        /* THE QUIET LIBRARY (2026-12-24): the spell library loads while the menus stand, after the teams, a few props at a time
+           and never ahead of a model a screen asked for: the Party Builder's hover plays at once, the battle's card is short */
         function _spellFilesWarm() {
-            try { if (!window.EW_PERF_LOW) ThreeRenderer.prefetchQuiet(ThreeVFXEffects.spellLibraryFiles()); } catch (e) {}
+            if (window.EW_PERF_LOW) return;
+            const over = () => !state.titleScreenVisible || state.gameState === GS.HQ;
+            const clear = own => { try { const s = ThreeRenderer.stalls(); return s.liveNow <= own && !s.queued && !ThreeRenderer.menu.busy() && !ThreeRenderer.teamRoom.aheadBusy(); } catch (e) { return true; } };
+            try { ThreeVFXEffects.warmSpellLibraryQuiet(clear, over); } catch (e) {}
         }
         window._hqWarmArrivalSoon = function () {
             if (_hqWarmedArrival || _hqWarmSoonT) return false;

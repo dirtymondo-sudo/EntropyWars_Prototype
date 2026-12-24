@@ -51459,7 +51459,11 @@ const ThreeRenderer = (function () {
        draw unit models in scenes of their own; what they wear is worn (the menu sweep must never drop a model a viewer shows). */
     function _mmViewerRoots(roots) {
         try { if (typeof _cv !== 'undefined' && _cv && _cv.scene) roots.push(_cv.scene); } catch (e) {}
-        try { if (typeof _tr !== 'undefined' && _tr && _tr.scene) roots.push(_tr.scene); } catch (e) {}
+        try { if (typeof _tr !== 'undefined' && _tr && _tr.scene) {
+            roots.push(_tr.scene);
+            /* THE TEAM AHEAD: a body on the bench stands in no scene, but it wears its file (swept, it would come on stage without its pictures) */
+            [_tr.bench, _tr.ahead].forEach(function (l) { if (l) l.forEach(function (m) { if (m.wrap) roots.push(m.wrap); }); });
+        } } catch (e) {}
         try { if (typeof _pt !== 'undefined' && _pt && _pt.scene) roots.push(_pt.scene); } catch (e) {}
         return roots;
     }
@@ -125364,16 +125368,6 @@ const ThreeRenderer = (function () {
         _asPreSeen[url] = 1; _asPreQ.push({ url: url, job: o.job || null }); _asPrePump();
         return true;
     }
-    /* THE QUIET WARM (2026-12-24): a long list onto the disk, one file at a time and only while no model is on its way (the
-       next screen's own files always go first) */
-    function _asPrefetchQuiet(urls) {
-        var list = (urls || []).slice();
-        (function next() {
-            var n = 0;
-            while (list.length && !_mqLive && !_mqJobs.length && !_asPreN && !_asPreQ.length && n++ < 200) if (_asPrefetch(list.shift())) break;   // (one already on the disk is passed over)
-            if (list.length) setTimeout(next, 250);
-        })();
-    }
     function _asPrePump() {
         while (_asPreN < 2 && _asPreQ.length) {
             var q = _asPreQ.shift(); _asPreN++;
@@ -131433,7 +131427,6 @@ const ThreeRenderer = (function () {
         /* a gate session: records every request made while open; whenIdle(cb, capMs) fires once — the battle loading screen's */
         assetGate: function (name, o) { return _alGateOpen(name, o); },
         /* another module's loader (three-vfx-effects.js) files its request here: assetTrack(kind, url) → rec; rec.settle(ok) */
-        prefetchQuiet: _asPrefetchQuiet,   // THE QUIET WARM: bytes onto the disk store, no parse
         assetTrack: function (kind, url) { return _alTrack(kind, url); },
         /* THE ASSET STORE (2026-09-20): another module's GLB / texture goes through the store too */
         /* THE BATS (2026-10-27): mondo's 3D bats for the spells — batFlock(n, o) → a flock to pose each frame (null while

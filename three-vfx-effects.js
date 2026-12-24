@@ -13006,6 +13006,26 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         });
         return W.p;
     }
+    /* THE QUIET LIBRARY (2026-12-24): while clear() holds (the menu stands and nothing a screen asked for is on its way) the props
+       load a few at a time, then the rest of the library, so the Party Builder's hover and the battle's card find it in memory.
+       It stops for good when over() says the player went into the building or a fight, or when a screen asks for the whole
+       library itself (_spellLibWarm takes what is already in). */
+    var _spellQuietOn = false, _SPELL_QUIET_N = 3;
+    function _spellLibQuiet(clear, over) {
+        if (_spellQuietOn || _spellWarm || _wpnWarmOff()) return;
+        _spellQuietOn = true;
+        var keys = Object.keys(_WPN_MODELS), at = 0, live = [];
+        (function step() {
+            if (_spellWarm || over()) { _spellQuietOn = false; return; }
+            live = live.filter(function (e) { return e && e.loading; });
+            if (live.length < _SPELL_QUIET_N && clear(live.length)) {   // clear(n): nothing on its way but these n
+                while (at < keys.length && _wpnCache[keys[at]]) at++;
+                if (at >= keys.length) { _spellQuietOn = false; _spellLibWarm(); return; }
+                live.push(_wpnLoad(keys[at++]));
+            }
+            setTimeout(step, 60);
+        })();
+    }
     function _spellLibProgress() { return _spellWarm ? { done: _spellWarm.done, total: _spellWarm.total, finished: !!_spellWarm.finished } : null; }
 
     /* ═══════════ 2026-07-25 WEAPON GLB BATCH 2 — candles, bones, tarot,
@@ -96989,8 +97009,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         warmWeapons: _wpnWarm,
         warmSpellLibrary: _spellLibWarm,          // NO STAND-INS (2026-10-05): every spell prop + model in memory, a promise
         spellLibraryProgress: _spellLibProgress,
-        /* the spell props' files, for the disk warm behind the menu (map.js _hqWarmArrivalSoon): bytes only, no parse */
-        spellLibraryFiles: function () { return _wpnGlbOff() ? [] : Object.keys(_WPN_MODELS).map(function (k) { var d = _WPN_MODELS[k]; return d.url || (_WPN_BASE + d.file); }); },
+        warmSpellLibraryQuiet: _spellLibQuiet,    // THE QUIET LIBRARY: behind the menu, a few props at a time
         warmWeaponsDrip: _wpnDrip,
         stopWeaponDrip: _wpnDripStop,
         weaponKeys: function () { return Object.keys(_WPN_MODELS); },
