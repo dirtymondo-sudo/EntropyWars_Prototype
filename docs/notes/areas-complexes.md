@@ -16856,4 +16856,12 @@ Pictures before / after: `/mnt/project-files/sewers-rebuild/`.
 - **THE LIGHT**: one lamp per ~9 m a section (`lampGap`), `lampK` = one factor on every lamp, `ambient`. No lamp moves. Classic WebGL lights
   ten prop lamps only, so a classic cloud picture is far darker than the game: judge it with `EW_PROBE_GL=firefox … --gpu=webgpu` (Chromium WebGPU pictures of this room come out black).
 - **three-renderer.js**: `gen.wallDraw: false` (the traced plan walls stand for the walker, not drawn), sweep part option `jag` (rough rock).
+- **SOLID SQUARES**: each `solid2` row is written as a ghost block (`k: 'wall', ghost: true`) over its whole squares: the walker stops at its face and a fight
+  never offers its squares. (A prop's own blocker stops the walker only, not a fight on a terrain room.)
+- **data.js `hqTerrainDoorY`**: a free passage that stands in a labyrinth's rock (no field height) uses its row's own `y`; the Gantry Tunnel to the D.U.M.B. read floor 0 and
+  could not be walked through (older than this rebuild).
+- **probe-fast.js**: a room is ready 20 s after its gate even if the network never rests (the next room's files stream in behind the walker).
+- **MEASURED** (cloud, Chromium WebGPU, before -> after): peak GPU memory 260 -> 273 MB; draws at the Sludge Pit 4,854 -> 4,460; triangles there 1.5 -> 2.9 M; lamps lit 3 to 5 -> 362
+  (mean 6 a ground square, most 20); a lamp costs every pixel over its ground square whatever its height, so the shaft has two to four real ones a course.
+- Checked: 0 unreached squares, 0 soft-locks, the 13 ways link both ways, one real fight in the Storm Hall and back. NOT checked: his PC's frame rate; online.
 - Unchanged: water, sludge and falls (the one liquid rule), fog, every native, line and find.
