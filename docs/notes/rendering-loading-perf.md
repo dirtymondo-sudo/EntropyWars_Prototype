@@ -6525,3 +6525,23 @@ in the cloud; why they stuck on his PC is not known yet. What was wrong in the g
 Cloud proof (Firefox WebGPU, the four files made to hang for ever by the probe): the team stood at 50-55 s, same as with nothing
 hung; each hung file failed at 20 s, its original / retry tried, then gave up. Picture:
 /mnt/project-files/stuck-downloads/team-select-with-4-files-hung.png. NEXT: read `stl` in his rows to name which step sticks on his PC.
+
+## THE MENU BEHIND THE TITLE (2026-12-24, mondo: "retarded to have to wait for a loading screen and then the main menu is all black bc its not even loaded yet")
+Cause (cloud, Firefox WebGPU): the match's PartyBuilder component mounts under the title at page load, and its effect asked for the
+WHOLE spell library (`warmSpellLibrary`, ~250 files) plus the default party's bodies. That held the 4 model slots from 9 s to 51 s,
+and the menu scene was only built after ENTER, so its door leaf, vistas and pyramid (~8 MB in all) were the last files in: 41-45 s
+of black after ENTER.
+- party-builder.js `hiddenByTitle`: that mount loads nothing while the title overlay is up; the builder really opening does. The
+  pizza box no longer loads when three-vfx-effects.js is read.
+- map.js `_titleWarmMenu` (called by ui.js right before `_gameReady`; not for `?hq`): enters the menu scene UNDER the title page and
+  warms the walker's rig + the animation libraries in the same gate. `_titleReady()` / `_titleProgress()`: index.html's bar is half
+  code, half the menu's files; ENTER reads LOADING and lights when the scene is complete. A press before that (key, pad) is kept
+  (`__queuedEnterGame`). Cap TITLE_MENU_CAP_MS 60 s for a dead connection.
+- three-renderer.js menu: `enter({ behind: true })`, `front()`, `ready()`, `progress()`. Complete = the gate open AND the card
+  has finished 12 pictures in a row under 80 ms (or 5 s). Behind the title a picture waits for `onSubmittedWorkDone` of the one
+  before: a covered page is not held back by the browser, pictures piled up on the card and the first visible one came 9 s late
+  (cloud). Warm = it stops drawing until ENTER.
+- Behind the menu the spell props go onto the DISK only (`ThreeRenderer.prefetchQuiet`, one at a time, never while a model is on
+  its way), so the battle's loading card reads them off the disk.
+Cloud after: ENTER lights at ~21-23 s with the scene complete, and it is on screen at the press (before: ENTER at ~10 s, scene at
+~51-55 s). Both biomes. Pictures: /mnt/project-files/menu-behind-title/.

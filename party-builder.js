@@ -4558,6 +4558,7 @@ function PartyBuilder(props) {
     return p ? { d: p.done, t: p.total, ok: !!p.finished } : { d: 0, t: 0, ok: false };
   });
   const libOkRef = React.useRef(libProg.ok);
+  const hiddenByTitle = !props.standalone && !!st.titleScreenVisible;   // the match's builder, mounted under the title overlay
   React.useEffect(() => {
     let alive = true;
     const fx = window.ThreeVFXEffects;
@@ -4567,12 +4568,16 @@ function PartyBuilder(props) {
        at once) before the first tap: 1.3 GB in the tab at the title on the phone profile. In Low mode nothing is warmed
        here: a preview that needs the library asks for it (libWait below) and the battle's loading card loads it. */
     if (window.EW_PERF_LOW) return undefined;
+    /* THE MENU BEHIND THE TITLE (2026-12-24): that same hidden mount filled every download slot with the spell library while
+       the main menu waited behind it. Under the title overlay nothing is loaded here; the builder really opening does. */
+    if (hiddenByTitle) return undefined;
     fx.warmSpellLibrary((d, t) => { if (alive) setLibProg(prev => (prev.d === d && prev.t === t) ? prev : { d, t, ok: prev.ok }); })
       .then(() => { libOkRef.current = true; if (alive) setLibProg(prev => ({ d: prev.t, t: prev.t, ok: true })); });
     return () => { alive = false; };
-  }, []);
+  }, [hiddenByTitle]);
   React.useEffect(() => {
     try {
+      if (hiddenByTitle) return;   // THE MENU BEHIND THE TITLE
       if (typeof ThreeRenderer === 'undefined' || typeof ThreeRenderer.preloadUnitModels !== 'function' || typeof window.resolveIdentityForBuild !== 'function') return;
       const units = [];
       [1, 2].forEach(pn => (st.partyBuilds && st.partyBuilds[pn] || []).forEach((cn, i) => {
@@ -4582,7 +4587,7 @@ function PartyBuilder(props) {
       }));
       if (units.length) ThreeRenderer.preloadUnitModels(units);
     } catch (e) {}
-  }, [JSON.stringify(st.partyBuilds || null), JSON.stringify(st.partyMeta || null)]);
+  }, [hiddenByTitle, JSON.stringify(st.partyBuilds || null), JSON.stringify(st.partyMeta || null)]);
   const libWait = (fire, opts) => {
     if (libOkRef.current) { fire(); return; }
     if (opts && opts.hover) return;
