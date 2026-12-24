@@ -272,10 +272,10 @@ const OW_ROOMS = [
       parti: 'A right triangle of sea far out by the Ice Wall: a lighthouse, an island and a hole at its corners. You only come here on purpose.' },
     { id: 'site_prebuilt_bermuda_ow_volcano', part: 'ow_volcano', label: 'THE VOLCANO ISLAND', sub: 'THE VOLCANO · THE VILLAGE · THE JUNGLE · THE DINOSAUR PARK', wx: 22, wy: -19, cols: 6, rows: 6, dx: 8, dy: 0, has: p => p.x >= 8 && p.y <= 2,
       parti: 'A remote island far out north-east: a volcano with a village under it, and south of them a jungle with a fenced dinosaur park.' },
-    { id: 'site_prebuilt_bermuda_ow_cove', part: 'ow_cove', label: "PIRATES' COVE", sub: 'THE CAMP · THE LAGOON · THE WRECK', wx: -30, wy: 31, cols: 3, rows: 3, dx: 0, dy: 0, has: () => false, newp: { level: 2, d: 'O' }, seed: 31,
-      parti: 'A ring of an island off the south-west coast round a lagoon, its mouth to the south: the pirates\' camp on the north beach, cannons on the ring, a wreck in the water.' },
-    { id: 'site_prebuilt_bermuda_ow_frozen', part: 'ow_frozen', label: 'THE FROZEN SEA', sub: 'THE FLOE · THE POLE LANDING', wx: 0, wy: -30, cols: 4, rows: 2, dx: 0, dy: 0, has: () => false, newp: { level: 0, d: 'O' }, seed: 47,
-      parti: 'Pack ice off the North Pole: one big floe from the village out to the Pole landing, smaller floes round it.' },
+    { id: 'site_prebuilt_bermuda_ow_cove', part: 'ow_cove', label: "PIRATES' COVE", sub: 'THE BROKEN GALLEON · THE PLANK TOWN · THE TREASURE CAVE', wx: -31, wy: 30, cols: 5, rows: 4, dx: 0, dy: 0, has: () => false, newp: { level: 0, d: 'O' }, plan: './docs/areas/beach/cove.js',
+      parti: 'A ring of cliffs off the south-west coast round a lagoon, its mouth to the south: half a galleon run up on the north beach with a hall inside her, her bow half in the water, a town on planks, a cave under the east cliff.' },
+    { id: 'site_prebuilt_bermuda_ow_frozen', part: 'ow_frozen', label: 'THE FROZEN SEA', sub: 'THE FLOES · THE GREAT BERG · THE POLE LANDING', wx: -1, wy: -31, cols: 6, rows: 3, dx: 0, dy: 0, has: () => false, newp: { level: 0, d: 'O' }, plan: './docs/areas/beach/frozen.js',
+      parti: 'Pack ice off the North Pole: broken floes over dark water, refrozen leads between them, and one berg as high as a tower block with a crack you can walk into.' },
 ];
 const roomOf = {}; PLAN.plots.forEach(p => { const rs = OW_ROOMS.filter(R => R.has(p)); if (rs.length > 1) throw new Error('two rooms take plot ' + p.id); roomOf[p.x + ':' + p.y] = rs[0] || null; });
 const homeSq = (x, z) => [Math.max(0, Math.min(W - 1, Math.floor((x + HW) / C))), Math.max(0, Math.min(H - 1, Math.floor((z + HD) / C)))];
@@ -371,66 +371,20 @@ function growVolcano(R) {
     console.log(R.id + ': THE GROWN ISLAND ' + JSON.stringify({ land: land.reduce((a, b) => a + b, 0), palms, banana, bush, fern }));
 }
 growVolcano(VOL_R);
-/* ── THE NEW ISLANDS (2026-11-17, One World phase 4.3 part 2; mondo's map v2: "Frozen Sea 4x2 off North Pole, Pirates' Cove 3x3 SW (new idea)";
-   the names and what stands there are ideas): two rooms of open sea with no home plots, drawn here square by square.
-     · PIRATES' COVE (3 x 3 at -30,31): a ring of an island round a lagoon, its mouth to the south between two rock heads; the pirates' camp on
-       the lagoon's north beach (tents, a fire, chests, a skull pile, their flag, torches), cannons on the ring looking out, a wreck in the lagoon;
-     · THE FROZEN SEA (4 x 2 at 0,-30): pack ice off the North Pole: one big floe from the village's north edge (the trail `northpole_frozen`)
-       out to the Pole landing, smaller floes round it; ice blocks, snow heaps, penguins, seals, fishing holes. ── */
-function islandHelpers(R) {
-    const inr = (x, y) => x >= 0 && y >= 0 && x < R.W && y < R.H, taken = new Set();
-    let s3 = R.seed || 11; const rr = () => { s3 = (s3 * 1664525 + 1013904223) >>> 0; return s3 / 4294967296; };
-    const at = (x, y) => ({ x: R.mx(x), z: R.mz(y) });
-    const P2 = (key, x, y, o) => { if (!inr(x, y) || taken.has(x + ':' + y)) throw new Error(R.id + ': ' + key + ' square taken or off the map at ' + x + ',' + y); taken.add(x + ':' + y); R.props.push(Object.assign({ key }, at(x, y), o || {})); };
-    const dec = (key, x, y, o) => { R.props.push(Object.assign({ key, x: r2(R.mx(x) + (rr() - 0.5) * 1.6), z: r2(R.mz(y) + (rr() - 0.5) * 1.6), face: Math.round(rr() * 360) }, o || {})); };
-    const npc2 = (race, x, y, face) => { if (taken.has(x + ':' + y)) throw new Error(R.id + ': a ' + race + ' on a taken square'); taken.add(x + ':' + y); R.npc.push({ x: R.mx(x), z: R.mz(y), face: face || 0, race }); };
-    const palm2 = (x, y) => { taken.add(x + ':' + y); R.F.push({ k: 'tree', x: r2(R.mx(x) + (rr() - 0.5)), z: r2(R.mz(y) + (rr() - 0.5)), kind: 'palm', h: r2(3.8 + rr() * 2), r: 0.6 }); };
-    return { inr, taken, rr, P2, dec, npc2, palm2 };
-}
-function growCove(R) {
-    const { inr, taken, rr, P2, dec, npc2, palm2 } = islandHelpers(R), cl = R.cell, CX = 18, CY = 16;
-    const nearW = (x, y, r) => { for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { const X = x + dx, Y = y + dy; if (!inr(X, Y) || cl[Y][X] === 'w') return true; } return false; };
-    for (let y = 0; y < R.H; y++) for (let x = 0; x < R.W; x++) { const a = Math.atan2(x - CX, y - CY), r = Math.hypot(x - CX, y - CY), wob = 1 + 0.08 * Math.sin(a * 5 + 0.7);
-        const mouth = Math.abs(a) < 0.42;   // the south: the lagoon's way out
-        if (r > 8.5 * wob && r < 15 * wob && !mouth) cl[y][x] = 'L'; }
-    for (let y = 0; y < R.H; y++) for (let x = 0; x < R.W; x++) if (cl[y][x] === 'L') { const a = Math.atan2(x - CX, y - CY), r = Math.hypot(x - CX, y - CY);
-        cl[y][x] = (Math.abs(a) < 0.75 && r > 10.5) ? 'r' : nearW(x, y, 2) ? 'd' : 'g'; }   // the two rock heads at the mouth, sand at the water, the jungle on the ring's crown
-    /* the camp: bare ground on the lagoon's north beach */
-    for (let y = 4; y <= 7; y++) for (let x = 14; x <= 22; x++) if (cl[y][x] === 'd' || cl[y][x] === 'g') cl[y][x] = 'k';
-    R.FL.push([14, 4, 23, 8]);
-    R.props.push({ key: 'ship_wreck', x: R.mx(CX), z: R.mz(CY + 2), y: -1.2, span: 12, face: 120 });
-    for (let y = CY - 1; y <= CY + 5; y++) for (let x = CX - 4; x <= CX + 4; x++) taken.add(x + ':' + y);
-    P2('canvas_tent', 15, 5, { face: 180 }); P2('canvas_tent', 21, 5, { face: 180 }); P2('campfire', 18, 6);
-    P2('sea_chest', 17, 4, { face: 170 }); P2('sea_chest', 19, 4, { face: 190 }); P2('skull_pile', 16, 7); P2('pirate_flag', 18, 4);
-    [[14, 7], [22, 7], [14, 4], [22, 4]].forEach(q => P2('tiki_torch', q[0], q[1]));
-    /* the cannons on the ring, looking out to sea */
-    [[8, 9, 300], [28, 9, 60], [5, 17, 270], [31, 17, 90]].forEach(q => { if (cl[q[1]][q[0]] !== 'w') P2('ship_cannon', q[0], q[1], { face: q[2] }); });
-    npc2('pirate', 16, 6, 180); npc2('pirate', 20, 6, 200); npc2('pirate', 18, 8, 180); npc2('pirate', 9, 20, 240);
-    for (let y = 1; y < R.H - 1; y++) for (let x = 1; x < R.W - 1; x++) { if (taken.has(x + ':' + y)) continue; const ch = cl[y][x], v = rr();
-        if (ch === 'g' && v < 0.16) palm2(x, y); else if (ch === 'd' && v < 0.05) palm2(x, y); else if (ch === 'g' && v < 0.3) dec('fern', x, y); }
-    R.from = [18, 6]; R.reach = [[9, 20, 'the west ring'], [27, 20, 'the east ring']];
-    R.newNames = [[1, 0, "The Pirates' Camp"], [1, 1, 'The Lagoon'], [0, 1, 'The West Ring'], [2, 1, 'The East Ring'], [1, 2, 'The Mouth']];
-}
-function growFrozen(R) {
-    const { inr, taken, rr, P2, dec, npc2 } = islandHelpers(R), cl = R.cell;
-    /* the big floe: from the south edge (the village's north edge, squares 2..11) north-east to the Pole landing (squares 24..33, rows 3..9) */
-    const PTS = [[6, 22], [10, 16], [17, 11], [24, 8], [30, 6]];
-    const near = (x, y, r2_) => { for (let i = 1; i < PTS.length; i++) { const [ax, ay] = PTS[i - 1], [bx, by] = PTS[i], vx = bx - ax, vy = by - ay, t = Math.max(0, Math.min(1, ((x - ax) * vx + (y - ay) * vy) / (vx * vx + vy * vy))), dx = x - ax - t * vx, dy = y - ay - t * vy; if (dx * dx + dy * dy <= r2_) return true; } return false; };
-    for (let y = 0; y < R.H; y++) for (let x = 0; x < R.W; x++) { const w = 3.2 + 1.3 * Math.sin(x * 0.7) * Math.cos(y * 0.5);
-        if (near(x, y, w * w) || (y >= 19 && x >= 2 && x <= 11) || Math.hypot(x - 29, y - 6) < 5.2) cl[y][x] = 'i'; }
-    /* the small floes, out of the walk (you see them, the seals use them) */
-    [[40, 4, 2.6], [43, 15, 3.2], [33, 18, 2.4], [17, 3, 2.2], [2, 6, 2.6]].forEach(([cx, cy, r]) => { for (let y = 0; y < R.H; y++) for (let x = 0; x < R.W; x++) if (Math.hypot(x - cx, y - cy) < r) cl[y][x] = 'i'; });
-    P2('ice_block', 8, 18, { face: 20 }); P2('ice_block', 14, 13, { face: 70 }); P2('ice_block', 21, 11, { face: 140 }); P2('ice_block', 31, 9, { face: 200 }); P2('ice_block', 26, 4, { face: 300 });
-    P2('snow_heap', 4, 20); P2('snow_heap', 12, 15); P2('snow_heap', 27, 7); P2('snow_heap', 32, 4);
-    P2('ice_fishing_hole', 18, 9); P2('ice_fishing_hole', 29, 7);
-    [[28, 5], [30, 5], [31, 7], [29, 3], [9, 20], [11, 17]].forEach(q => dec('ocean_penguin', q[0], q[1]));
-    [[40, 4], [43, 15], [33, 18]].forEach(q => dec('ocean_seal_resting', q[0], q[1]));
-    npc2('yeti', 16, 12, 60); npc2('yeti', 25, 9, 240);
-    R.from = [6, 22]; R.reach = [[29, 6, 'the Pole landing']];
-    R.newNames = [[0, 1, 'The Floe'], [2, 0, 'The Pole Landing'], [3, 1, 'The Open Ice']];
+/* ── THE FROZEN SEA + PIRATES' COVE (2026-11-17 as two new islands; REBUILT 2026-12-24, mondo: "Build all of it"): rooms with no home plots, each drawn square by
+   square in its own file, docs/areas/beach/frozen.js + cove.js (`plan` = the squares, their corner heights and paint; `dress` = what stands on them). `R.out` = the squares
+   a fight may not use (`terrain.fieldOut`), so every solid thing is whole squares. ── */
+const slabM = { slab: { key: 'ant_ice_slab', w: 0.5, f: 0.0985, back: 1 }, ledge: { key: 'ant_ice_slab_ledge', w: 0.455, f: 0.069 }, wide: { key: 'ant_ice_slab_wide', w: 1.875, f: 0.235, back: 1 } };   // Antarctica's slabs, measured (docs/areas/antarctica/districts/room.js)
+function growPlan(R) {
+    const M = R.mod = require(R.plan), OUT = { S: [0, 1, 180], N: [0, -1, 0], E: [1, 0, 90], W: [-1, 0, 270] };
+    /* a slab of ice whose face stands on a square line: `at` = its middle along the line, `line` = the line (squares), `out` = the way it looks, w metres wide, y0 its foot, h metres high */
+    const slab = (kind, at, line, out, w, y0, h, proud) => { const m = slabM[kind], H0 = w / m.w, o = OUT[out], d = (proud == null ? 0.12 : proud) - m.f * H0;
+        R.props.push({ key: m.key, x: r2(o[0] ? R.gx(line) + o[0] * d : R.gx(at)), z: r2(o[1] ? R.gz(line) + o[1] * d : R.gz(at)), y: r2(y0), h: r2(H0), vy: r2(h / H0), face: (o[2] + (m.back ? 180 : 0)) % 360, sunk: true, noBlock: true, noSeat: true }); };
+    const look2 = (id, x, z, rot, fn, y) => { const a = sheet(); fn(a); R.ARCH.push({ k: 'arch', id: R.part + ':' + id, x: r2(x), z: r2(z), y: y || 0, rot: rot || 0, parts: a.P }); };
+    M.plan(R); M.dress(R, { slab, look: look2 }); R.AIR = M.air(R);
 }
 const COVE_R = OW_ROOMS[3], FROZ_R = OW_ROOMS[4];
-growCove(COVE_R); growFrozen(FROZ_R);
+growPlan(COVE_R); growPlan(FROZ_R);
 [COVE_R, FROZ_R].forEach(R => (R.newNames || []).forEach(q => R.names.push([pidOf(q[0], q[1]), q[2], 'O', R.newp.level])));
 (VOL_R.newNames || []).forEach(q => VOL_R.names.push([pidOf(q[0], q[1]), q[2], 'O', 2]));
 
@@ -474,8 +428,22 @@ function bakeRoom(R) {
         R.reach.forEach(q => { if (!seen[q[1] * Wr + q[0]]) throw new Error(R.id + ': not reached on foot: ' + q[2]); }); }
     else if (process.env.BEACH_DUMP) console.log(R.id + '\n' + cl.map((r, y) => r.map((ch, x) => h[y * Wr + x] < -1.15 ? ' ' : ch).join('')).join('\n'));
 }
+/* a room drawn by its own plan file: four corners a square, a paint key a square, the walk checked by the walker's own rule (a step of 0.62 m, a slope under 45 degrees) */
+function bakePlan(R) {
+    const Wr = R.W, Hr = R.H, K = Array.from({ length: Hr }, (_, y) => Array.from({ length: Wr }, (_, x) => R.corner(x, y).map(r2))), inr = (x, y) => x >= 0 && y >= 0 && x < Wr && y < Hr;
+    R.slope = Buffer.alloc(Wr * Hr * 8); R.hc = new Float32Array(Wr * Hr); R.PAL = []; R.paint = new Uint8Array(Wr * Hr); const out = Buffer.alloc(Wr * Hr);
+    for (let y = 0; y < Hr; y++) for (let x = 0; x < Wr; x++) { const k = y * Wr + x, q = K[y][x]; q.forEach((v, i) => R.slope.writeInt16LE(Math.round(v * 100), (k * 4 + i) * 2)); R.hc[k] = (q[0] + q[1] + q[2] + q[3]) / 4; out[k] = R.out(x, y);
+        const key = R.keyAt(x, y); if (key) { let i = R.PAL.indexOf(key); if (i < 0) { R.PAL.push(key); i = R.PAL.length - 1; } R.paint[k] = i + 1; } }
+    if (R.PAL.length > 8) throw new Error(R.id + ': more than 8 paint sheets: ' + R.PAL.join(' '));
+    R.fieldOut = { nx: Wr, nz: Hr, x0: R.gx(0), z0: R.gz(0), C, d: out.toString('base64') };
+    const seen = new Uint8Array(Wr * Hr), st = [R.from], side = (x, y, dx, dy) => { const q = K[y][x]; return dx > 0 ? (q[1] + q[3]) / 2 : dx < 0 ? (q[0] + q[2]) / 2 : dy > 0 ? (q[2] + q[3]) / 2 : (q[0] + q[1]) / 2; }; seen[R.from[1] * Wr + R.from[0]] = 1;
+    const steep = (x, y) => { const q = K[y][x]; return Math.max(Math.abs(q[1] - q[0]), Math.abs(q[3] - q[2]), Math.abs(q[2] - q[0]), Math.abs(q[3] - q[1])) / C > 1; };
+    while (st.length) { const [x, y] = st.pop(); for (const [dx, dy] of N8.slice(0, 4)) { const X = x + dx, Y = y + dy; if (!inr(X, Y) || seen[Y * Wr + X] || R.isSolid(X, Y) || R.swim(X, Y) || steep(X, Y)) continue; if (Math.abs(side(x, y, dx, dy) - side(X, Y, -dx, -dy)) > 0.62) continue; seen[Y * Wr + X] = 1; st.push([X, Y]); } }
+    if (process.env.BEACH_DUMP) console.log(R.id + '\n' + R.sq.map((r, y) => r.map((ch, x) => seen[y * Wr + x] ? '.' : ch === 'w' ? ' ' : R.big && R.big.has(x + ',' + y) ? '*' : ch).join('')).join('\n'));
+    R.reach.concat([[...R.sp, 'the spawn']]).forEach(q => { if (!seen[q[1] * Wr + q[0]]) throw new Error(R.id + ': not reached on foot: ' + q[2]); });
+}
 BEACH_R.from = [PIER_W + 1, PIER_Z - 1];   // ONE BEACH: the walk starts on the Long Pier, at the door from the city
-OW_ROOMS.forEach(bakeRoom);
+OW_ROOMS.forEach(R => (R.plan ? bakePlan(R) : bakeRoom(R)));
 /* the props the move put out of the water (or onto no plot): each goes to the nearest square of open sea, at least 2.5 m deep, in its room */
 LOST.forEach(({ o, R, q, local }) => { const lx = local ? q[0] : Math.max(0, Math.min(R.W - 1, q[0] - R.dx * N)), ly = local ? q[1] : Math.max(0, Math.min(R.H - 1, q[1] - R.dy * N));
     let best = null, bd = 1e9; for (let y = 0; y < R.H; y++) for (let x = 0; x < R.W; x++) { if (R.cell[y][x] !== 'w' || R.hc[y * R.W + x] > -2.5) continue; const d = (x - lx) ** 2 + (y - ly) ** 2; if (d < bd) { bd = d; best = [x, y]; } }
@@ -487,7 +455,6 @@ const dryNear = (R, sx, sy) => { let best = null, bd = 1e9; for (let y = 0; y < 
 BEACH_R.sp = [PIER_W + 1, PIER_Z - 1];
 TRI_R.sp = dryNear(TRI_R, Math.floor((BAY.x + HW) / C) - TRI_R.dx * N, Math.floor((BAY.z + HD) / C) - TRI_R.dy * N + 2);
 VOL_R.sp = dryNear(VOL_R, 6, 18);
-COVE_R.sp = dryNear(COVE_R, 18, 8); FROZ_R.sp = dryNear(FROZ_R, 6, 21);
 if (DROPPED.length) console.log('DROPPED (on a plot no room takes): ' + DROPPED.length + '\n  ' + DROPPED.join('\n  '));
 
 /* ── the rooms ── */
@@ -503,13 +470,16 @@ OW_ROOMS.forEach(R => {
     L.push("            world: { hub: 'beach', layer: 'surface', wx: " + R.wx + ", wy: " + R.wy + " },");
     /* THE BEACH'S OWN SKY + SAND (2026-11-16): the sea shell's sky without its scenery and landmark (THE CLEAN SKY); the sand his pale beach sheet */
     L.push("            shell: hqSeaShell({ w: " + (2 * R.HW) + ", d: " + (2 * R.HD) + ", plate: { x: " + SPM.x + ", z: " + SPM.z + ", y: 4.4 }, sky: Object.assign({}, hqSeaShell().sky, { scenery: 'none', landmarks: [] })" + (R.AIR.length ? ", atmos: " + J({ kind: 'dust', tier: 'open', zones: R.AIR }) : "") + " }),");
+    if (R === FROZ_R) L[L.length - 1] = "            shell: hqAncientShell({ w: " + (2 * R.HW) + ", d: " + (2 * R.HD) + ", h: 20, wallH: 20, open: true, edge: 'open', floor: 'calm_snow', apron: 'calm_snow', skirt: 'calm_glacier', apronColor: 0xeef4ff, floorColor: 0xeef4ff, plate: { x: " + SPM.x + ", z: " + SPM.z + ", y: 5.0 }, atmos: " + J({ kind: 'snow', wind: 1.4, zones: R.AIR }) + ", mood: { lamp: 0xffb060, glow: 0x7fd8ff, strip: 0xffd8a0, light: 0xf0f6ff, ambient: 0.62 }, sky: { night: 0, tint: 0xa8c8ea, tintAmt: 0.35, stars: 0.5, nebula: 0.7, day: 1, clouds: 0.45, fog: { color: 0xd4e4f2, amount: 0.5, top: 0.05, band: 0.5, density: 0.006 }, scenery: 'none', aurora: true }, look: HQ_ROOM_LOOKS.white }),";
     L.push("            parti: " + J(R.parti) + ",");
     L.push("            typology: 'grid',");
     L.push("            plots: { cell: " + C + ", plot: " + PL + ", n: " + R.cols + ", nz: " + R.rows + (R.triangle ? ", triangle: " + J(R.triangle) : "") + ", names: " + J(R.names) + " },");
     L.push("            terrain: {");
-    L.push("                res: 1.75, floor: 'desert', cliff: 'rocks_5', path: 'wood_planks',");
+    if (R === FROZ_R) L.push("                res: 0.875, floor: 'calm_snow', cliff: 'calm_glacier', path: 'ice_1',");
+    else L.push("                res: " + (R.plan ? 0.875 : 1.75) + ", floor: 'desert', cliff: '" + (R.plan ? 'rocks_2' : 'rocks_5') + "', path: 'wood_planks',");
     L.push("                base: 0, noise: { amp: 0.06, scale: 9 }, crag: false,");
-    L.push("                sea: { y: 0, key: 'water' },");
+    if (R.plan) L.push("                sea: { y: 0, key: 'water', field: true }, fieldOut: " + J(R.fieldOut) + ",   // a fight stands on this room's own ground; `fieldOut` = the squares something solid fills");
+    else L.push("                sea: { y: 0, key: 'water' },");
     L.push("                outer: { m: 60 },");
     if (home) L.push("                backdrop: false, edges: { reach: 300, n: { kind: 'coast' }, e: { kind: 'coast' }, s: { kind: 'coast' }, w: { kind: 'desert', cap: { kind: 'coast', at: 'n', off: 0, len: 42 } } },");
     else L.push("                /* THE HORIZON READS THE MAP: open sea all round, the Ice Wall where it is near (three-renderer.js _hqEdgeLandFn `world`) */\n                backdrop: false, edges: { world: true, reach: 440 },");
@@ -532,7 +502,7 @@ OW_ROOMS.forEach(R => {
     L.push("            npcSpots: " + J(R.npc) + ",");
     L.push("            onlineSpots: [],");
     L.push("            lines: " + J(home ? LINES : []) + ",");
-    L.push("            spawn: { x: " + SPM.x + ", z: " + SPM.z + ", face: " + (home ? 90 : 0) + " },");
+    L.push("            spawn: { x: " + SPM.x + ", z: " + SPM.z + ", face: " + (home ? 90 : R.face || 0) + " },");
     L.push("        },");
     console.log(R.id + ': ' + JSON.stringify({ features: R.F.length + R.ARCH.length, props: R.props.length, natives: R.npc.length, doors: R.doors.length, pal: R.PAL.length }));
 });

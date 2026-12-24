@@ -72,9 +72,9 @@ const SET = {
         parti: 'The dungeon under the Basilica: the crypt under the altar, two flights down to galleries of graves, a font, the foot of the cistern, and a hall whose far wall is warm.' },
     hell: { site: 'prebuilt_hell', part: 'plots', mark: 'HELL', air: { kind: 'ash', color: 0x8a6a5a }, sub: 'THE RIM · THE DESCENT · THE BOWL · THE WALKWAYS', solid: 'R', wet: '', hole: '', lava: 'L',
         pal: ['scorched', 'rocks_3', 'obsidian', 'rocks_5', 'rubble_3', 'lava'], paint: { r: 1, p: 2, o: 3, R: 4, a: 5, s: 2, L: 6 },
-        terrain: "res: 1.75, floor: 'scorched', cliff: 'rocks_5', path: 'rocks_3', base: 0, noise: { amp: 0.12, scale: 5 }, crag: false,",
-        shell: R => "{ w: " + R.WM + ", d: " + R.DM + ", h: 10, wallH: 10, dadoH: 1.05, open: true, edge: 'low', floor: 'scorched', wall: 'obsidian', dado: 'rocks_3', trim: 'obsidian', ceiling: 'obsidian', apron: 'scorched', skirt: 'obsidian', apronColor: 0x5a2a1c, floorColor: 0xc07050, wallColor: 0x5a3828, dadoColor: 0x4a3028, pipes: false, strips: false, lights: [], mood: { light: 0xff9058, ambient: 0.95 }, " +
-            "sky: { night: 1, tint: 0x4a0e06, tintAmt: 0.75, stars: 0, nebula: 0.25, ground: 0xff6a28, fog: { color: 0x1c0604, amount: 0.7, top: 0.08, band: 0.6, density: 0.012 }, scenery: 'none', density: 0.5, landmarks: [] }, plate: " + J(R.plate) + ", look: HQ_ROOM_LOOKS.hell" + R.atmos() + " }",
+        terrain: "res: 0.875, floor: 'hz_stone_10', cliff: 'hz_stone_10', path: 'hz_misc_12', plays: 'scorched', base: 0, noise: { amp: 0, scale: 5 }, crag: false,", sheer: true,   // (HELL, THE REBUILD, 12-24: the faces stand straight on the square line)
+        shell: R => "{ w: " + R.WM + ", d: " + R.DM + ", h: 10, wallH: 10, dadoH: 1.05, open: true, edge: 'low', floor: 'scorched', wall: 'obsidian', dado: 'rocks_3', trim: 'obsidian', ceiling: 'obsidian', apron: 'scorched', skirt: 'obsidian', apronColor: 0x3a1208, floorColor: 0xc07050, wallColor: 0x5a3828, dadoColor: 0x4a3028, pipes: false, strips: false, lights: [], mood: { light: 0xff9058, ambient: 1.25 }, " +
+            "sky: { vacuum: true, night: 1, tint: 0x8a1a08, tintAmt: 0.8, clouds: 0.6, stars: 0, nebula: 0.5, ground: 0xff7a38, fog: { color: 0x1c0604, amount: 0.7, top: 0.08, band: 0.6, density: 0.012 }, scenery: 'none', density: 0.5, landmarks: [] }, plate: " + J(R.plate) + ", look: HQ_ROOM_LOOKS.hell" + R.atmos() + " }",
         parti: 'One pit: a rim, a terrace, the bowl and a lake of lava with the Plinth on its island; the east side has fallen into a sea of lava, crossed on platforms and walkways.' },
     heaven: { site: 'prebuilt_heaven', part: 'plots', mark: 'HEAVEN', air: { kind: 'motes', color: 0xfff4d8, speed: 0.35 }, sub: 'THE STAIRWAY · THE GATE · THE CLOUD FIELDS · THE CITY', solid: 'K', wet: 'w', hole: '', sky: '.', float: true, floatFrom: 31,   // (the Stairway's clouds float, sy 31 on; the Gate's landing, the fields and the city are one solid mass of cloud: a floating plateau costs about 40 draw calls)
         top: { c: 'cloud_2', m: 'marble_light', B: 'marble_light', w: 'marble_light', K: 'cloud_thick', s: 'marble_light' },
@@ -169,7 +169,7 @@ function finish(R) {
     PLAN.stairs.forEach((s, i) => { const ns = s.dir === 'N' || s.dir === 'S', w = (ns ? s.x1 - s.x0 : s.y1 - s.y0) * C, m = ns ? gx((s.x0 + s.x1) / 2) : gz((s.y0 + s.y1) / 2);
         const lo = s.dir === 'N' ? gz(s.y1) : s.dir === 'S' ? gz(s.y0) : s.dir === 'W' ? gx(s.x1) : gx(s.x0), hi = s.dir === 'N' ? gz(s.y0) - 0.4 : s.dir === 'S' ? gz(s.y1) + 0.4 : s.dir === 'W' ? gx(s.x0) - 0.4 : gx(s.x1) + 0.4;
         const row = { k: 'ramp', absY: true, x0: ns ? m : lo, z0: ns ? lo : m, x1: ns ? m : r2(hi), z1: ns ? r2(hi) : m, w, h0: s.h0, h1: s.h1, stairs: true, edge: 0.1 };
-        if (s.puffs === false) row.puffs = false; if (s.smooth) { row.smooth = s.smooth; row.w = r2(w + 0.3); } if (s.gain) row.gain = s.gain; if (s.float) row.float = true; else { row.model = s.model || 'stone'; row.built = true; } if (s.key) { row.key = s.key; row.side = s.side || s.key; }
+        if (s.puffs === false) row.puffs = false; if (s.smooth) { row.smooth = s.smooth; row.w = r2(w + 0.3); } if (s.gain) row.gain = s.gain; if (s.float) row.float = true; else { row.model = s.model || 'stone'; row.built = true; } if (s.key) { row.key = s.key; row.side = s.side || s.key; } if (s.railing) row.railing = s.railing; if (s.iron) row.iron = true;
         T.push(row); });
     let slope = null, paint = null;
     if (R.ground) { T.push(...R.ground); count.clouds = R.ground.length; }   // (HEAVEN, THE REBUILD: the room file writes its own ground)
@@ -214,9 +214,9 @@ function finish(R) {
     if (S.lava) {
         const isL = (x, y) => R.inb(x, y) && S.lava.indexOf(cell[y][x]) >= 0, rows = [];
         const sea = { k: 'stream', absY: true, pts: [[mx(40.5), gz(1.4)], [mx(40.5), gz(46.6)]], w: 10 * C + 0.4, y: 0, depth: 2, key: 'lava', bank: 0.3 };
-        const lake = { k: 'pool', absY: true, x: gx(29), z: gz(28), r: r2(6.5 * C + 0.3), rz: r2(6 * C + 0.3), y: 0, depth: 2, key: 'lava', bank: 0.3 };
+        const lake = { k: 'pool', absY: true, x: gx(29), z: gz(28), r: r2(7.4 * C), rz: r2(7 * C), y: 0, depth: 2, key: 'lava', bank: 0.3 };
         rows.push(sea, lake); T.push(sea, lake);
-        const inside = (x, y) => { const px = mx(x), pz = mz(y); return (Math.abs(px - mx(40.5)) < 5 * C + 2.4 && y >= 1 && y <= 46) || (Math.pow((px - lake.x) / (lake.r + 2.2), 2) + Math.pow((pz - lake.z) / (lake.rz + 2.2), 2) <= 1); };
+        const inside = (x, y) => { const px = mx(x), pz = mz(y); return (Math.abs(px - mx(40.5)) < 5 * C + 2.4 && y >= 1 && y <= 46) || (Math.pow((px - lake.x) / (lake.r + 2.4), 2) + Math.pow((pz - lake.z) / (lake.rz + 2.4), 2) <= 1); };
         /* (+0.2: a plateau holds a node only INSIDE its outline, so a piece of land as wide as its squares lost the nodes on its own edge: every platform
            stood half a square short all round, and two pieces side by side (the ledge's four runs round the third platform's pillar) had a notch of
            lava between them. 2026-11-22, mondo's no-crevice rule.) */
@@ -225,7 +225,7 @@ function finish(R) {
     }
     /* THE BRIDGES + THE CLIMBS */
     PLAN.bridges.forEach((b, i) => { const ns = (b.y1 - b.y0) > (b.x1 - b.x0), w = (ns ? b.x1 - b.x0 : b.y1 - b.y0) * C, m = ns ? gx((b.x0 + b.x1) / 2) : gz((b.y0 + b.y1) / 2), a = ns ? gz(b.y0) - 0.5 : gx(b.x0) - 0.5, e = ns ? gz(b.y1) + 0.5 : gx(b.x1) + 0.5;
-        T.push({ k: 'bridge', absY: true, id: 'aft:' + PLAN.key + ':bridge' + (i + 1), x0: ns ? m : r2(a), z0: ns ? r2(a) : m, x1: ns ? m : r2(e), z1: ns ? r2(e) : m, w, y: b.y, thick: 0.9, rails: !!b.rails, key: b.key || 'rocks_3' }); });
+        T.push({ k: 'bridge', absY: true, id: 'aft:' + PLAN.key + ':bridge' + (i + 1), x0: ns ? m : r2(a), z0: ns ? r2(a) : m, x1: ns ? m : r2(e), z1: ns ? r2(e) : m, w, y: b.y, thick: 0.9, rails: !!b.rails, key: b.key || 'rocks_3', ...(b.plain ? { plain: true } : {}) }); });
     /* a climb stands on the LOW square `sx, sy`, 0.3 m off the face of the mass beside it; `face` = the way the climber looks (270 = the mass is west,
        90 = east). Its foot and head are said (y0, y1: the two squares' heights), so the field's blend at the face never decides them. (2026-11-22: Hell's
        chains said 90 with the pillar on their west, the engine read a rise under 0.9 m and dropped the climb: the Lava Below was never reached.) */
@@ -290,7 +290,12 @@ const LATE_D = ['O'];   // (the Colosseum builds after the Vatican's One World m
 const runStage = (stage, k) => { const m = DISTRICTS[k], R = ROOMS[LAYOUT.districts[k].room]; if (typeof m[stage] !== 'function') return;
     const rnd = (R['rnd' + k] = R['rnd' + k] || mkRnd(7919 * k.charCodeAt(0))), ctx = Object.assign(Object.create(R), { d: k, rnd, dec: R.decWith(rnd), plots: R.PLAN.plots.filter(p => p.d === k) });
     R._.setD(k); try { m[stage](ctx); } finally { R._.setD(null); } };
+const HELLR = require('./docs/areas/afterlife/districts/hell-room.js'); HELLR.plan(L.PLAN);   // (the sheets of its flights and bridges)
 STAGES.forEach(stage => Object.keys(LAYOUT.districts).forEach(k => { if (LATE_D.indexOf(k) < 0) runStage(stage, k); }));
+
+/* ══ HELL, THE REBUILD (2026-12-24, mondo: "Build it, no haze in Hell"): the walls, the Plinth, the skull, the falls, the ground, over the four district files.
+   Notes: areas-complexes.md "HELL, THE REBUILD". */
+HELLR.build(L); L.finePaint = HELLR.paint(L);
 
 /* ══ HEAVEN, THE REBUILD (2026-12-24, mondo's OK on the plan + mock-ups): the room is designed in ITS OWN FRAME, 7 x 8 plots (the One World move's box), by
    docs/areas/afterlife/districts/heaven-room.js: its squares, heights, stairs and ways (plan), then everything on them (build). The map's home room
@@ -375,8 +380,9 @@ LAYOUT.rooms.forEach(P0 => { const R = ROOMS[P0.key], PLAN = R.PLAN, S = R.S, fi
     Ln.push("                " + S.terrain);
     if (R.cloudCards) Ln.push("                cloudCards: " + J(R.cloudCards) + ",");
     if (R.marks.length) Ln.push("                marks: " + J(R.marks) + ",");
-    if (fin.slope) Ln.push("                slope: { cells: { res: " + C + ", x0: " + R.gx(0) + ", z0: " + R.gz(0) + ", nx: " + R.W + ", nz: " + R.H + ", d: '" + fin.slope.toString('base64') + "' } },");
-    if (fin.paint) Ln.push("                paint: { pal: " + J(S.pal) + ", t: 'u8', res: " + C + ", x0: " + R.mx(0) + ", z0: " + R.mz(0) + ", nx: " + R.W + ", nz: " + R.H + ", d: '" + Buffer.from(fin.paint).toString('base64') + "' },");
+    if (fin.slope) Ln.push("                slope: { cells: { res: " + C + ", x0: " + R.gx(0) + ", z0: " + R.gz(0) + ", nx: " + R.W + ", nz: " + R.H + ", d: '" + fin.slope.toString('base64') + "'" + (S.sheer ? ", sheer: true" : "") + " } },");
+    if (R.finePaint) Ln.push("                paint: " + J(R.finePaint) + ",");
+    else if (fin.paint) Ln.push("                paint: { pal: " + J(S.pal) + ", t: 'u8', res: " + C + ", x0: " + R.mx(0) + ", z0: " + R.mz(0) + ", nx: " + R.W + ", nz: " + R.H + ", d: '" + Buffer.from(fin.paint).toString('base64') + "' },");
     Ln.push("                features: [");
     if (R.inner.length) R._.LATE.push({ k: 'texbuilding', id: 'aft:' + PLAN.key + ':doors', x: 0, z: 0, y: 0, w: 2, d: 2, rot: 0, storeys: 1, skin: false, doorsOnly: true, leaf: 'leaf_wooden', inner: R.inner });
     fin.T.concat(R.F, R._.LATE, R.ARCH).forEach(f => Ln.push("                    " + J(f) + ","));
