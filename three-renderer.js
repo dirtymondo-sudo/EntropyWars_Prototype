@@ -5929,7 +5929,11 @@ const ThreeRenderer = (function () {
         var opaque = !m.transparent && m.blending === THREE.NormalBlending;
         var cutout = m.transparent !== true && m.alphaTest > 0;
         if (opaque || cutout) {
-            o.castShadow = true;
+            /* `shell.propShadow: false` (2026-12-24, Came A Lot Castle): floors over floors in an open room: a chair on the third floor cast the sky's shadow down through
+               every slab onto the walls of the rooms below. In such a room the furniture casts nothing; people still do. */
+            var quiet = !!(_hq && _hq.room && _hq.room.shell && _hq.room.shell.propShadow === false);
+            if (quiet) for (var up = o.parent; up; up = up.parent) if (up === _hq.charGroup) { quiet = false; break; }
+            o.castShadow = !quiet;
             if (lit) o.receiveShadow = true;
             if (cutout && m.map) {
                 o.customDepthMaterial = _getCutoutDepthMat(m.map);

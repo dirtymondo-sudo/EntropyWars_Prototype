@@ -76,10 +76,14 @@ note('THE HILL: the lower court (+3.5 m), the upper court (+7 m); THE GRAND STAI
 const tier = (q, h) => { const m = mid(q); feat({ k: 'plateau', x: m[0], z: m[1], w: (q[2] - q[0]) * C, d: (q[3] - q[1]) * C, h, edge: 0.2 }); };
 tier(Q.hill, T1); tier(Q.upper, T2);
 /* a flight runs north or south along the middle line; its head goes 0.4 m into the step it climbs so no seam is left at the top */
+/* THE STONE STEPS (2026-12-24): the walked slope is hidden (`hide`), the steps are drawn: one stone block a riser, a red runner up the middle with a gold edge (districts/K.js) */
+const STEPS = [];
 const flight = (q, up, h0, h1) => { const x = r2((g(q[0]) + g(q[2])) / 2), zf = up === 'N' ? g(q[3]) : g(q[1]), zh = up === 'N' ? g(q[1]) - 0.4 : g(q[3]) + 0.4;
-    feat({ k: 'ramp', x0: x, z0: zf, x1: x, z1: r2(zh), w: (q[2] - q[0]) * C, h0, h1, stairs: true, model: 'stone', edge: 0.2, key: 'cobblestone', side: 'castle_wall', runner: { color: 0xa01e2c } }); };   // (its own sheets: a keyless flight wears the path under the shell's GREEN floor colour; the royal runner up the middle)
+    feat({ k: 'ramp', x0: x, z0: zf, x1: x, z1: r2(zh), w: (q[2] - q[0]) * C, h0, h1, stairs: true, model: 'stone', edge: 0.2, key: 'cobblestone', side: 'castle_wall', hide: true, cheek: { h: 1.1, t: 0.7 } });
+    STEPS.push({ x, z0: up === 'N' ? g(q[3]) : g(q[1]), z1: up === 'N' ? g(q[1]) : g(q[3]), w: (q[2] - q[0]) * C, h0, h1 }); };   // (its own sheets: a keyless flight wears the path under the shell's GREEN floor colour; the royal runner up the middle)
 flight(Q.grandStair, 'N', 0, T1); flight(Q.upperStair, 'N', T1, T2); flight(Q.backStair, 'S', 0, T2);
-const rail = (x0, z0, x1, z1, y) => feat({ k: 'rail', x0: r2(x0), z0: r2(z0), x1: r2(x1), z1: r2(z1), y, model: 'parapet' });
+/* THE STONE PARAPETS (2026-12-24): a low wall with merlons, drawn by districts/K.js from RAILS (was the engine's plain concrete parapet); walked higher than it is drawn, so nobody hops off the hill */
+const RAILS = []; const rail = (x0, z0, x1, z1, y) => { RAILS.push([x0, z0, x1, z1, y]); feat({ k: 'wall', x0: r2(x0), z0: r2(z0), x1: r2(x1), z1: r2(z1), t: 0.6, h: 2.05, y: r2(y + 2.05), y0: y, ghost: true, rail: false }); };
 /* a step's four edges, `gapN` / `gapS` = the squares a stair leaves open on its north / south edge */
 function parapets(q, y, gapN, gapS) { const x0 = g(q[0]) + 0.35, x1 = g(q[2]) - 0.35, z0 = g(q[1]) + 0.35, z1 = g(q[3]) - 0.35;
     rail(x0, z0, x0, z1, y); rail(x1, z0, x1, z1, y);
@@ -91,11 +95,11 @@ parapets(Q.upper, T2, [Q.backStair[0], Q.backStair[2]], [Q.upperStair[0], Q.uppe
    and its look as an `arch` parts list. Frame of a parts list: the building's middle, x along the front, +z out of the front, y up from
    the ground under it (a texbuilding and an arch row with no `y` both stand on their own ground: the step of the hill they are on). ── */
 const G_TALL = 'urban:GlassWindowTall1a', SLATE = 'urban:MetalRoofTiles1a', WOODD = 'wood';
-const STONE2 = 0xaeaaa6, STONE3 = 0xd8d2c6, BLUE = 0x4a5c8c, BANNER = 0xb02c36, GOLD = 0xd8b050;   // the kit's own palette (sheet().tower); a district file names its own colours
+const STONE2 = 0xb8b0a4, STONE3 = 0xfff6e4, BLUE = 0x4a6cb8, BANNER = 0xb02c36, GOLD = 0xd8b050;   // the kit's own palette (sheet().tower); a district file names its own colours
 const ROT = { S: 0, W: 90, N: 180, E: 270 };
 function sheet() {
     const P = [];
-    const add = (o, key, tint, x) => { if (key) o.key = key; if (tint != null) o.tint = tint; if (x) Object.assign(o, x); if (/GlassWindow/.test(key || '') && o.glow == null) o.glow = 0.35; P.push(o); return o; };
+    const add = (o, key, tint, x) => { if (key) o.key = key; if (tint != null) o.tint = tint; if (x) Object.assign(o, x); if (/GlassWindow/.test(key || '') && o.glow == null) o.glow = 0.35; if (key === WALL) { if (o.gain == null) o.gain = 2.55; if (o.uv == null) o.uv = 2.8; } if (key === SLATE && o.gain == null) o.gain = 1.5; P.push(o); return o; };
     return { P,
         box: (x, y, z, w, h, d, key, tint, o) => add({ s: 'box', p: [x, y, z], size: [w, h, d] }, key, tint, o),
         cyl: (x, y, z, r, h, key, tint, o) => add({ s: 'cyl', p: [x, y, z], r, h }, key, tint, o),
@@ -111,13 +115,22 @@ function sheet() {
         crown(w, d, y, key, tint) { for (const s of [-1, 1]) { const nx = Math.floor(w / 2), nz = Math.floor(d / 2);
             add({ s: 'box', p: [-w / 2 + 0.55, y, s * (d / 2 - 0.25)], size: [1.1, 1.0, 0.5], n: nx, step: [w / nx, 0, 0] }, key, tint);
             add({ s: 'box', p: [s * (w / 2 - 0.25), y, -d / 2 + 0.55], size: [0.5, 1.0, 1.1], n: nz, step: [0, 0, d / nz] }, key, tint); } },
+        /* A LANCET WINDOW: a stone bay proud of the wall with a pointed opening, the lit glass behind it. n = the wall it is on: f b l r */
+        lancet(x, y, z, n, w, h, o) { o = o || {}; const ry = { f: 0, r: 270, b: 180, l: 90 }[n], ex = n === 'r' ? 1 : n === 'l' ? -1 : 0, ez = n === 'f' ? 1 : n === 'b' ? -1 : 0, fr = o.fr || 0.45, rise = o.rise || w * 0.8, W2 = w + 2 * fr, H = h + 0.35;
+            add({ s: 'box', p: [x + ex * 0.06, y + 0.1, z + ez * 0.06], size: ex ? [0.12, h - 0.1, w + 0.1] : [w + 0.1, h - 0.1, 0.12] }, G_TALL + '-Glow', o.tint != null ? o.tint : 0xffd98a, { glow: o.glow || 0.9, win: 'keep', uv: [w > 2 ? 1.75 : 1.2, 2.4] });
+            add({ s: 'archw', p: [x + ex * 0.2, y, z + ez * 0.2], size: [W2, H, 0.5], hole: [w, h - rise, 0], rise, seg: 6, ry, faces: 'f', rim: [0.18, 0.14], tintRim: STONE3 }, WALL, o.stone != null ? o.stone : STONE3);
+            add({ s: 'box', p: [x + ex * 0.36, y - 0.3, z + ez * 0.36], size: ex ? [0.85, 0.35, W2 + 0.3] : [W2 + 0.3, 0.35, 0.85] }, WALL, STONE2, { under: true });
+            if (w > 1.2) for (let i = 1; i < Math.round(w / 0.9); i++) { const t = -w / 2 + i * w / Math.round(w / 0.9); add({ s: 'box', p: [x + ex * 0.2 + (ez ? t : 0), y, z + ez * 0.2 + (ex ? t : 0)], size: [0.13, h - 0.25 - rise * Math.pow(Math.abs(2 * t / w), 2), 0.13] }, WALL, STONE3); } },
         banner(x, y, z, w, h) { royalBanner(x, y, z, w, h, 1).forEach(p => P.push(p)); },
         /* a round tower: the shaft from y0, lit slits round it, a corbelled gallery under the eaves, the blue cone, a gilt finial, the flag */
         tower(x, z, r, y0, h, ch, tint) { const top = y0 + h;
             add({ s: 'cyl', p: [x, y0, z], r, h, seg: 16 }, WALL, tint);
             add({ s: 'cyl', p: [x, top - 1.8, z], r: r + 0.5, h: 1.8, seg: 16 }, WALL, STONE3);
             add({ s: 'cyl', p: [x, top - 2.3, z], r: r + 0.25, h: 0.5, seg: 16 }, WALL, STONE2);
-            for (let y = y0 + 6; y < top - 5; y += 7) add({ s: 'box', p: [x, y, z], size: [0.6, 2.4, 0.12], ring: { n: 4, r: r + 0.03, a0: 45 }, glow: 0.6 }, G_TALL, 0xf0d890);
+            for (let y = y0 + 6; y < top - 5; y += 7) { add({ s: 'box', p: [x, y, z], size: [0.6, 2.4, 0.12], ring: { n: 4, r: r + 0.03, a0: 45 }, glow: 0.9, win: 'keep' }, G_TALL + '-Glow', 0xffd98a); add({ s: 'archw', p: [x, y - 0.2, z], size: [1.3, 3.0, 0.4], hole: [0.6, 2.0, 0], rise: 0.55, seg: 4, faces: 'f', ring: { n: 4, r: r + 0.05, a0: 45 } }, WALL, STONE3); }
+            for (let y = y0 + 9.5; y < top - 4; y += 10.5) add({ s: 'cyl', p: [x, y, z], r: r + 0.16, h: 0.4, seg: 16 }, WALL, STONE3);
+            add({ s: 'cyl', p: [x, y0, z], r: r + 0.35, h: 1.4, seg: 16, r2: r + 0.12 }, WALL, STONE2);
+            add({ s: 'box', p: [x, top - 3.0, z], size: [0.5, 0.75, 0.7], ring: { n: Math.round(r * 5), r: r + 0.2, a0: 0 } }, WALL, STONE2);
             add({ s: 'cyl', p: [x, top - 0.3, z], r: r + 1.0, h: 0.3, seg: 16, roof: true }, WOODD, 0x4a3626);   // the eave's underside: the cone sits ON the tower (mondo: "roofs don't connect")
             add({ s: 'cyl', p: [x, top, z], r: r + 1.0, h: ch, seg: 16, r2: 0, roof: true }, SLATE, BLUE);
             add({ s: 'cyl', p: [x, top + ch - 0.5, z], r: 0.3, h: 1.3, seg: 8, r2: 0, roof: true }, null, GOLD);
@@ -165,7 +178,11 @@ const solid = (id, p, side, storeys) => feat({ k: 'texbuilding', id: 'cam:' + id
 const ORDER = ['K', 'T', 'L', 'F', 'N', 'W'];
 const DISTRICTS = ORDER.map(k => { const m = require(path.join(REPO, 'docs/areas/camelot/districts', k + '.js')); m._cmFile = k; return m; });
 const count = {};
-const ctx = { PLAN, Q, C, N, W, T1, T2, MX, WALL, r2, J, g, gx, gc, mid, F, props, doors, npc, marks, arch, count, feat, raw, note, sheet, building: kq, solid, inside, flushArch, say, old: { ward: OLD } };
+/* THE WHOLE SQUARES (2026-12-24, mondo: solid things fill whole battle squares, a circle = a 2 x 2 or 3 x 3): BLOCK(x0, y0, x1, y1) = kingdom squares a round thing takes; the battle board
+   reads them from `terrain.fieldOut`. LAWN = grass laid into the castle's paved courts, whole squares. */
+const BLOCKED = new Set(), BLOCK = (x0, y0, x1, y1) => { for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) BLOCKED.add(x + ':' + y); };
+const LAWN = [];
+const ctx = { RAILS, STEPS, BLOCK, LAWN, PLAN, Q, C, N, W, T1, T2, MX, WALL, r2, J, g, gx, gc, mid, F, props, doors, npc, marks, arch, count, feat, raw, note, sheet, building: kq, solid, inside, flushArch, say, old: { ward: OLD }, stoneRail };
 const run = (stage, ids) => DISTRICTS.forEach(m => { if ((!ids || ids.indexOf(m._cmFile) >= 0) && typeof m[stage] === 'function') m[stage](ctx); });
 run('first');
 /* the two links that end on the castle's ground (DOOR_HQ.links rows; data.js carries them by hand, printed below) */
@@ -220,13 +237,19 @@ const TWRT = { sw: { door: [30, 66], joins: [[69, 111], [339, 381]], a0: 75 }, s
                ne: { door: [210, 244], joins: [[159, 201], [249, 291]], a0: 256 }, nw: { door: [120, 154], joins: [[69, 111], [159, 201]], a0: 166 } };
 Object.keys(TCORN).forEach(k => raw('...hqCastleTower(' + J(Object.assign({ id: 'town_tower_' + k, x: gx(TCORN[k][0]), z: gx(TCORN[k][1]), r: 5.25, top: TOPT, crown: TCROWN, span: 250, key: WALL, floor: 'wood_planks' }, TWRT[k])) + ')'));
 const SKIPT = { n: [328, 392], e: [58, 122], s: [148, 212], w: [238, 302] };
+const SKIPIN = { s: [270, 450], n: [90, 270], w: [0, 180], e: [180, 360] };   // a drum's battlement stands on its outer half only: the inner half is the walk
 const townArch = sheet();
 /* a side: `fix` its line, `along` the drums' places on it (squares), the gate between drums gi and gi + 1; horizontal sides run west → east, vertical ones south → north (the castle's own way round) */
 function townSide(id, horiz, fix, c0, c1, along, gi, out, front) {
-    const pt = a => horiz ? [gx(a), gx(fix)] : [gx(fix), gx(a)], nodes = [{ a: c0, corner: 1 }].concat(along.map(a => ({ a })), [{ a: c1, corner: 1 }]), dir = c1 > c0 ? 1 : -1;
-    along.forEach((a, i) => { const p = pt(a), did = 'town_drum_' + id + i;
+    const pt = a => horiz ? [gx(a), gx(fix)] : [gx(fix), gx(a)], half = front * 0.5, dpt = a => horiz ? [gx(a), gx(fix + half)] : [gx(fix + half), gx(a)], nodes = [{ a: c0, corner: 1 }].concat(along.map(a => ({ a })), [{ a: c1, corner: 1 }]), dir = c1 > c0 ? 1 : -1;
+    /* THE DRUMS (2026-12-24): round, two squares across, set half a square OUT of the wall's line so each takes whole squares; the wall itself runs on through it at full width, so the walk along its top is never pinched */
+    along.forEach((a, i) => { const p = dpt(a), did = 'town_drum_' + id + i, o0 = pt(a - 1), o1 = pt(a + 1);
+        { const y0 = Math.round(fix - 0.5 + Math.min(0, front)), y1 = y0 + 2; if (horiz) BLOCK(a - 1, y0, a + 1, y1); else BLOCK(y0, a - 1, y1, a + 1); }
+        raw('...hqCurtainWall(' + J({ id: did + '_run', x0: o0[0], z0: o0[1], x1: o1[0], z1: o1[1], t: 3.5, top: TOPT, out, key: WALL, battlement: false }) + ')');
+        { const w0 = [a - 1.4, fix + front * 0.46], w1 = [a + 1.4, fix + front * 0.46], q = p => horiz ? [gx(p[0]), gx(p[1])] : [gx(p[1]), gx(p[0])], A0 = q(w0), A1 = q(w1);   // the walk's outer edge is closed through the drum too: past it lies a strip of bank shut in by the drums and the moat (find-softlocks.js)
+          feat({ k: 'wall', x0: r2(A0[0]), z0: r2(A0[1]), x1: r2(A1[0]), z1: r2(A1[1]), t: 0.4, h: 2.2, y: TOPT + 2.2, y0: TOPT, ghost: true, rail: false }); }
         raw('...hqRoundBlock(' + J({ id: did, x: p[0], z: p[1], r: 3.5, y: TOPT, key: WALL }) + ')');
-        raw('...hqCastleCrown(' + J({ id: did + '_crown', x: p[0], z: p[1], r: 3.5, top: TOPT, skip: (horiz ? 'we' : 'ns').split('').map(c => SKIPT[c]), key: WALL }) + ')'); });
+        raw('...hqCastleCrown(' + J({ id: did + '_crown', x: p[0], z: p[1], r: 3.5, top: TOPT, skip: [SKIPIN[id]], key: WALL }) + ')'); });
     for (let i = 0; i < nodes.length - 1; i++) { const A = nodes[i], B = nodes[i + 1];
         if ((Array.isArray(gi) ? gi : [gi]).indexOf(i - 1) >= 0) { const gid = id + (i === (Array.isArray(gi) ? gi[0] : gi) + 1 ? '' : '_row');   // THE GATE (a side may have more than one: `gi` a list; the second is `<id>_row`): the deck that carries the walk over it, its front, a ridge roof, the two drums' cones
             const s0 = A.a + dir, s1 = B.a - dir, m = (s0 + s1) / 2, p0 = pt(s0 - dir * 0.5), p1 = pt(s1 + dir * 0.5), mid = pt(m);
@@ -234,19 +257,32 @@ function townSide(id, horiz, fix, c0, c1, along, gi, out, front) {
             const q0 = pt(s0), q1 = pt(s1), fx = horiz ? 0 : front * 1.55, fz = horiz ? front * 1.55 : 0, e = dir * 0.9;
             feat({ k: 'bridge', x0: r2(q0[0] + (horiz ? e : 0) + fx), z0: r2(q0[1] + (horiz ? 0 : e) + fz), x1: r2(q1[0] - (horiz ? e : 0) + fx), z1: r2(q1[1] - (horiz ? 0 : e) + fz), w: 0.5, y: TOPT + 1.8, thick: 4.0, plain: true, rails: false, key: WALL, id: 'town_gate_' + gid + '_front' });
             townArch.roof('gable', mid[0], TOPT + 4.4, mid[1], 7.4, 2.8, 4.6, SLATE_T, 0xa84a3c, { keyEnd: 'wood_planks', tintEnd: 0xb89468, ry: horiz ? 0 : 90 });
-            for (const s of [-1, 1]) townArch.box(mid[0] + (horiz ? s * 3.3 : 0), TOPT + 2.4, mid[1] + (horiz ? 0 : s * 3.3), horiz ? 0.3 : 4.4, 2.0, horiz ? 4.4 : 0.3, 'wood', 0x6a4a30);
-            for (const n of [A, B]) { const p = pt(n.a); townArch.cyl(p[0], TOPT + 1.1, p[1], 0.22, 3.0, 'wood', 0x6a4a30, { seg: 8, cap: false, ring: { n: 6, r: 3.0 } }); townArch.cyl(p[0], TOPT + 4.1, p[1], 4.2, 5.4, SLATE_T, 0x5a6c96, { seg: 14, r2: 0, roof: true }); }
+            for (const s of [-1, 1]) townArch.box(mid[0] + (horiz ? s * 3.3 : 0), TOPT + 2.4, mid[1] + (horiz ? 0 : s * 3.3), horiz ? 0.3 : 4.4, 2.0, horiz ? 4.4 : 0.3, 'wood_planks', 0xb08a60, { gain: 1.8 });
+            for (const n of [A, B]) { const p = dpt(n.a); townHead(p[0], p[1], 3.5, id); }
             continue; }
-        const a0 = A.a + dir * (A.corner ? 4.85 : 2.5) / C, a1 = B.a - dir * (B.corner ? 4.85 : 2.5) / C, p0 = pt(a0), p1 = pt(a1), tw = n => { const p = pt(n.a); return { x: p[0], z: p[1], r: n.corner ? 5.25 : 3.5 }; };
+        const a0 = A.a + dir * (A.corner ? 4.85 : 2.5) / C, a1 = B.a - dir * (B.corner ? 4.85 : 2.5) / C, p0 = pt(a0), p1 = pt(a1), tw = n => { const p = n.corner ? pt(n.a) : dpt(n.a); return { x: p[0], z: p[1], r: n.corner ? 5.25 : 3.5 }; };
         const o = { id: 'town_' + id + '_' + i, x0: p0[0], z0: p0[1], x1: p1[0], z1: p1[1], t: 3.5, top: TOPT, out, key: WALL, towers: [tw(A), tw(B)] }; if (A.corner) o.pull0 = 1.2; if (B.corner) o.pull1 = 1.2;
         raw('...hqCurtainWall(' + J(o) + ')');
-        const r0 = A.a + dir * (A.corner ? 5.35 : 3.6) / C, r1 = B.a - dir * (B.corner ? 5.35 : 3.6) / C, ins = -front * 1.6, e0 = pt(r0), e1 = pt(r1);   // the parapet on the walk's inner edge
+        const r0 = A.a + dir * (A.corner ? 5.35 : 0) / C, r1 = B.a - dir * (B.corner ? 5.35 : 0) / C, ins = -front * 1.6, e0 = pt(r0), e1 = pt(r1);   // the parapet on the walk's inner edge
         /* THE WALL STAIRS (2026-11-20, the world polish plan, thread 4): where a stair's landing meets the walk (`WALL_STAIRS[id]` = [a0, a1] squares along the side) the parapet is open */
         { const gaps = (WALL_STAIRS[id] || []).filter(q => q[1] > Math.min(r0, r1) && q[0] < Math.max(r0, r1)).sort((p, q) => dir * (p[0] - q[0])), cuts = [r0];
           gaps.forEach(q => { cuts.push(dir > 0 ? q[0] : q[1], dir > 0 ? q[1] : q[0]); }); cuts.push(r1);
           for (let ci = 0; ci + 1 < cuts.length; ci += 2) { const c0 = pt(cuts[ci]), c1 = pt(cuts[ci + 1]); if (Math.abs(cuts[ci + 1] - cuts[ci]) < 0.2) continue;
-              feat({ k: 'rail', x0: r2(c0[0] + (horiz ? 0 : ins)), z0: r2(c0[1] + (horiz ? ins : 0)), x1: r2(c1[0] + (horiz ? 0 : ins)), z1: r2(c1[1] + (horiz ? ins : 0)), y: TOPT, model: 'parapet' }); } } }
+              rail(c0[0] + (horiz ? 0 : ins), c0[1] + (horiz ? ins : 0), c1[0] + (horiz ? 0 : ins), c1[1] + (horiz ? ins : 0), TOPT); stoneRail(townArch, RAILS.pop(), 0, 0); } } }
 }
+/* a parapet row drawn in stone: the foot, the low wall, a merlon every 1.75 m (q = [x0, z0, x1, z1, y], ox / oz = the sheet's middle) */
+function stoneRail(a, q, ox, oz) { const dx = q[2] - q[0], dz = q[3] - q[1], len = r2(Math.hypot(dx, dz)), px = r2((q[0] + q[2]) / 2 - ox), pz = r2((q[1] + q[3]) / 2 - oz), ew = Math.abs(dx) > Math.abs(dz), n = Math.max(1, Math.round(len / 1.75)), st = len / n;
+    a.box(px, q[4], pz, ew ? len : 0.6, 1.1, ew ? 0.6 : len, WALL, 0xfaf0de);
+    a.box(ew ? r2(px - len / 2 + st / 2) : px, q[4] + 1.1, ew ? pz : r2(pz - len / 2 + st / 2), ew ? 0.95 : 0.6, 0.6, ew ? 0.6 : 0.95, WALL, STONE3, { n, step: ew ? [st, 0, 0] : [0, 0, st] }); }
+/* a tower's head: piers on the outer half and two on the walk's inner edge (the lane between them is the whole walk), the round room over them, the cone */
+function townHead(x, z, r, side) { const y = TOPT, DIR = { s: 180, n: 0, w: 270, e: 90 };
+    const pier = (deg, rr) => { const t = deg * Math.PI / 180; townArch.box(r2(x + Math.sin(t) * rr), y, r2(z - Math.cos(t) * rr), 0.7, 2.6, 0.7, WALL, 0xf0e6d4); };
+    if (side) { for (const d of [-75, -25, 25, 75]) pier(DIR[side] + d, r - 0.4); for (const d of [155, 205]) pier(DIR[side] + d, r - 0.1); } else for (const d of [45, 135, 225, 315]) pier(d, r - 0.4);
+    townArch.cyl(x, y + 2.5, z, r + 0.15, 2.4, WALL, 0xfaf0de, { seg: 16, ri: r - 0.6, cap: true }); townArch.cyl(x, y + 2.3, z, r + 0.35, 0.4, WALL, 0xb8b0a4, { seg: 16, ri: r - 0.7 }); townArch.cyl(x, y + 4.7, z, r + 0.3, 0.35, WALL, 0xfff6e4, { seg: 16 });
+    townArch.box(x, y + 3.1, z, 0.55, 1.2, 0.12, G_TALL + '-Glow', 0xffd98a, { glow: 0.9, win: 'keep', ring: { n: 6, r: r + 0.17, a0: 0 } });
+    townArch.cyl(x, y + 5.0, z, r + 1.0, r * 2.1, SLATE_T, 0x4a6cb8, { seg: 16, r2: 0, roof: true, gain: 1.5 }); townArch.cyl(x, y + 4.98, z, r + 1.0, 0.05, 'wood_planks', 0xc8a478, { seg: 16, roof: true, gain: 2.4 });
+    if (side) townArch.cyl(x, y - 0.02, z, r - 0.02, 0.05, WALL, 0xe6dccb, { seg: 24, cap: true, gain: 1.2 });   // the drum's own floor: the round block's top draws black (its wedges close to a point)
+    townArch.cyl(x, y + 5 + r * 2.1 - 0.4, z, 0.22, 1.1, null, 0xd8b050, { seg: 8, r2: 0, roof: true }); }
 const SLATE_T = 'urban:MetalRoofTiles1a';
 /* the stairs from the streets up to the wall walk (district T builds them: T.js THE WALL STAIRS; here only where the parapet opens for each landing) */
 const WALL_STAIRS = { n: [[32, 33]], s: [[38, 39], [48, 49]] };
@@ -256,11 +292,10 @@ townSide('w', false, WX0, WY1, WY0, [60, 50, 46, 34], 1, -1, -1);
 /* THE EAST ROW GATE (2026-11-22, mondo: "build a fifth gate and a bridge"): the Old Road (R4) met the moat and a blank wall 63 m north of the East Gate.
    A fifth gate stands where the road arrives (between drums at 32 and 28, its middle on the road's own line, square 30), its bridge over the moat below. */
 townSide('e', false, WX1, WY1, WY0, [60, 50, 46, 32, 28], [1, 3], 1, 1);
-Object.keys(TCORN).forEach(k => { const x = gx(TCORN[k][0]), z = gx(TCORN[k][1]);   // the corner towers' cones on posts, a banner
-    townArch.cyl(x, TOPT + 1.2, z, 0.24, 3.4, 'wood', 0x6a4a30, { seg: 8, cap: false, ring: { n: 8, r: 4.85, a0: 22.5 } });
-    townArch.cyl(x, TOPT + 4.6, z, 6.1, 0.4, 'wood', 0x6a4a30, { seg: 16, roof: true }); townArch.cyl(x, TOPT + 5, z, 6.3, 6.4, SLATE_T, 0xa84a3c, { seg: 16, r2: 0, roof: true });
-    townArch.cyl(x, TOPT + 11.4, z, 0.1, 3.0, null, 0x403830, { seg: 6, roof: true }); townArch.box(x + 1.1, TOPT + 13, z, 2.2, 1.3, 0.06, 'mark:flag:camelot', 0xffffff, { ds: true, roof: true }); });
-feat({ k: 'arch', id: 'cam:town_roofs', x: 0, z: 0, rot: 0, parts: townArch.P });
+Object.keys(TCORN).forEach(k => { const x = gx(TCORN[k][0]), z = gx(TCORN[k][1]); BLOCK(Math.floor(TCORN[k][0]) - 1, Math.floor(TCORN[k][1]) - 1, Math.floor(TCORN[k][0]) + 2, Math.floor(TCORN[k][1]) + 2);   // the corner towers' cones on posts, a banner
+    townHead(x, z, 5.25);
+    townArch.cyl(x, TOPT + 15.5, z, 0.1, 3.0, null, 0x403830, { seg: 6, roof: true }); townArch.box(x + 1.1, TOPT + 17, z, 2.2, 1.3, 0.06, 'mark:flag:camelot', 0xffffff, { ds: true, roof: true }); });
+feat({ k: 'arch', id: 'cam:town_roofs', x: 0, z: 0, y: 0, rot: 0, parts: townArch.P });
 
 /* ── THE WAYS on the room's wall and the room's own doors ── */
 const BAYX = gx(43), WAYS = { trail: gx(48), sleigh: gx(48) };
@@ -290,8 +325,8 @@ const HOUSES = [];
 /* the paint: snow under the pines (the calm snow sheet; it was the ice sheet until 2026-11-16), the trodden snow road, the forest's
    dirt, the village's cobbles, the garden's marble, the ground under the hedges */
 /* the castle's ground: marble on the upper court, cobbles on the lower court and the stairs, grass under the orchard rows */
-const castlePaint = (x, y) => { const u = Q.upper; if (x >= u[0] && x < u[2] && y >= u[1] && y < u[3]) return 5; return (y >= 34 && y < 52 && (x < 31 || x >= 65)) ? 0 : 4; };
-const PAL = ['calm_snow', 'ice_1', 'dirt_2', 'cobblestone', 'marble', 'igloo', 'leaves_3'], paint = new Uint8Array(W * W);
+const castlePaint = (x, y) => { if (LAWN.some(q => x >= q[0] && x < q[2] && y >= q[1] && y < q[3])) return 0; const u = Q.upper; if (x >= u[0] && x < u[2] && y >= u[1] && y < u[3]) return 5; return (y >= 34 && y < 52 && (x < 31 || x >= 65)) ? 0 : 4; };
+const PAL = ['calm_snow', 'ice_1', 'dirt_2', 'cobblestone', 'calm_flagstone', 'igloo', 'leaves_3'], paint = new Uint8Array(W * W);
 for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) { const ch = cell[y][x];
     paint[y * W + x] = ch === 'Q' ? castlePaint(x, y) : (ch === 's' || ch === 'T') ? 1 : ch === 'p' ? 3 : (ch === 'c' || ch === 'b') ? 4 : (ch === 'm' || ch === 'x' || ch === 'X') ? 5 : ch === 'i' ? 6 : ch === 'h' ? 7 : 0; }
 
@@ -694,6 +729,9 @@ ROOMS_OUT.forEach(o => { const { S, R } = o, w = 2 * R.HX, d = 2 * R.HZ;
     M2.push("            plots: { cell: " + C + ", plot: " + PL + ", n: " + R.cols + ", nx: " + R.cols + ", nz: " + R.rows + ", mask: " + J(R.mask) + ", names: " + J(R.order.map(e => [R.pid(e), e.name, e.district, e.level])) + " },");
     M2.push("            terrain: {");
     M2.push("                res: 1.75, floor: '" + (S.floor || 'grass_2') + "', cliff: 'castle_wall', path: 'cobblestone',");
+    if (S.id === KROOM) { const out = new Uint8Array(R.W * R.D), e0 = R.order.find(e => e.home), ox = (e0.col - e0.home.x) * N, oy = (e0.row - e0.home.y) * N;   // the whole squares under round things (BLOCK), home squares -> this room's
+        BLOCKED.forEach(k => { const [x, y] = k.split(':').map(Number), X2 = x + ox, Y2 = y + oy; if (X2 >= 0 && Y2 >= 0 && X2 < R.W && Y2 < R.D) out[Y2 * R.W + X2] = 1; });
+        M2.push("                fieldOut: { nx: " + R.W + ", nz: " + R.D + ", x0: " + -R.HX + ", z0: " + -R.HZ + ", C: 3.5, d: '" + Buffer.from(out).toString('base64') + "' },   // THE WHOLE SQUARES: the battle board's own word on the round towers' squares"); }
     M2.push("                noise: { amp: 0, scale: 8 },");
     M2.push("                /* THE HORIZON READS THE MAP: the land past every line is the world's own ground there, plot by plot (three-renderer.js _hqEdgeLandFn `world`) */");
     M2.push("                backdrop: false, edges: { world: true, reach: 440, " + (S.snowTrees ? "snowTrees: " + S.snowTrees + ", " : "") + "ways: " + J(o.ways.concat(o.vistas || [])) + " },");

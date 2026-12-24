@@ -25,7 +25,7 @@ Where each model STANDS (which map, room, spell) is MODEL_INDEX.md; this file is
 | MakeHuman parts, baked by Claude in Blender | yes (parts) | 20 |
 | mondo's own model | yes | 1 |
 | mondo's own model, texture by Meshy AI (Retexture on his UVs) | yes (mesh) | 2 |
-| Meshy AI | no | 1515 |
+| Meshy AI | no | 1517 |
 | Meshy AI, reworked by Claude | no | 46 |
 | Claude in Blender | no | 105 |
 | Claude in code (three.js, no file) | no | 116 |
@@ -4247,6 +4247,13 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | --- | --- | --- | --- |
 | bug_hive | `Assets/world/nature/flora/bug_hive.glb` | Built by Claude in code (a bake tool writes the file) | THE BUG COLONY: the giant tree's ant nest + honeycomb halls and the bee hive outside, built in code from the pack bark and mondo's own ground sheets (bake-giant-tree.py, bake-bug-nest.py, bake-bug-hive.py) |
 | bug_nest | `Assets/world/nature/flora/bug_nest.glb` | Built by Claude in code (a bake tool writes the file) | THE BUG COLONY: the giant tree's ant nest + honeycomb halls and the bee hive outside, built in code from the pack bark and mondo's own ground sheets (bake-giant-tree.py, bake-bug-nest.py, bake-bug-hive.py) |
+
+### Meshy AI, made by Claude through the Meshy API (CAME A LOT REBUILT, mondo's OK 2026-12-24): the Round Table and the knight's chair of the Throne Hall — Meshy AI (2)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| cam_knight_chair | `Assets/world/props/meshy/cam_knight_chair.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (CAME A LOT REBUILT, mondo's OK 2026-12-24): the Round Table and the knight's chair of the Throne Hall |
+| cam_round_table | `Assets/world/props/meshy/cam_round_table.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (CAME A LOT REBUILT, mondo's OK 2026-12-24): the Round Table and the knight's chair of the Throne Hall |
 
 ### Pizzeria PSX · Elbolilloduro · CC0 (piece cut out in Blender) — Asset pack (2)
 

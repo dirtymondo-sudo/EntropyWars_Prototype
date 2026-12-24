@@ -16942,3 +16942,16 @@ Area 12 of the area rebuild. Districts B, S, P, C rebuilt in look; the Colosseum
 - CHECKED 12-24: bake walk 49 / 49 plots, all ways out; find-softlocks 0 traps, 0 crevices (22 dips as before); a real fight in the war room on the walked floor. Cloud Firefox WebGPU, old base against new, six spots:
   pictures 594..636 MB -> 656..714 MB, draws in the ring 857 -> 1,166 a frame. Not measured on his PC.
 - Raw models, pictures before / after, plan: project files `dumb-rebuild/`.
+
+## CAME A LOT REBUILT (2026-12-24, area 13 of the area rebuild brief; mondo tapped "Build all of it")
+The castle outside, every room of the palace, the village and the town wall. The Snowy Pines, the Garden, the Fairy Forest and the Forest were not touched. Every person, line, find, door, link, gate, shop and quest step is kept. Plan and pictures: `/mnt/project-files/camelot-rebuild/`.
+- **WHY IT WAS DARK:** data.js `ZONE_LOOKS.zones.camelot` maps `castle_wall` to the horror brick. The two rebuilt rooms switch that off with `byRoom` null rows, so the crisp pale sheet draws. No sheet was repainted.
+- **OUTSIDE (`districts/K.js`):** the walked ramps are `hide: true` and drawn as `cam:steps` (stone treads, red runner, gold edges, cheek walls), `solid: false`: the ramp is what is walked. Parapets = `ctx.stoneRail`. Lawns with flower corners in the courts.
+- **THE TOWN WALL (`bake-camelot.js`):** a drum is 2 x 2 squares, set HALF A SQUARE OUT of the wall's line, and the curtain wall runs on through it at full width, so the walk is never pinched. Corner towers are 3 x 3. `BLOCK()` gives a tower its whole battle squares. `townHead()` = piers, round room, cone. A ghost wall closes the walk's outer edge through each drum: without it there are 18 traps on the bank behind them.
+- **TRAPS FOUND:** `hqRoundBlock`'s top draws BLACK (its wedges close to a point): lay a thin disc over it. `rail` rows alone draw a plain band: the tool draws the stone and leaves a ghost wall. `urban:WoodPanelling1a` is not on R2 (draws white). `PlasterMasonry1g` is a coffer grid (ceilings only).
+- **THE ROOMS (`bake-camelot-castle.js`):** `line()` lines a room (dado panels, wall cloth or plaster, mouldings, floor, coffered ceiling), `win()` a pointed stone window bay, `WB()` stands a piece against its wall (face 0 = the south wall of a square, 90 = west), `oakTable()`, `rug()`, `canopy()`. The tool writes NOTHING when a check stop is unreached: read its "52/52 stops" line.
+- **`shell.propShadow: false`** (three-renderer.js `_flagMeshShadows`): in that room only the characters cast; furniture threw long black shapes under a ceiling. The palace uses it.
+- **MODELS:** two Meshy models only, `cam_round_table` (7 m, `block`) and `cam_knight_chair`; optimized copies listed.
+- **NUMBERS** (cloud Firefox WebGPU, same spots, before -> after; main moved on in between, so not all of the drop is this change): kingdom 2,939 / 3,052 / 3,253 -> 1,767 / 1,664 / 1,849 draws, about 0.70 -> 0.62 GB; palace 500 / 648 -> 351 / 433 draws, 0.49 -> 0.52 GB.
+- **CHECKS:** palace 52 of 52 stops, all five doors, 0 traps; kingdom 0 traps and the same 5 narrow slots as before; one real fight won in the field.
+- The cottages, Stables and Armoury already stood on whole squares: nothing was moved.
