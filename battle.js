@@ -10902,14 +10902,21 @@
         }
 
         const _ctCache = new Map();
-        let _ctCacheSig = '', _ctSigAt = -1e9, _ctSigNow = '';
+        let _ctCacheSig = '', _ctSigAt = -1e9, _ctSigNow = '', _ctSigBoth = true;
         function _ctDecorate(html) {
             if (!html) return html;
             const viewer = _ctViewer();
             // who is on the board, read at most every 100 ms (the combat log formats every line on each render)
             const now = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
-            if (now - _ctSigAt > 100) { _ctSigAt = now; _ctSigNow = (state.units || []).map(u => (u && u.player) + ':' + unitDisplayName(u)).join(','); }
-            const sig = viewer + '|' + (state._blitzActiveUnitId != null ? state._blitzActiveUnitId : '') + '|' + _ctSigNow;
+            if (now - _ctSigAt > 100) {
+                _ctSigAt = now;
+                const names = new Map(); let both = false;
+                _ctSigNow = (state.units || []).map(u => { const nm = unitDisplayName(u), p = u ? (u.player | 0) : 0; if (u && nm) { if (names.has(nm) && names.get(nm) !== p) both = true; names.set(nm, p); } return (u && u.player) + ':' + nm; }).join(',');
+                _ctSigBoth = both || !!(typeof window !== 'undefined' && window.EW_CT_EVERY_TURN);
+            }
+            /* whose turn it is colours a name only when both sides wear that name (step 4 of _ctDecorateRaw): with no such name the lines
+               stay coloured when the turn passes. The whole log was coloured again at every unit's turn, 35-64 ms (2026-12-24). */
+            const sig = viewer + '|' + (_ctSigBoth && state._blitzActiveUnitId != null ? state._blitzActiveUnitId : '') + '|' + _ctSigNow;
             if (sig !== _ctCacheSig || _ctCache.size > 3000) { _ctCache.clear(); _ctCacheSig = sig; }
             let out = _ctCache.get(html);
             if (out === undefined) {
