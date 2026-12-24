@@ -373,3 +373,6 @@ the same match twice: pipelines made in play 54 → 1 (58 before on a second vis
 gets a list gathered by `bake-pipe-book.js` over every unit, spell and map (`Assets/data/pipe_book.json` on R2). NOT measured on his PC yet: read
 beacon `bk` (6th number = made in play) and the dips' `pp`. Still open: his 80-230 ms gaps with no pipeline; the dips' new `hb` says
 whether the page's thread or the browser's graphics side held them. Notes: rendering-loading-perf.md "THE PIPELINE BOOK".
+*The list is up:* 717 pipelines over every unit and 22 maps; a first visit in cloud Firefox made 9 in play (58 without it). The small gaps
+are likely Firefox's garbage collection over 4.3 M live objects (a quarter = every room's data); read `hb` in his next rows before cutting
+that. Found by the gathering and fixed: a dash aimed at a body off the board looped until the tab died (map.js `getLinePoints`).

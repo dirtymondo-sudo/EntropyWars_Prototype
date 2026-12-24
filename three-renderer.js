@@ -65596,7 +65596,7 @@ const ThreeRenderer = (function () {
          match's card, which waits for the ones this map and these units use (at most _PB_CARD_MS). Never in play.
        The picture cannot change: a pipeline from the book is byte for byte the one three asked for, or it is not used.
        Each seat online has its own; nothing relayed. Off: window.EW_NO_PIPE_BOOK or ?pipebook=0. ThreeRenderer.pipeBook() counts. */
-    var _PB_URL = 'https://cdn.entropywars.net/Assets/data/pipe_book.json', _PB_CAP = 1600, _PB_CARD_MS = 25000;
+    var _PB_URL = 'https://cdn.entropywars.net/Assets/data/pipe_book.json', _PB_CAP = 1600, _PB_CARD_MS = 20000;
     var _pBook = { on: false, dev: null, mods: {}, bgl: {}, pl: {}, pipes: {}, fly: {}, codes: {}, book: {}, used: {}, dirty: {}, codeKept: {},
                 q: [], busy: 0, need: null, asked: 0, hit: 0, warmed: 0, bad: 0, playNew: 0, playLog: [], shipped: 0, learned: 0, warmMs: 0, loaded: null, db: null, timer: 0, sceneTag: '' };
     function _pbOff() { try { return !!window.EW_NO_PIPE_BOOK || /[?&]pipebook=0\b/.test(location.search); } catch (e) { return true; } }
@@ -65794,24 +65794,25 @@ const ThreeRenderer = (function () {
     }
     function _pbArm(ms) { if (_pBook.timer) return; _pBook.timer = setTimeout(function () { _pBook.timer = 0; _pbSave(); }, ms); }
     /* does this pipeline belong to the match (or the room) about to start? */
+    /* how surely a match / a room asks for it: 3 = this map's or these units' own, 2 = nearly every match had it, 1 = a few had it, 0 = not here */
     function _pbFits(e, w) {
-        if (e.m && e.m !== '*' && e.m.indexOf(w.m) < 0) {
-            if (!e.u || !e.u.length || !w.u) return e.m.length > 1;        // another map's own piece; met on two maps: anybody's
-            return e.u.some(function (r) { return w.u.indexOf(r) >= 0; }); // a unit's look, wherever it was met
-        }
-        return true;
+        if (!e.m || e.m === '*') return 2;
+        if (e.m.indexOf(w.m) >= 0) return 3;
+        if (!e.u || !e.u.length || !w.u) return e.m.length > 1 ? 1 : 0;           // another map's own piece; met on a few maps: maybe
+        return e.u.some(function (r) { return w.u.indexOf(r) >= 0; }) ? 3 : 0;    // a unit's look, wherever it was met
     }
-    /* line up what is not made yet: for a match / a room only what fits it, on the title everything, the most used first */
+    /* line up what is not made yet: for a match / a room only what fits it, the surest first (the card waits for those and not for
+       the maybes, which come after them), on the title everything, the most used first. -> what the card waits for */
     function _pbQueue(w) {
-        var B = _pBook, L = [];
+        var B = _pBook, L = [], F = {};
         for (var k in B.book) {
-            var e = B.book[k];
-            if (B.pipes[k] || B.fly[k] || e.bad || (w && !_pbFits(e, w)) || B.codes[e.d.v.module] === undefined || (e.d.f && B.codes[e.d.f.module] === undefined)) continue;
-            L.push(k);
+            var e = B.book[k], f = w ? _pbFits(e, w) : 2;
+            if (!f || B.pipes[k] || B.fly[k] || e.bad || B.codes[e.d.v.module] === undefined || (e.d.f && B.codes[e.d.f.module] === undefined)) continue;
+            F[k] = f; L.push(k);
         }
-        L.sort(function (a, b) { return (B.book[b].n | 0) - (B.book[a].n | 0); });
+        L.sort(function (a, b) { return F[b] - F[a] || (B.book[b].n | 0) - (B.book[a].n | 0); });
         B.q = L; _pbPump();
-        return L;
+        return L.filter(function (k) { return F[k] > 1; });
     }
     function _pbPump() {
         var B = _pBook;
