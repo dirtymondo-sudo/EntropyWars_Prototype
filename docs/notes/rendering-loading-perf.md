@@ -6545,3 +6545,20 @@ of black after ENTER.
   its way), so the battle's loading card reads them off the disk.
 Cloud after: ENTER lights at ~21-23 s with the scene complete, and it is on screen at the press (before: ENTER at ~10 s, scene at
 ~51-55 s). Both biomes. Pictures: /mnt/project-files/menu-behind-title/.
+
+## THE TEAM AHEAD (2026-12-24, mondo: "popping in one at a time as i keep hitting random team. Can they not just already be loaded?")
+Select Your Team built its room on opening and each body on the press. Now both stand ready off stage.
+- three-renderer.js team room: `prepare({ host })` builds the room without entering it; `ahead(slots, { all })` = the whole wish list,
+  in order (a new list replaces the old one): each body is built off the scene (`_trMakeMember` with `ahead`, dressed, idling) and put
+  on THE BENCH, where `_trAddMember` looks first, so `setTeam` stands them at once. One still being built when its team is asked for
+  is taken over on stage. Three at a time, only while everyone on stage is in; `_trAheadPump` does it on the title / menu, the room's
+  frame loop on the desk, nothing in a fight or the building. `aheadHas(slots)`, `aheadBusy()`. TR_BENCH_MAX 16 -> 30; a body that
+  has not been on stage yet (`wait`) is trimmed last. `_trGone` replaces the bare token checks.
+- Under the title the menu draws ONE picture of the room with the benched team (`_trBehindPicture`), so pipelines + pictures are on
+  the card; ENTER waits for it.
+- map.js: `_sqAheadTitle` (the desk's opening team, else the first random roll), `_sqAheadFill` (SQ_AHEAD = 4 random rolls, from the
+  menu on), `_sqAheadTake` (the first roll that is built, else the first in line). A roll made ahead draws from the whole roster
+  (`_ewRosterScope` 'all' for the roll: the title's scope is the owned one and rolled the same unit twice). Low mode: none of it.
+- The arrows of the desk were left off when Random was pressed with one saved team; they come on now.
+Cloud (Firefox WebGPU): saved team 5/5 standing as the desk opens; 9 s on the menu, then Random pressed once a second: 5/5 at once for
+4 presses, the 5th 2/5 (the cloud builds slower than that pace). Pictures: /mnt/project-files/menu-behind-title/team-select-*.png.

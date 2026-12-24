@@ -130480,7 +130480,10 @@ const ThreeRenderer = (function () {
             else renderer.render(M.scene, M.camera);
             _fmPicture();   // THE FRAME METER
         } finally { _hqFogBack(mfh); }
-        if (M.behind && !M.warm) _menuCardWait(M, now);
+        if (M.behind && !M.warm) {
+            if (M.revealed && !M.roomDrawn && !_trAheadBusy()) { M.roomDrawn = true; _trBehindPicture(); M.warmN = 0; }   // THE TEAM AHEAD: then the menu's own pictures again on top
+            _menuCardWait(M, now);
+        }
     }
     /* THE MENU BEHIND THE TITLE (2026-12-24, mondo: "retarded to have to wait for a loading screen and then the main menu is
        all black bc its not even loaded yet"): map.js _titleWarmMenu enters the scene under the title page, so its files, its
@@ -130494,6 +130497,7 @@ const ThreeRenderer = (function () {
             M.cardBusy = false;
             if (!M.revealed) return;
             var now = performance.now();
+            if (!M.roomDrawn) return;   // THE TEAM AHEAD is still being built
             if (!M.warmT0) M.warmT0 = t0;
             M.warmN = (now - t0 < MENU_WARM_GAP_MS) ? (M.warmN || 0) + 1 : 0;
             if (M.warmN >= MENU_WARM_FRAMES || now - M.warmT0 > MENU_WARM_CAP_MS) M.warm = true;
@@ -130777,6 +130781,7 @@ const ThreeRenderer = (function () {
 
     /* ── the team: one wrap per member, shown when its rig + idle are in ── */
     function _trDisposeMember(m) {
+        m.dead = true;   // THE TEAM AHEAD: whatever of it is still loading is let go
         try { if (m.mixer) m.mixer.stopAllAction(); } catch (e) {}
         try { if (m.rig) m.rig.dispose(); } catch (e) {}
         if (m.wrap.parent) m.wrap.parent.remove(m.wrap);
@@ -130787,11 +130792,11 @@ const ThreeRenderer = (function () {
        seconds"): a member who stood in the room steps off it, not out of the game: the last TR_BENCH_MAX wait here, dressed and
        idling, and the next team that names the same vessel (race, gender, look) takes them back at once - flipping between teams
        is as quick as a Meshy team. A member still loading is let go as before. */
-    var TR_BENCH_MAX = 16;
+    var TR_BENCH_MAX = 30;   // (was 16; THE TEAM AHEAD keeps four rolled teams here)
     function _trMemberKey(slot) { return JSON.stringify([slot.race || 'door agent', slot.gender || 'male', slot.appearance || null]); }
     function _trClearTeam(T) {
         T.tok++;
-        T.buildQ = [];
+        T.buildQ = (T.buildQ || []).filter(function (j) { return j._ahead && !j._ahead.dead; });   // THE TEAM AHEAD keeps its own
         if (!T.bench) T.bench = [];
         for (var i = 0; i < T.members.length; i++) {
             var m = T.members[i];
@@ -130804,11 +130809,81 @@ const ThreeRenderer = (function () {
             _trDisposeMember(m);
         }
         T.members = [];
-        while (T.bench.length > TR_BENCH_MAX) _trDisposeMember(T.bench.shift());
+        _trBenchTrim(T);
     }
+    /* the oldest steps out first, but never one loaded ahead that has not stood in the room yet */
+    function _trBenchTrim(T) {
+        while (T.bench.length > TR_BENCH_MAX) {
+            var i = T.bench.findIndex(function (b) { return !b.wait; });
+            _trDisposeMember(T.bench.splice(i < 0 ? 0 : i, 1)[0]);
+        }
+    }
+    /* ══ THE TEAM AHEAD (2026-12-24, mondo: "popping in one at a time as i keep hitting random team. Can they not just already
+       be loaded?"): the room and a team are built before anyone asks to see them. _trPrepare(host) builds the room without
+       entering it; _trAhead(slots) builds those members off stage and puts them on THE BENCH, where _trAddMember looks
+       first, so setTeam stands them at once. A member asked for while it is still being built is taken over as it is. Three are
+       built at a time and only while everyone on stage is in; `all` (behind the title) builds the whole team together. Off
+       stage (the title, the menu) a slow timer does the work the room's frame loop does; a fight or the building holds it. */
+    function _trPrepare(host) {
+        if (_tr) return true;
+        if (!host || typeof THREE === 'undefined' || typeof THREE.GLTFLoader !== 'function' || (typeof window !== 'undefined' && window.EW_DISABLE_3D_UNITS)) return false;
+        if (!initialized) init();
+        if (!renderer || active || _hq) return false;
+        return _trMake(host);
+    }
+    function _trAheadFind(T, mkey) {
+        function is(m) { return m.mkey === mkey; }
+        return (T.bench || []).find(is) || (T.ahead || []).find(is) || T.members.find(is) || null;
+    }
+    function _trAhead(slots, all) {
+        var T = _tr; if (!T || !Array.isArray(slots)) return false;
+        T.aheadQ = slots.slice();   // the whole wish list, in order: what an older one still asked for is dropped
+        if (all) T.aheadAll = true;
+        _trAheadTick(T); _trAheadPump();
+        return true;
+    }
+    function _trAheadStart(T, slot) {
+        var mkey = _trMemberKey(slot), had = _trAheadFind(T, mkey);
+        if (had) { if (T.bench && T.bench.indexOf(had) >= 0) had.wait = true; return; }
+        var mem = _trMakeMember(T, slot, [0, 0, 0], T.tok, true);
+        if (mem) T.ahead.push(mem);
+    }
+    function _trAheadTick(T) {
+        if (!T.ahead) T.ahead = [];
+        if (!T.bench) T.bench = [];
+        for (var i = T.ahead.length - 1; i >= 0; i--) {
+            var m = T.ahead[i];
+            if (m.dead) { T.ahead.splice(i, 1); continue; }
+            if (m.rig && m.model) { try { m.model.updateMatrixWorld(true); m.rig.tick(); } catch (e) {} _trLookMats(m, m.model); }   // THE LATE PIECES
+            if (m.shown) { T.ahead.splice(i, 1); m.wait = true; T.bench.push(m); _trBenchTrim(T); }
+        }
+        if (!T.aheadQ || !T.aheadQ.length) { if (!T.ahead.length) T.aheadAll = false; return; }
+        if (!T.aheadAll && T.members.some(function (m2) { return !m2.shown; })) return;   // the team on stage first
+        while (T.aheadQ.length && (T.aheadAll || T.ahead.length < 3)) _trAheadStart(T, T.aheadQ.shift());
+    }
+    function _trAheadBusy() { var T = _tr; return !!(T && ((T.aheadQ && T.aheadQ.length) || (T.ahead && T.ahead.length))); }
+    /* this team can stand in the room at once */
+    function _trAheadHas(slots) {
+        var T = _tr; if (!T) return false;
+        return slots.every(function (s) {
+            var m = _trAheadFind(T, _trMemberKey(s)); if (m) return !!m.shown;
+            var r = _cvResolveDef(s.race || 'door agent', s.gender || 'male', s.appearance); return !(r && r.def && r.def.model);   // a sprite-only vessel has no body to wait for
+        });
+    }
+    var _trAheadT = null, TR_AHEAD_MS = 60;
+    function _trAheadPump() {
+        if (_trAheadT) return;
+        _trAheadT = setTimeout(function () {
+            _trAheadT = null;
+            var T = _tr; if (!T || !_trAheadBusy()) return;
+            if (!_trLive && !active && !_hq) { _trRunJob(T); _trAheadTick(T); }
+            _trAheadPump();
+        }, (_trLive || active || _hq) ? 1000 : TR_AHEAD_MS);
+    }
+    function _trRunJob(T) { if (T.buildQ && T.buildQ.length) { var job = T.buildQ.shift(); try { job(); } catch (e) { console.warn('[TEAM ROOM] member build failed', e); } } }
     /* THE ONE AT A TIME: a created vessel is dressed on the frame loop, one per frame (_trFrameBody), so the room keeps moving
        between them and each one appears as it is ready, never one long stop for the whole team */
-    function _trQueue(T, job) { (T.buildQ || (T.buildQ = [])).push(job); }
+    function _trQueue(T, job, ahead) { job._ahead = ahead || null; (T.buildQ || (T.buildQ = [])).push(job); }
     /* the room's look on every mesh of a member that does not wear it yet (its material is not one of mem.mats): run when the
        member lands, and again every half second while it stands (_trFrameBody) - THE LATE PIECES (2026-11-05, mondo:
        "tinted clothes appear white"): a creator look's garments, hair and wings load after the body (their GLBs land
@@ -130850,24 +130925,40 @@ const ThreeRenderer = (function () {
         var bi = T.bench ? T.bench.findIndex(function (b) { return b.mkey === mkey; }) : -1;
         if (bi >= 0) {   // THE BENCH: back on at once, dressed and idling
             var back = T.bench.splice(bi, 1)[0];
+            back.wait = false;
             back.wrap.position.set(spot[0] * U, 0, spot[1] * U);
             back.wrap.rotation.y = spot[2] || 0;
             back.wrap.visible = true; back.lookAt = 0;
             T.unitGroup.add(back.wrap);
             return back;
         }
+        var ai = T.ahead ? T.ahead.findIndex(function (b) { return b.mkey === mkey && !b.dead; }) : -1;
+        if (ai >= 0) {   // THE TEAM AHEAD: still being built, it goes on with its place on stage
+            var on = T.ahead.splice(ai, 1)[0];
+            on.wrap.position.set(spot[0] * U, 0, spot[1] * U);
+            on.wrap.rotation.y = spot[2] || 0;
+            T.unitGroup.add(on.wrap);
+            return on;
+        }
+        return _trMakeMember(T, slot, spot, tok, false);
+    }
+    /* nobody waits for this member any more: the room was rebuilt, it was let go, or (not built ahead) the team changed */
+    function _trGone(T, mem, tok) { return _tr !== T || mem.dead || (!mem.ahead && T.tok !== tok); }
+    function _trMakeMember(T, slot, spot, tok, ahead) {
+        var mkey = _trMemberKey(slot), U = T.U;
         var res = _cvResolveDef(slot.race || 'door agent', slot.gender || 'male', slot.appearance);
         if (!res || !res.def || !res.def.model) return null;   // a sprite-only vessel stands on the bar's portrait alone
         var def = res.def;
         var mem = { def: def, mkey: mkey, wrap: new THREE.Group(), mixer: null, idle: null, clips: null, pose: null, rig: null, mats: [], blob: null,
-                    h: Math.max(0.2, Math.min(5, (def.heightRatio || 1) * TR_HUMAN_M)), shown: false };
+                    h: Math.max(0.2, Math.min(5, (def.heightRatio || 1) * TR_HUMAN_M)), shown: false, ahead: !!ahead };
         mem.wrap.position.set(spot[0] * U, 0, spot[1] * U);
         mem.wrap.rotation.y = spot[2] || 0;
         mem.wrap.visible = false;
-        T.unitGroup.add(mem.wrap);
+        if (!ahead) T.unitGroup.add(mem.wrap);
         _loadUnitGLB(def.model, function (entry) {
-            if (_tr !== T || T.tok !== tok || !entry || !entry.root) return;
-            if (def.creatorBase) _trQueue(T, function () { _trBuildMember(T, mem, def, slot, entry, tok); });   // THE ONE AT A TIME
+            if (ahead && !(entry && entry.root)) mem.dead = true;   // its file never came: nobody waits for it
+            if (_trGone(T, mem, tok) || !entry || !entry.root) return;
+            if (def.creatorBase || ahead) _trQueue(T, function () { _trBuildMember(T, mem, def, slot, entry, tok); }, ahead ? mem : null);   // THE ONE AT A TIME
             else _trBuildMember(T, mem, def, slot, entry, tok);
         });
         return mem;
@@ -130875,7 +130966,7 @@ const ThreeRenderer = (function () {
     function _trBuildMember(T, mem, def, slot, entry, tok) {
         var U = T.U;
         {
-            if (_tr !== T || T.tok !== tok || !entry || !entry.root) return;
+            if (_trGone(T, mem, tok) || !entry || !entry.root) return;
             var m = _cloneUnitModel(entry.root);
             var bb = entry.bbox, rawH = (bb.max.y - bb.min.y) || 1, s = mem.h * U / rawH;
             m.scale.setScalar(s);
@@ -130900,7 +130991,7 @@ const ThreeRenderer = (function () {
                room's look (it keeps its own material), and the assembly's own clips drive the idle and the poses. */
             if (entry.procClips) { try { mem.procEye = _procRigAttachEye(m); } catch (e) { mem.procEye = null; } hasSkin = true; }
             function show(dressed) {
-                if (_tr !== T || T.tok !== tok) return;
+                if (_trGone(T, mem, tok)) return;
                 if (!dressed && mem.rig && !mem.rig.dressed()) { mem.rig.whenDressed(function () { show(true); }); return; }   // THE DRESSED REVEAL: the whole look at once
                 mem.shown = true; mem.wrap.visible = true;
                 _trMeasureTop(T, mem);   // THE HIGH CEILING
@@ -130914,7 +131005,7 @@ const ThreeRenderer = (function () {
                 mem.pose = null;
             });
             function playIdle(clip, ts) {
-                if (_tr !== T || T.tok !== tok || !clip) { show(); return; }
+                if (_trGone(T, mem, tok) || !clip) { show(); return; }
                 var act = mixer.clipAction(clip);
                 act.setLoop(THREE.LoopRepeat, Infinity);
                 act.timeScale = (ts || 1) * (0.92 + Math.random() * 0.16);   // no two of them breathe in step
@@ -130927,7 +131018,7 @@ const ThreeRenderer = (function () {
             if (entry.procClips) { mem.clips = entry.procClips; playIdle(entry.procClips.idle, 1); }   // THE PROCEDURAL RIGS IN THE ROOM
             else if (_animLibActive(def)) {
                 _animLibBakeForModel(def, entry, function (baked) {
-                    if (_tr !== T || T.tok !== tok) return;
+                    if (_trGone(T, mem, tok)) return;
                     if (baked) mem.clips = baked;
                     if (baked && baked.idle) playIdle(baked.idle, (def.libTimeScales && def.libTimeScales.idle) || 1);
                     else if (def.clips && def.clips.idle) _loadUnitGLB(def.clips.idle, function (ce) { playIdle(ce && ce.clips && ce.clips[0], def.idleTimeScale || 1); });
@@ -131108,7 +131199,8 @@ const ThreeRenderer = (function () {
         }
         _trTickPoses(T, now);
         _trCeilTick(T, dt, now);   // THE HIGH CEILING
-        if (T.buildQ && T.buildQ.length) { var job = T.buildQ.shift(); try { job(); } catch (e) { console.warn('[TEAM ROOM] member build failed', e); } }   // THE ONE AT A TIME (drawn next frame)
+        _trRunJob(T);   // THE ONE AT A TIME (drawn next frame)
+        _trAheadTick(T);   // THE TEAM AHEAD
         /* the camera eases to its framing and drifts a hand's width side to side */
         var want = _trCameraTarget(T), C = T.cam, U = T.U, e = C.dist ? Math.min(1, dt * 2.5) : 1;
         C.dist += (want.dist - C.dist) * e; C.y += (want.y - C.y) * e;
@@ -131120,6 +131212,35 @@ const ThreeRenderer = (function () {
         if (!noPost && ThreePost && ThreePost.renderScene) ThreePost.renderScene(T.scene, T.camera, { noBloom: true });   // mondo 2026-10-07: no bloom in the room
         else renderer.render(T.scene, T.camera);
         _fmPicture();   // THE FRAME METER
+    }
+    /* the room, built once and kept (THE TEAM AHEAD builds it before the desk opens) */
+    function _trMake(host) {
+        var G = _alGateOpen('teamroom', { own: true }), prev = _alOwner;
+        _alOwner = G;
+        try { _tr = _trBuild(host); _tr.gate = G; return true; }
+        catch (e) { console.error('[TEAM ROOM] build failed', e); _tr = null; G.close(); return false; }
+        finally { _alOwner = prev; }
+    }
+    /* THE TEAM AHEAD: one picture of the room with the members on the bench in it, drawn under the title page, so their
+       pipelines and pictures are on the card before the desk opens. The caller draws its own scene over it. */
+    function _trBehindPicture() {
+        var T = _tr; if (!T || _trLive || !T.bench) return;
+        var on = T.bench.slice(0, 5), U = T.U;
+        on.forEach(function (m, i) { m.wrap.position.set((i - 2) * 1.5 * U, 0, 0.8 * U); T.unitGroup.add(m.wrap); });
+        T.camera.aspect = _menu ? _menu.camera.aspect : 1.6; T.camera.updateProjectionMatrix();
+        T.camera.position.set(0, 1.4 * U, 9 * U); T.camera.lookAt(0, 1.4 * U, 0);
+        var ao = [_HQ_AO.x, _HQ_AO.y, _HQ_AO.z, _HQ_AO.w, _HQ_AO2.x, _HQ_AO2.y, _HQ_AO2.z, _HQ_AO2.w];
+        _trAirSet();
+        try { if (ThreePost && ThreePost.renderScene) ThreePost.renderScene(T.scene, T.camera, { noBloom: true }); else renderer.render(T.scene, T.camera); }
+        catch (e) { console.warn('[TEAM ROOM] the picture behind the title', e); }
+        _HQ_AO.x = ao[0]; _HQ_AO.y = ao[1]; _HQ_AO.z = ao[2]; _HQ_AO.w = ao[3]; _HQ_AO2.x = ao[4]; _HQ_AO2.y = ao[5]; _HQ_AO2.z = ao[6]; _HQ_AO2.w = ao[7];
+        on.forEach(function (m) { T.unitGroup.remove(m.wrap); });
+    }
+    /* the box room's AO (THE LIGHT PASS 2.3): corners and the floor's edge darken like a room of the building */
+    function _trAirSet() {
+        var U = _hqUnits(), R = TR_ROOM;
+        _HQ_AO.x = (R.w / 2) * U; _HQ_AO.y = (R.d / 2) * U; _HQ_AO.z = R.h * U; _HQ_AO.w = 0.35;
+        _HQ_AO2.x = 0.9 * U; _HQ_AO2.y = 0; _HQ_AO2.z = 0; _HQ_AO2.w = (R.back + R.d / 2) * U;
     }
     function _trEnter(opts) {
         _bfog.walk = null; _bfogZero();   // THE BOARD FOG: nor the team room
@@ -131133,18 +131254,9 @@ const ThreeRenderer = (function () {
         if (_hq) return false;        // so does the building
         if (_menuLive) _menuLeave();
         _ewHeightFogSet(0, 1, 0, 0);
-        /* the box room's AO (THE LIGHT PASS 2.3): corners and the floor's edge darken like a room of the building */
-        var U = _hqUnits(), R = TR_ROOM;
-        _HQ_AO.x = (R.w / 2) * U; _HQ_AO.y = (R.d / 2) * U; _HQ_AO.z = R.h * U; _HQ_AO.w = 0.35;
-        _HQ_AO2.x = 0.9 * U; _HQ_AO2.y = 0; _HQ_AO2.z = 0; _HQ_AO2.w = (R.back + R.d / 2) * U;
+        _trAirSet();
         try { if (typeof ThreePost !== 'undefined' && ThreePost.setSceneLook) ThreePost.setSceneLook(null); } catch (e) {}
-        if (!_tr) {
-            var G = _alGateOpen('teamroom', { own: true }), prev = _alOwner;
-            _alOwner = G;
-            try { _tr = _trBuild(host); _tr.gate = G; }
-            catch (e) { console.error('[TEAM ROOM] build failed', e); _tr = null; _alOwner = prev; G.close(); return false; }
-            _alOwner = prev;
-        }
+        if (!_tr && !_trMake(host)) return false;
         _tr.host = host;
         host.appendChild(canvas);
         canvas.style.display = 'block';
@@ -131173,6 +131285,11 @@ const ThreeRenderer = (function () {
         leave: _trLeave,
         /* the members to stand in the room: [{ race, gender, appearance }] (the first four) */
         setTeam: function (slots) { if (_tr) _trSetTeam(slots); },
+        /* THE TEAM AHEAD: the room built off stage; a team's members built onto the bench ({ all } = together); can it stand at once */
+        prepare: function (o) { return _trPrepare(o && o.host); },
+        ahead: function (slots, o) { return _trAhead(slots, !!(o && o.all)); },
+        aheadHas: _trAheadHas,
+        aheadBusy: _trAheadBusy,
         active: function () { return _trLive; },
         revealed: function () { return !!(_tr && _tr.revealed); },
         dev: { rec: function () { return _tr; } }
