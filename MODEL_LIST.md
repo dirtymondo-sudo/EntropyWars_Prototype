@@ -25,11 +25,11 @@ Where each model STANDS (which map, room, spell) is MODEL_INDEX.md; this file is
 | MakeHuman parts, baked by Claude in Blender | yes (parts) | 20 |
 | mondo's own model | yes | 1 |
 | mondo's own model, texture by Meshy AI (Retexture on his UVs) | yes (mesh) | 2 |
-| Meshy AI | no | 1488 |
+| Meshy AI | no | 1489 |
 | Meshy AI, reworked by Claude | no | 46 |
 | Claude in Blender | no | 105 |
 | Claude in code (three.js, no file) | no | 116 |
-| Built by Claude in code (a bake tool writes the file) | no (pack bark picture) | 76 |
+| Built by Claude in code (a bake tool writes the file) | no (pack bark picture) | 78 |
 | Motion capture (real actors), cut into loops by Claude | yes (motion) | 2 |
 | **UNSORTED** (no SOURCES row yet) | ? | 7 |
 
@@ -4175,6 +4175,13 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | spell_one_bat_wing | `Assets/characters/gear/wings/Meshy_AI_one_bat_wing_1027074652_texture.glb` | Meshy AI | Meshy AI (single wing, mirrored in code) |
 | spell_one_dragon_wing | `Assets/characters/gear/wings/Meshy_AI_one_dragon_wing_1027074659_texture.glb` | Meshy AI | Meshy AI (single wing, mirrored in code) |
 
+### AGARTHA, THE CRYSTAL CITY (2026-12-24): the cavern rock and the city, built in code by bake-agartha-city.py — Built by Claude in code (a bake tool writes the file) (2)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| agartha_cave | `Assets/world/landmarks/agartha/agartha_cave.glb` | Built by Claude in code (a bake tool writes the file) | AGARTHA, THE CRYSTAL CITY (2026-12-24): the cavern rock and the city, built in code by bake-agartha-city.py |
+| agartha_city | `Assets/world/landmarks/agartha/agartha_city.glb` | Built by Claude in code (a bake tool writes the file) | AGARTHA, THE CRYSTAL CITY (2026-12-24): the cavern rock and the city, built in code by bake-agartha-city.py |
+
 ### THE BUG COLONY: the giant tree's ant nest + honeycomb halls and the bee hive outside, built in code from the pack bark and mondo's own ground sheets (bake-giant-tree.py, bake-bug-nest.py, bake-bug-hive.py) — Built by Claude in code (a bake tool writes the file) (2)
 
 | catalogue key | file (R2 bucket path) | made by | source |
@@ -4292,6 +4299,12 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | catalogue key | file (R2 bucket path) | made by | source |
 | --- | --- | --- | --- |
 | abandoned_house | `Assets/world/packs/elbolilloduro/ebd_abandonedhouse_house.glb` | Asset pack | Abandoned House · Elbolilloduro · CC0 (the house exterior cut out in Blender, basement cut; DOOR_HQ.catalogue abandoned_house past the Haunted grounds) |
+
+### the crystal Spire of Agartha (2026-12-24) — Meshy AI (1)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| agartha_spire | `Assets/world/landmarks/agartha/agartha_spire.glb` | Meshy AI | the crystal Spire of Agartha (2026-12-24) |
 
 ### the winged bull of Babel's gate (2026-12-24) — Meshy AI (1)
 

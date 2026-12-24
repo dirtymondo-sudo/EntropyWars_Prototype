@@ -13969,7 +13969,7 @@ the Sink) and one on the east (off the Shoulder 2 -> 1); the plan's ledge edges 
   file is not edited. data.js rows by hand: the day table, `HQ_AREA_MARKERS` (the Fence Gap), `ZONE_FLORA.estate`, `ZONE_LOOKS.estate`. The plan's
   rock steps climb a notch up the top's own face (54,27 -> 54,26). Every door of the three rooms resolves (checked through load-data.js).
 
-## AGARTHA, THE LABYRINTH CITY (2026-11-20, WORLD POLISH thread 9, the Agartha build; branch `claude/agartha-pilot`)
+## AGARTHA, THE LABYRINTH CITY [REPLACED 2026-12-24 by "AGARTHA, THE CRYSTAL CITY"] (2026-11-20, WORLD POLISH thread 9, the Agartha build; branch `claude/agartha-pilot`)
 
 mondo 11-20: the whole underground is ONE labyrinth ("victory road ... underground horror like the descent movie"), 6 plots deep, no climb over
 16 levels, every climb two-way, no underground river for now. Agartha's approved square plan: `docs/plans/world-polish/plans/ug-agartha.js`
@@ -16809,6 +16809,19 @@ The same room id, `site_prebuilt_hell_plots`; no floor, flight, bridge or way ou
 - **THE HOIST** in the hall: a bridge `mover` with `look: 'cage', wood: true`, 24 s up to the lookout at 130.2 m; four ghost walls keep you on it. Two hidden decks cross the gate's passage on both terraces.
 - **THE HORIZON**: data.js `HQ_VISTAS.weenies` `babel_tower_far` at world plot 33, 30.5, within 1,500 m, `hubs: ['desert', 'ley']` (new word: only these zones see it). It stands at the end of the Ley Line.
 - Residents, finds, doors and links as before; the old square tower, its ziggurat stairs and the old houses' places are gone from T.js.
+
+## AGARTHA, THE CRYSTAL CITY (2026-12-24, the Cavern / Agartha / tunnels rebuild, part 1; mondo picked "Yes, build all of it")
+The 11-20 labyrinth is gone: `site_prebuilt_hollow_earth_ug_agartha` (same id, same box, same three doors) is ONE open cavern with a city that steps down to a lake round a 53 m crystal Spire, seen from every way in.
+- **THE FILES**: `docs/areas/cavern/agartha/plan.js` = the square plan (levels, stairs, buildings; it checks itself: every square reached, every flight ends at its floor). `python3 bake-agartha-city.py <out dir>` draws
+  `agartha_cave.glb` (rock, 93 K triangles, 2 draws) + `agartha_city.glb` (walls, stairs, houses, domes, 126 K, 10 draws) from it and writes `city.json` (doors, lamps, falls). `node bake-agartha.js` writes the room from both.
+  After a plan change run all three in that order, `--put` the two GLBs, `bake-map.js`. `bake-cave-kit.py` = the shared kit (smooth dug rock from a square mask, painted light, `small_model`), for the other caves too.
+- **THE GRID**: levels 134 / 126 / 124 / 118 / 114. Every house, stair, bridge and basin fills whole 3.5 m squares, the curves are inside them. Domes and towers are drawn over square feet.
+- **THE SPIRE** `agartha_spire.glb` is the one new Meshy model (also stands small as the Great Crystal and on the Inner Gate). Rock crystals, mushrooms, columns, fountain, torches = models the game had.
+- **THE LIGHT** is painted into the two GLBs (`ewbaked_*` materials); 90 real lamps for the people; `HQ_ROOM_LOOKS.agartha`, fog (0x14304c, 0.003). Lamps near the Spire are low on purpose: brighter ones whiten the floor in a fight.
+- **THE TERRAIN SHEET** is `marble_2`, hidden under the model: a sheet that reads as `rocks_*` makes a fight scatter black rocks.
+- `slope.cells` squares marked `low` = the model draws the floor (and any flight on it). A pool / stream row with `keep: true` = the bed is not carved, the model draws it.
+- The old maze's finds are in the caves in the rock. The Lemuria adit (N wall x -94.5) is still the hidden door ("suspicious angle", E, then walk in).
+- Checked 12-24: 1,855 squares reached, find-softlocks.js 0, the ways to the Long Tunnel and the North Pole walked, two fights on the grid, cloud WebGPU memory 0.26 GB (0.22 before). NOT checked: his PC, a guest's view.
 
 ## THE LEY LINE, THE GATES + THE RING (2026-12-24, the Ley Line / Babel / Tenochtitlan rebuild, step 3; mondo picked "Yes, build the Ley Line": stone gates along the line + a tall ring)
 The whole Ley Line of the approved height plan stands now (the pilot's west half of 11-20 AND the unbuilt east half: `LEY_UPTO = 11` in after-v13.js, `X1 = 143` in `districts/Y-room.js`), in a new look.
