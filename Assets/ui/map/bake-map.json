@@ -263,11 +263,11 @@
   "id": "site_prebuilt_gobekli_ow_babel",
   "nx": 84,
   "nz": 96,
-  "h0": -1.78,
+  "h0": -1.8,
   "hs": 0.25,
-  "v": "578000a2b6",
-  "bytes": 1212,
-  "s": "2.6"
+  "v": "f2dc764d8a",
+  "bytes": 1446,
+  "s": "5.1"
  },
  "site_ow_l4": {
   "id": "site_ow_l4",

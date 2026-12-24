@@ -354,7 +354,7 @@ def stack():
     return g
 
 # ---------------------------------------------------------------- the files
-SHEETS, GAMMA = '', {'dark': .7, 'glow': 1, 'fire': 1, 'trim': .6}      # the sheets are dark ones: this model's copies are lifted, like the drawn parts' `gain`
+SHEETS, PRE, GAMMA = '', 'babel', {'dark': .7, 'glow': 1, 'fire': 1, 'trim': .6}      # the sheets are dark ones: this model's copies are lifted, like the drawn parts' `gain`
 def png(im): b = io.BytesIO(); im.save(b, 'PNG'); return b.getvalue()
 def write(path, g, half, y0, y1, extra=None):
     """one mesh a sheet; two specks in opposite corners make the model's box exactly 2·half wide and y0..y1 high, so the game never recentres or resizes it"""
@@ -378,12 +378,12 @@ def write(path, g, half, y0, y1, extra=None):
         if pic is None: sh, _, c = MATS[mn]; pic = Image.open(os.path.join(SHEETS, sh + '.png')).convert('RGB') if sh else Image.new('RGB', (8, 8), (255, 255, 255))
         else: c = 0xffffff
         if c != 0xffffff: pic = Image.fromarray(np.uint8(255 * np.minimum(1, 1.12 * (np.asarray(pic.convert('RGB')) / 255) ** GAMMA.get(mn, .74)) * (np.array([c >> 16 & 255, c >> 8 & 255, c & 255]) / 255)))   # (the game draws a prop's sheet as it comes, never the material's colour: the tint goes into this model's own small copy)
-        imgs.append({'bufferView': view(png(pic)), 'mimeType': 'image/png', 'name': 'babel_' + mn}); tex.append({'sampler': 0, 'source': k}); lit = mn in ('glow', 'fire', 'cloud')
-        m = {'name': 'ew_babel_' + mn, 'pbrMetallicRoughness': {'baseColorTexture': {'index': k}, 'metallicFactor': 0, 'roughnessFactor': 1}}
+        imgs.append({'bufferView': view(png(pic)), 'mimeType': 'image/png', 'name': PRE + '_' + mn}); tex.append({'sampler': 0, 'source': k}); lit = mn in ('glow', 'fire', 'cloud')
+        m = {'name': 'ew_' + PRE + '_' + mn, 'pbrMetallicRoughness': {'baseColorTexture': {'index': k}, 'metallicFactor': 0, 'roughnessFactor': 1}}
         if lit: m.update(emissiveTexture={'index': k}, emissiveFactor=[1, 1, 1] if mn == 'cloud' else [1, 1, 1])
         if mn == 'cloud': m.update(alphaMode='BLEND', name='ewcloud_babel')
         mats.append(m)
-    j = {'asset': {'version': '2.0', 'generator': 'Entropy Wars bake-babel.py'}, 'scene': 0, 'scenes': [{'nodes': list(range(len(nodes)))}], 'nodes': nodes, 'meshes': meshes, 'materials': mats, 'textures': tex, 'images': imgs, 'samplers': [{'magFilter': 9728, 'minFilter': 9987}], 'accessors': acc, 'bufferViews': views, 'buffers': [{'byteLength': 0}]}
+    j = {'asset': {'version': '2.0', 'generator': 'Entropy Wars bake-%s.py' % PRE}, 'scene': 0, 'scenes': [{'nodes': list(range(len(nodes)))}], 'nodes': nodes, 'meshes': meshes, 'materials': mats, 'textures': tex, 'images': imgs, 'samplers': [{'magFilter': 9728, 'minFilter': 9987}], 'accessors': acc, 'bufferViews': views, 'buffers': [{'byteLength': 0}]}
     while len(b) % 4: b.append(0)
     j['buffers'][0]['byteLength'] = len(b); js = json.dumps(j, separators=(',', ':')).encode(); js += b' ' * (-len(js) % 4)
     open(path, 'wb').write(struct.pack('<III', 0x46546C67, 2, 28 + len(js) + len(b)) + struct.pack('<II', len(js), 0x4E4F534A) + js + struct.pack('<II', len(b), 0x004E4942) + bytes(b))
