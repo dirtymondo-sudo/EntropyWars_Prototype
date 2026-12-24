@@ -25,11 +25,11 @@ Where each model STANDS (which map, room, spell) is MODEL_INDEX.md; this file is
 | MakeHuman parts, baked by Claude in Blender | yes (parts) | 20 |
 | mondo's own model | yes | 1 |
 | mondo's own model, texture by Meshy AI (Retexture on his UVs) | yes (mesh) | 2 |
-| Meshy AI | no | 1490 |
+| Meshy AI | no | 1507 |
 | Meshy AI, reworked by Claude | no | 46 |
 | Claude in Blender | no | 105 |
 | Claude in code (three.js, no file) | no | 116 |
-| Built by Claude in code (a bake tool writes the file) | no (pack bark picture) | 76 |
+| Built by Claude in code (a bake tool writes the file) | no (pack bark picture) | 85 |
 | Motion capture (real actors), cut into loops by Claude | yes (motion) | 2 |
 | **UNSORTED** (no SOURCES row yet) | ? | 7 |
 
@@ -3972,6 +3972,31 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | mil_tree1 | `Assets/world/packs/bitsoft_military_vehicles/mil_tree1.glb` | Asset pack | Military Vehicles · BitSoft (fab.com / itch.io / cgtrader) · bought by mondo; the readme's licence: personal and commercial use, no resale as an asset · each vehicle written out of the pack's one .blend as its own GLB by bake-military-pack.py (nose to +Z, wheels at y 0; meshes and pictures unchanged; rotors and the turret kept as their own nodes) |
 | mil_tree2 | `Assets/world/packs/bitsoft_military_vehicles/mil_tree2.glb` | Asset pack | Military Vehicles · BitSoft (fab.com / itch.io / cgtrader) · bought by mondo; the readme's licence: personal and commercial use, no resale as an asset · each vehicle written out of the pack's one .blend as its own GLB by bake-military-pack.py (nose to +Z, wheels at y 0; meshes and pictures unchanged; rotors and the turret kept as their own nodes) |
 
+### Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology low poly, then fitted to whole battle squares; THE SEWERS REBUILT, mondo 2026-12-24 "Build all of it"; originals in project files sewers-rebuild/models/) — Meshy AI (8)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| sw_cistern_column | `Assets/world/props/meshy/sewers/sw_cistern_column.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology low poly, then fitted to whole battle squares; THE SEWERS REBUILT, mondo 2026-12-24 "Build all of it"; originals in project files sewers-rebuild/models/) |
+| sw_fatberg | `Assets/world/props/meshy/sewers/sw_fatberg.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology low poly, then fitted to whole battle squares; THE SEWERS REBUILT, mondo 2026-12-24 "Build all of it"; originals in project files sewers-rebuild/models/) |
+| sw_iron_ring | `Assets/world/props/meshy/sewers/sw_iron_ring.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology low poly, then fitted to whole battle squares; THE SEWERS REBUILT, mondo 2026-12-24 "Build all of it"; originals in project files sewers-rebuild/models/) |
+| sw_pipe_mouth | `Assets/world/props/meshy/sewers/sw_pipe_mouth.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology low poly, then fitted to whole battle squares; THE SEWERS REBUILT, mondo 2026-12-24 "Build all of it"; originals in project files sewers-rebuild/models/) |
+| sw_sluice | `Assets/world/props/meshy/sewers/sw_sluice.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology low poly, then fitted to whole battle squares; THE SEWERS REBUILT, mondo 2026-12-24 "Build all of it"; originals in project files sewers-rebuild/models/) |
+| sw_steel_tank | `Assets/world/props/meshy/sewers/sw_steel_tank.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology low poly, then fitted to whole battle squares; THE SEWERS REBUILT, mondo 2026-12-24 "Build all of it"; originals in project files sewers-rebuild/models/) |
+| sw_storm_pillar | `Assets/world/props/meshy/sewers/sw_storm_pillar.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology low poly, then fitted to whole battle squares; THE SEWERS REBUILT, mondo 2026-12-24 "Build all of it"; originals in project files sewers-rebuild/models/) |
+| sw_tunnel_rib | `Assets/world/props/meshy/sewers/sw_tunnel_rib.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology low poly, then fitted to whole battle squares; THE SEWERS REBUILT, mondo 2026-12-24 "Build all of it"; originals in project files sewers-rebuild/models/) |
+
+### THE FROZEN SEA + PIRATES' COVE: the broken galleon's two halves, the cave, the clear ice (built in code from sheets already in the game), the two Great Berg halves (Meshy, cut to the squares) and the Kraken as it froze (the game's own, no bones); bake-cove-kit.py — Built by Claude in code (a bake tool writes the file) (7)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| cove_cave | `Assets/world/kits/cove/cove_cave.glb` | Built by Claude in code (a bake tool writes the file) | THE FROZEN SEA + PIRATES' COVE: the broken galleon's two halves, the cave, the clear ice (built in code from sheets already in the game), the two Great Berg halves (Meshy, cut to the squares) and the Kraken as it froze (the game's own, no bones); bake-cove-kit.py |
+| galleon_bow | `Assets/world/kits/cove/galleon_bow.glb` | Built by Claude in code (a bake tool writes the file) | THE FROZEN SEA + PIRATES' COVE: the broken galleon's two halves, the cave, the clear ice (built in code from sheets already in the game), the two Great Berg halves (Meshy, cut to the squares) and the Kraken as it froze (the game's own, no bones); bake-cove-kit.py |
+| galleon_stern | `Assets/world/kits/cove/galleon_stern.glb` | Built by Claude in code (a bake tool writes the file) | THE FROZEN SEA + PIRATES' COVE: the broken galleon's two halves, the cave, the clear ice (built in code from sheets already in the game), the two Great Berg halves (Meshy, cut to the squares) and the Kraken as it froze (the game's own, no bones); bake-cove-kit.py |
+| ice_berg_east | `Assets/world/kits/cove/ice_berg_east.glb` | Built by Claude in code (a bake tool writes the file) | THE FROZEN SEA + PIRATES' COVE: the broken galleon's two halves, the cave, the clear ice (built in code from sheets already in the game), the two Great Berg halves (Meshy, cut to the squares) and the Kraken as it froze (the game's own, no bones); bake-cove-kit.py |
+| ice_berg_west | `Assets/world/kits/cove/ice_berg_west.glb` | Built by Claude in code (a bake tool writes the file) | THE FROZEN SEA + PIRATES' COVE: the broken galleon's two halves, the cave, the clear ice (built in code from sheets already in the game), the two Great Berg halves (Meshy, cut to the squares) and the Kraken as it froze (the game's own, no bones); bake-cove-kit.py |
+| ice_kraken | `Assets/world/kits/cove/frozen_kraken.glb` | Built by Claude in code (a bake tool writes the file) | THE FROZEN SEA + PIRATES' COVE: the broken galleon's two halves, the cave, the clear ice (built in code from sheets already in the game), the two Great Berg halves (Meshy, cut to the squares) and the Kraken as it froze (the game's own, no bones); bake-cove-kit.py |
+| ice_pane | `Assets/world/kits/cove/ice_pane.glb` | Built by Claude in code (a bake tool writes the file) | THE FROZEN SEA + PIRATES' COVE: the broken galleon's two halves, the cave, the clear ice (built in code from sheets already in the game), the two Great Berg halves (Meshy, cut to the squares) and the Kraken as it froze (the game's own, no bones); bake-cove-kit.py |
+
 ### House · Elbolilloduro · CC0 (piece cut out in Blender) — Asset pack (7)
 
 | catalogue key | file (R2 bucket path) | made by | source |
@@ -4061,6 +4086,15 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | computer_chair_blue | `Assets/world/hq/models/computer_chair_blue.glb` | Asset pack (author not recorded yet) | D.O.O.R. kit upload (mondo, author not recorded) |
 | computer_chair_grey | `Assets/world/hq/models/computer_chair_grey.glb` | Asset pack (author not recorded yet) | D.O.O.R. kit upload (mondo, author not recorded) |
 
+### Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; THE FROZEN SEA + PIRATES' COVE, 2026-12-24) — Meshy AI (4)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| cove_cliff_face | `Assets/world/props/meshy/cove/cliff_face.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; THE FROZEN SEA + PIRATES' COVE, 2026-12-24) |
+| cove_cliff_stack | `Assets/world/props/meshy/cove/cliff_stack.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; THE FROZEN SEA + PIRATES' COVE, 2026-12-24) |
+| cove_treasure | `Assets/world/props/meshy/cove/treasure_heap.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; THE FROZEN SEA + PIRATES' COVE, 2026-12-24) |
+| ice_ridge | `Assets/world/props/meshy/cove/ice_ridge.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; THE FROZEN SEA + PIRATES' COVE, 2026-12-24) |
+
 ### Meshy AI, made by Claude through the Meshy API (concept -> image-to-3D) for the Desert, mondo's OK 2026-11-15 — Meshy AI (4)
 
 | catalogue key | file (R2 bucket path) | made by | source |
@@ -4078,6 +4112,15 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | hollow_dead_tree | `Assets/world/nature/retrotreepack/GLB/dead_tree_rt_1.glb` | Asset pack | Retro Tree Pack · Pizza Doggy · Pizza Doggy licence, NOT CC0 (no AI use of the assets, no redistributing them as standalone files) |
 | hollow_tree | `Assets/world/nature/retrotreepack/GLB/tree_rt_2_1.glb` | Asset pack | Retro Tree Pack · Pizza Doggy · Pizza Doggy licence, NOT CC0 (no AI use of the assets, no redistributing them as standalone files) |
 | pine | `Assets/world/nature/retrotreepack/GLB/tree_rt_1.glb` | Asset pack | Retro Tree Pack · Pizza Doggy · Pizza Doggy licence, NOT CC0 (no AI use of the assets, no redistributing them as standalone files) |
+
+### Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; HELL, THE REBUILD: the skull, the lava spout, the chain link; hell_chains = the link hung 119 times by docs/areas/afterlife/hell-chains.js; mondo 2026-12-24; originals in project files hell-rebuild/meshy/) — Meshy AI (4)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| hell_chains | `Assets/world/props/meshy/hell/hell_chains.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; HELL, THE REBUILD: the skull, the lava spout, the chain link; hell_chains = the link hung 119 times by docs/areas/afterlife/hell-chains.js; mondo 2026-12-24; originals in project files hell-rebuild/meshy/) |
+| hell_link | `Assets/world/props/meshy/hell/hell_link.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; HELL, THE REBUILD: the skull, the lava spout, the chain link; hell_chains = the link hung 119 times by docs/areas/afterlife/hell-chains.js; mondo 2026-12-24; originals in project files hell-rebuild/meshy/) |
+| hell_skull | `Assets/world/props/meshy/hell/hell_skull.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; HELL, THE REBUILD: the skull, the lava spout, the chain link; hell_chains = the link hung 119 times by docs/areas/afterlife/hell-chains.js; mondo 2026-12-24; originals in project files hell-rebuild/meshy/) |
+| hell_spout | `Assets/world/props/meshy/hell/hell_spout.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; HELL, THE REBUILD: the skull, the lava spout, the chain link; hell_chains = the link hung 119 times by docs/areas/afterlife/hell-chains.js; mondo 2026-12-24; originals in project files hell-rebuild/meshy/) |
 
 ### Meshy AI, made by Claude through the Meshy API (ultimate spell props, concepts picked by mondo 2026-11-03: barricade U01a, flat earth U03b, scales U04a, feather U06a) — Meshy AI (4)
 
@@ -4177,6 +4220,13 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | spell_one_angel_wing | `Assets/characters/gear/wings/Meshy_AI_one_angel_wing_1027074635_texture.glb` | Meshy AI | Meshy AI (single wing, mirrored in code) |
 | spell_one_bat_wing | `Assets/characters/gear/wings/Meshy_AI_one_bat_wing_1027074652_texture.glb` | Meshy AI | Meshy AI (single wing, mirrored in code) |
 | spell_one_dragon_wing | `Assets/characters/gear/wings/Meshy_AI_one_dragon_wing_1027074659_texture.glb` | Meshy AI | Meshy AI (single wing, mirrored in code) |
+
+### AGARTHA, THE CRYSTAL CITY (2026-12-24): the cavern rock and the city, built in code by bake-agartha-city.py — Built by Claude in code (a bake tool writes the file) (2)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| agartha_cave | `Assets/world/landmarks/agartha/agartha_cave.glb` | Built by Claude in code (a bake tool writes the file) | AGARTHA, THE CRYSTAL CITY (2026-12-24): the cavern rock and the city, built in code by bake-agartha-city.py |
+| agartha_city | `Assets/world/landmarks/agartha/agartha_city.glb` | Built by Claude in code (a bake tool writes the file) | AGARTHA, THE CRYSTAL CITY (2026-12-24): the cavern rock and the city, built in code by bake-agartha-city.py |
 
 ### THE BUG COLONY: the giant tree's ant nest + honeycomb halls and the bee hive outside, built in code from the pack bark and mondo's own ground sheets (bake-giant-tree.py, bake-bug-nest.py, bake-bug-hive.py) — Built by Claude in code (a bake tool writes the file) (2)
 
@@ -4295,6 +4345,12 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | catalogue key | file (R2 bucket path) | made by | source |
 | --- | --- | --- | --- |
 | abandoned_house | `Assets/world/packs/elbolilloduro/ebd_abandonedhouse_house.glb` | Asset pack | Abandoned House · Elbolilloduro · CC0 (the house exterior cut out in Blender, basement cut; DOOR_HQ.catalogue abandoned_house past the Haunted grounds) |
+
+### the crystal Spire of Agartha (2026-12-24) — Meshy AI (1)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| agartha_spire | `Assets/world/landmarks/agartha/agartha_spire.glb` | Meshy AI | the crystal Spire of Agartha (2026-12-24) |
 
 ### the winged bull of Babel's gate (2026-12-24) — Meshy AI (1)
 

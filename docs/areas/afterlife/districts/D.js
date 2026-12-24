@@ -1,3 +1,4 @@
+/* 2026-12-24, HELL, THE REBUILD: the walls, ground, stairs' look, piers, Plinth and lava falls are in `hell-room.js`; this file still lays the district's own props, people and finds. */
 /* HELL · D · THE DESCENT (3 plots of room `site_prebuilt_hell_plots`: P01-01 the Descent, P00-02 the Alcove, P00-03 the Ash Flats)
    One thread a file (docs/plans/DISTRICT_THREAD_BRIEF.md); the tool is bake-afterlife.js.
    THE IDEA: the way down. THE DESCENT: the second terrace (8.75 m) and its flights. THE ALCOVE: a hollow in the rim's west wall (squares 2-3 x
@@ -41,7 +42,7 @@ exports.build = ctx => { const { look, gx, gz, mx, mz, hh, wall } = ctx;
 };
 exports.dress = ctx => { const { P, at, gx, gz, hh } = ctx;
     [[15, 14], [20, 13], [13, 22], [9, 32], [10, 34]].forEach(q => P('cave_torch', q[0], q[1], { noLight: true })); P('stocks', 16, 16, { face: 180 }); P('wall_chains', 2, 28); P('wall_chains', 2, 31);
-    [[4, 38], [10, 41], [5, 44], [10, 37]].forEach(q => P('skull_pile', q[0], q[1])); P('psxg_tombstone_1', 4, 41, { face: 160 }); P('psxg_tombstone_3', 9, 45, { face: 200 });
+    [[4, 38], [10, 41], [5, 44], [10, 37]].forEach(q => P('skull_pile', q[0], q[1])); P('psxg_tombstone_1', 6, 44, { face: 160 }); P('psxg_tombstone_3', 9, 45, { face: 200 });
     /* THE FLIGHTS: the west flight down from the rim (layout stair 3) and the flight from the terrace to the bowl (stair 4); the west flight's
        head keeps a light: the head of the Descent */
     exports.flightTorches(ctx, [3, 4], [[3, 'head']]);
