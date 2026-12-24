@@ -65,7 +65,7 @@ const run = async () => {
   await page.evaluate((noGltf) => { window.EW_HQ_NO_POST = !!window.EW_CITY_POST ? false : true; window.EW_HQ_DEBUG = true; window.EW_DISABLE_CAST = true; window.EW_HQ_VARIANT = 'none'; if (noGltf) { THREE.GLTFLoader = undefined; } }, noGltf);
   if (flag('post', false)) await page.evaluate(() => { window.EW_HQ_NO_POST = false; });
   if (flag('pre', false)) await page.evaluate((js) => { try { eval(js); } catch (e) { console.log('[HQ] PROBE pre failed ' + e.message); } }, String(flag('pre', '')));   // --pre=<js>: run in the page before the room is entered (2026-11-15: switch a part of a room off to find what breaks)
-  await page.evaluate((room) => { window._hqEnter({ from: 'play', room }); }, room);
+  await page.evaluate((room) => { const go = window._hqEnter; window._hqEnter = function (o) { if (o && o.fromUrl) return; return go.apply(this, arguments); }; go({ from: 'play', room }); }, room);   // the page's own ?hq entry (350 ms after boot) must not walk over ours: in Firefox it came second and the pictures were of DOOR HQ (2026-12-24)
   /* THE WAIT (2026-11-16): no fixed sleep. The probe goes on the moment the room's load gate is ready and the network is
      quiet; --wait is now the LONGEST it waits (default 240 s), --sleep=<ms> adds a fixed pause after it (the old way). */
   lap('entering ' + room);
