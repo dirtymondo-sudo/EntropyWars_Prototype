@@ -911,6 +911,20 @@ the exploration mode ... match the ui theme of whatever the player has selected 
   "THE TEAM ROOM — THE HUD THEME" restyles the head, plate, arrows, action rows (gold cursor on the hot one), drop list and
   pick panel as HUD windows, so they follow hud.js HUD_THEMES (data-hud-theme) like the exploration HUD.
 
+## THE WALK IN (Select Your Team, 2026-12-24, token 20261224-teamwalk-02-cors)
+mondo: "regarding the characters in the team select, we cant have them like, walk in and walk out of the office? so they dont just
+poop in randomly? ... This needs to be a complete AAA experience". Plan + mock-ups approved by his door pick ("dont use those doors, the texture looks
+all messed up" = never `leaf_wired_double` here; he took A, the dark wood half-window pair, `leaf_window_medium`).
+- three-renderer.js "THE WALK IN" in the team room: two double doorways in the back wall (`_trWall` takes `gaps`), a hallway stub and two swinging
+  leaves each (`_trDoor`). `TR_DOOR` / `TR_WALK` = sizes, speeds, gaps. The desk, chair, cooler and clock moved clear of them.
+- A team change (`_trSetTeam`): members of both teams stay (or step over), the old ones walk out left (`T.leaving`, then THE BENCH), the new
+  ones wait behind the right doors and start one by one, leftmost spot first (`_trInTick`). A body still loading is let by and comes when it
+  is in. Pressed again mid-walk: not in yet = back to the bench, in the room = turns for the left doors, asked for again = turns back.
+- `m.go` = a member's path (arc length, corners cut by `round`); the walk clip's pace follows the ground (1.4 m/s at 1.75 m). No walk clip = it glides.
+- Taller than `fitH` 2.35 m or wider than `fitW`: in past the screen's right edge, out past the left (`_trOffSide`, from the camera's own framing).
+- The page closed mid-walk: `_trWalkEnd` puts everyone on their spot. Off: `window.EW_TR_NO_WALK = true`.
+- Probe: `playtest_teamwalk.js` (steps the room's clock, draws only the pictures; A= / B= teams, spam + leave checks).
+
 ## THE RANDOM TEAM (Squad Desk, 2026-10-26, token 20261026-rndteam-01-cors)
 mondo: "When i play vs cpu or online i want an option to pick a random team from the team select menu. Like just a random
 button and it shows the random team and then i deploy. Pressing the button again should show another random team each time."
