@@ -152,7 +152,7 @@ const ThreeRenderer = (function () {
         }
     })();
     /* THE BUILD LINE (the perf lens): bump the stamp in every PR that changes this file's walk / fight drawing */
-    var _EW_TR_STAMP = '12-24 only where the ground moved';
+    var _EW_TR_STAMP = '12-24 the surest first';
     function _ewBuildTok() {
         var sc = document.querySelectorAll('script[src*="three-renderer.js"]'), t = '';
         for (var i = 0; i < sc.length; i++) { var m = /[?&]v=([^&#]+)/.exec(sc[i].src || ''); if (m) { t = m[1]; break; } }
@@ -65963,7 +65963,7 @@ const ThreeRenderer = (function () {
          match's card, which waits for the ones this map and these units use (at most _PB_CARD_MS). Never in play.
        The picture cannot change: a pipeline from the book is byte for byte the one three asked for, or it is not used.
        Each seat online has its own; nothing relayed. Off: window.EW_NO_PIPE_BOOK or ?pipebook=0. ThreeRenderer.pipeBook() counts. */
-    var _PB_URL = 'https://cdn.entropywars.net/Assets/data/pipe_book.json', _PB_CAP = 1600, _PB_CARD_MS = 20000;
+    var _PB_URL = 'https://cdn.entropywars.net/Assets/data/pipe_book.json', _PB_CAP = 1600, _PB_CARD_MS = 20000, _PB_WAIT = .15;
     var _pBook = { on: false, dev: null, mods: {}, bgl: {}, pl: {}, pipes: {}, fly: {}, codes: {}, book: {}, used: {}, dirty: {}, codeKept: {},
                 q: [], busy: 0, need: null, asked: 0, hit: 0, warmed: 0, bad: 0, playNew: 0, playLog: [], shipped: 0, learned: 0, warmMs: 0, loaded: null, db: null, timer: 0, sceneTag: '' };
     function _pbOff() { try { return !!window.EW_NO_PIPE_BOOK || /[?&]pipebook=0\b/.test(location.search); } catch (e) { return true; } }
@@ -66022,18 +66022,21 @@ const ThreeRenderer = (function () {
         } catch (e) {}
         return { m: '', u: null };
     }
-    /* the tags of a used pipeline: up to four maps (more = every map), and the units that were there EVERY time (none left = everyone's) */
-    function _pbTag(e, w, now) {
-        if (w.m && e.m !== '*') { if (!e.m) e.m = []; if (e.m.indexOf(w.m) < 0) e.m.push(w.m); if (e.m.length > 4) e.m = '*'; }
+    /* the tags of a used pipeline: up to twelve maps (more = every map), and the units that were there EVERY time (none left = everyone's);
+       n = on how many visits it was used (a second match of the same visit adds its tags, not a visit) */
+    function _pbTag(e, w, now, again) {
+        if (w.m && e.m !== '*') { if (!e.m) e.m = []; if (e.m.indexOf(w.m) < 0) e.m.push(w.m); if (e.m.length > 12) e.m = '*'; }
         if (w.m && w.m.charAt(0) === 'b') e.u = e.u ? e.u.filter(function (r) { return w.u.indexOf(r) >= 0; }) : w.u.slice();
-        e.n = (e.n | 0) + 1; e.t = now;
+        if (window._PB_UNIT) { if (!e.s) e.s = []; if (e.s.indexOf(window._PB_UNIT) < 0) e.s.push(window._PB_UNIT); }   // the gathering tool: everybody whose turn asked for it
+        if (!again) e.n = (e.n | 0) + 1; e.t = now;
     }
     function _pbUsed(key, desc) {
         _pBook.asked++;
-        if (_pBook.used[key]) return;
-        _pBook.used[key] = 1;
-        var e = _pBook.book[key]; if (!e) e = _pBook.book[key] = { d: desc, n: 0 };
-        _pbTag(e, _pbWhere(), Date.now());
+        var w = _pbWhere(), s = w.m + '|' + (w.u || []).join(), was = _pBook.used[key];
+        if (was === s) return;
+        _pBook.used[key] = s;
+        var e = _pBook.book[key]; if (!e) e = _pBook.book[key] = { d: desc };
+        _pbTag(e.o || (e.o = { n: 0 }), w, Date.now(), was !== undefined);   // (.o = what THIS browser saw; e.m, e.u, e.n = the shipped list's word)
         _pBook.dirty[key] = 1; _pbArm(4000);
     }
     /* a new pipeline inside play, for F3 / the console (what the book did not know) */
@@ -66114,16 +66117,18 @@ const ThreeRenderer = (function () {
     /* the two lists: the game's own, then what this browser learned */
     function _pbLoad() {
         var B = _pBook; if (B.loaded) return B.loaded;
-        var add = function (k, e) {
-            var h = B.book[k]; if (!h) { B.book[k] = e; return; }
-            if (h.m !== '*') { if (e.m === '*') h.m = '*'; else if (e.m) { h.m = (h.m || []).concat(e.m.filter(function (x) { return (h.m || []).indexOf(x) < 0; })); if (h.m.length > 4) h.m = '*'; } }
-            if (e.u) h.u = h.u ? h.u.filter(function (r) { return e.u.indexOf(r) >= 0; }) : e.u;
-            h.n = (h.n | 0) + (e.n | 0); h.t = Math.max(h.t || 0, e.t || 0);
+        /* the shipped word and this browser's own are kept apart (joined, a map's look met once by ten units counted as the map's for good).
+           An own row from before the split (no .s) has the two mixed: one visit is all it can vouch for */
+        var ship1 = function (k, e) { var h = B.book[k] || (B.book[k] = { d: e.d }); h.m = e.m; h.u = e.u; h.n = e.n | 0; h.s = e.s; };
+        var own1 = function (k, e) {
+            var h = B.book[k] || (B.book[k] = { d: e.d }), a = h.o, o = { m: e.m, u: e.u, n: e.s ? e.n | 0 : 1, t: e.t || 0 };
+            if (a) { o.n += a.n; o.t = a.t; o.m = a.m === '*' || o.m === '*' ? '*' : (o.m || []).concat((a.m || []).filter(function (x) { return (o.m || []).indexOf(x) < 0; })); o.u = o.u && a.u ? o.u.filter(function (r) { return a.u.indexOf(r) >= 0; }) : o.u || a.u; }   // used already, before the list was read
+            h.o = o;
         };
         var ship = fetch(_PB_URL + (typeof window._ewPbVer === 'string' ? window._ewPbVer : ''), { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (J) {
             if (!J || J.v !== 1) return;
             for (var h in J.codes) if (B.codes[h] === undefined) B.codes[h] = J.codes[h];
-            for (var k in J.pipes) { var e = J.pipes[k]; if (B.codes[e.d.v.module] === undefined) continue; B.shipped++; add(k, e); }
+            for (var k in J.pipes) { var e = J.pipes[k]; if (B.codes[e.d.v.module] === undefined) continue; B.shipped++; ship1(k, e); }
         }).catch(function () {});
         var own = new Promise(function (done) {
             var rq; try { rq = indexedDB.open('ew_pipebook', 1); } catch (e) { done(); return; }
@@ -66143,7 +66148,7 @@ const ThreeRenderer = (function () {
                     };
                     tx.oncomplete = function () {
                         for (var h in C) { B.codeKept[h] = 1; if (B.codes[h] === undefined) B.codes[h] = C[h]; }
-                        P.forEach(function (x) { B.learned++; add(x[0], x[1]); });
+                        P.forEach(function (x) { B.learned++; own1(x[0], x[1]); });
                         done();
                     };
                     tx.onerror = tx.onabort = function () { done(); };
@@ -66158,30 +66163,45 @@ const ThreeRenderer = (function () {
         try {
             var tx = B.db.transaction(['code', 'pipe'], 'readwrite'), cs = tx.objectStore('code'), ps = tx.objectStore('pipe');
             var kc = function (h) { if (h && !B.codeKept[h] && B.codes[h] !== undefined) { B.codeKept[h] = 1; cs.put(B.codes[h], h); } };
-            for (var k in D) { var e = B.book[k]; if (!e) continue; kc(e.d.v.module); if (e.d.f) kc(e.d.f.module); ps.put(e, k); }
+            for (var k in D) { var e = B.book[k], o = e && e.o; if (!o) continue; kc(e.d.v.module); if (e.d.f) kc(e.d.f.module); ps.put({ d: e.d, m: o.m, u: o.u, n: o.n, t: o.t, s: 1 }, k); }
         } catch (e) {}
     }
     function _pbArm(ms) { if (_pBook.timer) return; _pBook.timer = setTimeout(function () { _pBook.timer = 0; _pbSave(); }, ms); }
-    /* does this pipeline belong to the match (or the room) about to start? */
-    /* how surely a match / a room asks for it: 3 = this map's or these units' own, 2 = nearly every match had it, 1 = a few had it, 0 = not here */
-    function _pbFits(e, w) {
-        if (!e.m || e.m === '*') return 2;
-        if (e.m.indexOf(w.m) >= 0) return 3;
-        if (!e.u || !e.u.length || !w.u) return e.m.length > 1 ? 1 : 0;           // another map's own piece; met on a few maps: maybe
-        return e.u.some(function (r) { return w.u.indexOf(r) >= 0; }) ? 3 : 0;    // a unit's look, wherever it was met
+    /* THE SUREST FIRST (2026-12-24, his rows 537-568): his matches WANTED 447-464 and the card's 20 s made 129-133 of them, then 70-93 were
+       made in play; the visit whose title stood long enough for all of them had 31. Not one was missing for want of being known: the time
+       went to the wrong ones. Everything once met on this map counted as the map's own, also the looks of the ten units of some
+       other match there. So each is given its ODDS, 0..1, that this match (or room) asks for it, and they are made in that order:
+       · met with some units: how many of those are here now (one unit's own look says all, one match's ten little);
+       · the shipped list knows everybody who brought it on (.s) and every map: one of them here .9, half of that on another map;
+       · met on this map: with nobody in particular .9; by this browser, once, with ten others: .45 (two recorded matches on one map with
+         no unit in common shared that much); more often, some one unit's: only when that unit is here;
+       · else on how many of the shipped list's matches, or of this browser's visits, it was used; a third of that when this browser has
+         fought on this map before and never met it here (a map's fog and light make its own version of every effect).
+       w null (the title, nobody chosen yet): this browser's own first, by how often, then the shipped ones by how often. */
+    function _pbOdds(e, w, N) {
+        var o = e.o, p = 0, sh = N.ship ? (e.n | 0) / N.ship : 0, own = o && N.own ? o.n / N.own : 0;
+        if (!w) return o ? .5 + own / 2 : sh / 2;
+        var met = function (x) { return !!x.m && x.m !== '*' && x.m.indexOf(w.m) >= 0; };
+        var here = function (x) { return x.u.filter(function (r) { return w.u.indexOf(r) >= 0; }).length / x.u.length; };
+        var theirs = function (x) { return !!(w.u && x.u && x.u.length); };   // some units' own (a walked room has no units: its map alone tells)
+        if (e.n && e.s) p = Math.max(met(e) || !N.map ? sh : sh * .35, (e.s.some(function (r) { return w.u && w.u.indexOf(r) >= 0; }) ? .9 : e.s.length > 2 ? .4 : 0) * (met(e) || !N.map ? 1 : .5));
+        else if (e.n) p = Math.max(N.here && !(o && (met(o) || o.m === '*')) ? sh * .35 : sh, .9 * (theirs(e) ? here(e) : met(e) ? 1 : 0));
+        if (o) p = Math.max(p, theirs(o) ? Math.max(here(o), met(o) && o.u.length > 5 ? .45 : 0) : met(o) ? .9 : 0, o.n > 1 && (met(o) || o.m === '*') ? own : 0);
+        return p;
     }
-    /* line up what is not made yet: for a match / a room only what fits it, the surest first (the card waits for those and not for
-       the maybes, which come after them), on the title everything, the most used first. -> what the card waits for */
+    /* line up what is not made yet, the likeliest first. -> what the card waits for (_PB_WAIT and up; the rest comes after, nothing waits) */
     function _pbQueue(w) {
-        var B = _pBook, L = [], F = {};
-        for (var k in B.book) {
-            var e = B.book[k], f = w ? _pbFits(e, w) : 2;
-            if (!f || B.pipes[k] || B.fly[k] || e.bad || B.codes[e.d.v.module] === undefined || (e.d.f && B.codes[e.d.f.module] === undefined)) continue;
-            F[k] = f; L.push(k);
+        var B = _pBook, L = [], F = {}, N = { ship: 0, own: 0, here: 0, map: 0 }, k, e;
+        for (k in B.book) { e = B.book[k]; N.ship = Math.max(N.ship, e.n | 0); if (w && e.s && e.m && e.m.indexOf(w.m) >= 0) N.map = 1; if (e.o) { N.own = Math.max(N.own, e.o.n); if (w && e.o.m && e.o.m.indexOf(w.m) >= 0) N.here = 1; } }
+        for (k in B.book) {
+            e = B.book[k];
+            if (B.pipes[k] || B.fly[k] || e.bad || B.codes[e.d.v.module] === undefined || (e.d.f && B.codes[e.d.f.module] === undefined)) continue;
+            F[k] = _pbOdds(e, w, N); L.push(k);
         }
-        L.sort(function (a, b) { return F[b] - F[a] || (B.book[b].n | 0) - (B.book[a].n | 0); });
+        var t = function (k) { var o = B.book[k].o; return o ? o.t : 0; };
+        L.sort(function (a, b) { return F[b] - F[a] || t(b) - t(a); });
         B.q = L; _pbPump();
-        return L.filter(function (k) { return F[k] > 1; });
+        return L.filter(function (k) { return F[k] >= _PB_WAIT; });
     }
     function _pbPump() {
         var B = _pBook;
@@ -66214,7 +66234,7 @@ const ThreeRenderer = (function () {
         var B = _pBook;
         if (cmd === 'export') {
             var J = { v: 1, codes: {}, pipes: {} };
-            for (var k in B.used) { var e = B.book[k]; J.pipes[k] = { d: e.d, m: e.m, u: e.u, n: 1 }; J.codes[e.d.v.module] = B.codes[e.d.v.module]; if (e.d.f) J.codes[e.d.f.module] = B.codes[e.d.f.module]; }
+            for (var k in B.used) { var e = B.book[k], o = e.o || {}; J.pipes[k] = { d: e.d, m: o.m, u: o.u, s: o.s, n: 1 }; J.codes[e.d.v.module] = B.codes[e.d.v.module]; if (e.d.f) J.codes[e.d.f.module] = B.codes[e.d.f.module]; }
             return J;
         }
         return { on: B.on, book: Object.keys(B.book).length, shipped: B.shipped, learned: B.learned, made: Object.keys(B.pipes).length, asked: B.asked, handedOver: B.hit, warmed: B.warmed, failed: B.bad,
