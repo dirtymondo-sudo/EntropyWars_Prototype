@@ -114542,7 +114542,7 @@ const ThreeRenderer = (function () {
             var g = new THREE.BufferGeometry();
             g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
             g.computeVertexNormals();
-            var m = _hqMat('ice_1', 1, 1, { color: 0xffffff, shininess: shin, specular: 0x88aacc }); m.vertexColors = true; m.flatShading = true; m.emissive = new THREE.Color(emis); m.needsUpdate = true;   /* ice is never grey in its own shade: the shadow side stays blue-white */
+            var m = _hqMat('ice_1', 1, 1, { color: 0xffffff, shininess: shin, specular: 0x88aacc }); m.vertexColors = true; m.emissive = new THREE.Color(emis); m.needsUpdate = true;   /* no flatShading: the triangles share no corners, so computeVertexNormals is flat already, and in WebGPU the flag drew the bergs black (2026-12-24) */   /* ice is never grey in its own shade: the shadow side stays blue-white */
             var me = new THREE.Mesh(g, m); me.frustumCulled = false; me.name = 'hq_edge_ice'; grp.add(me); return me;
         };
         E.ice = [mk(P, UV, C, 12, 0x566b7e), mk(BP, BUV, BC, 40, 0x5d7c96)];

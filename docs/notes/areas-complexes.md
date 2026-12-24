@@ -16844,4 +16844,6 @@ Plan page https://claude.ai/artifact/DFCpbzouaeDkPzip92og18; files, concepts and
 - **HOW IT KEEPS TO THE SQUARES**: every solid thing fills whole squares and curves only show inside or over them. The cliff is `cove_cliff_face` / `_stack` stood along a smoothed line that cuts the
   squares' corners; turf (`cov:cap:*`, convex plates cut on that line) is laid over the edge squares up to the rock rim. The floes' jagged edges are plates that lean out over the water.
 - **THE KIT**: `bake-cove-kit.py` (models-assets.md "THE COVE KIT"); it also writes `docs/areas/beach/cove-kit.json` (which squares the bergs and the bow cover).
+- **MEMORY + THE BLACK BERGS** (Firefox WebGPU, cloud, pictures on the card): Frozen Sea 314 MB (was 248), Cove 407 MB (was 306). The pack ice's far bergs (`_hqEdgeIce`, Antarctica too) drew BLACK in WebGPU
+  only: `material.flatShading` on a mesh with its own flat normals. The flag is gone; a new mesh with unshared corners needs `computeVertexNormals()` and nothing else.
 - Doors: the four boats and the trail to the North Pole keep their ids; their ends moved (`volcano_frozen` b, `frozen_camelot` a, `camelot_cove` b, `cove_antarctica` a). Residents, finds and natives as before.
