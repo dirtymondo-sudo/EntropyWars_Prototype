@@ -255,19 +255,9 @@
   "nz": 36,
   "h0": -3.55,
   "hs": 0.25,
-  "v": "c2a8737424",
-  "bytes": 2162,
+  "v": "5bfe743b1c",
+  "bytes": 2165,
   "s": "0.9"
- },
- "site_prebuilt_gobekli_ow_bugs": {
-  "id": "site_prebuilt_gobekli_ow_bugs",
-  "nx": 84,
-  "nz": 60,
-  "h0": -0.83,
-  "hs": 0.25,
-  "v": "0b9ea2feb9",
-  "bytes": 1677,
-  "s": "1.3"
  },
  "site_prebuilt_gobekli_ow_babel": {
   "id": "site_prebuilt_gobekli_ow_babel",

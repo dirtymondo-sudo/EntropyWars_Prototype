@@ -10002,21 +10002,54 @@ const ThreeRenderer = (function () {
     /* THE SMALL PLANTS SWAY (2026-11-27, the foliage pass): the flora field's ferns, flowers and kit tufts stood stock still beside grass
        that moves. The old tufts' wind (above) on any material: a corner's `aBend` (its travel at the top of the plant, the mesh's own units,
        0 at the root) x two sines phased by where it stands. Vertex shader only, no draw call; the WebGPU twin is _ewNodeSway 'grass'. */
+    /* G33 THE SUN THROUGH THE BLADES (2026-12-24, from mondo's Invasion Day plant shader, plant-material.ts "Leaves between the eye and the sun light
+       up from behind"): a blade, a petal or a leaf that stands between the eye and the sun is lit through. Nothing turns and nothing is on a timer:
+       only the colour reads how far the view looks sunward. One uniform pair for every plant: d = the way to the sun (its height taken x flat, so
+       ground plants seen level catch it too), w = its strength (the sun's own; 0 by night, indoors, on Low grass); no light, no pass, no draw.
+       tint = what comes through (yellow green), grass / plant / leaf = how much, tight = how near the sun's side it starts. Off: EW_NO_SUN_THROUGH */
+    var GR_SUN = { flat: 0.40, tight: 2.5, tint: [1.25, 1.05, 0.22], grass: 1.0, plant: 0.45, leaf: 0.8, i: [0.20, 0.55] };
+    var _grSunU = { value: new THREE.Vector4(0, 1, 0, 0) }, _grSunC = { value: new THREE.Vector3(1.25, 1.05, 0.22) };
+    try { window.EW_GR_SUN = GR_SUN; window._ewGrSunU = _grSunU; } catch (e) {}
+    /* the GLSL: a corner's extra light, x its colour (k = how thin the plant is there, 0 at the root) */
+    var _GR_SUN_PARS = 'uniform vec4 uGrSun;\nuniform vec3 uGrSunC;\nvec3 grSun( vec3 wp, float k ) { return 1.0 + uGrSunC * ( pow( max( dot( normalize( wp - cameraPosition ), uGrSun.xyz ), 0.0 ), ' + GR_SUN.tight.toFixed(2) + ' ) * uGrSun.w * k ); }\n';
+    function _grSunBind(sh) { sh.uniforms.uGrSun = _grSunU; sh.uniforms.uGrSunC = _grSunC; }
+    /* the same in nodes; wp = a world position node */
+    function _grSunNode(T, wp, k) {
+        var U = _ewNodeRef(_grSunU), C = _ewNodeRef(_grSunC);
+        return C.mul(T.pow(T.max(T.dot(T.normalize(wp.sub(T.cameraPosition)), U.xyz), 0), GR_SUN.tight).mul(U.w).mul(k)).add(1);
+    }
+    /* once a frame, three numbers: the walk's key light, or the fight's sun */
+    function _grSunTick() {
+        var w = 0, dir = null, col = null, it = 0, H = _hq, off = false; try { off = !!window.EW_NO_SUN_THROUGH; } catch (e) {}
+        if (!off && _ggLevel !== 'low') {
+            if (H) { if (H.keyLight && H.room && !_hqEnclosed(H.room)) { dir = H.keyDir || H.keyLight.position; col = H.keyLight.color; it = H.keyLight.intensity; } }
+            else {
+                var FL = null; try { FL = (typeof ThreePost !== 'undefined' && ThreePost.getFieldLight) ? ThreePost.getFieldLight() : null; } catch (e) {}
+                if (FL && FL.sun && FL.sun.dir) { _grSunV.set(FL.sun.dir[0], FL.sun.dir[1], FL.sun.dir[2]); dir = _grSunV; col = _grSunCol.setHex(FL.sun.color != null ? FL.sun.color : 0xffffff); it = +FL.sun.intensity || 0; }
+            }
+            if (dir && col && col.r >= col.b) w = Math.max(0, Math.min(1, (it - GR_SUN.i[0]) / (GR_SUN.i[1] - GR_SUN.i[0])));   // (the moon's key is blue: nothing glows by night)
+        }
+        if (w > 0) { var y = Math.max(0, dir.y) * GR_SUN.flat, L = Math.hypot(dir.x, y, dir.z) || 1; if (Math.hypot(dir.x, dir.z) < 1e-4) w = 0; else _grSunU.value.set(dir.x / L, y / L, dir.z / L, w); }
+        if (!(w > 0)) _grSunU.value.w = 0;
+        _grSunC.value.set(GR_SUN.tint[0], GR_SUN.tint[1], GR_SUN.tint[2]);
+    }
+    var _grSunV = new THREE.Vector3(), _grSunCol = new THREE.Color();
     var FLORA_SWAY = { k: 0.055, cap: 1.1 };   // travel = k x height x min(height, cap), metres
     function _ewBendHook(mat) {
         mat.onBeforeCompile = function (shader) {
-            shader.uniforms.uEwGrassT = _grassWindTime;
+            shader.uniforms.uEwGrassT = _grassWindTime; _grSunBind(shader);
             shader.vertexShader = shader.vertexShader
-                .replace('#include <common>', '#include <common>\nuniform float uEwGrassT;\nattribute float aBend;')
+                .replace('#include <common>', '#include <common>\nuniform float uEwGrassT;\nattribute float aBend;\n' + _GR_SUN_PARS)
                 .replace('#include <begin_vertex>', '#include <begin_vertex>\n' +
                     'vec4 ewGp = modelMatrix * vec4( position, 1.0 );\n' +
                     'float ewPh = ewGp.x * 0.013 + ewGp.z * 0.021;\n' +
                     'float ewSw = sin( uEwGrassT * 1.6 + ewPh ) * 0.65 + sin( uEwGrassT * 3.3 + ewPh * 2.7 + 1.57 ) * 0.35;\n' +
                     'transformed.x += ewSw * aBend;\n' +
-                    'transformed.z += ( sin( uEwGrassT * 1.1 + ewPh * 1.7 + 0.8 ) * 0.6 + sin( uEwGrassT * 2.6 + ewPh ) * 0.4 ) * 0.6 * aBend;');
+                    'transformed.z += ( sin( uEwGrassT * 1.1 + ewPh * 1.7 + 0.8 ) * 0.6 + sin( uEwGrassT * 2.6 + ewPh ) * 0.4 ) * 0.6 * aBend;\n' +
+                    '#ifdef USE_COLOR\nvColor.rgb *= grSun( ewGp.xyz, ' + GR_SUN.plant.toFixed(2) + ' * smoothstep( 0.0, 0.5, aBend ) );\n#endif');
         };
-        mat.customProgramCacheKey = function () { return 'ew_bend_wind'; };
-        _ewNodeTag(mat, { k: 'grass' });
+        mat.customProgramCacheKey = function () { return 'ew_bend_wind2'; };
+        _ewNodeTag(mat, { k: 'grass', sun: GR_SUN.plant });
         return mat;
     }
     /* ══ THE GRASS FIELD (2026-11-12, mondo: "try implementing some more stylistic grass. AAA game like genshin impact", after
@@ -10155,10 +10188,10 @@ const ThreeRenderer = (function () {
                   uGgF: (G.fade && G.fade.f) || { value: new THREE.Vector4(0, 0, 1, 1) }, uGgD: (G.fade && G.fade.d) || { value: new THREE.Vector4(-2, -1, 1e20, 2e20) },
                   uGgP: (G.fade && G.fade.p) || { value: new THREE.Vector4(-2, -1, 0, 0) } };   // G17 THE WALKER: the grass bows down and away within x..y of uGgF.xy, z = how far
         m.onBeforeCompile = function (shader) {
-            shader.uniforms.uGgM = _ggMaskU;
+            shader.uniforms.uGgM = _ggMaskU; _grSunBind(shader);
             shader.uniforms.uGgT = U.uGgT; shader.uniforms.uGgPress = U.uGgPress; shader.uniforms.uGgB = U.uGgB; shader.uniforms.uGgW = U.uGgW; shader.uniforms.uGgF = U.uGgF; shader.uniforms.uGgD = U.uGgD; shader.uniforms.uGgP = U.uGgP;
             shader.vertexShader = shader.vertexShader
-                .replace('#include <common>', '#include <common>\nattribute vec4 aGg;\nuniform float uGgT;\nuniform sampler2D uGgPress;\nuniform vec4 uGgB;\nuniform vec2 uGgW;\nuniform vec4 uGgF;\nuniform vec4 uGgD;\nuniform vec4 uGgP;\nvarying float vGgZ;')
+                .replace('#include <common>', '#include <common>\nattribute vec4 aGg;\nuniform float uGgT;\nuniform sampler2D uGgPress;\nuniform vec4 uGgB;\nuniform vec2 uGgW;\nuniform vec4 uGgF;\nuniform vec4 uGgD;\nuniform vec4 uGgP;\nvarying float vGgZ;\n' + _GR_SUN_PARS)
                 .replace('#include <project_vertex>', '#include <project_vertex>\nvGgZ = -mvPosition.z;')
                 .replace('#include <begin_vertex>', '#include <begin_vertex>\n' +
                     'float ggD = distance( aGg.xy, uGgF.xy );\n' +
@@ -10175,13 +10208,14 @@ const ThreeRenderer = (function () {
                     'float ggB = ( 0.15 + 0.85 * ggG + ggF ) * uGgB.z * aGg.z * aGg.w * ( 1.0 - ggPr ) * ggS;\n' +
                     'transformed.x += 0.86 * ggB; transformed.z += 0.50 * ggB;\n' +
                     'transformed.y -= aGg.z * ggPr * 0.86 * ggS + ggB * 0.30 * aGg.w;\n' +
-                    'vColor.rgb *= 1.0 + uGgB.w * ggG * aGg.w * ( 1.0 - ggPr );');
+                    'vColor.rgb *= 1.0 + uGgB.w * ggG * aGg.w * ( 1.0 - ggPr );\n' +
+                    'vColor.rgb *= grSun( ( modelMatrix * vec4( transformed, 1.0 ) ).xyz, ' + GR_SUN.grass.toFixed(2) + ' * aGg.w * ( 1.0 - ggPr ) );');   // G33 THE SUN THROUGH THE BLADES
             shader.fragmentShader = shader.fragmentShader
                 .replace('#include <common>', '#include <common>\nuniform vec3 uGgM;\nvarying float vGgZ;')
                 .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal = normalize( ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz );')
                 .replace('#include <dithering_fragment>', '#include <dithering_fragment>\nif ( uGgM.x > 0.5 ) { float ggZ = clamp( log2( 1.0 + max( vGgZ, 0.0 ) ) / 20.0, 0.0, 1.0 ) * 255.0; gl_FragColor = vec4( 0.0, floor( ggZ ) / 255.0, fract( ggZ ), 1.0 ); }');   // THE GRASS TAKES NO INK: the style mask's draw
         };
-        m.customProgramCacheKey = function () { return 'ew_ggrass6'; };
+        m.customProgramCacheKey = function () { return 'ew_ggrass7'; };
         _ewNodeTag(m, { k: 'ggrass', press: G.press, inv: G.inv, right: G.right || _ggRightU, fade: G.fade || null });   // the WebGPU twin: _ewNodeGGrass
         return m;
     }
@@ -10628,6 +10662,10 @@ const ThreeRenderer = (function () {
         sink: 0.07, base: [1.0, 0.55],   // (11-27: the foot is the ground's own colour, not darker; 0.90 / 0.50 before)
         /* G17 THE WALKER: the grass bows down and away round the walker's feet (shader; r0..r1 m, down = how far it lies), so he reads */
         walker: { r0: 0.7, r1: 2.0, down: 0.55 },
+        /* G35 MOWN AND WILD (2026-12-24, from Invasion Day's verges): in a climate with `mown: m` the grass within m metres of a path or a painted road is a
+           kept verge: full cover, short (h), one height (even = how much of the clumps' own heights is lost), a lighter green; its line wanders by `wander` m
+           over `wanderM`; then over `ramp` m it steps up to the wild grass, `wild` x its height. The cover is never thinned (a bare verge reads as scratches) */
+        mown: { h: 0.36, even: 0.8, tint: [1.10, 1.07, 0.92], wander: 0.7, wanderM: 5, ramp: 1.1, wild: 1.22 },
         /* G19 THE LITTER (mondo's critique, "the forest floor is missing an intermediate layer": fallen leaves, twigs, moss at roots,
            contact darkening): soft-edged ground patches of the game's own leaf-litter sheet (leaves_5: leaves + twigs), never a tall mesh.
            Each is a 3 x 3 sheet that hugs the ground, cut out by one made mask (ragged blob), tinted per patch. rate = patches per m² on the
@@ -10684,6 +10722,41 @@ const ThreeRenderer = (function () {
         o.r = (1 + (sh[0] - 1) * shadeK) * (1 + (su[0] - 1) * sunK) * (1 + (F[0] - 1) * fl) * k;
         o.g = (1 + (sh[1] - 1) * shadeK) * (1 + (su[1] - 1) * sunK) * (1 + (F[1] - 1) * fl) * k;
         o.b = (1 + (sh[2] - 1) * shadeK) * (1 + (su[2] - 1) * sunK) * (1 + (F[2] - 1) * fl) * k;
+        return o;
+    }
+    /* G35: how far (m) every lattice node lies from the nearest ground that grows no blade (a painted road, a path, paving): read once a room, the
+       first time a cell asks; two sweeps over the lattice. Same for the grass and the flowers of a room (kept on its info) */
+    function _grRoadField(info) {
+        if (info._ewRoadD !== undefined) return info._ewRoadD;
+        var F = null, PT = info.paint, nx = info.nx, nz = info.nz, r = info.res, i, j, k;
+        try {
+            if (PT) {
+                var ok = PT.pal.map(function (p) { return !!_ggPalette(p); }), fl = !!_ggPalette(info.floor), a = r, b = r * 1.4142;
+                F = new Float32Array(nx * nz);
+                for (k = 0; k < F.length; k++) F[k] = (PT.P[k] ? ok[PT.P[k] - 1] : fl) ? 99 : 0;
+                for (j = 1; j < nz - 1; j++) for (i = 1; i < nx - 1; i++) { k = j * nx + i; if (F[k]) F[k] = Math.min(F[k], F[k - 1] + a, F[k - nx] + a, F[k - nx - 1] + b, F[k - nx + 1] + b); }
+                for (j = nz - 2; j > 0; j--) for (i = nx - 2; i > 0; i--) { k = j * nx + i; if (F[k]) F[k] = Math.min(F[k], F[k + 1] + a, F[k + nx] + a, F[k + nx + 1] + b, F[k + nx - 1] + b); }
+            }
+        } catch (e) { F = null; }
+        try { Object.defineProperty(info, '_ewRoadD', { value: F, enumerable: false, configurable: true }); } catch (e) {}
+        return F;
+    }
+    /* G35 at a spot: 0 = the kept verge, 1 = the wild grass (pathE = metres past the nearest path row's edge, nk = the lattice node) */
+    function _grWildAt(info, x, z, nk, pathE, m) {
+        var MW = GROUND_RULES.mown, F = _grRoadField(info), d = Math.min(pathE, F ? F[nk] : 99); if (d >= m + MW.wander + MW.ramp) return 1;
+        var t = (d - m - (_ewSmoothNoise(x / MW.wanderM + 13.1, z / MW.wanderM + 4.7) * 2 - 1) * MW.wander) / MW.ramp; t = t < 0 ? 0 : t > 1 ? 1 : t; return t * t * (3 - 2 * t);
+    }
+    /* G34 THE DRIFTS at a spot: { k = how thick the drift stands here 0..1, i = which kind, o = the odd one out } (o is reused). The country is cut into uneven
+       patches `m` metres wide; `share` of them carry one kind of flower each, thick in the middle and ragged at the rim */
+    var _grDriftO = { k: 0, i: 0, h: 0 };
+    function _grDriftAt(D, x, z, seed) {
+        var o = _grDriftO, M = D.m, wx = x + (_ewSmoothNoise(x / 6 + 3.3, z / 6 + 9.9) - 0.5) * M * 0.7, wz = z + (_ewSmoothNoise(x / 6 + 21.7, z / 6 + 5.1) - 0.5) * M * 0.7, gx = Math.floor(wx / M), gz = Math.floor(wz / M); o.k = 0;
+        for (var dz = -1; dz <= 1; dz++) for (var dx = -1; dx <= 1; dx++) {
+            var cx = gx + dx, cz = gz + dz, h1 = _ewValHash(cx * 2.13 + seed, cz * 1.71 + 3.3); if (h1 >= D.share) continue;
+            var h2 = _ewValHash(cx * 1.37 + 7.1, cz * 2.93 + seed), h3 = _ewValHash(cx * 3.11 + 1.7, cz * 1.19 + 8.3), R = M * (0.45 + 0.4 * h3), asp = 1.25 + 0.7 * h2, an = h3 * 3.1416, co = Math.cos(an), si = Math.sin(an);
+            var ex = wx - (cx + 0.25 + 0.5 * h2) * M, ez = wz - (cz + 0.25 + 0.5 * h3) * M, u = (ex * co + ez * si) / asp, v = -ex * si + ez * co, k = 1 - Math.hypot(u, v) / R;
+            if (k > o.k) { o.k = k; o.h = (h1 / D.share + h2) % 1; }
+        }
         return o;
     }
     var _grLightO = { r: 1, g: 1, b: 1 };
@@ -10830,9 +10903,9 @@ const ThreeRenderer = (function () {
         J.bx = bx;
         /* the paths: a path whose grown box (the tuft's own 3 m test) misses the cell is never read; of the others, the segments within
            half the width + the reach the rules read (on the path: 0.15 m; beside it: GROUND_RULES.path.m) */
-        var pth = [], reach = Math.max(0.15, (S.gr && GR.path) ? GR.path.m : 0) + 0.5;
+        var pth = [], reach = Math.max(0.15, (S.gr && GR.path) ? GR.path.m : 0, (S.gr && S.mown) ? 5 : 0) + 0.5;
         for (i = 0; i < S.paths.length; i++) {
-            var PP = S.paths[i]; if (out(PP.x0, PP.z0, PP.x1, PP.z1, 3)) continue;
+            var PP = S.paths[i]; if (out(PP.x0, PP.z0, PP.x1, PP.z1, 5)) continue;
             var pts = PP.pts, sg = [], m = PP.w / 2 + reach;
             for (k = 0; k + 1 < pts.length; k++) { var a0 = pts[k], a1 = pts[k + 1]; if (!out(Math.min(a0[0], a1[0]), Math.min(a0[1], a1[1]), Math.max(a0[0], a1[0]), Math.max(a0[1], a1[1]), m)) sg.push(a0[0], a0[1], a1[0], a1[1]); }
             pth.push({ x0: PP.x0, x1: PP.x1, z0: PP.z0, z1: PP.z1, w: PP.w, sg: sg });
@@ -10900,12 +10973,12 @@ const ThreeRenderer = (function () {
                 if (hqTerrainSlope(info, xm, zm) > HQ_GRASS.steep) continue;
             }
             var pathE = Infinity;   // G13: how far past the nearest path's edge (m)
-            if (PTH) { var onP = false; for (var pq = 0; pq < PTH.length; pq++) { var PP = PTH[pq]; if (xm > PP.x0 - 3 && xm < PP.x1 + 3 && zm > PP.z0 - 3 && zm < PP.z1 + 3) { var pe = _hqGrassSegD(xm, zm, PP.sg) - PP.w / 2; if (pe < 0.15) { onP = true; break; } if (pe < pathE) pathE = pe; } } if (onP) continue; }   // never on a path (the flora field's rule); THE CELL IN SLICES: the cell's own segments
+            if (PTH) { var onP = false; for (var pq = 0; pq < PTH.length; pq++) { var PP = PTH[pq]; if (xm > PP.x0 - 5 && xm < PP.x1 + 5 && zm > PP.z0 - 5 && zm < PP.z1 + 5) { var pe = _hqGrassSegD(xm, zm, PP.sg) - PP.w / 2; if (pe < 0.15) { onP = true; break; } if (pe < pathE) pathE = pe; } } if (onP) continue; }   // never on a path (the flora field's rule); THE CELL IN SLICES: the cell's own segments
             else if (S.paths.length) { var onP0 = false; for (var pq0 = 0; pq0 < S.paths.length; pq0++) { var PP0 = S.paths[pq0]; if (xm > PP0.x0 - 3 && xm < PP0.x1 + 3 && zm > PP0.z0 - 3 && zm < PP0.z1 + 3) { var pe0 = _hqTPolyDist(xm, zm, PP0.pts).d - PP0.w / 2; if (pe0 < 0.15) { onP0 = true; break; } if (pe0 < pathE) pathE = pe0; } } if (onP0) continue; }
-            var cK = 1, cD = 0, cCv = 1;
+            var cK = 1, cD = 0, cCv = 1, wildK = -1;
             if (S.rid && typeof zoneFloraAt === 'function') {   // the climate's grass: its height (a mown city lawn, the fairy wood's low sward) and its dry share (ZONE_FLORA climates grassH / grassDry)
                 var ck7 = Math.floor(xm / 7) + ',' + Math.floor(zm / 7), CL = S.clim[ck7]; if (CL === undefined) { try { CL = S.clim[ck7] = zoneFloraAt(S.rid, xm, zm) || null; } catch (e7) { CL = S.clim[ck7] = null; } }
-                if (CL) { cK = CL.grassH || 1; cD = CL.grassDry || 0; cCv = (CL.cover != null) ? CL.cover : 1; }
+                if (CL) { cK = CL.grassH || 1; cD = CL.grassDry || 0; cCv = (CL.cover != null) ? CL.cover : 1; if (CL.mown > 0 && GRo && !EP && !onMass && S.mown) wildK = _grWildAt(info, xm, zm, nk, pathE, CL.mown); }
             }
             var shadeK = 0, sunK = 0, pathK = 0;
             if (GRo) {   // THE GROUND RULES (G1-G4): the clump, the patch, the bare blobs, the edges
@@ -10918,13 +10991,15 @@ const ThreeRenderer = (function () {
                 }
                 if (onMass) { bias += CA.edgeBias; shadeK = Math.max(shadeK, 0.7); sunK = 0; }
                 var ndRaw = _grNearRaw(GRo.near, xm, zm), ndB = ndRaw > 2 ? Infinity : ndRaw; if (ndB < 2) bias += CA.nearBias * (1 - Math.max(0, ndB) / 2);   // a stump, a log, a rock: the grass gathers at its foot (one read of the standing things a tuft: ndG below is the same nearest, cut at its own reach)
-                if (pathE < GR.path.m) { pathK = 1 - Math.max(0, pathE) / GR.path.m; bias += GR.path.bias * pathK; }
+                if (pathE < GR.path.m) { pathK = 1 - Math.max(0, pathE) / GR.path.m; bias += GR.path.bias * pathK * (wildK < 0 ? 1 : 0); }
                 if (GRo.marks) for (var mq = 0; mq < GRo.marks.length; mq++) { var MK = GRo.marks[mq], md = Math.hypot(xm - MK[0], zm - MK[1]); if (md < MK[2]) { var mk = 1 - md / MK[2]; bias += GR.mark.bias * Math.min(1, mk * 1.6); } }
                 gO = _grAt(xm, zm, GRo.o, bias * cCv, cCv);
+                if (wildK >= 0 && wildK < 1) gO.keep += (1 - gO.keep) * (1 - wildK);   // G35: a kept verge has no gaps
                 if (r0 > gO.keep) continue;
                 var trod = false, tr = GR.trodM;
                 if (PT) for (var e4 = 0; e4 < 4 && !trod; e4++) { var ex = xm + (e4 === 0 ? tr : e4 === 1 ? -tr : 0), ez = zm + (e4 === 2 ? tr : e4 === 3 ? -tr : 0), ei = Math.round((ex - info.x0) / info.res), ej = Math.round((ez - info.z0) / info.res);
                     if (ei < 1 || ej < 1 || ei >= info.nx - 1 || ej >= info.nz - 1) continue; var es = PT.P[ej * info.nx + ei] ? PT.pal[PT.P[ej * info.nx + ei] - 1] : info.floor, ep = S.pals[es]; if (ep === undefined) ep = S.pals[es] = _ggPalette(es) || null; if (!ep) trod = true; }
+                if (trod && wildK >= 0) trod = false;   // (the verge is short already, and kept)
                 if (trod) { if (r5 > GR.trod[1]) continue; edgeK = GR.trod[0]; }
                 var ndG = ndRaw > GR.edgeM ? Infinity : ndRaw;
                 if (ndG < -0.1) continue;   // inside a standing thing's own footprint (a trunk, a rock, a boardwalk prop): no blade through it
@@ -10936,7 +11011,8 @@ const ThreeRenderer = (function () {
             var clump = _ewValHash(xm / (3.5 * 0.55) + 11.3, zm / (3.5 * 0.55) + 4.7), patch = _ewValHash(xm / (3.5 * C.patchM) + 3.1, zm / (3.5 * C.patchM) + 8.9);
             var pt = Math.min(1, Math.max(0, (patch - 0.3) / 0.4)); pt = pt * pt * (3 - 2 * pt);
             var h = ts * HQ_GRASS.height * R.tall * (C.hMin + (C.hMax - C.hMin) * (0.25 + 0.75 * clump) * (0.55 + 0.45 * r1));
-            if (gO) h *= gO.h * edgeK;
+            if (gO && wildK >= 0) { var MW = GR.mown, hM = (gO.h + (1 - gO.h) * MW.even) * MW.h; h *= hM + (gO.h * MW.wild * edgeK - hM) * wildK; }   // G35 MOWN AND WILD
+            else if (gO) h *= gO.h * edgeK;
             h *= cK;
             var hw = ts * S.width * 0.5 * (0.8 + 0.4 * r2);
             var laz = r4 * Math.PI * 2; if (gO) { var dl = Math.atan2(Math.sin(gO.lean - laz), Math.cos(gO.lean - laz)); laz += dl * GR.clumpLean; }   // G1: a clump leans one way
@@ -10949,6 +11025,7 @@ const ThreeRenderer = (function () {
                 /* G15 THE LIGHT IN THE COLOUR: cool and dark under a crown, warm yellow-green out in the open, each clump its own hue step (per tuft, no new material) */
                 var hu = gO.hue * GR.hue, LO = _grLight(xm, zm, shadeK, sunK, dT, ndB, _grLightO);   // G15 + G18: the crown's shade, its sun flecks, the contact shadow
                 bR = LO.r * (1 + hu * 0.9); bG = LO.g; bB = LO.b * (1 - hu * 1.2);
+                if (wildK >= 0 && wildK < 1) { var mT = GR.mown.tint, mk1 = 1 - wildK; bR *= 1 + (mT[0] - 1) * mk1; bG *= 1 + (mT[1] - 1) * mk1; bB *= 1 + (mT[2] - 1) * mk1; }
                 tipR *= bR; tipG *= bG; tipB *= bB;
                 /* G14 THE SHAPES: which of the six silhouettes this tuft is (the short sward picks the low ones) */
                 if (R.shape.C && GR.forms) { var FS = GR.forms, sh = gO.short > 0.5, tw = 0, fr = r3; for (var fq = 0; fq < FS.length; fq++) tw += sh ? FS[fq].ws : FS[fq].w; fr *= tw; for (fq = 0; fq < FS.length; fq++) { fr -= sh ? FS[fq].ws : FS[fq].w; if (fr < 0) { FM = FS[fq]; break; } } if (!FM) FM = FS[FS.length - 1]; }
@@ -11026,7 +11103,7 @@ const ThreeRenderer = (function () {
             var defs = noRings ? [{ to: LOW ? G0.old.low : G0.old.radiusM, band: 0.01, pad: 5 }] : (GL.rings || G0.rings);
             var autoG = !T.grassField, gPaths = [];   // THE GRASS EVERYWHERE: a room the rule turned on grows a little thinner (autoN) — the triangles stay near the old High
             (H.terrain.paths || []).concat(_hqDeckPaths(T)).forEach(function (p) { if (!p || !p.pts || p.pts.length < 2) return; var a0 = Infinity, a1 = -Infinity, b0 = Infinity, b1 = -Infinity, m = (p.w || 2) / 2 + 0.3; p.pts.forEach(function (q) { if (q[0] < a0) a0 = q[0]; if (q[0] > a1) a1 = q[0]; if (q[1] < b0) b0 = q[1]; if (q[1] > b1) b1 = q[1]; }); gPaths.push({ pts: p.pts, w: p.w || 2, x0: a0 - m, x1: a1 + m, z0: b0 - m, z1: b1 + m }); });
-            S = _hqGG = { H: H, level: _ggLevel, noRings: noRings, info: H.terrain, U: U, N: autoG ? (LOW ? G0.autoN.low : G0.autoN.high) : (GL.perSquare || G0.perSquare), paths: gPaths, clim: {}, rid: H.terrain.roomId,
+            S = _hqGG = { H: H, level: _ggLevel, noRings: noRings, info: H.terrain, U: U, N: autoG ? (LOW ? G0.autoN.low : G0.autoN.high) : (GL.perSquare || G0.perSquare), paths: gPaths, clim: {}, rid: H.terrain.roomId, mown: !window.EW_NO_MOWN,
                 width: (LOW ? GGRASS.low.width : GGRASS.width) * (LOW ? 1 : GGRASS.perTile / G0.perSquare), windK: (CONFIG.tileSize || BASE_TILE) / (3.5 * U),
                 rings: [], pals: {}, boxes: boxes, press: pr.tex, at: 0, born: performance.now(), t0: 0, busy: true, parent: (H.propGroup && H.propGroup.parent) || scene,
                 gr: _grOn() ? { near: _grNearBucket(H.terrain, H.room), trees: _grTreeBucket(H.terrain), marks: _grMarks(H.room), o: {} } : null,   // THE GROUND RULES: the standing things, the trunks, the landmarks, read once
@@ -11262,6 +11339,12 @@ const ThreeRenderer = (function () {
         mesh._ew_cropN = n; S.parent.add(mesh);
         return mesh;
     }
+    /* G34: a drift's flower stands in grass: the triangles that lie wholly in its lowest third are never seen, so they are not drawn (made once a plant) */
+    function _hqPlantTop(P) {
+        var cut = P.h * 0.42, ix = [], used = {}, p = [], uv = [], nv = 0, at = function (i) { if (used[i] === undefined) { used[i] = nv++; p.push(P.p[i * 3], P.p[i * 3 + 1], P.p[i * 3 + 2]); uv.push(P.uv[i * 2], P.uv[i * 2 + 1]); } return used[i]; };
+        for (var t = 0; t + 2 < P.ix.length; t += 3) { var a = P.ix[t], b = P.ix[t + 1], c = P.ix[t + 2]; if (Math.max(P.p[a * 3 + 1], P.p[b * 3 + 1], P.p[c * 3 + 1]) < cut) continue; ix.push(at(a), at(b), at(c)); }
+        return ix.length ? { p: p, uv: uv, ix: ix, nv: nv, h: P.h } : P;
+    }
     /* THE CROP BEDS (2026-12-24, data.js CROP_BEDS): the walked crop fields (`terrain.cropBeds`), rows of cards that sway with the small plants' own
        wind (_ewBendHook, both renderers). A field is cut in chunks; a chunk is one merged mesh, built once when the walker is within `reach`, nearest
        first, a few milliseconds a tick, and it stays until he is well past it. The list of chunks is read once from the room (RULE #1e). */
@@ -11364,6 +11447,7 @@ const ThreeRenderer = (function () {
         if (x0 + cm < info.x0 - eM || z0 + cm < info.z0 - eM || x0 > info.x0 + (info.nx - 1) * info.res + eM || z0 > info.z0 + (info.nz - 1) * info.res + eM) return none;   // wholly off the room's ground
         var seed = ((((cx + 4096) * 73856093) ^ ((cz + 4096) * 19349663)) + S.seed) & 0x7FFFFFFF | 1;
         var rnd = function () { seed = (seed * 1103515245 + 12345) & 0x7FFFFFFF; return ((seed >> 8) & 0xFFFF) / 0xFFFF; };
+        var dseed = (seed ^ 0x5bd1e995) & 0x7FFFFFFF | 1, drnd = function () { dseed = (dseed * 1103515245 + 12345) & 0x7FFFFFFF; return ((dseed >> 8) & 0xFFFF) / 0xFFFF; };   // G34: the drifts' own dice
         var step = F.step, n = Math.max(2, Math.round(cm / step)), PT = info.paint, SC = S.scratch, pos = SC.pos, uvs = SC.uv, idx = SC.ix, cols = SC.col;
         var near = [], q, b; for (q = 0; q < S.paths.length; q++) { var pp = S.paths[q]; if (pp.x1 > x0 - 1 && pp.x0 < x0 + cm + 1 && pp.z1 > z0 - 1 && pp.z0 < z0 + cm + 1) near.push(pp); }
         var v = 0, ii = 0, made = 0, yLo = Infinity, yHi = -Infinity, full = false, SS = S.stoneScratch || null;
@@ -11403,6 +11487,7 @@ const ThreeRenderer = (function () {
             for (q = 0; q < near.length; q++) if (_hqTPolyDist(xm, zm, near[q].pts).d < near[q].w / 2 + 0.25) { inB = true; break; }
             if (inB) continue;
             var gy = EP ? EP.y : hqTerrainHeight(info, xm, zm), gO = S.gr ? _grAt(xm, zm, S.gr.o) : null, nd = -1, fL = null;
+            var dWild = -1, dPe = 99, wildHere = function () { if (!(C.mown > 0) || EP) return 1; for (q = 0; q < near.length; q++) dPe = Math.min(dPe, _hqTPolyDist(xm, zm, near[q].pts).d - near[q].w / 2); return _grWildAt(info, xm, zm, nk, dPe, C.mown); };
             if (LS && !EP && (cls === 'floor' || cls === 'lawn' || cls === 'rough' || cls === 'dirt')) {   // G19 THE LITTER: leaves and twigs on thin ground, in the shade, a dark patch at a trunk's foot
                 var lk = _grLitterK(C);
                 if (lk > 0) {
@@ -11411,6 +11496,7 @@ const ThreeRenderer = (function () {
                     if (dT2 < LT.foot.m && lr < LT.foot.rate) _grLitterPut(LS, info, U, xm, zm, LT.foot.size[0] + (LT.foot.size[1] - LT.foot.size[0]) * ls, la, LT.foot.tint);
                     else {
                         var lp = (gO ? ((gO.bare || 0) * LT.rate.bare + (gO.short || 0) * (1 - (gO.bare || 0)) * LT.rate.short) : LT.rate.short) + (dT2 < 3 ? LT.rate.shade * (1 - dT2 / 3) : 0);
+                        if (S.drifts && C.mown > 0) { if (dWild < 0) dWild = wildHere(); lp *= dWild; }   // G35: a kept verge is raked
                         if (lr < lp * st2 * lk) _grLitterPut(LS, info, U, xm, zm, LT.size[0] + (LT.size[1] - LT.size[0]) * ls, la, LT.tints[Math.floor(rnd() * LT.tints.length) % LT.tints.length]);
                     }
                 }
@@ -11432,11 +11518,19 @@ const ThreeRenderer = (function () {
                     SS.v += RK.nv; SS.i += RK.ix.length; SS.n++;
                 }
             }
-            for (var li = 0; li < layers.length; li++) {
-                var L = layers[li], r0 = rnd(), r1 = rnd(), r2 = rnd(), r3 = rnd();
+            /* G34 THE DRIFTS (its own dice, so everything else stands exactly where it stood): a climate's `drift` = its wildflowers stand in loose patches of one kind (a few of the others among them), over the scattered layers */
+            var DR = (S.drifts && (cls === 'lawn' || cls === 'rough' || cls === 'floor') && layers === C[cls]) ? C.drift : null, dK = 0, dL = null;
+            if (DR) {
+                if (dWild < 0) dWild = wildHere();
+                var dO = _grDriftAt(DR, xm, zm, S.driftSeed); dK = Math.min(1, dO.k * 2.2) * (0.06 + 0.94 * dWild) * S.thin;
+                if (dK > 0) { var dn = DR.kinds, di = Math.floor(dO.h * dn.length) % dn.length; if (drnd() < DR.odd) di = Math.floor(drnd() * dn.length) % dn.length; dL = S.driftL[C.id + di] || (S.driftL[C.id + di] = { mix: [[dn[di], 1]], n: 0, clump: 0, drift: true }); }
+            }
+            for (var li = 0, lN = layers.length + (dL ? 2 : 0); li < lN; li++) {
+                var isD = li >= layers.length, L = isD ? dL : layers[li], rn = isD ? drnd : rnd, r0 = rn(), r1 = rn(), r2 = rn(), r3 = rn();
                 if (L.g && S.grassOn) continue;                    // the room grows the blade grass: no tufts on top of it
                 var p = L.n * step * step * S.thin * fieldK * (L.g ? (F.lushG || 1) : (F.lush || 1));
-                if (gO) p *= L.g ? gO.keep : (0.35 + 0.65 * gO.keep);   // G1 / G3: the clumps' seams and the bare blobs thin the cover (a flower keeps more)
+                if (L.drift) p = dK * DR.n * step * step / 2; else if (DR && !L.g && !L.near) p *= DR.rest;   // (the drifts carry the flowers now: the scatter between them thins)
+                else if (gO) p *= L.g ? gO.keep : (0.35 + 0.65 * gO.keep);   // G1 / G3: the clumps' seams and the bare blobs thin the cover (a flower keeps more)
                 if (L.near && S.gr) {   // G5: grows by standing things (a trunk, a rock, a prop): within nearM it is nearK times as likely, out in the open farK
                     if (nd < 0) nd = _grNearD(S.gr.near, xm, zm, F.near.m);
                     p *= (nd < F.near.m) ? F.near.k : (L.far != null ? L.far : F.near.far);   // a layer's own open-ground share (`far: 0` = never out in the open: S7)
@@ -11447,8 +11541,10 @@ const ThreeRenderer = (function () {
                 var dr = _ewSmoothNoise(xm / 13 + 31.7 * (li + 1), zm / 13 + 7.9 * (li + 1)) * 3.7 + r1 * 0.3; dr = (dr - Math.floor(dr)) * L._tot;
                 var name = L.mix[L.mix.length - 1][0]; for (q = 0; q < L.mix.length; q++) { dr -= L.mix[q][1]; if (dr <= 0) { name = L.mix[q][0]; break; } }
                 var P = S.plants[name]; if (!P) continue;
+                if (L.drift) P = P.top || (P.top = _hqPlantTop(P));
                 if (v + P.nv > SC.maxV || ii + P.ix.length > SC.maxI) { full = true; break; }
                 var sz = F.size[name] || F.size['*'], s = sz[0] + (sz[1] - sz[0]) * r2;
+                if (L.drift) s *= ((DR.sizes && DR.sizes[name]) || DR.size || 1.5) * (0.55 + 0.45 * dWild);   // a wildflower stands over the grass it grows in
                 if (gO && L.g) s *= Math.sqrt(gO.h);   // G1: a clump's tufts stand taller or lower together
                 var an = r3 * Math.PI * 2, co = Math.cos(an) * s, si = Math.sin(an) * s;
                 var ox = xm + (li ? (r1 - 0.5) * 0.7 : 0), oz = zm + (li ? (r2 - 0.5) * 0.7 : 0), pa = P.p, ua = P.uv, k, v3, k3;
@@ -11541,7 +11637,7 @@ const ThreeRenderer = (function () {
             wet = !!(info.fluids && info.fluids.length);   // no water in the room = no bank to look for
             var maxV = 60000, fields = null;
             try { (T.floraFields || []).forEach(function (f) { if (!f || !f.pts || f.pts.length < 3) return; var a0 = Infinity, a1 = -Infinity, b0 = Infinity, b1 = -Infinity; f.pts.forEach(function (q) { if (q[0] < a0) a0 = q[0]; if (q[0] > a1) a1 = q[0]; if (q[1] < b0) b0 = q[1]; if (q[1] > b1) b1 = q[1]; }); (fields = fields || []).push({ pts: f.pts, fade: (f.fade != null) ? f.fade : 4, x0: a0, x1: a1, z0: b0, z1: b1 }); }); } catch (e) { fields = null; }
-            S = _hqFF = { H: H, rid: rid, low: LOW, info: info, U: _hqUnits(), plants: plants, mat: _hqFFMat, cells: new Map(), boxes: boxes, paths: paths, wet: wet, clim: {},
+            S = _hqFF = { H: H, rid: rid, low: LOW, info: info, U: _hqUnits(), plants: plants, mat: _hqFFMat, cells: new Map(), boxes: boxes, paths: paths, wet: wet, clim: {}, drifts: !window.EW_NO_DRIFTS, driftL: {}, driftSeed: 5.5,
                 seed: ((typeof hqHash === 'function') ? hqHash('flora|' + rid) : 7) & 0x3FFFFFFF, reach: LOW ? F.low.reach : F.reach, thin: LOW ? F.low.thin : 1, grassOn: !!(_hqGrassWanted(T, rid) && _ggOn() && !window.EW_NO_HQ_GRASS), beds: (T.cropBeds && T.cropBeds.length && !window.EW_NO_CROP_BEDS) ? T.cropBeds : null,
                 at: 0, busy: true, born: now, filled: false, parent: (H.propGroup && H.propGroup.parent) || scene, crops: (function () { try { return _hqCropSetup(H, info); } catch (eCS) { console.warn('[HQ] the crop fields', eCS); return null; } })(),
                 gr: _grOn() ? { near: _grNearBucket(info, H.room), trees: _grTreeBucket(info), o: {} } : null, fields: fields, stones: stones, stoneMat: _hqStoneMat,
@@ -55483,18 +55579,23 @@ const ThreeRenderer = (function () {
        (÷ the scale of the matrix that draws it — modelMatrix, × instanceMatrix when the tree is one copy of an InstancedMesh), so
        every tree of a kind can share ONE leaf and ONE bark material and the instance pass can batch them (the phase reads the
        copy's own world position, so a batched wood still sways out of step). _ew_windFn marks the hook the instance key accepts. */
-    function _ewWindHook(mat, modelH, ampWorld) {
+    function _ewWindHook(mat, modelH, ampWorld, leaf) {
         mat.onBeforeCompile = function (sh) {
             sh.uniforms.uEwWind = _EW_WIND;
             sh.uniforms.uEwWindH = { value: Math.max(0.001, modelH) };
             sh.uniforms.uEwWindAmp = { value: ampWorld };
             sh.vertexShader = 'uniform float uEwWind; uniform float uEwWindH; uniform float uEwWindAmp;\n' + sh.vertexShader.replace('#include <begin_vertex>',
-                '#include <begin_vertex>\n float ewk = clamp(position.y / uEwWindH, 0.0, 1.0); ewk *= ewk;\n mat4 ewM = modelMatrix;\n#ifdef USE_INSTANCING\n ewM = modelMatrix * instanceMatrix;\n#endif\n vec4 ewp = ewM * vec4(position, 1.0);\n float ewA = uEwWindAmp / max(1e-4, length(ewM[0].xyz));\n float ewph = uEwWind + ewp.x * 0.07 + ewp.z * 0.05;\n transformed.x += (sin(ewph) * 0.7 + sin(ewph * 2.3 + 1.1) * 0.3) * ewk * ewA;\n transformed.z += cos(ewph * 0.8 + 0.6) * ewk * ewA * 0.6;');
+                '#include <begin_vertex>\n float ewk = clamp(position.y / uEwWindH, 0.0, 1.0); ewk *= ewk;\n mat4 ewM = modelMatrix;\n#ifdef USE_INSTANCING\n ewM = modelMatrix * instanceMatrix;\n#endif\n vec4 ewp = ewM * vec4(position, 1.0);\n float ewA = uEwWindAmp / max(1e-4, length(ewM[0].xyz));\n float ewph = uEwWind + ewp.x * 0.07 + ewp.z * 0.05;\n transformed.x += (sin(ewph) * 0.7 + sin(ewph * 2.3 + 1.1) * 0.3) * ewk * ewA;\n transformed.z += cos(ewph * 0.8 + 0.6) * ewk * ewA * 0.6;' + (leaf ? '\n vEwSun = grSun( ewp.xyz, ' + GR_SUN.leaf.toFixed(2) + ' );' : ''));
+            if (leaf) {   // G33 THE SUN THROUGH THE BLADES: the leaves too, never the bark
+                _grSunBind(sh);
+                sh.vertexShader = _GR_SUN_PARS.replace('vec3 grSun(', 'varying vec3 vEwSun;\nvec3 grSun(') + sh.vertexShader;
+                sh.fragmentShader = 'varying vec3 vEwSun;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb *= vEwSun;');
+            }
         };
-        mat.customProgramCacheKey = function () { return 'ewWind2'; };
+        mat.customProgramCacheKey = function () { return leaf ? 'ewWind3L' : 'ewWind2'; };
         mat._ew_wind = true;
         mat._ew_windFn = mat.onBeforeCompile;
-        _ewNodeTag(mat, { k: 'wind', h: Math.max(0.001, modelH), amp: ampWorld });   // WEBGPU W1
+        _ewNodeTag(mat, { k: 'wind', h: Math.max(0.001, modelH), amp: ampWorld, sun: leaf ? GR_SUN.leaf : 0 });   // WEBGPU W1
         return mat;
     }
     /* THE PERF PASS (2026-10-01): the HQ's tree materials, one per (model, leaf file, tint, wind) — every tree used to build its own
@@ -55563,9 +55664,9 @@ const ThreeRenderer = (function () {
                     var nm = (sm && sm.name) || '';
                     if (src._ew_glb) {   // THE RETRO TREE PACK: the file's own card / bark texture, one shared pair per (model, material, tint, wind)
                         var lf = _foliageGlbLeaf(sm);
-                        return shared('R|' + name + '|' + nm + '|' + (tint == null ? '' : tint) + '|' + windAmp, function () { var rm = _foliageGlbMat(sm, (lf || still) ? tint : null); rm._ew_hzNear = true; if (windAmp > 0) _ewWindHook(rm, modelH, lf ? windAmp : windAmp * 0.3); return rm; });
+                        return shared('R|' + name + '|' + nm + '|' + (tint == null ? '' : tint) + '|' + windAmp, function () { var rm = _foliageGlbMat(sm, (lf || still) ? tint : null); rm._ew_hzNear = true; if (windAmp > 0) _ewWindHook(rm, modelH, lf ? windAmp : windAmp * 0.3, lf); return rm; });
                     }
-                    if (nm === 'Tree_Leaves') return shared('L|' + name + '|' + leafFile + '|' + (tint == null ? '' : tint) + '|' + windAmp, function () { var lm = new THREE.MeshLambertMaterial({ map: leaf, side: THREE.DoubleSide }); if (tint != null) lm.color.setHex(tint); lm._ew_hzNear = true; if (windAmp > 0) _ewWindHook(lm, modelH, windAmp); return lm; });
+                    if (nm === 'Tree_Leaves') return shared('L|' + name + '|' + leafFile + '|' + (tint == null ? '' : tint) + '|' + windAmp, function () { var lm = new THREE.MeshLambertMaterial({ map: leaf, side: THREE.DoubleSide }); if (tint != null) lm.color.setHex(tint); lm._ew_hzNear = true; if (windAmp > 0) _ewWindHook(lm, modelH, windAmp, true); return lm; });
                     return shared('B|' + name + '|' + windAmp, function () { var bm = new THREE.MeshLambertMaterial({ map: bark }); bm._ew_hzNear = true; if (windAmp > 0) _ewWindHook(bm, modelH, windAmp * 0.3); return bm; });
                 };
                 n.material = Array.isArray(n.material) ? n.material.map(pick) : pick(n.material);
@@ -63167,7 +63268,8 @@ const ThreeRenderer = (function () {
             return P.add(T.vec3(b.mul(0.86), A.z.mul(pr).mul(0.86).add(b.mul(0.30).mul(A.w)).negate(), b.mul(0.50)));
         })();
         var sh = T.varying(gust().mul(A.w).mul(press().oneMinus()).mul(C.sheen).add(1));
-        _ewNodeDiffuseMul(nm, function () { return sh; });
+        var su = T.varying(_grSunNode(T, T.positionWorld, A.w.mul(press().oneMinus()).mul(GR_SUN.grass)));   // G33 THE SUN THROUGH THE BLADES (the GLSL is grSun)
+        _ewNodeDiffuseMul(nm, function () { return su.mul(sh); });
         nm.normalNode = T.normalize(T.cameraViewMatrix.mul(T.vec4(0, 1, 0, 0)).xyz);
         /* THE GRASS TAKES NO INK: the style mask's draw writes the tuft's view depth (16 bits, green + blue) in place of its colour */
         try {
@@ -63188,6 +63290,7 @@ const ThreeRenderer = (function () {
                 var sz = T.sin(gt.mul(1.1).add(ph.mul(1.7)).add(0.8)).mul(0.6).add(T.sin(gt.mul(2.6).add(ph)).mul(0.4)).mul(0.6);
                 return P.add(T.vec3(sw.mul(bend), 0, sz.mul(bend)));
             })();
+            if (D.sun) { var pSu = T.varying(_grSunNode(T, T.positionWorld, T.smoothstep(0, 0.5, bend).mul(D.sun))); _ewNodeDiffuseMul(nm, function () { return pSu; }); }   // G33
         } else if (D.k === 'wind') {
             var wt = _ewNodeRef(_EW_WIND);
             nm.positionNode = T.Fn(function () {
@@ -63198,6 +63301,7 @@ const ThreeRenderer = (function () {
                 var dz = T.cos(ph.mul(0.8).add(0.6)).mul(k).mul(A).mul(0.6);
                 return P.add(T.vec3(dx, 0, dz));
             })();
+            if (D.sun) { var lSu = T.varying(_grSunNode(T, T.positionWorld, D.sun)); _ewNodeDiffuseMul(nm, function () { return lSu; }); }   // G33
         } else if (D.k === 'flag') {   // THE ZONE FLAGS: the wave + gust on the trees' clock (the GLSL is _hqFlagMat)
             var ft = _ewNodeRef(_EW_WIND), fa = T.attribute('aEwFlag', 'vec2');
             nm.positionNode = T.Fn(function () {
@@ -72102,6 +72206,7 @@ const ThreeRenderer = (function () {
         /* grass wind (vertex shader sway) — freezing the clock stills the field */
         if (!window.EW_DISABLE_GRASS_WIND) _grassWindTime.value = _hlGlobalTime.value;
         else if (typeof window.EW_GRASS_WIND_T === 'number') _grassWindTime.value = window.EW_GRASS_WIND_T;   // stopped clock set by hand (motion proof frames)
+        _grSunTick();   // G33 THE SUN THROUGH THE BLADES
         _ggTick();   // THE GRASS FIELD: the press map
         _updateLavaEmissive();
 
@@ -118816,6 +118921,7 @@ const ThreeRenderer = (function () {
         _lt = _lensMark('tick: crowd near', _lt);
         try { _hqTickAware(now); } catch (e) { if (!H._awWarnedTick) { H._awWarnedTick = true; console.warn('[HQ] the awareness tick', e); } }   // THE AWARENESS + THE MARKS (NPC encounters step 2)
         _lt = _lensMark('tick: awareness + marks', _lt);
+        try { _grSunTick(); } catch (e) {}   // G33 THE SUN THROUGH THE BLADES
         try { _hqGrassTick(); } catch (e) { if (!H._ggWarned) { H._ggWarned = true; console.warn('[HQ] the grass field tick', e); } }   // THE GRASS FIELD IN A WALKED ROOM (2026-11-15)
         try { _hqFloraTick(); } catch (e) { if (!H._ffWarned) { H._ffWarned = true; console.warn('[HQ] the flora field tick', e); } }   // THE FLORA FIELD (2026-11-20): the climate's small plants round the walker
         try { _hqBedsTick(); } catch (e) { if (!H._cbWarned) { H._cbWarned = true; console.warn('[HQ] the crop beds tick', e); } }   // THE CROP BEDS (2026-12-24)

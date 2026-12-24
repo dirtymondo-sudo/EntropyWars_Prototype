@@ -122,5 +122,11 @@ if (t.indexOf('{"id":"bugT"') < 0) { const i = t.indexOf('    {"id":"estT"'), j 
       note: 'the ends of the Valley Road and the Badlands Highway under the bigger city (after-v13.js row 11); bake-map.js allows these and no other' };
   const line = '  "cityOver": ' + JSON.stringify(CO) + ',\n', m = /  "cityOver": .*\n/.exec(t);
   if (m) t = t.replace(m[0], line); else { const i = t.indexOf('  "v": '); if (i < 0) throw new Error('no v line'); t = t.slice(0, i) + line + t.slice(i); } }
+/* 13. BUG COLONY LEFT LEYLINES (2026-12-24, mondo: "i dont like how its in the desert"; on the last step's card: "Yes, move in, remove the desert one"): its nine
+       plots (23..25 x 34..36) are free scrub again and the wild links L14 and L15, which led only to it, are gone. Göbekli Tepe, Babel and Tenochtitlan still join
+       by the Line and the trail below Babel (L16). Its new home is row 12, `bugT`. */
+{ const i = t.indexOf('    {"id":"leyB"'); if (i >= 0) { const j = t.indexOf('\n      ]}', i); if (j < 0) throw new Error('no end of leyB'); let e = j + 9; if (t[e] === ',') e++; t = t.slice(0, i) + t.slice(e + 1); }
+  ['L14', 'L15'].forEach(id => { const k = t.indexOf('    {"id":"' + id + '"'); if (k < 0) throw new Error('no link ' + id); const e = t.indexOf('\n      ]}', k), head = t.slice(k, t.indexOf('\n', k));
+      t = t.slice(0, k) + head + '\n      "plots": [\n\n      ],\n      "meets": [\n' + t.slice(e); }); }
 JSON.parse(t); fs.writeFileSync(FILE, t);
 [d, dW, dF, dC, dE, dR, dL].concat(MTN).forEach(d => console.log('plots.json: ' + d.name + ' ' + d.count + ' plots, ' + d.w + ' x ' + d.h + ' at ' + d.x + ',' + d.y)); console.log(n + ' ground letters changed to T');
