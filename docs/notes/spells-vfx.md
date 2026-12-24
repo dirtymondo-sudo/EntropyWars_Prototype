@@ -5808,7 +5808,7 @@ mondo: "also reference the meshy animation library we have downloaded, and what 
 ## THE FIGHTERS' SPELL POLISH (2026-11-28, spell polish thread 2 "Polish the fighters' spells"; plan: Claude Doc "Spell Polish Audit and Plan")
 mondo: "bring them up to par with the rest of the spells with unique animations and fleshed out vfx ... dont make any code generated sounds".
 The 22 spells of the Gladiator, Shogun, Centaur, Monk and Point Guard. Code: three-vfx-effects.js block "⚔ THE FIGHTERS' SPELL POLISH"
-(just before THE ORIGAMI GIRL). Kill switch `window.EW_NO_FT_VFX` (the Point Guard's three old looks come back with it).
+(just before THE ORIGAMI GIRL). (The Point Guard's ball, hoop and dunk since 12-24: champions-combat.md "THE POINT GUARD ON REAL HANDS".) Kill switch `window.EW_NO_FT_VFX` (the Point Guard's three old looks come back with it).
 - WIRING (no edit to fire()): the hits register in `_CHPG_ON_BURST[id]` (fire()'s burst), the travels in `_BUG_ON_WINDUP[id]` (its windup,
   timed by holdMs). Both ride the relayed staging beats (online.js keeps tx ty sx sy uid holdMs), so the guest draws the same (RULE #2).
   The plain element hit is quieted per spell (`lmxQuiet_fx`, only where SPELL_MAP had no row). No sound cue anywhere (mondo 11-28).

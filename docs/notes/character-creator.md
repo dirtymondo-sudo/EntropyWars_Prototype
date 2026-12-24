@@ -2149,6 +2149,7 @@ fitted to the sculpt by landmarks, then point to surface: mean gap 0.11 mm), the
 on the MakeHuman sheet, beard and brows in it) and the hair `mh_ew_musicproducer` ("Big loose curls": the sculpt's hair cut off, 7,000 triangles).
 - Two steps: `python3 -I bake-face.py ... shapeonly=1` writes `aligned.npz` (the sculpt laid on the body), then `python3 -I bake-sculpt-head.py dir=<that dir>
   key= skin= hair= stock= out=`. `shape= paint= hairs=` switch a part off. Then `node bake-custom-shape.js`.
+- The Point Guard's head too (12-24). Args it added: `srclum=` (the sculpt's own brightness, 105 for dark skin), `tonemax=` (squeezes baked highlights, 0.3; palms and nose blew out white), `beard=0`.
 - THE EYES: a sculpt's lids are flatter than a round eyeball. Each ball is put in the middle of its own lid opening and as far forward as the lids' edge lets it,
   and the lids' linings (their own islands on the sheet) go with the ball. Leaving the linings where they were put skin in front of the iris.
 - The lids' linings and the mouth's inside are never painted (they are separate islands; a paint by nearest point put beard and brow on them).
