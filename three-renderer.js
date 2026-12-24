@@ -92998,6 +92998,7 @@ const ThreeRenderer = (function () {
             var seaMat = fluidMatFor(info.sea.key); seaMat.side = THREE.DoubleSide;
             var seaMesh = new THREE.Mesh(seaGeo, seaMat); if (isPlane) seaMesh.rotation.x = -Math.PI / 2; seaMesh.position.y = info.sea.y * U + 0.4; seaMesh.renderOrder = 2; seaMesh.frustumCulled = false; seaMesh._ew_hqSea = true;
             G.add(seaMesh);
+            if (info.sea.under) { try { _hqSeaRoof(G, info, U, TM, seaMesh); } catch (e) { console.warn('[HQ] the sea from below failed', e); } }
             _hq.seaFx = _hq.seaFx || {}; _hq.seaFx.sheet = seaMesh;
             /* THE COAST (OPEN_WORLD_PLAN Phase 7, 2026-09-27): an ISLAND's sea (the cay, the Dutchman) is its host's surface at one
                height (data.js hqWorldValidate), so the island's own sheet stands down while the host is on the stage (the host's
@@ -100322,7 +100323,7 @@ const ThreeRenderer = (function () {
             var g = new THREE.Group();
             var seed = (_hqProcSeed++) * 1.9;
             var rnd = _gemRng(Math.floor(seed * 7919) + 101);
-            var gem = _gemPick(rnd);
+            var gem = (p && p.gem && _GEMS[p.gem]) ? p.gem : _gemPick(rnd);   // (a row's own `gem` names it: the Long Road's lamps are one colour)
             /* THE GREAT CRYSTALS (2026-11-10, the battle map polish): a row's own `h` grows the cluster (a board's cover on a 3.5 m square:
                the 1.4 m gem read as a speck there); no `h` = the 1.4 m cluster it always was */
             var gs = (p && +p.h > 0) ? (+p.h / 1.4) : 1;
@@ -114367,6 +114368,30 @@ const ThreeRenderer = (function () {
             return;
         }
     }
+    /* ══ THE SEA FROM BELOW (2026-12-24, ATLANTIS + THE DEEP, REBUILT): a drowned room's surface was the lit water sheet seen from its dark side: a flat black
+       ceiling with a hard edge. Its underside is now two unlit copies of the same water picture sliding across each other, pale over the head, sinking into the room's
+       own deep colour and thinning out with distance (vertex colours + alpha), so there is no edge. It rides with the camera in whole tiles, so the picture stands still. No rays, no beams
+       (mondo). Plain materials: the same on both renderers; two draws; one position and two offsets a frame, by the sheet's own draw. ══ */
+    function _hqSeaRoof(G, info, U, TM, sheet) {
+        var tex = getTerrainTexture('water'); if (!tex || typeof THREE.RingGeometry !== 'function') return;
+        var tile = 7 * U, R = 620 * U, near = new THREE.Color(0xa8e6f0), mid = new THREE.Color(0x3f93a8), far = new THREE.Color(0x0a3448), S = _hq && _hq.room && _hq.room.shell;
+        if (S && S.sky && S.sky.tint != null) far.setHex(S.sky.tint);
+        var g = new THREE.RingGeometry(0.01, R, 48, 26), p = g.attributes.position, n = p.count, col = new Float32Array(n * 4), uv = new Float32Array(n * 2), c = new THREE.Color();
+        for (var i = 0; i < n; i++) { var x = p.getX(i), y = p.getY(i), r = Math.hypot(x, y) / R, k = r * r * r; if (r > 0) { x *= r * r; y *= r * r; } p.setXY(i, x, y); var m = k * 620;   // the rings crowd round the middle
+            if (m < 110) c.copy(near).lerp(mid, m / 110); else c.copy(mid).lerp(far, Math.min(1, (m - 110) / 130));
+            col[i * 4] = c.r; col[i * 4 + 1] = c.g; col[i * 4 + 2] = c.b; col[i * 4 + 3] = 1 - Math.max(0, Math.min(1, (m - 90) / 80));   // it thins into the room's own water, no line where it ends
+            uv[i * 2] = x / tile; uv[i * 2 + 1] = y / tile; }
+        g.setAttribute('color', new THREE.BufferAttribute(col, 4)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+        var own = function (rep) { var t = tex.clone(); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); t.needsUpdate = true; return t; };
+        var a = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: tex.image ? own(1) : null, vertexColors: true, side: THREE.DoubleSide, fog: true, transparent: true, depthWrite: false }));
+        var b = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: tex.image ? own(2) : null, vertexColors: true, side: THREE.DoubleSide, fog: true, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false }));
+        [a, b].forEach(function (m, i) { m.rotation.x = -Math.PI / 2; m.position.y = (info.sea.y - 0.1 - i * 0.6) * U; m.frustumCulled = false; m.castShadow = false; m.receiveShadow = false; m.renderOrder = i ? -8 : -9; m._ew_hqSea = true; m._ew_hqWater = true; m.name = 'hq:sea:under' + i; G.add(m); });
+        a.onBeforeRender = function (rr, sc, cam) { var t = performance.now() * 0.001, e = cam.matrixWorld.elements, px = Math.round(e[12] / tile) * tile, pz = Math.round(e[14] / tile) * tile;
+            a.position.x = b.position.x = px; a.position.z = b.position.z = pz;
+            if (!a.material.map) { if (!tex.image) return; a.material.map = own(1); b.material.map = own(2); a.material.needsUpdate = b.material.needsUpdate = true; }   // the sheet landed after the room was built
+            a.material.map.offset.set((t * 0.011) % 1, (t * 0.007) % 1); b.material.map.offset.set((-t * 0.017) % 1, (t * 0.013) % 1); };
+        sheet.visible = false;   // the top side is never seen here: the swimmer's cap is under it
+    }
     /* per frame: the camera's depth decides the look; the rays / the snow follow the camera; the bubbles rise */
     function _hqTickSea(dt, now) {
         var H = _hq, sea = _hqSea(), fx = H && H.seaFx; if (!sea || !fx) return;
@@ -122400,8 +122425,9 @@ const ThreeRenderer = (function () {
             var lampMax = _hqPropLightMax();
             if (open) {
                 var skyC = new THREE.Color((S.sky.tint != null) ? S.sky.tint : 0x8090b0), nightO = S.sky.night ? 1 : 0, LRo = _hqOpenLR(room);   // THE WHITE DAYLIGHT
-                field.hemi = { sky: _hqSkyHemiC(skyC, nightO).getHex(), ground: _hqOpenHemiG(room), intensity: nightO ? LRo.nightHemi : LRo.dayHemi };
+                field.hemi = { sky: (S.sky.light != null) ? S.sky.light : _hqSkyHemiC(skyC, nightO).getHex(), ground: _hqOpenHemiG(room), intensity: nightO ? LRo.nightHemi : LRo.dayHemi };
                 field.sun = { color: nightO ? 0xaabfe0 : 0xfff1d6, intensity: nightO ? LRo.nightSun : LRo.daySun, dir: [0.45, 1, 0.3] };
+                if (S.sky.light != null && S.rig) { if (S.rig.color != null) field.sun.color = S.rig.color; if (S.rig.intensity != null) field.sun.intensity = +S.rig.intensity; }
                 /* THE WORLD CLOCK (OPEN_WORLD_PLAN Phase 3): a fight starts at the hour the room was at — a clocked room's rig is the
                    held hour's (the sun or the moon as the key, the hemisphere between the day and night rows); a locked room keeps its own */
                 var CV = null; try { CV = _hqClockVals(room, R.roomId, _hqClockHourNow()); } catch (e) { CV = null; }
@@ -128588,7 +128614,7 @@ const ThreeRenderer = (function () {
         var skyC = new THREE.Color((sky.tint != null) ? sky.tint : 0x8090b0);
         return {
             fogC: new THREE.Color((sky.fog && sky.fog.color != null) ? sky.fog.color : 0x0d0e12), fogD: ((sky.fog && sky.fog.density > 0) ? sky.fog.density : 0.00005 * U) / U,
-            hemiC: _hqSkyHemiC(skyC, night ? 1 : 0), hemiI: night ? LRo.nightHemi : LRo.dayHemi,
+            hemiC: (sky.light != null) ? new THREE.Color(sky.light) : _hqSkyHemiC(skyC, night ? 1 : 0) /* `sky.light`: a drowned room's own water light */, hemiI: night ? LRo.nightHemi : LRo.dayHemi,
             keyC: new THREE.Color(rig.color != null ? rig.color : (night ? 0xaabfe0 : 0xfff1d6)), keyI: (rig.intensity != null) ? +rig.intensity : (night ? LRo.nightSun : LRo.daySun),
             tint: new THREE.Color((sky.tint != null) ? sky.tint : 0x000000), night: night,
             env: { tint: sky.tint, tintAmt: (sky.tint != null && sky.tintAmt != null) ? sky.tintAmt : 0, stars: (sky.stars != null) ? sky.stars : 1, nebula: (sky.nebula != null) ? sky.nebula : 1,
@@ -129563,7 +129589,7 @@ const ThreeRenderer = (function () {
             /* THE KEY LIGHT (2026-09-20): the numbers are HQ_LIGHT_RULES.open — a night room keeps a real MOON key
                (the user: "I have to turn the brightness all the way up in some places that are dark") */
             var LRo = _hqOpenLR(room);   // THE WHITE DAYLIGHT: a white-floored room's sky light × HQ_LIGHT_RULES.whiteDay
-            _hq.hemiLight = new THREE.HemisphereLight(_hqSkyHemiC(skyC, nightO), _hqOpenHemiG(room), nightO ? LRo.nightHemi : LRo.dayHemi); sc.add(_hq.hemiLight);   // (THE STAGE blends it at a crossing)
+            _hq.hemiLight = new THREE.HemisphereLight((S.sky.light != null) ? new THREE.Color(S.sky.light) : _hqSkyHemiC(skyC, nightO), _hqOpenHemiG(room), nightO ? LRo.nightHemi : LRo.dayHemi); sc.add(_hq.hemiLight);   // (THE STAGE blends it at a crossing)
             var sun = new THREE.DirectionalLight(nightO ? 0xaabfe0 : 0xfff1d6, nightO ? LRo.nightSun : LRo.daySun); sun.position.set(0.45, 1, 0.3).multiplyScalar(1000); sc.add(sun); _hq.keyLight = sun;
             var ofill = new THREE.DirectionalLight(_hqLightRules().fillColor, _hqLightRules().fill); ofill.position.set(-0.55, 0.45, -0.4).multiplyScalar(1000); sc.add(ofill); _hq.fillLight = ofill;   // the cool fill from behind: no black side on a face
             _hqOpenRoomLamps(room, sc);   // the lamp masts (a stage neighbour hangs them in its part)
