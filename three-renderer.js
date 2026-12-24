@@ -86864,6 +86864,9 @@ const ThreeRenderer = (function () {
             return gm;
         }
         if (_ewTexSetSRGB(tex, false)) tex.needsUpdate = true;
+        /* THE PAINTED LIGHT (2026-12-24, inside the giant tree): a material named `ewbaked_*` carries its lamplight in the model's own corner colours (bake-bug-nest.py lit()):
+           drawn as it stands, no lamp works on it, so a hundred lamps on 80,000 triangles cost nothing and read the same on every machine */
+        if (tex && /^ewbaked_/.test(sm.name || '')) { var bk = new THREE.MeshBasicMaterial({ map: tex, vertexColors: true, side: sm.side || THREE.FrontSide }); bk.color.setScalar(1.9); bk.name = sm.name; bk._ew_shared = true; _hqPropMatCache.set(sm.uuid, bk); _hqPropDropPbr(sm); return bk; }
         var lm = new THREE.MeshLambertMaterial({ map: tex, color: (!tex && sm.userData && sm.userData._ewFlat && sm.color) ? sm.color.clone() : 0xffffff, transparent: !!sm.transparent, opacity: (sm.opacity != null) ? sm.opacity : 1, side: sm.side || THREE.FrontSide, alphaTest: sm.alphaTest || 0 });   // THE OCEAN PACK: a sheetless flat-colour file keeps its colour
         if (sm.emissiveMap) { lm.emissive = new THREE.Color(0xffffff); lm.emissiveMap = sm.emissiveMap; lm.emissiveIntensity = 0.8; }
         else if (!tex && sm.userData && sm.userData._ewFlat && sm.color) lm.emissive = sm.color.clone().multiplyScalar(0.3);   // THE OCEAN PACK (the on-screen check): the sea life read as black cut-outs in the abyss's dark — their own colour, lit a little from within like the fish schools and the spells' creatures
@@ -86872,6 +86875,8 @@ const ThreeRenderer = (function () {
         /* THE FLORIDA PACK'S PALM (2026-11-30): its fronds are flat cards seen from both sides; from under the crown every card is a back face, lit by
            the ambient alone, and the whole crown read as a black cut-out against the sky. The frond's own picture lights it a little from within. */
         if (tex && !sm.emissiveMap && /Florida_\w*PalmFrond/i.test(sm.name || '')) { lm.emissive = new THREE.Color(0xffffff); lm.emissiveMap = tex; lm.emissiveIntensity = 0.34; }
+        /* A GLOWING THING (2026-12-24, the nest): a material named `ewglow_<colour>_<percent>` lights itself with its own picture (honey, cave mushrooms) */
+        var gwm = tex && /^ewglow_([0-9a-f]{6})_(\d+)/.exec(sm.name || ''); if (gwm) { lm.emissive = new THREE.Color(parseInt(gwm[1], 16)); lm.emissiveMap = tex; lm.emissiveIntensity = +gwm[2] / 100; }
         /* THE GIANT TREE (2026-12-24): a painted leaf sheet (`ewleaf_*`, bake-trees.py's rule) on a PROP: its own picture lifts the shade, as on a tree row */
         if (tex && !sm.emissiveMap && /^ewleaf_/.test(sm.name || '')) { lm.emissive = new THREE.Color(0xffffff); lm.emissiveMap = tex; lm.emissiveIntensity = 0.2; }
         if (/^ewcloud_/.test(sm.name || '')) { lm.transparent = true; lm.depthWrite = false; lm.emissiveIntensity = 0.22; if (node) node.castShadow = node.receiveShadow = false; }   // THE CLOUDS (2026-12-24, Babel's top): soft cards laid over each other, no card hides the one behind it
@@ -96590,6 +96595,14 @@ const ThreeRenderer = (function () {
                 [-1, 1].forEach(function (sz) { cb(b.w, 0.1, 0.1, 0, CH, sz * (chl - 0.07), cst); cb(b.w, 0.06, 0.12, 0, 0.03, sz * (chl - 0.06), yel); });   // the lintels; the yellow sills
                 cb(b.w, 0.06, L, 0, CH + 0.05, 0, bar); cb(0.5, 0.08, 0.5, 0, CH - 0.06, 0, lmp);                                                             // the roof and its lamp
                 cb(0.3, 0.5, 0.3, 0, CH + 0.3, 0, cst); cb(0.06, 1.6, 0.06, 0, CH + 1.3, 0, bar);                                                             // the hook and the rope's last stretch
+            } else if (M.look === 'leaf') {
+                /* THE LEAF (2026-12-24, inside the giant tree: from the deepest chamber up the shaft to the trunk's hall): the carried slab drawn as the great round
+                   leaf (the pond's pad, bug_lily_pad) hung on four silk threads that meet over your head and run on up; the slab itself is not drawn. */
+                m.visible = false; var silk = new THREE.MeshBasicMaterial({ color: 0xe8e4d4, transparent: true, opacity: 0.8 });
+                g.add(_miscModelInstance('https://cdn.entropywars.net/Assets/world/props/meshy/bugs/bug_lily_pad.glb', true, b.w * 1.32 * U, { fit: 'span', matPick: _hqPropMatPick, onDone: function (lf, s4, bb4) { lf.position.y -= (bb4.max.y - bb4.min.y) * s4 - 0.22 * U; lf.traverse(function (q) { if (q.isMesh) { q.castShadow = false; q._ew_bunOut = true; } }); } }));
+                [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (q) { var x = q[0] * b.w * 0.42, z = q[1] * L * 0.42, len = Math.hypot(x, z, 4.6), th4 = new THREE.Mesh(new THREE.CylinderGeometry(0.025 * U, 0.025 * U, len * U, 4), silk);
+                    th4.position.set(x / 2 * U, 2.3 * U, z / 2 * U); th4.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(-x, 4.6, -z).normalize()); th4._ew_bunOut = true; g.add(th4); });
+                var up4 = new THREE.Mesh(new THREE.CylinderGeometry(0.04 * U, 0.04 * U, 40 * U, 4), silk); up4.position.y = 24.6 * U; up4._ew_bunOut = true; g.add(up4);
             } else
             [-1, 1].forEach(function (sx) { if (typeof _hzGlowSprite === 'function') { var gl = _hzGlowSprite(0.9 * U, 0x7fffd0, 0.7, 0.0, 0.0, 0.0); gl.position.set(sx * (b.w / 2 - 0.3) * U, -(th + 0.25) * U, 0); g.add(gl); } });
             G.add(g);
@@ -99696,6 +99709,8 @@ const ThreeRenderer = (function () {
             if (_hq && (spin || bob)) _hq.tickers.push(function (dt, now) { turn.rotation.y += spin * Math.PI / 180 * dt; turn.position.y = Math.sin(now * 0.0004 + sd) * bob; });
             return g;
         },
+        /* THE LAMP WITH NO BODY (2026-12-24, inside the giant tree): only the row's own `light` ({ color, intensity, dist, y }): a file prop carries no lamp, so a glowing cap's light is a row beside it */
+        lamp_light: function () { return new THREE.Group(); },
         /* THE SAUCER'S LIGHTS (2026-11-29, mondo's North Pole picture: the saucers over the town are rings of coloured lights): a ring of small lights that
            turns slowly and a pale glow under its middle. No body: hang the row where a saucer prop hangs (`y`, `floor: false`). `r` = the ring's
            radius, metres (6 when none), `n` = how many lights (12). They take no fog. One ticker a ring. */
