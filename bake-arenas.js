@@ -297,7 +297,7 @@ for (const site of (APPLY ? [] : sites)) {
     HOUSE_TILE = sb.hqArenaHouseTile(site);
     const place0 = WITHIN[site] || null;
     let place = (place0 && Array.isArray(place0.sizes) && !place0.sizes.includes(S)) ? null : place0;
-    if (place && place.rs && place.rs[S] != null) place = Object.assign({}, place, { r: place.rs[S] });   // a size's own radius (2026-11-10, Technoticlan: the 12 is the whole ball court)   // THE PLACE'S SIZES (2026-11-10, Stonehenge): a place that names `sizes` holds only those; the other sizes search the site as ever
+    if (place && place.rs && place.rs[S] != null) place = Object.assign({}, place, { r: place.rs[S] });   // a size's own radius (2026-11-10, Tenochtitlan: the 12 is the whole ball court)   // THE PLACE'S SIZES (2026-11-10, Stonehenge): a place that names `sizes` holds only those; the other sizes search the site as ever
     if (place) order = order.filter(r => r === place.room);
     const sqM = sb.hqArenaSquareM(site), sq = Math.abs(sqM - ev('HQ_CAVE_CELL')) > 1e-9 ? sqM : null;   // THE BIG SQUARES (2026-10-28): the Strip's 3.5 m
     let got = null;

@@ -101,7 +101,7 @@ const ThreeRenderer = (function () {
             'EW_NO_BITMAPS EW_NO_BOARD_FOG EW_NO_BREAKABLE EW_NO_BUNDLES EW_NO_BUTTERFLY_VFX EW_NO_BU_VFX EW_NO_BVH EW_NO_CALM_LOOK EW_NO_CAR_PACK EW_NO_CHESS_SET ' +
             'EW_NO_CITY_DOORS EW_NO_CITY_LOOK EW_NO_CLAYMATION EW_NO_CLAY_BOIL EW_NO_CLAY_VFX EW_NO_CLEAN_READ EW_NO_CLEAR_ANGLE EW_NO_CLEAR_BOARD EW_NO_CLEAR_DROP ' +
             'EW_NO_CLEAR_OPENING EW_NO_CLEAR_SHOT EW_NO_CLIFF_CUT EW_NO_CLOSE_VIEW EW_NO_CLOTH_COLLIDE EW_NO_COBWEB_HANG EW_NO_COMBO_PIECES EW_NO_COVER ' +
-            'EW_NO_CROP_FIELDS EW_NO_CROP_VARY EW_NO_CUT EW_NO_CUTSCENES EW_NO_DAPPLE EW_NO_DEATH_CAM EW_NO_DECOR_GLB EW_NO_DELIVERY_VFX EW_NO_DEMI_DIRECTOR ' +
+            'EW_NO_CROP_BEDS EW_NO_CROP_FIELDS EW_NO_CROP_VARY EW_NO_CUT EW_NO_CUTSCENES EW_NO_DAPPLE EW_NO_DEATH_CAM EW_NO_DECOR_GLB EW_NO_DELIVERY_VFX EW_NO_DEMI_DIRECTOR ' +
             'EW_NO_DEMI_VFX EW_NO_DEPTH_FIT EW_NO_DISTRICT_LOOKS EW_NO_DOLL_VFX EW_NO_DOOR_CLEAR EW_NO_ENTROPY_STYLE EW_NO_FACILITY_SCENERY EW_NO_FIELD_FALLS ' +
             'EW_NO_FIELD_FRAME EW_NO_FIELD_GAP EW_NO_FIELD_MOUND EW_NO_FIELD_PATCH EW_NO_FIELD_RUNOFF EW_NO_FIELD_SKINS EW_NO_FILTER_LOOK EW_NO_FIT_MEMO ' +
             'EW_NO_FLORA EW_NO_FLORA_COMPOSE EW_NO_FLORA_FIELD EW_NO_FLORA_PROPS EW_NO_FLORA_SCENES EW_NO_FLORA_STONES EW_NO_FLORA_SWAP EW_NO_FLORA_TREES ' +
@@ -11343,6 +11343,101 @@ const ThreeRenderer = (function () {
         for (var t = 0; t + 2 < P.ix.length; t += 3) { var a = P.ix[t], b = P.ix[t + 1], c = P.ix[t + 2]; if (Math.max(P.p[a * 3 + 1], P.p[b * 3 + 1], P.p[c * 3 + 1]) < cut) continue; ix.push(at(a), at(b), at(c)); }
         return ix.length ? { p: p, uv: uv, ix: ix, nv: nv, h: P.h } : P;
     }
+    /* THE CROP BEDS (2026-12-24, data.js CROP_BEDS): the walked crop fields (`terrain.cropBeds`), rows of cards that sway with the small plants' own
+       wind (_ewBendHook, both renderers). A field is cut in chunks; a chunk is one merged mesh, built once when the walker is within `reach`, nearest
+       first, a few milliseconds a tick, and it stays until he is well past it. The list of chunks is read once from the room (RULE #1e). */
+    var _hqCB = null, _hqBedMat = null;
+    function _hqBedsDrop() {
+        var S = _hqCB; _hqCB = null; if (!S) return;
+        S.list.forEach(function (c) { if (c.mesh) { _hqCoverRemove(c.mesh); try { c.mesh.geometry.dispose(); } catch (e) {} c.mesh = null; } });
+    }
+    function _hqInBeds(Bs, x, z) { for (var i = 0; i < Bs.length; i++) { var b = Bs[i]; if (x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1) return true; } return false; }
+    function _hqBedMatOf() {
+        if (_hqBedMat) return _hqBedMat;
+        var tl = new THREE.TextureLoader(); if (tl.setCrossOrigin) tl.setCrossOrigin('anonymous');
+        var tex = tl.load(_foliageUrl(CROP_BEDS.sheet), function (t) { if (_ewTexSetSRGB(t, false)) t.needsUpdate = true; if (typeof _hq !== 'undefined' && _hq) _hq.dirty = true; });
+        tex.wrapS = THREE.RepeatWrapping;   // a row is one long strip
+        _hqBedMat = new THREE.MeshLambertMaterial({ map: tex, alphaTest: 0.32, side: THREE.FrontSide, vertexColors: true });
+        _hqBedMat._ew_shared = true; _hqBedMat._ew_hzNear = true; _hqBedMat.name = 'ew_crop_beds'; _ewBendHook(_hqBedMat);
+        _hqBedMat.color.setRGB(0.92, 0.92, 0.9); _hqBedMat.emissive.copy(_hqBedMat.color).multiplyScalar(0.05);
+        return _hqBedMat;
+    }
+    function _hqBedChunk(S, c) {
+        var CB = CROP_BEDS, b = c.bed, K = CB.crops[b.crop], info = S.info, U = S.U, ax = b.along === 'x', L = CB.seg, pos = [], uv = [], col = [], bend = [], ix = [], v = 0, n = 0, yLo = Infinity, yHi = -Infinity;
+        var v0 = 1 - (K.strip + 1) / CB.strips + 0.002, v1 = 1 - K.strip / CB.strips - 0.002, s0 = ax ? c.x0 : c.z0, s1 = ax ? c.x1 : c.z1, r0 = ax ? c.z0 : c.x0, r1 = ax ? c.z1 : c.x1;
+        var put = function (xa, za, ya, xb, zb, yb, lx, lz, h, ua, ub, C) {   // one upright card a → b, both faces (each wears the normal straight up: a two-sided card's back draws black)
+            var P = [[xa, ya, za, ua, 0], [xb, yb, zb, ub, 0], [xa + lx, ya + h, za + lz, ua, 1], [xb + lx, yb + h, zb + lz, ub, 1]], bd = FLORA_SWAY.k * h * Math.min(h, FLORA_SWAY.cap) * 1.6 * U;
+            for (var k = 0; k < 4; k++) { var q = P[k], f = q[4] ? 1 : CB.foot; pos.push(q[0] * U, q[1] * U, q[2] * U); uv.push(q[3], q[4] ? v1 : v0); col.push(C[0] * f, C[1] * f, C[2] * f); bend.push(q[4] ? bd : 0); }
+            ix.push(v, v + 1, v + 2, v + 1, v + 3, v + 2, v, v + 2, v + 1, v + 1, v + 2, v + 3); v += 4;
+        };
+        for (var r = r0 + CB.rows / 2; r < r1 - 0.01; r += CB.rows) for (var s = s0 + L / 2; s < s1 - 0.01; s += L) {
+            var x = ax ? s : r, z = ax ? r : s, no = false, q;
+            if (b.skip) for (q = 0; q < b.skip.length && !no; q++) { var sk = b.skip[q]; if (x > sk[0] && x < sk[2] && z > sk[1] && z < sk[3]) no = true; }
+            if (no || hqTerrainFluidAt(info, x, z)) continue;
+            var hx = ax ? L / 2 : 0, hz = ax ? 0 : L / 2;
+            if (S.near && (_grNearRaw(S.near, x, z) < 0.3 || _grNearRaw(S.near, x - hx * 0.8, z - hz * 0.8) < 0.1 || _grNearRaw(S.near, x + hx * 0.8, z + hz * 0.8) < 0.1)) continue;   // a scarecrow, a trunk, a cart stands here
+            var e1 = _ewValHash(x * 3.17 + 1.3, z * 5.71), e2 = _ewValHash(x * 7.3, z * 2.9 + 4.1), e3 = _ewSmoothNoise(x / 5.5 + 3.1, z / 5.5 + 8.2), jr = (e1 - 0.5) * 0.12;
+            var h = K.h[0] + (K.h[1] - K.h[0]) * (e2 * 0.5 + e3 * 0.5), H = h, sh = CB.shade[0] + (CB.shade[1] - CB.shade[0]) * (e1 * 0.45 + e3 * 0.55), C = [K.tint[0] * sh, K.tint[1] * sh, K.tint[2] * sh];
+            var cx = x + (ax ? 0 : jr), cz = z + (ax ? jr : 0), ya = hqTerrainHeight(info, cx - hx, cz - hz) - 0.03, yb = hqTerrainHeight(info, cx + hx, cz + hz) - 0.03, ym = (ya + yb) / 2, u = s / CB.stripM + Math.floor(_ewValHash(r * 9.1, 3.3) * 97) * 0.13;
+            var ox = ax ? 0 : 0.13, oz = ax ? 0.13 : 0, ln = 0.13;
+            put(cx - hx - ox, cz - hz - oz, ya, cx + hx - ox, cz + hz - oz, yb, -ox / 0.13 * ln, -oz / 0.13 * ln, H, u, u + L / CB.stripM, C);
+            put(cx + hx + ox, cz + hz + oz, yb, cx - hx + ox, cz - hz + oz, ya, ox / 0.13 * ln, oz / 0.13 * ln, H * 0.94, u + 0.37, u + 0.37 + L / CB.stripM, C);
+            for (q = 0; q < 2; q++) {   // across the row: what is seen looking down it
+                var t = (q ? 0.25 : -0.25) * L, w = CB.rows * 0.56, qx = cx + (ax ? t : 0), qz = cz + (ax ? 0 : t), tl = (e2 - 0.5) * 0.3, uq = e1 + q * 0.41, yq = ym + (yb - ya) * (q ? 0.25 : -0.25);
+                put(qx - (ax ? tl : w), qz - (ax ? w : tl), yq, qx + (ax ? tl : w), qz + (ax ? w : tl), yq, 0, 0, H * (q ? 1.02 : 0.9), uq, uq + 2 * w / CB.stripM, C);
+            }
+            n++; if (ym < yLo) yLo = ym; if (ym + H > yHi) yHi = ym + H;
+        }
+        c.done = true; if (!n) return;
+        var geo = new THREE.BufferGeometry(), nor = new Float32Array(v * 3); for (q = 1; q < nor.length; q += 3) nor[q] = 1;
+        geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pos), 3)); geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(uv), 2));
+        geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(col), 3)); geo.setAttribute('aBend', new THREE.BufferAttribute(new Float32Array(bend), 1)); geo.setIndex(new THREE.BufferAttribute(new Uint16Array(ix), 1));
+        var mx = (c.x0 + c.x1) / 2, mz = (c.z0 + c.z1) / 2;
+        geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(mx * U, (yLo + yHi) / 2 * U, mz * U), (Math.hypot(c.x1 - c.x0, c.z1 - c.z0) / 2 + 1.5) * U);
+        var mesh = new THREE.Mesh(geo, S.mat); mesh.name = 'ew_hq_beds'; mesh._ew_flora = true; mesh.receiveShadow = true; mesh.castShadow = false; mesh.raycast = function () {};
+        c.mesh = mesh; c.tris = ix.length / 3; _hqCoverAdd(S.H, S.parent, mesh, mx, mz);
+    }
+    function _hqBedsTick() {
+        var H = _hq, T = H && H.room && H.room.terrain, S = _hqCB, CB = (typeof CROP_BEDS !== 'undefined') ? CROP_BEDS : null;
+        if (!CB || !T || !T.cropBeds || !T.cropBeds.length || !H.terrain || !H.player || window.EW_NO_CROP_BEDS) { if (S) _hqBedsDrop(); return; }
+        if (!S || S.H !== H) {
+            _hqBedsDrop();
+            var list = []; T.cropBeds.forEach(function (b) { if (!CB.crops[b.crop]) return; for (var z = b.z0; z < b.z1 - 0.01; z += CB.chunk) for (var x = b.x0; x < b.x1 - 0.01; x += CB.chunk) list.push({ bed: b, x0: x, z0: z, x1: Math.min(b.x1, x + CB.chunk), z1: Math.min(b.z1, z + CB.chunk), mesh: null, done: false, tris: 0 }); });
+            S = _hqCB = { H: H, info: H.terrain, U: _hqUnits(), mat: _hqBedMatOf(), list: list, at: -1e9, busy: true, near: _grNearBucket(H.terrain, H.room), parent: (H.propGroup && H.propGroup.parent) || scene };
+        }
+        var now = performance.now(); if (!S.busy && now - S.at < 250) return; S.at = now;
+        var px = H.player.x, pz = H.player.z, want = [], i, c, d, tris = 0, live = 0;
+        for (i = 0; i < S.list.length; i++) { c = S.list[i]; d = Math.hypot(Math.max(c.x0, Math.min(px, c.x1)) - px, Math.max(c.z0, Math.min(pz, c.z1)) - pz);
+            if (d <= CB.reach) { if (!c.done) want.push([d, c]); }
+            else if (d > CB.reach + 30 && c.done) { if (c.mesh) { _hqCoverRemove(c.mesh); try { c.mesh.geometry.dispose(); } catch (e) {} } c.mesh = null; c.done = false; c.tris = 0; }
+        }
+        want.sort(function (a, b) { return a[0] - b[0]; });
+        for (i = 0; i < want.length && (i < 1 || performance.now() - now < 3); i++) { try { _hqBedChunk(S, want[i][1]); } catch (e) { want[i][1].done = true; if (!S._warned) { S._warned = true; console.warn('[HQ] the crop beds', e); } } }
+        S.busy = i < want.length;
+        for (i = 0; i < S.list.length; i++) if (S.list[i].mesh) { live++; tris += S.list[i].tris; }
+        try { window._ewHqBeds = { chunks: live, tris: tris, waiting: want.length }; } catch (e) {}
+    }
+    /* A FIGHT IN A FIELD: the plants on the board's own squares lie down (`rect` = the board in room metres; null = they stand up again) */
+    function _hqBedsCut(H, rect) {
+        var S = _hqCB; if (!S || S.H !== H) return;
+        var U = S.U, k = CROP_BEDS.cut;
+        S.list.forEach(function (c) {
+            if (!c.mesh) return; var g = c.mesh.geometry, P = g.attributes.position, B = g.attributes.aBend, hit = !!rect && c.x1 > rect[0] && c.x0 < rect[2] && c.z1 > rect[1] && c.z0 < rect[3];
+            if (!hit && !c.up) return;
+            if (c.up) { P.array.set(c.up.p); B.array.set(c.up.b); }
+            if (!hit) c.up = null;
+            else {
+                if (!c.up) c.up = { p: P.array.slice(), b: B.array.slice() };
+                for (var q = 0; q < P.count; q += 4) {   // a card = two feet, two tops
+                    var x = (P.array[q * 3] + P.array[q * 3 + 3]) / 2 / U, z = (P.array[q * 3 + 2] + P.array[q * 3 + 5]) / 2 / U;
+                    if (x < rect[0] || x > rect[2] || z < rect[1] || z > rect[3]) continue;
+                    for (var t = 0; t < 2; t++) for (var e = 0; e < 3; e++) { var a = (q + t) * 3 + e, b = (q + t + 2) * 3 + e; P.array[b] = P.array[a] + (P.array[b] - P.array[a]) * (e === 1 ? k : 1); }
+                    B.array[q + 2] *= k; B.array[q + 3] *= k;
+                }
+            }
+            P.needsUpdate = true; B.needsUpdate = true;
+        });
+    }
     function _hqFloraCell(S, cx, cz) {
         var F = ZONE_FLORA, info = S.info, U = S.U, cm = F.cellM, x0 = cx * cm, z0 = cz * cm, none = { mesh: null, cx: cx, cz: cz, n: 0, tris: 0 };
         if (S.edgeF === undefined) { try { S.edgeF = (_hqEdgeLandOn(S.H.room) && !window.EW_NO_GRASS_PAST) ? _hqEdgeLandFn(S.H.room, S.H.terrain) : null; } catch (eF) { S.edgeF = null; } }
@@ -11371,6 +11466,7 @@ const ThreeRenderer = (function () {
                 xq = info.x0 + ni * info.res; zq = info.z0 + nj * info.res;
             }
             var nk = nj * info.nx + ni;
+            if (S.beds && _hqInBeds(S.beds, xm, zm)) continue;   // THE CROP BEDS: tilled ground, the crop alone
             if (info.mask && !info.mask[nk]) continue;
             var pk0 = (PT && !PT.P[nk] && (ni < 2 || nj < 2 || ni >= info.nx - 2 || nj >= info.nz - 2) && info.nx > 5 && info.nz > 5) ? Math.min(info.nz - 3, Math.max(2, nj)) * info.nx + Math.min(info.nx - 3, Math.max(2, ni)) : nk;   // THE LAST ROW WEARS ITS NEIGHBOUR (_hqGrassCell)
             var cls = zoneFloraSheet(_hqZoneSheet(info, xq, zq, (PT && PT.P[pk0]) ? PT.pal[PT.P[pk0] - 1] : info.floor)), fw = (S.fields && cls) ? _hqFloraInField(S, xm, zm) : 0, fieldK = 1;
@@ -11540,7 +11636,7 @@ const ThreeRenderer = (function () {
             var maxV = 60000, fields = null;
             try { (T.floraFields || []).forEach(function (f) { if (!f || !f.pts || f.pts.length < 3) return; var a0 = Infinity, a1 = -Infinity, b0 = Infinity, b1 = -Infinity; f.pts.forEach(function (q) { if (q[0] < a0) a0 = q[0]; if (q[0] > a1) a1 = q[0]; if (q[1] < b0) b0 = q[1]; if (q[1] > b1) b1 = q[1]; }); (fields = fields || []).push({ pts: f.pts, fade: (f.fade != null) ? f.fade : 4, x0: a0, x1: a1, z0: b0, z1: b1 }); }); } catch (e) { fields = null; }
             S = _hqFF = { H: H, rid: rid, low: LOW, info: info, U: _hqUnits(), plants: plants, mat: _hqFFMat, cells: new Map(), boxes: boxes, paths: paths, wet: wet, clim: {}, drifts: !window.EW_NO_DRIFTS, driftL: {}, driftSeed: 5.5,
-                seed: ((typeof hqHash === 'function') ? hqHash('flora|' + rid) : 7) & 0x3FFFFFFF, reach: LOW ? F.low.reach : F.reach, thin: LOW ? F.low.thin : 1, grassOn: !!(_hqGrassWanted(T, rid) && _ggOn() && !window.EW_NO_HQ_GRASS),
+                seed: ((typeof hqHash === 'function') ? hqHash('flora|' + rid) : 7) & 0x3FFFFFFF, reach: LOW ? F.low.reach : F.reach, thin: LOW ? F.low.thin : 1, grassOn: !!(_hqGrassWanted(T, rid) && _ggOn() && !window.EW_NO_HQ_GRASS), beds: (T.cropBeds && T.cropBeds.length && !window.EW_NO_CROP_BEDS) ? T.cropBeds : null,
                 at: 0, busy: true, born: now, filled: false, parent: (H.propGroup && H.propGroup.parent) || scene, crops: (function () { try { return _hqCropSetup(H, info); } catch (eCS) { console.warn('[HQ] the crop fields', eCS); return null; } })(),
                 gr: _grOn() ? { near: _grNearBucket(info, H.room), trees: _grTreeBucket(info), o: {} } : null, fields: fields, stones: stones, stoneMat: _hqStoneMat,
                 litter: (_grOn() && !window.EW_NO_LITTER && GROUND_RULES.litter && _grLitterMat()) ? { mat: _grLitterMat(), trees: _grTreeBucket(info), maxV: 9000, pos: new Float32Array(27000), uv: new Float32Array(18000), uv1: new Float32Array(18000), col: new Float32Array(27000), ix: new Uint16Array(24000), v: 0, i: 0 } : null,
@@ -53994,7 +54090,7 @@ const ThreeRenderer = (function () {
 
 
 
-    // ── Technoticlan: hologram pyramid over the tech-altar ──
+    // ── the hologram pyramid (Map Forge prop) ──
     function _hzHoloPyramid(rng) {
         var ts = CONFIG.tileSize || BASE_TILE;
         var g = new THREE.Group();
@@ -56253,19 +56349,19 @@ const ThreeRenderer = (function () {
         for (var t = 0; t < 2; t++) { var tr = new THREE.Mesh(new THREE.PlaneGeometry(0.08 * ts, 6 * ts), trk); tr.rotation.x = -Math.PI / 2; tr.rotation.z = 0.9; tr.position.set(K.BX0 - 1.6 * ts + t * 0.5 * ts, K.fy + 0.7, K.BZ1 + 1.4 * ts); tr.renderOrder = 1; K.add(tr); }
         _nrProp(K, _hzMonolith, K.BX1 + 4.6 * ts, K.BZ1 + 4.2 * ts, { s: 0.28 });
     };
-    /* TECHNOTICLAN — the canal quarter: glowing canals ring the causeway
-       board, stepped ziggurat terraces, torches, the hologram. */
+    /* TENOCHTITLAN — the canal quarter: canals ring the causeway
+       board, stepped temple terraces, torches (12-24: no neon, no hologram). */
     _NR_BUILDERS.technoticlan = function (group, ctx) {
         var K = _nrKit(group, ctx, { w: 4.0, gap: 1.0, occ: true }), ts = K.ts;
-        _nrApron(K, { tex: 'cobblestone', color: 0x8fb0b8, deep: true, skirt: 'bricks_3', skirtColor: 0x7aa0a8 });
+        _nrApron(K, { tex: 'cobblestone', color: 0xc8bca4, deep: true, skirt: 'bricks_3', skirtColor: 0xb8a88c });
         _nrMoat(K, { key: 'water', depth: 1, pad: 6 });
-        [[K.CX, K.BZ0 - K.G / 2], [K.CX, K.BZ1 + K.G / 2]].forEach(function (p) { var b = K.box(2.2 * ts, 0.3 * ts, K.G + 0.4 * ts, K.mat('bricks_3', 0x8ab0b8)); b.position.set(p[0], K.fy - 0.15 * ts - 0.6, p[1]); K.add(K.lit(b)); });
-        _nrTiers(K, { d: 1.6, n: 3, stepW: 0.9, stepH: 0.8, tex: 'bricks_3', color: 0x7aa0a8, only: ['w', 'e'], overhang: 3.0 });
-        _nrRectRing(K, 1.3 * ts, 1.6 * ts, function (x, z, side) { var gm = K.glow(0x3fe0d8, 0.7); var s = new THREE.Mesh(new THREE.PlaneGeometry(0.9 * ts, 0.06 * ts), gm); s.position.set(x, K.fy + 0.3 * ts, z); s.rotation.y = K.face(x, z); K.addW(side, s); _hzPulse(gm, null, 0.2, 0, 0.8 + K.rng()); }, { skipLanes: true, corners: false, only: ['w', 'e'] });
+        [[K.CX, K.BZ0 - K.G / 2], [K.CX, K.BZ1 + K.G / 2]].forEach(function (p) { var b = K.box(2.2 * ts, 0.3 * ts, K.G + 0.4 * ts, K.mat('bricks_3', 0xc0b094)); b.position.set(p[0], K.fy - 0.15 * ts - 0.6, p[1]); K.add(K.lit(b)); });
+        _nrTiers(K, { d: 1.6, n: 3, stepW: 0.9, stepH: 0.8, tex: 'bricks_3', color: 0xb8a88c, only: ['w', 'e'], overhang: 3.0 });
+        _nrRectRing(K, 1.3 * ts, 1.6 * ts, function (x, z, side) { var s = new THREE.Mesh(new THREE.PlaneGeometry(1.6 * ts, 0.16 * ts), K.mat('bricks_3', 0xa8402e)); s.position.set(x, K.fy + 0.3 * ts, z); s.rotation.y = K.face(x, z); K.addW(side, s); }, { skipLanes: true, corners: false, only: ['w', 'e'] });   // a band of red paint
         _nrRectRing(K, 3.2 * ts, 3.0 * ts, function (x, z, side) { var t = K.cyl(0.06 * ts, 0.08 * ts, 1.4 * ts, 6, K.mat('wood', 0x6a5a40)); t.position.set(x, K.fy + 0.7 * ts, z); K.addW(side, t); var f = K.lamp(x, K.fy + 1.55 * ts, z, 0xffa040, 0.8 * ts, 0.65); K.addW(side, f); }, { skipLanes: true, corners: true });
-        _nrProp(K, _hzHoloPyramid, K.BX1 + 3.0 * ts, K.BZ0 - 2.6 * ts, { s: 0.8 });
+        _nrProp(K, _hzBrazier, K.BX1 + 3.0 * ts, K.BZ0 - 2.6 * ts, { s: 0.8 });
         var zig = _hzZiggurat(K.rng); zig.position.set(K.BX0 - 9 * ts, K.fy - 0.6 * ts, K.BZ1 + 8 * ts); zig.scale.setScalar(1.1); K.add(zig);
-        var glyph = K.mat('bricks_3', 0x5a8a94); [[K.BX0 - 3.4 * ts, K.BZ0 - 3.4 * ts], [K.BX1 + 3.4 * ts, K.BZ1 + 3.4 * ts]].forEach(function (p) { var h = K.box(0.9 * ts, 2.4 * ts, 0.9 * ts, glyph); h.position.set(p[0], K.fy + 1.2 * ts, p[1]); K.add(K.lit(h, true)); var e = K.lamp(p[0], K.fy + 2.6 * ts, p[1], 0x3fe0d8, 1.2 * ts, 0.5); K.add(e); });
+        var glyph = K.mat('bricks_3', 0xb8a88c); [[K.BX0 - 3.4 * ts, K.BZ0 - 3.4 * ts], [K.BX1 + 3.4 * ts, K.BZ1 + 3.4 * ts]].forEach(function (p) { var h = K.box(0.9 * ts, 2.4 * ts, 0.9 * ts, glyph); h.position.set(p[0], K.fy + 1.2 * ts, p[1]); K.add(K.lit(h, true)); var e = K.lamp(p[0], K.fy + 2.6 * ts, p[1], 0xffa040, 1.2 * ts, 0.5); K.add(e); });
     };
     /* AGARTHA — the jade terrace: the glowing river on two flanks, crystal
        spires, fungus groves, geodes, the sun-shaft. */
@@ -103476,7 +103572,7 @@ const ThreeRenderer = (function () {
                 /* THE FLOOR UNDER IT (2026-11-03, Göbekli Tepe): a prop authored `floor: true` stands on the field's own ground (the plateau,
                    the pit), never on a wall row's top at its foot (a pillar round its battle stone stood on that stone) */
                 if (p.floor === true && _hq && _hq.terrain && typeof hqTerrainHeight === 'function') pcy = hqTerrainHeight(_hq.terrain, p.x || 0, p.z || 0);
-                /* THE TIER HEIGHT (2026-09-22 — the user: "floating objects on the Looking Glass, Mars, Technoticlan"): a terrain / cave
+                /* THE TIER HEIGHT (2026-09-22 — the user: "floating objects on the Looking Glass, Mars, Tenochtitlan"): a terrain / cave
                    room's prop authored with `y` ≥ 1 (or a sunk cellar's ≤ −0.5) names a HEIGHT FROM THE ROOM'S FLOOR — a tier's top,
                    a slab, the air — like a native's `y` and a door's sill, never a lift over the ground (the sarcophagus at y 3.0 on
                    the 3.0 m priest house stood at 6 m; 344 props across the areas did). It lands at max(the ground, y): on its tier
@@ -118684,6 +118780,7 @@ const ThreeRenderer = (function () {
         try { _grSunTick(); } catch (e) {}   // G32 THE SUN THROUGH THE BLADES
         try { _hqGrassTick(); } catch (e) { if (!H._ggWarned) { H._ggWarned = true; console.warn('[HQ] the grass field tick', e); } }   // THE GRASS FIELD IN A WALKED ROOM (2026-11-15)
         try { _hqFloraTick(); } catch (e) { if (!H._ffWarned) { H._ffWarned = true; console.warn('[HQ] the flora field tick', e); } }   // THE FLORA FIELD (2026-11-20): the climate's small plants round the walker
+        try { _hqBedsTick(); } catch (e) { if (!H._cbWarned) { H._cbWarned = true; console.warn('[HQ] the crop beds tick', e); } }   // THE CROP BEDS (2026-12-24)
         _lt = _lensMark('tick: grass field', _lt);
         if (H._sceneDoor && H._sceneDoor.door) {   // scene A's lone door: the swing and the light in the doorway
             var _sd = H._sceneDoor, _sn = performance.now();
@@ -118713,6 +118810,9 @@ const ThreeRenderer = (function () {
         _lt = _lensMark('tick: stage + portals + warm', _lt);
         _hqTickRipples(dt);   // THE RIPPLES (5.3): the wader's / the swimmer's / the skiff's rings
         if (!_polishOff('wind', 'EW_HQ_NO_WIND')) _EW_WIND.value = now * 0.001 * (((_hqLightRules().wind || {}).speed) || 1);   // THE WIND (5.1): the foliage's shared clock (a frozen clock = still trees)
+        /* THE GRASS CLOCK IN THE WALK (2026-12-24): only the fight's frame moved it, so in a walked room the blades, the small plants and the crops stood stock still */
+        if (!_polishOff('wind', 'EW_HQ_NO_WIND') && !window.EW_DISABLE_GRASS_WIND) _grassWindTime.value = now * 0.001;
+        else if (typeof window.EW_GRASS_WIND_T === 'number') _grassWindTime.value = window.EW_GRASS_WIND_T;   // stopped clock set by hand (motion proof frames)
         _hqTickMotionBlur(H);   // THE THIRD PASS 6.4: the deck at speed, the long fall
         try { _cutWearTick(H); } catch (eCw) {}   // THE CUT IS WORN FROM THE DOOR: before the card's warm-up builds a look
         try { _hqRewarmTick(H); } catch (eRw) { H.rewarmDone = true; }   // THE SECOND WARM
@@ -124709,6 +124809,7 @@ const ThreeRenderer = (function () {
         var F = _fw = { on: true, H: H, P: P, R: R, HS: HS, off: [], lit: [], seeded: false, inDraw: false, walked: false, camSave: null, shSave: null, holder: holder, sky: null, M: M.clone(), inv: M.clone().invert(), s: s, ts: ts, moved: [], hid: [], cuts: [], ceil: [], geos: [], lights: null,
                         roots: [], floors: [], props: [], walls: {}, box: new THREE.Box3(), job: null, at: now, cutN: 0, rootN: 0, cam: null, frM: new THREE.Matrix4(), fr: new THREE.Frustum(), sph: new THREE.Sphere(), W: new THREE.Matrix4() };
         try { _fwEp++; var bT = _ewBunTargets(H); for (var bi = 0; bi < bT.length; bi++) bT[bi]._ew_bunDirty = true; } catch (eB) {}
+        try { if (_hqCB && _hqCB.H === H) { var b0 = new THREE.Vector3(0, 0, 0).applyMatrix4(F.inv), b1 = new THREE.Vector3(R.T.W * ts, 0, R.T.H * ts).applyMatrix4(F.inv); _hqBedsCut(H, [Math.min(b0.x, b1.x) / U, Math.min(b0.z, b1.z) / U, Math.max(b0.x, b1.x) / U, Math.max(b0.z, b1.z) / U]); } } catch (eBc) { console.warn('[HQ] the crop beds cut', eBc); }   // THE CROP BEDS: the board's own squares lie down
         F.jobBox = new THREE.Vector3(R.T.W * ts / 2, _hqBattleRoomFloorY(R, ts), R.T.H * ts / 2);   // the board's middle (the sun shadow's aim)
         try { _fwWrapRender(renderer); } catch (eW) {}
         _fwMove(H.partRoot, holder, F.moved);
@@ -125117,6 +125218,7 @@ const ThreeRenderer = (function () {
         try { _cutDrop(); } catch (eCut) {}   // THE CUT: the room's own looks back
         F.leaving = true; F.on = false; F.job = null;
         var H = F.H, i;
+        try { _hqBedsCut(H, null); } catch (eBc) {}   // THE CROP BEDS stand up again
         try { if (_occField && _occField.fw) _occFieldDrop(); } catch (e) {}
         /* the fades: every faded mesh wears its own look again */
         try { _occFaded.forEach(function (rec, root) { if (root._ew_fwTop || root._ew_fwList) { for (var j = 0; j < rec.meshes.length; j++) _occRestore(rec.meshes[j]); _occFaded.delete(root); } }); } catch (e) { console.warn('[HQ] the walked room\'s fades could not be undone', e); }
@@ -129501,6 +129603,7 @@ const ThreeRenderer = (function () {
         try { _fwLeave(); } catch (eFw) { console.warn('[HQ] the walked room could not go home', eFw); }   // THE FIGHT IN THE WALKED ROOM
         try { if (_hqGG && _hqGG.H === H) _hqGrassDrop(); } catch (e) {}
         try { if (typeof _hqFF !== 'undefined' && _hqFF && _hqFF.H === H) _hqFloraDrop(); } catch (e) {}
+        try { if (_hqCB && _hqCB.H === H) _hqBedsDrop(); } catch (e) {}
         try { _hqChunkHome(H); } catch (e) {}
         try { _hqBatchDropAll(H); } catch (e) {}
         try { _hqLodReset(H); } catch (e) {}
@@ -129675,6 +129778,7 @@ const ThreeRenderer = (function () {
         if (!keepGr) {
         try { _hqGrassDrop(); } catch (e) {}   // THE GRASS FIELD IN A WALKED ROOM: its cells leave with the room
         try { _hqFloraDrop(); } catch (e) {}   // THE FLORA FIELD: its cells leave with the room
+        try { _hqBedsDrop(); } catch (e) {}
         }
         if (opts && opts.handover) _lightMatchNote(H); else _lightMatch.walk = 0;   // THE SAME LIGHT COUNT: the count the fight keeps
         var park = _hqParkOk(H, opts), parkSt = null;   // THE PARKED ROOM: the walk is kept whole for the way back

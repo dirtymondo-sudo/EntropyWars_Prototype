@@ -46,7 +46,7 @@ const PLOTS = [
   [2, 4, 'The Sunken Garden', 'H', 0, 'a garden a step down', 'Hollow Earth: THE SUNKEN GARDEN'],
   [3, 4, 'The Lake', 'A', 0, 'deep and very still', 'Agartha: THE LAKE'],
   [4, 4, 'The Plaza', 'A', 0, 'the open square under the Spire; the fountain', 'Agartha: THE PLAZA'],
-  [5, 4, 'The East Gate', 'A', 0, 'the tunnel up to the ball court of Technoticlan', 'Agartha: the way to Technoticlan (label mine)'],
+  [5, 4, 'The East Gate', 'A', 0, 'the tunnel up to the ball court of Tenochtitlan', 'Agartha: the way to Tenochtitlan (label mine)'],
   [0, 5, 'The Nesting Ground', 'H', 0, 'eggs, bones, big tracks', 'new plot (label mine): where the dinosaurs live'],
   [1, 5, 'The Jetty', 'H', 0, 'THE LAKE of the country and THE JETTY out on it', 'Hollow Earth: THE LAKE · THE JETTY'],
   [2, 5, 'The Polar Opening', 'H', 0, 'the crack the admiral flew through; Bay 3\'s frame', 'Hollow Earth: the polar opening · the bay door'],

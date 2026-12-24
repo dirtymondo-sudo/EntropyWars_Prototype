@@ -738,3 +738,15 @@ The corn was a LINE one row thick round bare ground. Now the solid ground behind
 - The sheet is made by `node bake-crops.js <out.png>`: each crop model drawn from the side, unlit, on a clear ground; then `node sync-zip.js --put <out.png> Assets/world/nature/flora/ew_crop_cards.png`. A new crop = a row in the tool's CARDS + its tile in `CROP_FIELDS.cards`.
 - The wheat tile is on the sheet but no field uses it: wheat is 1.1 m, and a low crop on solid ground is an open field the walker cannot enter (owner rule). It waits for a walked wheat field.
 - Off: `window.EW_NO_CROP_FIELDS`. Readout: `window._ewHqFlora.crops`.
+
+## G32 · THE CROP BEDS (2026-12-24, Invasion Day's crop fields for the Estate; live, mondo's OK on the mock-up pictures)
+
+Sunflowers, wheat and lavender in rows on WALKED ground (G31 plants only the solid ground behind the corn; the corn is untouched).
+- Where: County Lane's fields in `site_prebuilt_skinwalker_ow_lake`: `docs/areas/routes/R7.json` `cropBeds` (whole squares of the room; `skip` = a hole; `keep` = what may stand in a field), five beds, 360 squares. `node bake-route.js R7` tills the ground (`soil`), writes `terrain.cropBeds` + `terrain.keepClear` (nothing scattered falls in a bed) and steps what stood there to the nearest open square (53 pieces, none deleted). It stops on a square that is a path or not walked.
+- Drawn by three-renderer.js THE CROP BEDS (`_hqBeds*`) from data.js `CROP_BEDS`: four rows a square, a row = cards 1.75 m long (two along, two across), one merged mesh per 14 m chunk in the ground cover's recordings, swaying by `_ewBendHook` (both renderers). Built once within 170 m; no grass or small plant grows in a bed.
+- A fight in a field: `_hqBedsCut` lays the plants on the board's own squares down to nothing (`cut: 0`) at the hand-over and stands them up on the way back. Seen: a squashed card (`cut: 0.2`) reads as yellow grid lines, so it is 0. Drawn from the room, so host and guest alike.
+- Cost at the Estate (one view, on / off in the same run): 1,492 against 1,461 draws, +45,600 triangles on 9.35 million; one 512 x 768 sheet.
+- The sheet: `bake-crop-beds.py` (Invasion Day's `farm_cards` strips; wheat + sunflower are mondo's own Meshy models photographed, lavender is drawn) -> R2 `Assets/world/nature/flora/ew_crop_beds.png`.
+- Off: `window.EW_NO_CROP_BEDS`. Readout: `window._ewHqBeds`. After a change to the beds: `node bake-route.js R7`, then `node bake-map.js site_prebuilt_skinwalker_ow_lake`.
+- **THE GRASS CLOCK IN THE WALK (found by this job's WebGPU check):** `_grassWindTime` was moved only by the fight's frame, so in every walked room the blades (G16), the small plants (G21) and these crops stood still. `_hqFrame` moves it now, beside the trees' `_EW_WIND`. Two frames in Firefox WebGPU: 0.2 of 255 changed in the plants before, 7 after. G21's proof had set the clock by hand, which hid it.
+- WebGPU pictures of a walked room in the cloud: Chromium's (`EW_PROBE_GL=webgpu`) came out black with or without the crops, headless and headful; `EW_PROBE_GL=firefox node playtest_city.js <room> ... --gpu=webgpu` draws (room up in ~30 s).
