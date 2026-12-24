@@ -528,13 +528,13 @@
 "district": "Agartha",
 "level": 2,
 "what": "an old gate in the wall",
-"from": "Agartha: the way to Technoticlan (hidden today)",
+"from": "Agartha: the way to Tenochtitlan (hidden today)",
 "ports": [
 "N",
 "W"
 ],
 "exit": [
-"Leylines: Technoticlan",
+"Leylines: Tenochtitlan",
 "secret"
 ]
 }

@@ -582,9 +582,9 @@ Occulus: all three districts. Boltzmann Brain, Orb of Light: Sea ↔ Library. Ma
 | Watcher (98) | Göbekli Tepe | STAYS |
 | Nephilim, Fallen Angel M/F, Golem (99) | Babel | Babel ↔ the Ley Line; the Golem STAYS at the gate |
 | Necromancer M/F | Babel | DISTRICT |
-| Quetzalcoatl | Technoticlan (the temple top) | STAYS |
-| Shaman M/F | Technoticlan | Technoticlan ↔ the Ley Line |
-| Dinosaur, Reptilian | Technoticlan | DISTRICT |
+| Quetzalcoatl | Tenochtitlan (the temple top) | STAYS |
+| Shaman M/F | Tenochtitlan | Tenochtitlan ↔ the Ley Line |
+| Dinosaur, Reptilian | Tenochtitlan | DISTRICT |
 | Cult Leader (100) | (the Ritual Ground) | passes along the Ley Line |
 | Hippie M/F (102) | The Ley Line | Ley Line ↔ Stonehenge |
 

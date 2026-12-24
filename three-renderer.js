@@ -53994,7 +53994,7 @@ const ThreeRenderer = (function () {
 
 
 
-    // ── Technoticlan: hologram pyramid over the tech-altar ──
+    // ── the hologram pyramid (Map Forge prop) ──
     function _hzHoloPyramid(rng) {
         var ts = CONFIG.tileSize || BASE_TILE;
         var g = new THREE.Group();
@@ -56248,19 +56248,19 @@ const ThreeRenderer = (function () {
         for (var t = 0; t < 2; t++) { var tr = new THREE.Mesh(new THREE.PlaneGeometry(0.08 * ts, 6 * ts), trk); tr.rotation.x = -Math.PI / 2; tr.rotation.z = 0.9; tr.position.set(K.BX0 - 1.6 * ts + t * 0.5 * ts, K.fy + 0.7, K.BZ1 + 1.4 * ts); tr.renderOrder = 1; K.add(tr); }
         _nrProp(K, _hzMonolith, K.BX1 + 4.6 * ts, K.BZ1 + 4.2 * ts, { s: 0.28 });
     };
-    /* TECHNOTICLAN — the canal quarter: glowing canals ring the causeway
-       board, stepped ziggurat terraces, torches, the hologram. */
+    /* TENOCHTITLAN — the canal quarter: canals ring the causeway
+       board, stepped temple terraces, torches (12-24: no neon, no hologram). */
     _NR_BUILDERS.technoticlan = function (group, ctx) {
         var K = _nrKit(group, ctx, { w: 4.0, gap: 1.0, occ: true }), ts = K.ts;
-        _nrApron(K, { tex: 'cobblestone', color: 0x8fb0b8, deep: true, skirt: 'bricks_3', skirtColor: 0x7aa0a8 });
+        _nrApron(K, { tex: 'cobblestone', color: 0xc8bca4, deep: true, skirt: 'bricks_3', skirtColor: 0xb8a88c });
         _nrMoat(K, { key: 'water', depth: 1, pad: 6 });
-        [[K.CX, K.BZ0 - K.G / 2], [K.CX, K.BZ1 + K.G / 2]].forEach(function (p) { var b = K.box(2.2 * ts, 0.3 * ts, K.G + 0.4 * ts, K.mat('bricks_3', 0x8ab0b8)); b.position.set(p[0], K.fy - 0.15 * ts - 0.6, p[1]); K.add(K.lit(b)); });
-        _nrTiers(K, { d: 1.6, n: 3, stepW: 0.9, stepH: 0.8, tex: 'bricks_3', color: 0x7aa0a8, only: ['w', 'e'], overhang: 3.0 });
-        _nrRectRing(K, 1.3 * ts, 1.6 * ts, function (x, z, side) { var gm = K.glow(0x3fe0d8, 0.7); var s = new THREE.Mesh(new THREE.PlaneGeometry(0.9 * ts, 0.06 * ts), gm); s.position.set(x, K.fy + 0.3 * ts, z); s.rotation.y = K.face(x, z); K.addW(side, s); _hzPulse(gm, null, 0.2, 0, 0.8 + K.rng()); }, { skipLanes: true, corners: false, only: ['w', 'e'] });
+        [[K.CX, K.BZ0 - K.G / 2], [K.CX, K.BZ1 + K.G / 2]].forEach(function (p) { var b = K.box(2.2 * ts, 0.3 * ts, K.G + 0.4 * ts, K.mat('bricks_3', 0xc0b094)); b.position.set(p[0], K.fy - 0.15 * ts - 0.6, p[1]); K.add(K.lit(b)); });
+        _nrTiers(K, { d: 1.6, n: 3, stepW: 0.9, stepH: 0.8, tex: 'bricks_3', color: 0xb8a88c, only: ['w', 'e'], overhang: 3.0 });
+        _nrRectRing(K, 1.3 * ts, 1.6 * ts, function (x, z, side) { var s = new THREE.Mesh(new THREE.PlaneGeometry(1.6 * ts, 0.16 * ts), K.mat('bricks_3', 0xa8402e)); s.position.set(x, K.fy + 0.3 * ts, z); s.rotation.y = K.face(x, z); K.addW(side, s); }, { skipLanes: true, corners: false, only: ['w', 'e'] });   // a band of red paint
         _nrRectRing(K, 3.2 * ts, 3.0 * ts, function (x, z, side) { var t = K.cyl(0.06 * ts, 0.08 * ts, 1.4 * ts, 6, K.mat('wood', 0x6a5a40)); t.position.set(x, K.fy + 0.7 * ts, z); K.addW(side, t); var f = K.lamp(x, K.fy + 1.55 * ts, z, 0xffa040, 0.8 * ts, 0.65); K.addW(side, f); }, { skipLanes: true, corners: true });
-        _nrProp(K, _hzHoloPyramid, K.BX1 + 3.0 * ts, K.BZ0 - 2.6 * ts, { s: 0.8 });
+        _nrProp(K, _hzBrazier, K.BX1 + 3.0 * ts, K.BZ0 - 2.6 * ts, { s: 0.8 });
         var zig = _hzZiggurat(K.rng); zig.position.set(K.BX0 - 9 * ts, K.fy - 0.6 * ts, K.BZ1 + 8 * ts); zig.scale.setScalar(1.1); K.add(zig);
-        var glyph = K.mat('bricks_3', 0x5a8a94); [[K.BX0 - 3.4 * ts, K.BZ0 - 3.4 * ts], [K.BX1 + 3.4 * ts, K.BZ1 + 3.4 * ts]].forEach(function (p) { var h = K.box(0.9 * ts, 2.4 * ts, 0.9 * ts, glyph); h.position.set(p[0], K.fy + 1.2 * ts, p[1]); K.add(K.lit(h, true)); var e = K.lamp(p[0], K.fy + 2.6 * ts, p[1], 0x3fe0d8, 1.2 * ts, 0.5); K.add(e); });
+        var glyph = K.mat('bricks_3', 0xb8a88c); [[K.BX0 - 3.4 * ts, K.BZ0 - 3.4 * ts], [K.BX1 + 3.4 * ts, K.BZ1 + 3.4 * ts]].forEach(function (p) { var h = K.box(0.9 * ts, 2.4 * ts, 0.9 * ts, glyph); h.position.set(p[0], K.fy + 1.2 * ts, p[1]); K.add(K.lit(h, true)); var e = K.lamp(p[0], K.fy + 2.6 * ts, p[1], 0xffa040, 1.2 * ts, 0.5); K.add(e); });
     };
     /* AGARTHA — the jade terrace: the glowing river on two flanks, crystal
        spires, fungus groves, geodes, the sun-shaft. */
@@ -103467,7 +103467,7 @@ const ThreeRenderer = (function () {
                 /* THE FLOOR UNDER IT (2026-11-03, Göbekli Tepe): a prop authored `floor: true` stands on the field's own ground (the plateau,
                    the pit), never on a wall row's top at its foot (a pillar round its battle stone stood on that stone) */
                 if (p.floor === true && _hq && _hq.terrain && typeof hqTerrainHeight === 'function') pcy = hqTerrainHeight(_hq.terrain, p.x || 0, p.z || 0);
-                /* THE TIER HEIGHT (2026-09-22 — the user: "floating objects on the Looking Glass, Mars, Technoticlan"): a terrain / cave
+                /* THE TIER HEIGHT (2026-09-22 — the user: "floating objects on the Looking Glass, Mars, Tenochtitlan"): a terrain / cave
                    room's prop authored with `y` ≥ 1 (or a sunk cellar's ≤ −0.5) names a HEIGHT FROM THE ROOM'S FLOOR — a tier's top,
                    a slab, the air — like a native's `y` and a door's sill, never a lift over the ground (the sarcophagus at y 3.0 on
                    the 3.0 m priest house stood at 6 m; 344 props across the areas did). It lands at max(the ground, y): on its tier

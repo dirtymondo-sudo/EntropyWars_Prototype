@@ -48,7 +48,7 @@ txt(px(6),py(3.5),'DISASTER CITY · 144 + 39 plots',15,C.ink,700,'middle');
 o.push(`<rect x="${px(0)}" y="${py(-3)}" width="${13*S}" height="${3*S}" fill="none" stroke="${C.ink}" stroke-width="3"/>`);o.push(`<path d="M${px(0)} ${py(0)} V${py(12)} H${px(12)} V${py(0)}" fill="none" stroke="${C.ink}" stroke-width="3"/>`);   // one outline round the city + its Hills: one room
 zone(...f,0,12,12,12,'THE DESERT','built',['The Highway · The Circus','Western Town · Area 51 · Giza','144 plots']);
 zone(...f,12,1,14,10,'THE BEACH','built',['The Shore · The Harbour','The Ocean · The Bermuda Triangle','140 plots (a sea room)']);
-zone(...f,12,16.5,9,7,'LEYLINES','built',['Göbekli Tepe · Bug Colony · Stonehenge','The Ley Line · Babel · Technoticlan','63 plots']);
+zone(...f,12,16.5,9,7,'LEYLINES','built',['Göbekli Tepe · Bug Colony · Stonehenge','The Ley Line · Babel · Tenochtitlan','63 plots']);
 zone(...f,3,25.4,6,6,'ANTARCTICA','built',['Shelf Ice · Station · Polar Openings','Crevasse · Ice Wall · Hull in the Ice','36 plots']);   // ANTARCTICA ON PLOTS (2026-11-16, bake-antarctica.js)
 // ways
 txt(px(8.75),py(-0.15),'▲ mountain road',10.5,C.way,600,'middle'); txt(px(12.5),py(-0.15),'▲ cove',10.5,C.way,600,'middle');   // (2026-11-16: ground you walk, not doors)

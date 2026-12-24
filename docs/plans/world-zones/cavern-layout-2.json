@@ -61,7 +61,7 @@
   { "id": "P02-04", "name": "The Sunken Garden", "d": "H", "level": 0, "what": "a garden a step down", "from": "Hollow Earth: THE SUNKEN GARDEN" },
   { "id": "P03-04", "name": "The Lake", "d": "A", "level": 0, "what": "deep and very still", "from": "Agartha: THE LAKE" },
   { "id": "P04-04", "name": "The Plaza", "d": "A", "level": 0, "what": "the open square under the Spire; the fountain", "from": "Agartha: THE PLAZA" },
-  { "id": "P05-04", "name": "The East Gate", "d": "A", "level": 0, "what": "the tunnel up to the ball court of Technoticlan", "from": "Agartha: the way to Technoticlan (label mine)" },
+  { "id": "P05-04", "name": "The East Gate", "d": "A", "level": 0, "what": "the tunnel up to the ball court of Tenochtitlan", "from": "Agartha: the way to Tenochtitlan (label mine)" },
   { "id": "P00-05", "name": "The Nesting Ground", "d": "H", "level": 0, "what": "eggs, bones, big tracks", "from": "new plot (label mine): where the dinosaurs live" },
   { "id": "P01-05", "name": "The Jetty", "d": "H", "level": 0, "what": "THE LAKE of the country and THE JETTY out on it", "from": "Hollow Earth: THE LAKE · THE JETTY" },
   { "id": "P02-05", "name": "The Polar Opening", "d": "H", "level": 0, "what": "the crack the admiral flew through; Bay 3's frame", "from": "Hollow Earth: the polar opening · the bay door" },
