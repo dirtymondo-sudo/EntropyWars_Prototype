@@ -65619,7 +65619,7 @@ const ThreeRenderer = (function () {
             if (active || window._ewBattleCard) {
                 var S = (typeof state !== 'undefined') ? state : null, u = [];
                 ((S && S.units) || []).forEach(function (x) { if (x && x.race && u.indexOf(x.race) < 0) u.push(x.race); });
-                return { m: 'b:' + String((typeof activeGameMode !== 'undefined' && activeGameMode) || ''), u: u };
+                return { m: 'b:' + String((typeof activeGameMode !== 'undefined' && activeGameMode) || ''), u: window._PB_UNIT ? [window._PB_UNIT] : u };   // (_PB_UNIT: the gathering tool names whose turn it is)
             }
             if (_hq) return { m: 'w:' + String((_hq.opts && _hq.opts.room) || ''), u: null };
         } catch (e) {}
@@ -65650,8 +65650,8 @@ const ThreeRenderer = (function () {
         try {
             if (active || window._ewBattleCard) { var bc = window._ewBattleCard; return !!(bc && bc.isConnected && !bc.classList.contains('ls-fade-out')); }
             if (_hq) return !_hq.ready;
-            if (_menu && _menuLive) return !!(_menu.behind && _menu.warm);   // the title is up and the menu under it is finished (its last pictures are timed)
-            return !_trLive && !document.hidden;   // before the menu stands, or a page of plain buttons
+            if (_menu && _menuLive) { if (!_menu.behind) _pBook.entered = true; return !!(_menu.behind && _menu.warm); }   // the title is up and the menu under it is finished (its last pictures are timed)
+            return !_pBook.entered && !_trLive && !document.hidden;   // before the menu stands; once the player is in, only behind the cards
         } catch (e) { return false; }
     }
     function _pbDevice(dev) {
@@ -70218,6 +70218,18 @@ const ThreeRenderer = (function () {
         D.t0 = t0; D.fb = null;
         D.cur = (_lens && _lens.cur) ? null : { parts: null, sub: null, t0: t0 };
     }
+    /* THE HEARTBEAT (2026-12-24, job 03): his 80-230 ms gaps with no pipeline and 10-20 ms of our JS in them say only "outside our JS".
+       Outside is two things: the page's own thread was busy (a garbage collection, the browser's style and layout, React) or it stood
+       free while the browser held the next picture (the GPU side). In a fight a 16 ms beat tells them apart: the longest silence
+       between two beats inside the gap. Beacon dips `hb` (the worst frame's): near the gap = the page's thread; small = held outside. */
+    var _hbt = { id: 0, last: 0, max: 0, hole: 0 };
+    function _hbtBeat() { var n = performance.now(), d = n - _hbt.last; _hbt.last = n; if (d > _hbt.max) _hbt.max = d; }
+    function _hbtRead(M) {
+        var on = active && _fm.picLoop === 'battle';
+        if (on && !_hbt.id) { _hbt.last = performance.now(); _hbt.id = setInterval(_hbtBeat, 16); }
+        else if (!on && _hbt.id) { clearInterval(_hbt.id); _hbt.id = 0; }
+        _hbt.hole = _hbt.id ? Math.max(_hbt.max, performance.now() - _hbt.last) : 0; _hbt.max = 0;
+    }
     function _dipClose(D, now) {
         var st = D.st; D.st = null; if (!st) return;
         var c1 = _dipCounters(), c0 = st.c0, top = [];
@@ -70262,6 +70274,7 @@ const ThreeRenderer = (function () {
         var capD = (_fm.picLoop === 'battle' || _fm.picLoop === 'walk') ? _perfSettings.fpsCap : 0, fpsLow = (capD > 0 && capD <= 30) ? Math.round(capD * 0.85) : 30, slowMs = (capD > 0 && capD <= 30) ? 1750 / capD : 50, ringFull = t0 - D.ringAt >= 1000;
         /* THE GAP'S SPLIT (2026-11-23): the timers that ran since the last picture (setTimeout / setInterval, timed at the top of this
            file), and the rest of the gap that no JS of ours explains (a GC, the browser, a GPU wait) */
+        _hbtRead(M);
         var tmGap = _ewTmr.tot - (D.tmTot || 0), tmTop = _ewTmr.dTop, tmF = _ewTmr.dF; D.tmTot = _ewTmr.tot; _ewTmr.dTop = 0; _ewTmr.dF = null;
         var ldGap = _asLand.tot - (D.ldTot || 0); D.ldTot = _asLand.tot;   // THE LANDINGS SPREAD: the models that landed in the gap
         var loadNow = M.ph === 1;   // under the load card: the meter's 'load' phase, kept out of the steadiness and the causes
@@ -70271,7 +70284,7 @@ const ThreeRenderer = (function () {
             if (st) st.calm = false;
             if (!st) st = D.st = { at: new Date().toISOString().slice(11, 19), t: D.lastT0, lastAt: t0, frames: 0, worst: 0, minFps: 999, js: 0, gap: 0, tm: 0, out: 0, parts: {}, where: _dipWhere(), c0: P.c, room: (_hq && _hq.opts && _hq.opts.room) || '' };
             var outF = Math.max(0, iv - P.cpu - tmGap - ldGap);
-            st.lastAt = t0; st.frames++; st.js += P.cpu; st.gap += iv; st.tm += tmGap; st.ldm = (st.ldm || 0) + ldGap; st.out += outF; if (tmTop > (st.tmTop || 0)) { st.tmTop = tmTop; st.tmN = _ewTmrName(tmF); } if (D.fightAt && t0 - D.fightAt < 6000) { st.fight = true; if (D.actAt && Math.abs(D.actAt - D.fightAt) < 6000) st.lay = D.actMs; } else if (_hq && !_hq.ready) st.loadF = (st.loadF | 0) + 1; if (iv > st.worst) { st.worst = iv; st.wJs = P.cpu; st.wTm = tmGap; st.wLd = ldGap; st.wOut = outF; st.wTop = ''; if (P.parts) { var wk = '', wv = 0; for (var wp in P.parts) if (P.parts[wp] > wv) { wv = P.parts[wp]; wk = wp; } if (wk) st.wTop = wk + ' ' + Math.round(wv); } } if (P.bn) { var sbn = st.bn || (st.bn = {}); for (var bi = 0; bi < P.bn.length; bi++) sbn[P.bn[bi]] = (sbn[P.bn[bi]] | 0) + 1; } if (fps < st.minFps) st.minFps = fps;   // (loadF: a frame under the load card)
+            st.lastAt = t0; st.frames++; st.js += P.cpu; st.gap += iv; st.tm += tmGap; st.ldm = (st.ldm || 0) + ldGap; st.out += outF; if (tmTop > (st.tmTop || 0)) { st.tmTop = tmTop; st.tmN = _ewTmrName(tmF); } if (D.fightAt && t0 - D.fightAt < 6000) { st.fight = true; if (D.actAt && Math.abs(D.actAt - D.fightAt) < 6000) st.lay = D.actMs; } else if (_hq && !_hq.ready) st.loadF = (st.loadF | 0) + 1; if (iv > st.worst) { st.worst = iv; st.wJs = P.cpu; st.wTm = tmGap; st.wLd = ldGap; st.wOut = outF; st.wHb = _hbt.hole; st.wTop = ''; if (P.parts) { var wk = '', wv = 0; for (var wp in P.parts) if (P.parts[wp] > wv) { wv = P.parts[wp]; wk = wp; } if (wk) st.wTop = wk + ' ' + Math.round(wv); } } if (P.bn) { var sbn = st.bn || (st.bn = {}); for (var bi = 0; bi < P.bn.length; bi++) sbn[P.bn[bi]] = (sbn[P.bn[bi]] | 0) + 1; } if (fps < st.minFps) st.minFps = fps;   // (loadF: a frame under the load card)
             var PM2 = P.parts; if (PM2) for (var pk in PM2) st.parts[pk] = (st.parts[pk] || 0) + PM2[pk];
             var S2 = P.sub; if (S2) for (var sk in S2) st.parts['> ' + sk] = (st.parts['> ' + sk] || 0) + S2[sk];
         } else if (D.st) { D.st.calm = true; if (t0 - D.st.lastAt > 1500) _dipClose(D, now); }
@@ -70749,7 +70762,7 @@ const ThreeRenderer = (function () {
                 var top = st.top; if (!top) { top = []; for (var tk in st.parts) top.push([tk, st.parts[tk]]); top.sort(function (x, y) { return y[1] - x[1]; }); top = top.slice(0, 4); }   // (a dip still open: its parts so far)
                 return { at: st.at, len: Math.round(st.len != null ? st.len : st.lastAt - st.t), fps: st.minFps, worst: Math.round(st.worst || 0), frames: st.frames, js: Math.round(st.js || 0), gap: Math.round(st.gap || 0), tm: Math.round(st.tm || 0), out: Math.round(st.out || 0),
                     top: top.map(function (x) { return [String(x[0]).slice(0, 60), Math.round(x[1])]; }), d: st.d || null, where: String(st.where || '').slice(0, 80), fight: st.fight ? 1 : 0, tmN: String(st.tmN || '').slice(0, 60), open: st.d ? 0 : 1,
-                    wj: Math.round(st.wJs || 0), wt: Math.round(st.wTm || 0), wo: Math.round(st.wOut || 0), wl: Math.round(st.wLd || 0) };   // the dip's worst frame: the game's JS, its timers, outside the page, model landings
+                    wj: Math.round(st.wJs || 0), wt: Math.round(st.wTm || 0), wo: Math.round(st.wOut || 0), wl: Math.round(st.wLd || 0), hb: Math.round(st.wHb || 0) };   // the dip's worst frame: the game's JS, its timers, outside the page, model landings
             };
             var dips = newDips ? D.log.slice(-Math.min(6, newDips, D.log.length)).map(dipRow) : [];
             if (D.st && D.st.frames) dips.push(dipRow(D.st));   // the dip the window ends in (a minute that never left 30 FPS is one long open dip)

@@ -59,6 +59,7 @@ function plan(n) {
 const FIRE = ([ui, si]) => {
   const st = GAME.state, U = st.units.filter(u => !u._gone && u.race), pg = U[ui]; if (!pg) return 'end';
   const ids = (RACE_ABILITIES[pg.race] || []).map(s => s && s.id).filter(Boolean), arg = si < ids.length ? ids[si] : si === ids.length ? '@attack' : null; if (!arg) return 'next';
+  window._PB_UNIT = pg.race;   // what it brings on is its own, until another match shows it with somebody else
   st.units.forEach(u => { u.dead = false; u._dying = false; u.maxHp = Math.max(u.maxHp, 9000); u.hp = u.maxHp; u.mp = u.maxMp = 400; u._spellCooldowns = {}; u._spellsUsedThisTurn = {}; });
   st.controllers = { 1: 'local', 2: 'local' }; st._blitzActiveUnitId = pg.id; st.selectedUnitId = pg.id; st.currentPlayer = pg.player; st._actionExecuting = false; st.winner = null; st.aiThinking = false;
   const near = L => L.slice().sort((a, b) => Math.hypot(a.x - pg.x, a.y - pg.y) - Math.hypot(b.x - pg.x, b.y - pg.y));
@@ -124,7 +125,7 @@ async function gather(dir) {
         await sleep(1900);
       }
       /* everybody falls: the death fades */
-      await page.evaluate(() => { const st = GAME.state; st.units.slice().forEach((u, k) => setTimeout(() => { try { u.hp = 1; u.maxHp = 1; const by = st.units.find(x => x.player !== u.player); applyDamageToUnit(u, 99, by ? by.name : '', { attacker: by }); } catch (e) {} try { if (u.hp > 0) u.hp = 0; } catch (e) {} }, k * 400)); }); await sleep(7000);
+      await page.evaluate(() => { window._PB_UNIT = ''; const st = GAME.state; st.units.slice().forEach((u, k) => setTimeout(() => { try { u.hp = 1; u.maxHp = 1; const by = st.units.find(x => x.player !== u.player); applyDamageToUnit(u, 99, by ? by.name : '', { attacker: by }); } catch (e) {} try { if (u.hp > 0) u.hp = 0; } catch (e) {} }, k * 400)); }); await sleep(7000);
       const B = await page.evaluate(() => [ThreeRenderer.pipeBook('export'), ThreeRenderer.pipeBook()]);
       fs.writeFileSync(file, JSON.stringify(B[0]));
       console.log('#' + i, map, P.M[i].join(' '), '|', Object.keys(B[0].pipes).length, 'pipelines |', JSON.stringify(tally), Math.round((Date.now() - t0) / 1000) + ' s', got.bad ? '\n   ' + got.bad.slice(0, 500) : '');
