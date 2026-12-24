@@ -105,9 +105,9 @@
   "nz": 192,
   "h0": -0.17,
   "hs": 0.25,
-  "v": "4a43a29675",
-  "bytes": 4690,
-  "s": "1.9"
+  "v": "8412f0ffa1",
+  "bytes": 8500,
+  "s": "4.0"
  },
  "site_prebuilt_moon_plots": {
   "id": "site_prebuilt_moon_plots",
@@ -345,9 +345,9 @@
   "nz": 36,
   "h0": 12.05,
   "hs": 0.25,
-  "v": "c94d332d7d",
-  "bytes": 720,
-  "s": "0.2"
+  "v": "06d2c1cf0b",
+  "bytes": 764,
+  "s": "0.3"
  },
  "site_prebuilt_hollow_earth_ow_long": {
   "id": "site_prebuilt_hollow_earth_ow_long",

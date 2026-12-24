@@ -62,7 +62,16 @@ function sheet() {
     };
     return A;
 }
-function look(id, x, z, rot, fn, y) { const a = sheet(); fn(a); const row = { k: 'arch', id: 'deep:' + id + ':look', x: r2(x), z: r2(z), rot: rot || 0, parts: a.P }; if (y != null) row.y = r2(y); ARCH.push(row); return row; }
+/* THE THREE CLEAN STONES (2026-12-24, ATLANTIS REBUILT): the pieces were all one blotchy marble sheet. By what a piece IS: wall blocks = pale ashlar, columns and
+   trim = the clean pale marble, roofs and domes = the city's tiled roofs (sea green, terracotta where a file asks for the dark one). Lifted (`gain`, `glow`):
+   a stone under twenty metres of water reads black. The Temple's dry inside keeps its own marble (it builds its sheets itself). */
+const ASHLAR = 'urban:BrickMasonry1a', SMOOTH = 'calm_marble', TILES = 'urban:MetalRoofTiles3a', TERRA = 'urban:MetalRoofTiles2a';
+function stones(P) { P.forEach(p => { ['keyTop', 'keyEnd'].forEach(k => { if (p[k] === MB) p[k] = SMOOTH; }); if (p.key !== MB) return;
+    const s = p.size || [], big = p.s === 'box' && s[1] >= 2.4 && Math.max(s[0], s[2]) >= 2.4 || p.s === 'cyl' && p.r >= 2.4 && p.h >= 2;
+    if (p.s === 'roof' && p.form !== 'barrel' || p.s === 'dome' && p.r > 1) { p.key = p.tint === 0x6f8f98 || p.tint === 0xd08a66 ? TERRA : TILES; p.tint = p.key === TERRA ? 0xffc8a8 : 0xc8fff0; p.gain = 1.9; p.glow = Math.max(p.glow || 0, 0.16); }
+    else if (big) { p.key = ASHLAR; p.gain = 1.9; p.glow = Math.max(0.16, Math.min(p.glow || 0, 0.2)); }
+    else { p.key = SMOOTH; p.gain = 1.55; p.glow = Math.max(0.16, Math.min(p.glow || 0, 0.2)); } }); return P; }
+function look(id, x, z, rot, fn, y) { const a = sheet(); fn(a); stones(a.P); const row = { k: 'arch', id: 'deep:' + id + ':look', x: r2(x), z: r2(z), rot: rot || 0, parts: a.P }; if (y != null) row.y = r2(y); ARCH.push(row); return row; }
 
 /* ── placing things: a blocker on a square's middle (P), decor off it (dec), a swimmer over a square (swim), people (native) ── */
 function spot(sx, sy, what, shared) { if (!inb(sx, sy)) { errs.push(what + ' is off the map at ' + sx + ',' + sy); return; } if (curD && distAt(sx, sy) !== curD) strays.push(curD + ': ' + what + ' at ' + sx + ',' + sy + ' (' + distAt(sx, sy) + ')');
@@ -112,6 +121,15 @@ if (strays.length) console.log('pieces a district put on another district\'s squ
 if (errs.length) throw new Error('misplaced:\n  ' + errs.join('\n  '));
 
 /* ── THE HEIGHTS ── */
+const RIMS = 'ze', CRAG = 'Xy';
+/* THE OPEN FLOOR'S CORNERS (2026-12-24; docs/areas/deep/open-floor.js): a cliff or a crag stands at the ground's height where it touches anything else (its edge squares are
+   the steep face); the chasm's rim hangs from the ground outside it down to its floor; a coral terrace is the lowest of the squares that meet, so it climbs in soft rings */
+function openCorner(ch, X, Y, ib, at, hh) { const near = []; for (const [dx, dy] of [[-1, -1], [0, -1], [-1, 0], [0, 0]]) if (ib(X + dx, Y + dy)) near.push([at(X + dx, Y + dy), hh(X + dx, Y + dy)]);
+    const mean = l => l.reduce((t, q) => t + q[1], 0) / l.length;
+    if (CRAG.includes(ch)) { const o = near.filter(q => !CRAG.includes(q[0])), g = o.filter(q => !RIMS.includes(q[0])); return o.length ? mean(g.length ? g : o) : mean(near); }
+    if (RIMS.includes(ch)) { const o = near.filter(q => !RIMS.includes(q[0]) && !CRAG.includes(q[0])); return o.length ? mean(o) : mean(near.filter(q => RIMS.includes(q[0]))); }
+    if (ch === 'C') return Math.min(...near.map(q => q[1])); return null; }
+['X:a cliff up under the surface', 'y:a crag standing in the open', 'z:the chasm\'s rim', 'e:the chasm\'s floor', 'C:a coral terrace'].forEach(t => { PLAN.legend[t[0]] = t.slice(2); });
 const SOFT = 'skdv', group = ch => SOFT.includes(ch) ? 's' : ch === 'm' ? 'm' : ch === 'x' ? 'x' : ch === 'r' ? 'r' : null;
 const hc = new Float32Array(W * H);
 for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const ch = cell[y][x]; if (!PLAN.legend[ch]) throw new Error('a square nobody knows: ' + ch + ' at ' + x + ',' + y); hc[y * W + x] = lv[y][x] * LEVEL; }
@@ -120,8 +138,8 @@ const cornerH = (x, y, qx, qy) => { const g = group(cell[y][x]); return g ? corn
 const slope = Buffer.alloc(W * H * 8);
 for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const o = (y * W + x) * 8; [[0, 0], [1, 0], [0, 1], [1, 1]].forEach((q, k) => slope.writeInt16LE(Math.round(cornerH(x, y, q[0], q[1]) * 100), o + k * 2)); }
 /* ── THE PAINT: one sheet a square (0 = the room's own sand) ── */
-const PAL = [MB, 'cobblestone', 'rocks_1', RK, RU, 'dirt_2', 'urban:MetalCorrugated1a'];
-const PAINT = { s: 0, m: 1, t: 2, c: 3, w: 1, B: 1, k: 6, r: 4, x: 4, d: 3, v: 4, f: 7 };
+const PAL = ['calm_paving', 'calm_flagstone', 'rocks_1', 'calm_rock', 'urban:BrickMasonry1a', 'dirt_2', 'calm_cavefloor', 'calm_rubble'];
+const PAINT = { s: 0, m: 1, t: 2, c: 3, w: 5, B: 5, k: 6, r: 8, x: 4, d: 7, v: 4, f: 1, X: 4, y: 4, z: 4, e: 7, C: 4 };
 const paint = new Uint8Array(W * H);
 for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) paint[y * W + x] = PAINT[cell[y][x]];
 
@@ -212,20 +230,26 @@ ROOMS.forEach(R => {
     const city = c < 5 && r < 5, hx = c + 1, hy = r;   // a corner of the city's square: the home plot that stood there (the city's frame is moved whole, one column east)
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const ch = city ? cell0[hy * N + y][hx * N + x] : 's', ring = city && RING.includes(ch);
         M.cell[r * N + y][c * N + x] = ring ? ch : 's'; R.ML.cell[r * N + y][c * N + x] = ring ? lv0[hy * N + y][hx * N + x] : (PLAN.seaFloorLevel || 8); } }
-  /* THE OPEN FLOOR between the city and the Trench (no plots: the sea floor you swim over, mondo 11-17 "connected/bigger rooms is better"): rocks and weed */
-  let k = 0; for (let r = 0; r < M.rows; r++) for (let c = 0; c < M.cols; c++) { if (M.at[c + ',' + r] || (c < 5 && r < 5)) continue; k++;
-      R.OPEN = R.OPEN || []; const x = r2(-M.HX + (c + 0.5) * PL), z = r2(-M.HZ + (r + 0.5) * PL);
-      R.OPEN.push({ k: 'scatter', key: ['ocean_rock', 'ocean_rock_2', 'ocean_rock_3', 'ocean_rock_4'][k % 4], n: 3, x, z, r: 18, seed: 900 + k, sea: true },
-                  { k: 'scatter', key: k % 2 ? 'ocean_seaweed_2' : 'ocean_seaweed', n: 6, x, z, r: 18, seed: 950 + k, sea: true }); } }
+  /* THE OPEN FLOOR between the city and the Trench (no plots) is laid and dressed by docs/areas/deep/open-floor.js */ }
 /* the Sea Floor's four corner plots: the city's ring that crossed them is sea floor at the plot's own level */
 { const R = ROOMS[1], M = R.M; ['P01-00', 'P05-00', 'P01-04', 'P05-04'].forEach(id => { const e = M.ofHome[id];
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const sy = e.row * N + y, sx = e.col * N + x; if (RING.includes(M.cell[sy][sx])) { M.cell[sy][sx] = 's'; R.ML.cell[sy][sx] = plot[id].level; } } }); }
+/* ATLANTIS + THE DEEP, REBUILT (2026-12-24): the open floor's file changes the moved rooms' squares, then dresses them, in the ROOM's own frame */
+const OPENF = require('./docs/areas/deep/open-floor.js');
+ROOMS.forEach((R, ri) => { const M = R.M, W2 = M.W, H2 = M.D, gxR = c => r2(-M.HX + c * C), gzR = c => r2(-M.HZ + c * C), out = new Uint8Array(W2 * H2), F2 = OPENF[ri ? 'floor' : 'deep'];
+    R.XF = []; R.XP = []; const X = { c: M.cell, h: R.ML.cell, W: W2, H: H2, gx: gxR, gz: gzR, cx: c => gxR(c + 0.5), cz: c => gzR(c + 0.5), out: (x, y, v) => { if (x >= 0 && y >= 0 && x < W2 && y < H2) out[y * W2 + x] = Math.max(out[y * W2 + x], v); },
+        feat: f => { R.XF.push(f); return f; }, prop: (key, x, z, o) => { if (Math.abs(x) > M.HX || Math.abs(z) > M.HZ) return null; const q = Object.assign({ key, x: r2(x), z: r2(z) }, o || {}); R.XP.push(q); return q; },
+        look: (id, x, z, rot, fn, y) => { const a = sheet(); fn(a); stones(a.P); const row = { k: 'arch', id: 'open:' + id + ':look', x: r2(x), z: r2(z), rot: rot || 0, parts: a.P }; if (y != null) row.y = r2(y); R.XF.push(row); return row; },
+        note: (t, n) => console.log('  ' + R.part + ' · ' + t + ': ' + n) };
+    F2.squares(X); F2.dress(X); R.XP.forEach(p => { if (!CAT[p.key]) throw new Error('open floor, not in the catalogue: ' + p.key); }); R.XF.forEach(f => { if (f.k === 'scatter' && !CAT[f.key]) throw new Error('open floor scatter: ' + f.key); });
+    R.fieldOut = { nx: W2, nz: H2, x0: gxR(0), z0: gzR(0), C, d: Buffer.from(out).toString('base64') };
+    if (process.env.DEEP_DUMP) console.log(M.cell.map((q, i) => String(i).padStart(3) + ' ' + q.join('')).join('\n')); });
 /* the heights + the paint of a room's squares (the home room's rule above) */
 function shape(cl, lvl, w, h) {
     const ib = (x, y) => x >= 0 && y >= 0 && x < w && y < h, hcR = new Float32Array(w * h);
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { if (!PLAN.legend[cl[y][x]]) throw new Error('a square nobody knows: ' + cl[y][x]); hcR[y * w + x] = lvl[y][x] * LEVEL; }
     const cor = (qx, qy, g) => { let s = 0, n = 0; for (const [dx, dy] of [[-1, -1], [0, -1], [-1, 0], [0, 0]]) { const X = qx + dx, Y = qy + dy; if (ib(X, Y) && group(cl[Y][X]) === g) { s += hcR[Y * w + X]; n++; } } return s / n; };
-    const cH = (x, y, qx, qy) => { const g = group(cl[y][x]); return g ? cor(x + qx, y + qy, g) : hcR[y * w + x]; };
+    const cH = (x, y, qx, qy) => { const oc = openCorner(cl[y][x], x + qx, y + qy, ib, (X, Y) => cl[Y][X], (X, Y) => hcR[Y * w + X]); if (oc != null) return oc; const g = group(cl[y][x]); return g ? cor(x + qx, y + qy, g) : hcR[y * w + x]; };
     const sl = Buffer.alloc(w * h * 8), pa = new Uint8Array(w * h);
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const o = (y * w + x) * 8; [[0, 0], [1, 0], [0, 1], [1, 1]].forEach((q, k) => sl.writeInt16LE(Math.round(cH(x, y, q[0], q[1]) * 100), o + k * 2)); pa[y * w + x] = PAINT[cl[y][x]]; }
     return { slope: sl, paint: pa, hc: hcR };
@@ -274,15 +298,16 @@ ROOMS.forEach((R, ri) => {
     L.push("            typology: 'grid',");
     L.push("            plots: { cell: " + C + ", plot: " + PL + ", n: " + M.cols + ", nx: " + M.cols + ", nz: " + M.rows + (M.mask.some(s => s.includes('.')) ? ", mask: " + J(M.mask) : "") + ", names: " + J(M.order.map(e => [M.pid(e), plot[e.id].name, plot[e.id].d, plot[e.id].level])) + " },");
     L.push("            terrain: {");
-    L.push("                res: 1.75, floor: 'desert', cliff: '" + RK + "', path: '" + MB + "',");
+    L.push("                res: 1.75, floor: 'desert', floorTint: '#cdd2b8', cliff: 'calm_rock', path: '" + MB + "',");
     L.push("                base: 0, noise: { amp: 0.25, scale: 9 }, crag: false,");
-    L.push("                sea: { y: " + SEA_Y + ", key: 'deep_water', under: true },   // DROWNED: the surface over the roof, the walker swims everywhere");
+    L.push("                sea: { y: " + SEA_Y + ", key: 'deep_water', under: true, field: true },   // DROWNED: the surface over the roof, the walker swims everywhere; a fight stands on this room's own floor");
     L.push("                outer: { m: 60 },");
     L.push("                /* THE HEIGHTS ARE THE MAP: the rings, the canals, the wall, the trench's drops are all this grid */");
     L.push("                slope: { cells: { res: " + C + ", x0: " + gxR(0) + ", z0: " + gzR(0) + ", nx: " + M.W + ", nz: " + M.D + ", d: '" + S.slope.toString('base64') + "' } },");
     L.push("                paint: { pal: " + J(PAL) + ", t: 'u8', res: " + C + ", x0: " + cxR(0) + ", z0: " + czR(0) + ", nx: " + M.W + ", nz: " + M.D + ", d: '" + Buffer.from(S.paint).toString('base64') + "' },");
+    L.push("                fieldOut: " + J(R.fieldOut) + ",   // the squares something solid fills: a fight may not use them");
     L.push("                features: [");
-    M.features.concat(R.OPEN || []).forEach(f => L.push("                    " + J(f) + ","));
+    M.features.concat(R.XF).forEach(f => L.push("                    " + J(f) + ","));
     L.push("                ],");
     L.push("            },");
     L.push("            doors: [");
@@ -290,7 +315,7 @@ ROOMS.forEach((R, ri) => {
     L.push("            ],");
     L.push("            counters: [],");
     L.push("            props: [");
-    for (let i = 0; i < M.props.length; i += 4) L.push("                " + M.props.slice(i, i + 4).map(J).join(", ") + ",");
+    const PR = M.props.concat(R.XP); for (let i = 0; i < PR.length; i += 4) L.push("                " + PR.slice(i, i + 4).map(J).join(", ") + ",");
     L.push("            ],");
     L.push("            agents: [],");
     L.push("            npcSpots: " + J(M.npc) + ",");

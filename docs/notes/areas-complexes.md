@@ -16974,3 +16974,12 @@ The Cavern's box walls are gone: the rock, floors, cliffs and roof are ONE drawn
   (`link_nest_long`, the giant tree's bottom) keeps its square. The old `cyl` rock pillars are drawn dripstones on their squares.
 - **THE SOUTH SHAFT** (`node bake-ug.js shaft --cells`, `python3 bake-caves.py shaft <out dir>`, `node bake-ug.js shaft`): only its rock and light are new. `room.cave` there says `sky` (no roof: a well, open at the top),
   `ownFloor` (the room keeps drawing its own floors, stages and ledges) and `bands` (stone by height: red basalt at the warm foot, dark slate over it, ice at the top).
+
+## ATLANTIS + THE DEEP, REBUILT (2026-12-24, area 16 of the story area brief; mondo: "Build all of it")
+- **The plan is one file, `docs/areas/deep/open-floor.js`** (room frame, `{deep, floor}` each with `squares()` = heights + paint and `dress()` = props), called by `bake-deep.js`; `node bake-deep.js` writes both rooms. The district files C / R / S / T keep the city, station crew and Trench content.
+- **Atlantis' open floor:** the Long Road (4 squares wide) from the South Gate through the old town and under the aqueduct to the 25 m nameless statue (Claude's idea, approved with the plan), the glowing chasm with its bridge, the look-out over the Trench, the Coral Gardens east of the city, solid cliffs in the old empty corner. Letters: X cliff, y crag, z chasm rim, e chasm floor, C coral terrace.
+- **Cliffs** = `cove_cliff_face` along smoothed lines, foot and height read from the levels, never above level 22 (higher pokes through the sea's surface). Its BACK is flat and blank: only stand it where the back is in rock.
+- **The Trench:** the great chimney, `cove_cliff_stack` spires, a whale's skeleton in the dinosaur one's place. **The city:** `stones()` maps the marble pieces to three stones and two roof tiles; the temple has a lit window drum.
+- **The Sea Floor:** the Station on legs, 20 m kelp with walkable lanes, the Spire, coral heads on the reef.
+- **THE SEA FROM BELOW** (`_hqSeaRoof`, three-renderer.js; `sea.field: true` on a drowned room): two sliding copies of the water picture overhead that follow the camera by whole tiles and fade out at 90 to 170 m. No light beams (mondo). `sky.light` = a room's own hemisphere light; `rig` = its sun, in a fight too.
+- **Checked:** soft locks 0, collision ~98 % agreement, a fight on the Long Road and back, every way of both rooms, WebGPU pictures. Graphics memory (cloud, WebGPU): Atlantis 0.22 -> 0.31 GB, Sea Floor 0.22 -> 0.26 GB. Frame rate not measured on mondo's PC.
