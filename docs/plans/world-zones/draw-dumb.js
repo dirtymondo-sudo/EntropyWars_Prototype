@@ -28,25 +28,27 @@ const plot = (x, y, d, level, h, name, what, from, r) => { PLOTS.push({ id: 'P0'
 
 /* ── K: THE RING. An octagon band four squares wide, four squares in from the map's edge; a short 45° cut at each corner. ── */
 { const c = W / 2, T = 27; for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) { const dx = Math.abs(x + 0.5 - c), dy = Math.abs(y + 0.5 - c), n = Math.max(dx, dy, dx + dy - T); if (n >= 34 && n < 38) cell[y][x] = 'r'; } }
-let ringNo = 0; const RING = (x, y, r) => plot(x, y, 'K', 6, 5.25, 'The Ring ' + (++ringNo), 'the collider tunnel: the beam pipe on the outer wall, a walk beside it', 'CERN: THE RING (the loop hall)', r);
+let ringNo = 0; const RING = (x, y, r) => plot(x, y, 'K', 6, 7.2, 'The Ring ' + (++ringNo), 'the collider tunnel: the beam pipe on the outer wall, a walk beside it', 'CERN: THE RING (the loop hall)', r);
 const SVC = n => ['Service Room ' + n, 'a dead-end service room off the ring\'s corner', 'CERN: service room ' + n + ' (a dead end off a corner)'];
 /* row 0 */
-plot(0, 0, 'K', 6, 5.25, ...SVC(1), [[9, 9, 12, 12, 'f']]);
+plot(0, 0, 'K', 6, 7.2, ...SVC(1), [[9, 9, 12, 12, 'f']]);
 RING(1, 0); RING(2, 0);
-plot(3, 0, 'K', 6, 5.25, 'The Control Room', 'the control room north of the ring, the servers; the Vent: a ladder shaft 14 m down to Level -6', 'CERN: THE CONTROL ROOM · the service bay; Sub-Level 7: THE VENT', [[2, 1, 10, 4, 'f'], [5, 8, 8, 12, 'o'], [8, 8, 11, 10, 'f']]);
+plot(3, 0, 'K', 6, 7.2, 'The Control Room', 'the control room north of the ring, the servers; the Vent: a ladder shaft 14 m down to Level -6', 'CERN: THE CONTROL ROOM · the service bay; Sub-Level 7: THE VENT', [[2, 1, 10, 4, 'f'], [5, 8, 8, 12, 'o'], [8, 8, 11, 10, 'f']]);
 RING(4, 0); RING(5, 0);
-plot(6, 0, 'K', 6, 5.25, ...SVC(2), [[0, 9, 3, 12, 'f']]);
+plot(6, 0, 'K', 6, 7.2, ...SVC(2), [[0, 9, 3, 12, 'f']]);
 /* the ring's west and east sides, rows 1..4 */
 RING(0, 1); RING(6, 1); RING(0, 2); RING(6, 2);
 plot(0, 3, 'K', 6, 8.75, 'The Beam Dump', 'the pile the beam is dumped on, 7 m of it: do not stand there', 'CERN: THE BEAM DUMP', [[1, 2, 4, 10, 'f']]);
-plot(6, 3, 'K', 6, 10.5, 'The Detector Hall', 'LANDMARK: the detector in its pit, 5.25 m under the ring\'s catwalks; CERN\'s battle marker on the rim', 'CERN: THE DETECTOR HALL · THE BEAM · THE GANTRY', [[1, 1, 4, 11, 'f'], [8, 1, 11, 11, 'f'], [4, 1, 8, 11, 'r']]);
+/* THE COLLIDER HALL (2026-12-24, the rebuild, mondo: "Build all of it"): the whole plot is one cavern now, its floor at level 0 and 24.6 m high; the
+   machine stands on 7 x 6 squares (x 76..82, y 39..44), the walkways round it at the ring's floor (K.js) */
+plot(6, 3, 'K', 0, 24.6, 'The Collider Hall', 'LANDMARK: the detector, 24.5 m across, with the beam through its middle; walkways round it at the ring\'s floor, a pit under them', 'CERN: THE DETECTOR HALL · THE BEAM · THE GANTRY', [[0, 0, 12, 12, 'f']]);
 RING(0, 4); RING(6, 4);
 /* row 6 */
-plot(0, 6, 'K', 6, 5.25, ...SVC(3), [[9, 0, 12, 3, 'f']]);
+plot(0, 6, 'K', 6, 7.2, ...SVC(3), [[9, 0, 12, 3, 'f']]);
 RING(1, 6); RING(2, 6);
-plot(3, 6, 'K', 6, 5.25, 'The Blast Door', 'the collider blast door: Room 999\'s way in from the bay; hum audible', 'CERN: the bay door (the collider blast door)', [[5, 8, 8, 12, 'o']]);
+plot(3, 6, 'K', 6, 7.2, 'The Blast Door', 'the collider blast door: Room 999\'s way in from the bay; hum audible', 'CERN: the bay door (the collider blast door)', [[5, 8, 8, 12, 'o']]);
 RING(4, 6); RING(5, 6);
-plot(6, 6, 'K', 6, 5.25, ...SVC(4), [[0, 0, 3, 3, 'f']]);
+plot(6, 6, 'K', 6, 7.2, ...SVC(4), [[0, 0, 3, 3, 'f']]);
 
 /* ── P: LEVEL P3. The tunnel: rows 2..5 of every plot of row 5 (2 = the north walk, 3 = the track, 4 and 5 = the platform side). ── */
 const TUN = [[0, 2, 12, 6, 'o'], [0, 3, 12, 4, 'j']];
@@ -98,6 +100,9 @@ plot(4, 4, 'C', 1, 5.25, 'The Pool', 'the Bunker: a heated pool eighty metres un
  [15, 73, 20, 75], [27, 80, 32, 83], [51, 80, 56, 83], [63, 73, 68, 75]].forEach(q => set(q[0], q[1], q[2] + 1, q[3] + 1, 'f'));
 /* the tunnel's west end runs on to the room's west wall (the Hangar 18 door stands there) */
 set(0, 5 * N + 2, 4, 5 * N + 6, 'o'); set(0, 5 * N + 3, 4, 5 * N + 4, 'j');
+
+/* the slivers behind the beam pipe at the two gantries' south ends are rock (2026-12-24: the pipe fills its squares whole now, nobody could climb back out of them) */
+for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) { const dx = Math.abs(x + 0.5 - W / 2), dy = Math.abs(y + 0.5 - W / 2); if (dx > 30 && dy > 26.6 && dx + dy - 27 >= 38 && dx < 38 && dy < 38 && (cell[y][x] === 'r' || cell[y][x] === 'f')) { const px = x / N | 0, py = y / N | 0; if ((px === 0 || px === 6) && py === 5) cell[y][x] = 'x'; } }
 
 /* ── the openings: where two plots of different levels meet (the port = the three middle squares on that side) ── */
 const OPENINGS = [
