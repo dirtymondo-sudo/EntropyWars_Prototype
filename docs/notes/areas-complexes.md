@@ -16756,3 +16756,17 @@ The same room id, `site_prebuilt_heaven_plots`; the height plan he liked on 11-2
 - **THE HOIST** in the hall: a bridge `mover` with `look: 'cage', wood: true`, 24 s up to the lookout at 130.2 m; four ghost walls keep you on it. Two hidden decks cross the gate's passage on both terraces.
 - **THE HORIZON**: data.js `HQ_VISTAS.weenies` `babel_tower_far` at world plot 33, 30.5, within 1,500 m, `hubs: ['desert', 'ley']` (new word: only these zones see it). It stands at the end of the Ley Line.
 - Residents, finds, doors and links as before; the old square tower, its ziggurat stairs and the old houses' places are gone from T.js.
+
+## TENOCHTITLAN, THE PAINTED CITY (2026-12-24, the Ley Line / Babel / Tenochtitlan rebuild, step 2; mondo picked "Yes, build Tenochtitlan")
+- His word on the look: "techoticlan is a typo, not meant to be techno": the real Aztec city. Paint (red, turquoise, ochre, cream), fire the only light; never neon, a screen, a gear or a machine. Ids keep the
+  old spelling. Mock-up, plan and the Meshy scripts: `/mnt/project-files/leyline-babel-rebuild/`. Step 3 (the Line) waits his look at this one.
+- **THE MODELS**: ten built in code by `python3 bake-tenochtitlan.py <Horror_* sheets> <out> [names]` with bake-babel.py's kit (`K.PRE` = the name prefix): `tn_pyramid` (22 x 22 squares, eight ledges, 28 m, two
+  shrines on top, its great stair), `tn_ball_court` (9 x 8, sunk one level), `tn_star_tower` (7 x 9), `tn_skull_rack` (5 x 1), the shut houses `tn_house_cream / red / garden / tall`, the open ones
+  `tn_house_open_cream / open_red`. Four Meshy: `tn_serpent_head`, `tn_sun_stone` (laid flat as paving), `tn_chacmool`, `tn_eagle_statue`. R2 `Assets/world/landmarks/tenochtitlan/`.
+- **THE GRID**: `districts/Z.js` header = the square plan (u 0..59, v 0..35). A ledge is one square wide and two levels over the next; walls stand on a square's line or fill one; every standable square is whole and level.
+- **A HIDDEN FLIGHT** (three-renderer.js): a `ramp` row with `hide: true` is walked and fought on as before, but no steps are drawn: the model draws its own (the great stair, the star tower, the court).
+- **THE LAKE** round the city stands at y -0.1, 0.7 deep, over squares 0.6 m down, so no lump of ground shows where two garden channels meet. No `bank`: it made nine water traps. The boats of the links
+  `antarctica_babel` and `babel_beach` land at z 159.25.
+- The two open houses are walk-ins (data.js HQ_WALK_IN_PROPS, no door leaf). Kept from before: every resident, find, statue, altar, skull pile, the sarcophagus, the obelisk, telescope, boats, signposts and links.
+- Checked: every named place reached by the walker (stair landing, both shrines, court, star tower, houses, gardens, both causeways); fights with the move squares showing on the plaza, on the stair and on the pyramid's top.
+  find-softlocks still lists 4 small traps, all in Babel's half, and crevices along the stairs' solid side walls.

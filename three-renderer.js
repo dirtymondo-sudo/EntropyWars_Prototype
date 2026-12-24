@@ -89745,7 +89745,7 @@ const ThreeRenderer = (function () {
         if (!_spOn()) return;
         var SP = _spPack(), K = (typeof HQ_STAIR_KINDS !== 'undefined') ? HQ_STAIR_KINDS : {}, S = room.shell || {};
         var texK = U / TM, byFlight = {};   // one sheet per square (2026-10-24: was × HZ_TEX_DENSITY, the far horizon's one per two)
-        (info.builts || []).forEach(function (f) {
+        (info.builts || []).forEach(function (f) { if (f.hide) return;
             if (Math.abs(f.h1 - f.h0) < 0.12) return;
             var kind = (typeof hqStairKind === 'function') ? hqStairKind(f, room) : null, kd = kind ? K[kind] : null, fk = kd ? kd.flight : null;
             if (!fk || !SP.flights[fk]) return;
@@ -89916,6 +89916,7 @@ const ThreeRenderer = (function () {
     function _hqBuildBuiltStairs(room, info, G, TM) {
         var U = _hqUnits(), S = room.shell || {};
         (info.builts || []).forEach(function (f) {
+            if (f.hide) return;   // a model draws this flight's steps (Tenochtitlan's pyramid, 2026-12-24): the walk and a fight still have it
             var treadMat = new THREE.MeshPhongMaterial({ map: _hzTex(f.key || info.path) || null, color: 0xffffff, shininess: 16 }); treadMat.emissive = new THREE.Color(0x141414);
             var sdl = _hqSideLook(f, null, info), pathT = f.key ? null : _hqSheetLook(info).path;   // THE SHEET LOOKS: the flanks' sheet, zoom, tint; the path's tint on a keyless tread
             var sideMat = new THREE.MeshPhongMaterial({ map: _hzTex(sdl.key) || null, color: 0xffffff, shininess: 10 }); sideMat.emissive = new THREE.Color(0x121212);
