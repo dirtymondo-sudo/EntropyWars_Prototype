@@ -396,3 +396,9 @@ the shipped list. Replayed on three recorded matches (cloud, three parties, the 
 58, 52 and 78 needed effects not ready before, 27, 26 and 49 after. Of the 5 gaps over 200 ms in rows 556-563, 4 had a new pipeline in the
 worst picture or beside it; the smaller ones held outside our code (93-166 ms) mostly had none: still open. NOT measured on his PC. READ `bk`: [6th] = built in play, [8th] = [wanted, made, ms].
 Notes: rendering-loading-perf.md "THE SUREST FIRST". Next: the shipped list gathered again with every map and every caster on each row (`s`).
+
+**Batch 10 (12-24, 22:00Z): WHAT LEFT THE SCENE LEAVES THE LIST.** The end of the same match (rows 564-580) named the freezes with no work in them:
+141 ms at 8 minutes, 218-257 at 17, 424-442 at 21 (103-354 in the ten minutes after), 55 FPS at the start and 40-49 from minute 21 on. three r186 keeps a draw record for every object ever drawn, for good, unless
+it is disposed; effects are only taken out of the scene. three-renderer.js now lets go of a fight's records whose object left the scene 20 s ago, a few
+a frame. Cloud, one page, off then on: records of things in no scene 184 -> 1, 5.0 MB back. NOT measured on his PC. READ `ro` = [records, let go, laps,
+slots in use] over a long match: it should stay level, and the silent gaps should stop growing. Notes: "WHAT LEFT THE SCENE LEAVES THE LIST".
