@@ -4857,6 +4857,7 @@ const ThreeRenderer = (function () {
 
         'proj-football':    { url: 'https://cdn.entropywars.net/Assets/loose_sprites/football.png',    glow: 0x8b5e3c },
         'proj-basketball':  { url: 'https://cdn.entropywars.net/Assets/loose_sprites/basketball.png',  glow: 0xce561c },
+        'proj-basketball-dunk': { url: 'https://cdn.entropywars.net/Assets/loose_sprites/basketball.png', glow: 0xce561c },
         'proj-basketball-arc': { url: 'https://cdn.entropywars.net/Assets/loose_sprites/basketball.png', glow: 0xce561c },   // THE BALL IS OUT (11-27): the high shot   // 2026-11-24 THE POINT GUARD
     };
 
@@ -4878,12 +4879,13 @@ const ThreeRenderer = (function () {
            cheer-guard/make_basketball.py), a touch big so it reads across the board, turning end over end */
         'proj-basketball': {
             url: 'https://cdn.entropywars.net/Assets/characters/gear/held/basketball_v3.glb',
-            lenTiles: 0.16, tumble: 7.0,
+            lenTiles: 0.12, tumble: -9.0,
         },
         'proj-basketball-arc': {   // the same ball on a high arc with backspin (Buzzer Beater, the Alley-Oop lob)
             url: 'https://cdn.entropywars.net/Assets/characters/gear/held/basketball_v3.glb',
-            lenTiles: 0.16, tumble: -4.0,
+            lenTiles: 0.12, tumble: -6.0,
         },
+        'proj-basketball-dunk': { url: 'https://cdn.entropywars.net/Assets/characters/gear/held/basketball_v3.glb', lenTiles: 0.12, tumble: -14.0 },   // 🏀 slammed down through the rim
         /* 2026-07-25: every gun spell's tracer is a real spinning round now
            (rifling roll around the flight axis). Sprite = loading fallback. */
         'proj-bullet': {
@@ -19127,7 +19129,70 @@ const ThreeRenderer = (function () {
         var p = loc(h1.clone().multiplyScalar((C.grip != null ? C.grip : 1.15) * len).addScaledVector(n1, (C.gap != null ? C.gap : 0.2) * len));
         return { q: q, p: p };
     }
+    /* ══ 🏀 THE BALL HAND (2026-12-24, the Point Guard on real hands) ══ A `hold` with `ball` on any body: the ball (`ewGearHeld`, the name THE UNIT
+       GEAR's ball has, so the throw, the hide and the way home find either) hangs off the hand with the dribble's marker (`ewDribble`, keyed by the
+       clip: _libBallTrack), and both hands are cupped once from the bind pose, the fingers spread round a ball's curve. _carryTick puts the ball
+       where the marker says after every clip, on every stage that calls it. */
+    var BALL_CURL = { index: [16, 20, 12], middle: [18, 22, 12], ring: [18, 22, 12], pinky: [16, 20, 12], thumb: [4, 10, 8] }, BALL_SPREAD = { index: 7, middle: 1, ring: -5, pinky: -11 };
+    var _ballRigs = (typeof WeakMap === 'function') ? new WeakMap() : null;   // body root -> its dribble state (never on userData: a clone copies that as JSON)
+    function _ballHand(m, handName) {
+        var hand = m.getObjectByName(handName), s = /^Left/.test(handName) ? 'l' : 'r', get = function (f, k) { return m.getObjectByName(f + '_0' + k + '_' + s); };
+        if (!hand || hand.userData._ewGrip || !get('middle', 1) || !get('middle', 3) || !get('index', 1) || !get('pinky', 1)) return;
+        m.updateMatrixWorld(true);
+        var wp = function (o) { return new THREE.Vector3().setFromMatrixPosition(o.matrixWorld); }, wq = function (o) { return o.getWorldQuaternion(new THREE.Quaternion()); };
+        var fdir = wp(get('middle', 3)).sub(wp(get('middle', 1))).normalize(), side = wp(get('index', 1)).sub(wp(get('pinky', 1))).normalize();
+        var n = s === 'r' ? new THREE.Vector3().crossVectors(side, fdir) : new THREE.Vector3().crossVectors(fdir, side); n.normalize();   // out of the palm
+        var set = [], D = Math.PI / 180, turn = function (b, axis, deg) { return new THREE.Quaternion().setFromAxisAngle(axis.clone().applyQuaternion(wq(b.parent).invert()), deg * D); };
+        Object.keys(BALL_CURL).forEach(function (f) {
+            var b1 = get(f, 1), b3 = get(f, 3); if (!b1 || !b3) return;
+            var dir = wp(b3).sub(wp(b1)).normalize(), ax = new THREE.Vector3().crossVectors(dir, n); if (ax.lengthSq() < 1e-6) return; ax.normalize();
+            for (var k = 1; k <= 3; k++) {
+                var b = get(f, k); if (!b) continue;
+                var q = turn(b, ax, BALL_CURL[f][k - 1]);
+                if (k === 1 && BALL_SPREAD[f]) q.multiply(turn(b, n, BALL_SPREAD[f] * (s === 'r' ? 1 : -1)));
+                set.push([b, q.multiply(b.quaternion)]);
+            }
+        });
+        set.forEach(function (e) { e[0].quaternion.copy(e[1]); });
+        hand.userData._ewGrip = true;   // (nothing else curls this hand)
+        m.updateMatrixWorld(true);
+    }
+    function _ballHang(m, hold, cat, bone, pxm) {
+        ['RightHand', 'LeftHand'].forEach(function (h) { try { _ballHand(m, h); } catch (e) { console.warn('[3D] ball hand failed', e); } });
+        m.updateMatrixWorld(true);
+        var V3 = THREE.Vector3, ws = bone.getWorldScale(new V3()), dia = (hold.h || 0.24) * pxm, rsc = m.getWorldScale(new V3()).y || 1;
+        var mount = new THREE.Group(); mount.name = 'ew_held_' + hold.key; mount.scale.setScalar(1 / (ws.x || 1));
+        var ball = new THREE.Group(); ball.name = 'ewGearHeld';
+        // at rest (no ball keys in the clip): in the palm. The hand's own frame: along the hand to the knuckles, out of the palm
+        var L = /^Left/.test(bone.name) ? 'l' : 'r', g = function (f) { return m.getObjectByName(f + '_01_' + L); };
+        if (g('index') && g('pinky')) {
+            var wp = function (o) { return new V3().setFromMatrixPosition(o.matrixWorld); }, W = wp(bone), I = wp(g('index')), P = wp(g('pinky')), K = I.clone().add(P).multiplyScalar(0.5).sub(W), sd = I.clone().sub(P).normalize();
+            var n = L === 'r' ? new V3().crossVectors(sd, K.clone().normalize()) : new V3().crossVectors(K.clone().normalize(), sd); n.normalize();
+            var bqi = bone.getWorldQuaternion(new THREE.Quaternion()).invert();
+            ball.position.copy(K.multiplyScalar(0.95).addScaledVector(n, dia * 0.56).applyQuaternion(bqi));
+        }
+        var inst = _miscModelInstance(_hqModelUrl(cat), true, dia, { fit: 'height', matPick: _hqPropMatPick, onDone: function (q) { q.traverse(function (o) { if (o.isMesh) { o._ew_noTwin = true; o.frustumCulled = false; o.castShadow = true; o.renderOrder = 2; } }); } });
+        inst.position.y = -dia / 2;   // (an instance stands on its base; the ball turns about its middle)
+        ball.add(inst); mount.add(ball); bone.add(mount);
+        mount.userData.hold = hold;
+        if (!m.getObjectByName('ewDribble')) {
+            var mk = new THREE.Group(); mk.name = 'ewDribble'; mk.position.set(1, 0, 0);
+            mk.userData = { r: dia / 2 / rsc, floor: 0, hand: bone.name, ball: 'ewGearHeld', palm: 0.1 };   // (palm: metres from the wrist to the middle of the palm, the body's own metres)
+            m.add(mk);
+        }
+        m.userData.ewBall = true;
+        return mount;
+    }
+    function _ballTick(m) {
+        if (!_ballRigs) return;
+        var S = _ballRigs.get(m), now = (typeof performance !== 'undefined' ? performance.now() : Date.now());
+        if (!S) { var mk = m.getObjectByName('ewDribble'); if (!mk) return; _ballRigs.set(m, S = { mk: mk, t: now }); }
+        var dt = Math.min(0.1, Math.max(0, (now - S.t) / 1000)); S.t = now;
+        m.updateMatrixWorld(true);
+        _dribbleTick(S, m, S.mk, dt);
+    }
     function _carryTick(m) {   // after the mixer: the carrying arm back where it holds (a fixed list, no search)
+        if (m.userData && m.userData.ewBall) { try { _ballTick(m); } catch (_be) { m.userData.ewBall = false; console.warn('[3D] ball tick failed', _be); } }   // 🏀 THE BALL HAND
         var C = m.userData && m.userData.ewCarry; if (!C || (typeof window !== 'undefined' && window.EW_NO_CARRY)) return;
         for (var sd in C) for (var i = 0; i < C[sd].length; i++) C[sd][i][0].quaternion.copy(C[sd][i][1]);
         m.updateMatrixWorld(true);
@@ -19141,6 +19206,7 @@ const ThreeRenderer = (function () {
         if (!cat || !cat.file || !D.assets || !D.assets.models) return null;
         var bone = m.getObjectByName(hold.bone || 'RightHand');
         if (!bone) return null;
+        if (hold.ball) return _ballHang(m, hold, cat, bone, ts * UNIT_SPRITE_SIZE_RATIO / HQ_TILE_M);   // 🏀 THE BALL HAND
         var carried = null; if (hold.carry) { try { carried = _carryPose(m, hold); } catch (_ce) { console.warn('[3D] carry failed', _ce); } }   // THE CARRY
         if (!hold.open && !carried) { try { _gripHand(m, hold.bone || 'RightHand'); } catch (_ge) { console.warn('[3D] grip failed', _ge); } }   // THE GRIP (creator bodies)
         var pxm = ts * UNIT_SPRITE_SIZE_RATIO / HQ_TILE_M;   // THE BIG SQUARES: the gun is the body's size
@@ -19317,6 +19383,7 @@ const ThreeRenderer = (function () {
     }
     function unitHideHeldFor(unitId, ms) {
         var P = _heldPrimary(unitId), h = P && P.base;
+        if (h && h.userData.hold && h.userData.hold.ball) h = null;   // 🏀 THE BALL HAND: the ball itself, below
         if (!h) {   /* THE UNIT GEAR's held piece (the Point Guard's ball) is not a `hold` prop: found on the rig by its name */
             var ge = _getUnitEntry(unitId), gr = _unitModelRigs.get(unitId), groot = (gr && gr.inner) || (ge && ge.model) || null;
             h = groot ? groot.getObjectByName('ewGearHeld') : null;
@@ -20233,12 +20300,12 @@ const ThreeRenderer = (function () {
         if (D === undefined) {
             var ud = mk.userData || {}, ball = model.getObjectByName(ud.ball || 'ewGearHeld'), hn = ud.hand || 'RightHand', hand = model.getObjectByName(hn);
             var other = model.getObjectByName(hn === 'RightHand' ? 'LeftHand' : 'RightHand');
-            D = S.drib = (ball && hand && hand.parent && ball.parent) ? { ball: ball, hand: hand, fore: hand.parent, other: (other && other.parent) ? other : null, base: ball.position.clone(), r: +ud.r || 0.1, floor: +ud.floor || 0, on: false } : null;
+            D = S.drib = (ball && hand && hand.parent && ball.parent) ? { ball: ball, hand: hand, fore: hand.parent, other: (other && other.parent) ? other : null, base: ball.position.clone(), r: +ud.r || 0.1, floor: +ud.floor || 0, palm: +ud.palm || 0, on: false } : null;
         }
         if (!D) return;
         var w = mk.position.y, k = mk.position.x, w2 = D.other ? mk.position.z : 0;
         if (!(w > 0.003) && !(w2 > 0.003)) { if (D.on) { D.ball.position.copy(D.base); D.on = false; } return; }
-        if (D.ball.visible === false) return;   // (thrown: out of the hands)
+        // (thrown, so not drawn: still kept where the clip has it, the ball coming home lands there)
         if (!_drA) { _drA = new THREE.Vector3(); _drB = new THREE.Vector3(); _drM = new THREE.Matrix4(); _drN = new THREE.Matrix4(); _drC = new THREE.Vector3(); _drD = new THREE.Vector3(); }
         D.hand.updateWorldMatrix(true, false);
         var mount = D.ball.parent; mount.updateMatrix();
@@ -20249,7 +20316,7 @@ const ThreeRenderer = (function () {
             _drA.setFromMatrixPosition(D.hand.matrixWorld).applyMatrix4(_drN);          // the wrist, in the body's frame
             _drB.setFromMatrixPosition(D.fore.matrixWorld).applyMatrix4(_drN);          // the elbow
             _drB.subVectors(_drA, _drB); _drB.y = 0;
-            var fl = _drB.length(); if (fl > 1e-6) _drA.addScaledVector(_drB, Math.min(1, D.r * 0.7 / fl));   // the palm: a little past the wrist, level
+            var fl = _drB.length(); if (fl > 1e-6) _drA.addScaledVector(_drB, Math.min(1, (D.palm || D.r * 0.7) / fl));   // the palm: a little past the wrist, level
             var lo = D.floor + D.r, hi = Math.max(lo, _drA.y - D.r * 0.9);
             _drA.y = lo + (hi - lo) * Math.max(0, Math.min(1, k));
             _drA.applyMatrix4(model.matrixWorld).applyMatrix4(_drM);
@@ -29077,7 +29144,7 @@ const ThreeRenderer = (function () {
             });
             tracks.push(new THREE.VectorKeyframeTrack('Hips.position', times, hipsPos));
             if (supSide) _libSupportCurl(setup, supSide).forEach(function (c) { tracks.push(new THREE.QuaternionKeyframeTrack(c.name + '.quaternion', [0, dur], c.q.concat(c.q))); });
-            if (ballRef && modelEntry && modelEntry.root && modelEntry.root.getObjectByName('ewDribble')) tracks.push(_libBallTrack(dur, ballRef));   // THE DRIBBLE (only a body that carries the ball's marker)
+            if (ballRef && modelEntry && modelEntry.root && ((def.hold && def.hold.ball) || modelEntry.root.getObjectByName('ewDribble'))) tracks.push(_libBallTrack(dur, ballRef));   // THE DRIBBLE (only a body that carries the ball's marker)
             if (cen) tracks = _cenMerge(cen, slot, tracks, dur);   // 🐎 THE CENTAUR
             var baked = new THREE.AnimationClip('EWLib_' + key, dur, tracks);
             if (travXZ) baked.userData = { ewTravel: _libTravelCurve(times, travXZ, (ref && typeof ref.strikeAt === 'number') ? ref.strikeAt - t0 : -1) };
@@ -29885,7 +29952,7 @@ const ThreeRenderer = (function () {
                `RACE_MODELS_3D['door agent']`) parents the catalogue GLB to a hand bone of THIS model, so
                it rides the rig cache with the body — the same holder rule as the building's held props */
             if (def.hold) { try { _unitAttachHeld(m, def.hold, ts); } catch (_he) { console.warn('[3D] held prop failed', _he); } }
-            entry._ew_carry = m.userData.ewCarry ? m : null;   // THE CARRY
+            entry._ew_carry = (m.userData.ewCarry || m.userData.ewBall) ? m : null;   // THE CARRY + THE BALL HAND
             if (def.hold2) { try { _unitAttachHeld(m, def.hold2, ts); } catch (_he2) { console.warn('[3D] second held prop failed', _he2); } }   // THE WEAPONS IN THE HANDS 11-22: the other hand (the Shogun's war fan)
             try { _unitGearSync(unit, inner, ts); } catch (_ge) { console.warn('[3D] gear failed', _ge); }   // THE GEAR ON THE BODY (row 24)
 
@@ -42845,7 +42912,8 @@ const ThreeRenderer = (function () {
        style). The look round the body (feathers, splash, bones, web) is three-vfx-effects.js _ESC_LOOKS. */
     /* kickflip was drawn by _escStyleAt but missing here, so the Skater's ollie fell back to the plain vault (the Karate Frog
        pass, 2026-11-17); frogleap / flykick = the Karate Frog's vault over his target and his flying kick's run-in */
-    var _ESC_STYLES = { fly: 1, swing: 1, eject: 1, dive: 1, blink: 1, kickflip: 1, frogleap: 1, flykick: 1, scurry: 1, court: 1 };
+    var _ESC_STYLES = { fly: 1, swing: 1, eject: 1, dive: 1, blink: 1, kickflip: 1, frogleap: 1, flykick: 1, scurry: 1, court: 1, dunk: 1 };
+    var EW_DUNK_HIT = 0.72, EW_DUNK_UP = 0.5, EW_DUNK_OVER = 0.58;   // 🏀 the dunk: the slam's moment in the flight, how high his feet are then, how far past his landing square he hangs (squares)
     function _escSmooth(x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }
     function _escStyleAt(style, u, ts) {
         var o = { h: _escSmooth(u), dy: 0, hide: false, gone: false, air: false };
@@ -42883,6 +42951,13 @@ const ThreeRenderer = (function () {
             o.h = _escSmooth(u);
             o.dy = ts * 0.55 * Math.sin(Math.PI * Math.min(1, u * 0.92));
             o.air = u > 0.04 && u < 0.98;
+        }
+        else if (style === 'dunk') {
+            /* 🏀 Slam Dunk: off the floor at once, up to the rim (past his landing square: `over`), a hang there through the slam, then down and back onto his feet */
+            var dk = Math.min(1, u / (EW_DUNK_HIT - 0.12)), dl = Math.max(0, (u - EW_DUNK_HIT - 0.04) / (0.96 - EW_DUNK_HIT)); dl = Math.min(1, dl);
+            o.h = 0.35 * dk + 0.65 * _escSmooth(dk); o.over = _escSmooth(dk) * (1 - _escSmooth(dl));
+            o.dy = ts * EW_DUNK_UP * (u < EW_DUNK_HIT ? Math.sin(Math.PI / 2 * dk) : 1 - dl * dl);
+            o.air = false; o.slam = u >= EW_DUNK_HIT;
         }
         else if (style === 'eject') {
             /* punched straight up, drifts over, comes down slower than it went */
@@ -43562,6 +43637,12 @@ const ThreeRenderer = (function () {
                 _updateSubmersionClip(ue, tw.toX, tw.toY, _dpToSY, ts);
                 var sink = ue.group._ew_subSink || 0;
                 if (esc) { wy += esc.dy; tw._air = esc.air && t < 1; }
+                if (esc && esc.over != null) {   /* 🏀 the dunk hangs at the rim, toward the body he faces (he turns to it on the way) */
+                    var _dkU = _unitById.get(uid), _dkF = (_dkU && _dkU.facing) || null, _dkL = _dkF ? Math.hypot(_dkF.dx || 0, _dkF.dy || 0) : 0;
+                    if (_dkL > 0) { if (tw.ox == null) { tw.ox = _dkF.dx / _dkL; tw.oz = _dkF.dy / _dkL; } tw.ox += (_dkF.dx / _dkL - tw.ox) * 0.25; tw.oz += (_dkF.dy / _dkL - tw.oz) * 0.25; }
+                    if (tw.ox != null) { wx += tw.ox * esc.over * EW_DUNK_OVER * ts; wz += tw.oz * esc.over * EW_DUNK_OVER * ts; }
+                    if (esc.slam && !tw.slammed) { tw.slammed = true; if (_dkL > 0 && _dpVisible) try { startProjectileTween(tw.toX, tw.toY, tw.toX + Math.round(_dkF.dx / _dkL), tw.toY + Math.round(_dkF.dy / _dkL), 'proj-basketball-dunk', 170, tw.toZ, getHeightAt(tw.toX + Math.round(_dkF.dx / _dkL), tw.toY + Math.round(_dkF.dy / _dkL))); } catch (_dke) {} }
+                }
                 ue.group.position.set(wx, wy - sink, wz);
                 ue.group._ew_spriteTopY = wy + _unitTopOff(ue.group);
             }
@@ -44752,7 +44833,13 @@ const ThreeRenderer = (function () {
         if (!projectileGroup || !scene) return;
         if (projClass === 'proj-basketball-carry') return;   // THE BALL IS OUT: the Slam Dunk, the ball stays in his hand
         var _bh = null;   // THE BALL IS OUT: his own ball (it leaves his hands, in his ball's own paint, and lands in them again)
-        if (projClass && projClass.indexOf('proj-basketball') === 0) { try { _bh = _ret ? _ballHeldOf(_ballOut && _ballOut.uid) : _ballThrown(fromX, fromY, toX, toY, flyMs, toZ); } catch (_be) { _bh = null; } }
+        var _isBall = !!projClass && projClass.indexOf('proj-basketball') === 0, _ballFrom = null;
+        if (_isBall) {
+            if (_ret && _ballOut) _ballFrom = _ballOut.last;   // home: from where it lies
+            else if (_ballOut && performance.now() < _ballOut.until && _ballOut.last && (fromX !== _ballOut.fx || fromY !== _ballOut.fy)) _ballFrom = _ballOut.last;   // a bounce on: the same ball, off the body it hit
+            try { _bh = _ret ? _ballHeldOf(_ballOut && _ballOut.uid) : _ballThrown(fromX, fromY, toX, toY, flyMs, toZ, !!_ballFrom); } catch (_be) { _bh = null; }
+            if (_ballFrom && _ballFrom.mesh) { origin = _ballFrom.mesh.position.clone(); _ballFrom.ballGone = true; }
+        }
         if (_bh && _bh.at && !_ret && !origin) origin = _bh.at;
         var ts = CONFIG.tileSize || BASE_TILE;
         var info = _getProjSpriteInfo(projClass);
@@ -44905,7 +44992,45 @@ const ThreeRenderer = (function () {
             travelDZ: endZ - startZ
         };
         if (_ret && _bh && _bh.at) { tw.endX = _bh.at.x; tw.endY = _bh.at.y; tw.endZ = _bh.at.z; tw.travelDX = tw.endX - startX; tw.travelDY = tw.endY - startY; tw.travelDZ = tw.endZ - startZ; }   // home: into his hands
+        if (_isBall) {   /* 🏀 THE FLIGHT OF THE BALL (2026-12-24): a pass, a shot through the rim, the way home off the floor (_ballPath) */
+            var _bdx = tw.endX - tw.startX, _bdz = tw.endZ - tw.startZ, _bl = Math.sqrt(_bdx * _bdx + _bdz * _bdz) || 1;
+            tw.arcHeight = 0; tw.ballR = ts * (_PROJ_MODELS[projClass] ? _PROJ_MODELS[projClass].lenTiles : 0.12) / 2;
+            var kind = _ret ? 'home' : projClass === 'proj-basketball-arc' ? 'shot' : projClass === 'proj-basketball-dunk' ? 'slam' : 'pass';
+            tw.ball = { kind: kind, uid: _ballOut ? _ballOut.uid : null, ts: ts, floor0: fromSY, floor1: toSY, tiles: _bl / ts };
+            if (kind === 'pass') { tw.endY = toSY + ts * 0.56; tw.endX -= _bdx / _bl * ts * 0.17; tw.endZ -= _bdz / _bl * ts * 0.17; }   // on the chest, not inside it
+            if (kind === 'slam') { tw.ball.rimY = toSY + ts * EW_PG_RIM; tw.endY = toSY + ts * 0.62; tw.ball.rx = tw.endX - _bdx / _bl * ts * 0.1; tw.ball.rz = tw.endZ - _bdz / _bl * ts * 0.1; }   // his hand, the rim (0.1 of a square short of the body), the body
+            if (kind === 'shot') { tw.ball.rimY = toSY + ts * EW_PG_RIM; tw.endY = toSY + ts * 0.62; }
+            if (_ballOut && !_ret) { _ballOut.last = tw; _ballOut.fx = fromX; _ballOut.fy = fromY; }
+        }
         _projTweens.push(tw);
+    }
+
+    /* 🏀 where the ball is at t (0..1). pass: flat and hard, a touch of loft. shot: up off the fingers, over, down through the rim at
+       EW_PG_RIM squares over the floor (the hoop three-vfx-effects.js stands there has the same rim) at 0.82 of the flight, then onto the head
+       under it. home: off the body, one bounce on the floor, up into his hand (the hand is followed: he may be dribbling again). */
+    var EW_PG_RIM = 1.24;
+    if (typeof window !== 'undefined') window.EW_PG_RIM = EW_PG_RIM;
+    function _ballPath(tw, t, out) {
+        var B = tw.ball, ts = B.ts;
+        if (B.kind === 'home') {
+            if (t > 0.3) { var hh = _ballHeldOf(B.uid); if (hh && hh.at) { tw.endX = hh.at.x; tw.endY = hh.at.y; tw.endZ = hh.at.z; } }
+            var u = t, f = 0.46, fy = B.floor0 + tw.ballR + (B.floor1 - B.floor0) * f;
+            out.set(tw.startX + (tw.endX - tw.startX) * u, 0, tw.startZ + (tw.endZ - tw.startZ) * u);
+            if (t < f) { var a = t / f; out.y = tw.startY + (fy - tw.startY) * a * a + ts * 0.16 * 4 * a * (1 - a) * (1 - a); }
+            else { var b = (t - f) / (1 - f); out.y = fy + (tw.endY - fy) * b + Math.max(ts * 0.1, ts * 0.34 - (tw.endY - fy) * 0.35) * 4 * b * (1 - b); }
+            return out;
+        }
+        if (B.kind === 'slam') {   // thrown DOWN: hand -> through the rim -> the body
+            if (t < 0.35) { var s0 = t / 0.35; return out.set(tw.startX + (B.rx - tw.startX) * s0, tw.startY + (B.rimY - tw.startY) * s0, tw.startZ + (B.rz - tw.startZ) * s0); }
+            var s1 = (t - 0.35) / 0.65; return out.set(B.rx + (tw.endX - B.rx) * s1 * s1, B.rimY + (tw.endY - B.rimY) * s1, B.rz + (tw.endZ - B.rz) * s1 * s1);
+        }
+        if (B.kind === 'shot') {
+            var k = 0.82, H = ts * (0.42 + 0.13 * B.tiles);
+            if (t < k) { var p = t / k; out.set(tw.startX + (tw.endX - tw.startX) * p, tw.startY + (B.rimY - tw.startY) * p + H * 4 * p * (1 - p), tw.startZ + (tw.endZ - tw.startZ) * p); }
+            else { var q = (t - k) / (1 - k); out.set(tw.endX, B.rimY + (tw.endY - B.rimY) * q * (0.7 + 0.3 * q), tw.endZ); }
+            return out;
+        }
+        return out.set(tw.startX + (tw.endX - tw.startX) * t, tw.startY + (tw.endY - tw.startY) * t + ts * (0.04 + 0.03 * B.tiles) * 4 * t * (1 - t), tw.startZ + (tw.endZ - tw.startZ) * t);
     }
 
     /* THE BALL IS OUT (2026-11-27, mondo: "The ball doesnt even move when he does chest pass"). The Point Guard has ONE ball. When a
@@ -44922,10 +45047,10 @@ const ThreeRenderer = (function () {
         var v = new THREE.Vector3(); try { h.updateWorldMatrix(true, false); h.getWorldPosition(v); } catch (e) { v = null; }
         return { ball: h, at: (v && isFinite(v.x + v.y + v.z)) ? v : null };
     }
-    function _ballThrown(fromX, fromY, toX, toY, flyMs, toZ) {
+    function _ballThrown(fromX, fromY, toX, toY, flyMs, toZ, on) {   // on: a bounce on, the ball is out already
         if ((typeof window !== 'undefined' && window.EW_NO_BALL_RETURN) || typeof state === 'undefined' || !state || !Array.isArray(state.units)) return;
         var now = performance.now(), owner = null, fx = Math.round(fromX), fy = Math.round(fromY);
-        for (var i = 0; i < state.units.length; i++) {
+        for (var i = 0; !on && i < state.units.length; i++) {
             var u = state.units[i]; if (!u || u.dead || u.x !== fx || u.y !== fy) continue;
             var en = _getUnitEntry(u.id), df = en && (en.modelDef || en._ew_def);
             if (df && df.weaponProj === 'proj-basketball') owner = u.id;
@@ -44937,18 +45062,20 @@ const ThreeRenderer = (function () {
         var held = _ballHeldOf(owner); if (held && !own) held.at = null;   // (a bounce on leaves the square it hit, not his hands)
         if (_ballOut) clearTimeout(_ballOut.t);
         flyMs = Math.max(40, flyMs || 320);
-        var back = Math.max(300, Math.min(650, flyMs * 0.85)), B = _ballOut = { uid: owner, until: now + flyMs + back + 200 };
-        unitHideHeldFor(owner, flyMs + back + 20);
+        var back = 460 + 70 * Math.min(8, Math.abs(toX - fromX) + Math.abs(toY - fromY)), rest = 320;   // rest: the ball on the body it hit (a bounce on takes it from there, ~190 ms after the hit; the parked ball lasts 420)
+        var B = _ballOut = { uid: owner, until: now + flyMs + rest + back + 200 };
+        unitHideHeldFor(owner, flyMs + rest + back + 10);
         B.t = setTimeout(function () {
             if (_ballOut !== B) return;
             var ou = null; for (var k = 0; k < state.units.length; k++) if (state.units[k] && state.units[k].id === owner) ou = state.units[k];
             var oe = _getUnitEntry(owner);
             if (!ou || ou.dead || !oe || !oe.group || oe.group.visible === false) return;   // (a hidden thrower: no hop that gives his square away)
             try { startProjectileTween(toX, toY, ou.x, ou.y, 'proj-basketball', back, toZ, ou.z, null, true); } catch (e) {}
-        }, flyMs);
+        }, flyMs + rest);
         return held;
     }
 
+    var _ballV = null;
     function _updateProjectileTweens() {
         if (_projTweens.length === 0) return;
         var now = _animNow();
@@ -44957,6 +45084,22 @@ const ThreeRenderer = (function () {
         while (i--) {
             var tw = _projTweens[i];
             var t = Math.min((now - tw.startTime) / tw.durationMs, 1);
+            if (tw.ball) {   // 🏀 THE FLIGHT OF THE BALL
+                if (!_ballV) _ballV = new THREE.Vector3();
+                var _over = now - tw.startTime - tw.durationMs, _gone = tw.ballGone || (_over > (tw.ball.kind === 'home' ? 0 : 420));
+                /* one ball: his hands stay empty as long as one of these is out (a hit pause holds the ball in the air too, a timer would not know), and it is in them the moment it lands */
+                if (tw.ball.uid != null && !tw.ballGone) {
+                    if (_gone && tw.ball.kind === 'home') { var _hb = _ballHeldOf(tw.ball.uid); if (_hb) { clearTimeout(_hb.ball.userData._showT); _hb.ball.visible = true; } }
+                    else if (!_gone && !(now - tw.ball.hideAt < 120)) { tw.ball.hideAt = now; unitHideHeldFor(tw.ball.uid, 420); }
+                }
+                if (_gone) { projectileGroup.remove(tw.mesh); _disposeProjModel(tw); _projTweens.splice(i, 1); continue; }
+                _ballPath(tw, t, _ballV);
+                if (_over > 0) { var _ov = Math.min(1, _over / 150); _ballV.y += tw.ball.ts * 0.12 * _ov * (2 - _ov); }   // it pops up off the body it hit
+                tw.mesh.position.copy(_ballV);
+                tw.mesh.rotation.y = Math.atan2(tw.endX - tw.startX, tw.endZ - tw.startZ);
+                if (tw.spinner) tw.spinner.rotation.x = ((now - tw.startTime) / 1000) * (tw.ball.kind === 'home' ? 9 : tw.tumble);
+                continue;
+            }
 
             var wx = tw.startX + (tw.endX - tw.startX) * t;
             var wy = tw.startY + (tw.endY - tw.startY) * t;

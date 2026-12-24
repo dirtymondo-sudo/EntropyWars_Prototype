@@ -952,7 +952,7 @@
             },
             'point guard': {   // 2026-11-24 THE POINT GUARD: every throw of his is the basketball
                 /* THE BALL IS OUT (11-27): the Alley-Oop is a high lob, and he CARRIES the ball into the Slam Dunk (no throw: three-renderer.js draws nothing for 'proj-basketball-carry') */
-                projectileClass: (u, sp) => (sp && sp.id === 'pgAlleyOop') ? 'proj-basketball-arc' : (sp && sp.id === 'pgSlamDunk') ? 'proj-basketball-carry' : 'proj-basketball',
+                projectileClass: (u, sp) => (sp && sp.id === 'pgAlleyOop') ? 'proj-basketball-arc' : (sp && sp.id === 'pgSlamDunk') ? 'proj-basketball-carry' : (sp && sp.projectileOverride === 'proj-basketball-arc') ? 'proj-basketball-arc' : 'proj-basketball',
                 applyTo: 'all',
             },
             'honda civic': {
@@ -1971,6 +1971,14 @@
         // damage block — spell-level override first, then VFX3D mappings,
         // then physical-melee strike leap, then bolt, then DOM fallback.
         // ═══════════════════════════════════════════════════════════════════
+        /* 🏀 how long the Point Guard's ball is in the air: a pass is flat and hard, a shot (and the lob) hangs. 0 = not his ball. */
+        function _pgBallMs(spell, unit, target) {
+            const shot = spell && (spell.pgOop || spell.projectileOverride === 'proj-basketball-arc');
+            if (!spell || !unit || !target || !(shot || spell.projectileOverride === 'proj-basketball')) return 0;
+            const d = Math.hypot(target.x - unit.x, target.y - unit.y);
+            return actionMs(Math.round(shot ? 640 + 85 * Math.min(8, d) : 170 + 75 * Math.min(8, d)));
+        }
+
         function resolveTravel(spell, unit, target) {
             if (!spell) return 'none';
 
@@ -1990,6 +1998,10 @@
             // bolt) — the door recipe rises where it lands (the geometry
             // registry, fired by the impact intent).
             if (spell.doorGun && spell.kind === 'damage') return 'doorGun';
+
+            // 2c. 🏀 THE POINT GUARD (2026-12-24, mondo: "he never actually passes or shoots the balls"): a row that names the
+            // basketball THROWS it. (Its looks have an area entry too, and that used to win: no ball ever flew.)
+            if (/^proj-basketball/.test(spell.projectileOverride || '')) return 'domProjectile';
 
             // 3. VFX3D-driven resolution (data-driven, highest specificity)
             const VFX = (typeof window !== 'undefined') ? window.ThreeVFXEffects : null;
@@ -2821,7 +2833,9 @@
                vault — the run is the clip's, the strike its strike frame. */
             const _chTrv = _castClipTravel(unit, spell);
             const _chClip = !!(_chTrv && !_chTrv.back);
-            const chargeMs = _chClip ? Math.max(200, _chTrv.strikeMs) : Math.max(200, dist * 150);
+            /* 🏀 the dunk (chargeStyle 'dunk'): one long flight; the slam at the rim is 0.72 of it (three-renderer.js EW_DUNK_HIT) and is the strike */
+            const _dunk = spell.chargeStyle === 'dunk', _dunkFly = ms => Math.round(ms / 0.72);
+            const chargeMs = _dunk ? 420 + 90 * dist : _chClip ? Math.max(200, _chTrv.strikeMs) : Math.max(200, dist * 150);
 
             playSfx(spellLaunchSfx(spell));
             focusUnitPanel(target.id);
@@ -2832,11 +2846,12 @@
             // place instead of feeding a zero-length path to the follow cam.
             if (dist < 1) {
                 _spellFocusCamera(unit, target.x, target.y);
+                if (_dunk) { faceStrikeTarget(unit, target); _releaseCastSprite(unit, 760); if (!_skipVisuals()) window.setTimeout(() => animateDisplacement(unit, fromX, fromY, fromX, fromY, _dunkFly(520), { escStyle: 'dunk' }), 240); }   // from where he stands: straight up to the rim
                 window.setTimeout(() => {
                     if (!_skipVisuals()) shakeBoard('normal');
                     _applyDamageSpellHit(unit, spell, target, spellPower, 'none');
-                }, actionMs(200));
-                return actionMs(600);
+                }, _dunk ? 760 : actionMs(200));
+                return _dunk ? 1250 : actionMs(600);
             }
 
             // Camera: THE CHARGE SHOT (2026-08-03) — beat 1 braces on the
@@ -2869,6 +2884,7 @@
             // The clip starts ON the chase cut (the lead is traded out of the
             // hold), so its strike frame lands at _chargeDelay + chargeMs.
             if (_chClip) _releaseCastSprite(unit, _chargeDelay + _chTrv.strikeMs);
+            else if (_dunk) _releaseCastSprite(unit, _chargeDelay + chargeMs);
             const _runCharge = () => {
                 setUnitFacing(unit, landTile.x - fromX, landTile.y - fromY);   // ⟶ THE STRIKE FACE: the body runs its lane
                 unit.x = landTile.x;
@@ -2884,7 +2900,7 @@
                         waitMs: 300, fallbackMs: chargeMs
                     });
                 } else {
-                    animateDisplacement(unit, fromX, fromY, landTile.x, landTile.y, chargeMs, spell.chargeStyle ? { escStyle: spell.chargeStyle } : { leap: true, charge: true });
+                    animateDisplacement(unit, fromX, fromY, landTile.x, landTile.y, _dunk ? _dunkFly(chargeMs) : chargeMs, spell.chargeStyle ? { escStyle: spell.chargeStyle } : { leap: true, charge: true });
                 }
                 resolveTileArrival(unit, { via: 'self' });   // ⛓ the charge's landing
                 addLog(`${_ctName(unit)} charges from ${coordLabel(fromX, fromY)} to ${coordLabel(landTile.x, landTile.y)}!`);
@@ -2916,7 +2932,7 @@
                lands WITH the strike on arrival, not ~1.3 s later on the estimate */
             _stageRetimeBurst(unit, spell, { x: target.x, y: target.y }, _chargeDelay + chargeMs);
 
-            return Math.max(_chargeDelay + chargeMs + actionMs(360), actionMs(600));
+            return Math.max(_chargeDelay + (_dunk ? _dunkFly(chargeMs) + 120 : chargeMs + actionMs(360)), actionMs(600));
         }
 
         // ═══════════════════════════════════════════════════════════════════
@@ -7936,7 +7952,7 @@
                     spell.bounceRadius || 2, first.id);
                 if (second) {
                     playProjectile(first.x, first.y, second.x, second.y,
-                        'proj-ricochet', bounceProjectileMs, spell.spellType, null, spell);
+                        'proj-ricochet', bounceProjectileMs, spell.spellType, /^proj-basketball/.test(spell.projectileOverride || '') ? spell.projectileOverride : null, spell);
                     // Lightning chains hop with a rising "bzzt", not a re-cast.
                     playSfx(_sfxSpellTheme(spell) === 'elec' ? 'chainHop' : spellLaunchSfx(spell));
                     // The camera rides the bounce: hand the live action shot
@@ -9013,7 +9029,8 @@
             // With the cinematic, the projectile launches on beat 1's release
             // frame and the aura blooms as beat 2 lands on the recipient.
             const _supLaunch = _supCine ? _supCine.sourceHold : 0;
-            const _supTravel = _supCine ? _supCine.travelMs : actionMs(400);
+            const _supTravel = _pgBallMs(spell, unit, target) || (_supCine ? _supCine.travelMs : actionMs(400));
+            if (spell.pgOop && _supLaunch > 0) _releaseCastSprite(unit, _supLaunch);   // 🏀 the lob: his hands let go on the launch, not a second after it
             const _supArrive = _supLaunch + _supTravel;
 
             if (target.id !== unit.id) {
@@ -9626,7 +9643,7 @@
                        travel time (High Noon's ricochet takes 1.5 s to arrive)
                        — playCinematicAttack honours opts.travelMs, and the
                        bolt / impact timings below read cam.travelMs back. */
-                    ...(spell.travelMs > 0 ? { travelMs: spell.travelMs } : {}),
+                    ...(spell.travelMs > 0 ? { travelMs: spell.travelMs } : _pgBallMs(spell, unit, target) ? { travelMs: _pgBallMs(spell, unit, target) } : {}),
                     attackName: spell.name,
                     descentCam: _descentCam,
                     shotKind: _spellShotKind(spell, travel)
@@ -88310,19 +88327,20 @@
                 const first = _ricTgtResult.target;
                 panelFocusTarget = first;
 
-                const bounceProjectileMs = actionMs(420);
+                const _ricBall = /^proj-basketball/.test(spell.projectileOverride || '');   // 🏀 the same ball goes straight on off the first body
+                const bounceProjectileMs = actionMs(_ricBall ? 360 : 420), _ricWait = actionMs(_ricBall ? 110 : 380);
 
                 completionDelay = executeSpellAnimation(
                     unit, spell, first, { x, y },
                     effectiveSpellCost, spellPower, finishAction, spellApCost, {
                         cameraOpts: { sourceHold: 1200, targetHold: 900 },
                         damageResolver(ctx) {
-                            const bounceDelay = actionMs(380);
+                            const bounceDelay = _ricWait;
                             _applyRicochetDamage(ctx.unit, ctx.spell, ctx.target,
                                 ctx.spellPower, bounceDelay, bounceProjectileMs);
                         },
                         timingOverride({ impactDelay, cam }) {
-                            const bounceDelay = impactDelay + actionMs(380);
+                            const bounceDelay = impactDelay + _ricWait;
                             const bounceImpact = bounceDelay + bounceProjectileMs + actionMs(60);
                             return {
                                 impactDelay,
