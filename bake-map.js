@@ -110,6 +110,8 @@ function bakeRoom(S, id) {
     const room = S.DOOR_HQ.rooms[id]; if (!room) throw new Error('no room ' + id);
     const t0 = Date.now();
     const info = S.hqTerrainInfo(id);
+    const F = room.terrain && room.terrain.fieldOut, fb = F && Buffer.from(F.d, 'base64');   // rock and houses drawn by a model (Agartha, the giant tree): the room's own list of closed squares
+    const outAt = F ? (x, z) => { const i = Math.floor((x - F.x0) / F.C), j = Math.floor((z - F.z0) / F.C); return (i < 0 || j < 0 || i >= F.nx || j >= F.nz) ? 1 : fb[j * F.nx + i]; } : null;
     const sh = room.shell, nx = Math.round(sh.w / SQ), nz = Math.round(sh.d / SQ);
     const paintAt = (x, z) => { if (!info.paint) return info.floor; const i = Math.round((x - info.x0) / info.res), j = Math.round((z - info.z0) / info.res); if (i < 0 || j < 0 || i >= info.nx || j >= info.nz) return info.floor; const v = info.paint.P[j * info.nx + i]; return v ? info.paint.pal[v - 1] : info.floor; };
     const H = new Float32Array(nx * nz), G = new Uint8Array(nx * nz), B = new Uint8Array(nx * nz);
@@ -118,7 +120,7 @@ function bakeRoom(S, id) {
         const k = j * nx + i, x = -sh.w / 2 + SQ / 2 + i * SQ, z = -sh.d / 2 + SQ / 2 + j * SQ;
         let y = null; try { y = S.hqTerrainFeet(info, x, z, null); } catch (e) { y = null; }
         let f = null; try { f = S.hqTerrainFluidAt(info, x, z); } catch (e) { f = null; }
-        let solid = false; try { solid = !!(S.hqTerrainSolidAt(info, x, z, 0) || S.hqTerrainWallAt(info, x, z, 0.3)); } catch (e) { solid = false; }
+        let solid = false; try { solid = !!((outAt && outAt(x, z) & 1) || S.hqTerrainSolidAt(info, x, z, 0) || S.hqTerrainWallAt(info, x, z, 0.3)); } catch (e) { solid = false; }
         if (y == null || !isFinite(y)) {
             /* no feet: a solid square (the forest mass, a building with no roof to stand on) is ground you cannot walk = 128; else nothing (the void) */
             let g = null; if (solid) { try { g = S.hqTerrainHeight(info, x, z); } catch (e) { g = null; } }
