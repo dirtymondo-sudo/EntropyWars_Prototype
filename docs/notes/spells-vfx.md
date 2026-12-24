@@ -6718,5 +6718,19 @@ left), pitch to `_pickTilt()` and slide the focal half the way to the picked til
 Every spell, every board. The Move / Build pick keeps its range fit (his 10-14 ask); the action camera's shots are untouched. Viewer-local
 camera, nothing relayed. Kill switch `window.EW_NO_PICK_KEEP_ZOOM` (the old fits). Proof: `/mnt/project-files/spell-pick-zoom/`.
 
+## THE CAST IN VIEW (2026-12-24)
+mondo, Overdue (a 3x3) picked from the Halfdemon's quick menu on Atlantis: "for aoe spells, the camera zooms out to show more of the map, which is
+correct, but then when confirming the spell, it zooms back into a closeup of the caster, which is wrong. How am i supposed to confirm what
+I cant see anymore?" Cause: THE KEPT ZOOM (above) sent the CONFIRM step back to the zoom he plays at; a close one held only the caster.
+- battle.js `_castWideFrame`: a spell waiting on its CONFIRM (quick menu, a self-cast area, the Abilities pre-pick) keeps the caster, the whole
+  footprint and the picked unit on screen, over the battle panel. The kept view stays when it already shows all of that; else the view stands
+  back just far enough (`_tilePickFrame` over those tiles, never the spell's whole reach) and never closer than the two-shot he came from.
+- `_aimWide` remembers his own zoom: it comes back on cancel (`_ewMenuCamHome`), after the cast (`_captureCineReturnView`, `camera.save`) and on
+  the next spell. Any other camera move (his wheel) forgets it.
+- `_castViewSoon`: the fit waits (100-600 ms) for the menus to settle; at the click both panels cover the screen and the fit stood 3x too far out,
+  then bounced back. Meanwhile the quick menu's two-shot holds (`window._ewQuickArm`), so it is one move.
+- Right-click to place it yourself keeps this view. Free aim with nothing picked keeps THE KEPT ZOOM. Viewer-local camera, nothing relayed.
+- Kill switch `window.EW_NO_CAST_IN_VIEW`. Proof: `/mnt/project-files/aoe-confirm-view/`.
+
 ## THE IDLE BATCH LEAVES (2026-12-20, master plan job 03)
 three-vfx.js `_batchGroup` makes one InstancedMesh per (pool, blend, effect picture) and kept each for the whole match: mondo's PC rows 324-328 counted 8 -> 57 groups in four minutes, nearly all empty (another match: about 170). `_batchFlush` now stamps a group when it goes empty (`idleAt`) and after 20 s takes it out of the scene, disposes its material, its own attributes (the shared plane's are taken off the geometry first) and the mesh (the 'dispose' event frees three's draw record), and forgets its key; the next particle of that picture builds it again. `_batchStat.freed` counts them. Off: `window.EW_FX_KEEP_BATCHES`. Cloud: 37 groups left after every spell cast twice -> 10.
