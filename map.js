@@ -246,25 +246,10 @@
            lobby (online.js copies it to NET._squad at room-full and locks it in by itself — no builder, no lobby wait).
            Online is always 4v4 (a team under 4 cannot queue); VS CPU fields up to 4 (a smaller team plays NvN). The
            main menu drops the pick (_showTitlePage), so a squad never leaks into a later launch. */
-        /* THE ARENA SIZES (2026-10-17, mondo: "an option to play 5v5"): the desk's 4v4 / 5v5 switch sets how many cross (SQ_DEPLOY,
-           remembered in localStorage ew_sq_team). 5v5 plays the 9×9 / 11×11 arenas (VS CPU's SIZE field, the friendly room, the 5v5
-           Quick Play queue); 4v4 the 10×10 / 12×12 ones and every other board as before. A 5v5 squad needs 5 vessels, online or not. */
-        /* 5v5 THE DEFAULT (mondo 2026-12-16: "let's make 5v5 the PvP default"): the desk opens on 5v5; 4v4 stays one click away and a
-           desk the player set to 4v4 stays there (the stored '4') */
-        let SQ_DEPLOY = 5;
-        try { if (localStorage.getItem('ew_sq_team') === '4') SQ_DEPLOY = 4; } catch (e) {}
+        /* ALWAYS 5v5 (mondo 2026-12-24: "its all 5v5 so it shouldnt be an option or a button"): the desk's 4v4 / 5v5 switch is
+           gone; five cross, on the 9×9 / 11×11 arenas. A squad needs 5 vessels, online or not. */
+        const SQ_DEPLOY = 5;
         window._sqTeamSize = () => SQ_DEPLOY;
-        function _sqSetTeam(n) {
-            n = (n === 5) ? 5 : 4;
-            if (n === SQ_DEPLOY) return;
-            SQ_DEPLOY = n;
-            try { localStorage.setItem('ew_sq_team', String(n)); } catch (e) {}
-            try { playSfx('uiCursorMove'); } catch (e) {}
-            _sqRandomFit();   // THE RANDOM TEAM
-            _sqAheadRolls = []; _sqAheadFill();   // THE TEAM AHEAD, in the new size
-            _sqRender();
-            _sqRoomTeam();
-        }
         let _sqMode = 'online';   // 'online' | 'cpu'
         let _sqNext = 'hub';      // online: 'hub' | 'quickplay' | 'friendly'
         let _sqFocusId = null;    // the focused card's team id (keys + the new-team highlight)
@@ -340,7 +325,7 @@
         const _sqBodies = slots => slots.map(s => ({ race: s.race, gender: s.gender, appearance: s.appearance || null }));
         function _sqAheadOn() { try { return !window.EW_PERF_LOW && typeof ThreeRenderer !== 'undefined' && !!ThreeRenderer.teamRoom; } catch (e) { return false; } }
         function _sqAheadTake() {
-            _sqAheadRolls = _sqAheadRolls.filter(r => r.length === SQ_DEPLOY && !_sqGone(r).length);   // the 4v4 / 5v5 switch, the Demo switch
+            _sqAheadRolls = _sqAheadRolls.filter(r => r.length === SQ_DEPLOY && !_sqGone(r).length);   // the Demo switch
             if (!_sqAheadRolls.length) return null;
             let i = 0;
             try { i = Math.max(0, _sqAheadRolls.findIndex(r => ThreeRenderer.teamRoom.aheadHas(_sqBodies(r)))); } catch (e) {}
@@ -368,14 +353,7 @@
             } catch (e) { console.warn('[SQUAD] team ahead', e); }
         }
         window._sqRandomDrop = function () { _sqRandom = null; if (_sqFocusId === SQ_RANDOM_ID) _sqFocusId = null; };
-        /* THE ARENA SIZES switch with a roll on the desk: 5v5 adds one more random unit, 4v4 drops the last one */
-        function _sqRandomFit() {
-            if (!_sqRandom) return;
-            const s = _sqRandom.slots;
-            if (s.length > SQ_DEPLOY) _sqRandom.slots = s.slice(0, SQ_DEPLOY);
-            else if (s.length < SQ_DEPLOY) _sqRandom.slots = s.concat(_sqRandomMetas(SQ_DEPLOY - s.length, s.map(_sqRaceKey)).map(_sqRandomSlot));
-        }
-        function _sqNeed() { return (_sqMode === 'online' || SQ_DEPLOY === 5) ? SQ_DEPLOY : 1; }
+        function _sqNeed() { return SQ_DEPLOY; }
         /* ONE OF EACH (mondo, 2026-10-20: "disallow more than one of the same unit on a single team"): a unit is its race. A
            team saved before the rule is never touched — the desk flags it and will not deploy the same race twice (THE PICK
            refuses a second one); the forge (Edit) is where it gets fixed. */
@@ -543,11 +521,11 @@
             const kicker = document.getElementById('sqKicker'), sub = document.getElementById('sqSub'), count = document.getElementById('sqCount'), foot = document.getElementById('sqFoot');
             const online = _sqMode === 'online';
             /* THE ROOM (PvP demo lobby, 2026-11-11): the title bar's third line did not fit the bar (cut off, with a scrollbar)
-               online — the kicker carries the team size (it follows the 4v4 / 5v5 switch) and, from an invite link, the room
+               online — the kicker carries the team size and, from an invite link, the room
                being joined; the online sub line stays empty (styles-base.css hides an empty one) */
             const invite = online && _sqNext === 'invite' && window._ewInvite;
             if (kicker) kicker.textContent = online ? ('ONLINE PVP · ' + (invite ? 'JOINING ROOM ' + window._ewInvite : SQ_DEPLOY + 'V' + SQ_DEPLOY)) : 'PLAY VS CPU';
-            if (sub) sub.textContent = online ? '' : (SQ_DEPLOY === 5 ? 'Pick a team of 5, then pick the map (5v5 on the 9×9 and 11×11 arenas).' : 'Pick a team, then pick the map.');
+            if (sub) sub.textContent = online ? '' : 'Pick a team of 5, then pick the map.';
             const presets = _sqPresets();
             const max = (window.ProfileSystem && window.ProfileSystem.MAX_TEAM_PRESETS) || 20;
             const saved = _sqSavedCount();   // THE RANDOM TEAM is not a saved team
@@ -608,13 +586,11 @@
                 + `<div class="sq-plate-foot">`
                 + (gone.length ? `<span class="sq-card-warn">${_sqEsc(_sqGoneText(gone))} · Edit the team</span>`
                     : twice.length ? `<span class="sq-card-warn">${_sqEsc(_sqTwiceText(twice))} · Edit the team</span>`
-                    : locked ? `<span class="sq-card-warn">Needs ${SQ_DEPLOY} vessels to play ${SQ_DEPLOY === 5 ? '5v5' : 'online'}</span>`
+                    : locked ? `<span class="sq-card-warn">Needs ${SQ_DEPLOY} vessels to play</span>`
                     : over ? `<span class="sq-card-tag">Pick ${SQ_DEPLOY} of ${n}</span>`
                     : `<span class="sq-card-date${rnd ? '' : ' is-when'}">${rnd ? 'Not saved · Random again for another team' : when && !isNaN(when) ? 'Last used ' + when.toLocaleDateString() : 'Ready'}</span>`)
                 + `</div>`;
-            if (acts) acts.innerHTML = `<span class="sq-team-size" role="group" aria-label="Team size">`
-                + [4, 5].map(k => `<button class="sq-ghost sq-size-btn${SQ_DEPLOY === k ? ' is-on' : ''}" data-sq-team="${k}">${k}v${k}</button>`).join('') + `</span>`
-                + `<button class="sq-ghost" data-sq-random>Random</button>`
+            if (acts) acts.innerHTML = `<button class="sq-ghost" data-sq-random>Random</button>`
                 + `<button class="sq-ghost" data-sq-edit="${_sqEsc(t.id)}">Edit</button>`   // THE RANDOM TEAM, KEPT: a roll opens in the forge too
                 + (_sqSavedCount() < max ? `<button class="sq-ghost" data-sq-new>New Team</button>` : '')
                 + `<button class="sq-cta${locked ? '' : ' is-ready'}" data-sq-go${locked ? ' disabled' : ''}>Deploy</button>`;
@@ -1121,8 +1097,6 @@
             if (_sqDropOpen && !e.target.closest('#sqDrop')) _sqDropSet(false);
             const step = e.target.closest('[data-sq-step]');
             if (step) { _sqStep(parseInt(step.getAttribute('data-sq-step'), 10) || 1); return; }
-            const tsz = e.target.closest('[data-sq-team]');
-            if (tsz) { _sqSetTeam(parseInt(tsz.getAttribute('data-sq-team'), 10)); return; }   // THE ARENA SIZES: 4v4 / 5v5
             const ed = e.target.closest('[data-sq-edit]');
             if (ed) { _sqForge(ed.getAttribute('data-sq-edit')); return; }
             if (e.target.closest('[data-sq-new]')) { _sqForge(null); return; }
