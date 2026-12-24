@@ -130667,13 +130667,13 @@ const ThreeRenderer = (function () {
     var TR_HUMAN_M = 1.75;   // heightRatio 1.0 (the fortune teller) in metres
     /* the props: catalogue key, x / z (metres), yaw (rad, the model's +Z front turned by it), `on` = stands on that prop's top */
     var TR_PROPS = [
-        { id: 'desk',   key: 'desk_wedge_a',  x: -2.75, z: -1.35, yaw: 0.55 },
+        { id: 'desk',   key: 'desk_wedge_a',  x: -2.9, z: -1.35, yaw: 0.55 },
         { id: 'crt',    key: 'crt_terminal',  on: 'desk', dx: -0.05, dz: -0.12, yaw: 0 },
         { id: 'lamp',   key: 'desk_lamp',     on: 'desk', dx: 0.48, dz: -0.08, yaw: -0.5, light: { y: 0.4, color: 0xffd9a0, i: 0.55, dist: 3.2 } },
-        { id: 'chair',  key: 'office_chair',  x: -2.05, z: -0.55, yaw: Math.PI + 0.95 },
+        { id: 'chair',  key: 'office_chair',  x: -2.4, z: -0.4, yaw: Math.PI + 0.95 },
         { id: 'plant',  key: 'potted_plant',  x: 3.35, z: -1.95, yaw: 0.4 },
-        { id: 'cooler', key: 'water_cooler',  x: 2.15, z: -2.3, yaw: 0 },
-        { id: 'clock',  key: 'wall_clock',    x: 2.15, z: -2.58, yaw: 0, y: 1.9 }
+        { id: 'cooler', key: 'water_cooler',  x: 0.5, z: -2.3, yaw: 0 },
+        { id: 'clock',  key: 'wall_clock',    x: 0, z: -2.58, yaw: 0, y: 1.9 }
     ];
     /* where the team stands, by team size: x / z (metres) and yaw (rad, + turns toward +x) */
     var TR_SPOTS = {
@@ -130685,6 +130685,17 @@ const ThreeRenderer = (function () {
            12-16, the room still cut the team to four. One in the middle, a pair either side, the wings a step back as in 4 */
         5: [[0, 1.2, 0], [-1.1, 1.0, 0.2], [1.1, 0.95, -0.2], [-2.2, 0.5, 0.4], [2.25, 0.45, -0.42]]
     };
+    /* ══ THE WALK IN (2026-12-24, mondo: "we cant have them like, walk in and walk out of the office? so they dont just poop in
+       randomly? ... This needs to be a complete AAA experience") ══ Two double doors in the back wall, a stub of hallway behind
+       each. A team change: the old team walks out by the left doors, the new one walks in by the right ones, one after another,
+       each to its own spot, then turns to its place in the line and idles. A member of both teams stays (or steps over to its
+       new spot). A member still loading comes through the door when its body is in, never on its spot. RANDOM pressed again
+       mid-walk: whoever has not come in yet goes back to THE BENCH, whoever is in the room turns for the left doors, so a press
+       never waits. A vessel that does not fit the doors (TR_DOOR.fitH / fitW) comes and goes past the screen's side. A body with no
+       walk clip glides on its idle. Doors: the pair mondo picked 12-23 (leaf_window_medium; "dont use those doors, the texture
+       looks all messed up" = never leaf_wired_double here). Off (the old way, stood at once): window.EW_TR_NO_WALK = true. */
+    var TR_DOOR = { x: 3.0, w: 2.45, h: 2.45, hall: 3.0, hallH: 2.8, hallW: 3.6, leaf: 'leaf_window_medium', swing: 1.75, openS: 0.32, fitH: 2.35, fitW: 2.6, hallTone: 0.62 };   // metres; `openS` = seconds to swing
+    var TR_WALK = { mps: 2.6, clipMps: 1.4, gapIn: 0.34, gapOut: 0.15, front: 0.75, round: 0.4 };   // `clipMps` = what the library's walk covers a second at its own pace (HQ_SCENE_WALK_MPS); `round` = how much of a corner is cut
     var TR_POSES = ['castSupport', 'castHeal', 'castAOE'];   // the library slots a member may strike between idles
     var TR_GATE_CAP_MS = 20000;
 
@@ -130696,28 +130707,83 @@ const ThreeRenderer = (function () {
         g.fillStyle = grd; g.fillRect(0, 0, 128, 128);
         return new THREE.CanvasTexture(c);
     }
-    /* a wall: a dado band + the drywall above it + two teal trim strips, facing into the room (normal +Z before `yaw`) */
-    function _trWall(T, len, cx, cz, yaw) {
-        var U = T.U, R = TR_ROOM, g = new THREE.Group();
-        var upH = (R.wallH || R.h) - R.dado;   // THE HIGH CEILING: the walls reach any ceiling height
+    /* a wall: a dado band + the drywall above it + two teal trim strips, facing into the room (normal +Z before `yaw`).
+       `gaps` = the doorways in it: [{ x, w, h }] in metres along the wall; the sheets run on over them as on a whole wall */
+    function _trWall(T, len, cx, cz, yaw, gaps) {
+        var U = T.U, R = TR_ROOM, g = new THREE.Group(), H = R.wallH || R.h, L0 = -len / 2;   // THE HIGH CEILING: the walls reach any ceiling height
         var tone = (R.wallTone > 0 && R.wallTone <= 1) ? R.wallTone : 1;   // THE WHITE ROOM: the drywall toned down in this room
-        var up = new THREE.Mesh(new THREE.PlaneGeometry(len * U, upH * U), _hqMat('drywall', len / R.tile, upH / R.tile, { shininess: 4, color: new THREE.Color(tone, tone, tone) }));
-        up.position.y = (R.dado + upH / 2) * U; g.add(up);
-        var lo = new THREE.Mesh(new THREE.PlaneGeometry(len * U, R.dado * U), _hqMat('oxblood', len / R.tile, R.dado / R.tile, { shininess: 6 }));
-        lo.position.y = (R.dado / 2) * U; g.add(lo);
+        var upMat = _hqMat('drywall', len / R.tile, (H - R.dado) / R.tile, { shininess: 4, color: new THREE.Color(tone, tone, tone) });
+        var loMat = _hqMat('oxblood', len / R.tile, R.dado / R.tile, { shininess: 6 });
         var trimMat = _hqMat('teal', len / 1.0, 1, { shininess: 30, specular: 0x333333 });
-        var rail = new THREE.Mesh(new THREE.BoxGeometry(len * U, 0.07 * U, 0.04 * U), trimMat);
-        rail.position.set(0, R.dado * U, 0.02 * U); g.add(rail);
-        var base = new THREE.Mesh(new THREE.BoxGeometry(len * U, 0.12 * U, 0.03 * U), trimMat);
-        base.position.set(0, 0.06 * U, 0.015 * U); g.add(base);
+        function sheet(mat, x0, x1, y0, y1, s0, s1) {   // a piece of the band s0..s1, its picture where the whole band would have it
+            var geo = new THREE.PlaneGeometry((x1 - x0) * U, (y1 - y0) * U), uv = geo.attributes.uv;
+            for (var i = 0; i < uv.count; i++) uv.setXY(i, (x0 + uv.getX(i) * (x1 - x0) - L0) / len, (y0 + uv.getY(i) * (y1 - y0) - s0) / (s1 - s0));
+            var m = new THREE.Mesh(geo, mat); m.position.set((x0 + x1) / 2 * U, (y0 + y1) / 2 * U, 0); g.add(m);
+        }
+        function bar(x0, x1, y0, y1, d, z) { var m = new THREE.Mesh(new THREE.BoxGeometry((x1 - x0) * U, (y1 - y0) * U, d * U), trimMat); m.position.set((x0 + x1) / 2 * U, (y0 + y1) / 2 * U, z * U); g.add(m); }
+        var x = L0;
+        (gaps || []).concat([{ x: len / 2, w: 0, h: 0 }]).forEach(function (o) {
+            var a = o.x - o.w / 2, b = o.x + o.w / 2;
+            sheet(upMat, x, a, R.dado, H, R.dado, H);
+            sheet(loMat, x, a, 0, R.dado, 0, R.dado);
+            bar(x, a, R.dado - 0.035, R.dado + 0.035, 0.04, 0.02);
+            bar(x, a, 0, 0.12, 0.03, 0.015);
+            if (o.w) {
+                sheet(upMat, a, b, o.h, H, R.dado, H);
+                bar(a - 0.1, a, 0, o.h, 0.16, 0.02); bar(b, b + 0.1, 0, o.h, 0.16, 0.02); bar(a - 0.1, b + 0.1, o.h, o.h + 0.12, 0.16, 0.02);   // the door frame
+            }
+            x = b;
+        });
         g.position.set(cx * U, 0, cz * U); g.rotation.y = yaw;
         T.scene.add(g);
+    }
+    /* THE WALK IN: a doorway's hallway stub and its two leaves (THE DOUBLE DOOR's rule: the left leaf as authored, the right one
+       the same model turned half round, so the handles meet) */
+    function _trDoor(T, side) {
+        var U = T.U, R = TR_ROOM, D = TR_DOOR, G = new THREE.Group(), n = D.hall, hw = D.hallW, k = D.hallTone;
+        G.position.set(side * D.x * U, 0, R.back * U);
+        var tone = new THREE.Color(k, k, k), M = {};
+        function pane(sheet, w, h, x, y, z, rx, ry) {
+            var key = sheet + w + '/' + h, mat = M[key] || (M[key] = _hqMat(sheet, w / R.tile, h / R.tile, { shininess: 2, specular: 0x0a0a0a, color: tone }));
+            var m = new THREE.Mesh(new THREE.PlaneGeometry(w * U, h * U), mat); m.position.set(x * U, y * U, z * U); m.rotation.set(rx, ry, 0); G.add(m);
+        }
+        pane('carpet', hw, n, 0, 0, -n / 2, -Math.PI / 2, 0);
+        pane('ceiling', hw, n, 0, D.hallH, -n / 2, Math.PI / 2, 0);
+        [[hw, 0, -n, 0], [n, -hw / 2, -n / 2, Math.PI / 2], [n, hw / 2, -n / 2, -Math.PI / 2]].forEach(function (w) {
+            pane('drywall', w[0], D.hallH - R.dado, w[1], (D.hallH + R.dado) / 2, w[2], 0, w[3]);
+            pane('oxblood', w[0], R.dado, w[1], R.dado / 2, w[2], 0, w[3]);
+        });
+        var rail = new THREE.Mesh(new THREE.BoxGeometry(hw * U, 0.07 * U, 0.04 * U), _hqMat('teal', hw, 1, { color: tone }));
+        rail.position.set(0, R.dado * U, (-n + 0.02) * U); G.add(rail);
+        T.scene.add(G);
+        var door = { k: 0, want: 0, until: 0, piv: [] }, dat = _hqData(), cat = dat && dat.catalogue && dat.catalogue[D.leaf];
+        if (cat) [-1, 1].forEach(function (s) {
+            var piv = new THREE.Group(); piv.position.set(s * D.w / 2 * U, 0, 0.02 * U);
+            var leaf = _miscModelInstance(_hqModelUrl(cat), true, (D.h - 0.015) * U, {
+                fit: 'height', matPick: _trLeafMat,
+                onDone: function (g, sc, bb) { var w = (bb.max.x - bb.min.x) * sc; if (w > 0) g.scale.x = (D.w / 2 - 0.012) * U / w; g.scale.z = Math.min(1, g.scale.x); }
+            });
+            if (!leaf) return;
+            var turn = new THREE.Group(); turn.rotation.y = s > 0 ? Math.PI : 0; turn.position.x = -s * D.w / 4 * U;
+            turn.add(leaf); piv.add(turn); G.add(piv);
+            door.piv.push({ g: piv, s: s });
+        });
+        return door;
+    }
+    /* the leaf's window is a pane you see the hallway through; the wood is the building's own prop look */
+    var _trGlass = null;
+    function _trLeafMat(node, sm) {
+        if (sm && !sm.map && (sm.transparent || sm.transmission > 0 || /glass|vidrio|cristal|window/i.test((sm.name || '') + ' ' + ((node && node.name) || '')))) {
+            if (!_trGlass) { _trGlass = new THREE.MeshLambertMaterial({ color: 0x8fb0c0, transparent: true, opacity: 0.28, depthWrite: false, side: THREE.DoubleSide }); _trGlass._ew_shared = true; }
+            return _trGlass;
+        }
+        return _hqPropMatPick(node, sm);
     }
     function _trBuild(host) {
         var U = _hqUnits(), R = TR_ROOM;
         var T = {
             host: host, U: U, scene: new THREE.Scene(), camera: null, gate: null, revealed: false, t0: performance.now(),
-            props: {}, unitGroup: new THREE.Group(), members: [], tok: 0, key: '', w: 0, h: 0, lastNow: 0, lastDraw: 0,
+            props: {}, unitGroup: new THREE.Group(), members: [], leaving: [], inNext: 0, tok: 0, key: '', w: 0, h: 0, lastNow: 0, lastDraw: 0,
             cam: { dist: 0, y: 0, x: 0 }, nextPose: 0, blobTex: null
         };
         var sc = T.scene;
@@ -130742,7 +130808,8 @@ const ThreeRenderer = (function () {
         var ceilM = new THREE.Mesh(new THREE.PlaneGeometry(R.w * U, L * U), _hqMat('ceiling', R.w / 1.2, L / 1.2, { shininess: 2 }));
         ceilM.rotation.x = Math.PI / 2; ceilM.position.set(0, R.h * U, cz * U); sc.add(ceilM);
         T.ceilMesh = ceilM;   // THE HIGH CEILING
-        _trWall(T, R.w, 0, R.back, 0);
+        _trWall(T, R.w, 0, R.back, 0, [-1, 1].map(function (s) { return { x: s * TR_DOOR.x, w: TR_DOOR.w, h: TR_DOOR.h }; }));   // THE WALK IN: the two doorways
+        T.doors = { out: _trDoor(T, -1), in: _trDoor(T, 1) };
         _trWall(T, L, -R.w / 2, cz, Math.PI / 2);
         _trWall(T, L, R.w / 2, cz, -Math.PI / 2);
         /* the props, through the building's own loader + material pick (each one shows when its file lands) */
@@ -130794,22 +130861,31 @@ const ThreeRenderer = (function () {
        is as quick as a Meshy team. A member still loading is let go as before. */
     var TR_BENCH_MAX = 30;   // (was 16; THE TEAM AHEAD keeps four rolled teams here)
     function _trMemberKey(slot) { return JSON.stringify([slot.race || 'door agent', slot.gender || 'male', slot.appearance || null]); }
-    function _trClearTeam(T) {
+    /* off the stage and onto THE BENCH, dressed and idling (a member still loading is let go) */
+    function _trToBench(T, m) {
+        if (!(m.shown && m.model && m.mkey)) { _trDisposeMember(m); return; }
+        if (m.stepAct) { try { m.stepAct.stop(); } catch (e) {} m.stepAct = null; }
+        if (m.pose) { try { m.pose.stop(); } catch (e) {} m.pose = null; }
+        if (m.idle) { try { m.idle.stopFading(); m.idle.reset().setEffectiveWeight(1).play(); m.idle.time = Math.random() * ((m.idle.getClip && m.idle.getClip().duration) || 1); } catch (e) {} }
+        m.go = null; m.wrap.visible = true;
+        if (m.wrap.parent) m.wrap.parent.remove(m.wrap);
+        T.bench.push(m);
+    }
+    /* the team leaves: `keep(m)` = a member the next team has too stays where it is */
+    function _trClearTeam(T, keep) {
         T.tok++;
-        T.buildQ = (T.buildQ || []).filter(function (j) { return j._ahead && !j._ahead.dead; });   // THE TEAM AHEAD keeps its own
         if (!T.bench) T.bench = [];
-        for (var i = 0; i < T.members.length; i++) {
-            var m = T.members[i];
-            if (m.shown && m.model && m.mkey) {
-                if (m.pose) { try { m.pose.stop(); } catch (e) {} m.pose = null; if (m.idle) { try { m.idle.reset().play(); m.idle.time = Math.random() * ((m.idle.getClip && m.idle.getClip().duration) || 1); } catch (e) {} } }
-                if (m.wrap.parent) m.wrap.parent.remove(m.wrap);
-                T.bench.push(m);
-                continue;
-            }
-            _trDisposeMember(m);
-        }
+        var stay = [], out = [];
+        T.members.forEach(function (m) {
+            if (keep && keep(m)) { stay.push(m); m.ahead = true; return; }   // (`ahead` = one still loading is not tied to the old team)
+            if (keep && m.shown && !(m.go && m.go.wait) && T.revealed && _trLive) out.push(m);   // on the floor: it walks out
+            else _trToBench(T, m);
+        });
         T.members = [];
+        T.buildQ = (T.buildQ || []).filter(function (j) { return j._ahead && !j._ahead.dead; });   // THE TEAM AHEAD keeps its own
+        out.sort(function (a, b) { return a.wrap.position.x - b.wrap.position.x; }).forEach(function (m, i) { _trWalkOut(T, m, i * TR_WALK.gapOut); });   // the nearest to the doors first: nobody walks through anybody
         _trBenchTrim(T);
+        return stay;
     }
     /* the oldest steps out first, but never one loaded ahead that has not stood in the room yet */
     function _trBenchTrim(T) {
@@ -130833,7 +130909,7 @@ const ThreeRenderer = (function () {
     }
     function _trAheadFind(T, mkey) {
         function is(m) { return m.mkey === mkey; }
-        return (T.bench || []).find(is) || (T.ahead || []).find(is) || T.members.find(is) || null;
+        return (T.bench || []).find(is) || (T.ahead || []).find(is) || T.members.find(is) || (T.leaving || []).find(is) || null;
     }
     function _trAhead(slots, all) {
         var T = _tr; if (!T || !Array.isArray(slots)) return false;
@@ -130844,7 +130920,7 @@ const ThreeRenderer = (function () {
     }
     function _trAheadStart(T, slot) {
         var mkey = _trMemberKey(slot), had = _trAheadFind(T, mkey);
-        if (had) { if (T.bench && T.bench.indexOf(had) >= 0) had.wait = true; return; }
+        if (had) { if (T.bench && (T.bench.indexOf(had) >= 0 || T.leaving.indexOf(had) >= 0)) had.wait = true; return; }
         var mem = _trMakeMember(T, slot, [0, 0, 0], T.tok, true);
         if (mem) T.ahead.push(mem);
     }
@@ -130883,7 +130959,7 @@ const ThreeRenderer = (function () {
     function _trRunJob(T) { if (T.buildQ && T.buildQ.length) { var job = T.buildQ.shift(); try { job(); } catch (e) { console.warn('[TEAM ROOM] member build failed', e); } } }
     /* THE ONE AT A TIME: a created vessel is dressed on the frame loop, one per frame (_trFrameBody), so the room keeps moving
        between them and each one appears as it is ready, never one long stop for the whole team */
-    function _trQueue(T, job, ahead) { job._ahead = ahead || null; (T.buildQ || (T.buildQ = [])).push(job); }
+    function _trQueue(T, job, mem) { job._ahead = mem || null; (T.buildQ || (T.buildQ = [])).push(job); }
     /* the room's look on every mesh of a member that does not wear it yet (its material is not one of mem.mats): run when the
        member lands, and again every half second while it stands (_trFrameBody) - THE LATE PIECES (2026-11-05, mondo:
        "tinted clothes appear white"): a creator look's garments, hair and wings load after the body (their GLBs land
@@ -130942,6 +131018,136 @@ const ThreeRenderer = (function () {
         }
         return _trMakeMember(T, slot, spot, tok, false);
     }
+    /* ── THE WALK IN: the steps ── */
+    function _trNoWalk() { return typeof window !== 'undefined' && !!window.EW_TR_NO_WALK; }
+    function _trAt(m, U) { return { x: m.wrap.position.x / U, z: m.wrap.position.z / U }; }
+    function _trFitsDoor(m) { return m.h <= TR_DOOR.fitH && !(m.wide > TR_DOOR.fitW); }
+    /* a place past the screen's edge, level with the camera's side, for a vessel no door takes */
+    function _trOffSide(T, m, side) {
+        var t = Math.tan((T.camera.fov * Math.PI / 180) / 2) * (T.camera.aspect || 1.6), reach = Math.max(m.h * TR_FIT_SIDE, (m.wide || 0) / 2) + 0.3, x = TR_ROOM.w / 2 - 0.6;
+        var far = Math.max(T.cam.dist || 0, _trCameraTarget(T).dist) + 0.8;   // where the camera stands (or is going), z
+        var near = Math.min(T.cam.dist || 99, _trCameraTarget(T).dist) + 0.8;
+        var z = Math.min(far - Math.max(0, x - reach) / t, near - 0.5);
+        return { x: side * x, z: Math.max(0.6, z) };
+    }
+    function _trWalk(m, pts, opts) {
+        var L = 0; pts = pts.filter(function (p, i) { return !i || Math.abs(p.x - pts[i - 1].x) + Math.abs(p.z - pts[i - 1].z) > 1e-3; });
+        pts[0].s = 0;
+        for (var i = 1; i < pts.length; i++) { L += Math.sqrt(Math.pow(pts[i].x - pts[i - 1].x, 2) + Math.pow(pts[i].z - pts[i - 1].z, 2)); pts[i].s = L; }
+        m.go = { pts: pts, len: L, s: -TR_WALK.round, wait: !!opts.wait, delay: opts.delay || 0, door: opts.door || null, out: !!opts.out, yaw: opts.yaw || 0,
+                 mps: TR_WALK.mps * Math.max(0.8, Math.min(1.5, Math.sqrt(m.h / TR_HUMAN_M))) };
+        if (opts.wait) m.wrap.visible = false;
+    }
+    function _trWalkIn(T, m, spot, near) {
+        var to = { x: spot[0], z: spot[1] }, D = TR_DOOR, from;
+        if (near) {   // already in the room: over to its place (out of a doorway first, if it stands in one)
+            var at = _trAt(m, T.U), was = m.go, f = TR_ROOM.back + TR_WALK.front, inDoor = at.z < f - 0.1;
+            if (!was && Math.abs(at.x - to.x) + Math.abs(at.z - to.z) < 0.05) { m.wrap.rotation.y = spot[2]; return; }
+            _trWalk(m, inDoor ? [at, { x: at.x > 0 ? D.x : -D.x, z: f }, to] : [at, to], { yaw: spot[2], door: inDoor ? (at.x > 0 ? 'in' : 'out') : null });
+            return;
+        }
+        /* the body's own size is known once it is built (m.wide): the way in is chosen when it starts (_trInTick) */
+        from = { x: D.x, z: TR_ROOM.back - D.hall + 0.5 };
+        m.wrap.position.set(from.x * T.U, 0, from.z * T.U); m.wrap.rotation.y = 0;
+        _trWalk(m, [from, { x: D.x, z: TR_ROOM.back + TR_WALK.front }, to], { wait: true, door: 'in', yaw: spot[2] });
+    }
+    function _trWalkOut(T, m, delay) {
+        var D = TR_DOOR, at = _trAt(m, T.U), pts = [at], door = null, f = TR_ROOM.back + TR_WALK.front;
+        if (_trFitsDoor(m)) {
+            if (at.z < f - 0.1 && at.x > 0) pts.push({ x: D.x, z: f });   // still in the right doorway: into the room first
+            pts.push({ x: -D.x, z: f }, { x: -D.x, z: TR_ROOM.back - D.hall + 0.5 }); door = 'out';
+        } else pts.push(_trOffSide(T, m, -1));   // out on the left, in on the right, like the doors
+        _trWalk(m, pts, { out: true, delay: delay, door: door });
+        T.leaving.push(m);
+    }
+    /* the next one waiting outside comes in: left spot first (it has the longest way, so nobody is overtaken); one whose body is
+       not built yet lets the others by */
+    function _trInTick(T, now) {
+        if (!T.revealed || now < T.inNext) return;
+        for (var i = 0; i < T.members.length; i++) {
+            var m = T.members[i], G = m.go;
+            if (!G || !G.wait || !m.shown) continue;
+            if (!_trFitsDoor(m)) {
+                var to = G.pts[G.pts.length - 1], a = _trOffSide(T, m, 1);
+                _trWalk(m, [a, to], { yaw: G.yaw });
+                m.wrap.position.set(a.x * T.U, 0, a.z * T.U); m.wrap.rotation.y = Math.atan2(to.x - a.x, to.z - a.z);
+            }
+            m.go.wait = false; m.wrap.visible = true; m.lookAt = 0;
+            T.inNext = now + TR_WALK.gapIn * 1000;
+            return;
+        }
+    }
+    function _trOnPath(G, s, out) {
+        var P = G.pts, i = 1;
+        s = Math.max(0, Math.min(G.len, s));
+        while (i < P.length - 1 && P[i].s < s) i++;
+        var a = P[i - 1], b = P[i] || a, k = b.s > a.s ? (s - a.s) / (b.s - a.s) : 1;
+        out.x = a.x + (b.x - a.x) * k; out.z = a.z + (b.z - a.z) * k; return out;
+    }
+    var _trPa = {}, _trPb = {};
+    function _trTurnTo(m, yaw, dt) {
+        var d = yaw - m.wrap.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d));
+        m.wrap.rotation.y += d * (1 - Math.exp(-dt * 9)); return Math.abs(d);
+    }
+    /* the walk's clip on (its feet paced to the ground they cover) or back to the idle */
+    function _trStride(m, on, mps) {
+        if (!m.mixer) return;
+        if (on && !m.stepAct) {
+            if (m.pose) { m.pose.fadeOut(0.15); m.pose = null; if (m.idle) m.idle.reset().play(); }
+            var clip = m.clips && m.clips.walk; if (!clip) return;   // no walk of its own: it glides on its idle
+            m.stepAct = m.mixer.clipAction(clip); m.stepAct.setLoop(THREE.LoopRepeat, Infinity);
+            m.stepAct.reset().fadeIn(0.18).play(); m.stepAct.time = Math.random() * clip.duration;
+            if (m.idle) m.idle.fadeOut(0.18);
+        } else if (!on && m.stepAct) {
+            m.stepAct.fadeOut(0.28); m.stepAct = null;
+            if (m.idle) m.idle.reset().fadeIn(0.28).play();
+        }
+        if (on && m.stepAct) m.stepAct.timeScale = m.clips._ewTrRun ? Math.max(0.6, mps / 3.4) : Math.max(0.6, Math.min(2.3, mps / (TR_WALK.clipMps * Math.max(0.5, m.h / TR_HUMAN_M))));
+    }
+    function _trStep(T, m, dt, now) {
+        var G = m.go, U = T.U; if (!G) return false;
+        /* the doors swing into the room: they are open before anyone is near and shut once the last one is clear of them */
+        if (G.door && T.doors && (m.shown || !G.wait)) { var dz = m.wrap.position.z / U - TR_ROOM.back; if (G.door === 'in' ? dz < 1.6 : dz > -1.2) T.doors[G.door].until = now + 200; if (G.out && dz < 1.6 && m.wrap.position.x > 0) T.doors.in.until = now + 200; }   // (called back while still in the right doorway: that one stays open too)
+        if (G.wait) return false;
+        if (G.delay > 0) { G.delay -= dt; return false; }
+        var r = TR_WALK.round, wasX = m.wrap.position.x, wasZ = m.wrap.position.z;
+        if (G.s < G.len + r) {
+            G.s += G.mps * dt;
+            var a = _trOnPath(G, G.s - r, _trPa), b = _trOnPath(G, G.s + r, _trPb);   // the middle of the two: corners are cut round, the first and last step are slow
+            m.wrap.position.set((a.x + b.x) / 2 * U, 0, (a.z + b.z) / 2 * U);
+            if (Math.abs(b.x - a.x) + Math.abs(b.z - a.z) > 0.05) _trTurnTo(m, Math.atan2(b.x - a.x, b.z - a.z), dt);
+            var v = dt > 0 ? Math.sqrt(Math.pow(m.wrap.position.x - wasX, 2) + Math.pow(m.wrap.position.z - wasZ, 2)) / U / dt : G.mps;
+            _trStride(m, true, Math.max(v, G.mps * 0.5));
+            return false;
+        }
+        if (G.out) return true;   // gone
+        _trStride(m, false);
+        if (_trTurnTo(m, G.yaw, dt) < 0.01) { m.wrap.rotation.y = G.yaw; m.go = null; }
+        return false;
+    }
+    function _trWalkTick(T, dt, now) {
+        _trInTick(T, now);
+        for (var i = 0; i < T.members.length; i++) _trStep(T, T.members[i], dt, now);
+        for (var j = T.leaving.length - 1; j >= 0; j--) if (_trStep(T, T.leaving[j], dt, now)) { _trToBench(T, T.leaving.splice(j, 1)[0]); _trBenchTrim(T); }
+        for (var k in T.doors) {
+            var d = T.doors[k], to = now < d.until ? 1 : 0;
+            if (d.k !== to) {
+                d.k = to > d.k ? Math.min(1, d.k + dt / TR_DOOR.openS) : Math.max(0, d.k - dt / (TR_DOOR.openS * 1.6));
+                var e = d.k * d.k * (3 - 2 * d.k);
+                d.piv.forEach(function (p) { p.g.rotation.y = p.s * TR_DOOR.swing * e; });
+            }
+        }
+    }
+    /* the page closes mid-walk: everyone is where the walk was taking them */
+    function _trWalkEnd(T) {
+        T.leaving.splice(0).forEach(function (m) { _trToBench(T, m); });
+        T.members.forEach(function (m) {
+            var G = m.go; if (!G || (G.wait && !m.shown)) return;
+            var p = G.pts[G.pts.length - 1]; m.go = null; m.wrap.visible = true;
+            m.wrap.position.set(p.x * T.U, 0, p.z * T.U); m.wrap.rotation.y = G.yaw; _trStride(m, false);
+        });
+        _trBenchTrim(T);
+    }
     /* nobody waits for this member any more: the room was rebuilt, it was let go, or (not built ahead) the team changed */
     function _trGone(T, mem, tok) { return _tr !== T || mem.dead || (!mem.ahead && T.tok !== tok); }
     function _trMakeMember(T, slot, spot, tok, ahead) {
@@ -130958,7 +131164,7 @@ const ThreeRenderer = (function () {
         _loadUnitGLB(def.model, function (entry) {
             if (ahead && !(entry && entry.root)) mem.dead = true;   // its file never came: nobody waits for it
             if (_trGone(T, mem, tok) || !entry || !entry.root) return;
-            if (def.creatorBase || ahead) _trQueue(T, function () { _trBuildMember(T, mem, def, slot, entry, tok); }, ahead ? mem : null);   // THE ONE AT A TIME
+            if (def.creatorBase || ahead) _trQueue(T, function () { _trBuildMember(T, mem, def, slot, entry, tok); }, mem);   // THE ONE AT A TIME
             else _trBuildMember(T, mem, def, slot, entry, tok);
         });
         return mem;
@@ -130984,7 +131190,7 @@ const ThreeRenderer = (function () {
             mem.blob = new THREE.Mesh(new THREE.PlaneGeometry(gr * U, gr * U), new THREE.MeshBasicMaterial({ map: T.blobTex, transparent: true, depthWrite: false }));
             mem.blob.rotation.x = -Math.PI / 2; mem.blob.position.y = 0.006 * U;
             mem.wrap.add(mem.blob);
-            mem.model = m;
+            mem.model = m; mem.wide = (bb.max.x - bb.min.x) * s / U;
             /* THE PROCEDURAL RIGS IN THE ROOM (2026-11-12, mondo on Select Your Team: "the occulus eyeball doesnt show up on this
                screen, only the wings"): a boneless assembly (the Occulus, the Seraphim, the UFO forms, the chess pieces) got no
                core eye and no mixer here, so it stood as its bare file. Like the dock and the viewer: the eye goes on after the
@@ -130993,7 +131199,7 @@ const ThreeRenderer = (function () {
             function show(dressed) {
                 if (_trGone(T, mem, tok)) return;
                 if (!dressed && mem.rig && !mem.rig.dressed()) { mem.rig.whenDressed(function () { show(true); }); return; }   // THE DRESSED REVEAL: the whole look at once
-                mem.shown = true; mem.wrap.visible = true;
+                mem.shown = true; mem.wrap.visible = !(mem.go && mem.go.wait);   // THE WALK IN: it comes through the door
                 _trMeasureTop(T, mem);   // THE HIGH CEILING
             }
             if (!hasSkin) { show(); return; }
@@ -131026,6 +131232,7 @@ const ThreeRenderer = (function () {
                 });
             } else if (def.clips && def.clips.idle) {
                 _loadUnitGLB(def.clips.idle, function (ce) { playIdle(ce && ce.clips && ce.clips[0], def.idleTimeScale || 1); });
+                if (def.clips.walk) _loadUnitGLB(def.clips.walk, function (ce) { var c = ce && ce.clips && ce.clips[0]; if (c && !mem.dead && !mem.clips) mem.clips = { walk: c, _ewTrRun: /Running/i.test(def.clips.walk) }; });
             } else show();
         }
     }
@@ -131035,7 +131242,10 @@ const ThreeRenderer = (function () {
         var key = JSON.stringify(slots.map(function (s) { return [s.race, s.gender, s.appearance || null]; }));
         if (key === T.key && T.members.length) return;
         T.key = key;
-        _trClearTeam(T);
+        /* THE WALK IN: who is in both teams stays (each body once), the rest walk out */
+        var need = slots.map(_trMemberKey), walk = !_trNoWalk();
+        var stay = _trClearTeam(T, walk ? function (m) { var i = need.indexOf(m.mkey); if (i < 0) return false; need.splice(i, 1); return true; } : null);
+        if (!walk) T.leaving.splice(0).forEach(function (m) { _trToBench(T, m); });
         /* THE LINE-UP READS LIKE THE PLATE (playtest 2026-11-03): the spots were a V (lead pair in the middle, the rest on
            the wings), so the room stood the team in another order than the faces on the plate under it (Bee Queen, Mech,
            Giant over Mech, Giant, Bee Queen). The spots keep their places; the team fills them left to right */
@@ -131059,9 +131269,17 @@ const ThreeRenderer = (function () {
         T.camFit = { h: Math.min(fitH, (T.ceilH || _trFixedH()) - 0.2), x: Math.min(fitX, TR_ROOM.w / 2 - 0.3) };
         slots.forEach(function (s, i) {
             var sp = spots[i]; if (!sp) return;
-            var mem = _trAddMember(T, s, [sp[0] * spread, sp[1], sp[2]], tok);
-            if (mem) T.members.push(mem);
+            var spot = [sp[0] * spread, sp[1], sp[2]], mk = _trMemberKey(s), mem = null, near = false;
+            function has(m) { return m.mkey === mk; }
+            var si = stay.findIndex(has), li = si < 0 && walk ? T.leaving.findIndex(has) : -1;
+            if (si >= 0) { mem = stay.splice(si, 1)[0]; near = !(mem.go && mem.go.wait) && mem.shown; }
+            else if (li >= 0) { mem = T.leaving.splice(li, 1)[0]; near = true; }   // on its way out: it turns back
+            else mem = _trAddMember(T, s, spot, tok);
+            if (!mem) return;
+            T.members.push(mem);
+            if (walk) _trWalkIn(T, mem, spot, near);
         });
+        T.inNext = performance.now() + (T.leaving.length ? (T.leaving.concat(T.members).every(_trFitsDoor) ? 250 : 900) : 0);   // the old team gets its first steps
         T.nextPose = performance.now() + 3500 + Math.random() * 2500;
     }
 
@@ -131138,7 +131356,7 @@ const ThreeRenderer = (function () {
         if (now < T.nextPose) return;
         T.nextPose = now + 5000 + Math.random() * 4000;
         if (T.members.some(function (m) { return m.pose; })) return;   // one pose at a time
-        var pool = T.members.filter(function (m) { return m.shown && m.mixer && m.idle && !m.pose && m.clips; });
+        var pool = T.members.filter(function (m) { return m.shown && !m.go && m.mixer && m.idle && !m.pose && m.clips; });
         if (!pool.length) return;
         var m = pool[Math.floor(Math.random() * pool.length)];
         var slots = TR_POSES.filter(function (k) { return m.clips[k]; });
@@ -131188,8 +131406,10 @@ const ThreeRenderer = (function () {
             if (ThreePost && ThreePost.resize) ThreePost.resize(w, h);
         }
         if (!T.revealed) _trGateTick(T, now);
-        for (var i = 0; i < T.members.length; i++) {
-            var m = T.members[i];
+        _trWalkTick(T, dt, now);   // THE WALK IN
+        var on = T.leaving.length ? T.members.concat(T.leaving) : T.members;
+        for (var i = 0; i < on.length; i++) {
+            var m = on[i];
             if (m.mixer) m.mixer.update(dt);
             if (m.rig && m.model) { m.model.updateMatrixWorld(true); try { m.rig.tick(); } catch (e) {} }
             if (m.model) _swayAuto(m.model, dt);   // THE SWAY
@@ -131269,6 +131489,7 @@ const ThreeRenderer = (function () {
     }
     function _trLeave() {
         if (!_trLive) return;
+        if (_tr) _trWalkEnd(_tr);   // THE WALK IN
         _trLive = false;
         _HQ_AO.w = 0;
         try { renderer.setAnimationLoop(active ? renderFrame : null); } catch (e) {}
