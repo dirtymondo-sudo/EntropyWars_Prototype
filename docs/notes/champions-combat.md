@@ -7952,6 +7952,26 @@ in three-camera.js (`cam._tpsCollide`: the dolly-in at walls), and the `.strike-
 `ThreeRenderer.playUnitAnim(uid, slots)`. NOT touched: Entropy Strikes, the field strike that starts a fight, `_strikeTweens`
 (the basic attack lunge), the sniper POV first-person eye (`cam._fpEye`), `hubFreeRoam`. Older notes that name Strike Mode are history.
 
+## THE ONE AIM (2026-12-24, mondo: "the preview shows me walking over to the reptilian and attacking him, but the attack arrow preview still shows me striking the superhero ... i had to press on reptilian like 3 times for it to confirm")
+
+What is aimed at has ONE answer, read by every arrow, badge, green !, HP-bar forecast, lit plate, CONFIRM and the cast itself.
+- **The cause (Horn Toss, any `throwAnyDirection` toss).** Its victim is held in `state._spellPick1`, and the forecast, the walk
+  finder and doSpell all read the HELD body whatever row was pressed. A row for another unit moved the ✓ and the walk only, and
+  its confirm walked, then cast at the old body ("out of range"): the step was spent and nothing happened.
+- **Naming a unit holds it** (battle.js `_tossHold`, from `selectTargetFromMenu(x, y, z, { row: true })` = a list row or a click on a
+  body; `_tossBoardPick` = the board, host and guest). Aimed straight back at once; a tile beside the body re-aims the throw; the
+  next press throws. A held body a step away walks first (`_moveThenCast` carries the hold over the step). Two presses, always.
+- **A row or hover that only ASKS about another unit** runs in `_tossFresh` (reads as if nothing were held; synchronous).
+- **One painter for a hovered target** (`_aimHoverPaint` / `_aimHoverBack`, `window._ewAimHover`; attacks too): it paints all a pick
+  would, names itself in `window._ewHoverAim`, and leaving puts the ✓ pick back whole. `window._ewAimNow()` = the hovered target,
+  else the pick: read THAT in anything new that shows the aim, never `state.pendingTarget` alone.
+- **The ✓ pick outlives a board hover** (`_standingPick`): it used to be dropped, CONFIRM with it.
+- **The still click** (three-renderer.js `_stillPick`): a board pick swings the camera, so a second click with the mouse at rest
+  (4 px) confirms that pick instead of whatever slid under it.
+- **Allies a walk away** (heal, buff, shield) preview their walk and take the board click like enemies do (`_approachAimOk`).
+Checked by comparing, over 1,068 spells + the basic attack, what is drawn for "pick A, then hover / pick B" with a clean pick of B,
+and "hover left" with a clean pick of A. Known non-matches: casts that go on an empty tile (a body is no target on the board).
+
 ## THE BODY IS THE CLICK (2026-12-08, mondo: "my mouse is on the vampire (bats). Yet it's showing the tile behind/beneath him")
 
 What a pointer names on the board, one rule for the hover and the click, every unit and every form.

@@ -55367,6 +55367,15 @@
            MOVE→ATK / MOVE→CAST row in the list (✓, CONFIRM, the forecast from the tile the step lands on, the walk
            arrow); the next click on it, CONFIRM or ENTER walks and acts (selectTargetFromMenu). Returns true when the
            click was such a pick or its confirm. */
+        /* a body a cast may walk to: an enemy, or (a heal, a shield, any cast that takes allies) an ally it would do something for.
+           The list has always offered those allies; the board's hover, its click and the pick's walk arrow were enemy only. */
+        function _approachAimOk(unit, spell, body) {
+            if (!body || body.dead) return false;
+            if (!sidesAllied(body.player, unit.player)) return true;
+            const km = _kindMeta(spell);
+            const helps = !!km.allyOnly || (km.tileTargeted ? spellTileTeam(spell) === 'ally' : true);   // or either side's (Botox)
+            return !km.offensive && helps && body.id !== unit.id && spellTargetUsableOn(unit, spell, body);
+        }
         function _boardApproachPick(actingUnit, x, y, z, clickedUnit) {
             if (!actingUnit) return false;
             let tz;
@@ -55375,10 +55384,10 @@
                 if (!row) return false;
                 tz = row.unit ? row.unit.z : undefined;
             } else if (state.actionMode === 'spell') {
-                if (!clickedUnit || clickedUnit.dead || sidesAllied(clickedUnit.player, actingUnit.player)) return false;
+                if (!clickedUnit || clickedUnit.dead) return false;
                 const spell = (actingUnit.spells || []).find(s => s.name === state.selectedTool)
                     || (actingUnit._raceAbilities || []).find(s => s.name === state.selectedTool);
-                if (!spell || _selfCastNoWalk(spell)) return false;
+                if (!spell || _selfCastNoWalk(spell) || !_approachAimOk(actingUnit, spell, clickedUnit)) return false;
                 if (unitSpellsBlocked(actingUnit)) return false;
                 if (typeof unitMeetsSpellTierReq === 'function' && !unitMeetsSpellTierReq(actingUnit, spell)) return false;
                 if ((actingUnit.mp || 0) < getSpellMpCostFor(actingUnit, spell)) return false;
@@ -56480,10 +56489,9 @@
             if (!unit || state.actionMode !== 'spell') { _clearSpellApproachPreview(); return false; }
             const _tossPk = _tossHeld(unit);   // THE ONE AIM: a held toss walks to the body it holds
             const enemy = _tossPk || unitAt(x, y);
-            if (!enemy || enemy.dead || sidesAllied(enemy.player, unit.player)) { _clearSpellApproachPreview(); return false; }
             const spell = (unit.spells || []).find(s => s.name === state.selectedTool)
                 || (unit._raceAbilities || []).find(s => s.name === state.selectedTool);
-            if (!spell || _selfCastNoWalk(spell)) { _clearSpellApproachPreview(); return false; }
+            if (!spell || _selfCastNoWalk(spell) || !_approachAimOk(unit, spell, enemy)) { _clearSpellApproachPreview(); return false; }
             const k = x + ',' + y + '|' + state.selectedTool + (_tossPk ? '|' + _tossPk.id : '');
             if (state._spellApproachKey === k) return !!state._spellApproachTile;
             state._spellApproachKey = k;
@@ -74674,6 +74682,7 @@
 
             state.pendingTarget = { x, y, z, mode: state.actionMode, tool: state.selectedTool, viaHover: false };
             playSfx('uiCursorFocus');
+            _clearSpellApproachPreview();   // the last pick's walk comes down whole
             updateAoePreview(x, y);
             _paintApproachPick(unit, x, y, z);   // THE MOVE→ATK ROWS: a pick one step out of reach shows its walk
             // picking a target from the submenu swings the caster's TPS view
