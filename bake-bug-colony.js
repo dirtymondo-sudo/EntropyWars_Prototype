@@ -76,6 +76,9 @@ const tree = (kind, fx, fy, h, r) => { F.push({ k: 'tree', x: gx(fx), z: gz(fy),
 
 /* ── THE TREE ── */
 props.push({ key: 'giant_tree', x: 0, z: 0, face: 180, y: -2, sunk: true });
+/* THE HIVE on its east side (bake-bug-hive.py), the lookout's bough under it, bees about it */
+props.push({ key: 'bug_hive', x: 0, z: 0, face: 180, y: 0, sunk: true });
+[[74, 41, 14, 1.7], [79, 36.5, -6, 1.5], [62, 47, -38, 1.8], [44, 30, 20, 1.6], [80, 33.4, 9.5, 1.4], [70, 52, 20, 1.9], [36, 27, -18, 1.5], [68, 29, -30, 1.6], [84, 40, 2, 1.5]].forEach((q, i) => props.push({ key: i % 3 ? 'bee' : 'bumblebee', x: q[0], z: q[2], y: q[1], sunk: true, span: q[3], face: (i * 77) % 360, noBlock: true, mesh: false }));
 
 /* ── THE PLACES ── */
 /* 1. TALL GRASS (7, 7): blades over your head, the trail cut through them */
@@ -166,6 +169,11 @@ solid.sort((a, b) => b.w[0] * b.w[1] - a.w[0] * a.w[1]).forEach(function place({
     if ((!b || b[0] > 5) && n0[0] * n0[1] > 1) { const g = Math.max(w[0], w[1]), m = (Math.max(1, Math.ceil(g / C - .22) - 1) * C) / g; if (p.span) p.span = r2(p.span * m); else if (p.h) p.h = r2(p.h * m); return place({ p, w: w.map(q => q * m) }); }
     if (!b) { moved.push(p.key + ' has no free squares at ' + p.x + ', ' + p.z); return; } if (b[0] > 4) moved.push(p.key + ' ' + r2(b[0]) + ' m'); p.x = r2(b[3]); p.z = r2(b[4]); if (k < 1) { if (p.span) p.span = r2(p.span * k); else if (p.h) p.h = r2(p.h * k); } for (let v = 0; v < n[1]; v++) for (let u = 0; u < n[0]; u++) out[b[2] + v][b[1] + u] |= 1; });
 console.log(JSON.stringify({ solid: solid.length, moved }));
+/* THE LOOKOUT (step 5): the flat end of a bough, 31.5 m up on the hive's east side; whole squares (5 x 3), its wood is drawn by bug_hive (bake-bug-hive.py) */
+F.push({ k: 'bridge', id: 'bugs:lookout', w: 10.5, y: 31.5, thick: 0.4, plain: true, rails: false, hide: true, absY: true, x0: 70, z0: 1.75, x1: 87.5, z1: 1.75 });
+/* on it, each on its own square: a bench that looks out over the Woods, a mushroom; moss and ferns along the edge. (Bit 2 of `out` = that square of the deck is taken; the first is the hive's own wall) */
+[['park_bench', 85.75, -1.75, { face: 90 }], ['mushroom', 75.25, -1.75, { h: 3.4, face: 40 }]].forEach(q => { props.push(Object.assign({ key: q[0], x: q[1], z: q[2], y: 31.5, sunk: true }, q[3])); out[Math.floor((q[2] + HZ) / C)][Math.floor((q[1] + HX) / C)] |= 2; }); out[29][50] |= 2;
+[['mushroom', 74.3, -3.2, .8], ['mushroom', 76.9, -3, .6], ['giant_fern', 79.4, 6.8, 1.1], ['giant_fern', 82.6, -3.3, 1], ['moss_clump', 86.6, 6.6, .5], ['giant_fern', 74.6, 6.9, 1.3], ['mushroom', 86.9, .6, .5], ['mushroom', 83.4, 6.9, .7]].forEach((q, i) => props.push({ key: q[0], x: q[1], z: q[2], y: 31.48, sunk: true, h: q[3], face: i * 71 % 360, noBlock: true, mesh: false }));
 /* THE HOLE AT THE FOOT (step 4): the model's own hole is 3.2 m up on a 17 m mound; the great mound is set into the ground so that its hole stands on the ground, tall enough to walk into */
 { const m = props.find(p => p.key === 'bug_ant_mound' && p.h === 17); if (!m) errs.push('the great mound is gone'); else { m.h = 22; m.sunk = true; m.y = r2(5.59 - 4.15); } }
 /* nothing solid stands in a trail's walking line (1 m clear beside it) */
@@ -181,7 +189,8 @@ const DOORS = [{ id: 'ow_h_m20_m2', wall: 's', x: mx(34), way: 'trail', label: '
     { id: 'ow_v_m17_m5', wall: 'e', z: mz(31), way: 'trail', label: 'THE REDWOOD TRAIL', sub: 'THE SIDE TRAIL EAST · UNDER THE OLD TREES', action: { room: 'site_prebuilt_fairy_forest_ow_redwood', at: 'ow_v_m17_m5' }, desc: 'A side trail goes east under the redwoods.' },
     /* THE WAYS IN (step 4): the arch in the trunk, and the hole in the great mound's west side (bake-bug-nest.js) */
     { id: 'gate', wall: 'free', x: 0, z: 14.2, face: 180, leaf: null, way: 'open', passage: { w: 8, len: 3, deep: -0.5 }, label: 'BUG COLONY · INSIDE THE GIANT TREE', sub: 'THE ROOT GATE · THE TRUNK HALL', action: { room: 'site_prebuilt_fairy_forest_nest', at: 'gate' }, desc: 'The tree is hollow. Warm light, and something humming a long way up.' },
-    { id: 'hill', wall: 'free', x: 76.2, z: 45.25, face: 270, leaf: null, way: 'open', passage: { w: 4, len: 3, deep: -0.5 }, label: 'BUG COLONY · THE ANT NEST', sub: 'THE ANTHILL · THE WAY DOWN', action: { room: 'site_prebuilt_fairy_forest_nest', at: 'hill' }, desc: 'A hole as tall as you are, going down.' }];
+    { id: 'hill', wall: 'free', x: 76.2, z: 45.25, face: 270, leaf: null, way: 'open', passage: { w: 4, len: 3, deep: -0.5 }, label: 'BUG COLONY · THE ANT NEST', sub: 'THE ANTHILL · THE WAY DOWN', action: { room: 'site_prebuilt_fairy_forest_nest', at: 'hill' }, desc: 'A hole as tall as you are, going down.' },
+    { id: 'lookout', wall: 'free', x: 70.9, z: 3.5, face: 90, leaf: null, way: 'open', passage: { w: 6, len: 3, deep: -0.5 }, y: 31.5, label: 'BUG COLONY · THE HIVE', sub: 'THE LOOKOUT · THE QUEEN\'S COURT', action: { room: 'site_prebuilt_fairy_forest_nest', at: 'lookout' }, desc: 'Warm air and the hum of ten thousand wings.' }];
 const L = [];
 L.push("        /* BUGCOLONY-BEGIN — THE BUG COLONY, THE GROUNDS (2026-12-24): written by `node bake-bug-colony.js`. Never hand-edit between the markers. */");
 L.push('        ' + ROOM + ': {');
@@ -196,7 +205,7 @@ L.push("            typology: 'grid',");
 L.push("            plots: { cell: 3.5, plot: 42, n: 5, nx: 5, nz: 5, districts: { B: 'BUG COLONY' }, names: " + J(NAMES) + ' },');
 L.push('            terrain: {');
 L.push("                res: 0.875, floor: 'grass_2', cliff: 'rock_wall_1', path: 'dirt_2',");
-L.push('                fieldOut: { nx: ' + W + ', nz: ' + H + ', x0: ' + -HX + ', z0: ' + -HZ + ', C: 3.5, d: ' + J(Buffer.from(Uint8Array.from(out.flatMap(r => Array.from(r)))).toString('base64')) + ' },');
+L.push('                fieldStack: true, fieldOut: { nx: ' + W + ', nz: ' + H + ', x0: ' + -HX + ', z0: ' + -HZ + ', C: 3.5, d: ' + J(Buffer.from(Uint8Array.from(out.flatMap(r => Array.from(r)))).toString('base64')) + ' },');
 L.push('                noise: { amp: 0.06, scale: 8 },');
 L.push("                backdrop: false, edges: { world: true, reach: 440, ways: [{ side: 's', at: " + mx(34) + " }, { side: 'e', at: " + mz(31) + ' }] },');
 L.push('                slope: { cells: { res: 3.5, x0: -105, z0: -105, nx: 60, nz: 60, d: ' + J(slope.toString('base64')) + ' } },');

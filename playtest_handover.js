@@ -30,7 +30,9 @@ const run = async () => {
   const context = await browser.newContext({ ignoreHTTPSErrors: true, viewport: { width: Number(flag('w', 1280)), height: Number(flag('h', 800)) } });
   const cnt = { mirror: 0, local: 0, urban: 0, cdn: 0, cache: 0, fail: 0 };
   const CACHE = process.env.EW_CDN_CACHE || path.join(REPO, 'shots/.cdn-cache'); fs.mkdirSync(CACHE, { recursive: true });
-  await context.route('**/*', async (route) => {
+  /* FOUR FILES AT A TIME (2026-12-24): a fight asks for 300+ files in one go; all of them down the browser's pipe at once closed it ("Target page, context or browser has been closed") */
+  let busy = 0; const line = []; const turn = async (fn) => { if (busy >= 4) await new Promise(r => line.push(r)); busy++; try { return await fn(); } finally { busy--; const n = line.shift(); if (n) n(); } };
+  await context.route('**/*', (route) => turn(async () => {
     const url = route.request().url(); let u; try { u = new URL(url); } catch (e) { return route.continue(); }
     if (u.hostname === 'localhost' || u.hostname === '127.0.0.1') return route.continue();
     const base = path.basename(u.pathname), ext = path.extname(base).toLowerCase();
@@ -51,7 +53,7 @@ const run = async () => {
       } catch (e) { cnt.fail++; return route.fulfill({ status: 404, body: '' }); }
     }
     return route.continue();
-  });
+  }));
   const page = await context.newPage(); const errs = [], logs = [];
   page.on('crash', () => { console.log('PAGE CRASHED — last logs:', JSON.stringify(logs.slice(-6))); });
   if (flag('flags', '')) await page.addInitScript((fl) => { fl.split(',').forEach(k => { if (k) window[k] = true; }); }, String(flag('flags', '')));
