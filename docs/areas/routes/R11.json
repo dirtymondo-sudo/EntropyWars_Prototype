@@ -3,7 +3,7 @@
   "hub": "desert",
   "label": "THE DELTA CAUSEWAY",
   "sub": "GIZA TO GÖBEKLI TEPE · A ROAD OVER THE REED FLATS · 8 PLOTS",
-  "line": [[16.9, 32.0], [17.9, 32.0], [18.6, 31.6], [19.1, 31.6]],
+  "line": [[16.9, 32.0], [18.4167, 32.0], [18.4167, 31.625], [19.1, 31.625]],
   "ends": {
     "ow_v_17_31": { "room": "site_prebuilt_area51_ow_giza", "label": "GIZA", "sub": "THE CAUSEWAY · WEST TO THE PYRAMIDS", "desc": "The road runs west off the flats onto the sand, and the pyramids stand up over it." },
     "ow_v_17_32": { "room": "site_prebuilt_area51_ow_giza", "label": "GIZA", "sub": "THE CAUSEWAY · WEST TO THE PYRAMIDS", "desc": "The road runs west off the flats onto the sand, and the pyramids stand up over it." },

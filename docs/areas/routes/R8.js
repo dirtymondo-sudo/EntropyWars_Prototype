@@ -22,4 +22,14 @@ module.exports = { dress(ctx) {
     ctx.clear(25, 16, 46, 22);
     [[27.5, 18.2, 30], [30.6, 20.4, 210], [34.2, 17.6, 95], [38.8, 19.8, 160], [42.4, 18.1, 300], [36.4, 21.4, 20]].forEach(c => at(ctx, 'cow', c[0], c[1], { face: c[2] }));
     at(ctx, 'water_trough', 32.5, 21.6, { face: 90 }); at(ctx, 'hay_bale', 44.6, 21.4, { face: 10 }); at(ctx, 'hay_bale', 45.4, 20.2, { face: 70 });
+    /* ── THE ROADSIDE (2026-12-24, the roads thread) ── */
+    /* THE RANCH GATE over the road, four squares clear between its posts */
+    const WD = 'urban:WoodGeneric1b', gx = 23.5, gy = 11.5;
+    ctx.feat({ k: 'arch', id: 'ow:r8:gate', x: K.mx(ctx, gx), z: K.mz(ctx, gy), rot: 90, parts: [{ s: 'box', p: [-8.75, 0, 0], size: [0.6, 7, 0.6], key: WD }, { s: 'box', p: [8.75, 0, 0], size: [0.6, 7, 0.6], key: WD }, { s: 'box', p: [0, 6.3, 0], size: [19.5, 0.6, 0.6], key: WD }, { s: 'box', p: [0, 5.2, 0], size: [17, 0.3, 0.3], key: WD }] });
+    at(ctx, 'cattle_skull', gx, gy, { y: 6.9, face: 270, h: 1.2, noBlock: true });
+    /* THE WINDPUMP by the cattle's trough: 12 m, two squares by two */
+    ctx.clear(47, 14, 52, 20); at(ctx, 'decor_windpump_tower', 49, 17, { h: 12 }); at(ctx, 'decor_windpump_wheel', 49, 17.3, { y: 11.2, h: 5 }); at(ctx, 'water_trough', 47.5, 19.5, { face: 0 }); at(ctx, 'tractor', 51.5, 19, { face: 210 });
+    /* THE OIL FIELD on the road south: five pump jacks, tanks, poles */
+    ctx.clear(73, 34, 80, 56); [[76, 37], [78, 42], [75, 46], [78, 50], [75, 54]].forEach((q, i) => at(ctx, 'beam_pump', q[0], q[1], { h: 7, face: [90, 70, 100, 80, 95][i] }));
+    for (let y = 28; y < 66; y += 7) at(ctx, 'telegraph_pole', 88.5, y + 0.5, { face: 90 });
 } };

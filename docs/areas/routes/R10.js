@@ -25,5 +25,22 @@ module.exports = {
         /* the container line on the city side of the quay, the cranes on its water side (Q.js's own places: the west and the east column) */
         for (let i = 0, z = z0 - LEN - 12; i < 13; i++, z -= 14) { const hi = 1 + (i * 7 + 3) % 3; for (let l = 0; l < hi; l++) ctx.props.push({ key: 'ind_container', x: r(x0 - 3.5), z: r(z), face: 0, y: r(y0 + l * 2.15) }); }
         [30, 100, 170].forEach(d => ctx.props.push({ key: 'babel_crane', x: r(x0 + 3.5), z: r(z0 - LEN - d), face: 90, y: y0 }));
+        /* ── THE ROADSIDE (2026-12-24, the roads thread). Squares: 36 x 204, the sea on the east (x > 35). ── */
+        const K = require('./south-kit.js'), { at, mx, mz } = K, X = s => mx(ctx, s), Z = s => mz(ctx, s), C = ctx.C, SAND = 'desert';
+        /* THE BEACHED TRAWLER: 6 x 2 squares, heeled over on the sand, her nets and crates out */
+        ctx.clear(27, 52, 34, 64);
+        at(ctx, 'trawler', 31, 58.5, { face: 90, span: 24, y: -1.3, sunk: true, pose: [0.16, 0, 0], mid: 3 });
+        [['fish_boxes', 28.5, 55.5, 20], ['rope_coils', 28.5, 60.5, 0], ['lobster_traps', 29.5, 61.5, 40], ['mooring_bollard', 27.5, 57.5, 0], ['drying_fish', 27.5, 63.5, 90]].forEach(q => at(ctx, q[0], q[1], q[2], { face: q[3] }));
+        /* THE LOOKOUT: a rock head two levels up over the sea, seven squares by seven, steps up from the road */
+        ctx.clear(25, 72, 35, 82);
+        ctx.feat({ k: 'plateau', x: X(32), z: Z(77.5), w: 6 * C, d: 7 * C, h: 3.5, edge: 0.05 });
+        ctx.feat({ k: 'ramp', x0: X(26), z0: Z(77), x1: X(29), z1: Z(77), w: 2 * C, h0: 0, h1: 3.5, edge: 0.05 });
+        for (let y = 74; y < 81; y++) for (let x = 29; x < 35; x++) ctx.setPaint(x, y, 'rocks_5');
+        at(ctx, 'timber_lookout', 32.5, 75.5, { y: 3.5, face: 90 }); at(ctx, 'coin_telescope', 34.5, 78.5, { y: 3.5, face: 90 }); at(ctx, 'park_bench', 33.5, 79.5, { y: 3.5, face: 90 }); 
+        /* THE GAP: two blocks of red rock, the road between them */
+        ctx.clear(12, 92, 22, 106); ctx.clear(26, 92, 35, 106);
+        at(ctx, 'wdes_canyon_rock', 17, 98, { h: 9, face: 0 }); at(ctx, 'wdes_canyon_rock', 31, 101, { h: 8, face: 180 });
+        /* THE CAMPER: a lay-by on the land side */
+        ctx.clear(15, 48, 21, 55); at(ctx, 'camper_van', 18, 51, { face: 180 }); at(ctx, 'picnic_table', 19.5, 53.5, {}); at(ctx, 'patio_umbrella', 19.5, 53.5, {}); at(ctx, 'bbq_grill', 17.5, 54.5, {}); at(ctx, 'surfboard_long', 16.4, 49.6, { face: 30 });
     },
 };
