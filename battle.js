@@ -63282,6 +63282,13 @@
                     (done, total) => { prog.model = [done, total]; }, { hurry: !_encMatch }));   // THE CLIPS ARE ON BEFORE THE BOARD: the card waits for the clips too (the walk's fight waits for nothing)
             }
 
+            /* THE PIPELINE BOOK (2026-12-24): every shader this map and these units use is made behind the card (three-renderer.js),
+               so no spell or fade compiles one mid-fight. Asked for once the board stands: its own pictures need them first. */
+            prog.fx = [0, 0];
+            if (!state.devAutoSim && !_encMatch && !_skipVisuals() && typeof ThreeRenderer !== 'undefined' && ThreeRenderer && typeof ThreeRenderer.pipeBookWarm === 'function') {
+                warmers.push(ThreeRenderer.pipeBookWarm((d, t) => { prog.fx = [d, t]; }).catch(() => {}));
+            }
+
             // The battle track chosen in startMatch (§3.2).
             if (typeof warmBattleTrack === 'function') {
                 warmers.push(warmBattleTrack(state.currentBattleTrackKey)
@@ -63602,9 +63609,9 @@
                 let maxPct = 0;   // monotonic — totals can grow as warmers report in
                 const paintProgress = () => {
                     try { if (_lsGate) { const gp = _lsGate.progress(); prog.gate = [gp.done, gp.total]; } } catch (e) {}
-                    statusLabel.textContent = (prog.spell && prog.spell[1] && prog.spell[0] < prog.spell[1]) ? 'LOADING SPELLS' : 'NOW LOADING';
-                    const done = prog.model[0] + prog.img[0] + prog.tex[0] + prog.music[0] + prog.gate[0];
-                    const total = Math.max(1, prog.model[1] + prog.img[1] + prog.tex[1] + prog.music[1] + prog.gate[1]);
+                    statusLabel.textContent = (prog.spell && prog.spell[1] && prog.spell[0] < prog.spell[1]) ? 'LOADING SPELLS' : (prog.fx[1] && prog.fx[0] < prog.fx[1] && prog.gate[0] >= prog.gate[1]) ? 'PREPARING EFFECTS' : 'NOW LOADING';
+                    const done = prog.model[0] + prog.img[0] + prog.tex[0] + prog.music[0] + prog.gate[0] + prog.fx[0];
+                    const total = Math.max(1, prog.model[1] + prog.img[1] + prog.tex[1] + prog.music[1] + prog.gate[1] + prog.fx[1]);
                     maxPct = Math.max(maxPct, Math.min(100, Math.round((done / total) * 100)));
                     fill.style.width = maxPct + '%';
                     statusCount.textContent = String(done).padStart(2, '0') + ' / ' + String(total).padStart(2, '0');

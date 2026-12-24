@@ -6571,3 +6571,32 @@ Cloud (Firefox WebGPU): saved team 5/5 standing as the desk opens; 9 s on the me
 - three-renderer.js `_mmViewerRoots`: bodies on the team room's bench count as worn, so the memory sweep keeps their pictures.
 Cloud (Firefox WebGPU): library whole after about 50 s on the menu; hover then plays at once. Builder opened 2 s after ENTER: the first
 hover played after 23 s by itself. Menu stops while it loads: mostly 50-120 ms on the cloud's software card, a few of 200-500.
+
+## THE PIPELINE BOOK (2026-12-24, master plan job 03, mondo: "fixing those hitches")
+**What it was.** His rows on the GTX 980 (beacon ids 479-493): 38-54 FPS, and 20-30 pictures a minute over 50 ms, worst 0.3-0.6 s.
+In the long dips the page's own JS is small and the time follows `pp`, the NEW GPU PIPELINES: 24 of them = 4.4 s held, 15 = 2.2 s
+(one picture of 623 ms). Firefox makes a pipeline in the process that takes the frames, so three's "async" way holds the picture as
+well. THE SHADER CACHE (recipes of materials) refuses hooks, ShaderMaterial programs and dressed looks, and its key misses fades,
+shadow and mask variants: a second match in the cloud still made 58 in play.
+**What shipped games do** (Epic, "Game engines and shader stuttering", PSO precaching + the bundled PSO cache; Mozilla bugs 1878449,
+1885217; wgpu's dx12 backend): keep the finished descriptor, ship the list, make them on loading screens.
+**The build** (three-renderer.js `_pBook` / `_pb*`, before `_ewGpuCoreShim`): the device's own `createShaderModule`,
+`createBindGroupLayout`, `createPipelineLayout`, `createRenderPipeline(Async)` are wrapped.
+- A shader text is named by its content; three's session-wide `NodeBuffer_<id>` names are renumbered per text, so the same look is
+  the same text on every visit and for every object. Same text, layout or descriptor = the same GPU object handed over.
+- three lays the shared values (camera, fog, clock) out in the order their nodes were MADE this session, so another visit wrote the same
+  look in another order (30 of 41 looks a second visit made again). `_pbOrderSetup` gives them one fixed order: name, kind, age. Two
+  fresh browsers then asked for the very same pipelines (88 and 70, none of the 70 missing from the 88).
+- Every pipeline used goes to IndexedDB `ew_pipebook` with its maps (`b:<map>` fight, `w:<room>` walk) and the units that were there
+  EVERY time. Oldest out over 1,600.
+- The shipped list: `Assets/data/pipe_book.json` on R2, written by `bake-pipe-book.js` (`--gather`, `--pack`, then `sync-zip.js --put`).
+  Read with `no-cache`, no `?v=` token. A missing file is harmless; an old one is only less useful.
+- Made ONLY where nobody plays (`_pbQuiet`): under the title once the menu is finished, before a menu stands, behind the walk's card,
+  behind the match's card. The match's card waits for the ones its map and units use (`pipeBookWarm`, at most 25 s, "PREPARING
+  EFFECTS").
+**Cloud, Firefox WebGPU, the same match twice in one browser:** pipelines made in play 54 → 1 (before the book the second visit made 58).
+**Read it:** `ThreeRenderer.pipeBook()`; beacon `bk` = [shipped, learned, made, warmed, handed over, NEW IN PLAY, failed, the card's
+[wanted, made, ms], warm ms]. Off: `window.EW_NO_PIPE_BOOK`, `?pipebook=0`.
+**THE HEARTBEAT.** His smaller gaps (80-230 ms, `pp` 0, little JS) are not named yet. The dips' `kb` / `tx` are NOT a clue: a dip closes
+1.5 s after its last slow picture, so they hold ~90 normal pictures' sends. A 16 ms beat in fights now gives the dip's `hb`: the longest
+silence of the page's thread in the worst gap. Near the gap = the page's thread (garbage collection, layout, React); small = held outside.
