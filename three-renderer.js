@@ -48609,6 +48609,7 @@ const ThreeRenderer = (function () {
     function _hqOpenLR(room) {
         var LRo = Object.assign({}, _hqLightRules().open || {}), k = _hqWhiteDay(room);
         if (k < 1) ['dayHemi', 'daySun'].forEach(function (f) { if (LRo[f] != null) LRo[f] = +LRo[f] * k; });
+        var oL = room && room.shell && room.shell.openLight; if (oL > 0) ['nightHemi', 'nightSun', 'dayHemi', 'daySun'].forEach(function (f) { if (LRo[f] != null) LRo[f] = +LRo[f] * oL; });   // THE ROOM'S OWN SHARE (2026-12-24): `shell.openLight` = how many times the sky light an open room wears (the Astral Realm, the Internet: night skies that must read)
         return LRo;
     }
     /* THE WHITE ROOMS (2026-11-03, the marble maps check: the Vatican basilica's nave went flat white round the spot the camera looks
@@ -92427,10 +92428,12 @@ const ThreeRenderer = (function () {
             var t = rnd() * Math.PI * 2, R = 330 + rnd() * 230, c = [Math.cos(t) * R, y0 - 8 + rnd() * 30, Math.sin(t) * R, 40 + rnd() * 38, 1]; far.push(c);
             if (i % 4 === 0) for (k = 0; k < 7; k++) far.push([c[0] + (rnd() - 0.5) * 70, c[1] + 20 + rnd() * 75, c[2] + (rnd() - 0.5) * 70, 28 + rnd() * 26, 1]);
         }
-        for (i = 0; i < 320; i++) { var t2 = rnd() * 6.283, d = Math.sqrt(rnd()) * 330; sea.push([Math.cos(t2) * d, y0 + 1 + rnd() * 5, Math.sin(t2) * d, 11 + rnd() * 15, 0.9]); }
+        for (i = 0; i < (row.bed === false ? 0 : 320); i++) { var t2 = rnd() * 6.283, d = Math.sqrt(rnd()) * 330; sea.push([Math.cos(t2) * d, y0 + 1 + rnd() * 5, Math.sin(t2) * d, 11 + rnd() * 15, 0.9]); }
         var bed = new THREE.Mesh(new THREE.CircleGeometry(1500 * U, 48), new THREE.MeshBasicMaterial({ map: _hqCloudSeaTex, fog: false })); bed.rotation.x = -Math.PI / 2; bed.position.y = y0 * U; bed.renderOrder = -2; bed.raycast = function () {}; bed.frustumCulled = false; bed.name = 'hq:cloudsea'; bed.material._ew_liquid = true; G.add(bed);
         var fFar = _hqCloudField(far, G, U, -1, true); _hqCloudLay(fFar, 0, 0, 0);
-        _hqCloudLive(_hqCloudField(sea, G, U, 2)); _hqCloudLive(_hqCloudField(near, G, U, 4));
+        if (row.bed === false) { G.remove(bed); _hqCloudLive(_hqCloudField(near, G, U, 4)); return; }   // `bed: false`: one cloud alone, no cloud sea (the Internet)
+        var fSea = _hqCloudField(sea, G, U, 2), fNear = _hqCloudField(near, G, U, 4); _hqCloudLive(fSea); _hqCloudLive(fNear);
+        if (row.tint != null) { bed.material.color.setHex(row.tint); fSea.mesh.material.color.setHex(row.tint); fNear.mesh.material.color.setHex(row.tint).lerp(new THREE.Color(0xffffff), 0.55); }   // `tint`: the sky's own colour on the clouds (the Astral Realm)
     }
     function _hqCloudLive(F) { F.x = 1e9; F.r = new THREE.Vector3(9, 9, 9); F.u = new THREE.Vector3(); F.mesh.onBeforeRender = function (rend, scene, cam) { _hqCloudTurn(F, cam); }; return F; }
     /* a field turned to the camera that draws it, read in the field's OWN frame (a fight draws the room under the board's scale) */
@@ -93868,6 +93871,49 @@ const ThreeRenderer = (function () {
        share. along: { path, at: [points] | from / to / step, off } on ANY part = the part once at each of those points, its front turned along the
        point's normal, `off` m out along it (the part's own p[0] = a shift sideways along the line, p[1] its height, p[2] added to `off`).
        One mesh per material per row (a building never joins a city-wide mesh: the plot chunks cull it whole). */
+    /* THE FILLED WALLS (2026-12-24, the Internet + the Astral Realm): two parts that stand for hundreds of small ones, laid out from a seed when the room is
+       built, so a data row stays one line. Both face +z, their back plane on the part's own point; every piece lands in the row's joined mesh.
+         books  size [w, h] · row (a shelf's height, none = 1.05) · gap (0..1: how many books are missing) · seed · board (the shelf boards' tint)
+         leds   size [w, h] · unit (one machine's height, none = 2) · seed · cols (the lights' colours) */
+    var _HQ_BOOK_TINTS = [0x7a2c2c, 0x2c4a6a, 0x3a5a34, 0x8a6a2c, 0x5a2c5a, 0x2f6a66, 0xa8875a, 0x4a3428];
+    function _hqArchFill(parts) {
+        var out = [];
+        parts.forEach(function (P) {
+            if (P.s !== 'books' && P.s !== 'leds') { out.push(P); return; }
+            var s = (((P.seed || 1) * 7919 + 13) % 2147483646) + 1, rnd = function () { return (s = (s * 16807) % 2147483647) / 2147483647; };
+            var W = P.size[0], H = P.size[1], p0 = P.p || [0, 0, 0], ry = P.ry || 0, c = Math.cos(ry * Math.PI / 180), sn = Math.sin(ry * Math.PI / 180);
+            var put = function (x, y, z, w, h, d, tint, o) { out.push(Object.assign({ s: 'box', p: [p0[0] + x * c - z * sn, p0[1] + y, p0[2] + x * sn + z * c], size: [w, h, d], ry: ry, tint: tint }, o)); };
+            if (P.s === 'books') {
+                var R = P.row || 1.05, n = Math.max(1, Math.round(H / R)); R = H / n;
+                for (var r = 0; r < n; r++) {
+                    put(0, r * R, 0.3, W, 0.09, 0.62, P.board || 0x5a3e28, { key: 'wood', gain: 2, glow: 0.2, faces: 'f', under: r > 1, top: r < 3 });
+                    for (var x = -W / 2 + 0.06; x < W / 2 - 0.12;) {
+                        var w = R * (0.1 + rnd() * 0.17), h = (R - 0.1) * (0.68 + rnd() * 0.3), d = 0.34 + rnd() * 0.18; w = Math.min(w, W / 2 - 0.04 - x);
+                        if (rnd() < (P.gap || 0)) { x += w * 2; continue; }
+                        put(x + w / 2, r * R + 0.09, d / 2, w - 0.012, h, d, _HQ_BOOK_TINTS[(rnd() * 8) | 0], { glow: 0.3, gain: 1.5, faces: r < 4 ? 'flr' : 'f', top: r < 3 });
+                        if (rnd() < 0.3) put(x + w / 2, r * R + 0.09 + h * 0.72, d / 2 + 0.006, w - 0.012, h * 0.06, d, 0xd8b050, { glow: 0.5, faces: 'f', top: false });
+                        x += w;
+                    }
+                }
+            } else {
+                /* one machine a unit: a pale drawer standing out of the rack, two handles, and one of four fronts (a fan, drive bays, ports, a screen of bars) */
+                var U = P.unit || 2, m = Math.max(1, Math.round(H / U)), cols = P.cols || [0x30ff70, 0x40e0ff, 0xffb030], pick = function () { return cols[(rnd() * cols.length) | 0]; }; U = H / m;
+                for (var k = 0; k < m; k++) {
+                    var y = k * U + 0.08, uh = U - 0.16, kind = (rnd() * 4) | 0, q, i;
+                    put(0, y, 0.09, W, uh, 0.18, [0x4a5668, 0x5a6678, 0x3c4656][(rnd() * 3) | 0], { key: 'gunmetal', gain: 1.8, glow: 0.25 });
+                    [-1, 1].forEach(function (e) { put(e * (W / 2 - 0.12), y + uh * 0.2, 0.28, 0.09, uh * 0.6, 0.2, 0xd8e0ea, { glow: 0.4 }); });
+                    if (kind === 0) {
+                        for (i = 0; i < 12; i++) { q = i / 12 * Math.PI * 2; put(Math.cos(q) * uh * 0.38 - W * 0.16, y + uh / 2 + Math.sin(q) * uh * 0.38 - 0.09, 0.2, 0.18, 0.18, 0.05, cols[0], { faces: 'f', top: false, glow: 1 }); }
+                        put(-W * 0.16, y + uh * 0.44, 0.2, uh * 0.66, uh * 0.12, 0.06, 0x14181e, { faces: 'f', top: false }); put(-W * 0.16, y + uh * 0.17, 0.2, uh * 0.12, uh * 0.66, 0.06, 0x14181e, { faces: 'f', top: false });
+                        for (i = 0; i < 3; i++) put(W * 0.3, y + uh * (0.25 + i * 0.22), 0.2, 0.4, 0.14, 0.04, pick(), { faces: 'f', top: false, glow: 1 }); }
+                    else if (kind === 1) for (i = 0; i < 6; i++) { put(-W * 0.34 + i * W * 0.136, y + uh * 0.14, 0.2, W * 0.11, uh * 0.72, 0.08, 0x1c222c, { faces: 'flr', glow: 0.2 }); put(-W * 0.34 + i * W * 0.136, y + uh * 0.68, 0.25, W * 0.06, uh * 0.09, 0.04, pick(), { faces: 'f', top: false, glow: 1 }); }
+                    else if (kind === 2) for (i = 0; i < 16; i++) { put(-W * 0.35 + (i % 8) * W * 0.1, y + uh * (i < 8 ? 0.56 : 0.18), 0.19, W * 0.075, uh * 0.26, 0.04, 0x0c1016, { faces: 'f', top: false }); if (rnd() < 0.6) put(-W * 0.35 + (i % 8) * W * 0.1, y + uh * (i < 8 ? 0.84 : 0.46), 0.2, W * 0.05, uh * 0.05, 0.04, pick(), { faces: 'f', top: false, glow: 1 }); }
+                    else { put(0, y + uh * 0.16, 0.19, W * 0.76, uh * 0.68, 0.04, 0x061a1c, { faces: 'f', top: false, glow: 0.6 }); for (i = 0; i < 9; i++) put(-W * 0.32 + i * W * 0.08, y + uh * 0.22, 0.22, W * 0.055, uh * (0.12 + rnd() * 0.44), 0.03, cols[0], { faces: 'f', top: false, glow: 1 }); }
+                }
+            }
+        });
+        return out;
+    }
     function _hqArchGeometry(row, C) {
         var G = {}, D2R = Math.PI / 180;
         var parts = [];
@@ -93897,6 +93943,7 @@ const ThreeRenderer = (function () {
                 for (var k = 0; k < n; k++) parts.push(n > 1 ? Object.assign({}, p1, { p: [q[0] + st[0] * k, q[1] + st[1] * k, q[2] + st[2] * k] }) : p1);
             });
         });
+        if (parts.some(function (q) { return q.s === 'books' || q.s === 'leds'; })) parts = _hqArchFill(parts);   // THE FILLED WALLS
         var rc = Math.cos(-(row.rot || 0) * D2R), rs = Math.sin(-(row.rot || 0) * D2R), base = row.base || 0;
         parts.forEach(function (P) {
             var pp = P.p || [0, 0, 0], pc = Math.cos(-(P.ry || 0) * D2R), ps = Math.sin(-(P.ry || 0) * D2R);

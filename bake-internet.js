@@ -211,6 +211,8 @@ const KIT = require('./docs/areas/internet/kit.js'), SKYAIR = [];
           [[-84, 6, 63], [-30, 6, 63], [-30, 6, 147], [0, 6, 147]], [[168, 16, -168], [168, 16, 0], [150, 16, 0]], [[-180, 5, 0], [-180, 5, -63], [-150, 5, -63]]];
       T.forEach((pts, i) => { KIT.cable(a, pts, [0x40e0ff, 0xff5fb0, 0xffe040, 0xff3050, 0x30ff70, 0xb070ff, 0xffffff][i], 0.28); pts.forEach(q => a.box(q[0], q[1] - 0.3, q[2], 0.9, 0.9, 0.9, null, 0xffffff, { glow: 1 })); }); });
 }
+const OPEN = process.env.EW_OLD_ROOM ? null : require('./docs/areas/internet/open-floor.js');
+if (OPEN) OPEN.lay({ ctx: CTX, props, npc, ARCH, taken, errs });
 if (strays.length) console.log('pieces a district stood on another district\'s squares (ask that district\'s thread):\n  ' + strays.join('\n  '));
 if (errs.length) throw new Error('misplaced:\n  ' + errs.join('\n  '));
 
@@ -246,7 +248,7 @@ PLAN.openings.forEach(o => { if (o.kind === 'wide') return; const a = plot[o.a],
         JOIN.push({ k: 'ramp', x0: foot.x, z0: foot.z, x1: head.x, z1: head.z, w: 2 * C, h0: lo.base, h1: hi.base, stairs: true, float: true }); count.steps = (count.steps || 0) + 1; } });
 
 /* ── THE PAINT: one sheet a square (0 = the room's own floor sheet) ── */
-const PAL = ['tilefloor_2', 'urban:MetalGratingGrid1a', 'holo', 'aluminium', 'checkerboard_2', 'concrete_floor', 'gunmetal_2', 'holo_red', 'metal_2', PAINT.h, PAINT.r, PAINT.m, PAINT.e, PAINT.g, PAINT.y, PAINT.c, PAINT.n, PAINT.t, PAINT.i];
+const PAL = ['metal_3', 'urban:MetalGratingGrid1a', 'holo', 'aluminium', 'checkerboard_2', 'concrete_floor', 'gunmetal_2', 'holo_red', 'metal_2', PAINT.h, PAINT.r, PAINT.m, PAINT.e, PAINT.g, PAINT.y, PAINT.c, PAINT.n, PAINT.t, PAINT.i];
 const PIDX = { s: 1, a: 2, f: 3, v: 4, b: 5, p: 6, d: 8, x: 8, k: 9, w: 0, h: 10, r: 11, m: 12, e: 13, g: 14, y: 15, c: 16, n: 17, t: 18, i: 19 }, paint = new Uint8Array(W * Hh);   // (the Dark Web: dark tile, red rims, walk and ground alike)
 for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) paint[y * W + x] = PIDX[cell[y][x]] || 0;
 
@@ -282,7 +284,7 @@ L.push("            label: 'THE INTERNET',");
 L.push("            sub: 'THE INFORMATION HIGHWAY · NINE DISTRICTS OVER THE GRID',");
 L.push("            kind: 'box', site: '" + SITE + "', part: '" + PART + "',");
 L.push("            shell: hqAstralShell({ w: " + r2(2 * HALF) + ", d: " + r2(2 * HALF) + ", h: " + r2(TOP + 14) + ", wallH: " + r2(TOP + 14) + ", floor: 'holo', wall: 'gunmetal', dado: 'gunmetal', apron: 'holo', skirt: 'gunmetal', ceiling: 'holo', apronColor: 0x7fffd0, floorColor: 0xd8fff0, wallColor: 0x9ad8c8, dadoColor: 0x6ab8a8,"
-    + " mood: { lamp: 0x7fffd0, glow: 0x40ffb0, strip: 0xb0ffe8, light: 0xd0fff0, ambient: 0.55, night: 1 }, sky: " + J(SKY) + ", plate: { x: " + SPM.x + ", z: " + r2(SPM.z + 3) + ", y: " + r2(plot['P00-00'].base + 3.6) + " }, look: HQ_ROOM_LOOKS.internet, atmos: " + J(ATMOS) + " }),");
+    + " mood: { lamp: 0x7fffd0, glow: 0x40ffb0, strip: 0xb0ffe8, light: 0xd0fff0, ambient: 1.05, night: 1 }, sky: " + J(SKY) + ", plate: { x: " + SPM.x + ", z: " + r2(SPM.z + 3) + ", y: " + r2(plot['P00-00'].base + 3.6) + " }, look: HQ_ROOM_LOOKS.internet, openLight: 2.1, atmos: " + J(ATMOS) + " }),");
 L.push("            parti: 'No ground: 71 tiles over a glowing grid. The Information Highway crosses the middle and every district hangs off it: the Server Farm, the Inbox, the Feed, the Stream, Popup City, the Forums, the Motherboard, and the Dark Web sinking underneath. The mail flies between them.',");
 L.push("            typology: 'grid',");
 L.push("            plots: { cell: " + C + ", plot: " + (N * C) + ", n: " + GX + ", nx: " + GX + ", nz: " + GY + ", mask: " + J(Array.from({ length: GY }, (_, y) => Array.from({ length: GX }, (_, x) => Pxy(x, y) ? '#' : '.').join(''))) + ", names: " + J(PLAN.plots.map(p => [p.id, p.name, p.d, p.level])) + " },");
@@ -293,6 +295,7 @@ L.push("                /* THE VOID (the Astral Realm's): the room's floor is op
 L.push("                void: { rock: 'metal_2', glow: 0x20ffa0, glowY: -26, fall: -8 },");
 L.push("                paint: { pal: " + J(PAL) + ", t: 'u8', res: " + C + ", x0: " + gc(0) + ", z0: " + gc(0) + ", nx: " + W + ", nz: " + Hh + ", d: '" + Buffer.from(paint).toString('base64') + "' },");
 if (TRAFFIC.length) L.push("                traffic: " + J(TRAFFIC) + ",");
+if (OPEN) L.push("                cloudCards: " + J(OPEN.cloud({ plot, gx })) + ",");
 L.push("                features: [");
 features.forEach(f => L.push("                    " + J(f) + ","));
 L.push("                ],");

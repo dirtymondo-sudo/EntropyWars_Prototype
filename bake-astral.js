@@ -154,6 +154,9 @@ run('build');     // landmarks, drawn pieces, pools
 run('dress');     // props
 run('people');    // the people
 
+const OPEN = process.env.EW_OLD_ROOM ? null : require('./docs/areas/astral/open-floor.js');
+if (OPEN) OPEN.lay({ ctx: CTX, props, F, ARCH, taken, cell, errs });
+
 if (strays.length) console.log('pieces a district stood on another district\'s squares (ask that district\'s thread):\n  ' + strays.join('\n  '));
 if (errs.length) throw new Error('misplaced:\n  ' + errs.join('\n  '));
 
@@ -278,8 +281,10 @@ OPEN2.forEach(([a0, b0]) => { if (!a0 || !b0) throw new Error('opening to a plot
         JOIN.push({ k: 'ramp', x0: foot.x, z0: foot.z, x1: head.x, z1: head.z, w: 2 * C, h0: lo.base, h1: hi.base, stairs: true, float: true }); count.steps = (count.steps || 0) + 1; } });
 
 /* ── THE PAINT: one sheet a square (0 = the room's own astral ground) ── */
-const PAL = ['marble_light', 'carpet_3', 'carpet', 'flesh', 'plague_flesh', 'marble'], PIDX = { g: 0, m: 1, j: 2, c: 3, R: 4, h: 5, k: 1, w: 6, l: 5 }, paint = new Uint8Array(RW * RD);
+const PAL = ['marble_light', 'carpet_3', 'wood', 'flesh', 'plague_flesh', 'marble', 'desert', 'carpet'], PIDX = { g: 7, m: 1, j: 3, c: 2, R: 4, h: 5, k: 1, w: 6, l: 5 }, paint = new Uint8Array(RW * RD);
 for (let y = 0; y < RD; y++) for (let x = 0; x < RW; x++) paint[y * RW + x] = PIDX[cellR[y][x]] || 0;
+if (OPEN) { const e = npOf('P05-03'); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = (e.sy + y) * RW + e.sx + x; if (paint[i]) paint[i] = 8; } }   // the Bed's island is its quilt
+if (OPEN) { const src = paint.slice(); for (let y = 0; y < RD; y++) for (let x = 0; x < RW; x++) if (!src[y * RW + x]) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) { const v = x + dx >= 0 && x + dx < RW && y + dy >= 0 && y + dy < RD ? src[(y + dy) * RW + x + dx] : 0; if (v) { paint[y * RW + x] = v; break; } } }   // an island's own ground runs over its edge
 
 /* ── checks: every prop key and unit exists; nothing stands over the void; every plot is walked to from the Frame ── */
 const CAT = vm.runInContext('DOOR_HQ.catalogue', D), RACES = vm.runInContext('AVAILABLE_RACES', D);
@@ -308,6 +313,7 @@ const AIR = [].concat(...Object.keys(DISTRICTS).filter(k => typeof DISTRICTS[k].
 const ATMOS = { kind: 'motes', n: 200, color: 0xd8b4ff, zones: AIR.concat([{ x0: -RX, z0: -RZ, x1: RX, z1: RZ, kind: 'motes', n: 260, color: 0xd8b4ff }]) };
 void AIRQ;
 
+const distOfRoom = e => { const id = Object.keys(RM.ofHome).find(k => RM.ofHome[k] === e); return id ? plot[id].d : null; };
 /* ── the room ── */
 const TOP = Math.max.apply(null, RM.order.map(p => p.base)), SPM = { x: X(SP[0] + 1), z: RM.gcz(SP[1]) }, PLATE = RM.toRoom(gx(plot['P02-00'].sx + 6), gx(plot['P02-00'].sy + 4) + C / 2);
 const LINES = O.sea.l.concat(O.library.l, O.nightmare.l), L = [];
@@ -316,7 +322,7 @@ L.push("        " + ROOM + ": {");
 L.push("            label: 'THE ASTRAL REALM',");
 L.push("            sub: 'THE SEA OF POSSIBILITY · THE LIBRARY OF UNTHOUGHT THINGS · THE NIGHTMARE · THREE ISLANDS FAR APART IN THE VOID',");
 L.push("            kind: 'box', site: '" + SITE + "', part: '" + PART + "',");
-L.push("            shell: hqAstralShell({ w: " + r2(2 * RX) + ", d: " + r2(2 * RZ) + ", h: " + r2(TOP + 14) + ", wallH: " + r2(TOP + 14) + ", plate: { x: " + r2(PLATE[0]) + ", z: " + r2(PLATE[1]) + ", y: " + r2(plot['P02-00'].base + 3.6) + " }, atmos: " + J(ATMOS) + " }),");
+L.push("            shell: hqAstralShell({ w: " + r2(2 * RX) + ", d: " + r2(2 * RZ) + ", h: " + r2(TOP + 14) + ", wallH: " + r2(TOP + 14) + ", plate: { x: " + r2(PLATE[0]) + ", z: " + r2(PLATE[1]) + ", y: " + r2(plot['P02-00'].base + 3.6) + " }, mood: { lamp: 0xffd8a0, glow: 0xb080ff, strip: 0xe0d0ff, light: 0xf0e4ff, ambient: 1.15, night: 1 }, openLight: 2.1, atmos: " + J(ATMOS) + " }),");
 L.push("            parti: 'No ground: three islands far apart over the void, the Sea of Possibility, the Library of Unthought Things and the Nightmare. A cloud bridge climbs from the Sea to the Library; the Way Down sinks from the Library to the Nightmare.',");
 L.push("            typology: 'grid',");
 L.push("            cube: " + J(CUBE.rect) + ",   // THE CUBE: a native met on the Rubik's cube's top fights on the cube (data.js hqEncounterLaunch)");
@@ -327,6 +333,7 @@ L.push("                noise: { amp: 0, scale: 9 }, outer: { m: 2, keep: 0, lif
 L.push("                /* THE VOID (the old Sea's own): the room's floor is open sky; the islands are the float plateaus above it; a fall puts the walker back on the last ground */");
 L.push("                void: { rock: 'rocks_5', glow: 0x8a4cff, glowY: -26, fall: -8 },");
 L.push("                paint: { pal: " + J(PAL) + ", t: 'u8', res: " + C + ", x0: " + RM.gcx(0) + ", z0: " + RM.gcz(0) + ", nx: " + RW + ", nz: " + RD + ", d: '" + Buffer.from(paint).toString('base64') + "' },");
+if (OPEN) L.push("                cloudCards: " + J(OPEN.surf({ order: RM.order.map(e => Object.assign(e, { home: XPL.indexOf(e) < 0 ? { d: distOfRoom(e) } : null })), openR, X, Z, N })) + ",");
 L.push("                features: [");
 features.forEach(f => L.push("                    " + J(f) + ","));
 L.push("                ],");
