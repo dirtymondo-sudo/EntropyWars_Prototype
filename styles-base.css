@@ -8692,6 +8692,7 @@ html.ew-paper:not(#ewo):not(#ewo):not(#ewo):not(#ewo):not(#ewo):not(#ewo) .hrlg-
     & .ewd-crumb { font-size: 14px !important; line-height: 1.3 !important; text-transform: lowercase; color: var(--lp-dim) !important; }
     & .ewd-crumb b { color: var(--lp-cream) !important; font-weight: 700; }
     & .ewd-crumb :is(b) { display: inline-block; }
+    & .ewd-say.desc .ew-descbar-status { color: #6d2f96 !important; text-shadow: none !important; }
     & .hrlg-name::first-letter { font-size: 1em !important; }
     & .ewd-crumb b::first-letter { text-transform: uppercase; }
     & .ewd-cnt { font-size: 14px !important; color: var(--lp-cream) !important; text-shadow: var(--lp-halo); }
