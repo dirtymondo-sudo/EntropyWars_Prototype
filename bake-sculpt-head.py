@@ -162,9 +162,13 @@ if A.get('paint', '1') == '1':
         for r in (LE, RE):   # the lid's own wet edge + the socket inside
             c = np.nanmean(Pu[r], 0); w = np.where((np.linalg.norm((q - c) * [1, 1, 0], axis=1) < .02) & (q[:, 2] < c[2] - .012) & (q[:, 2] > c[2] - .04), 0, w)
         WW = np.zeros((px, px)); WW[cov] = w; C = np.zeros((px, px, 3)); C[cov] = col
-        lum = C @ [.3, .59, .11]; Ym = np.where(cov, Q[..., 1], 0); src = (WW > .95) & (lum > 140) & (((Ym > lipY + .02) & (Ym < eyeY - .02)) | (Ym < lipY - .06))   # (cheeks + neck: skin, no beard)
+        lum = C @ [.3, .59, .11]; Ym = np.where(cov, Q[..., 1], 0); src = (WW > .95) & (lum > float(A.get('srclum', 140))) & (((Ym > lipY + .02) & (Ym < eyeY - .02)) | (Ym < lipY - .06))   # (cheeks + neck: skin, no beard)
         gain = np.median(C[src], 0) / np.median(base[src], 0); print(px, 'tone', gain.round(3), int(src.sum()))
-        res = np.clip(base * gain, 0, 255); keep = np.zeros((px, px), bool); keep[cov] = inner & (NQ[cov][:, 2] < .05); res[keep] = base[keep]
+        res = base * gain
+        if 'tonemax' in A:   # (2026-12-24, the point guard: a dark stock sheet lifted to a lighter face blew the palms and soles out to white: what is brighter than his skin only goes tonemax over it)
+            sk_ = np.median(C[src], 0); k_ = (res @ [.3, .59, .11]) / (sk_ @ [.3, .59, .11]); tm = float(A['tonemax']); k2 = np.where(k_ > 1, 1 + tm * np.tanh((k_ - 1) / tm), k_); mx_ = np.clip((k_ - 1) / .6, 0, .8)[..., None]
+            res = (res * (k2 / np.maximum(k_, 1e-3))[..., None]) * (1 - mx_) + sk_ * k2[..., None] * mx_
+        res = np.clip(res, 0, 255); keep = np.zeros((px, px), bool); keep[cov] = inner & (NQ[cov][:, 2] < .05); res[keep] = base[keep]
         # bleed the paint a few texels over the islands' edges
         i_ = distance_transform_edt(~cov, return_distances=False, return_indices=True); near = distance_transform_edt(~cov) < 5 * px / 1024; C = np.where((near & ~cov)[..., None], C[i_[0], i_[1]], C); WW = np.where(near & ~cov, WW[i_[0], i_[1]], WW)
         # (no bleed onto the eyeballs', the teeth's own islands)

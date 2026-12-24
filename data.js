@@ -12952,7 +12952,7 @@ const RACE_ABILITIES = {
            a hoop drops in over the victim (three-vfx-effects.js pgSlam). Assist marks it like any of his hits. */
         { id: 'pgSlamDunk', name: 'Slam Dunk', tier: 3, families: ['basketball'], cost: 70, apCost: 1, cooldownRounds: 2, spellType: 'human',
           animClip: { name: 'Dunk', lib: 12, ts: 0.8, strikeAt: 0.72 },   // THE BASKETBALL CLIPS (11-27): the arm up over the rim, thrown down at 0.72 s
-          element: 'physical', type: 'damage', kind: 'damage', damageType: 'physical', dmg: 145, range: 3, chargeToTarget: true,
+          element: 'physical', type: 'damage', kind: 'damage', damageType: 'physical', dmg: 145, range: 3, chargeToTarget: true, chargeStyle: 'dunk',
           statusEffects: [{ id: 'stagger', duration: 1 }],
           desc: 'Takes off from 3 squares out. Leaps onto a Single Enemy within 3 and dunks on it for MEDIUM physical damage, leaving it Staggered for 1 round. Cooldown: 2 rounds.' },
     ],
@@ -104477,6 +104477,7 @@ const HQ_CATALOGUE_ALL = {
     wp_mala_string: { file: 'world/props/meshy/weapons/mala_string.glb', base: 'asset', span: 1.9, foot: 0, group: 'Meshy props · Weapons' },   // the Monk's prayer beads laid out straight along X (a doubled loop, the guru bead + saffron tassel on +X); Mala Snap lays copies end to end (THE FIGHTERS' SPELL POLISH, 11-28)
     wp_basketball_hoop: { file: 'world/props/meshy/weapons/basketball_hoop.glb', base: 'asset', h: 3.85, foot: 0.4, block: true, group: 'Meshy props · Weapons' },   // a street hoop on a pole, backboard and net, the rim on +Z (the Point Guard's Slam Dunk, Alley-Oop, Buzzer Beater; THE FIGHTERS' SPELL POLISH, 11-28)
     wp_gladius: { file: 'world/props/meshy/weapons/gladius.glb', base: 'asset', span: 0.7, foot: 0, group: 'Meshy props · Weapons' },   // the Gladiator's short sword
+    wp_basketball: { file: 'characters/gear/held/basketball_v3.glb', base: 'asset', h: 0.24, foot: 0, group: 'Meshy props · Weapons' },   // the Point Guard's ball (12-24: THE BALL HAND)
     wp_beat_pad: { file: 'characters/gear/held/beat_pad.glb', base: 'asset', span: 0.3, foot: 0, group: 'Meshy props · Weapons' },   // the Music Producer's (2026-11-24; THE CARRY 12-22: on his forearm)
     wp_excalibur: { file: 'world/props/meshy/weapons/excalibur.glb', base: 'asset', span: 1.15, foot: 0, group: 'Meshy props · Weapons' },   // King Arthur's
     wp_greatsword: { file: 'world/props/meshy/weapons/greatsword.glb', base: 'asset', h: 1.45, foot: 0, group: 'Meshy props · Weapons' },   // the Barbarian's bronze greatsword (2026-11-30 THE BARBARIAN + THE AMAZON)
