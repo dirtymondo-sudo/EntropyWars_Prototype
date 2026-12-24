@@ -10434,7 +10434,9 @@ function _hrlgArmAoePlacement(actingUnit, spell, x, y, fromId) {
   state._enemyActionTargetId = null;
   state.pendingTarget = null;
   if (typeof getSelectedUnit === 'function' && getSelectedUnit() !== actingUnit) return false;
-  setTool('spell', spell.name);
+  const _shotZ = typeof window._ewMenuShotZoom === 'function' ? window._ewMenuShotZoom() : 0;   // THE CAST IN VIEW: how far back the quick menu's shot stands (setTool leaves it)
+  window._ewQuickArm = true;   // battle.js: the two-shot holds until the CONFIRM step frames the cast
+  try { setTool('spell', spell.name); } finally { window._ewQuickArm = false; }
   if (state.actionMode !== 'spell' || state.selectedTool !== spell.name) return true;   // refused: setTool said why
   /* NO TARGET LIST while placing (mondo 2026-10-20: "it should NOT bring up a target list menu while i am trying to
      select where to place the aoe"): the aim view drops its unit list for this arm; setTool clears the mark */
@@ -10453,7 +10455,7 @@ function _hrlgArmAoePlacement(actingUnit, spell, x, y, fromId) {
   /* THE CONFIRM FRAME (battle.js _frameQuickAoeConfirm, mondo 2026-11-05 "it zooms too far out"): the CONFIRM step
      frames the caster, the footprint and the unit it was picked for, not setTool's whole reach */
   if (typeof window._frameQuickAoeConfirm === 'function') {
-    try { window._frameQuickAoeConfirm(actingUnit, spell, x, y, fromId); } catch (e) { /* camera only */ }
+    try { window._frameQuickAoeConfirm(actingUnit, spell, x, y, fromId, _shotZ); } catch (e) { /* camera only */ }
   }
   return true;
 }

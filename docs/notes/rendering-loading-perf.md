@@ -6592,11 +6592,23 @@ shadow and mask variants: a second match in the cloud still made 58 in play.
 - The shipped list: `Assets/data/pipe_book.json` on R2, written by `bake-pipe-book.js` (`--gather`, `--pack`, then `sync-zip.js --put`).
   Read with `no-cache`, no `?v=` token. A missing file is harmless; an old one is only less useful.
 - Made ONLY where nobody plays (`_pbQuiet`): under the title once the menu is finished, before a menu stands, behind the walk's card,
-  behind the match's card. The match's card waits for the ones its map and units use (`pipeBookWarm`, at most 25 s, "PREPARING
-  EFFECTS").
+  behind the match's card. The match's card waits for the ones its map and units use and the ones nearly every match has
+  (`_pbFits` 3 and 2; the maybes are made after them, nothing waits; `pipeBookWarm`, at most 20 s, "PREPARING EFFECTS").
 **Cloud, Firefox WebGPU, the same match twice in one browser:** pipelines made in play 54 → 1 (before the book the second visit made 58).
 **Read it:** `ThreeRenderer.pipeBook()`; beacon `bk` = [shipped, learned, made, warmed, handed over, NEW IN PLAY, failed, the card's
 [wanted, made, ms], warm ms]. Off: `window.EW_NO_PIPE_BOOK`, `?pipebook=0`.
+**The shipped list is up (12-24):** 22 matches, every unit once on 22 maps, each firing all it has: 717 pipelines, 727 shader texts, 9.6 MB
+(0.99 MB gzipped). A FIRST visit in cloud Firefox, never seen before: 58 made in play -> 9, the card's own wait 12.5 s with 74 of 74 made,
+the whole card no longer than without the list (72 s and 76 s). The tool keeps a `<n>.part.json` a unit, so a page that dies for memory
+goes on where it was.
+**A tab that ate all its memory, found by the gathering.** map.js `getLinePoints` walks to its end square and only ends on whole squares; a
+dash (Sprint) staged at a body off the board (x null) ran until the tab died. It gives an empty line now.
+**The small gaps, what the cloud's Firefox recording says** (SIGUSR1 / SIGUSR2 to the browser's parent process = start / write a profile, `MOZ_UPLOAD_DIR`
+= where): no single code of ours. GARBAGE COLLECTION runs nearly all the time in a fight: every picture leaves ~20 WebGPU wrapper objects
+(encoders, passes), so the cycle collector asks for a collection every ~6 s, and Firefox lets one that has run over 1.5 s take slices
+that grow to 100 ms (seen: 130, 99, 93, 84). About 10 % of the page's thread in the cloud. What it walks: 4.3 M objects. DOOR_HQ rooms 24 %,
+shader nodes 13 %, PREBUILT_MAPS 7 %, animation clips 5 %. If his `hb` shows the page's thread silent in those gaps, the cut is the room
+data: keep a room's rows packed as text until it is entered. Not done: not proven on his PC.
 **THE HEARTBEAT.** His smaller gaps (80-230 ms, `pp` 0, little JS) are not named yet. The dips' `kb` / `tx` are NOT a clue: a dip closes
 1.5 s after its last slow picture, so they hold ~90 normal pictures' sends. A 16 ms beat in fights now gives the dip's `hb`: the longest
 silence of the page's thread in the worst gap. Near the gap = the page's thread (garbage collection, layout, React); small = held outside.

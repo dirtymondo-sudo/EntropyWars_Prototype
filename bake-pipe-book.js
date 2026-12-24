@@ -8,7 +8,7 @@
 //   node bake-pipe-book.js --gather <out dir> [--shard 0/2] [--only 3,7] [--matches 24]
 //        real VS CPU boards (Firefox WebGPU), ten units a match, another map each: every unit fires each of its spells and its
 //        basic attack through the real engine calls, the camera goes round, units fade and die. One <n>.book.json a match; one
-//        already there is skipped, so a stopped run goes on. Needs `npm start`. About 3 minutes a match; two shards fit 4 cores.
+//        already there is skipped and one whose page died goes on at its unit, so run it again until all are there. Needs `npm start`. About 3 minutes a match; two shards fit 4 cores.
 //   node bake-pipe-book.js --pack <dir> [<dir> …] --out pipe_book.json
 //        joins them: tags (maps, units) are joined the way the game joins them, and what one map alone used stays tagged to it.
 //   then: node sync-zip.js --put pipe_book.json Assets/data/pipe_book.json     (the game re-reads it, no ?v= token)
@@ -62,7 +62,7 @@ const FIRE = ([ui, si]) => {
   window._PB_UNIT = pg.race;   // what it brings on is its own, until another match shows it with somebody else
   st.units.forEach(u => { u.dead = false; u._dying = false; u.maxHp = Math.max(u.maxHp, 9000); u.hp = u.maxHp; u.mp = u.maxMp = 400; u._spellCooldowns = {}; u._spellsUsedThisTurn = {}; });
   st.controllers = { 1: 'local', 2: 'local' }; st._blitzActiveUnitId = pg.id; st.selectedUnitId = pg.id; st.currentPlayer = pg.player; st._actionExecuting = false; st.winner = null; st.aiThinking = false;
-  const near = L => L.slice().sort((a, b) => Math.hypot(a.x - pg.x, a.y - pg.y) - Math.hypot(b.x - pg.x, b.y - pg.y));
+  const near = L => L.filter(u => u.x != null).sort((a, b) => Math.hypot(a.x - pg.x, a.y - pg.y) - Math.hypot(b.x - pg.x, b.y - pg.y));
   const foe = near(st.units.filter(u => u.player !== pg.player))[0], pal = near(st.units.filter(u => u.player === pg.player && u !== pg))[0];
   /* the nearest foe comes within reach */
   if (foe && Math.hypot(foe.x - pg.x, foe.y - pg.y) > 2.3) for (const [a, b] of [[2, 0], [0, 2], [-2, 0], [0, -2], [1, 1], [-1, 1], [1, -1], [-1, -1], [1, 0], [0, 1]]) {
@@ -99,7 +99,8 @@ async function gather(dir) {
   const pw = require('playwright'), b = await require('./probe-fast.js').launch(pw.chromium, { headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage'] });
   for (let i = 0; i < N; i++) {
     if (!only.includes(i)) continue;
-    const file = path.join(dir, String(i).padStart(2, '0') + '.book.json');
+    const file = path.join(dir, String(i).padStart(2, '0') + '.book.json'), part = file.replace('.book.', '.part.');
+    let P1 = null; try { P1 = JSON.parse(fs.readFileSync(part, 'utf8')); } catch (e) {}   // a match whose page died goes on at the unit it had reached
     const t0 = Date.now(), ctx = await b.newContext({ viewport: { width: 640, height: 360 }, ignoreHTTPSErrors: true });
     try {
       await ctx.addInitScript(() => { window.EW_SOFT_CANVAS = true; window._PB_GATHER = 1; const Q = window.GPURenderPassEncoder && GPURenderPassEncoder.prototype; if (Q) ['draw', 'drawIndexed', 'drawIndirect', 'drawIndexedIndirect', 'executeBundles'].forEach(k => { Q[k] = function () {}; }); });   // nothing is really drawn: only what would be
@@ -118,17 +119,17 @@ async function gather(dir) {
       say('card'); await page.waitForFunction(() => !window._ewBattleCard, null, { timeout: 150000 });
       await page.evaluate(() => { GAME.state.controllers = { 1: 'local', 2: 'local' }; });
       say('fight'); const tally = {}; let yaw = 0;
-      for (let u = 0; u < 12; u++) for (let s = 0; s < 14; s++) {
+      const keep = async next => { const B = await page.evaluate(() => ThreeRenderer.pipeBook('export')); if (P1) { for (const c in P1.B.codes) if (!B.codes[c]) B.codes[c] = P1.B.codes[c]; for (const k in P1.B.pipes) if (!B.pipes[k]) B.pipes[k] = P1.B.pipes[k]; } fs.writeFileSync(part, JSON.stringify({ next, B })); return B; };
+      for (let u = P1 ? P1.next : 0; u < 12; u++) { if (u) await keep(u); for (let s = 0; s < 14; s++) {
         const r = await page.evaluate(FIRE, [u, s]); if (r === 'end') { u = 99; break; } if (r === 'next') break;
         say(u, s, r); const w = r.split(' ')[0]; tally[w] = (tally[w] | 0) + 1; if (w === 'threw' || w === 'refused') got.bad = (got.bad || '') + ' ' + r;
         await page.evaluate(y => { try { const c = window.camera || (typeof camera !== 'undefined' && camera); if (c) { c.yaw = y; } } catch (e) {} }, yaw += 47);
         await sleep(1900);
-      }
+      } }
       /* everybody falls: the death fades */
       await page.evaluate(() => { window._PB_UNIT = ''; const st = GAME.state; st.units.slice().forEach((u, k) => setTimeout(() => { try { u.hp = 1; u.maxHp = 1; const by = st.units.find(x => x.player !== u.player); applyDamageToUnit(u, 99, by ? by.name : '', { attacker: by }); } catch (e) {} try { if (u.hp > 0) u.hp = 0; } catch (e) {} }, k * 400)); }); await sleep(7000);
-      const B = await page.evaluate(() => [ThreeRenderer.pipeBook('export'), ThreeRenderer.pipeBook()]);
-      fs.writeFileSync(file, JSON.stringify(B[0]));
-      console.log('#' + i, map, P.M[i].join(' '), '|', Object.keys(B[0].pipes).length, 'pipelines |', JSON.stringify(tally), Math.round((Date.now() - t0) / 1000) + ' s', got.bad ? '\n   ' + got.bad.slice(0, 500) : '');
+      const B = await keep(12); fs.writeFileSync(file, JSON.stringify(B)); fs.unlinkSync(part);
+      console.log('#' + i, map, P.M[i].join(' '), '|', Object.keys(B.pipes).length, 'pipelines |', JSON.stringify(tally), Math.round((Date.now() - t0) / 1000) + ' s', got.bad ? '\n   ' + got.bad.slice(0, 500) : '');
     } catch (e) { console.log('#' + i, 'FAILED', String(e.message).split('\n')[0]); }
     await Promise.race([ctx.close().catch(() => {}), sleep(5000)]);
   }

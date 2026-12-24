@@ -18409,6 +18409,8 @@
 
         function getLinePoints(x1, y1, x2, y2) {
             const points = [];
+            // the walk below only ends on whole squares: a body off the board (x null) or half a square made it run until the tab ran out of memory (2026-12-24)
+            if (!Number.isInteger(x1) || !Number.isInteger(y1) || !Number.isInteger(x2) || !Number.isInteger(y2)) return points;
             const dx = Math.abs(x2 - x1);
             const dy = Math.abs(y2 - y1);
             const sx = x1 < x2 ? 1 : -1;
