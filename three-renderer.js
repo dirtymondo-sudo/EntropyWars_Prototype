@@ -38798,6 +38798,7 @@ const ThreeRenderer = (function () {
     function _occFieldBig(root) {
         var big = false;
         root.traverse(function (o) {
+            if (o._ew_hqProp && o._ew_hqProp.giant) big = true;
             if (big || !o.isMesh) return;
             if (o._ew_hqInst || o._ew_hqTerrain || o._ew_hqOuter || o._ew_hqGround || o._ew_hqTexBuilding || o._ew_hqRoadMark || o._ew_hqRoad || o._ew_hqBackdrop) { big = true; return; }
             var g = o.geometry, n = g ? (g.index ? g.index.count : (g.attributes && g.attributes.position ? g.attributes.position.count : 0)) : 0;
@@ -86873,6 +86874,7 @@ const ThreeRenderer = (function () {
         if (tex && !sm.emissiveMap && /Florida_\w*PalmFrond/i.test(sm.name || '')) { lm.emissive = new THREE.Color(0xffffff); lm.emissiveMap = tex; lm.emissiveIntensity = 0.34; }
         /* THE GIANT TREE (2026-12-24): a painted leaf sheet (`ewleaf_*`, bake-trees.py's rule) on a PROP: its own picture lifts the shade, as on a tree row */
         if (tex && !sm.emissiveMap && /^ewleaf_/.test(sm.name || '')) { lm.emissive = new THREE.Color(0xffffff); lm.emissiveMap = tex; lm.emissiveIntensity = 0.2; }
+        if (/^ewcloud_/.test(sm.name || '')) { lm.transparent = true; lm.depthWrite = false; lm.emissiveIntensity = 0.22; if (node) node.castShadow = node.receiveShadow = false; }   // THE CLOUDS (2026-12-24, Babel's top): soft cards laid over each other, no card hides the one behind it
         /* A COBWEB IS ONLY ITS THREADS (2026-11-22, mondo in the Sewers: "spiderweb decals ... still have a black background"): the pack's web is
            a card whose sheet is clear but for the threads (black under the clear part). The card wrote depth, so the water, stains and
            glows behind it were cut out in its whole rectangle; and a pass that draws it unblended showed the black. It writes no depth
@@ -96576,8 +96578,8 @@ const ThreeRenderer = (function () {
             } else if (M.look === 'cage') {
                 /* THE LIFT CAGE (2026-12-01, the South Shaft: the cage that carries you down the shaft to Hollow Earth): the carried slab drawn as a
                    miner's cage, a steel deck, a post at each corner, barred sides along the line's two long sides, open at both ends (you walk on and
-                   off across the line), a roof with its lamp. It runs on the room's own guide ropes (a static row); no envelope, no glow sprite. */
-                var cst = new THREE.MeshLambertMaterial({ color: 0x4a5058 }), bar = new THREE.MeshLambertMaterial({ color: 0x2e3238 }), yel = new THREE.MeshLambertMaterial({ color: 0xd8a020 }), lmp = new THREE.MeshBasicMaterial({ color: 0xfff0c0 });
+                   off across the line), a roof with its lamp (`wood: true` = Babel's hoist, the same cage in timber). It runs on the room's own guide ropes (a static row); no envelope, no glow sprite. */
+                var cst = new THREE.MeshLambertMaterial({ color: M.wood ? 0x8a6238 : 0x4a5058 }), bar = new THREE.MeshLambertMaterial({ color: M.wood ? 0x5e4024 : 0x2e3238 }), yel = new THREE.MeshLambertMaterial({ color: M.wood ? 0xb08040 : 0xd8a020 }), lmp = new THREE.MeshBasicMaterial({ color: 0xfff0c0 });
                 m.material = [cst, cst, cst, cst, cst, cst];
                 var cb = function (w, h, d, x, y, z, mat) { var q = new THREE.Mesh(new THREE.BoxGeometry(w * U, h * U, d * U), mat); q.position.set(x * U, y * U, z * U); q.castShadow = false; q._ew_bunOut = true; g.add(q); return q; };
                 var chw = b.w / 2, chl = L / 2, CH = 2.7;
@@ -97110,6 +97112,8 @@ const ThreeRenderer = (function () {
         /* THE GIANT TREE (2026-12-24): the Bug Colony's, at its true place on every horizon round it (data.js HQ_VISTAS.weenies); the way in faces the model's +z */
         giant_tree:     { url: 'https://cdn.entropywars.net/Assets/world/nature/flora/giant_tree.glb', w: 180, d: 180, h: 182, rise: 1, own: true, lift: 0.8 },
         giant_tree_far: { url: 'https://cdn.entropywars.net/Assets/world/nature/flora/giant_tree_far.glb', w: 180, d: 180, h: 182, rise: 1, own: true, lift: 0.8 },
+        /* THE TOWER OF BABEL (2026-12-24): Babel's, with its crown and its clouds; the gate looks west at face 0 */
+        babel_tower_far: { url: 'https://cdn.entropywars.net/Assets/world/landmarks/babel/babel_tower_far.glb', w: 128, d: 128, h: 154, rise: 1, own: true, lift: 0.5 },
     };
     var HQ_VISTA_LIFT = 0x2e2e2e;   // how much of a piece's own colour shows with no light on it
     var _vistaMats = {};
@@ -97122,7 +97126,7 @@ const ThreeRenderer = (function () {
     function _vistaPiece(key, wU, rise) {
         var K = HQ_VISTA_KIT[key]; if (!K) return null;
         var g = _miscModelInstance(K.url || (HQ_VISTA_BASE + K.file), true, wU, { fit: 'span', matPick: function (n, mm) { n.castShadow = false; n.receiveShadow = false; n._ew_pixelate = false;
-            if (K.own) { var m2 = _vistaMat(key + ':' + ((mm && (mm.name || (mm.map && mm.map.uuid))) || ''), mm); if (K.lift) { var hz = Math.max(0, Math.min(1, ((+K._far || 0) - 150) / 900)); m2.color.setScalar(1.45 - 0.35 * hz); m2.emissive.setRGB(K.lift * (1 - 0.1 * hz), K.lift * (1 + 0.25 * hz), K.lift * (1 + 0.75 * hz)); }   /* a landmark's own light: its shadow side is never black, and it goes paler and bluer with the distance */ if (mm && (mm.alphaTest || mm.transparent) && !m2.alphaTest) { m2.alphaTest = 0.5; m2.side = THREE.DoubleSide; m2.needsUpdate = true; } return m2; }
+            if (K.own) { var m2 = _vistaMat(key + ':' + ((mm && (mm.name || (mm.map && mm.map.uuid))) || ''), mm); if (K.lift) { var hz = Math.max(0, Math.min(1, ((+K._far || 0) - 150) / 900)); m2.color.setScalar(1.45 - 0.35 * hz); m2.emissive.setRGB(K.lift * (1 - 0.1 * hz), K.lift * (1 + 0.25 * hz), K.lift * (1 + 0.75 * hz)); }   /* a landmark's own light: its shadow side is never black, and it goes paler and bluer with the distance */ if (mm && /^ewcloud_/.test(mm.name || '')) { m2.transparent = true; m2.depthWrite = false; } else if (mm && (mm.alphaTest || mm.transparent) && !m2.alphaTest) { m2.alphaTest = 0.5; m2.side = THREE.DoubleSide; m2.needsUpdate = true; } return m2; }
             return _vistaMat(key, mm); } });
         g.scale.y = (rise != null) ? rise : K.rise; g._ew_vista = key;
         return g;
@@ -103196,7 +103200,7 @@ const ThreeRenderer = (function () {
             grp.userData.ewRow = p;   // THE EDITOR (EDITOR_PLAN E0): the row this prop was placed from (selection, the live drag)
             if (p.vy) grp.scale.y = p.vy;   // THE CROPS VARY: a row's own height, the plan kept
             if (box && typeof p.wall === 'string') grp._ew_hqWall = p.wall;   // THE ROOM ROUND THE FIELD: a wall prop fades with its wall
-            if (!onWall && !onCeil && !flip) grp._ew_hqProp = { key: p.key, foot: cat.foot || 0 };   // THE SINK (delivery 9): a floor prop the field's deform may carry down with a dug cell
+            if (!onWall && !onCeil && !flip) grp._ew_hqProp = { key: p.key, foot: cat.foot || 0, giant: cat.woodUnder > 0 };   // THE SINK (delivery 9): a floor prop the field's deform may carry down with a dug cell
             /* the spot: a wall point pushed in by `depth` (known now for proc props, on load for GLBs), else the free spot */
             function place(depth) {
                 if (box) grp.position.set((box.wx + box.nx * (0.02 + depth / 2)) * U, y * U, (box.wz + box.nz * (0.02 + depth / 2)) * U);
@@ -124400,7 +124404,7 @@ const ThreeRenderer = (function () {
         /* one read of the piece: is it big (never faded), its floors, its props, its plates */
         var big = false, plates = null;
         c.traverse(function (o) {
-            if (o._ew_hqProp) F.props.push(o);
+            if (o._ew_hqProp) { F.props.push(o); if (o._ew_hqProp.giant) big = true; }   // (a walk-in giant, Babel's tower: opened by the window round the fighters, never faded away whole with the floor they stand on)
             if (o.isCSS2DObject || (o.name === 'hq_plate' && o._ew_text)) { (plates || (plates = [])).push(o); return; }
             if (!o.isMesh) return;
             if (o.geometry && o.geometry.attributes && o.geometry.attributes.position && !o._ew_fieldStrata && !o._ew_hqOuter && !o._ew_hqGround && !o._ew_hqBackdrop && (o._ew_hqTerrain || o._ew_hqPart === 'floor' || o._ew_hqMarks)) F.floors.push(o);

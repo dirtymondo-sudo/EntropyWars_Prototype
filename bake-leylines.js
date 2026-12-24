@@ -108,7 +108,11 @@ function spot(sx, sy, what, shared) { if (sx < 0 || sy < 0 || sx >= W || sy >= H
 const P = (key, sx, sy, o) => { spot(sx, sy, key); props.push(Object.assign({ key, x: cx(sx), z: cz(sy) }, o || {})); };
 const Pm = (key, x, z, o) => { props.push(Object.assign({ key, x: r2(x), z: r2(z) }, o || {})); };                     // at a metre spot (decor)
 const decWith = rnd => (key, sx, sy, o) => { spot(sx, sy, key, true); props.push(Object.assign({ key, x: r2(cx(sx) + (rnd() - 0.5) * 1.6), z: r2(cz(sy) + (rnd() - 0.5) * 1.6), face: Math.round(rnd() * 360) }, o || {})); };
-const tree = (sx, sy, kind, h, r) => { spot(sx, sy, 'tree'); if (!'gdsmTFr'.includes(PLAN.cells[sy][sx])) errs.push('a tree off the grass / earth / sand at ' + sx + ',' + sy); feat({ k: 'tree', x: cx(sx), z: cz(sy), kind, h, r: r || 0.8 }); };
+/* THE SQUARES' OWN LEVELS (2026-12-24, Babel's round tower): a district may say what a square IS: `sq(x, y, h, solid)` = home square x, y stands at h metres (one
+   number = level, or its four corners [nw, ne, sw, se]); solid = nobody walks it (a round wall touches it, a building stands on it): it is no `space`, so the
+   walk and a fight both keep off it; low = a model draws its floor (data.js THE SHEER SQUARES). Sheer sides; laid over the rolling heights when the room is stood. */
+const SQ = new Map(), sq = (x, y, h, solid, low) => SQ.set(x + ':' + y, { h: Array.isArray(h) ? h : [h, h, h, h], solid: !!solid, low: !!low });
+const tree = (sx, sy, kind, h, r) => { spot(sx, sy, 'tree'); if (!'gdsmTFr'.includes(cell[sy][sx])) errs.push('a tree off the grass / earth / sand at ' + sx + ',' + sy); feat({ k: 'tree', x: cx(sx), z: cz(sy), kind, h, r: r || 0.8 }); };
 const native = (race, sx, sy, face, say) => { spot(sx, sy, race); if (cell[sy][sx] === 'G') errs.push(race + ' stands on the line'); const n = { x: cx(sx), z: cz(sy), face: face || 0, race }; if (say) n.say = say; npc.push(n); };
 
 /* ══ THE DISTRICT FILES ══ docs/areas/leylines/districts/<LETTER>.js: G Gobekli Tepe · B Bug Colony · S Stonehenge · Y The Ley Line · T Babel ·
@@ -127,7 +131,7 @@ ORDER.forEach(k => (DISTRICTS[k].hills || []).forEach(q => HILLS.push(q)));
 const CTX = {};
 ORDER.forEach(k => { const rnd = mkRnd(7919 * k.charCodeAt(0) + 104729);
     CTX[k] = { d: k, C, N, W, H, HX, HZ, gx, gz, cx, cz, r2, A, PLAN, plot, cell, setRect, distAt, feat, props, npc, marks, taken, building, put, look, sheet, tier, stair, BUILT, flats,
-        U, WD, WD2, FLR, GLS, STONE, BRICK, P, Pm, dec: decWith(rnd), tree, native, rnd, sayOf, OLD, heightAt: (x, y) => Hc[Math.round(y) * (W + 1) + Math.round(x)] }; });
+        U, WD, WD2, FLR, GLS, STONE, BRICK, P, Pm, dec: decWith(rnd), tree, native, rnd, sayOf, OLD, sq, heightAt: (x, y) => Hc[Math.round(y) * (W + 1) + Math.round(x)] }; });
 const run = stage => ORDER.forEach(k => { const m = DISTRICTS[k]; if (typeof m[stage] === 'function') { curD = k; try { m[stage](CTX[k]); } finally { curD = null; } } });
 run('plan');
 for (let y = 0; y <= H; y++) for (let x = 0; x <= W; x++) Hc[y * (W + 1) + x] = heightAt(x, y);
@@ -139,7 +143,7 @@ run('build');
   for (let px = 0; px < GX; px++) look('line:' + px, gx(px * N + N / 2), gz(42), 0, a => { a.box(0, 0.02, 0, N * C, 0.05, 2.4, GOLD, 0xffe08a, GL); a.box(0, 0.02, -3.2, N * C, 0.04, 0.22, GOLD, 0xffc850, GL); a.box(0, 0.02, 3.2, N * C, 0.04, 0.22, GOLD, 0xffc850, GL); });
   const fork = (id, x0, y0, y1) => { for (let y = y0; y < y1; y += 4) { const n = Math.min(4, y1 - y), hA = Hc[y * (W + 1) + x0 + 1], hB = Hc[(y + n) * (W + 1) + x0 + 1];
       if (Math.abs(hA - hB) < 0.06) look('fork:' + id + ':' + y, gx(x0 + 1), gz(y + n / 2), 0, a => a.box(0, 0.02, 0, 1.0, 0.04, n * C, GOLD, 0xffd870, GL)); } };
-  const f = A.forks; fork('g', f.gobekli[0], 24, 40); fork('a', f.anthill[0], 20, 40); fork('h', f.henge[0], 24, 40); fork('b', f.babel[0], 44, 52); fork('c', f.causeway[0], 44, 48);
+  const f = A.forks; fork('g', f.gobekli[0], 24, 40); fork('a', f.anthill[0], 20, 40); fork('h', f.henge[0], 24, 40); fork('b', f.babel[0], 44, 48); fork('c', f.causeway[0], 44, 48);
   /* THE NEXUS: where the lines cross, a ring of the better gold in the paving */
   look('nexus', gx(A.nexus.x), gz(A.nexus.y), 0, a => { a.cyl(0, 0.02, 0, 3.2, 0.05, GOLD, 0xffe08a, { glow: 1.1, sides: false }); a.cyl(0, 0.03, 0, 2.5, 0.05, 'cobblestone', 0x8a8478, { sides: false }); a.cyl(0, 0.04, 0, 0.9, 0.05, GOLD, 0xfff0b0, { glow: 1.3, sides: false }); }); }
 
@@ -408,6 +412,12 @@ STAND.forEach(S => {
         console.log(S.id + ' THE ROOM DESIGN: squares ' + X0 + '..' + X1 + ', ' + Dz.ledgeFaces + ' ledge faces, ' + Dz.slabs.length + ' slabs, ' + stepped + ' people stepped, ' + gone.length + ' home pieces gone (' + gone.slice(0, 40).join(' ') + (gone.length > 40 ? ' …' : '') + '), Y-room.js: ' + (propsOut.length - n0) + ' props, ' + (featsOut.length - f0) + ' rows');
         R.order.forEach(e => { if (e.isNew) return; const p = Dz.plan.plots.find(o => o[0] === e.col && o[1] === e.row); if (p && e.district === 'Y' && e.col * N >= X0 && (e.col + 1) * N - 1 <= X1) e.level = p[5]; });
         names.forEach(n => { const e = R.order.find(q => R.pid(q) === n[0]); if (e) n[3] = e.level; }); }
+    /* the squares a district set itself (SQ, above), where its plots stand now */
+    const sqAt = (x, y) => { if (!SQ.size || !inR(x, y)) return null; const q = cellAt(Math.floor(x / N), Math.floor(y / N)); return q && q.home && !q.ghost ? SQ.get((q.home.x * N + x % N) + ':' + (q.home.y * N + y % N)) || null : null; };
+    let nSq = 0; for (let y = 0; y < Dn; y++) for (let x = 0; x < Wn; x++) { const v = sqAt(x, y); if (!v) continue; nSq++; const o = (y * Wn + x) * 8; v.h.forEach((h, k) => slope2.writeInt16LE(Math.round(h * 100), o + k * 2)); }
+    if (nSq) { if (DES) throw new Error(S.id + ': a room design and own squares in one room'); const own = (x, y) => { const v = sqAt(x, y); return !v || !v.solid; };
+        const lowB = Buffer.alloc(Wn * Dn); for (let y = 0; y < Dn; y++) for (let x = 0; x < Wn; x++) { const v = sqAt(x, y); if (v && v.low) lowB[y * Wn + x] = 1; }
+        DES = { own: true, lowB: lowB.toString('base64'), des: (x, y) => isPlot(x, y), openD: own, sqH: (x, y) => { const o = (y * Wn + x) * 8; return (slope2.readInt16LE(o) + slope2.readInt16LE(o + 2) + slope2.readInt16LE(o + 4) + slope2.readInt16LE(o + 6)) / 400; } }; }
     const walk = (x, y) => isPlot(x, y) && (!DES || !DES.des(x, y) || DES.openD(x, y));
     const spaces2 = R.spaces(walk);
     /* ── the stoppers: on the scenery side of a plot line, about every second square (pieces of the map's ground kind there), never in front of a seam ── */
@@ -505,7 +515,7 @@ const L = [];
 L.push("        /* LEYLINES63-BEGIN — LEYLINES ON PLOTS (2026-11-16) + THE ONE WORLD MOVE (2026-11-17: the six districts stand at their One World places, three rooms here + Bug Colony in the route kit's L14 room): written by `node bake-leylines.js` from docs/areas/leylines/layout.json + districts/*.js + docs/plans/one-world/plots.json. Never hand-edit between the markers; edit the tool, the layout or a district file and rerun. */");
 ROOMS_OUT.forEach(o => { const { S, R } = o; if (S.kit) return;
     const w = 2 * R.HX, d = 2 * R.HZ, atmos = o.air.length ? " atmos: " + J({ kind: 'dust', color: 0xe8d8b8, n: Math.max(20, Math.round(60 * S.list.length / 63)), zones: o.air }) + "," : "";
-    const zones = [], Dz = o.DES && S.design, GEN = Dz ? Dz.gen : { depth: 5.25, maxTrees: 0, treeH: [5.5, 8.5], kinds: ['tree_53'] };
+    const zones = [], Dz = o.DES && S.design || null, GEN = Dz ? Dz.gen : { depth: 5.25, maxTrees: 0, treeH: [5.5, 8.5], kinds: ['tree_53'] };
     /* a designed room: no tree on the Line's bed; the mass of a designed plot grows the design's scrub (Y-room.js `gen`); every other cell nothing (open ground) */
     if (Dz) zones.push({ x0: R.gx(Dz.x0), z0: R.gz(Dz.lineRows[0]), x1: R.gx(Dz.x1 + 1), z1: R.gz(Dz.lineRows[Dz.lineRows.length - 1] + 1), none: true });
     for (let r = 0; r < R.rows; r++) for (let c = 0; c < R.cols; c++) { const e = R.at[c + ',' + r], mine = Dz && e && Dz.letters.indexOf(e.district) >= 0 && c * N >= Dz.x0 && (c + 1) * N - 1 <= Dz.x1;
@@ -528,7 +538,7 @@ ROOMS_OUT.forEach(o => { const { S, R } = o; if (S.kit) return;
     L.push("                noise: { amp: 0.06, scale: 9 },");
     L.push("                /* THE HORIZON READS THE MAP: the land past every line is the world's own ground there, plot by plot (three-renderer.js _hqEdgeLandFn `world`) */");
     L.push("                backdrop: false, edges: { world: true, reach: 440, ways: " + J(o.ways) + " },");
-    L.push("                slope: { cells: { res: " + C + ", x0: " + R.gx(0) + ", z0: " + R.gz(0) + ", nx: " + R.W + ", nz: " + R.D + ", d: '" + o.slope.toString('base64') + "' } },");
+    L.push("                slope: { cells: { res: " + C + ", x0: " + R.gx(0) + ", z0: " + R.gz(0) + ", nx: " + R.W + ", nz: " + R.D + (o.DES && o.DES.own ? ", sheer: true, low: '" + o.DES.lowB + "'" : "") + ", d: '" + o.slope.toString('base64') + "' } },");
     L.push("                paint: { pal: " + J(PAL) + ", t: 'u8', res: " + (C / 2) + ", x0: " + r2(-R.HX + C / 4) + ", z0: " + r2(-R.HZ + C / 4) + ", nx: " + (2 * R.W) + ", nz: " + (2 * R.D) + ", d: '" + Buffer.from(o.paint).toString('base64') + "' },");
     L.push("                marks: [],");
     L.push("                /* OPEN GROUND ON THE PLOTS: every square of a plot is a `space`; a cell of the box that is no plot of this room is ground nobody walks (no trees grow) */");
