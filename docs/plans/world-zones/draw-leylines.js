@@ -7,7 +7,7 @@
    Plan 1 (9 x 5, leylines-layout.json + leylines_plot_plan.png) stays beside it as history.
    WHAT CHANGED FROM PLAN 1: 9 x 7 plots (63; 378 x 294 m), so every landmark stands at about its real size; ONE dead-straight glowing line
    through the middle row with a fork to every landmark's heart; the dry sites (Babel, Gobekli Tepe) in the west by the Desert's Giza, the
-   green ones east; Technoticlan is an island city in a lake (what the real one was), walked to over causeways; Babel's tower has a square
+   green ones east; Tenochtitlan is an island city in a lake (what the real one was), walked to over causeways; Babel's tower has a square
    84 m foot and four tiers 28 m up; Stonehenge's bank and ditch are a hundred metres across.
    Squares: x 0..108 west to east, y 0..84 north to south, 3.5 m each; a plot is 12 x 12 squares.
    The square map's letters (LEGEND) drive the ground paint, the water and this picture; what stands on the squares is the district files'. */
@@ -21,7 +21,7 @@ const DIST = {
     S: { name: 'Stonehenge', col: '#6f9a70', file: 'S.js' },
     Y: { name: 'The Ley Line', col: '#f0c040', file: 'Y.js' },
     T: { name: 'Babel', col: '#b5673c', file: 'T.js' },
-    Z: { name: 'Technoticlan', col: '#3fa8a0', file: 'Z.js' },
+    Z: { name: 'Tenochtitlan', col: '#3fa8a0', file: 'Z.js' },
 };
 const LEGEND = { g: 'grass', d: 'dry earth', s: 'sand', p: 'dirt path', c: 'chalk', o: 'stone paving', k: 'mud brick', w: 'water (waded)', G: 'the ley line (glows)', f: 'a fork of the line',
     m: 'the mound / a barrow / the anthill (earth)', h: 'wax + honey', F: 'flowers', T: 'tall grass', b: 'bridge / deck', t: 'a tier (built stone or brick)', r: 'reeds + garden islets' };
@@ -84,7 +84,7 @@ rect(56, 12, 58, 28, 'p'); rect(56, 26, 59, 28, 'p'); rect(48, 6, 62, 8, 'p');  
   rect(4, 57, 6, 73, 'p'); rect(6, 65, 10, 67, 'p');                                                              // stacks > kiln > pits, kiln > tower
   rect(41, 48, 43, 84, 'p'); rect(38, 65, 41, 67, 'k'); rect(43, 65, 48, 67, 'o');                                // the town's street, north to the line and south to the barn door
   rect(38, 50, 46, 55, 'k'); }
-/* ── Z · TECHNOTICLAN ── */
+/* ── Z · TENOCHTITLAN ── */
 { rect(49, 49, 108, 84, 'w'); const I = A.island; rect(I[0], I[1], I[2], I[3], 'o');
   rect(48, 48, 50, 84, 'g'); for (let y = 48; y < 84; y++) if (Math.sin(y * 0.8) > 0.2) set(50, y, 'r');           // the west shore, reeds
   rect(50, 48, 108, 49, 'g'); rect(48, 66, I[0], 68, 'o');                                                         // THE CAUSEWAY (west), on the tower's own axis
@@ -116,11 +116,11 @@ const PL = [
     ['Y', 'The Great Line', 'the line, dead straight', 'Ley Lines: THE GREAT LINE'], ['Y', 'The Nexus', 'LANDMARK: where the lines cross; the Healing Zone', 'Ley Lines: THE NEXUS'], ['Y', 'The Great Line, east', 'the line, dead straight', 'Ley Lines: THE GREAT LINE'],
     ['Y', 'The Forks, east', 'the fork to the temple city', 'Ley Lines: THE FORKS'], ['Y', 'The Niches, east', 'niches; the fork to the stones', 'Ley Lines: THE NICHES'], ['Y', 'The East Mouth', 'the line runs on into the sea', 'Ley Lines: THE EAST MOUTH'],
     /* row 4 */ ['T', 'The Brick Stacks', 'bricks stacked to dry', 'Babel: THE BRICK STACKS'], ['T', 'The Tower, north-west', 'the first tier\'s corner', 'Babel: THE FOUR TIERS'], ['T', 'The North Stair', 'the fork from the line, the first flight, the Foundation Shaft', 'Babel: THE SPIRAL · THE FOUNDATION SHAFT'], ['T', 'The Crane', 'the scaffold crane and its yard', 'Babel: THE CRANE'],
-    ['Z', 'The Garden Islets' + M, 'floating gardens on plank walks', 'NEW (the real city\'s chinampas)'], ['Z', 'The Ball Court', 'the court, its two hoops; the tunnel under its west wall', 'Technoticlan: THE BALL COURT · XIBALBA'], ['Z', 'The North Causeway' + M, 'the fork from the line over the lake', 'Technoticlan: THE OTHER STAIR · the ley terrace'], ['Z', 'The Pyramid, north', 'the pyramid\'s north side', 'Technoticlan: THE PYRAMID'], ['Z', 'The Lake' + M, 'open water', 'NEW'],
+    ['Z', 'The Garden Islets' + M, 'floating gardens on plank walks', 'NEW (the real city\'s chinampas)'], ['Z', 'The Ball Court', 'the court, its two hoops; the tunnel under its west wall', 'Tenochtitlan: THE BALL COURT · XIBALBA'], ['Z', 'The North Causeway' + M, 'the fork from the line over the lake', 'Tenochtitlan: THE OTHER STAIR · the ley terrace'], ['Z', 'The Pyramid, north', 'the pyramid\'s north side', 'Tenochtitlan: THE PYRAMID'], ['Z', 'The Lake' + M, 'open water', 'NEW'],
     /* row 5 */ ['T', 'The Kiln', 'the kiln and its chimney', 'Babel: THE KILN'], ['T', 'The Tower', 'LANDMARK: four tiers, 28 m, the unfinished top', 'Babel: THE FOUR TIERS · THE UNFINISHED TOP'], ['T', 'The Tower, east', 'the east flight', 'Babel: THE SPIRAL'], ['T', 'The Workers\' Town' + M, 'the brick houses along the street', 'Babel: the brick houses'],
-    ['Z', 'The Causeway', 'the stone causeway over the lake, on the tower\'s axis', 'Technoticlan: THE CAUSEWAY'], ['Z', 'The West Gate' + M, 'where the causeway lands', 'Technoticlan: THE CAUSEWAY'], ['Z', 'The Canal', 'the canal through the city, three bridges, the plaza', 'Technoticlan: THE CANAL'], ['Z', 'The Pyramid', 'LANDMARK: four tiers, 18 m, the great stair', 'Technoticlan: THE PYRAMID'], ['Z', 'The Pyramid, east', 'the back of the pyramid', 'Technoticlan: THE PYRAMID'],
+    ['Z', 'The Causeway', 'the stone causeway over the lake, on the tower\'s axis', 'Tenochtitlan: THE CAUSEWAY'], ['Z', 'The West Gate' + M, 'where the causeway lands', 'Tenochtitlan: THE CAUSEWAY'], ['Z', 'The Canal', 'the canal through the city, three bridges, the plaza', 'Tenochtitlan: THE CANAL'], ['Z', 'The Pyramid', 'LANDMARK: four tiers, 18 m, the great stair', 'Tenochtitlan: THE PYRAMID'], ['Z', 'The Pyramid, east', 'the back of the pyramid', 'Tenochtitlan: THE PYRAMID'],
     /* row 6 */ ['T', 'The Clay Pits', 'pits dug for the brick clay', 'Babel: the clay pits'], ['T', 'The Tower, south-west', 'the first tier\'s corner', 'Babel: THE FOUR TIERS'], ['T', 'The South Face' + M, 'the south flight', 'Babel: THE SPIRAL'], ['T', 'The Barn Door' + M, 'the street\'s end: Room 11\'s scaffold-plank door', 'Babel: the bay door'],
-    ['Z', 'The Reeds' + M, 'the lake\'s west shore', 'NEW'], ['Z', 'The Round Tower' + M, 'the round tower Venus is watched from', 'Technoticlan: the round tower'], ['Z', 'The Portcullis', 'the south causeway to Room 2012\'s gate', 'Technoticlan: the bay door'], ['Z', 'The Pyramid, south', 'the pyramid\'s south side', 'Technoticlan: THE PYRAMID'], ['Z', 'The Lake, south' + M, 'open water', 'NEW'],
+    ['Z', 'The Reeds' + M, 'the lake\'s west shore', 'NEW'], ['Z', 'The Round Tower' + M, 'the round tower Venus is watched from', 'Tenochtitlan: the round tower'], ['Z', 'The Portcullis', 'the south causeway to Room 2012\'s gate', 'Tenochtitlan: the bay door'], ['Z', 'The Pyramid, south', 'the pyramid\'s south side', 'Tenochtitlan: THE PYRAMID'], ['Z', 'The Lake, south' + M, 'open water', 'NEW'],
 ];
 /* the rows are 9 wide; rows 4..6 are written 4 + 5 */
 const plots = PL.map((p, i) => { const x = i % GX, y = Math.floor(i / GX); return { id: 'P' + String(x).padStart(2, '0') + '-' + String(y).padStart(2, '0'), name: p[1], district: DIST[p[0]].name, d: p[0], what: p[2], from: p[3] }; });

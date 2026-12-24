@@ -855,7 +855,7 @@ const CODEX_LORE = {
   'tech ceo': 'Human. A tech founder from the Financial towers of Disaster City. Buys out whatever the enemy builds, breaks their zones and lays off his own assets for a bump.',   // 2026-11-16
   'magician': 'Human. A stage magician from the casino stages of Disaster City. Always has a trick waiting face down, and is never where you swing.',   // 2026-11-16
   'mole man': 'A cryptid from the tunnels of Hollow Earth. Half blind, all claws, and never on the board when you look: he comes up where you are standing.',   // 2026-11-16
-  'quetzalcoatl': 'Divine. The feathered serpent god-king of Technoticlan, in jade, gold and quetzal feathers. His serpent walls the field behind him, and the morning star burns brightest by day.',   // 2026-11-16
+  'quetzalcoatl': 'Divine. The feathered serpent god-king of Tenochtitlan, in jade, gold and quetzal feathers. His serpent walls the field behind him, and the morning star burns brightest by day.',   // 2026-11-16
   'delivery boy': 'Human. A delivery boy from Hero Plaza in Disaster City. Red cap, red polo, hot bag. Thirty minutes or less, and he brings a friend along for the ride.',   // 2026-11-17 THE NEW RACES 2
   'librarian': 'Human. The librarian of the University library in Disaster City. Cardigan, cat-eye glasses, a pencil in the bun. She remembers every spell your team ever checked out, and she will renew one.',   // 2026-11-17 THE NEW RACES 2
   'televangelist': 'Human. A televangelist who preaches from the Vatican Square and on every channel. Purple suit, gold tie, a pompadour that does not move. Every heal near him pays its tithe.',   // 2026-11-17 THE NEW RACES 2

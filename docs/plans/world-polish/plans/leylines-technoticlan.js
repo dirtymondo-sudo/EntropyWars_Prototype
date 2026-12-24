@@ -1,4 +1,4 @@
-/* THREAD 12, LEYLINES: TECHNOTICLAN'S PLAN, laid OVER THE ROOM AS IT STANDS (`underlay`), in the room it shares with Babel.
+/* THREAD 12, LEYLINES: TENOCHTITLAN'S PLAN, laid OVER THE ROOM AS IT STANDS (`underlay`), in the room it shares with Babel.
    APPROVED by mondo 2026-11-20 ("looks good"). Nothing is built from it yet. DATA ONLY (the format: plans/README.md).
        node docs/plans/world-polish/draw-plan.js docs/plans/world-polish/plans/leylines-technoticlan.js
    mondo 2026-11-20: "Tecnoticlan can stay straight bc it's more architecture than dungeon or passageways". So THE CAUSEWAYS STAY
@@ -16,12 +16,12 @@ const cz = 'a city causeway: straight on purpose (mondo 11-20: "Tecnoticlan can 
 module.exports = {
     approved: 'mondo 2026-11-20, shown the plan and its picture in chat: "looks good"',
     zone: 'Leylines', thread: 12, room: 'site_prebuilt_gobekli_ow_babel', underlay: { deep: 6 },
-    title: 'LEYLINES, TECHNOTICLAN: the lake city, THE PLAN over the room as it stands',
+    title: 'LEYLINES, TENOCHTITLAN: the lake city, THE PLAN over the room as it stands',
     build: { frame: 'room', file: 'docs/areas/leylines/districts/Z-room.js (new: the room design, in the room\'s own frame)' },
     mass: 'closed', massHeight: 0,
     tiles: { u: ['the city as it stands today (read from the room)', true, [110, 120, 96], [222, 228, 200]] },
     grid: { w: 84, h: 96, n: 12 }, start: [41, 58],
-    districts: { T: { name: 'Babel (its own plan)', color: '#f2c14e', skip: B }, R: { name: 'the trail (the route kit\'s)', color: '#9a9a9a', skip: R }, Z: { name: 'Technoticlan', color: '#6fb7ff', flat: lake } },
+    districts: { T: { name: 'Babel (its own plan)', color: '#f2c14e', skip: B }, R: { name: 'the trail (the route kit\'s)', color: '#9a9a9a', skip: R }, Z: { name: 'Tenochtitlan', color: '#6fb7ff', flat: lake } },
     plots: [
         [3, 0, 'The Brick Stacks', 'T', 0, 0, { flat: B }], [4, 0, 'The Tower, north-west', 'T', 0, 0, { flat: B }], [5, 0, 'The North Stair', 'T', 0, 0, { flat: B }], [6, 0, 'The Crane', 'T', 0, 0, { flat: B }],
         [3, 1, 'The Kiln', 'T', 0, 0, { flat: B }], [4, 1, 'The Tower', 'T', 0, 0, { flat: B }], [5, 1, 'The Tower, east', 'T', 0, 0, { flat: B }], [6, 1, 'The Workers\' Town', 'T', 0, 0, { flat: B }],

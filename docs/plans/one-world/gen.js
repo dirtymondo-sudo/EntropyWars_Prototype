@@ -61,7 +61,7 @@ const SPREAD = {
   cam: [['cam', 'Castle + Village', -69, -10, 6, 6, 'forest'], ['camN', 'The Snowy Pines', -62, -31, 4, 2, 'snow'], ['camL', 'Looking-Glass Garden', -80, -5, 3, 2, 'forest'], ['camF', 'The Fairy Forest', -57, 0, 2, 3, 'forest'], ['camW', 'The Forest', -70, 9, 4, 2, 'forest']],
   estate: [['estate', 'The Lake', -40, 26, 3, 3, 'farm'], ['estC', 'The Corn Fields', -24, 34, 3, 3, 'farm'], ['estH', 'Haunted House', -54, 28, 3, 3, 'farm'], ['estR', 'The Ranch', -44, 40, 3, 3, 'farm']],
   mtn: [['mtn', 'Mount Olympus', -37, -40, 4, 3, 'snow'], ['mtnP', 'The Snowy Pass', -28, -51, 4, 3, 'snow'], ['mtnK', 'The Ski Lodge', -58, -43, 4, 3, 'snow'], ['shasta', 'Mount Shasta', -12, -45, 4, 5, 'snow']],
-  ley: [['ley', 'Göbekli Tepe', 27, 55, 3, 3, 'ancient'], ['leyY', 'The Ley Line', 33, 56, 9, 1, 'ancient'], ['ley2', 'Babel', 45, 53, 4, 3, 'ancient'], ['leyB', 'Bug Colony', 36, 64, 3, 3, 'ancient'], ['leyZ', 'Technoticlan', 47, 63, 5, 3, 'ancient']],
+  ley: [['ley', 'Göbekli Tepe', 27, 55, 3, 3, 'ancient'], ['leyY', 'The Ley Line', 33, 56, 9, 1, 'ancient'], ['ley2', 'Babel', 45, 53, 4, 3, 'ancient'], ['leyB', 'Bug Colony', 36, 64, 3, 3, 'ancient'], ['leyZ', 'Tenochtitlan', 47, 63, 5, 3, 'ancient']],
 };
 const OVR1 = { ley: [19, 29], leyY: [22, 30], ley2: [31, 29], leyB: [23, 34], leyZ: [28, 34] }; // at K = 1 Leylines' plateau is too short for a straight pull-back
 const SPREAD_TRAILS = { woods: [['woods', 'woodsT'], ['woods', 'woodsG'], ['woods', 'woodsM']], cam: [['cam', 'camN'], ['cam', 'camL'], ['cam', 'camF'], ['cam', 'camW']],
@@ -161,10 +161,10 @@ const DIST = [
   ['Corn', -13.5, 16.4], ['Haunted House', -13.5, 19.6], ['Ranch', -10.4, 17.6],
   ['Circus', 7.5, 23.4], ['Western Town', -2, 29.4], ['the Highway', 6.6, 26.6], ['Area 51', 4, 36.4], ['Giza', 15, 29.6],
   ['the Shore', 13, 4], ['the Harbour', 15.6, 6.6], ['the islet', 18.4, 3.6],
-  ['Göbekli Tepe', 24.5, 30.7], ['Bug Colony', 27.6, 32.4], ['Babel', 25, 35.4], ['Technoticlan', 29.6, 35.4],
+  ['Göbekli Tepe', 24.5, 30.7], ['Bug Colony', 27.6, 32.4], ['Babel', 25, 35.4], ['Tenochtitlan', 29.6, 35.4],
 ];
 const CITIES = [['Disaster City', 6, 3, 'mega'], ['Vatican City', -9, -4.4, 'holy'], ['Came A Lot', -24, -1.4, 'castle'], ['Western Town', -2, 27.6, 'town'],
-  ['North Pole', 2, -26.4, 'town'], ['Babel', 25, 34.4, 'tower'], ['Technoticlan', 29.6, 34.4, 'town']];
+  ['North Pole', 2, -26.4, 'town'], ['Babel', 25, 34.4, 'tower'], ['Tenochtitlan', 29.6, 34.4, 'town']];
 const LAND = [[-32, -14], [-22, -23], [-15, -27.4], [-6, -27.6], [-2, -29], [0, -27.8], [1.6, -29.8], [3.4, -28.4], [5.4, -29.2], [6.2, -27], [7, -25], [8.4, -23.6], [9.6, -21], [8.6, -17], [8, -14], [11, -12.6], [14, -9], [14.8, -6.6], [16.2, -5.4], [15, -4], [15.8, -1.6], [14.6, 1], [15.4, 3.2], [14.4, 6], [14.6, 12], [16.4, 13.4], [18, 15], [17.2, 18.6], [18.6, 22], [20, 27], [23, 27.2], [26, 28.4], [33, 28.4], [35.6, 32], [34.6, 38.6], [31, 40.4], [28, 40], [25, 38.6], [23, 40.6], [21, 38.4], [17, 39.8], [14, 38.6], [11, 41], [8, 40.6], [5, 42], [2, 40.4], [-2, 39], [-5, 36.4], [-8, 35.2], [-10, 32], [-14, 30], [-16, 26], [-20, 23.6], [-22, 20], [-26, 12], [-28.6, 10.6], [-30, 7], [-29.4, 4.4], [-33, 3], [-34.6, -1.4], [-32.6, -4.2], [-34, -7], [-33.4, -10.4]];
 // ── the plot grid: band cells, the land mask ──
 const ROUTES = ROUTE_SPEC.map(([id, nm, A, B, vias, txt]) => [id, nm, routePts(A, B, vias), txt]);
@@ -464,13 +464,13 @@ function zoneTrails() { let s = ''; for (const pts of TRAILPTS) { const d = 'M' 
 function compass() { return `<g transform="translate(${W - 50},${H - 60})"><circle r="24" fill="#0b0f16" stroke="#fff"/><path d="M0,-18L5,0L0,18L-5,0Z" fill="#fff"/><text y="-28" text-anchor="middle" font-size="10" class="lbl" fill="#fff">N</text></g>`; }
 function scaleBar() { return `<g transform="translate(30,${H - 30})"><rect width="${10 * S}" height="5" fill="#fff"/><text y="-6" font-size="9" fill="#fff" class="dl">10 PLOTS · 120 SQUARES · 420 M</text></g>`; }
 const BIG = [['THE MOUNTAINS', -11, -13.2], ['NORTH POLE', 2, -23.2], ['DISASTER HILLS', 6.5, -1.5], ['DISASTER CITY', 6, 4.8], ['THE VATICAN', -9, -2.6], ['THE COLOSSEUM', -9.5, -10.6], ['CAME A LOT KINGDOM', -24, 4.9], ['THE WOODS', -11, 8.9], ['THE ESTATE', -12, 21.9], ['THE DESERT', 7.5, 29.6], ['THE BEACH', 16, 1.2], ['LEYLINES', 27.5, 37.9], ['ANTARCTICA', 3, 52.9], ['STONEHENGE', -27.4, -10.1]];
-{ const gone = new Set(['Snowy Pass', 'Ski Lodge', 'Olympus', 'Shasta', 'Fairy Forest', 'the Castle', 'Snowy Pines', 'the Village', 'Corn', 'Haunted House', 'Ranch', 'Göbekli Tepe', 'Bug Colony', 'Babel', 'Technoticlan']);
+{ const gone = new Set(['Snowy Pass', 'Ski Lodge', 'Olympus', 'Shasta', 'Fairy Forest', 'the Castle', 'Snowy Pines', 'the Village', 'Corn', 'Haunted House', 'Ranch', 'Göbekli Tepe', 'Bug Colony', 'Babel', 'Tenochtitlan']);
   for (let i = DIST.length - 1; i >= 0; i--) if (gone.has(DIST[i][0])) DIST.splice(i, 1);
   for (const id in DNAME) { const z = ZB(id); if (z.plots) { const m = z.plots[Math.floor(z.plots.length / 2)]; DIST.push([DNAME[id], m[1] + .5, m[2] + 1.6, true]); continue; } DIST.push([DNAME[id], z.x + z.w / 2, z.y + z.h + .9, true]); }
   const goneB = new Set(['THE MOUNTAINS', 'CAME A LOT KINGDOM', 'THE WOODS', 'THE ESTATE', 'LEYLINES']);
   for (let i = BIG.length - 1; i >= 0; i--) if (goneB.has(BIG[i][0])) BIG.splice(i, 1);
   for (const [t, x, y] of [['THE MOUNTAINS', -47, -48], ['CAME A LOT KINGDOM', -66, -12], ['THE WOODS', -46, -4], ['THE ESTATE', -40, 33.5], ['LEYLINES', 38, 51]]) BIG.push([t, ...F(x, y), true]);
-  for (let i = CITIES.length - 1; i >= 0; i--) if (['Babel', 'Technoticlan'].includes(CITIES[i][0])) CITIES.splice(i, 1); }
+  for (let i = CITIES.length - 1; i >= 0; i--) if (['Babel', 'Tenochtitlan'].includes(CITIES[i][0])) CITIES.splice(i, 1); }
 const ISLBL = [['VOLCANO ISLAND', 25, -20], ['BERMUDA TRIANGLE', 37, -1], ['PIRATES’ COVE', -28.5, 35], ['THE FROZEN SEA', 2, -31]];
 
 // SHEET A: THE LAND (geography only: terrain, water, relief; no rooms, no roads)
@@ -574,7 +574,7 @@ if (K === 1) { // v13: the walks meet the new plot paths: the wells come down at
   UGWALK.push(['sewH', [-7, 2]]); }
 // v13 LOOPS: a secret walk, an outfall walk, and a late-game ride [a, b, name, kind]
 const UGLOOP = K === 1 ? [['cat', 'cavH', 'the Bone Passage (secret)', 'secret'], ['sewW', 'deepS', 'the Outfall', 'walk'], ['sewR', 'dS', 'the Freight Line (late game)', 'late']] : [];
-const UGRIDE = [['dP', 'dC', 'U1 Maglev'], ['dC', 'dR', 'the tube'], ['dR', 'dK', 'the tube'], ['dK', 'dS', 'the tube'], ['dS', 'dP', 'the tube'], ['cavH', 'leyZ', 'the deep road to Technoticlan'], ['deepS', 'deepA', 'the sub'], ['deepA', 'deepT', 'the sub']];
+const UGRIDE = [['dP', 'dC', 'U1 Maglev'], ['dC', 'dR', 'the tube'], ['dR', 'dK', 'the tube'], ['dK', 'dS', 'the tube'], ['dS', 'dP', 'the tube'], ['cavH', 'leyZ', 'the deep road to Tenochtitlan'], ['deepS', 'deepA', 'the sub'], ['deepA', 'deepT', 'the sub']];
 // ways down from the surface [x, y, text]
 const UGWAYS = [[-48.5, -24.6, 'Lemuria adit ↑ the Redwood Trail'], [-39.5, 27.6, 'wells ↑ the Estate'], [-30.5, 12, 'tunnel way ↑ Dead Man’s Cave'], [-35, -15.5, 'stairs ↑ the Vatican'],
   [-10, -45.5, 'lift ↑ Shasta'], [-6, 63, 'hangar lift ↑ Area 51'], [-43, 41, 'barn hatch ↑ the Ranch'], [-56, -28, 'quarry shaft ↑ Stonehenge'], [-8, 87.5, 'Polar Opening ↑ Antarctica'], [24, 3, 'Dutchman’s hold ↑ the Harbour'], [59, -4, 'the vortex ↑ the Triangle']];
@@ -819,7 +819,7 @@ function plotsExtract() {
     mtn: ['mountains', 'The Mountains', 'Mount Olympus', 'moves', MT, ['Mount Olympus']], mtnP: ['mountains', 'The Mountains', 'The Snowy Pass', 'moves', MT, ['The Snowy Pass']],
     mtnK: ['mountains', 'The Mountains', 'The Ski Lodge', 'moves', MT, ['The Ski Lodge + slopes']], shasta: ['mountains', 'The Mountains', 'Mount Shasta', 'moves', MT, ['Mount Shasta']],
     ley: ['ley', 'Leylines', 'Göbekli Tepe', 'moves', LY, ['G']], leyY: ['ley', 'Leylines', 'The Ley Line', 'moves', LY, ['Y']], ley2: ['ley', 'Leylines', 'Babel', 'moves', LY, ['T']],
-    leyB: ['ley', 'Leylines', 'Bug Colony', 'moves', LY, ['B']], leyZ: ['ley', 'Leylines', 'Technoticlan', 'moves', LY, ['Z']],
+    leyB: ['ley', 'Leylines', 'Bug Colony', 'moves', LY, ['B']], leyZ: ['ley', 'Leylines', 'Tenochtitlan', 'moves', LY, ['Z']],
   };
   const SW = 'site_prebuilt_downtown_underworld', CV = 'site_prebuilt_hollow_earth_cavern', DB = 'site_prebuilt_dumb_base', DP = 'site_prebuilt_atlantis_deep', HL = 'site_prebuilt_hell_plots';
   const UMETA = {

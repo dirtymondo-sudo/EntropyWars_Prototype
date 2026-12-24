@@ -2,7 +2,7 @@
 /* bake-leylines.js — LEYLINES ON PLOTS (2026-11-16, the Leylines zone thread, second side; mondo's order of that day: the zones still on old
    handmade rooms go on plots as a full REDESIGN, docs/plans/ZONE_THREAD_BRIEF.md). One room, 9 x 7 plots of 12 x 12 squares (378 x 294 m), six
    districts on ONE dead-straight glowing line: G GOBEKLI TEPE (9 plots), B BUG COLONY (9, new), S STONEHENGE (9), Y THE LEY LINE (9),
-   T BABEL (12), Z TECHNOTICLAN (15, an island city in a lake).
+   T BABEL (12), Z TENOCHTITLAN (15, an island city in a lake).
    Reads docs/areas/leylines/layout.json (written by docs/plans/world-zones/draw-leylines.js: every plot's name + district, the 108 x 84 square
    map, the landmarks' ANCHORS) and writes the room `site_prebuilt_gobekli_ancient` into data.js between LEYLINES63-BEGIN / LEYLINES63-END.
    `node bake-leylines.js` writes; `--dry-run` prints the counts. Never hand-edit between the markers: edit this tool, the layout or a district
@@ -32,7 +32,7 @@ const setRect = (x0, y0, x1, y1, ch) => { for (let y = y0; y < y1; y++) for (let
 const mkRnd = s => { let v = s >>> 0; return () => { v = (v * 1664525 + 1013904223) >>> 0; return v / 4294967296; }; };
 
 /* ── THE HEIGHTS (terrain.slope.cells: four corner heights a square, in cm): the plain rolls a little; the tell, the anthill, the barrows and
-   the Sentinel's knoll are real hills you walk over; the line's row, Babel and Technoticlan are dead flat (their height is built: tiers).
+   the Sentinel's knoll are real hills you walk over; the line's row, Babel and Tenochtitlan are dead flat (their height is built: tiers).
    A district file may add its own bumps: exports.hills = [{ x, y (squares), r, h, flat }] (flat = the radius of a level top). ── */
 const sm = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
 const HILLS = [{ x: A.mound.x, y: A.mound.y, r: A.mound.foot, flat: A.mound.flat, h: A.mound.h }, { x: A.anthill.x, y: A.anthill.y, r: A.anthill.r, flat: 1.2, h: A.anthill.h },
@@ -116,7 +116,7 @@ const tree = (sx, sy, kind, h, r) => { spot(sx, sy, 'tree'); if (!'gdsmTFr'.incl
 const native = (race, sx, sy, face, say) => { spot(sx, sy, race); if (cell[sy][sx] === 'G') errs.push(race + ' stands on the line'); const n = { x: cx(sx), z: cz(sy), face: face || 0, race }; if (say) n.say = say; npc.push(n); };
 
 /* ══ THE DISTRICT FILES ══ docs/areas/leylines/districts/<LETTER>.js: G Gobekli Tepe · B Bug Colony · S Stonehenge · Y The Ley Line · T Babel ·
-   Z Technoticlan. A file may export any of these stages, each called with that district's own ctx (the helpers above + its own dice):
+   Z Tenochtitlan. A file may export any of these stages, each called with that district's own ctx (the helpers above + its own dice):
      plan(ctx)    change the square map (ctx.setRect: ground letters; the paint and the lake follow)
      build(ctx)   terrain rows: tiers, stairs, buildings, drawn pieces (ctx.feat / tier / stair / building / look)
      paint(ctx)   round or slanting ground paint (ctx.stamp, THE PAINT AT HALF SQUARES below)
@@ -222,9 +222,9 @@ const ATMOS = AIR.length ? " atmos: " + J({ kind: 'dust', color: 0xe8d8b8, n: 60
      THE LINE   (G + Y) -> site_prebuilt_gobekli_ow_line, world 19..30 x 29..31, 18 plots: Göbekli Tepe and the Ley Line west of it, twelve plots west
                            to east (the straight-row limit). The robbers' tunnel to Giza (link gobekli_giza) is on its west wall where the line's row meets it.
      BABEL      (T + Z) -> site_prebuilt_gobekli_ow_babel, world 28..34 x 29..36, 29 plots: Babel east of the line's East Mouth, the wild link L16 (two plots:
-                           rule 4, this tool lays them, THE TRAIL BELOW BABEL) down to Technoticlan on its lake.
+                           rule 4, this tool lays them, THE TRAIL BELOW BABEL) down to Tenochtitlan on its lake.
      BUG COLONY (B)     -> site_prebuilt_gobekli_ow_bugs, written by THE ROUTE KIT (`node bake-route.js L14`, docs/areas/routes/L14.json): the wild links L14
-                           (from Göbekli's Dry Slope) and L15 (on to Technoticlan) with the district between them. This tool stands its nine plots and hands
+                           (from Göbekli's Dry Slope) and L15 (on to Tenochtitlan) with the district between them. This tool stands its nine plots and hands
                            them over (`--export ow_bugs <file>`), at half squares of paint (the kit reads `paintHalf`).
      STONEHENGE (S)     -> site_prebuilt_gobekli_ow_henge, world -31..-29 x -9..-7, alone on the plain north-west (its way on is route R12, the Stone Path,
                            BUILD_PLAN phase 4.1; until then Room 56's frame is the way in).
@@ -277,7 +277,7 @@ const STAND = [
           { plot: 'P00-02', side: 'W', along: 7, id: 'ow_v_19_31', room: 'site_ow_r11', open: 11, label: 'THE DELTA CAUSEWAY', sub: 'WEST OVER THE REED FLATS · TO GIZA', desc: 'A dirt road runs west off the tell over the reed flats to the pyramids.' },
           { plot: 'P02-02', side: 'S', along: 6, id: 'ow_h_21_32', room: R_BUGS, open: 5, label: 'THE TRAIL · BUG COLONY', sub: 'THE DRY SLOPE · THE FOOTPATH SOUTH', desc: 'A footpath goes off the slope south into the dry scrub.' },
       ] },
-    { id: R_BABEL, part: 'ow_babel', label: 'LEYLINES · BABEL + TECHNOTICLAN', sub: 'THE TOWER · THE TRAIL · THE CITY ON THE LAKE · 29 PLOTS', letters: ['T', 'Z'], lines: OLD.babel.l.concat(OLD.temple.l),
+    { id: R_BABEL, part: 'ow_babel', label: 'LEYLINES · BABEL + TENOCHTITLAN', sub: 'THE TOWER · THE TRAIL · THE CITY ON THE LAKE · 29 PLOTS', letters: ['T', 'Z'], lines: OLD.babel.l.concat(OLD.temple.l),
       list: v13('T').concat(v13('Z')).concat(L16.plots.map((p, i) => ({ wx: p[0], wy: p[1], name: 'The trail', district: 'R', level: 0, link: 'L16', li: i }))),
       parti: 'A tower that stopped going up, with its kilns and its workers\' town, and a footpath south from its foot to a city on a lake: causeways, a canal, a pyramid.',
       spawn: { seam: 'ow_v_31_30', face: 90 },
@@ -315,7 +315,7 @@ STAND.forEach(S => {
     CELLS.forEach(q => { if (!q.ghost) return; for (let ly = 0; ly < N; ly++) for (let lx = 0; lx < N; lx++) c2[q.r * N + ly][q.c * N + lx] = cell[q.home.y * N + ly][q.home.x * N + lx]; });
     const propsOut = R.props.slice(), featsOut = R.features.slice(), names = R.names.slice();
     /* ── THE TRAIL BELOW BABEL (the wild link L16, two plots of farmland: rule 4, the district's tool lays them): a footpath two squares wide that
-       wanders a little down the plot's middle from Babel's south foot to Technoticlan's north shore, a place beside it on each plot (ow-places.js:
+       wanders a little down the plot's middle from Babel's south foot to Tenochtitlan's north shore, a place beside it on each plot (ow-places.js:
        the names are ideas of Claude's, plain, no role), a cairn, a trail sign at each end ── */
     const newPlots = R.order.filter(e => e.isNew && e.link === 'L16');   // (a new plot of a designed room is the design's)
     newPlots.forEach((e, i) => { const x0 = e.col * N, y0 = e.row * N, sg = i % 2 ? 1 : -1;
@@ -350,7 +350,7 @@ STAND.forEach(S => {
     const PW = 2 * Wn, paint2 = new Uint8Array(PW * 2 * Dn);
     CELLS.forEach(q => { for (let j = 0; j < FW_N; j++) for (let i = 0; i < FW_N; i++) { const o = (q.r * FW_N + j) * PW + q.c * FW_N + i;
         paint2[o] = q.home ? paint[(q.home.y * FW_N + j) * FW + q.home.x * FW_N + i] : (q.e && q.e.isNew) ? (c2[q.r * N + (j >> 1)][q.c * N + (i >> 1)] === 'p' ? PAINT.p : 0) : (SCEN[q.g.kit] || 0); } });
-    /* ── THE LAKE: Technoticlan's water rows are the mover's (each stays with its plot); nothing to lay again ── */
+    /* ── THE LAKE: Tenochtitlan's water rows are the mover's (each stays with its plot); nothing to lay again ── */
     /* ── the open ground: every square of the room's own plots (the scenery cells and the drawn cells are ground nobody walks) ── */
     /* ── THE ROOM DESIGN (S.design, 2026-11-20, world polish thread 12): the plan's squares and levels on the designed squares (S.design.x0..x1, on the
        district's own plots and its new ones). An OPEN square of the plan is walked: flat at its own level, a ramp square climbing one level over two squares;
