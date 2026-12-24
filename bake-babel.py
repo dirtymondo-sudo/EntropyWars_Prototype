@@ -354,6 +354,7 @@ def stack():
     return g
 
 # ---------------------------------------------------------------- the files
+LIT = ('glow', 'fire')
 SHEETS, PRE, GAMMA = '', 'babel', {'dark': .7, 'glow': 1, 'fire': 1, 'trim': .6}      # the sheets are dark ones: this model's copies are lifted, like the drawn parts' `gain`
 def png(im): b = io.BytesIO(); im.save(b, 'PNG'); return b.getvalue()
 def write(path, g, half, y0, y1, extra=None):
@@ -375,13 +376,13 @@ def write(path, g, half, y0, y1, extra=None):
             acc.append(d); at[key] = len(acc) - 1
         acc.append({'bufferView': view(i.tobytes(), 34963), 'componentType': 5123 if i.dtype == np.uint16 else 5125, 'count': len(i), 'type': 'SCALAR'})
         meshes.append({'name': name + '_' + mn, 'primitives': [{'attributes': at, 'indices': len(acc) - 1, 'material': k}]}); nodes.append({'mesh': k, 'name': name + '_' + mn})
-        if pic is None: sh, _, c = MATS[mn]; pic = Image.open(os.path.join(SHEETS, sh + '.png')).convert('RGB') if sh else Image.new('RGB', (8, 8), (255, 255, 255))
+        if pic is None: sh, _, c = MATS[mn]; pic = sh() if callable(sh) else Image.open(os.path.join(SHEETS, sh + '.png')).convert('RGB') if sh else Image.new('RGB', (8, 8), (255, 255, 255))
         else: c = 0xffffff
         if c != 0xffffff: pic = Image.fromarray(np.uint8(255 * np.minimum(1, 1.12 * (np.asarray(pic.convert('RGB')) / 255) ** GAMMA.get(mn, .74)) * (np.array([c >> 16 & 255, c >> 8 & 255, c & 255]) / 255)))   # (the game draws a prop's sheet as it comes, never the material's colour: the tint goes into this model's own small copy)
-        imgs.append({'bufferView': view(png(pic)), 'mimeType': 'image/png', 'name': PRE + '_' + mn}); tex.append({'sampler': 0, 'source': k}); lit = mn in ('glow', 'fire', 'cloud')
+        imgs.append({'bufferView': view(png(pic)), 'mimeType': 'image/png', 'name': PRE + '_' + mn}); tex.append({'sampler': 0, 'source': k}); lit = mn in LIT or mn == 'cloud'
         m = {'name': 'ew_' + PRE + '_' + mn, 'pbrMetallicRoughness': {'baseColorTexture': {'index': k}, 'metallicFactor': 0, 'roughnessFactor': 1}}
         if lit: m.update(emissiveTexture={'index': k}, emissiveFactor=[1, 1, 1] if mn == 'cloud' else [1, 1, 1])
-        if mn == 'cloud': m.update(alphaMode='BLEND', name='ewcloud_babel')
+        if mn == 'cloud': m.update(alphaMode='BLEND', name='ewcloud_' + PRE)
         mats.append(m)
     j = {'asset': {'version': '2.0', 'generator': 'Entropy Wars bake-%s.py' % PRE}, 'scene': 0, 'scenes': [{'nodes': list(range(len(nodes)))}], 'nodes': nodes, 'meshes': meshes, 'materials': mats, 'textures': tex, 'images': imgs, 'samplers': [{'magFilter': 9728, 'minFilter': 9987}], 'accessors': acc, 'bufferViews': views, 'buffers': [{'byteLength': 0}]}
     while len(b) % 4: b.append(0)

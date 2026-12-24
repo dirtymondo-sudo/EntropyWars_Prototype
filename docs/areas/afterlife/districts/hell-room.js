@@ -68,6 +68,7 @@ exports.build = R => {
             if (two && (a * 5 + b) % 3 && (a + b) % 4 < 2) { const [lx, lz] = at(2); LIT.push([lx, h0 + 3.5, lz, 1]); } b += two ? 2 : 1; } });
     /* over the two doors in the rock: the passage's end is walled above the leaf */
     box(21, 19.6, -83.7, 7, TOP - 19.6, 0.5, 'block', { under: true }); box(-83.7, 19.6, gx(6), 0.5, TOP - 19.6, 7, 'block', { under: true });
+    box(21, 17.35, -83.7, 7, 2.35, 0.5, 'block', { under: true }); [18.575, 23.425].forEach(x => box(x, 14, -83.7, 2.15, 3.5, 0.5, 'block'));   // (and round the Warm Wall's leaf: no sky beside it)
     /* the corners of the rock: a post on every corner that stands out */
     for (let j = 1; j < N; j++) for (let i = 1; i < N; i++) { const q = [[i - 1, j - 1], [i, j - 1], [i - 1, j], [i, j]], r = q.filter(k => rock(...k)), o = q.filter(k => !rock(...k) && !stair(...k)); if (!r.length || !o.length || r.length === 3 || (r.length === 2 && (r[0][0] === r[1][0] || r[0][1] === r[1][1]))) continue;
         const b = Math.min(...o.map(k => base(...k))); box(gx(i), b, gx(j), 1.9, TOP - b + 0.3, 1.9, 'block'); }
