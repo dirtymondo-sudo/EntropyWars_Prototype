@@ -79,7 +79,7 @@ tier(Q.hill, T1); tier(Q.upper, T2);
 const flight = (q, up, h0, h1) => { const x = r2((g(q[0]) + g(q[2])) / 2), zf = up === 'N' ? g(q[3]) : g(q[1]), zh = up === 'N' ? g(q[1]) - 0.4 : g(q[3]) + 0.4;
     feat({ k: 'ramp', x0: x, z0: zf, x1: x, z1: r2(zh), w: (q[2] - q[0]) * C, h0, h1, stairs: true, model: 'stone', edge: 0.2, key: 'cobblestone', side: 'castle_wall', runner: { color: 0xa01e2c } }); };   // (its own sheets: a keyless flight wears the path under the shell's GREEN floor colour; the royal runner up the middle)
 flight(Q.grandStair, 'N', 0, T1); flight(Q.upperStair, 'N', T1, T2); flight(Q.backStair, 'S', 0, T2);
-const rail = (x0, z0, x1, z1, y) => feat({ k: 'rail', x0: r2(x0), z0: r2(z0), x1: r2(x1), z1: r2(z1), y, model: 'parapet' });
+const RAILS = []; const rail = (x0, z0, x1, z1, y) => (RAILS.push([x0, z0, x1, z1, y]), 0) || feat({ k: 'rail', x0: r2(x0), z0: r2(z0), x1: r2(x1), z1: r2(z1), y, model: 'parapet' });
 /* a step's four edges, `gapN` / `gapS` = the squares a stair leaves open on its north / south edge */
 function parapets(q, y, gapN, gapS) { const x0 = g(q[0]) + 0.35, x1 = g(q[2]) - 0.35, z0 = g(q[1]) + 0.35, z1 = g(q[3]) - 0.35;
     rail(x0, z0, x0, z1, y); rail(x1, z0, x1, z1, y);
@@ -91,11 +91,11 @@ parapets(Q.upper, T2, [Q.backStair[0], Q.backStair[2]], [Q.upperStair[0], Q.uppe
    and its look as an `arch` parts list. Frame of a parts list: the building's middle, x along the front, +z out of the front, y up from
    the ground under it (a texbuilding and an arch row with no `y` both stand on their own ground: the step of the hill they are on). ── */
 const G_TALL = 'urban:GlassWindowTall1a', SLATE = 'urban:MetalRoofTiles1a', WOODD = 'wood';
-const STONE2 = 0xaeaaa6, STONE3 = 0xd8d2c6, BLUE = 0x4a5c8c, BANNER = 0xb02c36, GOLD = 0xd8b050;   // the kit's own palette (sheet().tower); a district file names its own colours
+const STONE2 = 0xb8b0a4, STONE3 = 0xfff6e4, BLUE = 0x4a6cb8, BANNER = 0xb02c36, GOLD = 0xd8b050;   // the kit's own palette (sheet().tower); a district file names its own colours
 const ROT = { S: 0, W: 90, N: 180, E: 270 };
 function sheet() {
     const P = [];
-    const add = (o, key, tint, x) => { if (key) o.key = key; if (tint != null) o.tint = tint; if (x) Object.assign(o, x); if (/GlassWindow/.test(key || '') && o.glow == null) o.glow = 0.35; P.push(o); return o; };
+    const add = (o, key, tint, x) => { if (key) o.key = key; if (tint != null) o.tint = tint; if (x) Object.assign(o, x); if (/GlassWindow/.test(key || '') && o.glow == null) o.glow = 0.35; if (key === WALL) { if (o.gain == null) o.gain = 2.55; if (o.uv == null) o.uv = 2.8; } if (key === SLATE && o.gain == null) o.gain = 1.5; P.push(o); return o; };
     return { P,
         box: (x, y, z, w, h, d, key, tint, o) => add({ s: 'box', p: [x, y, z], size: [w, h, d] }, key, tint, o),
         cyl: (x, y, z, r, h, key, tint, o) => add({ s: 'cyl', p: [x, y, z], r, h }, key, tint, o),
@@ -111,13 +111,22 @@ function sheet() {
         crown(w, d, y, key, tint) { for (const s of [-1, 1]) { const nx = Math.floor(w / 2), nz = Math.floor(d / 2);
             add({ s: 'box', p: [-w / 2 + 0.55, y, s * (d / 2 - 0.25)], size: [1.1, 1.0, 0.5], n: nx, step: [w / nx, 0, 0] }, key, tint);
             add({ s: 'box', p: [s * (w / 2 - 0.25), y, -d / 2 + 0.55], size: [0.5, 1.0, 1.1], n: nz, step: [0, 0, d / nz] }, key, tint); } },
+        /* A LANCET WINDOW: a stone bay proud of the wall with a pointed opening, the lit glass behind it. n = the wall it is on: f b l r */
+        lancet(x, y, z, n, w, h, o) { o = o || {}; const ry = { f: 0, r: 270, b: 180, l: 90 }[n], ex = n === 'r' ? 1 : n === 'l' ? -1 : 0, ez = n === 'f' ? 1 : n === 'b' ? -1 : 0, fr = o.fr || 0.45, rise = o.rise || w * 0.8, W2 = w + 2 * fr, H = h + 0.35;
+            add({ s: 'box', p: [x + ex * 0.06, y + 0.1, z + ez * 0.06], size: ex ? [0.12, h - 0.1, w + 0.1] : [w + 0.1, h - 0.1, 0.12] }, G_TALL + '-Glow', o.tint != null ? o.tint : 0xffd98a, { glow: o.glow || 0.9, win: 'keep', uv: [w > 2 ? 1.75 : 1.2, 2.4] });
+            add({ s: 'archw', p: [x + ex * 0.2, y, z + ez * 0.2], size: [W2, H, 0.5], hole: [w, h - rise, 0], rise, seg: 6, ry, faces: 'f', rim: [0.18, 0.14], tintRim: STONE3 }, WALL, o.stone != null ? o.stone : STONE3);
+            add({ s: 'box', p: [x + ex * 0.36, y - 0.3, z + ez * 0.36], size: ex ? [0.85, 0.35, W2 + 0.3] : [W2 + 0.3, 0.35, 0.85] }, WALL, STONE2, { under: true });
+            if (w > 1.2) for (let i = 1; i < Math.round(w / 0.9); i++) { const t = -w / 2 + i * w / Math.round(w / 0.9); add({ s: 'box', p: [x + ex * 0.2 + (ez ? t : 0), y, z + ez * 0.2 + (ex ? t : 0)], size: [0.13, h - 0.25 - rise * Math.pow(Math.abs(2 * t / w), 2), 0.13] }, WALL, STONE3); } },
         banner(x, y, z, w, h) { royalBanner(x, y, z, w, h, 1).forEach(p => P.push(p)); },
         /* a round tower: the shaft from y0, lit slits round it, a corbelled gallery under the eaves, the blue cone, a gilt finial, the flag */
         tower(x, z, r, y0, h, ch, tint) { const top = y0 + h;
             add({ s: 'cyl', p: [x, y0, z], r, h, seg: 16 }, WALL, tint);
             add({ s: 'cyl', p: [x, top - 1.8, z], r: r + 0.5, h: 1.8, seg: 16 }, WALL, STONE3);
             add({ s: 'cyl', p: [x, top - 2.3, z], r: r + 0.25, h: 0.5, seg: 16 }, WALL, STONE2);
-            for (let y = y0 + 6; y < top - 5; y += 7) add({ s: 'box', p: [x, y, z], size: [0.6, 2.4, 0.12], ring: { n: 4, r: r + 0.03, a0: 45 }, glow: 0.6 }, G_TALL, 0xf0d890);
+            for (let y = y0 + 6; y < top - 5; y += 7) { add({ s: 'box', p: [x, y, z], size: [0.6, 2.4, 0.12], ring: { n: 4, r: r + 0.03, a0: 45 }, glow: 0.9, win: 'keep' }, G_TALL + '-Glow', 0xffd98a); add({ s: 'archw', p: [x, y - 0.2, z], size: [1.3, 3.0, 0.4], hole: [0.6, 2.0, 0], rise: 0.55, seg: 4, faces: 'f', ring: { n: 4, r: r + 0.05, a0: 45 } }, WALL, STONE3); }
+            for (let y = y0 + 9.5; y < top - 4; y += 10.5) add({ s: 'cyl', p: [x, y, z], r: r + 0.16, h: 0.4, seg: 16 }, WALL, STONE3);
+            add({ s: 'cyl', p: [x, y0, z], r: r + 0.35, h: 1.4, seg: 16, r2: r + 0.12 }, WALL, STONE2);
+            add({ s: 'box', p: [x, top - 3.0, z], size: [0.5, 0.75, 0.7], ring: { n: Math.round(r * 5), r: r + 0.2, a0: 0 } }, WALL, STONE2);
             add({ s: 'cyl', p: [x, top - 0.3, z], r: r + 1.0, h: 0.3, seg: 16, roof: true }, WOODD, 0x4a3626);   // the eave's underside: the cone sits ON the tower (mondo: "roofs don't connect")
             add({ s: 'cyl', p: [x, top, z], r: r + 1.0, h: ch, seg: 16, r2: 0, roof: true }, SLATE, BLUE);
             add({ s: 'cyl', p: [x, top + ch - 0.5, z], r: 0.3, h: 1.3, seg: 8, r2: 0, roof: true }, null, GOLD);
@@ -165,7 +174,7 @@ const solid = (id, p, side, storeys) => feat({ k: 'texbuilding', id: 'cam:' + id
 const ORDER = ['K', 'T', 'L', 'F', 'N', 'W'];
 const DISTRICTS = ORDER.map(k => { const m = require(path.join(REPO, 'docs/areas/camelot/districts', k + '.js')); m._cmFile = k; return m; });
 const count = {};
-const ctx = { PLAN, Q, C, N, W, T1, T2, MX, WALL, r2, J, g, gx, gc, mid, F, props, doors, npc, marks, arch, count, feat, raw, note, sheet, building: kq, solid, inside, flushArch, say, old: { ward: OLD } };
+const ctx = { RAILS, PLAN, Q, C, N, W, T1, T2, MX, WALL, r2, J, g, gx, gc, mid, F, props, doors, npc, marks, arch, count, feat, raw, note, sheet, building: kq, solid, inside, flushArch, say, old: { ward: OLD } };
 const run = (stage, ids) => DISTRICTS.forEach(m => { if ((!ids || ids.indexOf(m._cmFile) >= 0) && typeof m[stage] === 'function') m[stage](ctx); });
 run('first');
 /* the two links that end on the castle's ground (DOOR_HQ.links rows; data.js carries them by hand, printed below) */
@@ -235,7 +244,7 @@ function townSide(id, horiz, fix, c0, c1, along, gi, out, front) {
             feat({ k: 'bridge', x0: r2(q0[0] + (horiz ? e : 0) + fx), z0: r2(q0[1] + (horiz ? 0 : e) + fz), x1: r2(q1[0] - (horiz ? e : 0) + fx), z1: r2(q1[1] - (horiz ? 0 : e) + fz), w: 0.5, y: TOPT + 1.8, thick: 4.0, plain: true, rails: false, key: WALL, id: 'town_gate_' + gid + '_front' });
             townArch.roof('gable', mid[0], TOPT + 4.4, mid[1], 7.4, 2.8, 4.6, SLATE_T, 0xa84a3c, { keyEnd: 'wood_planks', tintEnd: 0xb89468, ry: horiz ? 0 : 90 });
             for (const s of [-1, 1]) townArch.box(mid[0] + (horiz ? s * 3.3 : 0), TOPT + 2.4, mid[1] + (horiz ? 0 : s * 3.3), horiz ? 0.3 : 4.4, 2.0, horiz ? 4.4 : 0.3, 'wood', 0x6a4a30);
-            for (const n of [A, B]) { const p = pt(n.a); townArch.cyl(p[0], TOPT + 1.1, p[1], 0.22, 3.0, 'wood', 0x6a4a30, { seg: 8, cap: false, ring: { n: 6, r: 3.0 } }); townArch.cyl(p[0], TOPT + 4.1, p[1], 4.2, 5.4, SLATE_T, 0x5a6c96, { seg: 14, r2: 0, roof: true }); }
+            for (const n of [A, B]) { const p = pt(n.a); townHead(p[0], p[1], 3.5); }
             continue; }
         const a0 = A.a + dir * (A.corner ? 4.85 : 2.5) / C, a1 = B.a - dir * (B.corner ? 4.85 : 2.5) / C, p0 = pt(a0), p1 = pt(a1), tw = n => { const p = pt(n.a); return { x: p[0], z: p[1], r: n.corner ? 5.25 : 3.5 }; };
         const o = { id: 'town_' + id + '_' + i, x0: p0[0], z0: p0[1], x1: p1[0], z1: p1[1], t: 3.5, top: TOPT, out, key: WALL, towers: [tw(A), tw(B)] }; if (A.corner) o.pull0 = 1.2; if (B.corner) o.pull1 = 1.2;
@@ -247,6 +256,11 @@ function townSide(id, horiz, fix, c0, c1, along, gi, out, front) {
           for (let ci = 0; ci + 1 < cuts.length; ci += 2) { const c0 = pt(cuts[ci]), c1 = pt(cuts[ci + 1]); if (Math.abs(cuts[ci + 1] - cuts[ci]) < 0.2) continue;
               feat({ k: 'rail', x0: r2(c0[0] + (horiz ? 0 : ins)), z0: r2(c0[1] + (horiz ? ins : 0)), x1: r2(c1[0] + (horiz ? 0 : ins)), z1: r2(c1[1] + (horiz ? ins : 0)), y: TOPT, model: 'parapet' }); } } }
 }
+function townHead(x, z, r) { const y = TOPT; townArch.box(x, y, z, 0.95, 2.6, 0.8, WALL, 0xf0e6d4, { ring: { n: 6, r: r - 0.45, a0: 30 } });
+    townArch.cyl(x, y + 2.5, z, r + 0.15, 2.4, WALL, 0xfaf0de, { seg: 16, ri: r - 0.6, cap: true }); townArch.cyl(x, y + 2.3, z, r + 0.35, 0.4, WALL, 0xb8b0a4, { seg: 16, ri: r - 0.7 }); townArch.cyl(x, y + 4.7, z, r + 0.3, 0.35, WALL, 0xfff6e4, { seg: 16 });
+    townArch.box(x, y + 3.1, z, 0.55, 1.2, 0.12, G_TALL + '-Glow', 0xffd98a, { glow: 0.9, win: 'keep', ring: { n: 6, r: r + 0.17, a0: 0 } });
+    townArch.cyl(x, y + 5.0, z, r + 1.0, r * 2.1, SLATE_T, 0x4a6cb8, { seg: 16, r2: 0, roof: true, gain: 1.5 }); townArch.cyl(x, y + 4.98, z, r + 1.0, 0.05, 'wood', 0x4a3626, { seg: 16, roof: true });
+    townArch.cyl(x, y + 5 + r * 2.1 - 0.4, z, 0.22, 1.1, null, 0xd8b050, { seg: 8, r2: 0, roof: true }); }
 const SLATE_T = 'urban:MetalRoofTiles1a';
 /* the stairs from the streets up to the wall walk (district T builds them: T.js THE WALL STAIRS; here only where the parapet opens for each landing) */
 const WALL_STAIRS = { n: [[32, 33]], s: [[38, 39], [48, 49]] };
@@ -257,10 +271,9 @@ townSide('w', false, WX0, WY1, WY0, [60, 50, 46, 34], 1, -1, -1);
    A fifth gate stands where the road arrives (between drums at 32 and 28, its middle on the road's own line, square 30), its bridge over the moat below. */
 townSide('e', false, WX1, WY1, WY0, [60, 50, 46, 32, 28], [1, 3], 1, 1);
 Object.keys(TCORN).forEach(k => { const x = gx(TCORN[k][0]), z = gx(TCORN[k][1]);   // the corner towers' cones on posts, a banner
-    townArch.cyl(x, TOPT + 1.2, z, 0.24, 3.4, 'wood', 0x6a4a30, { seg: 8, cap: false, ring: { n: 8, r: 4.85, a0: 22.5 } });
-    townArch.cyl(x, TOPT + 4.6, z, 6.1, 0.4, 'wood', 0x6a4a30, { seg: 16, roof: true }); townArch.cyl(x, TOPT + 5, z, 6.3, 6.4, SLATE_T, 0xa84a3c, { seg: 16, r2: 0, roof: true });
-    townArch.cyl(x, TOPT + 11.4, z, 0.1, 3.0, null, 0x403830, { seg: 6, roof: true }); townArch.box(x + 1.1, TOPT + 13, z, 2.2, 1.3, 0.06, 'mark:flag:camelot', 0xffffff, { ds: true, roof: true }); });
-feat({ k: 'arch', id: 'cam:town_roofs', x: 0, z: 0, rot: 0, parts: townArch.P });
+    townHead(x, z, 5.25);
+    townArch.cyl(x, TOPT + 15.5, z, 0.1, 3.0, null, 0x403830, { seg: 6, roof: true }); townArch.box(x + 1.1, TOPT + 17, z, 2.2, 1.3, 0.06, 'mark:flag:camelot', 0xffffff, { ds: true, roof: true }); });
+feat({ k: 'arch', id: 'cam:town_roofs', x: 0, z: 0, y: 0, rot: 0, parts: townArch.P });
 
 /* ── THE WAYS on the room's wall and the room's own doors ── */
 const BAYX = gx(43), WAYS = { trail: gx(48), sleigh: gx(48) };
@@ -291,7 +304,7 @@ const HOUSES = [];
    dirt, the village's cobbles, the garden's marble, the ground under the hedges */
 /* the castle's ground: marble on the upper court, cobbles on the lower court and the stairs, grass under the orchard rows */
 const castlePaint = (x, y) => { const u = Q.upper; if (x >= u[0] && x < u[2] && y >= u[1] && y < u[3]) return 5; return (y >= 34 && y < 52 && (x < 31 || x >= 65)) ? 0 : 4; };
-const PAL = ['calm_snow', 'ice_1', 'dirt_2', 'cobblestone', 'marble', 'igloo', 'leaves_3'], paint = new Uint8Array(W * W);
+const PAL = ['calm_snow', 'ice_1', 'dirt_2', 'cobblestone', 'calm_flagstone', 'igloo', 'leaves_3'], paint = new Uint8Array(W * W);
 for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) { const ch = cell[y][x];
     paint[y * W + x] = ch === 'Q' ? castlePaint(x, y) : (ch === 's' || ch === 'T') ? 1 : ch === 'p' ? 3 : (ch === 'c' || ch === 'b') ? 4 : (ch === 'm' || ch === 'x' || ch === 'X') ? 5 : ch === 'i' ? 6 : ch === 'h' ? 7 : 0; }
 

@@ -34,7 +34,7 @@
 function first(ctx) {
 const { Q, T1, T2, MX, C, WALL, r2, g, mid, feat, note, arch, marks, props, doors, npc, sheet, solid, flushArch, say, raw, J } = ctx, kq = ctx.building, put = ctx.inside;
 const U = n => 'urban:' + n, G_TALL = U('GlassWindowTall1a'), SLATE = U('MetalRoofTiles1a'), WOODK = 'wood_planks', WOODD = 'wood';
-const STONE = 0xc4c0b8, STONE2 = 0xaeaaa6, STONE3 = 0xd8d2c6, PALE = 0xdcd6ca, BLUE = 0x4a5c8c, GLASS = 0xa8c4ec, WARM = 0xf0d890, BANNER = 0xb02c36, GOLD = 0xd8b050, TIMBER = 0x4a3626;
+const STONE = 0xf0e6d4, STONE2 = 0xb8b0a4, STONE3 = 0xfff6e4, PALE = 0xfaf0de, BLUE = 0x4a6cb8, GLASS = 0xa8c4ec, WARM = 0xf0d890, BANNER = 0xb02c36, GOLD = 0xd8b050, TIMBER = 0x4a3626;
 note('THE PALACE: the Keep (the Throne Hall), the two wings, the eight towers, the Great Spire');
 /* THE KEEP — the tall middle block: the Throne Hall is its ground floor (14 m to its ceiling), 28 m of pale stone to the battlements, a
    blue hipped roof, a tower on each corner, the portal between two turrets under the great window, THE GREAT SPIRE out of the roof */
@@ -49,22 +49,23 @@ const KEEP = kq('keep', Q.keep, 'S', 14, { hollow: false, leaf: undefined, leafD
     a.box(0, KH - 0.7, 0, w + 1.1, 0.7, d + 1.1, WALL, STONE3, { under: true }); a.box(0, KH, 0, w + 0.6, 0.3, d + 0.6, WALL, 0x8c8a88, { roof: true }); a.crown(w + 0.6, d + 0.6, KH + 0.3, WALL, PALE);
     a.roof('hip', 0, KH + 0.3, 0, w - 3, 11, d - 3, SLATE, BLUE);
     /* the lights: three rows on the front and the back, the sides where the wings leave the wall free */
-    const light = (x, y, z, h, side) => { if (side) { a.box(x, y, z, 0.12, h, 1.5, G_TALL, WARM, { glow: 0.55 }); a.box(x, y + h, z, 0.4, 0.4, 2.0, WALL, STONE3); } else { a.box(x, y, z, 1.5, h, 0.12, G_TALL, WARM, { glow: 0.55 }); a.box(x, y + h, z, 2.0, 0.4, 0.4, WALL, STONE3); } };
+    const light = (x, y, z, h, side) => { a.lancet(side ? Math.sign(x) * (w / 2 + 0.05) : x, y, side ? z : Math.sign(z) * (d / 2 + 0.05), side ? (x > 0 ? 'r' : 'l') : (z > 0 ? 'f' : 'b'), 1.7, h); return; if (side) { a.box(x, y, z, 0.12, h, 1.5, G_TALL, WARM, { glow: 0.55 }); a.box(x, y + h, z, 0.4, 0.4, 2.0, WALL, STONE3); } else { a.box(x, y, z, 1.5, h, 0.12, G_TALL, WARM, { glow: 0.55 }); a.box(x, y + h, z, 2.0, 0.4, 0.4, WALL, STONE3); } };
     for (const [y, h] of [[3, 6], [15.2, 5], [22.4, 3.6]]) { for (const x of [12, 18]) for (const s of [-1, 1]) light(s * x, y, d / 2 + 0.08, h);
         for (const x of [-18, -12, -6, 0, 6, 12, 18]) light(x, y, -d / 2 - 0.08, h);
         for (const s of [-1, 1]) for (const z of (y > 20 ? [-17.5, -10.5, -3.5, 3.5, 10.5, 17.5] : [-17.5, 17.5])) light(s * (w / 2 + 0.08), y, z, h, true); }
-    for (const x of [-21.5, -15, 15, 21.5]) a.box(x, 0, d / 2 + 0.35, 1.3, KH - 1.2, 0.7, WALL, STONE3);                    // the front's buttresses
+    const butt = (x, z, sg, hh) => { a.box(x, 0, z + sg * 0.75, 1.5, hh * 0.42, 1.5, WALL, STONE2); a.box(x, 0, z + sg * 0.5, 1.3, hh * 0.72, 1.0, WALL, STONE); a.box(x, 0, z + sg * 0.35, 1.1, hh, 0.7, WALL, STONE3); a.roof('pyramid', x, hh, z + sg * 0.35, 1.2, 3.4, 1.0, WALL, STONE3); };
+    for (const x of [-21, -10.9, 10.9, 21]) butt(x, d / 2, 1, KH + 0.6);                    // the front's buttresses
     for (const x of [-21, -15, -9, -3, 3, 9, 15, 21]) a.box(x, 0, -d / 2 - 0.35, 1.2, KH - 1.2, 0.7, WALL, STONE3);
     for (const s of [-1, 1]) a.banner(s * 15, 7.5, d / 2 + 0.95, 2.4, 7.5);
     /* the portal: two turrets, the gatehouse block over the way in, the great doors (the doorway itself is the wicket in them), the great window */
-    for (const s of [-1, 1]) a.tower(s * 8, d / 2 + 1.5, 2.2, 0, 22, 8, STONE3);
-    for (const s of [-1, 1]) a.box(s * 5.0, 0, d / 2 + 1.3, 1.6, 6.2, 2.6, WALL, STONE3);
-    a.box(0, 6.2, d / 2 + 1.3, 11.6, 7.2, 2.6, WALL, STONE3, { under: true }); a.crown(11.6, 2.6, 13.4, WALL, STONE3);
-    a.P.slice(-4).forEach(p => { p.p = [p.p[0], p.p[1], r2(p.p[2] + d / 2 + 1.3)]; });                                         // the block's own battlements stand on the block
-    a.box(door.lx, 2.2, d / 2 + 0.07, door.cw + 0.1, 3.6, 0.1, WOODK, TIMBER); for (const s of [-1, 1]) a.box(door.lx + s * (door.cw / 2 + 0.95), 0, d / 2 + 0.07, 1.9, 5.8, 0.1, WOODK, TIMBER);
+    for (const s of [-1, 1]) a.tower(s * 7, d / 2 + 0.6, 3.1, 0, 22, 9, PALE);
+    a.P.push({ s: 'archw', p: [0, 0, d / 2 + 1.5], size: [8.4, 12.2, 3.0], hole: [5.6, 4.2, 0], rise: 4.6, seg: 10, rim: [0.5, 0.25], tintRim: STONE3, key: WALL, tint: PALE, tintIn: STONE2, gain: 2.55, uv: 2.8 });
+    a.P.push({ s: 'archw', p: [0, 0, d / 2 + 0.35], size: [6.6, 9.6, 0.5], hole: [4.4, 3.6, 0], rise: 3.8, seg: 10, rim: [0.3, 0.15], tintRim: STONE3, key: WALL, tint: STONE2, gain: 2.55, uv: 2.8 });
+    a.box(0, 12.2, d / 2 + 1.5, 8.6, 0.5, 3.3, WALL, STONE3, { under: true }); a.crown(8.6, 3.2, 12.7, WALL, PALE);
+    a.P.slice(-4).forEach(p => { p.p = [p.p[0], p.p[1], r2(p.p[2] + d / 2 + 1.5)]; });
+    a.box(0, 2.2, d / 2 + 0.07, 5.4, 5.4, 0.1, WOODK, 0x8a5a34); for (const s of [-1, 1]) a.box(door.lx + s * (door.cw / 2 + 0.95), 0, d / 2 + 0.07, 1.9, 2.3, 0.1, WOODK, 0x8a5a34);
     for (const s of [-1, 1]) for (const y of [1.2, 3.0, 4.8]) a.box(door.lx + s * (door.cw / 2 + 0.95), y, d / 2 + 0.13, 1.9, 0.14, 0.04, null, 0x2a2c30);
-    a.box(0, 15, d / 2 + 0.09, 5.4, 7, 0.12, G_TALL, 0xf4dc98, { glow: 0.75 }); a.box(0, 22, d / 2 + 0.09, 3.8, 1.3, 0.12, G_TALL, 0xf4dc98, { glow: 0.75 }); a.box(0, 23.3, d / 2 + 0.09, 2.0, 0.9, 0.12, G_TALL, 0xf4dc98, { glow: 0.75 });
-    a.box(0, 14.4, d / 2 + 0.3, 6.6, 0.6, 0.6, WALL, STONE3); for (const s of [-1, 1]) a.box(s * 3.0, 15, d / 2 + 0.25, 0.5, 7.2, 0.5, WALL, STONE3); for (const x of [-0.9, 0.9]) a.box(x, 15, d / 2 + 0.2, 0.16, 7, 0.16, WALL, STONE2);
+    a.lancet(0, 14.9, d / 2 + 0.05, 'f', 5.6, 10.2, { rise: 5.2, fr: 0.9, glow: 1.0 });
     /* the four corner towers */
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) a.tower(sx * w / 2, sz * d / 2, 3.4, 0, 34, 12, PALE);
     /* THE GREAT SPIRE: a round tower out of the roof's middle, four bartizans on it, the tallest cone in the kingdom */
@@ -80,13 +81,13 @@ const wing = (id, q, out, o) => kq(id, q, 'S', 7, o, (a, w, d, door) => {
     a.box(0, 0, 0, w + 0.7, 1.1, d + 0.7, WALL, STONE2, { faces: 'blr' }); a.box(0, 6.7, 0, w + 0.5, 0.45, d + 0.5, WALL, STONE3, { under: true });
     a.box(0, 13.4, 0, w + 0.9, 0.6, d + 0.9, WALL, STONE3, { under: true }); a.box(0, 14, 0, w + 0.5, 0.3, d + 0.5, WALL, 0x8c8a88, { roof: true }); a.crown(w + 0.5, d + 0.5, 14.3, WALL, STONE);
     a.roof('hip', 0, 14.3, 0, w - 2.4, 9, d - 2.4, SLATE, BLUE);
-    for (const [y, h] of [[2.4, 3.4], [8.6, 3.6]]) { for (const x of [-9.8, -4.9, 4.9, 9.8]) { a.box(x, y, d / 2 + 0.08, 1.4, h, 0.12, G_TALL, WARM, { glow: 0.5 }); a.box(x, y + h, d / 2 + 0.2, 1.9, 0.4, 0.4, WALL, STONE3); a.box(x, y, -d / 2 - 0.08, 1.4, h, 0.12, G_TALL, WARM, { glow: 0.5 }); }
-        for (const z of [-7, 0, 7]) a.box(out * (w / 2 + 0.08), y, z, 0.12, h, 1.4, G_TALL, WARM, { glow: 0.5 }); }
-    for (const x of [-12.2, -7.3, 7.3, 12.2]) a.box(x, 0, d / 2 + 0.3, 1.0, 13.2, 0.6, WALL, STONE2);
+    for (const [y, h] of [[2.4, 3.4], [8.6, 3.6]]) { for (const x of [-10.2, -6.4, 6.4, 10.2]) { a.lancet(x, y, d / 2 + 0.05, 'f', 1.6, h); a.lancet(x, y, -d / 2 - 0.05, 'b', 1.6, h); }
+        for (const z of [-7, 0, 7]) a.lancet(out * (w / 2 + 0.05), y, z, out > 0 ? 'r' : 'l', 1.6, h); }
+    for (const x of [-12.2, -8.3, 8.3, 12.2]) a.box(x, 0, d / 2 + 0.3, 1.0, 13.2, 0.6, WALL, STONE2);
     a.box(door.lx, 2.3, d / 2 + 0.5, 4.6, 0.5, 1.2, WALL, STONE3, { under: true }); for (const s of [-1, 1]) a.box(door.lx + s * 2.0, 0, d / 2 + 0.6, 0.6, 2.3, 0.6, WALL, STONE3);
     for (const s of [-1, 1]) a.banner(door.lx + s * 3.6, 3.0, d / 2 + 0.28, 1.5, 4.6);
     a.box(-out * (w / 2 - 3), 14.3, -d / 2 + 3, 2.2, 10.5, 2.2, WALL, STONE2, { roof: true }); a.box(-out * (w / 2 - 3), 24.8, -d / 2 + 3, 2.7, 0.5, 2.7, WALL, STONE3, { roof: true });
-    a.tower(out * w / 2, d / 2, 4.2, 0, 24, 11, STONE); a.tower(out * w / 2, -d / 2, 3.6, 0, 30, 10, STONE);
+    a.tower(out * w / 2, d / 2, 3.4, 0, 24, 11, PALE); a.tower(out * w / 2, -d / 2, 3.4, 0, 30, 10, PALE);
 });
 const WEST = wing('west_wing', Q.westWing, -1, { hollow: false, leaf: undefined, leafDouble: undefined, keyIn: undefined, floorIn: undefined }), EAST = wing('east_wing', Q.eastWing, 1, { hollow: false, leaf: undefined, leafDouble: undefined, keyIn: undefined, floorIn: undefined });
 /* what the towers weigh */
@@ -115,6 +116,9 @@ const ARMOURY = lodge('armoury', Q.armoury, 'W', { leafDouble: false }, (a, w, d
   /* `round` (2026-11-22, THE STRAIGHT RAISE; mondo: "no tiny crevices ... where there is no room to get out"): a drum that stands half on the hill and half off it
      weighs as a SOLID ROUND (hqRoundBlock, unseen: this sheet draws it), its top the walked top. As a `solid` box its roof slab did not hold over the hill's
      edge and the walker fell through the top into the drum, shut in by its four walls (find-softlocks.js: a TRAP at each stair drum). */
+  for (const q of ctx.RAILS) { const dx = q[2] - q[0], dz = q[3] - q[1], len = Math.hypot(dx, dz), p = L((q[0] + q[2]) / 2, (q[1] + q[3]) / 2), ew = Math.abs(dx) > Math.abs(dz), n = Math.max(1, Math.round(len / 1.75));
+      a.box(p[0], q[4] - 0.35, p[1], ew ? len : 0.72, 0.35, ew ? 0.72 : len, WALL, STONE2); a.box(p[0], q[4], p[1], ew ? len : 0.6, 1.12, ew ? 0.6 : len, WALL, PALE);
+      a.box(ew ? p[0] - len / 2 + len / n / 2 : p[0], q[4] + 1.12, ew ? p[1] : p[1] - len / 2 + len / n / 2, ew ? 0.95 : 0.6, 0.55, ew ? 0.6 : 0.95, WALL, STONE3, { n, step: ew ? [len / n, 0, 0] : [0, 0, len / n] }); }
   const drum = (id, x, z, r, h, side, round) => { const p = L(x, z); a.cyl(p[0], 0, p[1], r, h, WALL, STONE2, { seg: 18 }); a.cyl(p[0], h - 0.5, p[1], r + 0.3, 0.5, WALL, STONE3, { seg: 18 });
       a.box(p[0], h, p[1], 0.9, 0.9, 0.45, WALL, STONE2, { ring: { n: Math.round(r * 2.6), r: r - 0.1 } });
       if (round) raw('...hqRoundBlock(' + J({ id: 'cam_' + id, x: r2(x), z: r2(z), r, y: h }) + ').map(w => Object.assign(w, { ghost: true }))'); else solid(id, [r2(x), r2(z)], side, 1); };

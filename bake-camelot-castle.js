@@ -111,7 +111,7 @@ function royalBanner(cx, y0, cz, w, h, nz) {
 /* ════ THE CASTLE (30 x 12) ════ */
 const NU = 30, NV = 12, LU = 0, L0 = 7, L1 = 14, L2 = 21, L3 = 28, LB = 35, SH = 6.7, E = 0.14;   // SH: a storey's wall under the next slab; E: half a metre in squares (the slabs' overlap)
 const R = mk(NU, NV), X = R.X, Z = R.Z;
-const STONE = 0xc4c0b8, STONE2 = 0xaeaaa6, PALE = 0xdcd6ca, DARK = 0x8a8680, BLUE = 0x4a5c8c, WARM = 0xf0d890, RED = 0xb02c36, GOLD = 0xd8b050, TIMBER = 0x4a3626;
+const STONE = 0xf0ece2, STONE2 = 0xbcb6ac, PALE = 0xf6f2e8, DARK = 0xb0a898, BLUE = 0x4a6cb8, WARM = 0xf0d890, RED = 0xb02c36, GOLD = 0xd8b050, TIMBER = 0x4a3626;
 const LEAF = 'leaf_shabby_wood';
 /* a wall of one storey on level L (a..b squares); `m` mirrors it east as well */
 const mir = (axis, at, a, b, o) => { const q = Object.assign({}, o); if (axis === 'u') { if (o.doors) q.doors = o.doors.map(d => [NU - d[0]].concat(d.slice(1))); if (o.gaps) q.gaps = o.gaps.map(g => [NU - g[1], NU - g[0]]); return ['u', at, NU - b, NU - a, q]; } return ['v', NU - at, a, b, q]; };
@@ -250,17 +250,34 @@ guard('u', 1, 17, 20, LB, 'stone'); guard('u', 2, 17, 20, LB, 'stone'); guard('v
   WW('v', 13, 2, 4, L, { doors: [[3, LEAF]] });
   WW('v', 8, 2, 10, L, { doors: [[8.5, LEAF]], tint: PALE });
   /* THE THRONE HALL */
-  for (const v of [5, 6.5, 8, 9.5, 11]) both(m => column(m(10.3), v, L, L2 - L - 0.3, 0.5));
-  R.P.push({ s: 'box', p: [X(15), L, Z(4.9)], size: [10.5, 0.24, 5.2], key: 'marble', tint: 0xe6dcc0 }, { s: 'box', p: [X(15), L + 0.01, Z(8.6)], size: [2.6, 0.03, 20.4], tint: RED }, { s: 'box', p: [X(15), L + 0.24, Z(4.3)], size: [7, 0.2, 0.5], key: WALL, tint: STONE2 });
-  royalBanner(X(15), L + 3.4, r2(Z(4) + 0.42), 4.6, 9.4, 1).forEach(p => R.P.push(p));                                        // THE CLOTH OF ESTATE behind the throne
-  for (const s of [-1, 1]) royalBanner(r2(X(15) + s * 12.25), L + 5, r2(Z(4) + 0.42), 2.2, 6.4, 1).forEach(p => R.P.push(p));
-  dec('royal_throne', 15, 4.8, 180, L, { y: 0.24 }); R.lvl = L; R.block[R.sq(14, 4)] = R.block[R.sq(15, 4)] = 'the dais'; dec('lion_statue', 13.4, 5.2, 180, L); dec('lion_statue', 16.6, 5.2, 180, L);
-  B('round_table', 14.5, 7.5, 0, L, { nu: 1, nv: 1 }); R.props[R.props.length - 1].x = X(15); R.block[R.sq(15, 7)] = 'round_table';
-  both((m, f, ms) => { B('brazier', ms(12), 4, 0, L); B('armour_stand', ms(8), 5, f(90), L); B('armour_stand', ms(8), 7, f(90), L); B('armour_stand', ms(8), 11, f(90), L);
-      B('psx_table_large_2', ms(12), 9, 90, L); dec('church_pew', m(12.5), 8.3, 0, L); dec('church_pew', m(12.5), 10.7, 180, L); dec('banner', m(8.2), 6.5, f(90), L, { y: 5 }); dec('banner', m(8.2), 9.5, f(90), L, { y: 5 }); B('brazier', ms(13), 11, 0, L); });
-  for (const q of [[15, 8], [11.5, 8], [18.5, 8]]) R.props.push({ key: 'crystal_chandelier', x: X(q[0]), z: Z(q[1]), ceil: true, y: L2 - 0.4 });
-  for (const m of [9.5, 11.5, 13.5, 16.5, 18.5, 20.5]) win('u', 12, m, L, -1, 5.5, 2.2);
-  who('king arthur', 15.9, 5.6, 180, L, say(2, 'king arthur')); who('knight', 13.6, 11.2, 0, L, say(2, 'knight')); who('knight', 16.4, 11.2, 0, L);
+  { const SM = 'calm_marble', bx = (x, y, z, w, h, d, key, tint, o) => R.P.push(Object.assign({ s: 'box', p: [r2(x), r2(y), r2(z)], size: [w, h, d] }, key ? { key } : {}, tint != null ? { tint } : {}, o || {})), arch = (x, y, z, w, h, d, hw, hs, rise, ry, tint, o) => R.P.push(Object.assign({ s: 'archw', p: [r2(x), r2(y), r2(z)], size: [w, h, d], hole: [hw, hs, 0], rise, seg: 10, ry: ry || 0, faces: 'fb', key: WALL, tint: tint != null ? tint : PALE, tintIn: STONE }, o || {}));
+  const pier = (x, z, y, h, r) => { R.P.push({ s: 'cyl', p: [x, y, z], r, h, seg: 12, key: WALL, tint: PALE }, { s: 'cyl', p: [x, y, z], r: r * 0.36, h, seg: 8, key: WALL, tint: 0xfff6e4, ring: { n: 4, r: r, a0: 0 } }, { s: 'cyl', p: [x, y, z], r: r + 0.45, r2: r + 0.3, h: 0.9, seg: 12, key: WALL, tint: STONE2 }, { s: 'cyl', p: [x, r2(y + h - 0.7), z], r: r + 0.1, r2: r + 0.5, h: 0.7, seg: 12, key: WALL, tint: 0xfff6e4 }); };
+  /* the arcade: a pier on a whole square each side, pointed arches between, the gallery over them, a second arcade up to the vault */
+  both((m, f, ms) => { for (const v of [6.5, 8.5, 10.5]) { pier(X(m(9.5)), Z(v), L, 6.9, 0.7); R.lvl = L; R.block[R.sq(ms(9), Math.floor(v))] = 'pier'; pier(X(m(9.5)), Z(v), L1, 3.0, 0.42); }
+      for (const v of [5.5, 7.5, 9.5, 11.5]) { const half = v > 11 || v < 6; arch(X(m(9.5)), L, Z(v), 7, 6.7, 1.0, 5.4, 3.2, 2.9, 90, PALE, { rim: [0.35, 0.12], tintRim: 0xfff6e4 }); } });
+  /* the ribs of the vault, wall to wall over the nave, on the piers' line */
+  for (const v of [6.5, 8.5, 10.5]) { arch(X(15), L1 + 0.6, Z(v), 38.6, 6.1, 0.9, 36.6, 0.4, 5.3, 0, PALE, { seg: 16, rim: [0.4, 0.15], tintRim: 0xfff6e4 }); }
+  for (let i = 0; i < 7; i++) bx(X(9.8 + i * 1.733), L2 - 0.75, Z(8), 0.5, 0.45, 28, WOOD, 0x8a5a34, { gain: 1.7, glow: 0.2, under: true });
+  bx(X(15), L2 - 0.5, Z(8), 49, 0.05, 28, 'urban:PlasterMasonry1g', 0xf4e6cc, { gain: 2.6, glow: 0.8, under: true, uv: 3.5 });
+  /* the floor: chequered marble by the square, a gold-edged blue border round the Round Table */
+  bx(X(15), L + 0.02, Z(8), 48.6, 0.03, 27.6, 'urban:TileMarble1a', 0xfff4e0, { uv: 3.5, gain: 1.5 });
+  R.P.push({ s: 'cyl', p: [X(15), L + 0.05, Z(8)], r: 6.9, h: 0.03, seg: 32, key: 'calm_carpet', tint: 0xff8080, gain: 1.8, uv: 1.75 }, { s: 'cyl', p: [X(15), L + 0.04, Z(8)], r: 7.0, h: 0.03, seg: 32, key: 'px:gold', tint: 0xf0c860, gain: 1.4 });
+  /* the dais, three steps, blue damask behind, the gilt niche */
+  bx(X(15), L, Z(4.9), 14, 0.24, 6.3, 'calm_marble', 0xfff4e0, { gain: 1.6 }); bx(X(15), L + 0.24, Z(4.7), 9, 0.2, 4.6, 'calm_marble', 0xfff4e0, { gain: 1.6 });
+  bx(X(15), L + 0.45, Z(5.0), 2.6, 0.03, 5.4, 'calm_carpet', 0xff6060, { gain: 1.6, uv: 3.5 }); bx(X(15), L + 0.07, Z(6.2), 2.6, 0.03, 4.2, 'calm_carpet', 0xff6060, { gain: 1.6, uv: 3.5 });
+  bx(X(15), L, r2(Z(4) + 0.2), 9.5, 12.6, 0.1, 'calm_carpet', 0xff7070, { gain: 1.8, glow: 0.3, uv: 3.5 });
+  arch(X(15), L, r2(Z(4) + 0.55), 13, 13.4, 1.0, 9.0, 6.4, 6.2, 0, PALE, { seg: 14, rim: [0.6, 0.25], tintRim: 0xf0c860, keyRim: WALL });
+  royalBanner(X(15), L + 3.6, r2(Z(4) + 0.45), 4.6, 8.4, 1).forEach(p => R.P.push(p)); }
+  for (const s of [-1, 1]) royalBanner(r2(X(15) + s * 13.6), L + 5, r2(Z(4) + 0.42), 2.6, 7.4, 1).forEach(p => R.P.push(p));
+  dec('royal_throne', 15, 4.7, 180, L, { y: 0.44, h: 3.0 }); R.lvl = L; R.block[R.sq(14, 4)] = R.block[R.sq(15, 4)] = 'the dais'; dec('lion_statue', 13.3, 5.2, 180, L, { y: 0.24 }); dec('lion_statue', 16.7, 5.2, 180, L, { y: 0.24 });
+  both((m) => { dec('candelabra', m(13.9), 4.6, 0, L, { y: 0.24 }); dec('candelabra', m(12.6), 5.4, 0, L); });
+  /* THE ROUND TABLE, four squares by four: oak, the kingdom's arms' gold ring, twelve seats */
+  R.P.push({ s: 'cyl', p: [X(15), L + 0.78, Z(8)], r: 3.5, h: 0.22, seg: 32, key: 'urban:WoodFlooring1a', tint: 0xc08850, gain: 1.7 }, { s: 'cyl', p: [X(15), L + 1.0, Z(8)], r: 2.4, h: 0.02, seg: 32, key: 'px:gold', tint: 0xf0c860, gain: 1.4 }, { s: 'cyl', p: [X(15), L + 1.01, Z(8)], r: 2.2, h: 0.02, seg: 32, key: 'urban:WoodFlooring1a', tint: 0x9a6438, gain: 1.7 }, { s: 'cyl', p: [X(15), L, Z(8)], r: 1.1, r2: 0.8, h: 0.8, seg: 12, key: WALL, tint: STONE2 },
+      { s: 'box', p: [X(15), L, Z(8)], size: [0.95, 0.5, 0.8], key: 'urban:WoodFlooring1a', tint: 0xd09a60, gain: 2.2, ring: { n: 12, r: 4.6, a0: 15 } }, { s: 'box', p: [X(15), L, Z(8)], size: [0.95, 1.35, 0.12], key: 'urban:WoodFlooring1a', tint: 0xd09a60, gain: 2.2, ring: { n: 12, r: 5.15, a0: 15 } }, { s: 'box', p: [X(15), L + 0.62, Z(8)], size: [0.7, 0.5, 0.06], key: 'calm_carpet', tint: 0xffffff, gain: 2.0, ring: { n: 12, r: 5.03, a0: 15 } });
+  R.F.push({ k: 'wall', x0: X(14), z0: Z(8), x1: X(16), z1: Z(8), t: 7, ghost: true, rail: false, h: 1, y: L + 1, y0: L }); for (const u of [13, 14, 15, 16]) for (const v of [6, 7, 8, 9]) R.block[R.sq(u, v)] = 'the Round Table';
+  R.props.push({ key: 'crystal_chandelier', x: X(15), z: Z(8), ceil: true, y: L2 - 1.2, h: 3.4 }); for (const u of [11.9, 18.1]) R.props.push({ key: 'crystal_chandelier', x: X(u), z: Z(7.5), ceil: true, y: L2 - 1.2, h: 2.4 });
+  both((m, f, ms) => { B('armour_stand', ms(8), 5, f(90), L); B('armour_stand', ms(8), 7, f(90), L); B('armour_stand', ms(8), 10, f(90), L); B('brazier', ms(12), 5, 0, L); B('brazier', ms(12), 11, 0, L); });
+  who('king arthur', 15.9, 5.6, 180, L, say(2, 'king arthur')); who('knight', 13.6, 11.4, 0, L, say(2, 'knight')); who('knight', 16.4, 11.4, 0, L);
   /* the Robing Room, the lobby behind the dais, the Chancery */
   B('psx_wardrobe_mp_1', 8, 2, 90, L); B('psx_wardrobe_mp_1_2', 8, 3, 90, L); B('barber_mirror', 12, 2, 270, L); dec('rug_round', 10.5, 3, 0, L); dec('wingback_chair', 11.4, 2.5, 200, L);
   B('exec_desk', 19, 2, 180, L); B('library_shelf_full', 21, 2, 270, L); B('map_table', 20, 3, 0, L); dec('psx_open_book_mp_1', 19.5, 2.4, 20, L, { y: 0.8 }); dec('globe_lamp', 17.5, 2.4, 0, L); dec('psx_chair_mp_1', 19.5, 3.1, 0, L);
@@ -300,10 +317,22 @@ guard('u', 1, 17, 20, LB, 'stone'); guard('u', 2, 17, 20, LB, 'stone'); guard('v
   B('exec_desk', 10, 2, 180, L); B('library_shelf_full', 8, 2, 90, L); dec('exec_chair', 10.5, 3.2, 0, L); dec('globe_lamp', 12.4, 2.5, 0, L); dec('painting_landscape', 10.5, 2.25, 0, L, { y: 2.4 });
   B('sea_chest', 18, 2, 0, L); B('sea_chest', 20, 2, 0, L); B('trophy_case', 21, 3, 270, L); dec('psx_gold_bar_pcs_1', 19.5, 2.5, 0, L); dec('psx_gold_bar_pcs_1', 19.7, 3.2, 40, L); dec('stone_urn', 17.5, 3.5, 0, L);
   /* THE CHAPEL ROYAL (west): the altar at the west end under coloured glass, the pews, the columns */
-  for (const v of [3.5, 8.5]) for (const u of [2, 4, 6]) column(u, v, L, SH, 0.3);
-  B('stone_altar', 0, 5, 90, L, { nv: 2 }); dec('holy_carpet', 3.5, 6, 90, L); dec('lectern', 2.3, 6, 270, L); dec('holy_tapestry', 0.25, 3.5, 90, L, { y: 3 }); dec('holy_tapestry', 0.25, 8.5, 90, L, { y: 3 });
-  for (const u of [3, 4, 5, 6]) { dec('church_pew', u + 0.5, 4.8, 270, L); dec('church_pew', u + 0.5, 7.2, 270, L); }
-  for (const v of [5, 6, 7]) R.P.push({ s: 'box', p: [r2(X(0) + 0.17), L + 1.4, Z(v)], size: [0.05, 4.2, 1.2], key: GLS, tint: [0xd86a8a, 0x6a8ad8, 0xd8b86a][v - 5], glow: 0.7 });
+  { const bx = (x, y, z, w, h, d, key, tint, o) => R.P.push(Object.assign({ s: 'box', p: [r2(x), r2(y), r2(z)], size: [w, h, d] }, key ? { key } : {}, tint != null ? { tint } : {}, o || {}));
+    const glass = [0x5080ff, 0xff5058, 0xffc040, 0x40c878, 0xb060ff];
+    /* a stained window: five rows of coloured panes behind a pointed stone bay. side: 'w' the west wall, 'n' / 's' */
+    const stained = (side, m, w, y, h) => { const ew = side === 'w', x = ew ? X(0) + 0.2 : X(m), z = ew ? Z(m) : side === 'n' ? Z(2) + 0.2 : Z(10) - 0.2, inw = ew ? [1, 0] : side === 'n' ? [0, 1] : [0, -1], ry = ew ? 270 : side === 'n' ? 0 : 180, cols = Math.max(2, Math.round(w / 0.7)), rows = Math.round(h / 0.9), cw = w / cols, rh = h / rows;
+        for (let c = 0; c < cols; c++) for (let r = 0; r < rows; r++) { const t = -w / 2 + (c + 0.5) * cw; bx(x + (ew ? 0 : t), L + y + r * rh, z + (ew ? t : 0), ew ? 0.05 : cw - 0.07, rh - 0.07, ew ? cw - 0.07 : 0.05, 'calm_ice', glass[(c * 2 + r * 3 + Math.min(c, cols - 1 - c)) % 5], { glow: 1.1, gain: 1.5 }); }
+        bx(x - inw[0] * 0.04, L + y, z - inw[1] * 0.04, ew ? 0.04 : w, h, ew ? w : 0.04, null, 0x181420);
+        R.P.push({ s: 'archw', p: [r2(x + inw[0] * 0.25), L + y - 0.3, r2(z + inw[1] * 0.25)], size: [w + 0.9, h + 0.7, 0.45], hole: [w, h * 0.62, 0], rise: h * 0.42, seg: 8, ry, faces: 'f', rim: [0.2, 0.12], tintRim: 0xfff6e4, key: WALL, tint: PALE }); };
+    stained('w', 6, 3.6, 1.6, 4.4); stained('w', 4, 1.8, 1.8, 3.4); stained('w', 8, 1.8, 1.8, 3.4); for (const u of [2.5, 4.5, 6.5]) { stained('n', u, 1.9, 1.7, 3.9); stained('s', u, 1.9, 1.7, 3.9); }
+    /* two rows of piers, the ribs over the nave and the aisles, the starred blue vault */
+    for (const u of [2.5, 4.5, 6.5]) { for (const v of [3.5, 8.5]) { column(u - 1 + 0.0, v, L, 5.2, 0.34); } R.P.push({ s: 'archw', p: [X(u - 1), L, Z(6)], size: [17.5, 6.5, 0.5], hole: [16.4, 3.4, 0], rise: 2.9, seg: 12, ry: 90, faces: 'fb', rim: [0.25, 0.1], tintRim: 0xfff6e4, key: WALL, tint: PALE }); }
+    bx(X(4), L2 - 0.5, Z(6), 28, 0.05, 28, 'urban:PlasterMasonry1g', 0x9ab4f0, { gain: 2.8, glow: 0.8, under: true, uv: 3.5 });
+    bx(X(4), L + 0.02, Z(6), 27.6, 0.03, 27.6, 'urban:TileMarble1a', 0xfff4e0, { uv: 3.5, gain: 1.5 });
+    bx(X(4.4), L + 0.05, Z(6), 24, 0.03, 2.4, 'calm_carpet', 0xff8080, { gain: 1.8, uv: 3.5 }); bx(X(1), L, Z(6), 7, 0.24, 14, 'calm_marble', 0xfff4e0, { gain: 1.6 }); }
+  B('stone_altar', 0, 5, 90, L, { nv: 2 }); dec('lectern', 2.3, 7.2, 270, L); for (const v of [4.6, 7.4]) { dec('angel_statue', 0.6, v, 90, L); dec('candelabra', 1.3, v < 6 ? 5.2 : 6.8, 0, L); }
+  for (const u of [3, 4, 5, 6]) { dec('catholic_pew', u + 0.5, 4.5, 270, L); dec('catholic_pew', u + 0.5, 7.5, 270, L); }
+  for (const u of [3, 6]) R.props.push({ key: 'crystal_chandelier', x: X(u), z: Z(6), ceil: true, y: L2 - 0.5, h: 1.6 });
   /* THE KNIGHTS' HALL (east): the long table, the trophies, the tourney shields */
   R.lvl = L; for (const u of [22, 23, 24, 25, 26, 27, 28, 29]) R.block[R.sq(u, 6)] = 'the long table';
   R.P.push({ s: 'box', p: [X(26), L + 0.78, Z(6)], size: [13.4, 0.12, 1.5], key: PLK, tint: 0x8a5a34 }); for (const u of [23, 25, 27, 29]) R.P.push({ s: 'box', p: [X(u - 0.1), L, Z(6)], size: [0.3, 0.78, 1.1], key: WOOD, tint: TIMBER });
@@ -372,7 +401,7 @@ R.doors.push(
 R.lvl = L0; R.must.push(R.sq(15, 11), R.sq(14, 11), R.sq(6, 9), R.sq(23, 9)); R.lvl = LU; R.must.push(R.sq(9, 11), R.sq(9, 10));
 R.spawn = { x: X(15), z: Z(11.3), face: 0 };
 R.lines = (!OLDN[0] || !OLDN[1]) && PREV ? PREV.l : OLDN[0].l.concat(OLDN[1].l).filter(l => !/moat|Why brick a cave|two|tower top/i.test(l));
-R.stops = [[15, 8, L0], [10.5, 3, L0], [19.5, 3, L0], [2.5, 6, L0], [6.5, 3, L0], [6.5, 5.5, L0], [6.5, 8.5, L0], [27.5, 5, L0], [23.5, 3, L0], [23.5, 5.5, L0], [23.5, 8.5, L0], [8.5, 0.5, L0],
+R.stops = [[15, 11, L0], [10.5, 3, L0], [19.5, 3, L0], [2.5, 6, L0], [6.5, 3, L0], [6.5, 5.5, L0], [6.5, 8.5, L0], [27.5, 5, L0], [23.5, 3, L0], [23.5, 5.5, L0], [23.5, 8.5, L0], [8.5, 0.5, L0],
     [4, 5, LU], [23, 8.4, LU], [0.5, 9.5, LU], [9.6, 7, LU], [8.5, 5, LU], [15, 5, LU], [10.5, 3, LU], [15, 3, LU], [19.5, 3, LU], [20.5, 7, LU], [10.5, 11, LU], [19.5, 11, LU],
     [12.5, 0.5, L1], [15, 5, L1], [9, 8, L1], [21, 8, L1], [15, 11, L1], [10.5, 3, L1], [19.5, 3, L1], [4, 6, L1], [26, 4, L1],
     [16.5, 0.5, L2], [15, 6, L2], [11, 10, L2], [15, 9.5, L2], [19, 8, L2], [10.5, 3.5, L2], [19.5, 3.5, L2], [1, 4, L2], [29, 4, L2],
@@ -380,6 +409,8 @@ R.stops = [[15, 8, L0], [10.5, 3, L0], [19.5, 3, L0], [2.5, 6, L0], [6.5, 3, L0]
     [12, 1.5, LB], [9, 6, LB], [21, 6, LB], [15, 11, LB], [15, 3, LB], [15, 7, LB]];
 check('the castle', R);
 
+/* THE LIT STONE: every stone part in small pale blocks; ceilings and floors-from-below lit */
+R.P.forEach(p => { if (p.key === WALL) { if (p.gain == null) p.gain = 2.4; if (!p.uvKeep) p.uv = 2.8; if (p.glow == null) p.glow = 0.1; } if (p.under && p.size && p.size[1] === 0.14 && p.key === WOOD) { p.gain = 1.9; p.glow = 0.22; } });
 /* ── the room's text ── */
 const M = [], F = R.F.concat([{ k: 'arch', id: 'cam:palace:in', x: 0, z: 0, y: 0, parts: R.P }]);
 if (R.inner.length) F.push({ k: 'texbuilding', id: 'cam:palace:doors', x: 0, z: 0, w: 2, d: 2, rot: 0, storeys: 1, skin: false, doorsOnly: true, leaf: 'leaf_wooden', inner: R.inner });
@@ -387,7 +418,7 @@ M.push("        /* CAMELOT-PALACE-BEGIN — CAME A LOT CASTLE, ONE STACKED BUILD
 M.push('        site_prebuilt_camelot_palace: {');
 ["label: 'CAME A LOT CASTLE',", "sub: 'THE THRONE HALL · THE GREAT STAIR · THE ROYAL FLOOR · THE LIBRARY · THE BATTLEMENTS · MERLIN’S UNDERCROFT',", "kind: 'box', site: 'prebuilt_camelot', part: 'palace',",
  "shell: hqCastleShell({ w: " + R.W + ", d: " + R.D + ", plate: { x: " + R.spawn.x + ", z: " + r2(R.D / 2 - 1.2) + ", y: " + (L0 + 4.4) + " },",
- "                       sunShadow: false, mood: { lamp: 0xffd090, glow: 0xffb060, strip: 0xffe0b0, light: 0xfff2e0, ambient: 0.85 } }),   // no sun shadow: an open room (the roof walk needs the sky) whose floors would stand in the shadow of the floors over them (three-renderer.js _hqShadowArm)",
+ "                       sunShadow: false, mood: { lamp: 0xffd090, glow: 0xffb060, strip: 0xffe0b0, light: 0xfff2e0, ambient: 1.3 } }),   // no sun shadow: an open room (the roof walk needs the sky) whose floors would stand in the shadow of the floors over them (three-renderer.js _hqShadowArm)",
  "parti: 'One palace on six levels, every floor over the last: the cellar under the throne, the hall two floors high with a gallery round it, the royal rooms, the library, the roof walk; one long stair up the north wall joins them.',",
 ].forEach(l => M.push('            ' + l));
 M.push('            terrain: {'); M.push("                res: 0.4375, floor: 'cobblestone', cliff: 'castle_wall', path: 'cobblestone',"); M.push('                noise: { amp: 0, scale: 5 }, crag: false,');
