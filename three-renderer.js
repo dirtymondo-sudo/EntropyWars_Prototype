@@ -87107,7 +87107,7 @@ const ThreeRenderer = (function () {
         var gwm = tex && /^ewglow_([0-9a-f]{6})_(\d+)/.exec(sm.name || ''); if (gwm) { lm.emissive = new THREE.Color(parseInt(gwm[1], 16)); lm.emissiveMap = tex; lm.emissiveIntensity = +gwm[2] / 100; }
         /* THE GIANT TREE (2026-12-24): a painted leaf sheet (`ewleaf_*`, bake-trees.py's rule) on a PROP: its own picture lifts the shade, as on a tree row */
         if (tex && !sm.emissiveMap && /^ewleaf_/.test(sm.name || '')) { lm.emissive = new THREE.Color(0xffffff); lm.emissiveMap = tex; lm.emissiveIntensity = 0.2; }
-        if (/^ewcloud_/.test(sm.name || '')) { lm.transparent = true; lm.depthWrite = false; lm.emissiveIntensity = 0.22; if (node) node.castShadow = node.receiveShadow = false; }   // THE CLOUDS (2026-12-24, Babel's top): soft cards laid over each other, no card hides the one behind it
+        if (/^ewcloud_/.test(sm.name || '')) { lm.transparent = true; lm.depthWrite = false; lm.emissiveIntensity = /leyline/.test(sm.name) ? 0.9 : 0.22; if (node) node.castShadow = node.receiveShadow = false; }   // THE CLOUDS (2026-12-24, Babel's top): soft cards laid over each other, no card hides the one behind it (the Ley Line's shaft of light shines by itself)
         /* A COBWEB IS ONLY ITS THREADS (2026-11-22, mondo in the Sewers: "spiderweb decals ... still have a black background"): the pack's web is
            a card whose sheet is clear but for the threads (black under the clear part). The card wrote depth, so the water, stains and
            glows behind it were cut out in its whole rectangle; and a pass that draws it unblended showed the black. It writes no depth
@@ -107109,7 +107109,7 @@ const ThreeRenderer = (function () {
         for (var j = j0; j <= j1; j++) for (var i = i0; i <= i1; i++) {
             var k = j * N.nx + i; if (k >= N.i) continue;   // a cell the build has not reached reads the new shape anyway
             var y = _hqNavQuery(N.x0 + i * N.cell, N.z0 + j * N.cell, null);
-            var was = isFinite(N.y[k]); N.y[k] = (y !== null && y !== undefined && isFinite(y)) ? y : NaN;
+            var was = isFinite(N.y[k]); N.y[k] = (y !== null && y !== undefined && isFinite(y)) ? y : NaN; N.pieces = null;
             if (was && !isFinite(N.y[k])) N.walk--; else if (!was && isFinite(N.y[k])) N.walk++;
         }
     }
@@ -108252,6 +108252,18 @@ const ThreeRenderer = (function () {
         for (var d = 1; d <= r; d++) for (var a = -d; a <= d; a++) for (var b = -d; b <= d; b++) { if (Math.max(Math.abs(a), Math.abs(b)) !== d) continue; if (isFinite(_hqNavY(i + a, j + b))) return { i: i + a, j: j + b }; }
         return null;
     }
+    /* the grid's joined pieces (cells that step into each other), numbered once a grid: 0 = not walked */
+    function _hqNavPieces(N) {
+        if (N.pieces) return N.pieces;
+        var y = N.y, nx = N.nx, nz = N.nz, P = new Int32Array(y.length), st = new Int32Array(y.length), n = 0;
+        for (var k = 0; k < y.length; k++) { if (P[k] || !isFinite(y[k])) continue; n++; var top = 0; st[top++] = k; P[k] = n;
+            while (top) { var c = st[--top], i = c % nx, j = (c - i) / nx, yc = y[c];
+                if (i > 0 && !P[c - 1] && _hqNavStep(yc, y[c - 1])) { P[c - 1] = n; st[top++] = c - 1; }
+                if (i < nx - 1 && !P[c + 1] && _hqNavStep(yc, y[c + 1])) { P[c + 1] = n; st[top++] = c + 1; }
+                if (j > 0 && !P[c - nx] && _hqNavStep(yc, y[c - nx])) { P[c - nx] = n; st[top++] = c - nx; }
+                if (j < nz - 1 && !P[c + nx] && _hqNavStep(yc, y[c + nx])) { P[c + nx] = n; st[top++] = c + nx; } } }
+        return (N.pieces = P);
+    }
     /* A* over the lattice, 8 neighbours, no corner cutting; the path as room-metre points ending on the exact target */
     function _hqNavPath(ax, az, bx, bz) {
         var N = _hq.nav; if (!N || !N.done) return null;
@@ -108259,35 +108271,39 @@ const ThreeRenderer = (function () {
         if (!s || !t) return null;
         var nx = N.nx, si = s.j * nx + s.i, ti = t.j * nx + t.i;
         if (si === ti) return [{ x: bx, z: bz }];
-        var g = new Map(), came = new Map(), open = [];   // open: a binary heap of [f, idx]
+        /* NO SEARCH FOR A PLACE NOBODY CAN REACH (2026-12-24, the Ley Line: 30-57 ms hitches when a person picked its next stop): the grid's joined pieces are
+           told apart once; a stop on another piece is refused at once, not after the search has looked at every cell. The lists of the search are kept arrays. */
+        var P = _hqNavPieces(N); if (P[si] !== P[ti]) return null;
+        var W = N.work, run; if (!W || W.g.length !== N.y.length) W = N.work = { g: new Float64Array(N.y.length), came: new Int32Array(N.y.length), seen: new Uint32Array(N.y.length), closed: new Uint32Array(N.y.length), run: 0 };
+        run = ++W.run; var gA = W.g, came = W.came, seen = W.seen, closed = W.closed, open = [];   // open: a binary heap of [f, idx]
         var push = function (f, idx) { open.push([f, idx]); var k = open.length - 1; while (k > 0) { var p = (k - 1) >> 1; if (open[p][0] <= open[k][0]) break; var tmp = open[p]; open[p] = open[k]; open[k] = tmp; k = p; } };
         var pop = function () { var top = open[0], last = open.pop(); if (open.length) { open[0] = last; var k = 0; for (;;) { var l = 2 * k + 1, r = l + 1, m = k; if (l < open.length && open[l][0] < open[m][0]) m = l; if (r < open.length && open[r][0] < open[m][0]) m = r; if (m === k) break; var tmp = open[m]; open[m] = open[k]; open[k] = tmp; k = m; } } return top; };
         var h = function (idx) { var i = idx % nx, j = (idx - i) / nx; var di = Math.abs(i - t.i), dj = Math.abs(j - t.j); return Math.max(di, dj) + 0.4142 * Math.min(di, dj); };
-        g.set(si, 0); push(h(si), si);
-        var closed = new Set(), expanded = 0, found = false;
+        gA[si] = 0; seen[si] = run; push(h(si), si);
+        var expanded = 0, found = false;
         var DM = _hqDoorwaysOff() ? null : _hqNavDoorMask(), dmS = DM ? DM[si] : 0, dmT = DM ? DM[ti] : 0;   // THE CLEAR DOORWAY: a door square costs more to cross unless the walk starts or ends in it
         var DIRS = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, 1.4142], [1, -1, 1.4142], [-1, 1, 1.4142], [-1, -1, 1.4142]];
         while (open.length) {
             var cur = pop()[1];
-            if (closed.has(cur)) continue;
+            if (closed[cur] === run) continue;
             if (cur === ti) { found = true; break; }
-            closed.add(cur);
+            closed[cur] = run;
             if (++expanded > HQ_NAV_MAX_EXPAND) break;
-            var ci = cur % nx, cj = (cur - ci) / nx, cy = N.y[cur], gc = g.get(cur);
+            var ci = cur % nx, cj = (cur - ci) / nx, cy = N.y[cur], gc = gA[cur];
             for (var d = 0; d < 8; d++) {
                 var ni = ci + DIRS[d][0], nj = cj + DIRS[d][1];
                 var ny = _hqNavY(ni, nj); if (!_hqNavStep(cy, ny)) continue;
                 if (DIRS[d][0] && DIRS[d][1]) { if (!_hqNavStep(cy, _hqNavY(ci + DIRS[d][0], cj)) || !_hqNavStep(cy, _hqNavY(ci, cj + DIRS[d][1]))) continue; }   // no corner cutting
-                var nidx = nj * nx + ni; if (closed.has(nidx)) continue;
+                var nidx = nj * nx + ni; if (closed[nidx] === run) continue;
                 var ng = gc + DIRS[d][2] + Math.abs(ny - cy) * 0.6;
                 if (DM && DM[nidx] && DM[nidx] !== dmT && DM[nidx] !== dmS) ng += DIRS[d][2] * HQ_DOOR_CLEAR.cost;
-                if (g.has(nidx) && g.get(nidx) <= ng) continue;
-                g.set(nidx, ng); came.set(nidx, cur); push(ng + h(nidx), nidx);
+                if (seen[nidx] === run && gA[nidx] <= ng) continue;
+                gA[nidx] = ng; seen[nidx] = run; came[nidx] = cur; push(ng + h(nidx), nidx);
             }
         }
         if (!found) return null;
         var cells = [], at = ti;
-        while (at !== si && at !== undefined) { cells.push(at); at = came.get(at); }
+        while (at !== si) { cells.push(at); at = came[at]; }
         cells.reverse();
         var pts = cells.map(function (idx) { var i = idx % nx, j = (idx - i) / nx; return { x: N.x0 + i * N.cell, z: N.z0 + j * N.cell, y: N.y[idx] }; });
         if (pts.length) { pts[pts.length - 1].x = bx; pts[pts.length - 1].z = bz; }
