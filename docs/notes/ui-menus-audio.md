@@ -3401,3 +3401,11 @@ should loop around"; no boxed stats ("just make a normal table"), no BATTLE / FI
 - The bag has no per-key cap (HQ_PARTY_RULES.bagStack 0); ITEM_RULES `max` is the battle carry cap, untouched. Door `desc` lines shortened.
 - Proof: playtest_city.js doorstore with `ProfileSystem.creditLocalGold` + `_hqOpenCounter("till")`, 1920x1080; pics in
   /mnt/project-files/door-store-redesign/.
+
+## THE SECOND STEP, one short line (mondo 2026-12-24)
+mondo, on Horn Toss's bottom bar: "just needs to say 'Choose where to toss Reptilian' ... maximum simplicity with as little as words
+as possible". battle.js `_secondStepText` = the ONE place a two-part spell's second step gets its bar line: what this step asks, no spell
+name, tile label, "click to confirm" or key hints, unchanged while the aim moves. Covers the tosses, sky throws, Teleport / Basket Toss,
+the door pairs, lane doors (facing), Voodoo / Soul Bind / Sacrifice, the 3-tile walls (direction, then place), Tune + the Music
+Producer's pickers; combos and the quick-menu area placement say theirs in `_computePlayerPrompt`. The line takes the bar at once
+(`_dlgSecondStep`); the pick's own log line only says what was picked. A new two-part spell adds its line there.
