@@ -24,7 +24,7 @@ module.exports = { dress(ctx) {
        [x0, y0, x1, y1, height at the first end, height at the second] in squares along one side */
     const wall = (list, id) => { const P = [], T = 0.6, UP = 0.16, DOWN = 0.9;
         list.forEach(q => { const [x0, y0, x1, y1, a, b] = q, ew = y0 === y1, L = ctx.r2(Math.hypot(x1 - x0, y1 - y0) * C), up = b >= a, rise = ctx.r2(Math.abs(b - a)), hh = ctx.r2(LV + UP + DOWN);
-            P.push(Object.assign({ s: 'box', p: [X((x0 + x1) / 2), ctx.r2(Math.min(a, b) + UP - hh), Z((y0 + y1) / 2)], ry: (ew ? 90 : 0) + (up ? 0 : 180), size: [T, hh, ctx.r2(L + (rise ? 0 : T))], key: 'bricks_1', tint: 0xe2cfa6, uv: [1.75, 1.75] }, rise ? { shear: [rise, L] } : null)); });
+            P.push(Object.assign({ s: 'box', p: [X((x0 + x1) / 2), ctx.r2(Math.min(a, b) + UP - hh), Z((y0 + y1) / 2)], ry: (ew ? 270 : 0) + (up ? 0 : 180), size: [T, hh, ctx.r2(L + (rise ? 0 : T))], key: 'bricks_1', tint: 0xe2cfa6, uv: [1.75, 1.75] }, rise ? { shear: [rise, L] } : null)); });
         ctx.feat({ k: 'arch', id: 'ow:r11:' + id, x: 0, z: 0, y: 0, parts: P }); };
     wall([[6, 10, 14, 10, LV, LV], [6, 14, 16, 14, LV, LV], [18, 14, 20, 14, LV, LV], [14, 5, 14, 10, LV, LV], [14, 5, 20, 5, LV, LV], [20, 5, 20, 6, LV, LV], [20, 10, 20, 14, LV, LV],
         [3, 10, 6, 10, 0, LV], [3, 14, 6, 14, 0, LV], [20, 6, 23, 6, LV, 0], [20, 10, 23, 10, LV, 0], [16, 14, 16, 17, LV, 0], [18, 14, 18, 17, LV, 0]], 'causeway');
