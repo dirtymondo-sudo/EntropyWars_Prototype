@@ -75666,6 +75666,10 @@
                 selectTargetFromMenu(x, y, (x === held.x && y === held.y) ? held.z : undefined);
                 return true;
             }
+            // THE TILE IS THE GROUND: a click on the ground under a flyer never names the flyer
+            if (window._ewGroundClick === true && clickedUnit && isUnitAirborne(clickedUnit)) {
+                clickedUnit = unitsAtColumn(x, y).find(u => !u.dead && !isUnitAirborne(u)) || null;
+            }
             if (clickedUnit && !clickedUnit.dead && _tossFresh(actingUnit, () => _aimRowFor(actingUnit, { mode: 'spell', spell }, clickedUnit))) {
                 selectTargetFromMenu(clickedUnit.x, clickedUnit.y, clickedUnit.z, { row: true });
                 return true;
