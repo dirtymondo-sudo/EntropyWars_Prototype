@@ -18,13 +18,13 @@ const STONE = 0xf0e6d4, STONE2 = 0xc8c0b2, STONE3 = 0xfff6e4, GLASS = 0xa8c4ec, 
    mud and a shaded wall as black, so the five kinds could not be told apart. `gain` (the renderer's THE PAINTED WALL) lifts a sheet's tint:
    PG on plaster and thatch, SG on dressed stone. A roof part's gain is the whole part's, so a roof with a plaster / stone gable end takes the
    gain and its own tint is divided by it (`dimBy`): the slate stays as dark as it was. */
-const PG = 2.5, SG = 2.35, TG = 2.1;
+const PG = 3.4, SG = 2.35, TG = 2.1;
 const dimBy = (t, g) => ((Math.round((t >> 16 & 255) / g) << 16) | (Math.round((t >> 8 & 255) / g) << 8) | Math.round((t & 255) / g));
 const TOP = { 1: 3.05, 2: 3.0, 3: 2.5, 4: 3.2, 5: 2.4 };   // the lit ceiling's height inside, under each kind's lowest drawn underside
 function houses(ctx, kb) {
 const { WALL, W, cell, HOUSES, count } = ctx;
 /* the houses: plaster on a stone foot, a dark timber frame, a gable; the door faces the nearest street */
-const HTINT = [0xf4e6c4, 0xe8c8a0, 0xf4ece0, 0xd8b4a0, 0xd4dcd4, 0xecd890], RTINT = [0xa84a3c, 0x7a5a3c, 0x5a6c96, 0x8a4a34], RKEY = [SLATE, WOODD, SLATE, SLATE];
+const HTINT = [0xfff2d0, 0xffd49c, 0xfffaf0, 0xf0bca4, 0xdcecec, 0xffe48c], RTINT = [0xa84a3c, 0x7a5a3c, 0x5a6c96, 0x8a4a34], RKEY = [SLATE, WOODD, SLATE, SLATE];
 function frontOf(h) { const n = { N: 0, S: 0, W: 0, E: 0 }, road = (x, y) => (x >= 0 && y >= 0 && x < W && y < W && cell[y][x] === 'c') ? 1 : 0;
     for (const k of [1, 2, 3]) { const wt = 4 - k; for (let x = h.x0; x < h.x1; x++) { n.N += wt * road(x, h.y0 - k); n.S += wt * road(x, h.y1 - 1 + k); } for (let y = h.y0; y < h.y1; y++) { n.W += wt * road(h.x0 - k, y); n.E += wt * road(h.x1 - 1 + k, y); } }
     if (n.N + n.S + n.W + n.E > 0) return ['S', 'N', 'E', 'W'].sort((a, b) => n[b] - n[a])[0];
@@ -53,7 +53,7 @@ function houseKind(h, i) { const cx = (h.x0 + h.x1) / 2, cy = (h.y0 + h.y1) / 2,
    cut), a stone foot is `footS()` (strips round the walls, never a box with a top over the plan: the stone lid), the drawn door panel is
    gone (the frame, the step and the path stand at the real doorway), the ground windows moved clear of it (`wx`). */
 function houseLook(kind, a, w, d, i, path, door, CH) {
-    const tint = HTINT[i % 4], sh = SHUT[i % 4], fl = BLOOM[(i * 3) % 4], dx = door.lx, cw = door.cw, wx = Math.min(w / 2 - 1.0, dx + 2.5);
+    const tint = HTINT[i % 6], sh = SHUT[i % 4], fl = BLOOM[(i * 3) % 4], dx = door.lx, cw = door.cw, wx = Math.min(w / 2 - 1.0, dx + 2.5);
     const along = d > w;                                                                             // the ridge runs along the longer side
     const gable = (y, rh, over, key, t, o) => { if (o && o.keyEnd) { const gn = o.keyEnd === STUCCO ? PG : SG; o = Object.assign({ gain: gn }, o); t = dimBy(t, gn / 1.7); } return along ? a.roof('gable', 0, y, 0, d + over, rh, w + over, key, t, Object.assign({ ry: 90 }, o)) : a.roof('gable', 0, y, 0, w + over, rh, d + over, key, t, o); };
     /* the four walls of a house w x d round (x, 0): back and sides (`sides`: which) + the front with the doorway */
@@ -164,7 +164,7 @@ return LIST;
 function insides(ctx, hall, list) {
     const DARK = 0x5a4230, LAMP = 0xffd890, FW = { gain: 1.4, glow: 0.12 }, FT = 0x8a6238;
     const SHELF_L = 90, SHELF_R = 270, TTOP = 0.84, BED_FACE = 270, CHEST_FACE = 0, RUG_Y = 0.04;   // THE MEDIEVAL HUT PACK: the pack table's top; the pack bed's head to the back wall; the chest's latch to the room
-    const HTINT = [0xf4e6c4, 0xe8c8a0, 0xf4ece0, 0xd8b4a0, 0xd4dcd4, 0xecd890], BRICK = 0xb86a54, WALL = ctx.WALL;
+    const HTINT = [0xfff2d0, 0xffd49c, 0xfffaf0, 0xf0bca4, 0xdcecec, 0xffe48c], BRICK = 0xb86a54, WALL = ctx.WALL;
     if (process.env.CAM_NO_HOUSE_INSIDES === '1') return;   // a probe's baseline: the houses' halls bare (to compare draw calls)
     /* ONE ROW FOR ALL 43 (measured in the probe: a row a house made 1,570 more geometries in the room, its count doubled; the frame follows
        the count of meshes). Each house's parts are turned into the room's own frame (`toRoom`) and gathered in `cam:houses:in`, so every
@@ -179,7 +179,7 @@ function insides(ctx, hall, list) {
         const nx = Math.max(1, Math.round(w / 3.5)), nz = Math.max(1, Math.round(d / 3.5)), dx = B.door.lx, di = Math.max(0, Math.min(nx - 1, Math.floor((dx + W2) / 3.5)));
         if (kind === 4) { H.coat(WALL, STONE3, top, { gain: 1.45, glow: 0.12 }); H.coat(WOODK, 0x8a6a48, 1.3, { gain: 1.4, glow: 0.15 }, 0.336); }
         else if (kind === 5) H.coat(WOODK, 0xb08a5c, top, { gain: 1.5, glow: 0.2 });
-        else H.coat(STUCCO, HTINT[i % 4], top, { gain: 1.5, glow: 0.14 });
+        else H.coat(STUCCO, HTINT[i % 6], top, { gain: 1.5, glow: 0.14 });
         H.ceiling(WOODK, 0xb89468, 0.6, 0x4a3626, []);
         /* the hearth at the end of the door's column, on the back wall (the cottage's stands at its chimney's foot, the wall's middle) */
         const hx = kind === 3 ? 0 : H.sq(di, 0)[0], hz = -D2 + 0.33, HK = kind === 4 ? WALL : (kind === 3 ? WALL : 'bricks_2'), HT = HK === WALL ? STONE2 : BRICK;
