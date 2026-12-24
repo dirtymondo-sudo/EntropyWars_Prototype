@@ -18,7 +18,8 @@
      O THE OLD WORKINGS      12 plots, levels 120-126: the flooded mine at the bottom, the Chimney and the way on to the Tunnel-Way */
 'use strict';
 module.exports = {
-    plan: require('../../../plans/world-polish/plans/ug-sewers.js'),
+    plan: require('../../../plans/world-polish/plans/ug-sewers-2.js'),
+    look: require('./look.js'),   // every section's own shape, sheet and light; the halls (12-24, THE SEWERS REBUILT, PLAN 2)
     room: 'site_prebuilt_downtown_underworld', part: 'underworld', site: 'prebuilt_downtown', marker: 'LABYRINTH-SEWERS', replaces: 'SEWERS24',
     world: { hub: 'underworld', layer: 'under', wx: 1, wy: 1 },
     label: 'DISASTER CITY · THE SEWERS',
@@ -32,7 +33,7 @@ module.exports = {
         O: { name: 'The Old Workings', floor: 6, chamber: 6, rock: { wall: 'hz_stone_01', roof: 'hz_stone_01' } },   // cut rock: the Cavern's palette (mondo 11-20, via the Cavern thread: "use these textures too to match")
     },
     /* the paint: index 0 = the room's own floor; the districts' `floor` (passages) and `chamber` pick from it */
-    pal: ['urban:ConcreteStriped2c', 'bricks_2', 'urban:TileGeneric4b', 'urban:ConcreteStriped1e', 'wood_planks', 'urban:TileSubway4a', 'hz_stone_02'],   // (6: the mine's cave floor, the Cavern's; never a calm sheet: mondo 11-20)
+    pal: ['urban:ConcreteGeneric2a', 'urban:BrickMasonry2a', 'urban:TileGeneric4a', 'urban:ConcretePanels3a', 'wood_planks', 'urban:TileGeneric3a', 'hz_stone_02', 'urban:ConcreteSlab2a', 'urban:BrickWide2a'],   // (6: the mine's cave floor, the Cavern's; never a calm sheet: mondo 11-20)
     plots: {
         '3,0': ['W', 'The Pumping Station'], '4,0': ['W', 'The Pump Room'], '3,1': ['W', 'The Inspection Gallery'], '3,2': ['W', 'The Precinct Drain'],
         '5,0': ['W', 'The Junction'], '5,1': ['W', 'The Culverts'], '4,1': ['W', 'The Cistern'], '6,0': ['W', 'The East Return'], '6,1': ['W', 'The Culverts'],
@@ -60,7 +61,7 @@ module.exports = {
     /* THE OLD WAYS IN (every one the old room had), each at a dead end of its own district; `side` = the rock it stands against (else the first) */
     ways: [
         { id: 'ow_v_7_16', way: 'trail', leaf: 'leaf_bulkhead', label: 'THE D.U.M.B.', sub: 'THE GANTRY TUNNEL · INTO THE EAST GANTRY', action: { room: 'site_prebuilt_dumb_base', at: 'ow_v_7_16' }, desc: '', sq: [59, 68] },
-        { id: 'ow_v_18_5', way: 'trail', leaf: 'leaf_bulkhead', label: 'THE DEEP · THE SEA FLOOR', sub: 'THE OUTFALL · THE PIPE RUNS OUT UNDER THE SEA', action: { room: 'site_prebuilt_atlantis_ow_floor', at: 'ow_v_18_5' }, desc: 'Where the fall\'s water leaves: a pipe as tall as a man, salt on its lip.', sq: [31, 7] },
+        { id: 'ow_v_18_5', way: 'trail', leaf: 'leaf_bulkhead', label: 'THE DEEP · THE SEA FLOOR', sub: 'THE OUTFALL · THE PIPE RUNS OUT UNDER THE SEA', action: { room: 'site_prebuilt_atlantis_ow_floor', at: 'ow_v_18_5' }, desc: 'Where the fall\'s water leaves: a pipe as tall as a man, salt on its lip.', sq: [33, 8], side: 'S' },
         { link: 'docks_sewer', sq: [91, 4] },        // the Storm Drain: up to the flooded quay
         { link: 'stadium_sewers', sq: [79, 10] },    // the East Return: the gutter in the stadium road
         { link: 'sewers_drain', sq: [90, 2] },       // a DRAUGHT, in the Storm Drain's pit: sideways into the storm drain under the Woods
@@ -69,7 +70,7 @@ module.exports = {
         { link: 'tunnels_platform', sq: [64, 67] },  // the Loop Line South: the track on to Downtown's platform
         { link: 'workings_oubliette', sq: [11, 68] },   // the Chimney: the old portcullis into the Oubliette
     ],
-    spawn: [41, 5], spawnFace: 180,
+    spawn: [41, 5], spawnFace: 270,   // (the first sight: out over the balcony, into the Great Shaft)
     lines: [
         '“Which way is out?” “Up.” “Which way is up?” “Against the water.”',
         '“How deep does it go?” “The water knows. Follow it down and you find the mine. Follow the mine down and you stop finding things.”',
@@ -89,7 +90,6 @@ module.exports = {
         dec('wet_floor_sign', 40, 6); dec('psx_metal_barrel_mp_1', 38, 8); dec('traffic_barrel', 38, 7); dec('rat', 43, 5);
         a.bulb(41, 5); a.plate(38, 9, 's', 'PUMPING STATION 4', 'NO ENTRY BEYOND THE WEIR');
         /* THE JUNCTION (5,0; chamber, level 141): LANDMARK, where the big pipes meet over a sump */
-        a.mains(62, 2, 69, 9);
         P('psx_pipe_valve_holder_large_1', 63, 3, { face: 90 }); P('valve_wheel', 68, 3, { face: 270 }); P('pd_lever', 62, 8, { face: 90 });
         dec('psx_wooden_crate_2', 69, 8); dec('psx_old_mattress_mp_1', 63, 9); dec('skull', 64, 9); dec('rat', 67, 7);
         a.bulb(65, 6); a.plate(62, 9, 's', 'THE JUNCTION', 'MAINS 1 - 4 · DO NOT CLOSE');
@@ -125,12 +125,12 @@ module.exports = {
         /* ══ T · THE RUNNING TUNNELS (11 plots, 128-137): the old line in the chambers, the Depot, the Freight Line's door to the D.U.M.B. ══ */
         a.kit('T', { lamp: 0xffa244, every: 10, rubbish: ['traffic_barrel', 'rat', 'railway_lantern', null, 'psx_metal_barrel_mp_2', 'cable_drum'] });
         /* THE GHOST STATION (4,3; chamber, 136): a platform nobody stops at */
-        a.rails(50, 44, 57, 44, true);
-        P('metro_bench', 52, 40, { face: 180 }); P('metro_bench', 55, 40, { face: 180 }); P('metro_column', 51, 42); P('metro_column', 56, 42); P('tunnel_signal', 57, 43, { face: 270 });
-        dec('anatomy_skeleton', 53, 41); a.plate(54, 38, 'n', 'GHOST STATION', 'NO TRAINS STOP HERE');
+        a.rails(50, 41, 55, 41, false); a.rails(50, 42, 55, 42, false);
+        P('metro_bench', 52, 38, { face: 180, dz: -1.1 }); P('metro_bench', 55, 38, { face: 180, dz: -1.1 }); P('metro_column', 51, 44); P('metro_column', 54, 44); P('tunnel_signal', 57, 43, { face: 270 });
+        dec('anatomy_skeleton', 53, 39); a.plate(54, 38, 'n', 'GHOST STATION', 'NO TRAINS STOP HERE');
         /* THE DEPOT (3,5; chamber, 132): LANDMARK, the hand car on its siding */
-        a.rails(38, 66, 45, 66, true); a.on('hand_car', 41, 66, { face: 90 }); a.on('mine_cart', 44, 66, { face: 90 });
-        P('cable_drum', 39, 63); P('traffic_barrel', 44, 63); P('railway_lantern', 42, 68); a.bulb(42, 64); a.plate(38, 62, 'n', 'THE DEPOT', 'LOOP LINE · SIDINGS 1 - 3');
+        a.rails(38, 64, 45, 64, true); a.on('hand_car', 41, 64, { face: 90 }); a.on('mine_cart', 44, 64, { face: 90 });
+        P('cable_drum', 39, 62); P('traffic_barrel', 44, 62); P('railway_lantern', 42, 68); a.bulb(42, 64); a.plate(38, 62, 'n', 'THE DEPOT', 'LOOP LINE · SIDINGS 1 - 3');
         /* THE FREIGHT LINE (4,5; chamber, 131): the line on to the D.U.M.B.'s vault door */
         a.rails(52, 62, 52, 69, false); P('tunnel_signal', 54, 68, { face: 0 }); P('signpost', 50, 69, { face: 0 }); dec('traffic_barrel', 56, 63);
         /* THE CUTTING (5,2; 128) and THE SIDING (5,4; 129) */
@@ -141,7 +141,7 @@ module.exports = {
         /* ══ H · THE HOLDING CELLS (6 plots, 127-130; grown from 2): the precinct's old cells, the Guardroom, the Drunk Tank ══ */
         a.kit('H', { lamp: 0xd8f0ff, every: 9, rubbish: ['psx_old_mattress_mp_1', 'rat', 'wooden_bucket', null, 'floor_stain', 'handcuffs'] });
         P('booking_desk', 18, 42, { face: 180 }); dec('key_ring', 19, 41); P('height_board', 19, 43, { face: 270 }); P('steel_bench', 17, 43);
-        a.plate(16, 41, 'w', 'HOLDING CELLS', 'PRISONERS MUST BE SEARCHED');
+        a.plate(14, 41, 'w', 'HOLDING CELLS', 'PRISONERS MUST BE SEARCHED');
         P('chain_bunk', 30, 40); P('steel_toilet', 29, 43); P('steel_bench', 28, 42); P('cell_bars', 31, 41, { face: 90 }); dec('psx_old_mattress_mp_1', 30, 42);
         P('booking_desk', 29, 53, { face: 0 }); dec('office_chair', 29, 54); P('steel_table', 31, 52); dec('key_ring', 31, 53); a.bulb(30, 54); a.plate(28, 55, 's', 'THE GUARDROOM', 'SHIFT 3 · NOBODY LEAVES');
         P('psx_supply_crate_1', 16, 52); P('footlocker', 19, 55); dec('handcuffs', 18, 53); P('height_board', 17, 52, { face: 180 });
@@ -155,7 +155,7 @@ module.exports = {
         P('head_wheel', 6, 66); a.torch(4, 63); P('mine_cart', 8, 68, { face: 90 }); dec('ore_heap', 3, 68); dec('pickaxe', 7, 63);
         a.plate(2, 62, 'n', 'NO. 2 SHAFT', 'THE CHIMNEY · MEN AT WORK');
         /* THE FLOOD (1,5; 122), THE PUMP LEDGE (0,2; 126), THE SUMP (0,1; 123), THE OLD WORKINGS (1,2; 126), THE FALL POOL (2,0; 120) */
-        P('rowboat', 17, 66, { face: 90 }); dec('fallen_log', 20, 63); dec('anatomy_skeleton', 15, 68); dec('skull_pile', 19, 68);
+        P('rowboat', 17, 66, { face: 70, near: false, wet: true }); dec('fallen_log', 20, 63); dec('anatomy_skeleton', 15, 68); dec('skull_pile', 19, 68);
         P('beam_pump', 5, 29); P('anvil', 8, 31); P('psx_table_large_3', 3, 32); dec('platform_scale', 7, 27);
         P('hooded_statue', 5, 17, { face: 180 }); P('cauldron', 7, 19); dec('crystal_cluster', 3, 20); dec('skull_pile', 8, 15); P('sarcophagus', 3, 15, { face: 90 });
         P('mine_cart', 17, 29, { face: 90 }); dec('ore_heap', 19, 30); dec('pickaxe', 18, 31); P('signpost', 16, 31); dec('missing_board', 19, 28);

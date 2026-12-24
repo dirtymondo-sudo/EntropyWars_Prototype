@@ -92932,7 +92932,8 @@ const ThreeRenderer = (function () {
         if (info.texb && info.texb.length) { try { _hqBuildTexDoors(info, G, U); } catch (e) { console.warn('[HQ] the city doors failed', e); } }   // THE CITY DOORS (2026-11-13)
         try { _hqBuildZoneDecals(room, info, G, U); } catch (e) { console.warn('[HQ] the zone stains failed', e); }   // THE ZONE LOOKS (2026-11-18)
         /* THE HALLS (D.U.M.B., 2026-09-17): the floor plan's own walls — the mask's boundary traced by data.js _hqTTraceMaskWalls, drawn to the ceiling in the plan's sheet; the walker never reads them (the mass is) */
-        for (var pwi = 0, pws = info.planWalls || []; pwi < pws.length; pwi++) { drawWall(pws[pwi]); if ((pwi & 15) === 15 && _hqSliceDue()) yield; }
+        for (var pwi = 0, pws = (room.terrain.gen && room.terrain.gen.wallDraw === false) ? [] : (info.planWalls || []); pwi < pws.length; pwi++)   /* `gen.wallDraw: false` (THE SEWERS REBUILT, 2026-12-24): the room's own arch rows draw its walls, each district in its own sheet and shape; the mass stays solid */
+            { drawWall(pws[pwi]); if ((pwi & 15) === 15 && _hqSliceDue()) yield; }
         if (info.genPlan && info.gen && info.gen.kind === 'halls') { try { _hqBuildHallsLights(room, info, G, TM, rng); } catch (e) { console.warn('[HQ] the halls’ strip lights failed', e); } }
         if (info.genPlan && info.gen && info.gen.kind === 'ley') { try { _hqBuildLeyVeins(room, info, G, TM, rng); } catch (e) { console.warn('[HQ] the ley veins failed', e); } }   // THE LEY LINES (2026-09-18): the walls light themselves
         if (_hqSliceDue()) yield;
@@ -93829,14 +93830,22 @@ const ThreeRenderer = (function () {
                     if (wPrev) wRun += Math.hypot(wU[0] - wPrev[0], wU[1] - wPrev[1]);
                     wPrev = wU; wS.push([w0[0], w0[1], wnx, wnz, wRun]);
                 }
+                /* `jag` (THE SEWERS REBUILT, 2026-12-24): rough rock. Every point of the section between the line's two ends moves up to this many metres, by its own place
+                   (the same place always moves the same way, so two pieces that share a point stay joined); the ends and a section's feet (`y` 0) stay on the line */
+                var wJag = +P.jag || 0, wJ = function (w0, q, k) {
+                    if (!wJag || k === 0 || k === wS.length - 1 || q[1] < 0.05) return q;
+                    var sx = Math.sin((pp[0] + w0[0]) * 12.9898 + (pp[2] + w0[1]) * 78.233 + q[0] * 37.719 + q[1] * 4.581) * 43758.5453, sy = Math.sin((pp[0] + w0[0]) * 39.346 + (pp[2] + w0[1]) * 11.135 + q[0] * 83.155 + q[1] * 7.913) * 24634.6345;
+                    return [q[0] + (sx - Math.floor(sx) - 0.5) * 2 * wJag, q[1] + (sy - Math.floor(sy) - 0.5) * 2 * wJag];
+                };
                 var wV = 0;
                 for (var wj = 0; wj + 1 < wF.length; wj++) {
                     var wA = wF[wj], wB = wF[wj + 1], wL = Math.hypot(wB[0] - wA[0], wB[1] - wA[1]); if (wL < 1e-4) continue;
                     var wK = (P.keys && P.keys[wj] !== undefined) ? P.keys[wj] : key; if (wK === false) { wV += wL; continue; }
                     var gs = grp(wK || null, (P.tints && P.tints[wj] != null) ? P.tints[wj] : null), wlo = [], whi = [];
                     for (var wk = 0; wk < wS.length; wk++) { var ws = wS[wk];
-                        wlo.push(put(gs, [ws[0] + ws[2] * wA[0], wA[1], ws[1] + ws[3] * wA[0]], [ws[4] / mu, wV / mv]));
-                        whi.push(put(gs, [ws[0] + ws[2] * wB[0], wB[1], ws[1] + ws[3] * wB[0]], [ws[4] / mu, (wV + wL) / mv])); }
+                        var jA = wJ(ws, wA, wk), jB = wJ(ws, wB, wk);
+                        wlo.push(put(gs, [ws[0] + ws[2] * jA[0], jA[1], ws[1] + ws[3] * jA[0]], [ws[4] / mu, wV / mv]));
+                        whi.push(put(gs, [ws[0] + ws[2] * jB[0], jB[1], ws[1] + ws[3] * jB[0]], [ws[4] / mu, (wV + wL) / mv])); }
                     for (var wq2 = 0; wq2 + 1 < wS.length; wq2++) { if (P.flip) gs.idx.push(wlo[wq2], whi[wq2 + 1], wlo[wq2 + 1], wlo[wq2], whi[wq2], whi[wq2 + 1]); else gs.idx.push(wlo[wq2], wlo[wq2 + 1], whi[wq2 + 1], wlo[wq2], whi[wq2 + 1], whi[wq2]); }
                     wV += wL;
                 }
