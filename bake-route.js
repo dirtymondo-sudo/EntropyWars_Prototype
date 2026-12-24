@@ -560,6 +560,29 @@ JOINS.forEach(JOIN => { const FMX = JOIN.FMX, FMZ = JOIN.FMZ; const sh = (o) => 
         if (onWall && keepW) o.passage = keepW;
         doors.push(o); }); });
 
+/* ── THE CROP BEDS (2026-12-24, flora.md G32): the spec's `cropBeds: { soil, keep: [prop keys], beds: [{ crop, along, sq: [x0, y0, x1, y1], skip: [[x0, y0, x1, y1], …] }] }`,
+   whole squares of the room, both ends in. The ground under a bed is tilled (`soil`), nothing scattered falls on it (`terrain.keepClear`), and what stood
+   there and is not in `keep` (a scarecrow, a cart: things a field has) steps to the nearest open, empty square outside every bed. Nothing is deleted. ── */
+const BEDS = [];
+let BEDCLEAR = null;
+if (SPEC.cropBeds) { const CB = SPEC.cropBeds, bedAt = new Uint8Array(W * Dq), keep = new Set(CB.keep || []), inSq = (q, x, y) => x >= q[0] && x <= q[2] && y >= q[1] && y <= q[3];
+    CB.beds.forEach(b => { for (let y = b.sq[1]; y <= b.sq[3]; y++) for (let x = b.sq[0]; x <= b.sq[2]; x++) { if ((b.skip || []).some(q => inSq(q, x, y))) continue;
+            if (!walked(x, y)) { console.error('bake-route: cropBeds: ' + b.crop + ' covers a square nobody walks: ' + x + ',' + y); process.exit(1); }
+            if (nearPath(x, y, 0)) { console.error('bake-route: cropBeds: ' + b.crop + ' covers the path at ' + x + ',' + y); process.exit(1); }
+            bedAt[y * W + x] = 1; for (let j = 0; j < PR; j++) for (let i = 0; i < PR; i++) paintOut[(y * PR + j) * W * PR + x * PR + i] = pal(CB.soil || 'dirt_4'); }
+        const R4 = q => [r2(gx(q[0])), r2(gz(q[1])), r2(gx(q[2] + 1)), r2(gz(q[3] + 1))], r = R4(b.sq);
+        BEDS.push(Object.assign({ crop: b.crop, along: b.along || 'z', x0: r[0], z0: r[1], x1: r[2], z1: r[3] }, b.skip ? { skip: b.skip.map(R4) } : {})); });
+    BEDCLEAR = bedAt;
+    const full = new Set(), sq = o => [Math.floor((o.x - gx(0)) / C), Math.floor((o.z - gz(0)) / C)], k2 = (x, y) => y * W + x; let moved = 0;
+    props.concat(F.filter(f => f.k === 'tree')).forEach(o => { if (o.x != null) { const [x, y] = sq(o); full.add(k2(x, y)); } });
+    props.concat(F.filter(f => f.k === 'tree')).forEach(o => { if (o.x == null || o.wall || o.key === 'corn_row' || keep.has(o.key)) return; const [x, y] = sq(o); if (x < 0 || y < 0 || x >= W || y >= Dq || !bedAt[k2(x, y)]) return;
+        if (o.key === 'sunflowers' && SPEC.cropBeds.beds.some(b => b.crop === 'sunflower' && inSq(b.sq, x, y))) return;
+        let best = null; for (let r = 1; r <= 14 && !best; r++) { let bd = 1e9; for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { const X = x + i, Y = y + j; if (Math.max(Math.abs(i), Math.abs(j)) !== r || X < 1 || Y < 1 || X >= W - 1 || Y >= Dq - 1) continue;
+                if (!walked(X, Y) || nearPath(X, Y, o.k === 'tree' ? 1 : 0) || bedAt[k2(X, Y)] || full.has(k2(X, Y))) continue; const d = Math.hypot(i, j); if (d < bd) { bd = d; best = [X, Y]; } } }
+        if (!best) { console.error('bake-route: cropBeds: no room for ' + (o.key || o.k) + ' at ' + x + ',' + y); process.exit(1); }
+        o.x = r2(o.x + (best[0] - x) * C); o.z = r2(o.z + (best[1] - y) * C); full.add(k2(best[0], best[1])); moved++; });
+    console.log('THE CROP BEDS: ' + BEDS.length + ' beds, ' + bedAt.reduce((n, v) => n + v, 0) + ' squares, ' + moved + ' pieces stepped out of them'); }
+
 /* ── THE EDGE STOPPERS (2026-11-19, mondo: "there are a lot of invisible walls or places where there is just a patch of grass and it looks like I can
    walk there but I can't. Any boundaries need to have a believable obstacle"). Opt-in: the spec's `edgeStop: { key, rows, rock }` (R7.json, the
    Estate). Run last, over everything the room holds (the kit's pieces and every joined district's): each side of a walked square that meets ground
@@ -637,6 +660,7 @@ L.push("                /* THE HORIZON READS THE MAP: the land past every line i
 L.push("                backdrop: false, edges: { world: true, reach: 440, ways: " + J(ENDS.filter(e => e.onWall).map(e => Object.assign({ side: e.side, at: e.along }, e.spit ? { spit: e.spit, w: e.spitW } : {}))) + (EDGE_ROADS.length ? ", roads: " + J(EDGE_ROADS) : "") + ((HOOK && Array.isArray(HOOK.views)) ? ", views: " + J(HOOK.views) : "") + " },");   // a hook's `views` = THE VIEW CUTS (three-renderer.js: no tree of the land in that lane)
 L.push("                slope: { cells: { res: " + C + ", x0: " + gx(0) + ", z0: " + gz(0) + ", nx: " + W + ", nz: " + Dq + ", d: '" + slope.toString('base64') + "' } },");
 L.push("                paint: { pal: " + J(PAL) + ", t: 'u8', res: " + (C / PR) + ", x0: " + r2(-HX + C / (2 * PR)) + ", z0: " + r2(-HZ + C / (2 * PR)) + ", nx: " + (W * PR) + ", nz: " + (Dq * PR) + ", d: '" + Buffer.from(paintOut).toString('base64') + "' },");
+if (BEDS.length) { L.push("                /* THE CROP BEDS (docs/areas/routes/" + ID + ".json `cropBeds`; flora.md G32): walked fields in rows; no scattered piece falls in one */"); L.push("                cropBeds: " + J(BEDS) + ","); L.push("                keepClear: { res: " + C + ", x0: " + gx(0) + ", z0: " + gz(0) + ", nx: " + W + ", nz: " + Dq + ", d: '" + Buffer.from(BEDCLEAR).toString('base64') + "' },"); }
 L.push("                /* every square that is not a `space` is ground nobody walks: a forest plot grows its trees there, open ground grows nothing */");
 L.push("                gen: { kind: 'plan', look: 'trees', seed: " + (hashStr(ID) % 97) + ", rim: 0, forceGrow: 0, treeGap: 2.6, treeIn: 0.9, spacing: 3.5, depth: 5.25, maxTrees: " + (anyMass ? Math.min(2400, 220 * PLOTS.length) : 0) + ", treeH: [5.5, 8.5], kinds: " + J(KIT.forest.treeKinds) + ", zones: " + J(zones) + ((RAISED && RAISED.lamps && RAISED.lamps.length) ? ", lamps: " + J(RAISED.lamps) : "") + " },");
 if (marks.length) L.push("                marks: " + J(marks) + ",");

@@ -16769,4 +16769,5 @@ The same room id, `site_prebuilt_heaven_plots`; the height plan he liked on 11-2
   `antarctica_babel` and `babel_beach` land at z 159.25.
 - The two open houses are walk-ins (data.js HQ_WALK_IN_PROPS, no door leaf). Kept from before: every resident, find, statue, altar, skull pile, the sarcophagus, the obelisk, telescope, boats, signposts and links.
 - Checked: every named place reached by the walker (stair landing, both shrines, court, star tower, houses, gardens, both causeways); fights with the move squares showing on the plaza, on the stair and on the pyramid's top.
-  find-softlocks still lists 4 small traps, all in Babel's half, and crevices along the stairs' solid side walls.
+  find-softlocks still lists 4 small traps, all in Babel's half and older than this. The great stair's side-wall squares follow the stair's height (else the stair's edge reads as a 14 m crevice).
+- Perf (cloud, WebGPU, plaza, one run each, about 30 % noise): 53.8 FPS before, 45.4 after; pictures 280 MB before, 312 MB after.

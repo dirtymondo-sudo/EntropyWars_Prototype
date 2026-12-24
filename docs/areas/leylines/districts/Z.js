@@ -30,7 +30,7 @@ exports.build = ctx => {
     /* THE GREAT STAIR: six squares wide, two flights of six and a landing between them at 14 m; a wall a square thick down each side */
     for (let v = 16; v <= 21; v++) for (let u = 31; u <= 43; u++) sq(x(u), y(v), u < 37 ? 0 : 8 * L, false, u >= 37);
     flight(31, 19, 37, 19, 21); flight(38, 19, 44, 19, 21);
-    [15, 22].forEach(v => { for (let u = 31; u <= 43; u++) sol(u, v, u, v, u < 37 ? 0 : u < 38 ? 9 : Math.round(8 + (u - 37) * 1.34), true); });
+    [15, 22].forEach(v => { for (let u = 31; u <= 43; u++) sol(u, v, u, v, u < 32 ? 0 : u < 37 ? Math.ceil((u - 30) * 1.34) : u < 38 ? 9 : Math.round(8 + (u - 37) * 1.34), true); });
     /* THE TWO SHRINES: 3 x 3 squares each, walls a square thick, a chamber one wide and two deep */
     [15, 20].forEach(v => { sol(47, v, 49, v, 16, true); sol(47, v + 2, 49, v + 2, 16, true); sol(49, v + 1, 49, v + 1, 16, true); });
     sol(29, 14, 30, 15); sol(29, 22, 30, 23);                                                           // the serpents' heads
