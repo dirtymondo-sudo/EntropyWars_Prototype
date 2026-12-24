@@ -85,36 +85,53 @@ rect(30, 62, 31, 70, 'i'); rect(29, 68, 32, 70, 'i');                         //
 blob(52, 68, 2.6, 'i', 'z'); blob(57, 69, 2.2, 'i', 'z'); blob(49, 70, 1.6, 'i', 'z'); set(54, 67, 'i'); set(55, 68, 'i'); set(50, 69, 'i'); set(51, 69, 'i');   // The Floes, joined by necks
 blob(53, 64, 1.2, 'z'); blob(58, 65, 1.4, 'z'); rect(55, 63, 55, 65, 'z');                                                              // leads of open water in the shelf
 blob(66, 66, 2.4, 'z'); blob(63, 68.5, 1.5, 'i', 'z');                                                                                     // The Calving Face: a bite out of the shelf, a berg off it
-/* the Ice Wall and the Gap */
-rect(0, 12, W - 1, 17, 'x'); rect(30, 12, 31, 17, 'i');
-for (let x = 0; x < W; x++) { const j = Math.round(0.9 * Math.sin(x / 4.1) + 0.6 * Math.sin(x / 1.9 + 2)); if (j > 0 && !(x >= 28 && x <= 33)) set(x, 18, 'x'); if (j < 0 && !(x >= 28 && x <= 33)) set(x, 11, 'x'); }   // the faces step in and out
-/* the crevasse, right across */
-const crack = x => 29.6 + 1.7 * Math.sin(x / 7.0) + 0.9 * Math.sin(x / 3.1 + 1);
-for (let x = 1; x < W - 1; x++) { const c = crack(x), wide = (x >= 38 && x <= 46) ? 2.4 : 1.5; for (let y = 24; y < 36; y++) if (Math.abs(y - c) <= wide) set(x, y, 'a'); }
-const cross = (x0, ch) => { for (let y = 24; y < 36; y++) for (const x of [x0, x0 + 1]) if (cell[y][x] === 'a') set(x, y, ch); };
-cross(30, 'b'); cross(8, 'i'); cross(55, 's');
+/* ── PLAN 4 (2026-12-24, mondo: "rebuild all of the ones you pointed out", then "Build all of it" on the plan page): THE WALL IS TWO TIERS, THE CREVASSE
+   IS A CANYON YOU WALK, THE HULL IS HIS SPACESHIP, AN ICEBREAKER LIES IN A DOCK. The numbers a tool needs (towers, bridges, stairs, peaks, bergs)
+   go into the layout as `wall`, `canyon`, `rocks`, `seracs`, `bergs`, `dock`, `hull`; bake-antarctica.js + districts/room.js stand them. ── */
+/* THE WALL, rows 10 to 17: `X` the upper tier (rows 10-12, top 89.25 m, 70 m over its foot) · `x` the lower tier (rows 13-17, top 54.25 m) with the walk
+   `t` (rows 13-14, two squares wide, right across) on it · `w` THE WINDOW, a passage through the upper tier over the ship · the Gap, three squares */
+const WALL = { y0: 10, yU: 12, y1: 17, foot: 19.25, ledge: 54.25, top: 89.25, gap: [30, 32], window: [37, 39],
+    towers: [[14, 6, 2], [25, 5, 2], [33, 5, 2], [41, 7, 2], [51, 5, 1], [57, 4, 2]] };                       // [first column, squares wide, squares deep south of row 17]
+rect(0, 10, W - 1, 12, 'X'); rect(0, 13, W - 1, 17, 'x');
+WALL.towers.forEach(([x0, w, d]) => rect(x0, 18, x0 + w - 1, 17 + d, 'x'));
+rect(13, 17, 13, 17, 's'); rect(5, 13, 66, 14, 't'); rect(66, 15, 66, 17, 't'); rect(3, 18, 12, 18, 'x'); rect(37, 10, 39, 12, 'w');
+rect(30, 10, 32, 19, 'i');
+/* THE BLUE CANYON, right across: 5 squares wide, 7 at the widest, its floor flat at level 2 (3.5 m), 14 m under its lips; two stairs down, each two
+   squares wide and eight long, one level a square: the west one on the south lip, the east one on the north lip */
+const canyon = x => Math.round(29.8 + 1.6 * Math.sin(x / 8.5) + 0.5 * Math.sin(x / 3.4 + 1));
+const CANYON = { floor: 3.5, lip: 17.5, bridges: [], stairs: [] };
+for (let x = 1; x < W - 1; x++) { const m = canyon(x), h = (x >= 37 && x <= 47) ? 3 : 2; for (let y = m - h; y <= m + h; y++) set(x, y, 'v'); }
+const down = (x0, dir, side) => { let y = side > 0 ? 0 : 99; for (let i = 0; i < 8; i++) { const m = canyon(x0 + dir * i); y = side > 0 ? Math.max(y, m + 2) : Math.min(y, m - 2); }   // the stair is straight: its two rows clear of the canyon's wander
+    const ya = side > 0 ? y + 1 : y - 2; for (let i = 0; i < 8; i++) { const x = x0 + dir * i; for (let k = 0; k < 2; k++) set(x, ya + k, 'd'); }
+    for (let k = 0; k < 2; k++) { const x = x0 + dir * 8; for (let yy = Math.min(ya + k, canyon(x)); yy <= Math.max(ya + k, canyon(x)); yy++) set(x, yy, 'v'); set(x + dir, ya + k, 'v'); }   // the foot opens onto the floor
+    CANYON.stairs.push({ x0, dir, y0: ya, len: 8, w: 2 }); };
+down(14, 1, 1); down(67, -1, -1);
+[[30, 2, 'plank', 'The Plank'], [7, 2, 'ice', 'The Ice Bridge'], [54, 2, 'snow', 'The Snow Bridge']].forEach(([x0, w, kind, name]) => { let y0 = 99, y1 = 0;
+    for (let x = x0; x < x0 + w; x++) for (let y = 20; y < 40; y++) if ('vd'.includes(cell[y][x])) { y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    for (let x = x0; x < x0 + w; x++) for (let y = y0; y <= y1; y++) set(x, y, 'v');
+    CANYON.bridges.push({ x0, w, y0, y1, kind, name }); });
 /* the rim: ridges west, east and north (the land past them is the range) */
 rect(0, 0, W - 1, 0, 'r'); for (let y = 0; y < 66; y++) { if (cell[y][0] !== 'x') set(0, y, 'r'); if (cell[y][W - 1] !== 'x') set(W - 1, y, 'r'); }
 for (let y = 1; y < 62; y++) { if (cell[y][1] === 's' && Math.sin(y / 3.3) > 0.2) set(1, y, 'r'); if (cell[y][W - 2] === 's' && Math.sin(y / 2.9 + 1) > 0.2) set(W - 2, y, 'r'); }
-/* BEHIND THE WALL: the hull (north middle), the drifts in the corners */
-rect(26, 1, 45, 4, 'h'); rect(36, 0, 37, 5, 'f'); rect(26, 5, 45, 6, 'f');     // the hull, the dig trench along it (steel plates), the collar's slot
-blob(4, 3, 3.2, 'k', 's'); blob(9, 8, 1.8, 'k', 's'); blob(66, 3, 2.6, 'r', 's'); blob(60, 8, 1.6, 'r', 's'); blob(18, 2, 1.8, 'r', 's'); blob(52, 2.5, 1.6, 'r', 's');
+/* BEHIND THE WALL: the Spaceship in the ice (its mound of broken ice `h`, the slot under its belly to the collar, the dig trench), the drifts in the corners */
+const HULL = [21, 0, 45, 5];
+rect(21, 0, 45, 5, 'h'); rect(36, 0, 37, 5, 'f'); rect(26, 6, 45, 6, 'f');
+blob(4, 3, 3.2, 'k', 's'); blob(9, 8, 1.8, 'k', 's'); blob(66, 3, 2.6, 'r', 's'); blob(60, 8, 1.6, 'r', 's'); blob(17, 2, 1.8, 'r', 's');
 rect(61, 4, 66, 8, 'i');                                                       // The Blue Ice
 /* THE STATION: the berms that part it from the openings, the pads, the tracks */
 for (let y = 37; y < 60; y++) { if (!(y >= 46 && y <= 49)) { set(11, y, 'r'); if (Math.sin(y / 2.3) > -0.2) set(12, y, 'r'); set(60, y, 'r'); if (Math.sin(y / 2.7 + 2) > -0.2) set(59, y, 'r'); } }
 blob(20, 42, 1.5, 'r', 's'); blob(43, 53, 1.4, 'r', 's'); blob(17, 56, 1.6, 'r', 's'); blob(52, 39, 1.3, 'r', 's'); blob(40, 44, 1.1, 'r', 's');
 blob(5, 40, 2.2, 'r', 's'); blob(4, 54, 1.8, 'r', 's'); blob(66, 43, 2.0, 'r', 's'); blob(67, 55, 1.8, 'r', 's');
-blob(15, 21.5, 1.3, 'r', 's'); blob(47, 22, 1.2, 'r', 's'); blob(63, 21, 1.5, 'r', 's'); blob(22, 33.5, 1.2, 'r', 's'); blob(62, 34, 1.3, 'r', 's'); blob(14, 64, 1.3, 'r', 'i'); blob(40, 63.5, 1.1, 'r', 'i'); blob(7, 63, 1.2, 'r', 'i');
+blob(15, 21.5, 1.3, 'r', 's'); blob(47, 22, 1.2, 'r', 's'); blob(63, 21, 1.5, 'r', 's'); blob(62, 34, 1.3, 'r', 's'); blob(14, 64, 1.3, 'r', 'i'); blob(40, 63.5, 1.1, 'r', 'i'); blob(7, 63, 1.2, 'r', 'i');
 /* (PLAN 3, 12-01: the Polar Opening's warm ice round its east-wall door is gone with the door; its plot holds the huts) */
 const track = (x0, y0, x1, y1) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if ('sikr'.includes(cell[y][x])) set(x, y, 'p'); };
 track(30, 6, 31, 61);                                                          // the Traverse: the pier, the yard, the Plank, the Gap, the hull
 track(2, 47, 69, 48);                                                          // the station's cross track, berm to berm and on to the openings
 track(2, 20, 69, 21);                                                          // the track along the wall's foot
 track(8, 22, 9, 42); track(5, 41, 7, 42); track(55, 22, 56, 46);   // (PLAN 3: the west crossing's track turns onto the tunnel track at row 41, clear of the Admiral's Tunnel)                                    // up to the two other crossings
-track(14, 7, 57, 8);                                                           // behind the wall, along the dig
+track(14, 7, 54, 8);                                                           // behind the wall, along the dig
 track(3, 39, 4, 46); track(65, 42, 66, 46);                                    // to the tunnel mouth, to the opening
 track(42, 49, 43, 61); track(18, 49, 19, 61);                                  // the Flag Line, the seal track
-cross(30, 'b');
 /* PLAN 3 (12-01): the pads of the huts on the hole moved: the bunk hut stays west of the rim, the garage steps east, the mess + radio go to the Huts plot
    (was the Polar Opening), the yard to the old Weather Field, the balloon shed + weather masts behind the east berm */
 const PADS = [[21, 38, 24, 43], [61, 36, 69, 46], [47, 38, 54, 44], [14, 38, 18, 42], [14, 51, 22, 56], [61, 50, 66, 55], [49, 50, 57, 57], [15, 9, 22, 10]];
@@ -137,8 +154,19 @@ for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) { const d = pd(x, y), a 
 for (let x = PIT.mouth; x < W; x++) { let inPit = false; for (const y of PIT.tunnel) { if (cell[y][x] === 'q') { inPit = true; continue; } set(x, y, 'g'); } if (inPit) break;
     for (const y of [PIT.tunnel[0] - 1, PIT.tunnel[1] + 1]) if (x > PIT.mouth && pd(x, y) >= PIT.r + PIT.lip + PIT.road && 'spfri'.includes(cell[y][x])) set(x, y, 'k'); }
 
+/* PLAN 4: what stands on whole squares of its own, each a Meshy model (bake: districts/room.js). [x0, y0, x1, y1], both ends counted */
+const ROCKS = [[3, 6, 6, 9], [54, 1, 57, 4], [2, 55, 5, 58], [62, 56, 64, 58], [14, 58, 16, 60]];
+const SERACS = [[61, 22, 62, 23], [67, 22, 68, 23], [2, 23, 3, 24], [12, 23, 13, 24], [46, 22, 47, 23], [23, 23, 24, 24]];
+const BERGS = { flat: [[3, 67, 8, 70], [12, 69, 14, 71], [50, 69, 54, 71]], arch: [64, 60, 69, 63] };
+const DOCK = { water: [33, 60, 38, 71], ship: [34, 60, 37, 71] };
+ROCKS.forEach(q => rect(...q, 'n')); SERACS.forEach(q => rect(...q, 'S'));
+rect(...DOCK.water, 'z'); rect(...DOCK.ship, 'Q'); rect(39, 61, 40, 71, 'i');
+BERGS.flat.forEach(q => rect(...q, 'B')); { const [x0, y0, x1, y1] = BERGS.arch; rect(x0, y0, x1, y1, 'B'); rect(x0 + 2, y0, x1 - 2, y1, 'A'); rect(x0 - 1, y1 + 1, x1 + 1, y1 + 2, 'i'); rect(x0, y0 - 1, x1, y0 - 1, 'i'); }
+/* the wind bares the ice in long tongues (soft shapes, not blocks) */
+for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) if (cell[y][x] === 's') { const n = Math.sin(x / 5.1 + y / 9) + Math.sin(y / 4.3 - x / 11); if (n > 1.2) cell[y][x] = 'i'; }
+
 /* every plot's ports: the sides it is walked out of */
-const MASS = 'xrkazho', open = (x, y) => x >= 0 && y >= 0 && x < W && y < W && !MASS.includes(cell[y][x]);
+const MASS = 'xXrkzhoQBSn', OVER = 'tw', open = (x, y) => x >= 0 && y >= 0 && x < W && y < W && !MASS.includes(cell[y][x]) && !OVER.includes(cell[y][x]);
 PLOTS.forEach(p => { const x0 = p.x * N, y0 = p.y * N, s = [];
     for (let i = 0; i < N; i++) { if (p.y > 0 && open(x0 + i, y0) && open(x0 + i, y0 - 1) && !s.includes('N')) s.push('N'); if (p.y < G - 1 && open(x0 + i, y0 + N - 1) && open(x0 + i, y0 + N) && !s.includes('S')) s.push('S');
         if (p.x > 0 && open(x0, y0 + i) && open(x0 - 1, y0 + i) && !s.includes('W')) s.push('W'); if (p.x < G - 1 && open(x0 + N - 1, y0 + i) && open(x0 + N, y0 + i) && !s.includes('E')) s.push('E'); }
@@ -147,34 +175,35 @@ PLOTS.forEach(p => { const x0 = p.x * N, y0 = p.y * N, s = [];
 { const seen = new Uint8Array(W * W), st = [[30, 54]]; seen[54 * W + 30] = 1;
   while (st.length) { const [x, y] = st.pop(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = x + dx, Y = y + dy; if (open(X, Y) && !seen[Y * W + X]) { seen[Y * W + X] = 1; st.push([X, Y]); } } }
   const cold = PLOTS.filter(p => { for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (seen[(p.y * N + y) * W + p.x * N + x]) return false; return true; });
+  for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) if (open(x, y) && !seen[y * W + x]) cell[y][x] = y >= 60 ? 'z' : 'r';   // PLAN 4: a pocket nobody walks to is ridge (or water)
   let un = 0; for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) if (open(x, y) && !seen[y * W + x]) un++;
   console.log('plots not reached: ' + (cold.map(p => p.id).join(' ') || 'none') + ' · open squares not reached: ' + un); }
 
-const LEGEND = { o: 'THE SOUTH HOLE (not walked; 13 m down to a black glowing floor)', q: 'the ledge inside the hole (the Admiral\'s Tunnel comes out here)', e: 'the cut ramp up the hole\'s wall', g: 'the Admiral\'s Tunnel (a timber gallery)', s: 'snow', i: 'blue ice', p: 'packed track', f: 'timber / steel pad', b: 'plank over the crevasse', x: 'the Ice Wall (cannot walk; 35 m)', r: 'ice ridge (cannot walk)', k: 'deep drift (cannot walk)', a: 'the crevasse (a drop)', z: 'the sea', h: 'the hull (cannot walk)' };
+const LEGEND = { o: 'THE SOUTH HOLE (not walked; 13 m down to a black glowing floor)', q: 'the ledge inside the hole (the Admiral\'s Tunnel comes out here)', e: 'the cut ramp up the hole\'s wall', g: 'the Admiral\'s Tunnel (a timber gallery)', s: 'snow', i: 'blue ice', p: 'packed track', f: 'packed snow / steel pad', x: 'the Ice Wall, lower tier (top 35 m over its foot)', X: 'the Ice Wall, upper tier (top 70 m)', t: 'THE LEDGE WALK on the wall (35 m up)', w: 'THE WINDOW through the upper tier, over the ship', v: 'THE BLUE CANYON (walked; 14 m down)', d: 'a stair down into the canyon', n: 'black rock peak', S: 'serac (a block of fallen ice)', B: 'iceberg', A: 'the way through the arch berg', Q: 'the icebreaker', r: 'ice ridge (cannot walk)', k: 'deep drift (cannot walk)', z: 'the sea', h: 'the ice round the Spaceship (cannot walk)' };
 const WAYS = [
     { plot: 'P03-00', sq: [0.5, 0], side: 'T', kind: 'open', to: 'THE SPACESHIP · the Airlock', how: 'the collar on the hull (link antarctica_derelict)' },
     { plot: 'P03-03', sq: [4, 0.5], side: 'R', kind: 'hidden', to: 'THE SOUTH SHAFT · down to Hollow Earth', how: 'the lift cage under the gantry on the hole\'s north rim (link hollow_byrd, PLAN 3)' },
     { plot: 'P04-04', sq: [5, 4.5], side: 'B', kind: 'hq', to: 'DOOR HQ · Bay 3', how: 'door 90S, standing in the Station Yard' },
 ];
-const layout = { area: 'Antarctica', version: 'plan-3', approved: 'plan 2 built on his 11-16 standing order; PLAN 3 (the South Hole) from the connected underground plan mondo approved 12-01', pit: PIT, squareMeters: 3.5, plotCells: N, cols: G, rows: G, levelMeters: 1.75,
+const layout = { area: 'Antarctica', version: 'plan-4', approved: 'PLAN 4 (the 70 m wall, the canyon, the Spaceship, the dock): mondo 12-24, "Build all of it"; plan 2 built on his 11-16 standing order; PLAN 3 (the South Hole) from the connected underground plan mondo approved 12-01', pit: PIT, wall: WALL, canyon: CANYON, hull: HULL, rocks: ROCKS, seracs: SERACS, bergs: BERGS, dock: DOCK, squareMeters: 3.5, plotCells: N, cols: G, rows: G, levelMeters: 1.75,
     districts: Object.fromEntries(Object.entries(DIST).map(([k, d]) => [k, d.name])), legend: LEGEND,
     rooms: [{ room: 'Antarctica', cols: G, rows: G, plots: PLOTS.map(p => ({ id: p.id, name: p.name, district: DIST[p.d].name, d: p.d, level: p.L, what: p.what, from: p.from, ports: p.ports, exit: p.way || null })), cells: cell.map(r => r.join('')) }],
     ways: WAYS };
-const out = JSON.stringify(layout, null, 0).replace(/\{"id"/g, '\n{"id"').replace(/"cells":\[/, '\n"cells":[\n').replace(/","(?=[a-z]{72})/g, '",\n"') + '\n';
+const out = JSON.stringify(layout, null, 0).replace(/\{"id"/g, '\n{"id"').replace(/"cells":\[/, '\n"cells":[\n').replace(/","(?=[a-zA-Z]{72})/g, '",\n"') + '\n';
 fs.writeFileSync(path.join(__dirname, 'antarctica-layout-2.json'), out);
 fs.mkdirSync(path.join(__dirname, '../../areas/antarctica/districts'), { recursive: true });
 fs.writeFileSync(path.join(__dirname, '../../areas/antarctica/layout.json'), out);
 
 /* ── THE PICTURE ── */
 const C = { bg: '#0d1218', ink: '#f2f5f8', dim: '#9aa6b2', id: '#c9d3dc', open: '#ffd24a', hidden: '#c58cff', hq: '#ff8a5c' };
-const GROUND = { o: '#05070a', q: '#7a5a3a', e: '#b58cff', g: '#5a4630', s: '#eef3f7', i: '#a9d8ee', p: '#cfd6dc', f: '#a87f55', b: '#6b4a2c', x: '#2f86b8', r: '#7fb4d0', k: '#dfe6ee', a: '#0f1d3a', z: '#1d4a66', h: '#2b2f38' };
+const GROUND = { o: '#05070a', q: '#7a5a3a', e: '#b58cff', g: '#5a4630', s: '#eef3f7', i: '#a9d8ee', p: '#cfd6dc', f: '#a87f55', x: '#5fb0dc', X: '#2f86b8', t: '#f4f8fb', w: '#ffd24a', v: '#2a6fc0', d: '#b58cff', n: '#23262b', S: '#58a8d8', B: '#8fd0ea', A: '#ffffff', Q: '#c23a2a', r: '#7fb4d0', k: '#dfe6ee', z: '#1d4a66', h: '#2b2f38' };
 const S = 150, c = S / N, MX = 330, MY = 160, MW = G * S, MH = G * S, LEGX = MX + MW + 250, Wd = LEGX + 640, TBY = MY + MH + 120, ROW = 19, Ht = TBY + 60 + PLOTS.length * ROW + 30;
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const o = [], txt = (x, y, s, sz = 12, fill = C.ink, w = 400) => o.push(`<text x="${x}" y="${y}" font-size="${sz}" fill="${fill}" font-weight="${w}">${esc(s)}</text>`);
 const tw = (s, sz) => s.length * sz * 0.58;
 const wrap = (s, n) => { const ws = s.split(' '), ls = []; let l = ''; ws.forEach(w => { if ((l + ' ' + w).length > n) { ls.push(l); l = w; } else l = l ? l + ' ' + w : w; }); if (l) ls.push(l); return ls; };
-txt(30, 44, 'ANTARCTICA · PLOT PLAN 2 · the redesign (36 plots, six districts)', 24, C.ink, 700);
-txt(30, 70, 'North is up. One square = 3.5 m, one plot = 12 x 12 squares, the zone = 252 m a side. L = level (1.75 m each) over the sea: the land climbs from the shelf (L1) to the foot of the wall (L11). Not yet seen by mondo: built on his 11-16 order, reworked on his word.', 12.5, C.dim);
+txt(30, 44, 'ANTARCTICA · PLOT PLAN 4 (36 plots, six districts)', 24, C.ink, 700);
+txt(30, 70, 'North is up. One square = 3.5 m, one plot = 12 x 12 squares, the zone = 252 m a side. L = level (1.75 m each) over the sea: the land climbs from the shelf (L1) to the foot of the wall (L11). Plan 4 (the 70 m wall, the canyon, the Spaceship, the dock) approved by mondo 12-24.', 12.5, C.dim);
 for (const p of PLOTS) { const X = MX + p.x * S, Y = MY + p.y * S;
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) o.push(`<rect x="${X + x * c}" y="${Y + y * c}" width="${c + 0.4}" height="${c + 0.4}" fill="${GROUND[cell[p.y * N + y][p.x * N + x]]}"/>`);
     o.push(`<rect x="${X}" y="${Y}" width="${S}" height="${S}" fill="${DIST[p.d].col}" fill-opacity=".16"/>`, `<rect x="${X}" y="${Y}" width="${S}" height="${S}" fill="none" stroke="#000" stroke-opacity=".45"/>`); }
