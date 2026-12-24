@@ -431,23 +431,23 @@
  },
  "site_prebuilt_bermuda_ow_frozen": {
   "id": "site_prebuilt_bermuda_ow_frozen",
-  "nx": 48,
-  "nz": 24,
-  "h0": -0.05,
+  "nx": 72,
+  "nz": 36,
+  "h0": 0,
   "hs": 0.25,
-  "v": "d3dd16353d",
-  "bytes": 326,
-  "s": "0.3"
+  "v": "7e2915518e",
+  "bytes": 925,
+  "s": "8.1"
  },
  "site_prebuilt_bermuda_ow_cove": {
   "id": "site_prebuilt_bermuda_ow_cove",
-  "nx": 36,
-  "nz": 36,
-  "h0": -0.03,
+  "nx": 60,
+  "nz": 48,
+  "h0": -0.05,
   "hs": 0.25,
-  "v": "5a38c9ff8b",
-  "bytes": 461,
-  "s": "0.3"
+  "v": "abddb48159",
+  "bytes": 1176,
+  "s": "1.9"
  },
  "site_ow_dh1": {
   "id": "site_ow_dh1",

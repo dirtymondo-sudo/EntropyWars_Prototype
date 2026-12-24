@@ -16855,3 +16855,20 @@ The whole Ley Line of the approved height plan stands now (the pilot's west half
 - Checked: every named place reached by the walker (stair landing, both shrines, court, star tower, houses, gardens, both causeways); fights with the move squares showing on the plaza, on the stair and on the pyramid's top.
   find-softlocks still lists 4 small traps, all in Babel's half and older than this. The great stair's side-wall squares follow the stair's height (else the stair's edge reads as a 14 m crevice).
 - Perf (cloud, WebGPU, plaza, one run each, about 30 % noise): 53.8 FPS before, 45.4 after; pictures 280 MB before, 312 MB after.
+
+## THE FROZEN SEA + PIRATES' COVE, REBUILT (2026-12-24, story area 11; mondo picked "Build all of it" on the plan + mock-ups)
+Plan page https://claude.ai/artifact/DFCpbzouaeDkPzip92og18; files, concepts and the raw Meshy models: `/mnt/project-files/frozen-sea-pirates-cove/`. It replaces `growCove` / `growFrozen`.
+- **WHERE IT IS WRITTEN**: `docs/areas/beach/frozen.js` and `docs/areas/beach/cove.js`, a letter a 3.5 m square (`plan` = squares + heights, `dress` = what stands there, `air`). `bake-beach.js`
+  `growPlan` / `bakePlan` lay them: four corners a square, paint, `terrain.fieldOut` (the squares a fight may not use), `terrain.sea.field: true` (a fight uses the room's own ground), and the walk
+  check: every `R.reach` place is reached on foot or the bake stops. Then `node bake-katana.js` (its Volcano block comes from the same tool; it must come out unchanged) and `node bake-map.js <room>`.
+- **THE FROZEN SEA** `site_prebuilt_bermuda_ow_frozen`, 6 x 3 plots (was 4 x 2): pack ice in floes of their own shapes with open leads and refrozen crossings between them, pressure ridges (3 x 1 squares),
+  small bergs, and THE GREAT BERG (57 m) in the middle: a stair up its west flank to a look-out shelf at 14.6 m, the Crack through it, the blue hall inside, and THE KRAKEN frozen in the wall behind
+  clear ice (the game's own Kraken with no bones, `ice_kraken`; it is only a sight, mondo's yes to it).
+- **PIRATES' COVE** `site_prebuilt_bermuda_ow_cove`, 5 x 4 plots (was 3 x 3): a cliff ring 12.85 m up you can walk all round, a stair up each side, the broken galleon (her stern half a hall of 5 x 11
+  squares on the beach, her bow half heeled over in the lagoon), the plank town with four stilt huts, the treasure cave, the waterfall, the guns and look-outs on the ring.
+- **HOW IT KEEPS TO THE SQUARES**: every solid thing fills whole squares and curves only show inside or over them. The cliff is `cove_cliff_face` / `_stack` stood along a smoothed line that cuts the
+  squares' corners; turf (`cov:cap:*`, convex plates cut on that line) is laid over the edge squares up to the rock rim. The floes' jagged edges are plates that lean out over the water.
+- **THE KIT**: `bake-cove-kit.py` (models-assets.md "THE COVE KIT"); it also writes `docs/areas/beach/cove-kit.json` (which squares the bergs and the bow cover).
+- **MEMORY + THE BLACK BERGS** (Firefox WebGPU, cloud, pictures on the card): Frozen Sea 314 MB (was 248), Cove 407 MB (was 306). The pack ice's far bergs (`_hqEdgeIce`, Antarctica too) drew BLACK in WebGPU
+  only: `material.flatShading` on a mesh with its own flat normals. The flag is gone; a new mesh with unshared corners needs `computeVertexNormals()` and nothing else.
+- Doors: the four boats and the trail to the North Pole keep their ids; their ends moved (`volcano_frozen` b, `frozen_camelot` a, `camelot_cove` b, `cove_antarctica` a). Residents, finds and natives as before.
