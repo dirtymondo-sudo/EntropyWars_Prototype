@@ -8,7 +8,10 @@ Built in metres with bake-trees.py's own brushes (wood + painted leaf sprays), n
   THE ROOTS  : a root runs on along the ground from every buttress; three more leave the trunk higher up and arch over the ground (walk under them).
   THE BOUGHS : great boughs to round leaf masses; one low bough to the EAST (+X), 50 m up: the hive and the lookout belong to it.
   THE LEAVES : each mass is a cluster of leaf puffs in the oak's own green, three painted tones; hanging vines at the rim; moss on the trunk.
-  python3 bake-giant-tree.py <tree_rt_4.glb (the pack oak, for its green)> <out dir>   -> giant_tree.glb + giant_tree_far.glb (the horizon's light copy)"""
+  THE LOG    : a dead bough of the same tree lying on the ground (giant_log.glb, along X): a hollow trunk you walk through, moss along its back.
+  python3 bake-giant-tree.py <tree_rt_4.glb (the pack oak, for its green)> <out dir>   -> giant_tree.glb + giant_tree_far.glb (the horizon's light copy) + giant_log.glb
+  THE GRASS  : a tuft of broad blades 4 m high (giant_grass_1 / _2.glb), what a lawn is to an ant; giant_fern.glb and giant_web.glb (an orb web, 7 x 6 m) go with it.
+  --log writes only the log, --grass <out dir> only the grass, the fern and the web; --foot <dir> writes tree-foot.json (which squares the trunk and the roots stand on, for bake-bug-colony.js)"""
 import sys, os, io, math, random, json, struct, importlib.util
 import numpy as np
 from PIL import Image, ImageDraw
@@ -245,6 +248,149 @@ def bake(out, far, hsv, pack):
     if not far: parts.append((nm + '_gate', G, 'ew_giant_tree_gate', png(glow()), False, True))
     parts.append((nm + '_leaves', L, 'ewleaf_' + nm, png(leaves(hsv, 64 if far else 256)), True, False)); write(os.path.join(out, nm + '.glb'), nm, parts)
 
+LOG_L, LOG_R, LOG_T, LOG_Y = 26.0, 3.9, 0.7, 2.75                    # its length, its radius, the wall, the middle's height (the floor inside lies on the ground)
+def log(out, hsv, pack):
+    """the hollow log: an outer skin, an inner skin, jagged ends, a split along its back that lets the light in, moss on top"""
+    rnd = random.Random(77); bt.ROWS = 4; bt.CELL = 256; W, L = bt.Mesh(), bt.Mesh(); nx, na = 22, 30
+    skin = lambda x, a, r: r * (1 + .05 * math.sin(a * 5 + x * .3) + .035 * math.sin(a * 11 - x * .7)) * (1 + .16 * (abs(x) / (LOG_L / 2)) ** 3 * (1 if x < 0 else .2)) * (1.04 - .010 * x)
+    mid = lambda x: V(x, LOG_Y + .12 * math.sin(x * .22), .9 * math.sin(x * .13))
+    end = {(s, k): rnd.uniform(-1.5, .9) for s in (-1, 1) for k in range(na)}
+    def at(i, k, r):
+        t = i / nx * 2 - 1; a = 2 * math.pi * k / na; x = t * LOG_L / 2 + (end[(-1 if t < 0 else 1), k % na] * (1 if t > 0 else -1) * max(0, abs(t) - .8) / .2); m = mid(x); q = skin(x, a, r)
+        return m + V(0, math.sin(a) * q, math.cos(a) * q)
+    hole = lambda i, k: 9 <= i <= 14 and abs(k - na * .29) < (1.2 + 1.3 * math.sin((i - 8.5) / 6 * math.pi))       # the split in its back
+    outer = [[at(i, k, LOG_R) for k in range(na + 1)] for i in range(nx + 1)]; inner = [[at(i, k, LOG_R - LOG_T) for k in range(na + 1)] for i in range(nx + 1)]
+    def add(quad, tile=4.0):
+        a, b, c, d = quad; n = unit(np.cross(b - a, d - a)); u = np.linalg.norm(b - a) / tile; v = np.linalg.norm(d - a) / tile
+        W.add([tuple(q) for q in quad], [tuple(n)] * 4, [(0, 0), (0, u), (v, u), (v, 0)], [(0, 1, 2), (0, 2, 3)])
+    def sheet(G, flip):
+        P = [p for row in G for p in row]; C = na + 1; N = []
+        for i in range(nx + 1):
+            for k in range(C): d = G[i][k] - mid(G[i][k][0]); d = V(0, d[1], d[2]); N.append(tuple(unit(d) * (-1 if flip else 1)))
+        U = [(k / na * (6 if not flip else 5), i * LOG_L / nx / 4.0) for i in range(nx + 1) for k in range(C)]; T = []
+        for i in range(nx):
+            for k in range(na):
+                if hole(i, k): continue
+                a, b, c, d = i * C + k, i * C + k + 1, (i + 1) * C + k + 1, (i + 1) * C + k; T += [(a, b, c), (a, c, d)] if not flip else [(a, c, b), (a, d, c)]
+        W.add([tuple(p) for p in P], N, U, T)
+    sheet(outer, False); sheet(inner, True)
+    for k in range(na):                                                     # the ends' broken rims
+        add((outer[0][k + 1], outer[0][k], inner[0][k], inner[0][k + 1])); add((outer[nx][k], outer[nx][k + 1], inner[nx][k + 1], inner[nx][k]))
+    for i in range(nx):                                                     # the split's edges
+        for k in range(na):
+            if not hole(i, k): continue
+            if not hole(i, k - 1): add((outer[i + 1][k], outer[i][k], inner[i][k], inner[i + 1][k]))
+            if not hole(i, k + 1): add((outer[i][k + 1], outer[i + 1][k + 1], inner[i + 1][k + 1], inner[i][k + 1]))
+            if not hole(i - 1, k): add((outer[i][k], outer[i][k + 1], inner[i][k + 1], inner[i][k]))
+            if not hole(i + 1, k): add((outer[i + 1][k + 1], outer[i + 1][k], inner[i + 1][k], inner[i + 1][k + 1]))
+    for x, a, ln in ((-7, 1.0, 4.5), (5, 2.3, 3.6), (9, .55, 3.0)):         # broken stubs of boughs
+        m = mid(x); d = V(.25, math.sin(a), math.cos(a)); tube(W, [m + d * (LOG_R - .4), m + d * (LOG_R + ln * .5), m + d * (LOG_R + ln) + V(.6, .3, 0)], [1.0, .75, .35], 7, 4.0)
+    for _ in range(34):                                                     # the moss on its back
+        x = rnd.uniform(-12, 12); a = math.pi / 2 + rnd.uniform(-1.0, 1.0); s = rnd.uniform(.9, 1.7)
+        if -3.5 < x < 5.5 and abs(a - 1.82) < .8: continue
+        u0, v0, u1, v1 = bt.uv_cell(2 + rnd.randrange(2), 3); P, N, U, T = [], [], [], []
+        for j in range(3):
+            for i in range(3):
+                xx = x + (i - 1) * s; aa = a + (j - 1) * s / LOG_R; q = skin(xx, aa, LOG_R) + .1; m = mid(xx); P.append(tuple(m + V(0, math.sin(aa) * q, math.cos(aa) * q))); N.append((0, 1, 0)); U.append((u0 + (u1 - u0) * i / 2, v1 + (v0 - v1) * j / 2))
+        for j in range(2):
+            for i in range(2): q = j * 3 + i; T += [(q, q + 3, q + 1), (q + 1, q + 3, q + 4)]
+        L.add(P, N, U, T, both=True)
+    write(os.path.join(out, 'giant_log.glb'), 'giant_log', [('giant_log', W, 'ew_giant_tree_bark', png(bark(pack)), False, False), ('giant_log_moss', L, 'ewleaf_giant_log', png(leaves(hsv, 256)), True, False)])
+
+def blade_sheet(S=64, T=256):
+    """one blade of grass, root at the bottom: a pale midrib, long veins, three painted greens, the tip going straw"""
+    rg = np.random.RandomState(5); y, x = np.mgrid[0:T, 0:S]; u = np.abs((x + .5) / S * 2 - 1); v = 1 - (y + .5) / T
+    veins = np.repeat(rg.uniform(-1, 1, S // 4), 4)[None, :] * .5 + rg.uniform(-1, 1, (T // 8, S // 4)).repeat(8, 0).repeat(4, 1) * .28
+    tone = np.clip(np.floor((.35 + .5 * v + .22 * veins - .18 * (u > .8)) * 4) / 4, 0, 1)[..., None]
+    c = np.array([38, 74, 26]) * (1 - tone) + np.array([126, 168, 58]) * tone; rib = (u < .09)[..., None]; c = c * (1 - rib * .55) + np.array([176, 200, 104]) * rib * .55
+    dry = np.clip((v - .86) / .14, 0, 1)[..., None]; c = c * (1 - dry * .6) + np.array([184, 168, 92]) * dry * .6
+    return Image.fromarray(np.clip(c, 0, 255).astype(np.uint8), 'RGB')
+
+def grass(out):
+    """a tuft of grass the size it is to an ant: nine broad folded blades, 4 m, each bent over by its own weight"""
+    for nm, seed, n in (('giant_grass_1', 31, 9), ('giant_grass_2', 58, 6)):
+        rnd = random.Random(seed); M = bt.Mesh(); K = 7
+        for b in range(n):
+            a = 2 * math.pi * (b + rnd.uniform(-.3, .3)) / n; d = V(math.cos(a), 0, math.sin(a)); s = V(-d[2], 0, d[0]); h = rnd.uniform(2.7, 4.0) * (1 if b % 3 else .72); lean = rnd.uniform(.5, 1.5); w = rnd.uniform(.17, .25); p0 = d * rnd.uniform(.05, .32)
+            P, N, U, T = [], [], [], []
+            for k in range(K + 1):
+                t = k / K; c = p0 + d * (lean * t ** 2.3) + V(0, h * (t - .22 * t ** 3 * lean), 0); ww = w * (1 - t) ** .55 * (.75 + .5 * min(1, t * 4) * .5) + (.004 if k == K else 0); nn = unit(V(0, 1.1, 0) + d * -.35)
+                for q, (o, fold) in enumerate(((-1, 1), (0, 0), (1, 1))): P.append(tuple(c + s * (o * ww) - d * (fold * ww * .45))); N.append(tuple(unit(nn + s * (-o * .5)))); U.append(((o + 1) / 2 * .96 + .02, 1 - t * .99))
+            for k in range(K):
+                for q in range(2): i = k * 3 + q; T += [(i, i + 1, i + 4), (i, i + 4, i + 3)]
+            M.add(P, N, U, T, both=True)
+        write(os.path.join(out, nm + '.glb'), nm, [(nm, M, 'ew_giant_grass', png(blade_sheet()), False, False)])
+
+def frond_sheet(S=192, T=512):
+    """one fern frond, root at the bottom: leaflets in pairs down a rib, long in its middle, each in two painted greens"""
+    im = Image.new('RGBA', (S, T), (58, 96, 34, 0)); d = ImageDraw.Draw(im); rnd = random.Random(8); n = 26; c = S / 2
+    for k in range(n):
+        t = (k + .5) / n; y = T * (1 - .06 - t * .92); ln = c * .97 * math.sin(math.pi * min(1, .16 + t * .84)) ** .7 * (1 if t < .9 else .7); th = T / n * .82
+        for s in (-1, 1):
+            up = ln * .42; tone = rnd.uniform(.82, 1.16) * (.8 + .35 * t); g = tuple(int(min(255, q * tone)) for q in (74, 122, 42)); g2 = tuple(int(min(255, q * tone)) for q in (112, 158, 60))
+            d.polygon([(c, y + th * .5), (c + s * ln * .55, y - up * .5 + th * .55), (c + s * ln, y - up), (c + s * ln * .5, y - up * .5 - th * .35), (c, y - th * .4)], fill=g + (255,))
+            d.polygon([(c, y - th * .05), (c + s * ln, y - up), (c + s * ln * .5, y - up * .5 - th * .35), (c, y - th * .4)], fill=g2 + (255,))
+    d.line([(c, T), (c, T * .04)], fill=(120, 104, 52, 255), width=5); return im
+
+def fern(out):
+    """a fern as an ant sees one: eleven fronds 3 m long, rising and bending out and down"""
+    for nm, seed, n in (('giant_fern', 12, 11),):
+        rnd = random.Random(seed); M = bt.Mesh(); K = 8
+        for b in range(n):
+            a = 2 * math.pi * (b + rnd.uniform(-.25, .25)) / n; d = V(math.cos(a), 0, math.sin(a)); s = V(-d[2], 0, d[0]); L = rnd.uniform(2.9, 3.7) * (1 if b % 3 else .72); e = rnd.uniform(1.12, 1.4); w = L * .2; c = d * .08; P, N, U, T = [], [], [], []
+            for k in range(K + 1):
+                t = k / K; g = e - 2.0 * t ** 1.5; dr = d * math.cos(g) + V(0, math.sin(g), 0); nn = unit(np.cross(s, dr)); nn = nn if nn[1] >= 0 else -nn
+                for q, o in enumerate((-1, 0, 1)): P.append(tuple(c + s * (o * w) - V(0, .1 * w * abs(o), 0))); N.append(tuple(unit(nn + V(0, .8, 0)))); U.append(((o + 1) / 2, 1 - t))
+                c = c + dr * (L / K)
+            for k in range(K):
+                for q in range(2): i = k * 3 + q; T += [(i, i + 1, i + 4), (i, i + 4, i + 3)]
+            M.add(P, N, U, T, both=True)
+        write(os.path.join(out, nm + '.glb'), nm, [(nm, M, 'ewleaf_giant_fern', png(frond_sheet()), True, False)])
+
+def web(out, S=1024):
+    """a spider's orb web strung between two trunks, 7 m across, sagging a hand toward you: seventeen spokes, the thread wound out between them, four long stays"""
+    rnd = random.Random(4); im = Image.new('RGBA', (S, S), (226, 232, 236, 0)); d = ImageDraw.Draw(im); n = 17; c = (S * .5, S * .47); A = [2 * math.pi * (k + rnd.uniform(-.22, .22)) / n for k in range(n)]; R = [S * rnd.uniform(.39, .47) for _ in A]
+    pt = lambda k, f: (c[0] + math.cos(A[k % n]) * R[k % n] * f, c[1] + math.sin(A[k % n]) * R[k % n] * f); ink = (232, 238, 242, 255)
+    for x, y in ((0, 0), (S, 0), (0, S), (S, S)): d.line([(x, y), min((pt(k, 1) for k in range(n)), key=lambda q: math.hypot(q[0] - x, q[1] - y))], fill=ink, width=6)
+    for k in range(n): d.line([c, pt(k, 1.0)], fill=ink, width=5); d.line([pt(k, 1), pt(k + 1, 1)], fill=ink, width=5)
+    f = .06; k = 0
+    while f < .97:                                                           # the thread, wound outward, each length sagging toward the middle; a torn place low on one side
+        a, b = pt(k, f), pt(k + 1, f + .055 / n); m = ((a[0] + b[0]) / 2 * .965 + c[0] * .035, (a[1] + b[1]) / 2 * .965 + c[1] * .035)
+        if not (k % n in (4, 5) and .5 < f < .8): d.line([a, m, b], fill=ink, width=4)
+        f += .055 / n; k += 1
+    d.ellipse([c[0] - 16, c[1] - 16, c[0] + 16, c[1] + 16], fill=ink); M = bt.Mesh(); K = 6; P, N, U, T = [], [], [], []
+    for j in range(K + 1):
+        for i in range(K + 1): x, y = i / K * 2 - 1, j / K * 2 - 1; P.append((x * 3.5, (y + 1) * 3.0, .45 * (1 - x * x) * (1 - y * y))); N.append((0, .5, .87)); U.append((i / K, 1 - j / K))
+    for j in range(K):
+        for i in range(K): q = j * (K + 1) + i; T += [(q, q + 1, q + K + 2), (q, q + K + 2, q + K + 1)]
+    M.add(P, N, U, T, both=True); write(os.path.join(out, 'giant_web.glb'), 'giant_web', [('giant_web', M, 'ewleaf_giant_web', png(im), True, False)])
+
+def foot(out):
+    """THE FOOT, for the room's tool (bake-bug-colony.js): the 60 x 60 squares of 3.5 m round the trunk, a letter each: '#' wholly inside the trunk, 'r' a root or the
+    trunk's skin stands on it under 3 m, 'a' a root arches over it higher up, '.' free; the way in is left free"""
+    rnd = random.Random(SEED); W, L = bt.Mesh(), bt.Mesh(); trunk(W, False); roots(W, False, rnd); S = 3.5; n = 60; g = [['.'] * n for _ in range(n)]; P = np.array(W.p)
+    for a, b, c in np.array(W.i).reshape(-1, 3):
+        A, B, C = P[a], P[b], P[c]
+        if min(A[1], B[1], C[1]) > 24: continue
+        m = max(2, int(max(np.linalg.norm(B - A), np.linalg.norm(C - A)) / .8))
+        for i in range(m + 1):
+            for j in range(m + 1 - i):
+                q = A + (B - A) * i / m + (C - A) * j / m; x, z = int((q[0] + 105) // S), int((q[2] + 105) // S)
+                if not (0 <= x < n and 0 <= z < n) or q[1] < .15 or q[1] > 24: continue
+                if q[1] < 3: g[z][x] = 'r'
+                elif g[z][x] == '.': g[z][x] = 'a'
+    for z in range(n):
+        for x in range(n):
+            cs = [((x + i) * S - 105, (z + j) * S - 105) for i in (0, 1) for j in (0, 1)]
+            if all(math.hypot(*q) < rad(0, math.atan2(q[1], q[0])) - .6 for q in cs): g[z][x] = '#'
+            if x in (29, 30) and z >= 34 and g[z][x] == '#': g[z][x] = '.'
+    os.makedirs(out, exist_ok=True); json.dump({'about': 'the foot of the giant tree, square by square (python3 bake-giant-tree.py --foot <this dir>)', 'rows': [''.join(r) for r in g]}, open(os.path.join(out, 'tree-foot.json'), 'w'), indent=1)
+    print('\n'.join(''.join(r) for r in g))
+
 if __name__ == '__main__':
-    src, out = sys.argv[1:3]; os.makedirs(out, exist_ok=True); pk = bt.read_glb(src); hsv = bt.green_of(pk[1]); pack = pk[0][1]
-    for far in (False, True): bake(out, far, hsv, pack)
+    if '--foot' in sys.argv: foot(sys.argv[2]); sys.exit()
+    if '--grass' in sys.argv: os.makedirs(sys.argv[2], exist_ok=True); grass(sys.argv[2]); fern(sys.argv[2]); web(sys.argv[2]); sys.exit()
+    ONLY = '--log' in sys.argv; sys.argv = [a for a in sys.argv if a != '--log']; src, out = sys.argv[1:3]; os.makedirs(out, exist_ok=True); pk = bt.read_glb(src); hsv = bt.green_of(pk[1]); pack = pk[0][1]
+    log(out, hsv, pack); grass(out); fern(out); web(out)
+    if not ONLY:
+        for far in (False, True): bake(out, far, hsv, pack)

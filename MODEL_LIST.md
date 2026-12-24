@@ -25,11 +25,11 @@ Where each model STANDS (which map, room, spell) is MODEL_INDEX.md; this file is
 | MakeHuman parts, baked by Claude in Blender | yes (parts) | 20 |
 | mondo's own model | yes | 1 |
 | mondo's own model, texture by Meshy AI (Retexture on his UVs) | yes (mesh) | 2 |
-| Meshy AI | no | 1449 |
+| Meshy AI | no | 1454 |
 | Meshy AI, reworked by Claude | no | 46 |
 | Claude in Blender | no | 105 |
 | Claude in code (three.js, no file) | no | 113 |
-| Built by Claude in code (a bake tool writes the file) | no (pack bark picture) | 26 |
+| Built by Claude in code (a bake tool writes the file) | no (pack bark picture) | 33 |
 | Motion capture (real actors), cut into loops by Claude | yes (motion) | 2 |
 | **UNSORTED** (no SOURCES row yet) | ? | 7 |
 
@@ -3885,6 +3885,18 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | tube_tv | `Assets/world/packs/elbolilloduro/ebd_trailerpark_tube_tv.glb` | Asset pack | Trailer Park · Elbolilloduro · CC0 (piece cut out in Blender) |
 | wall_clock | `Assets/world/packs/elbolilloduro/ebd_trailerpark_wall_clock.glb` | Asset pack | Trailer Park · Elbolilloduro · CC0 (piece cut out in Blender) |
 
+### THE GIANT TREE of the Bug Colony (2026-12-24), its hollow log, grass, fern and web: 180 m, trunk with the root gate, roots, boughs, leaf masses, vines, moss and its pictures all built by `python3 bake-giant-tree.py` (the pack oak gives its leaf green and the grain of its bark); `_far` = the light copy for horizons — Built by Claude in code (a bake tool writes the file) (7)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| giant_fern | `Assets/world/nature/flora/giant_fern.glb` | Built by Claude in code (a bake tool writes the file) | THE GIANT TREE of the Bug Colony (2026-12-24), its hollow log, grass, fern and web: 180 m, trunk with the root gate, roots, boughs, leaf masses, vines, moss and its pictures all built by `python3 bake-giant-tree.py` (the pack oak gives its leaf green and the grain of its bark); `_far` = the light copy for horizons |
+| giant_grass_1 | `Assets/world/nature/flora/giant_grass_1.glb` | Built by Claude in code (a bake tool writes the file) | THE GIANT TREE of the Bug Colony (2026-12-24), its hollow log, grass, fern and web: 180 m, trunk with the root gate, roots, boughs, leaf masses, vines, moss and its pictures all built by `python3 bake-giant-tree.py` (the pack oak gives its leaf green and the grain of its bark); `_far` = the light copy for horizons |
+| giant_grass_2 | `Assets/world/nature/flora/giant_grass_2.glb` | Built by Claude in code (a bake tool writes the file) | THE GIANT TREE of the Bug Colony (2026-12-24), its hollow log, grass, fern and web: 180 m, trunk with the root gate, roots, boughs, leaf masses, vines, moss and its pictures all built by `python3 bake-giant-tree.py` (the pack oak gives its leaf green and the grain of its bark); `_far` = the light copy for horizons |
+| giant_log | `Assets/world/nature/flora/giant_log.glb` | Built by Claude in code (a bake tool writes the file) | THE GIANT TREE of the Bug Colony (2026-12-24), its hollow log, grass, fern and web: 180 m, trunk with the root gate, roots, boughs, leaf masses, vines, moss and its pictures all built by `python3 bake-giant-tree.py` (the pack oak gives its leaf green and the grain of its bark); `_far` = the light copy for horizons |
+| giant_tree | `Assets/world/nature/flora/giant_tree.glb` | Built by Claude in code (a bake tool writes the file) | THE GIANT TREE of the Bug Colony (2026-12-24), its hollow log, grass, fern and web: 180 m, trunk with the root gate, roots, boughs, leaf masses, vines, moss and its pictures all built by `python3 bake-giant-tree.py` (the pack oak gives its leaf green and the grain of its bark); `_far` = the light copy for horizons |
+| giant_tree_far | `Assets/world/nature/flora/giant_tree_far.glb` | Built by Claude in code (a bake tool writes the file) | THE GIANT TREE of the Bug Colony (2026-12-24), its hollow log, grass, fern and web: 180 m, trunk with the root gate, roots, boughs, leaf masses, vines, moss and its pictures all built by `python3 bake-giant-tree.py` (the pack oak gives its leaf green and the grain of its bark); `_far` = the light copy for horizons |
+| giant_web | `Assets/world/nature/flora/giant_web.glb` | Built by Claude in code (a bake tool writes the file) | THE GIANT TREE of the Bug Colony (2026-12-24), its hollow log, grass, fern and web: 180 m, trunk with the root gate, roots, boughs, leaf masses, vines, moss and its pictures all built by `python3 bake-giant-tree.py` (the pack oak gives its leaf green and the grain of its bark); `_far` = the light copy for horizons |
+
 ### Beach Props Pack · Elegant Crow (itch.io, name your own price; the author OKs commercial use) · OBJ -> GLB by Claude (Disaster City Bayside interiors) — Asset pack (6)
 
 | catalogue key | file (R2 bucket path) | made by | source |
@@ -3895,6 +3907,16 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | beach_cooler | `Assets/world/packs/elegantcrow_beach/beach_cooler.glb` | Asset pack | Beach Props Pack · Elegant Crow (itch.io, name your own price; the author OKs commercial use) · OBJ -> GLB by Claude (Disaster City Bayside interiors) |
 | beach_life_ring | `Assets/world/packs/elegantcrow_beach/beach_life_ring.glb` | Asset pack | Beach Props Pack · Elegant Crow (itch.io, name your own price; the author OKs commercial use) · OBJ -> GLB by Claude (Disaster City Bayside interiors) |
 | beach_swim_ring | `Assets/world/packs/elegantcrow_beach/beach_swim_ring.glb` | Asset pack | Beach Props Pack · Elegant Crow (itch.io, name your own price; the author OKs commercial use) · OBJ -> GLB by Claude (Disaster City Bayside interiors) |
+
+### Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BUG COLONY, mondo 2026-12-24; originals in project files bug-colony-tree/meshy/) — Meshy AI (5)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| bug_ant_mound | `Assets/world/props/meshy/bugs/bug_ant_mound.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BUG COLONY, mondo 2026-12-24; originals in project files bug-colony-tree/meshy/) |
+| bug_cocoon | `Assets/world/props/meshy/bugs/bug_cocoon.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BUG COLONY, mondo 2026-12-24; originals in project files bug-colony-tree/meshy/) |
+| bug_comb_chunk | `Assets/world/props/meshy/bugs/bug_comb_chunk.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BUG COLONY, mondo 2026-12-24; originals in project files bug-colony-tree/meshy/) |
+| bug_curled_leaf | `Assets/world/props/meshy/bugs/bug_curled_leaf.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BUG COLONY, mondo 2026-12-24; originals in project files bug-colony-tree/meshy/) |
+| bug_lily_pad | `Assets/world/props/meshy/bugs/bug_lily_pad.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BUG COLONY, mondo 2026-12-24; originals in project files bug-colony-tree/meshy/) |
 
 ### DINER · Elbolilloduro · CC0 (piece cut out in Blender) — Asset pack (5)
 
@@ -4092,13 +4114,6 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | --- | --- | --- | --- |
 | fire_extinguisher | `Assets/world/packs/elbolilloduro/ebd_6twelve_fire_extinguisher.glb` | Asset pack | 6TWELVE · Elbolilloduro · CC0 (piece cut out in Blender) |
 | garbage_bags | `Assets/world/packs/elbolilloduro/ebd_6twelve_garbage_bags.glb` | Asset pack | 6TWELVE · Elbolilloduro · CC0 (piece cut out in Blender) |
-
-### THE GIANT TREE of the Bug Colony (2026-12-24): 180 m, trunk with the root gate, roots, boughs, leaf masses, vines, moss and its pictures all built by `python3 bake-giant-tree.py` (the pack oak gives its leaf green and the grain of its bark); `_far` = the light copy for horizons — Built by Claude in code (a bake tool writes the file) (2)
-
-| catalogue key | file (R2 bucket path) | made by | source |
-| --- | --- | --- | --- |
-| giant_tree | `Assets/world/nature/flora/giant_tree.glb` | Built by Claude in code (a bake tool writes the file) | THE GIANT TREE of the Bug Colony (2026-12-24): 180 m, trunk with the root gate, roots, boughs, leaf masses, vines, moss and its pictures all built by `python3 bake-giant-tree.py` (the pack oak gives its leaf green and the grain of its bark); `_far` = the light copy for horizons |
-| giant_tree_far | `Assets/world/nature/flora/giant_tree_far.glb` | Built by Claude in code (a bake tool writes the file) | THE GIANT TREE of the Bug Colony (2026-12-24): 180 m, trunk with the root gate, roots, boughs, leaf masses, vines, moss and its pictures all built by `python3 bake-giant-tree.py` (the pack oak gives its leaf green and the grain of its bark); `_far` = the light copy for horizons |
 
 ### Meshy AI, made by Claude through the Meshy API (concept -> image-to-3d; Hero Plaza NEW YORK pass, mondo picked concept 2 on 2026-11-15; originals in project files disaster-city-hero-plaza/nyc/) — Meshy AI (2)
 
@@ -4730,6 +4745,8 @@ These rows draw mondo's car pack (GGBot low-poly cars, Assets/vehicles/, `_CAR_P
 | vista_cone (THE VISTAS, a far mountain) | `Assets/world/vistas/vista_cone.glb` | Built by Claude in code (a bake tool writes the file) | THE VISTAS (2026-11-29): the far mountains outside a map, built by bake-vistas.py from open elevation surveys (Mapzen / AWS Terrain Tiles, SRTM, public domain: Licancabur, the Panamint Range, the Calico Mountains, Monument Valley, Fitz Roy, the San Gabriels); mesh thinned in code, colour sheet painted in code from the land's own slope, water flow and height. No pack picture. |
 | vista_cruiser (THE VISTAS, a far mountain) | `Assets/world/vistas/vista_cruiser.glb` | Built by Claude in code (a bake tool writes the file) | THE VISTAS (2026-11-29): the far mountains outside a map, built by bake-vistas.py from open elevation surveys (Mapzen / AWS Terrain Tiles, SRTM, public domain: Licancabur, the Panamint Range, the Calico Mountains, Monument Valley, Fitz Roy, the San Gabriels); mesh thinned in code, colour sheet painted in code from the land's own slope, water flow and height. No pack picture. |
 | vista_front (THE VISTAS, a far mountain) | `Assets/world/vistas/vista_front.glb` | Built by Claude in code (a bake tool writes the file) | THE VISTAS (2026-11-29): the far mountains outside a map, built by bake-vistas.py from open elevation surveys (Mapzen / AWS Terrain Tiles, SRTM, public domain: Licancabur, the Panamint Range, the Calico Mountains, Monument Valley, Fitz Roy, the San Gabriels); mesh thinned in code, colour sheet painted in code from the land's own slope, water flow and height. No pack picture. |
+| vista_giant_tree (THE VISTAS, a far mountain) | `Assets/world/vistas/vista_giant_tree.glb` | Built by Claude in code (a bake tool writes the file) | THE VISTAS (2026-11-29): the far mountains outside a map, built by bake-vistas.py from open elevation surveys (Mapzen / AWS Terrain Tiles, SRTM, public domain: Licancabur, the Panamint Range, the Calico Mountains, Monument Valley, Fitz Roy, the San Gabriels); mesh thinned in code, colour sheet painted in code from the land's own slope, water flow and height. No pack picture. |
+| vista_giant_tree_far (THE VISTAS, a far mountain) | `Assets/world/vistas/vista_giant_tree_far.glb` | Built by Claude in code (a bake tool writes the file) | THE VISTAS (2026-11-29): the far mountains outside a map, built by bake-vistas.py from open elevation surveys (Mapzen / AWS Terrain Tiles, SRTM, public domain: Licancabur, the Panamint Range, the Calico Mountains, Monument Valley, Fitz Roy, the San Gabriels); mesh thinned in code, colour sheet painted in code from the land's own slope, water flow and height. No pack picture. |
 | vista_hills (THE VISTAS, a far mountain) | `Assets/world/vistas/vista_hills.glb` | Built by Claude in code (a bake tool writes the file) | THE VISTAS (2026-11-29): the far mountains outside a map, built by bake-vistas.py from open elevation surveys (Mapzen / AWS Terrain Tiles, SRTM, public domain: Licancabur, the Panamint Range, the Calico Mountains, Monument Valley, Fitz Roy, the San Gabriels); mesh thinned in code, colour sheet painted in code from the land's own slope, water flow and height. No pack picture. |
 | vista_massif (THE VISTAS, a far mountain) | `Assets/world/vistas/vista_massif.glb` | Built by Claude in code (a bake tool writes the file) | THE VISTAS (2026-11-29): the far mountains outside a map, built by bake-vistas.py from open elevation surveys (Mapzen / AWS Terrain Tiles, SRTM, public domain: Licancabur, the Panamint Range, the Calico Mountains, Monument Valley, Fitz Roy, the San Gabriels); mesh thinned in code, colour sheet painted in code from the land's own slope, water flow and height. No pack picture. |
 | vista_mesa (THE VISTAS, a far mountain) | `Assets/world/vistas/vista_mesa.glb` | Built by Claude in code (a bake tool writes the file) | THE VISTAS (2026-11-29): the far mountains outside a map, built by bake-vistas.py from open elevation surveys (Mapzen / AWS Terrain Tiles, SRTM, public domain: Licancabur, the Panamint Range, the Calico Mountains, Monument Valley, Fitz Roy, the San Gabriels); mesh thinned in code, colour sheet painted in code from the land's own slope, water flow and height. No pack picture. |

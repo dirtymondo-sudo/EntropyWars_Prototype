@@ -16624,3 +16624,20 @@ green) writes `giant_tree.glb` (39.5k wood + 36.3k leaf triangles) and `giant_tr
 - To choose a spot: probe the room with `window._ewPlantLog = []` set first; it fills with every tree planted ([x, z, foot, height, kind]).
 - SEEN (cloud pictures): Old Road, Redwood Trail, Clearing, Ritual Ground, Fairy Forest, the Forest, Snowy Pines, Came A Lot, L4, Valley Road, the Lake. Disaster City:
   the far mountains hide it from the west side; only its top shows, from the Hills' trails.
+
+## THE BUG COLONY, THE GROUNDS (2026-12-24, step 3 of the Bug Colony's own zone; mondo picked "Yes, build the grounds")
+- ROOM `site_prebuilt_fairy_forest_bugs`, hub `bugs`, 5 x 5 plots at world -22..-18 x -7..-3, written by `node bake-bug-colony.js` (the whole plan is in that file: `HT` = the
+  places' heights, `glade` / `trail` = the open ground, then a block a place; `--dry-run --map` prints the plan). It stops on a prop in the wood, a solid prop in a
+  trail's walking line and open ground nobody reaches. After it: `node bake-map.js site_prebuilt_fairy_forest_bugs`.
+- THE WAYS IN: the Old Road's new trail north (R4 door `ow_h_m20_m2`, `docs/areas/routes/R4.json`) and the Redwood Trail's meadow (`ow_v_m17_m5`, bake-woods.js).
+- FROM THE OLD ROAD the wood stands on past the road's north line and the trail runs on through it (`docs/areas/routes/R4.js`; R4.json `trailOn`: a footpath end's sheet painted on that many squares).
+- THE PLACES, one a plot round the tree's nine: Tall Grass, Fallen Log (walk through it), Flower Field, Bee Yard, Honeycomb / Web Hollow, Cocoon Trees, Mushroom Ring (caps 1 m
+  apart in height, a jump each) / Pond (pads to jump, a chest on the great one), Meadow, Anthill / Fern Bank, Ant Road, Root Gate, Leaf Cutters, Trail Head. One loop joins
+  them; short ways go in to the trunk. The ground is one bowl, 0 m at the trunk, 8.75 m at the Redwood line.
+- THE TREE'S FOOT: `docs/areas/bugs/tree-foot.json` (`python3 bake-giant-tree.py --foot docs/areas/bugs`) says which squares trunk and roots stand on.
+- THE GIANT WOOD (three-renderer.js `_hqGiantWood`, catalogue `woodUnder: <m>`): a model too big for one prop's collider is solid by its own wood's triangles, in tiles, near the
+  walker; leaves and moss never. A row's `sunk: true` = its `y` is the height of the model's LOWEST point from the room's floor, whatever ground is there.
+- NEW MODELS: five by Meshy (`bug_*`: ant mound, cocoon, comb, curled leaf, lily pad), five in code (`giant_log`, `giant_grass_1/2`, `giant_fern`, `giant_web`: bake-giant-tree.py).
+- An insect's catalogue size is its `span`: a row's `h` does nothing on it (the tool turns `h` into `span` for such keys).
+- NOT YET: the way in is a closed glow until step 4 (trunk hall + nest); the anthill's own way down opens with it. No people, no fights: the bugs move in at step 6, when the
+  desert's old colony goes.
