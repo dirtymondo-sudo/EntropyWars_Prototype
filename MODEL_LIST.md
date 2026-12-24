@@ -29,7 +29,7 @@ Where each model STANDS (which map, room, spell) is MODEL_INDEX.md; this file is
 | Meshy AI, reworked by Claude | no | 46 |
 | Claude in Blender | no | 105 |
 | Claude in code (three.js, no file) | no | 116 |
-| Built by Claude in code (a bake tool writes the file) | no (pack bark picture) | 61 |
+| Built by Claude in code (a bake tool writes the file) | no (pack bark picture) | 76 |
 | Motion capture (real actors), cut into loops by Claude | yes (motion) | 2 |
 | **UNSORTED** (no SOURCES row yet) | ? | 7 |
 
@@ -3649,6 +3649,26 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | instrument_violin_bow | `Assets/world/packs/instruments/orchestral/Violin_bow.glb` | Asset pack (author not recorded yet) | Instruments + orchestral (mondo's upload) |
 | instrument_violin_lying | `Assets/world/packs/instruments/orchestral/Violin.glb` | Asset pack (author not recorded yet) | Instruments + orchestral (mondo's upload) |
 | instrument_whistle | `Assets/world/packs/instruments/orchestral/Whistle.glb` | Asset pack (author not recorded yet) | Instruments + orchestral (mondo's upload) |
+
+### THE LEY LINE (2026-12-24): the stone gates, the T-pillar ring, the bed of light, the watch tower, the rest house and the shrines, built in code by bake-leyline.py on small tinted copies of the game's own wall sheets — Built by Claude in code (a bake tool writes the file) (15)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| ley_beam | `Assets/world/landmarks/leyline/ley_beam.glb` | Built by Claude in code (a bake tool writes the file) | THE LEY LINE (2026-12-24): the stone gates, the T-pillar ring, the bed of light, the watch tower, the rest house and the shrines, built in code by bake-leyline.py on small tinted copies of the game's own wall sheets |
+| ley_bed | `Assets/world/landmarks/leyline/ley_bed.glb` | Built by Claude in code (a bake tool writes the file) | THE LEY LINE (2026-12-24): the stone gates, the T-pillar ring, the bed of light, the watch tower, the rest house and the shrines, built in code by bake-leyline.py on small tinted copies of the game's own wall sheets |
+| ley_bed_1 | `Assets/world/landmarks/leyline/ley_bed_1.glb` | Built by Claude in code (a bake tool writes the file) | THE LEY LINE (2026-12-24): the stone gates, the T-pillar ring, the bed of light, the watch tower, the rest house and the shrines, built in code by bake-leyline.py on small tinted copies of the game's own wall sheets |
+| ley_gate | `Assets/world/landmarks/leyline/ley_gate.glb` | Built by Claude in code (a bake tool writes the file) | THE LEY LINE (2026-12-24): the stone gates, the T-pillar ring, the bed of light, the watch tower, the rest house and the shrines, built in code by bake-leyline.py on small tinted copies of the game's own wall sheets |
+| ley_gate_broken | `Assets/world/landmarks/leyline/ley_gate_broken.glb` | Built by Claude in code (a bake tool writes the file) | THE LEY LINE (2026-12-24): the stone gates, the T-pillar ring, the bed of light, the watch tower, the rest house and the shrines, built in code by bake-leyline.py on small tinted copies of the game's own wall sheets |
+| ley_gate_great | `Assets/world/landmarks/leyline/ley_gate_great.glb` | Built by Claude in code (a bake tool writes the file) | THE LEY LINE (2026-12-24): the stone gates, the T-pillar ring, the bed of light, the watch tower, the rest house and the shrines, built in code by bake-leyline.py on small tinted copies of the game's own wall sheets |
+| ley_gate_low | `Assets/world/landmarks/leyline/ley_gate_low.glb` | Built by Claude in code (a bake tool writes the file) | THE LEY LINE (2026-12-24): the stone gates, the T-pillar ring, the bed of light, the watch tower, the rest house and the shrines, built in code by bake-leyline.py on small tinted copies of the game's own wall sheets |
+| ley_niche | `Assets/world/landmarks/leyline/ley_niche.glb` | Built by Claude in code (a bake tool writes the file) | THE LEY LINE (2026-12-24): the stone gates, the T-pillar ring, the bed of light, the watch tower, the rest house and the shrines, built in code by bake-leyline.py on small tinted copies of the game's own wall sheets |
+| ley_pillar_a | `Assets/world/landmarks/leyline/ley_pillar_a.glb` | Built by Claude in code (a bake tool writes the file) | THE LEY LINE (2026-12-24): the stone gates, the T-pillar ring, the bed of light, the watch tower, the rest house and the shrines, built in code by bake-leyline.py on small tinted copies of the game's own wall sheets |
+| ley_pillar_b | `Assets/world/landmarks/leyline/ley_pillar_b.glb` | Built by Claude in code (a bake tool writes the file) | THE LEY LINE (2026-12-24): the stone gates, the T-pillar ring, the bed of light, the watch tower, the rest house and the shrines, built in code by bake-leyline.py on small tinted copies of the game's own wall sheets |
+| ley_rest_house | `Assets/world/landmarks/leyline/ley_rest_house.glb` | Built by Claude in code (a bake tool writes the file) | THE LEY LINE (2026-12-24): the stone gates, the T-pillar ring, the bed of light, the watch tower, the rest house and the shrines, built in code by bake-leyline.py on small tinted copies of the game's own wall sheets |
+| ley_ring_floor | `Assets/world/landmarks/leyline/ley_ring_floor.glb` | Built by Claude in code (a bake tool writes the file) | THE LEY LINE (2026-12-24): the stone gates, the T-pillar ring, the bed of light, the watch tower, the rest house and the shrines, built in code by bake-leyline.py on small tinted copies of the game's own wall sheets |
+| ley_wall_1 | `Assets/world/landmarks/leyline/ley_wall_1.glb` | Built by Claude in code (a bake tool writes the file) | THE LEY LINE (2026-12-24): the stone gates, the T-pillar ring, the bed of light, the watch tower, the rest house and the shrines, built in code by bake-leyline.py on small tinted copies of the game's own wall sheets |
+| ley_wall_2 | `Assets/world/landmarks/leyline/ley_wall_2.glb` | Built by Claude in code (a bake tool writes the file) | THE LEY LINE (2026-12-24): the stone gates, the T-pillar ring, the bed of light, the watch tower, the rest house and the shrines, built in code by bake-leyline.py on small tinted copies of the game's own wall sheets |
+| ley_watch_tower | `Assets/world/landmarks/leyline/ley_watch_tower.glb` | Built by Claude in code (a bake tool writes the file) | THE LEY LINE (2026-12-24): the stone gates, the T-pillar ring, the bed of light, the watch tower, the rest house and the shrines, built in code by bake-leyline.py on small tinted copies of the game's own wall sheets |
 
 ### PSX Western Desert Pack · NiKo Gillsky (itch.io, $2.99) · bought by mondo, the pack page's licence (no licence file in the zip; each piece written from the pack's .fbx to its own GLB by bake-desert-pack.py, meshes and pictures unchanged; DOOR_HQ.catalogue wdes_*) — Asset pack (15)
 
