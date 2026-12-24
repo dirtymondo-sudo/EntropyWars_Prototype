@@ -3298,3 +3298,8 @@ Ten `ant_*` rows (group "Meshy props · Antarctica"), files `Assets/world/props/
 CC0, by Moltenbolt; 136 pieces on one small shared colour sheet, 4 m modules (x 0.875 = our 3.5 m square). 16 of them are in the game as `mlt_*` (catalogue group
 'Molten Maps Sci-Fi pack', bucket `Assets/world/packs/moltenmaps_scifi/`), art unchanged, written by `node bake-molten.js <gtlf folder> <out dir>`, first used in the Spaceship.
 The whole pack is on R2 `dirtymondo` `project-files/asset-packs/other/moltenmaps_scifi-pack/`. A GLB stands on its lowest point, so a wall piece needs its own `y`.
+
+## THE VATICAN'S SIX MODELS (2026-12-24, the Vatican rebuild)
+Made through the Meshy API (concept picture, then image-to-3d), 234 credits in all. Files `Assets/world/props/meshy/vatican/`, KTX2 copies in Assets/opt (~1 MB each), catalogue rows after `vat_resurrection`:
+`vat_baldachin` (19 m, twisted bronze posts), `vat_saint_keys` / `vat_saint_sword` / `vat_saint_cross` (3.6 m, white stone), `vat_crest` (3.6 m, the crossed keys), `vat_great_bell` (2.6 m).
+Placed by `docs/areas/afterlife/districts/B.js` + `S.js`. Raw models, concepts, scripts: project files `vatican-rebuild/meshy/`.

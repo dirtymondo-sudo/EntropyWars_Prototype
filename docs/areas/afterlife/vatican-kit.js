@@ -64,6 +64,51 @@ function pen(P) {
     };
     return A;
 }
+/* equal parts in a straight, even run become one row with n + step (heaven-room.js's packer): a third of the text */
+function pack(P) {
+    const G = new Map(), out = []; P.forEach(o => { if (o.n || !o.p) { out.push(o); return; } const k = JSON.stringify(Object.assign({}, o, { p: 0 })); if (!G.has(k)) G.set(k, []); G.get(k).push(o); });
+    const key = p => p.map(v => Math.round(v * 20)).join();
+    G.forEach(L => { let left = L.slice();
+        while (left.length) { const a = left[0], has = new Set(left.map(o => key(o.p))); let best = null;
+            for (let j = 1; j < Math.min(left.length, 60); j++) { const s = a.p.map((v, i) => left[j].p[i] - v); if (s.every(v => Math.abs(v) < 0.03)) continue; let n = 2; while (n < 190 && has.has(key(a.p.map((v, i) => v + s[i] * n)))) n++; if (!best || n > best.n) best = { n, s }; }
+            if (best && best.n >= 3) { const gone = new Set(); for (let k = 0; k < best.n; k++) gone.add(key(a.p.map((v, i) => v + best.s[i] * k))); left = left.filter(o => { const q = key(o.p); if (o !== a && !gone.has(q)) return true; gone.delete(q); return false; }); out.push(Object.assign({}, a, { n: best.n, step: best.s.map(v => Math.round(v * 1000) / 1000) })); }
+            else { out.push(a); left.shift(); } } });
+    return out;
+}
+/* whole squares nobody walks: one unseen wall as thick as the block, so a square is free or taken, never half (R = the district's ctx) */
+exports.block = (R, x, y, w, d, y0, h) => { const X0 = R.gx(x), X1 = R.gx(x + w), Z0 = R.gz(y), Z1 = R.gz(y + d), t = r2(Math.min(w, d) * 3.5 - 0.3);
+    if (w >= d) R.wall(X0 + 0.15, (Z0 + Z1) / 2, X1 - 0.15, (Z0 + Z1) / 2, y0, h, { t }); else R.wall((X0 + X1) / 2, Z0 + 0.15, (X0 + X1) / 2, Z1 - 0.15, y0, h, { t });
+    for (let j = 0; j < d; j++) for (let i = 0; i < w; i++) R.take(x + i, y + j); };
+/* a leaning stone foot round a raised piece of ground (squares x0..x1 x y0..y1, from height h0 to h1): the ground's own face leans 0.9 m, so the stone leans with it. `gaps` = [side, from, to]
+   where a stair comes up (N/S: sx, E/W: sy); `sides` = the faces drawn */
+exports.batter = (R, id, x0, y0, x1, y1, h0, h1, gaps, sides) => exports.look(R, id, 0, 0, 0, 0, a => { const X0 = R.gx(x0), X1 = R.gx(x1), Z0 = R.gz(y0), Z1 = R.gz(y1), on = s => !sides || sides.indexOf(s) >= 0, H = h1 - h0;
+    [['N', X0, Z0, X1, Z0, 0, -1], ['E', X1, Z0, X1, Z1, 1, 0], ['S', X0, Z1, X1, Z1, 0, 1], ['W', X0, Z0, X0, Z1, -1, 0]].forEach(([s, ax, az, bx, bz, nx, nz]) => { if (!on(s)) return; const ew = nx !== 0, cuts = gaps.filter(g => g[0] === s).map(g => ew ? [R.gz(g[1]), R.gz(g[2])] : [R.gx(g[1]), R.gx(g[2])]);
+        let from = ew ? az : ax; const end = ew ? bz : bx, runs = []; cuts.forEach(c => { runs.push([from, c[0]]); from = c[1]; }); runs.push([from, end]);
+        runs.forEach(([u, v]) => { if (v - u < 0.2) return; const c0 = u === (ew ? az : ax) && on(ew ? 'N' : 'W') ? -1 : 0, c1 = v === end && on(ew ? 'S' : 'E') ? 1 : 0, pt = (t, c) => ew ? [ax, t, nx, c] : [t, az, c, nz], path = [pt(u, c0), pt(v, c1)].map(q => q.map(r2));
+            const lean = (y, o) => [0.97 - 0.87 * y / H + (o || 0), h0 + y];
+            a.sweep(path, [lean(0, 0.12), lean(0.7, 0.12), lean(0.7), lean(H - 0.4)], 'rust', { ds: true });
+            a.sweep(path, [[0.1, h1 - 0.45], [0.55, h1 - 0.4], [0.55, h1 + 0.04], [-0.2, h1 + 0.04]], 'smo', { ds: true }); if (H > 4) a.sweep(path, [lean(H * 0.55, 0.02), lean(H * 0.55, 0.22), lean(H * 0.55 + 0.35, 0.22), lean(H * 0.55 + 0.35, 0.02)], 'smo', { ds: true }); }); }); });
+/* THE CITY WALL in stone: every run of wall squares (`X`) is one drawn block of coursed stone on its whole squares, a plinth, pilasters and a coping on the faces that look into the city.
+   The ground under it is flat (a raised ground leaned a metre into the next square, in the cliff sheet) and an unseen wall holds the squares */
+exports.cityWall = R => { const X = (x, y) => R.inb(x, y) && R.cell[y][x] === 'X', H0 = R.hh.map(r => r.slice()), used = new Set(), runs = [];
+    for (let y = 0; y < R.H; y++) for (let x = 0; x < R.W; x++) { if (!X(x, y) || used.has(x + ':' + y)) continue; const h = H0[y][x], ok = (i, j) => X(i, j) && !used.has(i + ':' + j) && H0[j][i] === h; let w = 1, d = 1; while (ok(x + w, y)) w++; if (w === 1) while (ok(x, y + d)) d++;
+        for (let j = 0; j < d; j++) for (let i = 0; i < w; i++) used.add((x + i) + ':' + (y + j)); runs.push([x, y, w, d, h]); }
+    runs.forEach(q => { exports.block(R, q[0], q[1], q[2], q[3], 0, q[4]); for (let j = 0; j < q[3]; j++) for (let i = 0; i < q[2]; i++) R.hh[q[1] + j][q[0] + i] = 0; });
+    exports.look(R, 'citywall', 0, 0, 0, 0, a => { runs.forEach(([x, y, w, d, h]) => a.box(R.gx(x + w / 2), 0, R.gz(y + d / 2), w * 3.5, h, d * 3.5, 'ash', { roof: true }));
+        [[0, 1], [0, -1], [1, 0], [-1, 0]].forEach(([nx, ny]) => { const ew = nx !== 0, A = ew ? R.W : R.H, B = ew ? R.H : R.W;
+        for (let i = 0; i < A; i++) for (let j = 0; j < B;) { const at = k => ew ? [i, k] : [k, i], ok = k => { const q = at(k); return X(q[0], q[1]) && R.inb(q[0] + nx, q[1] + ny) && !X(q[0] + nx, q[1] + ny); }, top = k => { const q = at(k); return H0[q[1]][q[0]]; }; if (!ok(j)) { j++; continue; }
+            const h = top(j); let e = j + 1; while (e < B && ok(e) && top(e) === h) e++; const L = (e - j) * 3.5, m = (j + e) / 2, ln = i + (ew ? (nx > 0 ? 1 : 0) : (ny > 0 ? 1 : 0)), F = ew ? a.wall(R.gx(ln), R.gz(m), nx, 0) : a.wall(R.gx(m), R.gz(ln), 0, ny);
+            F.box(0, 0, 0.1, L, 1.4, 0.3, 'rust'); F.box(0, h - 0.5, 0, L + 0.4, 0.6, 1, 'smo', { under: true }); for (let k = 0; k < e - j; k += 3) F.box(-L / 2 + (k + 0.5) * 3.5, 1.4, 0.1, 1, h - 1.9, 0.3, 'smo'); j = e; } }); }); };
+/* the outside of a small walk-in house (a `building` of W x D, H to its cornice, its door at `door` along the front): walls with the doorway open, windows, a cornice, a tiled roof */
+exports.house = (a, W, D, H, door, o) => { const m = o.m || 'ocre', dw = 2.1, dh = 2.7;
+    [[0, D / 2, 0, 1, W], [0, -D / 2, 0, -1, W], [W / 2, 0, 1, 0, D], [-W / 2, 0, -1, 0, D]].forEach((q, k) => { const F = a.wall(q[0], q[1], q[2], q[3]), L = q[4], n = Math.max(1, Math.round(L / 3.5));
+        if (k === 0) { const l = door - dw / 2 + L / 2, r = L / 2 - door - dw / 2; F.box(-L / 2 + l / 2, 0, 0.12, l, H, 0.24, m); F.box(L / 2 - r / 2, 0, 0.12, r, H, 0.24, m); F.box(door, dh, 0.12, dw, H - dh, 0.24, m);
+            [-1, 1].forEach(s => F.box(door + s * (dw / 2 + 0.15), 0, 0.3, 0.4, dh + 0.1, 0.4, 'smo')); F.box(door, dh + 0.1, 0.34, dw + 1.3, 0.4, 0.55, 'smo', { under: true }); }
+        else F.box(0, 0, 0.12, L, H, 0.24, m);
+        for (let i = 0; i < n; i++) { const u = -L / 2 + (i + 0.5) * L / n; if (k === 0 && Math.abs(u - door) < 1.9) continue; F.win(u, 1.3, 1.1, 1.6, 'f', { d: 0.28, glass: 'warm' }); }
+        F.box(0, 0, 0.26, L + 0.5, 0.5, 0.35, 'rust', k === 0 ? { n: 1 } : undefined); if (k === 0) a.P.splice(a.P.length - 1, 1);
+        F.box(0, H - 0.4, 0.4, L + 0.9, 0.45, 0.9, 'smo', { under: true }); });
+    a.roof('hip', 0, H + 0.05, 0, W + 1.5, o.roof || 2.2, D + 1.5, 'tile'); };
 /* an `arch` row drawn with the kit, on a room R (bake-afterlife.js): fn(pen) */
-exports.look = (R, id, x, z, rot, y, fn, o) => { const P = []; fn(pen(P)); const row = Object.assign({ k: 'arch', id: 'aft:vatican:' + id, x: r2(x), z: r2(z), rot: rot || 0, cast: true, parts: P }, o || {}); if (y != null) row.y = r2(y); R.ARCH.push(row); return row; };
+exports.look = (R, id, x, z, rot, y, fn, o) => { const P = []; fn(pen(P)); const row = Object.assign({ k: 'arch', id: 'aft:vatican:' + id, x: r2(x), z: r2(z), rot: rot || 0, cast: true, parts: pack(P) }, o || {}); if (y != null) row.y = r2(y); R.ARCH.push(row); return row; };
 exports.M = M; exports.pen = pen;
