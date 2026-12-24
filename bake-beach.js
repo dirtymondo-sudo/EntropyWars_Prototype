@@ -441,6 +441,10 @@ function bakePlan(R) {
     while (st.length) { const [x, y] = st.pop(); for (const [dx, dy] of N8.slice(0, 4)) { const X = x + dx, Y = y + dy; if (!inr(X, Y) || seen[Y * Wr + X] || R.isSolid(X, Y) || R.swim(X, Y) || steep(X, Y)) continue; if (Math.abs(side(x, y, dx, dy) - side(X, Y, -dx, -dy)) > 0.62) continue; seen[Y * Wr + X] = 1; st.push([X, Y]); } }
     if (process.env.BEACH_DUMP) console.log(R.id + '\n' + R.sq.map((r, y) => r.map((ch, x) => seen[y * Wr + x] ? '.' : ch === 'w' ? ' ' : R.big && R.big.has(x + ',' + y) ? '*' : ch).join('')).join('\n'));
     R.reach.concat([[...R.sp, 'the spawn']]).forEach(q => { if (!seen[q[1] * Wr + q[0]]) throw new Error(R.id + ': not reached on foot: ' + q[2]); });
+    /* WHO AND WHAT STANDS WHERE: a resident is on ground the walk reaches; a thing set on the ground (no `y` of its own) is not set on open water */
+    const at = q => [Math.floor((q.x - R.gx(0)) / C), Math.floor((q.z - R.gz(0)) / C)], name = q => (q.race || q.key) + ' at square ' + at(q);
+    R.npc.forEach(q => { const [x, y] = at(q); if (!seen[y * Wr + x]) throw new Error(R.id + ': nobody walks to the ' + name(q)); });
+    const wet = R.props.filter(q => q.y == null && inr(...at(q)) && R.hc[at(q)[1] * Wr + at(q)[0]] < -0.3).map(name); if (wet.length) throw new Error(R.id + ': set on open water: ' + wet.join('; '));
 }
 BEACH_R.from = [PIER_W + 1, PIER_Z - 1];   // ONE BEACH: the walk starts on the Long Pier, at the door from the city
 OW_ROOMS.forEach(R => (R.plan ? bakePlan(R) : bakeRoom(R)));
