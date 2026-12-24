@@ -25,11 +25,11 @@ Where each model STANDS (which map, room, spell) is MODEL_INDEX.md; this file is
 | MakeHuman parts, baked by Claude in Blender | yes (parts) | 20 |
 | mondo's own model | yes | 1 |
 | mondo's own model, texture by Meshy AI (Retexture on his UVs) | yes (mesh) | 2 |
-| Meshy AI | no | 1486 |
+| Meshy AI | no | 1489 |
 | Meshy AI, reworked by Claude | no | 46 |
 | Claude in Blender | no | 105 |
 | Claude in code (three.js, no file) | no | 116 |
-| Built by Claude in code (a bake tool writes the file) | no (pack bark picture) | 68 |
+| Built by Claude in code (a bake tool writes the file) | no (pack bark picture) | 85 |
 | Motion capture (real actors), cut into loops by Claude | yes (motion) | 2 |
 | **UNSORTED** (no SOURCES row yet) | ? | 7 |
 
@@ -236,7 +236,7 @@ Every race in the game. "creator look also baked" = a character-creator build of
 | pirate | `Assets/characters/races/homosapien/male/pirate/Meshy_AI_dashingly_handsome_sw_biped_Character_output.glb` | Meshy AI | Meshy AI rigged character (mondo) |
 | pirate (female) | `Assets/characters/races/homosapien/female/pirate/Meshy_AI_hot_female_pirate_biped_Character_output.glb` | Meshy AI | Meshy AI rigged character (mondo) |
 | plastic surgeon | `Assets/characters/races/plastic_surgeon/male/Meshy_AI_plastic_surgeon_Running.glb` | Meshy AI | Meshy AI, made + rigged by Claude through the Meshy API from mondo's picked concepts (THE COMING RACES 2, 2026-11-23; the Bear's polar look + the Rat King are form looks; project files char-concepts-20261123/) |
-| point guard | `Assets/characters/races/point_guard/male/Meshy_AI_point_guard_Running.glb` | Meshy AI | Meshy AI, made + rigged by Claude through the Meshy API from mondo's picked concepts (THE CHEERLEADER + THE POINT GUARD, 2026-11-24: Cheerleader A with the DCU letters, Point Guard A; project files unit-concepts-20261124b/) |
+| point guard — creator look also baked | `Assets/characters/races/point_guard/male/Meshy_AI_point_guard_Running.glb` | Meshy AI | Meshy AI, made + rigged by Claude through the Meshy API from mondo's picked concepts (THE CHEERLEADER + THE POINT GUARD, 2026-11-24: Cheerleader A with the DCU letters, Point Guard A; project files unit-concepts-20261124b/) |
 | police officer | `Assets/characters/races/police/Meshy_AI_a_black_police_officer_Running.glb` | Meshy AI | Meshy AI rigged character (mondo) |
 | police officer · male (skin) | `Assets/characters/races/police/Meshy_AI_a_fat_white_police_officer_Running.glb` | Meshy AI | Meshy AI rigged character (mondo) |
 | police officer · prebuilt_cyberpunk · female (skin) | `Assets/characters/races/police/Meshy_AI_a_cyberpunk_police_officer_female_Running.glb` | Meshy AI | Meshy AI rigged character (mondo) |
@@ -633,7 +633,7 @@ MakeHuman beards). `_open` / `_closed` files are the same garment with the front
 | ewf_fur · Fur (whole body) | `Assets/characters/creator/wear/ewf_fur.glb` | MakeHuman parts, baked by Claude in Blender | MPFB 2 hair editor fur (Tomáš Klecer templates, MakeHuman CC0) grown + baked to a body shell in cloud Blender (bake-fur.py) |
 | ewf_fur_werewolf · Fur (whole body), werewolf colours | `Assets/characters/creator/wear/ewf_fur_werewolf.glb` | MakeHuman parts, baked by Claude in Blender | MPFB 2 hair editor fur (Tomáš Klecer templates, MakeHuman CC0) grown + baked to a body shell in cloud Blender (bake-fur.py) |
 
-### 5e. Meshy pieces in the creator (182 files, `Assets/characters/creator/wear/ewm_*`, PR #829)
+### 5e. Meshy pieces in the creator (184 files, `Assets/characters/creator/wear/ewm_*`, PR #829)
 
 Made 2026-11-03 on Meshy through the API (concept image -> mondo's OK -> model) and fitted on the MPFB bodies in Blender
 (bake-meshy.py): hats, creature heads, armour, equipment, tails. Column = the creator's own id · label (tab).
@@ -778,6 +778,8 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | ewm_t2pirate_outfit · Pirate outfit (Meshy remake) (equipment) | `Assets/characters/creator/wear/ewm_t2pirate_outfit.glb` | Meshy AI | Meshy AI piece made by Claude through the Meshy API (concept -> mondo's OK -> model), fitted on the MPFB bodies in Blender (bake-meshy.py, PR #829) |
 | ewm_t2piratef_hat · Pirate (F) headwear (Meshy remake) (hats) | `Assets/characters/creator/wear/ewm_t2piratef_hat.glb` | Meshy AI | Meshy AI piece made by Claude through the Meshy API (concept -> mondo's OK -> model), fitted on the MPFB bodies in Blender (bake-meshy.py, PR #829) |
 | ewm_t2piratef_outfit · Pirate (F) outfit (Meshy remake) (equipment) | `Assets/characters/creator/wear/ewm_t2piratef_outfit.glb` | Meshy AI | Meshy AI piece made by Claude through the Meshy API (concept -> mondo's OK -> model), fitted on the MPFB bodies in Blender (bake-meshy.py, PR #829) |
+| ewm_t2pointguard_hat · Basketball headband (Meshy) (hats) | `Assets/characters/creator/wear/ewm_t2pointguard_hat.glb` | Meshy AI | Meshy T2 a-pose remake of mondo's picked Point Guard concept, cut to its clothes and fitted on the MPFB male (2026-12-24, bake-outfit.py) |
+| ewm_t2pointguard_outfit · Basketball kit #1 (Meshy) (equipment) | `Assets/characters/creator/wear/ewm_t2pointguard_outfit.glb` | Meshy AI | Meshy T2 a-pose remake of mondo's picked Point Guard concept, cut to its clothes and fitted on the MPFB male (2026-12-24, bake-outfit.py) |
 | ewm_t2policeofficer_outfit · Police officer outfit (Meshy remake) (equipment) | `Assets/characters/creator/wear/ewm_t2policeofficer_outfit.glb` | Meshy AI | Meshy AI piece made by Claude through the Meshy API (concept -> mondo's OK -> model), fitted on the MPFB bodies in Blender (bake-meshy.py, PR #829) |
 | ewm_t2policeofficerf_outfit · Police officer outfit, female (Meshy remake) (equipment) | `Assets/characters/creator/wear/ewm_t2policeofficerf_outfit.glb` | Meshy AI | Meshy AI piece made by Claude through the Meshy API (concept -> mondo's OK -> model), fitted on the MPFB bodies in Blender (bake-meshy.py, PR #829) |
 | ewm_t2politician_outfit · Politician suit (Meshy remake) (equipment) | `Assets/characters/creator/wear/ewm_t2politician_outfit.glb` | Meshy AI | Meshy AI piece made by Claude through the Meshy API (concept -> mondo's OK -> model), fitted on the MPFB bodies in Blender (bake-meshy.py, PR #829) |
@@ -3648,6 +3650,26 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | instrument_violin_lying | `Assets/world/packs/instruments/orchestral/Violin.glb` | Asset pack (author not recorded yet) | Instruments + orchestral (mondo's upload) |
 | instrument_whistle | `Assets/world/packs/instruments/orchestral/Whistle.glb` | Asset pack (author not recorded yet) | Instruments + orchestral (mondo's upload) |
 
+### THE LEY LINE (2026-12-24): the stone gates, the T-pillar ring, the bed of light, the watch tower, the rest house and the shrines, built in code by bake-leyline.py on small tinted copies of the game's own wall sheets — Built by Claude in code (a bake tool writes the file) (15)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| ley_beam | `Assets/world/landmarks/leyline/ley_beam.glb` | Built by Claude in code (a bake tool writes the file) | THE LEY LINE (2026-12-24): the stone gates, the T-pillar ring, the bed of light, the watch tower, the rest house and the shrines, built in code by bake-leyline.py on small tinted copies of the game's own wall sheets |
+| ley_bed | `Assets/world/landmarks/leyline/ley_bed.glb` | Built by Claude in code (a bake tool writes the file) | THE LEY LINE (2026-12-24): the stone gates, the T-pillar ring, the bed of light, the watch tower, the rest house and the shrines, built in code by bake-leyline.py on small tinted copies of the game's own wall sheets |
+| ley_bed_1 | `Assets/world/landmarks/leyline/ley_bed_1.glb` | Built by Claude in code (a bake tool writes the file) | THE LEY LINE (2026-12-24): the stone gates, the T-pillar ring, the bed of light, the watch tower, the rest house and the shrines, built in code by bake-leyline.py on small tinted copies of the game's own wall sheets |
+| ley_gate | `Assets/world/landmarks/leyline/ley_gate.glb` | Built by Claude in code (a bake tool writes the file) | THE LEY LINE (2026-12-24): the stone gates, the T-pillar ring, the bed of light, the watch tower, the rest house and the shrines, built in code by bake-leyline.py on small tinted copies of the game's own wall sheets |
+| ley_gate_broken | `Assets/world/landmarks/leyline/ley_gate_broken.glb` | Built by Claude in code (a bake tool writes the file) | THE LEY LINE (2026-12-24): the stone gates, the T-pillar ring, the bed of light, the watch tower, the rest house and the shrines, built in code by bake-leyline.py on small tinted copies of the game's own wall sheets |
+| ley_gate_great | `Assets/world/landmarks/leyline/ley_gate_great.glb` | Built by Claude in code (a bake tool writes the file) | THE LEY LINE (2026-12-24): the stone gates, the T-pillar ring, the bed of light, the watch tower, the rest house and the shrines, built in code by bake-leyline.py on small tinted copies of the game's own wall sheets |
+| ley_gate_low | `Assets/world/landmarks/leyline/ley_gate_low.glb` | Built by Claude in code (a bake tool writes the file) | THE LEY LINE (2026-12-24): the stone gates, the T-pillar ring, the bed of light, the watch tower, the rest house and the shrines, built in code by bake-leyline.py on small tinted copies of the game's own wall sheets |
+| ley_niche | `Assets/world/landmarks/leyline/ley_niche.glb` | Built by Claude in code (a bake tool writes the file) | THE LEY LINE (2026-12-24): the stone gates, the T-pillar ring, the bed of light, the watch tower, the rest house and the shrines, built in code by bake-leyline.py on small tinted copies of the game's own wall sheets |
+| ley_pillar_a | `Assets/world/landmarks/leyline/ley_pillar_a.glb` | Built by Claude in code (a bake tool writes the file) | THE LEY LINE (2026-12-24): the stone gates, the T-pillar ring, the bed of light, the watch tower, the rest house and the shrines, built in code by bake-leyline.py on small tinted copies of the game's own wall sheets |
+| ley_pillar_b | `Assets/world/landmarks/leyline/ley_pillar_b.glb` | Built by Claude in code (a bake tool writes the file) | THE LEY LINE (2026-12-24): the stone gates, the T-pillar ring, the bed of light, the watch tower, the rest house and the shrines, built in code by bake-leyline.py on small tinted copies of the game's own wall sheets |
+| ley_rest_house | `Assets/world/landmarks/leyline/ley_rest_house.glb` | Built by Claude in code (a bake tool writes the file) | THE LEY LINE (2026-12-24): the stone gates, the T-pillar ring, the bed of light, the watch tower, the rest house and the shrines, built in code by bake-leyline.py on small tinted copies of the game's own wall sheets |
+| ley_ring_floor | `Assets/world/landmarks/leyline/ley_ring_floor.glb` | Built by Claude in code (a bake tool writes the file) | THE LEY LINE (2026-12-24): the stone gates, the T-pillar ring, the bed of light, the watch tower, the rest house and the shrines, built in code by bake-leyline.py on small tinted copies of the game's own wall sheets |
+| ley_wall_1 | `Assets/world/landmarks/leyline/ley_wall_1.glb` | Built by Claude in code (a bake tool writes the file) | THE LEY LINE (2026-12-24): the stone gates, the T-pillar ring, the bed of light, the watch tower, the rest house and the shrines, built in code by bake-leyline.py on small tinted copies of the game's own wall sheets |
+| ley_wall_2 | `Assets/world/landmarks/leyline/ley_wall_2.glb` | Built by Claude in code (a bake tool writes the file) | THE LEY LINE (2026-12-24): the stone gates, the T-pillar ring, the bed of light, the watch tower, the rest house and the shrines, built in code by bake-leyline.py on small tinted copies of the game's own wall sheets |
+| ley_watch_tower | `Assets/world/landmarks/leyline/ley_watch_tower.glb` | Built by Claude in code (a bake tool writes the file) | THE LEY LINE (2026-12-24): the stone gates, the T-pillar ring, the bed of light, the watch tower, the rest house and the shrines, built in code by bake-leyline.py on small tinted copies of the game's own wall sheets |
+
 ### PSX Western Desert Pack · NiKo Gillsky (itch.io, $2.99) · bought by mondo, the pack page's licence (no licence file in the zip; each piece written from the pack's .fbx to its own GLB by bake-desert-pack.py, meshes and pictures unchanged; DOOR_HQ.catalogue wdes_*) — Asset pack (15)
 
 | catalogue key | file (R2 bucket path) | made by | source |
@@ -4165,6 +4187,13 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | spell_one_bat_wing | `Assets/characters/gear/wings/Meshy_AI_one_bat_wing_1027074652_texture.glb` | Meshy AI | Meshy AI (single wing, mirrored in code) |
 | spell_one_dragon_wing | `Assets/characters/gear/wings/Meshy_AI_one_dragon_wing_1027074659_texture.glb` | Meshy AI | Meshy AI (single wing, mirrored in code) |
 
+### AGARTHA, THE CRYSTAL CITY (2026-12-24): the cavern rock and the city, built in code by bake-agartha-city.py — Built by Claude in code (a bake tool writes the file) (2)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| agartha_cave | `Assets/world/landmarks/agartha/agartha_cave.glb` | Built by Claude in code (a bake tool writes the file) | AGARTHA, THE CRYSTAL CITY (2026-12-24): the cavern rock and the city, built in code by bake-agartha-city.py |
+| agartha_city | `Assets/world/landmarks/agartha/agartha_city.glb` | Built by Claude in code (a bake tool writes the file) | AGARTHA, THE CRYSTAL CITY (2026-12-24): the cavern rock and the city, built in code by bake-agartha-city.py |
+
 ### THE BUG COLONY: the giant tree's ant nest + honeycomb halls and the bee hive outside, built in code from the pack bark and mondo's own ground sheets (bake-giant-tree.py, bake-bug-nest.py, bake-bug-hive.py) — Built by Claude in code (a bake tool writes the file) (2)
 
 | catalogue key | file (R2 bucket path) | made by | source |
@@ -4283,6 +4312,12 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | --- | --- | --- | --- |
 | abandoned_house | `Assets/world/packs/elbolilloduro/ebd_abandonedhouse_house.glb` | Asset pack | Abandoned House · Elbolilloduro · CC0 (the house exterior cut out in Blender, basement cut; DOOR_HQ.catalogue abandoned_house past the Haunted grounds) |
 
+### the crystal Spire of Agartha (2026-12-24) — Meshy AI (1)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| agartha_spire | `Assets/world/landmarks/agartha/agartha_spire.glb` | Meshy AI | the crystal Spire of Agartha (2026-12-24) |
+
 ### the winged bull of Babel's gate (2026-12-24) — Meshy AI (1)
 
 | catalogue key | file (R2 bucket path) | made by | source |
@@ -4384,6 +4419,12 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | catalogue key | file (R2 bucket path) | made by | source |
 | --- | --- | --- | --- |
 | vat_resurrection | `Assets/world/props/meshy/vatican/resurrection_statue.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d latest, standard topology ~83k triangles; THE RESURRECTION, the Basilica apse backdrop, mondo 2026-12-01; originals in project files resurrection-statue/) |
+
+### THE POINT GUARD's basketball (2026-11-27): mondo's own ball model (inbox basketball/Baseketball.glb, maker not recorded), its two parts (orange leather, black seams) joined into one mesh by Claude in code, the two colours as a tiny texture (project files point-guard-dribble/build.py); his held gear, the ball he dribbles and every ball he throws — Asset pack (author not recorded yet) (1)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| wp_basketball | `Assets/characters/gear/held/basketball_v3.glb` | Asset pack (author not recorded yet) | THE POINT GUARD's basketball (2026-11-27): mondo's own ball model (inbox basketball/Baseketball.glb, maker not recorded), its two parts (orange leather, black seams) joined into one mesh by Claude in code, the two colours as a tiny texture (project files point-guard-dribble/build.py); his held gear, the ball he dribbles and every ball he throws |
 
 ### THE MUSIC PRODUCER's beat pad (2026-11-24): Meshy AI text-to-3d, pad B (a retro grey MPC with red pads) mondo picked; texture cut to 1024 px by Claude (project files music-producer/models/) — Meshy AI (1)
 
@@ -5119,7 +5160,6 @@ Found by scanning the scripts for literal model URLs that no table above lists (
 | dm_wing_cosmic | `Assets/characters/gear/demiurge/dm_wing_cosmic.glb` | Meshy AI | Meshy AI body + Meshy AI parts made by Claude through the Meshy API from mondo's concepts (THE DEMIURGE, 2026-11-26: two forms, armoured + cosmic; wings, serpent, tail, horn crest, halo, void eye, robe, staff and cube apart so they animate with his spells); shrunk + given bones by bake-demiurge.js (project files boss-concepts/) | sprites.js |
 | angel_f_halo | `Assets/characters/gear/halos/angel_f_halo.glb` | Meshy AI | Meshy AI part made by Claude (THE UNIT GEAR, 2026-11-18: halos cut out of the angel models, the fairy wing cut out of the old fairy, the trident + the hoodless cape made apart) | sprites.js |
 | angel_m_halo | `Assets/characters/gear/halos/angel_m_halo.glb` | Meshy AI | Meshy AI part made by Claude (THE UNIT GEAR, 2026-11-18: halos cut out of the angel models, the fairy wing cut out of the old fairy, the trident + the hoodless cape made apart) | sprites.js |
-| basketball_v3 | `Assets/characters/gear/held/basketball_v3.glb` | Asset pack (author not recorded yet) | THE POINT GUARD's basketball (2026-11-27): mondo's own ball model (inbox basketball/Baseketball.glb, maker not recorded), its two parts (orange leather, black seams) joined into one mesh by Claude in code, the two colours as a tiny texture (project files point-guard-dribble/build.py); his held gear, the ball he dribbles and every ball he throws | three-renderer.js |
 | paparazzi_camera | `Assets/characters/gear/held/paparazzi_camera.glb` | Meshy AI | Meshy AI part made by Claude (THE UNIT GEAR, 2026-11-18: halos cut out of the angel models, the fairy wing cut out of the old fairy, the trident + the hoodless cape made apart) | sprites.js |
 | pitchfork | `Assets/characters/gear/held/pitchfork.glb` | Meshy AI | Meshy AI part made by Claude (THE UNIT GEAR, 2026-11-18: halos cut out of the angel models, the fairy wing cut out of the old fairy, the trident + the hoodless cape made apart) | sprites.js |
 | umbrella_closed | `Assets/characters/gear/held/umbrella_closed.glb` | Asset pack (author not recorded yet) | mondo's umbrella pack (inbox Umbrella_Blend_fbx_glb.zip, maker not recorded), the big umbrella exported by Claude with Blender: open with its Close shape key (spell prop) and shut with the key applied (the Weatherman's held gear), 2026-11-24 | sprites.js |

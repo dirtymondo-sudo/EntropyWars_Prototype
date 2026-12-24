@@ -72,9 +72,9 @@
       "####~~~~~~~~~~~~~~~~~~~~~~~~~~wwgggggFsssbbbdddDDDDDDDDDDddddddbgn~~~~~~~~~~~~~~~~~~~~~~#####",
       "#####~~~~~~~~~~~~~~nn~~~~~~~~~~wgggggFFssbbbdddDDDDDDDDDDDddddddggnnnn~~~~~~~~~~~~~~~~~######",
       "#####~~~~~~~~~~~~~~nnn~~~~~~~~~wgggggaFssbbbdddDDDDDDDDDDDdddddggggsssnnnnnnnnn~~~~~~~~######",
-      "######~~~~~~~~~~~~~~n~~~~~~~~~~~nggggsssbbbddddDDDDDDDDDDDdddddgggbssssssaaaaggnn~~~~~#######",
+      "######~~~~~~~~~~~~~~n~~~~~~~~~~~nggggsssbbbddddDDDDDDDDDDDdddddgggbssssssssssggnn~~~~~#######",
       "######~~~~~~~~~~~~~~~~nnn~~~~~~~~nnggssFbddddddDDDDDDDDDDDddDDdsggbsssgagaaaaaagn~~~~~#######",
-      "#######~~~~~~~~~nnn~~~nn~~~~~~~~~~~ngssFbddddddDDDDDDDDDDdddDDdsggbssssssaaaaaaan~~~~########",
+      "#######~~~~~~~~~nnn~~~nn~~~~~~~~~~~ngssFbddddddDDDDDDDDDDdddDDdsggbssssssssssaaan~~~~########",
       "#######~~~~~~~~~nnn~~~~~~~~~~~~~~~~~ngsFbddddddDDDDDDDDDDdddDDdsggbsssagaaaaaaaagn~~~########",
       "########~~~~~~~~nnn~~~~~~nn~~~~~~~~~~nsFFddddddDDDDDDDDDDDdddddgggbssssgaagaaaagn~~~#########",
       "########~~~~~~~~~~~~~~~~~n~~~~~~~~~~~~nsbdddddDDDDDDDDDDDDDdddbggMssssssgaaaaaagn~~~#########",
@@ -941,7 +941,7 @@
         {"n":"The T-Pillars","x":20,"y":31,"was":"P01-02"},
         {"n":"The Dry Slope (label mine)","x":21,"y":31,"was":"P02-02"}
       ]},
-    {"id":"leyY","hub":"ley","zone":"Leylines","name":"The Ley Line","state":"moves","layer":"surface","x":22,"y":29,"w":9,"h":3,"shape":"band","count":19,"today":{"room":"site_prebuilt_gobekli_ancient","districts":["Y"],"at":[0,3]},
+    {"id":"leyY","hub":"ley","zone":"Leylines","name":"The Ley Line","state":"moves","layer":"surface","x":22,"y":29,"w":9,"h":3,"shape":"band","count":27,"today":{"room":"site_prebuilt_gobekli_ancient","districts":["Y"],"at":[0,3]},
       "plots": [
         {"n":"The West Mouth","x":22,"y":30,"was":"P00-03"},
         {"n":"The Niches","x":23,"y":30,"was":"P01-03"},
@@ -961,7 +961,15 @@
         {"n":"The Low Ground","x":23,"y":31},
         {"n":"The South Bank","x":24,"y":31},
         {"n":"The Sink","x":25,"y":31},
-        {"n":"The Fork's End","x":26,"y":31}
+        {"n":"The Fork's End","x":26,"y":31},
+        {"n":"The Shoulder","x":27,"y":29},
+        {"n":"The High Stone","x":28,"y":29},
+        {"n":"The East Knoll","x":29,"y":29},
+        {"n":"The East Bank","x":30,"y":29},
+        {"n":"The Flat","x":27,"y":31},
+        {"n":"The South Rise","x":28,"y":31},
+        {"n":"The Hollow","x":29,"y":31},
+        {"n":"The Last Niche","x":30,"y":31}
       ]},
     {"id":"ley2","hub":"ley","zone":"Leylines","name":"Babel","state":"moves","layer":"surface","x":31,"y":29,"w":4,"h":3,"shape":"block","count":12,"today":{"room":"site_prebuilt_gobekli_ancient","districts":["T"],"at":[0,4]},
       "plots": [

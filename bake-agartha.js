@@ -1,323 +1,157 @@
 #!/usr/bin/env node
-/* bake-agartha.js — AGARTHA IN THE UNDERGROUND LABYRINTH (2026-11-20, WORLD POLISH thread 9, the Agartha build; repo-only tooling).
-   mondo 11-20: "we need victory road. labyrinth, height diffs, cliffs, drops waterfalls, underground horror like the descent movie"; the
-   whole underground is one labyrinth, 6 plots deep, no single climb over 16 levels, every climb two-way; "No real underground waterfall
-   for now". Agartha is A CITY IN A CAVE: real architecture you walk into, lit by its crystals, the dark maze round it.
+/* bake-agartha.js — AGARTHA, THE CRYSTAL CITY (2026-12-24, the Cavern rebuild; mondo picked "Yes, build all of it": "Agartha becomes one open crystal city").
+   Writes the room between AGARTHA-UG-BEGIN / AGARTHA-UG-END in data.js. After a change of the plan, in this order:
 
-       node bake-agartha.js            writes the room into data.js between AGARTHA-UG-BEGIN / AGARTHA-UG-END
-       node bake-agartha.js --dry-run  prints the counts and the heights check, writes nothing
-       AGARTHA_DUMP=1                  prints the walked map
+       node docs/areas/cavern/agartha/plan.js          prints the squares, checks that every one is walked
+       python3 bake-agartha-city.py <out dir>          draws the cavern + the city (agartha_cave.glb, agartha_city.glb) and writes city.json (doorways, lamps)
+       node bake-agartha.js [--dry-run]                this: the floor, the water, the doors, the props and the people
+       node bake-map.js site_prebuilt_hollow_earth_ug_agartha
 
-   THE PLAN IS READ, NOT RETYPED: every square comes from mondo's approved plan docs/plans/world-polish/plans/ug-agartha.js through the plan
-   tool's own build() (docs/plans/world-polish/draw-plan.js). The plan changes first, the room second. One square = 3.5 m, one level =
-   1.75 m; level 110 (the deepest pit) is the room's y 0.
-   WHAT THIS TOOL MAKES (the shared parts): the floor of every open square at its level (the height sheet, four corners a square: a ledge is
-   a sheer step), THE ROCK (every closed square stands up to the crust: no gen wall), THE ROOF (a slab of rock over every open square, its
-   height the highest floor beside it + the square's own headroom, so every drop has room over it; stalactites hung from it), THE LADDERS
-   (the plan's `stairs` pairs: a ladder up the face, both ways), THE ROPES (the plan's `found` free climbs up a cliff: an old fixed rope),
-   the sumps (the plan's `w` squares: black water), the ways out, the paint, the checks.
-   WHAT THE DESIGN FILE MAKES: docs/areas/cavern/agartha/room.js (the places, the buildings, the dressing, the light, the people), in the
-   room's own frame (squares sx 0..59 west to east, sy 0..47 north to south).
-   THE ROOM `site_prebuilt_hollow_earth_ug_agartha` IS AGARTHA (SWAPPED IN 2026-11-20, mondo: "obviously we need to put the new Agatha in the
-   game and have something lead to it"): it stands on the old room's world place (-19, -12); the Mountains' Lemuria adit (link shasta_lemuria,
-   end b) lands on its north wall, its south door is the Long Tunnel's seam ow_h_m15_m8; the old `site_prebuilt_hollow_earth_ow_agartha`
-   (bake-cavern.js) is in DOOR_HQ.retired and has no world place. Notes: docs/notes/areas-complexes.md
-   "AGARTHA, THE LABYRINTH CITY". */
+   THE FLOOR is the room's own ground, whole squares, one level = 1.75 m, every one `low`: the city's model draws it, the walk and a fight read it here.
+   THE GRID: `fieldOut` marks the squares that hold a house, a garden, the Spire, the water or a round wall's cut: a fight never gets half a square.
+   The labyrinth it replaces (11-20) is docs/plans/world-polish/plans/ug-agartha.js; what stood in it stands here (its finds in the caves round the city).
+   Notes: docs/notes/areas-complexes.md "AGARTHA, THE CRYSTAL CITY". */
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
-const REPO = __dirname, DRY = process.argv.includes('--dry-run');
-const PLANTOOL = require('./docs/plans/world-polish/draw-plan.js');
-const PLAN = require('./docs/plans/world-polish/plans/ug-agartha.js');
-const DESIGN = require('./docs/areas/cavern/agartha/room.js');
-const B = PLANTOOL.build(PLAN); PLANTOOL.check(B, { noRoom: true });
-if (B.FAIL.length) throw new Error('the Agartha plan does not pass draw-plan.js:\n  ' + B.FAIL.join('\n  '));
+const REPO = __dirname, DRY = process.argv.includes('--dry-run'), A = require('./docs/areas/cavern/agartha/plan.js'), CITY = require('./docs/areas/cavern/agartha/city.json');
 const ROOM = 'site_prebuilt_hollow_earth_ug_agartha', SITE = 'prebuilt_hollow_earth', PART = 'ug_agartha', WORLD = { wx: -19, wy: -12 };
-const C = 3.5, LV = 1.75, ZERO = 110, W = B.W, Hh = B.H, N = B.N, HX = W * C / 2, HZ = Hh * C / 2;
-const r2 = v => Math.round(v * 100) / 100, gx = c => r2(-HX + c * C), gz = c => r2(-HZ + c * C), gcx = c => r2(-HX + (c + 0.5) * C), gcz = c => r2(-HZ + (c + 0.5) * C);
+const { W, H, C, LV, L, K, ROCK } = A, HX = W * C / 2, HZ = H * C / 2, D2R = Math.PI / 180;
+const r2 = v => Math.round(v * 100) / 100, gx = c => r2(-HX + c * C), gz = c => r2(-HZ + c * C), gcx = c => gx(c + 0.5), gcz = c => gz(c + 0.5), Y = l => r2((l - A.ZERO) * LV);
 const J = v => JSON.stringify(v).replace(/"([a-zA-Z_][a-zA-Z0-9_]*)":/g, '$1:').replace(/'/g, "\\'").replace(/"/g, "'");
-const D = require('./load-data.js').loadGameData();
-const inR = (x, y) => x >= 0 && y >= 0 && x < W && y < Hh;
-const T = (x, y) => B.T[y][x], Lv = (x, y) => B.L[y][x];
-/* an open square: the plan's walked squares + its water (a sump is a square of black water, not rock) */
-const open = (x, y) => inR(x, y) && (B.isOpen(x, y) || T(x, y) === 'w');
-const wet = (x, y) => inR(x, y) && T(x, y) === 'w';
-/* the floor in metres over the room's y 0: a sump's bed 0.7 m under its level (seen 11-20: the height sheet blends at shared corners, so a
-   deep bed pulled the dry square beside it under the water; and a pit must never trap: its black water is waded, out to its ladder) */
-const floorOf = (x, y) => r2((lvW(x, y) - ZERO) * LV - (wet(x, y) ? 0.7 : 0));
-/* THE POOLS: a run of water with no dry square at its own level beside it (the plan's sumps, a level under their chamber, never walked)
-   is a shallow pool just under the floor beside it, so a walker who steps in walks out; a run with one (the Spire's lake: its ladder's
-   foot) keeps its level */
-const POOL = new Map();
-{ const seen = new Set(), D4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
-  for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) { if (!wet(x, y) || seen.has(x + ',' + y)) continue; const comp = [], st = [[x, y]]; seen.add(x + ',' + y);
-      while (st.length) { const [a, b] = st.pop(); comp.push([a, b]); D4.forEach(([dx, dy]) => { const X = a + dx, Y = b + dy; if (wet(X, Y) && !seen.has(X + ',' + Y) && Lv(X, Y) === Lv(a, b)) { seen.add(X + ',' + Y); st.push([X, Y]); } }); }
-      let same = false, hi = -Infinity; comp.forEach(([a, b]) => D4.forEach(([dx, dy]) => { const X = a + dx, Y = b + dy; if (!inR(X, Y) || !B.isOpen(X, Y)) return; if (Lv(X, Y) === Lv(a, b)) same = true; hi = Math.max(hi, Lv(X, Y)); }));
-      if (!same && hi > -Infinity) comp.forEach(([a, b]) => POOL.set(a + ',' + b, hi - 0.3)); } }
-const lvW = (x, y) => POOL.has(x + ',' + y) ? POOL.get(x + ',' + y) : Lv(x, y);
-const walkOf = (x, y) => r2((lvW(x, y) - ZERO) * LV);
+const D = require('./load-data.js').loadGameData(), CAT = vm.runInContext('DOOR_HQ.catalogue', D), RACES = vm.runInContext('AVAILABLE_RACES', D);
+const F = [], ARCH = [], props = [], npc = [], errs = [], inR = A.inG, open = (x, y) => inR(x, y) && L[y][x] !== ROCK, floor = (x, y) => open(x, y) && !'wsbc'.includes(K[y][x] || '-');
+let seed = 4471; const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+const WET = r2(Y(114) - 0.75), SURF = r2(Y(114) - 0.2);
 
-/* ── THE HEADROOM a square: the design file names its places (`headroom(x, y)` -> metres or null); a passage 4.2 m, a chamber 8.75 m ── */
-const HEAD = { g: 4.2, c: 8.75, k: 5.6, w: 4.2 };
-const F = [], props = [], doors = [], npc = [], counters = [], ARCH = [], count = {}, taken = new Set(), errs = [], LINKS = [], PAINT = new Map();
-const feat = o => { F.push(o); return o; };
+/* ── THE FLOOR: four corners a square; a stair's square slopes (15 cm under its own flight), a square of rock takes the nearest floor's level (nobody sees it: the rock is a model) ── */
+const nearest = (x, y) => { let b = [1e9, 0]; for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) if (L[j][i] !== ROCK) { const d = (i - x) ** 2 + (j - y) ** 2; if (d < b[0]) b = [d, L[j][i]]; } return b[1]; };
+const LOWWATER = (x, y) => K[y][x] === 'w' || (K[y][x] === 'c' && ((x + 0.5 - A.LAKE.x) / A.E1.rx) ** 2 + ((y + 0.5 - A.LAKE.y) / A.E1.ry) ** 2 <= 0.72);
+const DOWN = {}; A.STAIRS.forEach(([x, y, dx, dy, top, n]) => { for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) DOWN[(x + dx * i + (dy ? k : 0)) + ',' + (y + dy * i + (dx ? k : 0))] = [dx, dy]; });
+const slope = Buffer.alloc(W * H * 8), low = Buffer.alloc(W * H, 1), out = Buffer.alloc(W * H), lvl = (x, y) => open(x, y) ? L[y][x] : nearest(x, y);
+for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const l = lvl(x, y), d = DOWN[x + ',' + y], h = open(x, y) && LOWWATER(x, y) ? WET : Y(l);
+    [[-0.5, -0.5], [0.5, -0.5], [-0.5, 0.5], [0.5, 0.5]].forEach(([a, b], k) => slope.writeInt16LE(Math.round((d ? h + LV * (0.5 - a * d[0] - b * d[1]) - 0.15 : h) * 100), (y * W + x) * 8 + k * 2));
+    if (d) low[y * W + x] = 2;   // (2 = the model draws the flight on it too)
+    if (!open(x, y) || 'wbc'.includes(K[y][x] || '-')) out[y * W + x] = 3; }
+const flAt = (x, z) => { const i = Math.floor((x + HX) / C), j = Math.floor((z + HZ) / C); return open(i, j) ? (LOWWATER(i, j) ? WET : Y(L[j][i])) : null; };
+/* THE STAIRS: the model draws the steps, the row is the walked flight */
+A.STAIRS.forEach(([x, y, dx, dy, top, n], i) => { const cx = dy ? gx(x + 1.5) : (dx > 0 ? gx(x) : gx(x + 1)), cz = dx ? gz(y + 1.5) : (dy > 0 ? gz(y) : gz(y + 1));
+    F.push({ k: 'ramp', id: 'aga:stair:' + i, absY: true, x0: r2(cx + dx * n * C), z0: r2(cz + dy * n * C), x1: cx, z1: cz, w: 3 * C, h0: Y(top - n), h1: Y(top), stairs: true, built: true, hide: true, edge: 0.05, key: 'hz_wall_01' }); });
+/* THE WATER: the lake (waded, so nobody is ever stuck in it; `keep`: the island and the bridges stay squares), the two basins, their falls */
+F.push({ k: 'pool', id: 'aga:lake', absY: true, keep: true, x: gx(A.LAKE.x), z: gz(A.LAKE.y), r: r2(A.E2.rx * C), rz: r2(A.E2.ry * C), y: SURF, depth: 0.55, key: 'water', bank: 0.1 });
+A.B.filter(b => b[5] === 'basin').forEach(([id, x0, y0, x1, y1]) => { const l = Math.max(...[0, 1, 2].map(k => L[y0 + k][x0 + k])); F.push({ k: 'pool', id: 'aga:' + id, absY: true, keep: true, x: gx((x0 + x1 + 1) / 2), z: gz((y0 + y1 + 1) / 2), r: 6.4, rz: 6.4, y: r2(Y(l) + 0.48), depth: 0.45, key: 'water', bank: 0.1 }); });
+CITY.falls.forEach(([x, z, face, y0, foot], i) => F.push({ k: 'fall', id: 'aga:fall:' + i, x, z, face, w: 3.2, y0, y1: r2(foot + 0.48), key: 'water' }));
+/* THE DOORS OF THE HOUSES: a swinging leaf in every doorway the model has */
+CITY.doors.forEach(([id, x, y, z, face, w, h, dbl]) => F.push({ k: 'texbuilding', id: 'aga:' + id + ':doors', x, z, y, w: 2, d: 2, rot: (face + 180) % 360, storeys: 1, skin: false, doorsOnly: true, leaf: 'leaf_frosted_single', inner: [{ x: 0, z: 0, rot: 0, w: r2(w - 0.1), h: r2(h - 0.05), leaf: dbl ? 'leaf_frosted' : 'leaf_frosted_single', double: !!dbl, y }] }));
 
-/* ── the design file's ctx ── */
-const U = n => 'urban:' + n;
-function sheet() {
-    const P = [];
-    const add = (o, key, tint, x) => { if (key) o.key = key; if (tint != null) o.tint = tint; if (x) Object.assign(o, x); P.push(o); return o; };
-    const A = { P,
-        box: (x, y, z, w, h, d, key, tint, o) => add({ s: 'box', p: [r2(x), r2(y), r2(z)], size: [r2(w), r2(h), r2(d)] }, key, tint, o),
-        cyl: (x, y, z, r, h, key, tint, o) => add({ s: 'cyl', p: [r2(x), r2(y), r2(z)], r, h }, key, tint, o),
-        cone: (x, y, z, r, rTop, h, key, tint, o) => add({ s: 'cyl', p: [r2(x), r2(y), r2(z)], r: r2(r), r2: r2(rTop), h: r2(h) }, key, tint, o),
-        quad: (x, y, z, w, h, ry, key, tint, o) => add({ s: 'quad', p: [r2(x), r2(y), r2(z)], size: [r2(w), r2(h)], ry: ry || 0 }, key, tint, o),
-        roof: (form, x, y, z, w, h, d, key, tint, o) => add({ s: 'roof', form, p: [r2(x), r2(y), r2(z)], size: [r2(w), r2(h), r2(d)], roof: true }, key, tint, o),
-        /* the four walls of a hollow building, its front (+z) with the doorway cut in it (the texbuilding row is the walls you bump) */
-        shell(w, h, d, key, tint, door, uv) { const e = 0.05, Wd = w + 2 * e, Dp = d + 2 * e, x = uv ? { uv } : {};
-            add({ s: 'box', p: [0, 0, 0], size: [r2(Wd), r2(h), r2(Dp)], top: false, faces: 'blr' }, key, tint, x);
-            add({ s: 'quad', p: [0, 0, r2(Dp / 2)], size: [r2(Wd), r2(h)], ry: 0, hole: [r2(door.lx), r2(door.cw), 2.6] }, key, tint, x); },
-        sign(words, x, y, z, w, h, fg, bg, font, o) { P.push(Object.assign({ s: 'quad', p: [r2(x), r2(y), r2(z)], size: [w, h], key: 'txt:' + words + '|' + fg + '|' + bg + '|' + r2(w / h) + '||' + font, uv: 'fit', kind: 'wall' }, o || {})); } };
-    return A;
-}
-const ROT = { S: 0, W: 90, N: 180, E: 270 };
-function texbDoor(w, door) { const L = Math.max(2, w) - 0.12, cols = Math.max(1, Math.round(L / 1.75)), cw = L / cols; let col = Math.floor((cols - 1) / 2); if (door >= 1) col = Math.min(cols - 1, Math.round(door) - 1); return { lx: -L / 2 + (col + 0.5) * cw, cw }; }
-const BUILT = {};
-const HEADROOM = {};   // `x,y` -> metres (the design file's places)
-/* a BUILDING: squares x0..x1 x y0..y1 (the end inclusive, the plan's `buildings` rect), its front on `side`; a hollow `texbuilding` (the walls
-   you bump, the doorway, the swinging leaf, the inside's floor and walls) + its look as an `arch` parts list drawn by `parts(a, fw, fd, door)`
-   in the building's frame (x along the front, +z out of the front, y up from its floor). */
-function building(id, rect, side, h, o, parts) {
-    const [sx0, sy0, sx1e, sy1e] = rect, sx1 = sx1e + 1, sy1 = sy1e + 1, ew = side === 'E' || side === 'W';
-    /* THE ROCK LEANS IN (seen 11-20, as Katana found): the height sheet's face beside a square of rock leans about a node (0.875 m) into the open
-       square, so a wall on the square line had rock through it and a shelf against it stood on the slope. A side of the rect that touches rock
-       (or the room's edge) keeps its wall INSET 1 m. The front is never rock. */
-    const rockOn = { N: squaresIn(sx0, sy0 - 1, sx1e, sy0 - 1, (x, y) => !open(x, y)).length > 0, S: squaresIn(sx0, sy1, sx1e, sy1, (x, y) => !open(x, y)).length > 0,
-        W: squaresIn(sx0 - 1, sy0, sx0 - 1, sy1e, (x, y) => !open(x, y)).length > 0 || sx0 === 0, E: squaresIn(sx1, sy0, sx1, sy1e, (x, y) => !open(x, y)).length > 0 || sx1 === W };
-    rockOn.N = rockOn.N || sy0 === 0; rockOn.S = rockOn.S || sy1 === Hh;
-    if (rockOn[side]) errs.push('building ' + id + ': its front (' + side + ') is against rock');
-    const IN = 1.0, wx0 = r2(gx(sx0) + (rockOn.W ? IN : 0)), wx1 = r2(gx(sx1) - (rockOn.E ? IN : 0)), wz0 = r2(gz(sy0) + (rockOn.N ? IN : 0)), wz1 = r2(gz(sy1) - (rockOn.S ? IN : 0));
-    const fw = r2(ew ? wz1 - wz0 : wx1 - wx0), fd = r2(ew ? wx1 - wx0 : wz1 - wz0);
-    const cx = r2((wx0 + wx1) / 2), cz = r2((wz0 + wz1) / 2), rot = ROT[side], base = walkOf(sx0, sy0);
-    for (let y = sy0; y < sy1; y++) for (let x = sx0; x < sx1; x++) { if (!open(x, y) || walkOf(x, y) !== base) errs.push('building ' + id + ': square ' + x + ',' + y + ' is not open at its floor'); taken.add(x + ':' + y); }
-    const row = Object.assign({ k: 'texbuilding', id: 'aga:' + id, seed: 1, x: cx, z: cz, w: fw, d: fd, rot, storeys: Math.max(1, Math.floor(h / 3.5 + 0.01)), h, skin: false, hollow: true, leaf: 'leaf_frosted_single', leafDouble: false, keyIn: 'hz_wall_01', floorIn: 'hz_stone_12' }, o || {});
-    feat(row);
-    const a = sheet(), door = texbDoor(fw, row.door); parts(a, fw, fd, door);
-    /* THE LINING (Katana's insides): the hollow building's own walls draw dark from inside, so a lit lining stands 0.335 m inside them, with a
-       lit ceiling under the building's own; `o.lining` = { key, tint, h } */
-    { const L0 = Object.assign({ key: 'hz_wall_01', tint: 0xf4f1ea, h: Math.min(h - 0.4, 6.4) }, o && o.lining), e = 0.335, W2 = r2(fw / 2 - e), D2 = r2(fd / 2 - e), Hc = r2(L0.h), lit = { gain: 1.6, glow: 0.2, uv: [1.75, 1.75], kind: 'wall' };
-      a.P.push(Object.assign({ s: 'quad', p: [0, 0, -D2], size: [2 * W2, Hc], ry: 0, key: L0.key, tint: L0.tint }, lit), Object.assign({ s: 'quad', p: [0, 0, D2], size: [2 * W2, Hc], ry: 180, key: L0.key, tint: L0.tint, hole: [r2(-door.lx), r2(door.cw + 0.12), 2.25] }, lit),
-          Object.assign({ s: 'quad', p: [-W2, 0, 0], size: [2 * D2, Hc], ry: 270, key: L0.key, tint: L0.tint }, lit), Object.assign({ s: 'quad', p: [W2, 0, 0], size: [2 * D2, Hc], ry: 90, key: L0.key, tint: L0.tint }, lit),
-          { s: 'box', p: [0, r2(Hc - 0.05), 0], size: [2 * W2, 0.04, 2 * D2], key: L0.key, tint: L0.tint, glow: 0.3, gain: 1.6, under: true, roof: true, top: false, ds: true, uv: [1.75, 1.75] }); }
-    ARCH.push({ k: 'arch', id: 'aga:' + id + ':look', x: cx, z: cz, rot, y: base /* `y`, never `base` (2026-11-22): data.js hqTerrainInfo OVERWRITES an arch row's `base` with the ground under its origin, so every roof block stood on its own floor (a wall of rock between two roof rectangles: the way to the Long Tunnel read as plain wall) and the bridge's keels 11 m low */, parts: a.P });
-    const t = rot * Math.PI / 180, c = Math.cos(t), s = Math.sin(t);
-    count.buildings = (count.buildings || 0) + 1;
-    return (BUILT[id] = { at: (lx, lz) => [r2(cx + lx * c - lz * s), r2(cz + lx * s + lz * c)], face: f => (((f + rot) % 360) + 360) % 360, fw, fd, door, cx, cz, rot, base, h });
-}
-/* a prop in a building's frame */
-const put = (Bd, key, lx, lz, o) => { const p = Bd.at(lx, lz), r = Object.assign({ key, x: p[0], z: p[1] }, o || {}); if (r.face != null) r.face = Bd.face(r.face); props.push(r); return r; };
-/* a drawn piece (an `arch` row on open ground, walked under or round): `base` = its floor in metres */
-function look(id, x, z, rot, base, fn) { const a = sheet(); fn(a); ARCH.push({ k: 'arch', id: 'aga:' + id, x: r2(x), z: r2(z), rot: rot || 0, y: r2(base), parts: a.P }); }
+/* ── THE DRESSING ── */
+const add = (key, x, z, o) => { if (!CAT[key]) { errs.push('not in the catalogue: ' + key); return {}; } const r = Object.assign({ key, x: r2(x), z: r2(z) }, o || {}); if (r.y == null && flAt(r.x, r.z) == null) errs.push(key + ' stands in the rock at ' + r.x + ', ' + r.z); props.push(r); return r; };
+const used = {};
+/* P: a thing that blocks, on the middle of its own square (the square leaves the board); dec: small decor, off the square's middle, blocks nothing */
+const P = (key, sx, sy, o) => { if (!floor(sx, sy) || used[sx + ',' + sy]) errs.push(key + ': square ' + sx + ',' + sy + ' is ' + (used[sx + ',' + sy] || K[sy][sx] || 'rock')); used[sx + ',' + sy] = key; out[sy * W + sx] |= 3; return add(key, gcx(sx), gcz(sy), o); };
+const dec = (key, sx, sy, o) => { const e = [[-1, -1], [1, 1], [1, -1], [-1, 1]][Math.floor(rnd() * 4)]; if (!floor(sx, sy)) errs.push(key + ' off the floor at ' + sx + ',' + sy); return add(key, gcx(sx) + e[0] * (0.75 + rnd() * 0.45), gcz(sy) + e[1] * (0.75 + rnd() * 0.45), Object.assign({ face: Math.round(rnd() * 360), noBlock: true, mesh: false }, o || {})); };
+const lamp = (x, y, z, color, intensity, dist) => props.push({ key: 'lamp_light', x: r2(x), z: r2(z), y: r2(y), sunk: true, noBlock: true, light: { color, intensity: r2(intensity), dist, y: 0 } });
 
-function spot(sx, sy, what, shared) { if (!inR(sx, sy)) { errs.push(what + ' is off the map at ' + sx + ',' + sy); return; }
-    if (!open(sx, sy)) { errs.push(what + ' stands in the rock at ' + sx + ',' + sy); return; }
-    if (!shared) { if (taken.has(sx + ':' + sy)) errs.push(what + ': square ' + sx + ',' + sy + ' is taken'); taken.add(sx + ':' + sy); } }
-const mkRnd = s => { let v = s >>> 0; return () => { v = (v * 1664525 + 1013904223) >>> 0; return v / 4294967296; }; };
-const rnd = mkRnd(4471);
-/* a blocker on a square's middle (P), decor off it (dec: shared squares), people (native) */
-const P = (key, sx, sy, o) => { spot(sx, sy, key); const r = Object.assign({ key, x: gcx(sx), z: gcz(sy) }, o || {}); props.push(r); return r; };
-const dec = (key, sx, sy, o) => { spot(sx, sy, key, true); const r = Object.assign({ key, x: r2(gcx(sx) + (rnd() - 0.5) * 1.6), z: r2(gcz(sy) + (rnd() - 0.5) * 1.6), face: Math.round(rnd() * 360) }, o || {}); props.push(r); return r; };
-const native = (race, sx, sy, face, say) => { spot(sx, sy, race); const n = { x: gcx(sx), z: gcz(sy), face: face || 0, race }; if (say) n.say = say; npc.push(n); };
-const free = (sx, sy) => open(sx, sy) && !wet(sx, sy) && !taken.has(sx + ':' + sy);
-/* the squares of a rect (inclusive) that pass `f` */
-const squaresIn = (x0, y0, x1, y1, f) => { const o = []; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (inR(x, y) && (!f || f(x, y))) o.push([x, y]); return o; };
-/* walls beside a square (closed neighbours of four) */
-const wallsBeside = (x, y) => [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dx, dy]) => !open(x + dx, y + dy)).length;
-const OLD = JSON.parse(vm.runInContext('JSON.stringify((r => r ? { n: r.npcSpots || [], l: r.lines || [], c: r.counters || [] } : { n: [], l: [], c: [] })(DOOR_HQ.rooms.site_prebuilt_hollow_earth_ow_agartha))', D));
-const ctx = { C, LV, ZERO, W, H: Hh, N, B, PLAN, r2, gx, gz, gcx, gcz, open, wet, inR, T, L: Lv, floorOf, walkOf, feat, props, npc, counters, doors, taken, rnd, mkRnd,
-    U, sheet, building, put, look, BUILT, P, dec, native, free, squaresIn, wallsBeside, OLD, LINKS, link: (a, b) => LINKS.push([a, b]),
-    headroom: (x0, y0, x1, y1, m) => squaresIn(x0, y0, x1, y1).forEach(([x, y]) => { HEADROOM[x + ',' + y] = m; }),
-    paint: (x, y, key) => PAINT.set(y * W + x, key) };
+/* the city, its cavern and the Spire: three models that stand where they were drawn */
+['agartha_cave', 'agartha_city'].forEach(key => props.push({ key, x: 0, z: 0, face: 180, y: -3, sunk: true }));
+const SPX = gx(37), SPZ = gz(24); props.push({ key: 'agartha_spire', x: SPX, z: SPZ, face: 180, y: Y(114), sunk: true });
+CITY.lamps.forEach(([x, y, z, c, I, d]) => lamp(x, y, z, parseInt(c, 16), I, Math.min(d, 26)));
+CITY.posts.forEach(([x, y]) => P('stone_lantern', x, y, { h: 2.3, noLight: true }));
 
-/* ── THE WAYS OUT: the plan's `doors` (their squares keep their level). The pilot's room is not joined to the world yet: each door names the
-   room it will lead to; the far ends are re-pointed when mondo says swap. ── */
-const DOORS = { 'the Mountains (the Lemuria adit)': { link: 'shasta_lemuria' }, 'the North Pole (the North Hole)': { link: 'northpole_agartha' },   /* THE NORTH GATE (2026-12-01): the tunnel up to the ledge in the North Hole (data.js link northpole_agartha, end b) */   /* the door is the link's own (data.js DOOR_HQ.links shasta_lemuria, end b: this room's north wall); WANT checks its place */
-    'The Long Tunnel (8 levels down)': { id: 'ow_h_m15_m8', label: 'THE LONG TUNNEL', sub: 'THE LONG TUNNEL · DOWN TO THE CAVERN', action: { room: 'site_prebuilt_hollow_earth_ug_long', at: 'ow_h_m15_m8' } } };   /* the Long Tunnel's labyrinth room (bake-underground.js long-tunnel) */
-const LINKPLACE = {};
-(PLAN.doors || []).forEach(d => { const [x, y, side, where] = d, o = DOORS[where]; if (!o) throw new Error('a door the tool does not know: ' + where);
-    const wall = side.toLowerCase(), onWall = (side === 'N' && y === 0) || (side === 'S' && y === Hh - 1) || (side === 'W' && x === 0) || (side === 'E' && x === W - 1);
-    if (!onWall) throw new Error('door ' + where + ': its square ' + x + ',' + y + ' is not on the ' + side + ' wall');
-    /* a two-square passage: the door stands on the line between the two (the square and its neighbour along the wall) */
-    const along = (side === 'N' || side === 'S') ? (open(x + 1, y) ? gx(x + 1) : open(x - 1, y) ? gx(x) : gcx(x)) : (open(x, y + 1) ? gz(y + 1) : open(x, y - 1) ? gz(y) : gcz(y));
-    taken.add(x + ':' + y);
-    if (o.link) { LINKPLACE[o.link] = (side === 'N' || side === 'S') ? "wall: '" + wall + "', x: " + along : "wall: '" + wall + "', z: " + along; return; }
-    doors.push(Object.assign({ id: o.id, wall }, (side === 'N' || side === 'S') ? { x: along } : { z: along }, { way: 'tunnel', passage: { wallColor: 0x1c1a18, floorColor: 0x6a6a6a } /* THE MOUTH IS SEEN (2026-11-22): the tunnel's inside wore the wall's own rock, lit like it, and read as flat wall; its rock is drawn dark */, leaf: null, label: o.label, sub: o.sub, action: o.action, desc: '' })); });
+/* a room in a house: x = to the right as you come in, z = toward the door, in metres from its middle; `turn` 180 = looks at the door */
+const room = id => { const q = CITY.doors.find(d => d[0] === id); if (!q) { errs.push('no house ' + id); return null; } const t = (q[4] + 180) % 360, n = [Math.sin(q[4] * D2R), -Math.cos(q[4] * D2R)], R = [n[1], -n[0]];
+    const at = (x, z) => [q[8] + R[0] * x + n[0] * z, q[9] + R[1] * x + n[1] * z];
+    return { id, y: q[2], at, half: q[10], rect: q[11], put(key, x, z, turn, o) { const p = at(x, z); if (!q[11] && Math.hypot(x, z) > q[10] - 0.25) errs.push(id + ': ' + key + ' is in the wall'); return add(key, p[0], p[1], Object.assign(turn == null ? {} : { face: Math.round(((turn + t) % 360 + 360) % 360) }, o || {})); }, who(race, x, z, turn) { const p = at(x, z); npc.push({ x: r2(p[0]), z: r2(p[1]), face: Math.round(((turn + t) % 360 + 360) % 360), race }); } }; };
+/* THE HOMES: the four furnished rooms of the old city, and the same households in the houses that were only fronts */
+const HOMES = {
+    w: h => { h.put('couples_bed', 0, -2.7, 180); h.put('rug_round', 0.3, 0.5); h.put('sea_chest', -2.3, -2.2, 140); h.put('folding_chair', 1.5, 0.1, 270); h.put('trestle_table', 2.75, 0.2, 90, { span: 2.4 }); h.put('woven_baskets', -2.7, 1.7, 0); h.put('crystal_cluster', -3.3, -0.4, 0, { h: 0.9 }); },
+    s: h => { h.put('dorm_bed', -1.9, -2.7, 180); h.put('dorm_bed', 1.9, -2.7, 180); h.put('library_shelf', 0, -3.6, 180); h.put('fur_rug', 0, -0.4, 0); h.put('rocking_chair', -2.6, 0.9, 120); h.put('brazier', 3.1, 0.2); h.put('kettle', 2.4, 1.1, 0); h.put('trestle_table', -3.0, -0.6, 90, { span: 1.8 }); h.put('crystal_cluster', 2.6, 2.2, 0, { h: 0.9, noLight: true }); },
+    tw: h => { h.put('couples_bed', -1.4, -2.7, 180); h.put('dorm_bed', 2.0, -2.5, 180); h.put('fur_rug', 0, 0.3, 90); h.put('trestle_table', 2.9, 0.8, 90, { span: 2 }); h.put('folding_chair', 1.8, 0.8, 270); h.put('kettle', 2.4, 2.1, 0); h.put('woven_baskets', -2.7, 1.8, 0); h.put('crystal_cluster', -3.3, 0, 0, { h: 0.8, noLight: true }); },
+    te: h => { h.put('dorm_bed', 0, -2.9, 180); h.put('library_shelf', -2.7, -2.3, 130); h.put('trestle_table', 2.9, -0.2, 90, { span: 2.2 }); h.put('rocking_chair', -2.5, 0.8, 110); h.put('brazier', 2.6, 2.1); h.put('crystal_cluster', 2.3, -2.6, 0, { h: 0.8, noLight: true }); h.put('rug_round', 0, 0.4); } };
+const SETS = { home1: 'w', home3: 's', home4: 'te', home6: 'tw', home8: 's', home10: 'tw', home13: 'te', home15: 'w', home16: 'tw', home18: 'te', home19: 's' };
+Object.keys(SETS).forEach(id => { const h = room(id); if (h) HOMES[SETS[id]](h); });
+CITY.doors.forEach(d => { if (/^home/.test(d[0]) && !SETS[d[0]]) errs.push('a house with nothing in it: ' + d[0]); });
+{ const g = room('gatehouse'); g.put('cot', -2.6, -1.2, 90); g.put('dojo_weapon_rack', 0.2, -3.4, 180); g.put('armour_stand', 2.4, -2.5, 220); g.put('trestle_table', 2.9, 0.4, 90, { span: 2.2 }); g.put('folding_chair', 1.8, 0.4, 270); }
+/* THE HALL OF RECORDS: shelves round three walls between the lit windows, the model of the city in the middle, the telescope, the orrery, the clock */
+{ const h = room('hall'), [x0, z0, x1, z1] = h.rect, hw = (x1 - x0) / 2, hd = (z1 - z0) / 2;
+  for (let i = -3; i <= 3; i++) h.put('library_shelf_full', i * 2.3, -hd + 0.7, 180);
+  [-hd / 3 - 0.3, hd / 3 - 0.3, hd - 1.2].forEach(z => { h.put('library_shelf_full', -hw + 0.7, z, 90); h.put('library_shelf_full', hw - 0.7, z, 270); });
+  h.put('city_scale_model', 0, -1.6, 180); h.put('rug_round', 0, 2.8, null, { span: 2.6 }); h.put('lectern', -3.4, 0.4, 180); h.put('lectern', 3.4, 0.4, 180); h.put('brass_telescope', -5.4, 3.4, 150); h.put('brass_orrery', 5.2, 3.4, 180); h.put('astronomical_clock', 6.2, -4.4, 225);
+  h.put('marble_bust', -2.6, 5.3, 180); h.put('marble_bust', 2.6, 5.3, 180); h.put('crystal_chandelier', 0, -0.4, null, { ceil: true, y: r2(h.y + 8.1), h: 1.9 }); h.put('crystal_cluster', -6.4, -4.6, 0, { h: 1.4, noLight: true }); h.put('crystal_cluster', 7.6, 2.0, 0, { h: 1.2, noLight: true }); h.who('machine elves', 0, 1.6, 180); }
+/* THE TEMPLE: the god at its back wall, the altar before it */
+{ const t = room('temple'), [x0, z0, x1, z1] = t.rect, hw = (x1 - x0) / 2, hd = (z1 - z0) / 2;
+  t.put('god_statue', 0, -hd + 1.3, 180, { h: 4.6 }); t.put('stone_altar', 0, -0.9, 180); t.put('cnd_floor_brass', -1.9, -0.9, 0); t.put('brazier', -hw + 1.6, -1.2); t.put('brazier', hw - 1.6, -1.2); t.put('crystal_cluster', -hw + 1.3, -hd + 1.1, 0, { h: 1.8 }); t.put('crystal_cluster', hw - 1.3, -hd + 1.1, 0, { h: 1.6, noLight: true });
+  t.put('tripod_bowl', -3.4, 1.4, 0); t.put('tripod_bowl', 3.4, 1.4, 0); t.put('crystal_chandelier', 0, 0.8, null, { ceil: true, y: r2(t.y + 6.9), h: 1.7 }); t.who('machine elves', 2.2, 1.6, 180); }
+/* THE PORCHES: the game's columns under the Hall's and the Temple's roofs (inside the building's own squares) */
+A.B.forEach(([id, x0, y0, x1, y1]) => { if (id !== 'hall' && id !== 'temple') return; const m = gx((x0 + x1 + 1) / 2), h = id === 'hall' ? 8.6 : 7.4; [2.7, 6.0, 9.3].forEach(d => [-1, 1].forEach(s => add('greek_column', m + s * d, gz(y1 + 1) - 0.95, { h }))); });
 
-/* ── THE DESIGN FILE ── */
-['plan', 'build', 'dress', 'people'].forEach(st => { if (typeof DESIGN[st] === 'function') DESIGN[st](ctx); });
-if (errs.length) throw new Error('misplaced:\n  ' + errs.join('\n  '));
+/* a drawn sign or gate (an `arch` row): x along its front, +z out of it */
+const U = n => 'urban:' + n, MARBLE = 'hz_wall_01', WHITE = 0xf2efe6, STONE = 0xe2ddd0, GLOW = 0xbff4ff;
+const look = (id, x, z, rot, y, fn) => { const Q = [], a = { box: (px, py, pz, w, h, d, key, tint, o) => Q.push(Object.assign({ s: 'box', p: [r2(px), r2(py), r2(pz)], size: [r2(w), r2(h), r2(d)] }, key ? { key } : {}, { tint }, o || {})), cone: (px, py, pz, r, rT, h, tint, o) => Q.push(Object.assign({ s: 'cyl', p: [px, py, pz], r, r2: rT, h, tint }, o || {})),
+    sign: (words, px, py, pz, w, h) => Q.push({ s: 'quad', p: [px, py, pz], size: [w, h], key: 'txt:' + words + '|#e8fbff|#22323c|' + r2(w / h) + '||cinzel', uv: 'fit', kind: 'wall' }) }; fn(a); ARCH.push({ k: 'arch', id: 'aga:' + id, x: r2(x), z: r2(z), rot, y: r2(y), parts: Q }); };
+{ const sg = (id, words, w) => { const q = CITY.doors.find(d => d[0] === id); look(id + ':sign', q[1], q[3] + 0.25, 0, q[2], a => { a.box(0, 3.86, 0.42, w + 0.3, 1.0, 0.16, MARBLE, STONE); a.sign(words, 0, 4.0, 0.52, w, 0.72); }); }; sg('hall', 'HALL OF RECORDS', 6.4); sg('temple', 'THE TEMPLE', 3.8); }
+/* THE LEMURIA ADIT (the way in from the Mountains): the old mine's timber, its rails, a cart left behind; THE LEMURIAN GATE where the mine meets the city */
+{ const f = Y(134), WD = U('WoodGeneric1b'); [0, 1, 2, 3].forEach(y => look('adit:set' + y, gx(3), gcz(y), 0, f, a => { [-1, 1].forEach(s => a.box(s * 3.3, 0, 0, 0.32, 3.3, 0.32, WD, 0x8a6a48)); a.box(0, 3.3, 0, 7.2, 0.34, 0.4, WD, 0x7a5a3c); }));
+  look('gate', gx(3), gz(4), 0, f, a => { [-1, 1].forEach(s => { a.box(s * 2.95, 0, 0.3, 1.1, 0.45, 1.1, MARBLE, STONE); a.box(s * 2.95, 0.45, 0.3, 0.8, 3.15, 0.8, MARBLE, WHITE); a.box(s * 2.95, 3.6, 0.3, 1.1, 0.3, 1.1, MARBLE, STONE); }); a.box(0, 3.9, 0.3, 7.6, 0.6, 1.0, MARBLE, WHITE); a.box(0, 3.98, 0.82, 6.4, 0.16, 0.06, null, GLOW, { glow: 1.1 }); });
+  add('mine_cart', gcx(3) + 0.3, gcz(1), { face: 0 }); [0, 1, 2].forEach(y => add('rail_section', gx(3) + 1.6, gcz(y), { face: 0 })); dec('pickaxe', 2, 2); dec('ore_heap', 2, 1, { h: 0.9 }); add('ship_lantern', gx(3), gcz(2), { ceil: true, y: r2(f + 3.2) }); add('torch_white', gx(3) + 0.8, gz(5) + 0.6); add('torch_white', gx(4) + 1, gz(4) + 0.8, { noLight: true }); }
+/* THE INNER GATE: two white piers over the way down to the Long Tunnel */
+look('innergate', gx(44), gz(44), 180, Y(124), a => { [-1, 1].forEach(s => { a.box(s * 3.2, 0, 0.3, 1.1, 0.5, 1.1, MARBLE, STONE); a.box(s * 3.2, 0.5, 0.3, 0.8, 4.2, 0.8, MARBLE, WHITE); }); a.box(0, 4.7, 0.3, 7.6, 0.5, 0.8, MARBLE, WHITE); a.box(0, 4.8, 0.72, 6.4, 0.14, 0.05, null, GLOW, { glow: 1.1 }); a.sign('THE LONG TUNNEL', 0, 3.85, 0.72, 4.6, 0.6); });
+[-1, 1].forEach(s => add('agartha_spire', gx(44) + s * 3.2, gz(44) - 0.3, { h: 2.6, y: r2(Y(124) + 5.15), noBlock: true }));
 
-/* ── THE FLOOR: four corners a square, each square flat at its level (a ledge is a sheer step); the rock stands to the crust ── */
-const headOf = (x, y) => HEADROOM[x + ',' + y] != null ? HEADROOM[x + ',' + y] : (HEAD[T(x, y)] || 4.2);
-const ROOFY = new Float32Array(W * Hh);
-for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) { if (!open(x, y)) continue; let hi = walkOf(x, y), hd = headOf(x, y);
-    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (open(x + dx, y + dy)) hi = Math.max(hi, walkOf(x + dx, y + dy));
-    ROOFY[y * W + x] = r2(hi + hd); }
-/* a ladder's two squares: the roof over both is over the head of the ladder */
-(PLAN.stairs || []).forEach(([a, b]) => { const top = Math.max(ROOFY[a[1] * W + a[0]], ROOFY[b[1] * W + b[0]]); ROOFY[a[1] * W + a[0]] = ROOFY[b[1] * W + b[0]] = top; });
-let TOPR = 0; for (let i = 0; i < W * Hh; i++) TOPR = Math.max(TOPR, ROOFY[i]);
-const CRUST = r2(TOPR + 4), SH = r2(CRUST + 2);
-const slope = Buffer.alloc(W * Hh * 8);
-/* a RAMP square (the plan's `ramp`: half a level over the square, uphill `B.RAMP`): its corners slope, 15 cm under the stair row the design lays on it */
-for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) { const o = (y * W + x) * 8, rp = B.RAMP[x + ',' + y], h = open(x, y) ? floorOf(x, y) : CRUST;
-    [[-0.5, -0.5], [0.5, -0.5], [-0.5, 0.5], [0.5, 0.5]].forEach(([cx, cz], k) => { const v = (rp && open(x, y)) ? r2((Lv(x, y) - ZERO + (cx * rp[0] + cz * rp[1]) * 0.5) * LV - 0.15) : h; slope.writeInt16LE(Math.round(v * 100), o + k * 2); }); }
+/* THE GREAT CRYSTAL on its round step: the Spire's own model, small, the game's crystals round it */
+{ const b = A.B.find(q => q[0] === 'crystal'), x = gx(b[1] + 1), z = gz(b[2] + 1), y = r2(Y(134) + 0.75); add('agartha_spire', x, z, { h: 19, face: 45, y, sunk: true, noBlock: true }); [[2.3, -1.5, 1.6], [-2.3, 1.2, 1.4], [1.6, 2.2, 1.2], [-1.8, -2.2, 1.3]].forEach(([a, c, h], i) => add('crystal_cluster', x + a, z + c, { h, face: 70 * i, y, sunk: true, noBlock: true, noLight: true }));
+  [[7, 7], [12, 7], [7, 11], [11, 11]].forEach(q => P('greek_column', q[0], q[1], { h: 5.2 })); }
+/* THE PLAZA: the old fountain, its benches and garden rings; the statues; the colonnade along the quay's north stair */
+{ const b = A.B.find(q => q[0] === 'fountain'); add('fountain', gx(b[1] + 1), gz(b[2] + 1), { h: 2.1, noLight: true });
+  [[27, 39, 90], [32, 39, 270], [29, 41, 0], [33, 38, 270], [48, 40, 180], [12, 9, 270], [52, 9, 0]].forEach(([x, y, f]) => { if (used[x + ',' + y]) y++; const o = { 0: [0, -1.2], 90: [-1.2, 0], 180: [0, 1.2], 270: [1.2, 0] }[f]; add('iron_garden_bench', gcx(x) + o[0], gcz(y) + o[1], { face: f }); });
+  [[30, 40], [10, 9]].forEach(([x, y]) => { add('garden_ring', gx(x), gz(y), { face: 0, noBlock: true }); [[-2, -2], [1, -2], [-2, 1], [1, 1]].forEach(([a, b]) => { out[(y + b) * W + x + a] |= 3; }); });   /* (a ring of low hedge on 4 x 4 squares round the fountain, one round the Great Crystal: its corners are the hedge's) */ [[26, 38], [32, 38], [26, 42], [31, 42]].forEach(q => P('greek_column', q[0], q[1], { h: 5.2 })); [[33, 11], [41, 11], [33, 12], [41, 12]].forEach(q => { if (floor(q[0], q[1]) && !used[q.join()]) P('greek_column', q[0], q[1], { h: 4.6 }); });
+  P('angel_statue', 42, 40, { h: 3.2, face: 270 }); P('angel_statue', 12, 20, { h: 3.2, face: 90 }); P('stone_urn', 43, 7, { h: 1.5 }); P('stone_urn', 50, 7, { h: 1.5 }); P('torch_white', 42, 43); P('torch_white', 45, 43, { noLight: true }); P('torch_blue', 21, 5, { noLight: true }); }
+/* THE GARDENS: what grows under the ground, on whole squares between low walls */
+{ const G = ['mushroom', 'bug_bell_caps', 'mushroom2', 'giant_fern', 'woods_glowcap', 'crystal_cluster']; A.B.filter(b => b[5] === 'garden').forEach(([id, x0, y0, x1, y1], gi) => { const w = (x1 - x0 + 1) * C - 2.2, d = (y1 - y0 + 1) * C - 2.2, cx = gx((x0 + x1 + 1) / 2), cz = gz((y0 + y1 + 1) / 2), y = r2(Y(L[y0][x0]) + 0.66), n = Math.round(w * d / 4.2);
+    for (let i = 0; i < n; i++) { const big = i < 2, k = big ? (gi + i) % 2 : 2 + (i + gi) % 4, u = big ? (i ? 0.3 : -0.3) : rnd() - 0.5, v = big ? (i ? -0.2 : 0.2) : rnd() - 0.5; add(G[k], cx + u * w, cz + v * d, { h: r2(big ? 2.6 + rnd() * 1.6 : 0.6 + rnd() * 0.7), y, sunk: true, face: Math.round(rnd() * 360), noBlock: true, mesh: false, noLight: true }); } }); }
+[[56, 9], [54, 11], [15, 44], [19, 46]].forEach(([x, y], i) => { if (floor(x, y)) add('meshy_crystal_shards', gcx(x) + 0.9, gcz(y) - 0.9, { h: 1.2 + 0.2 * i, face: 80 * i }); });
+/* THE CAVES IN THE ROCK: what the dark maze kept */
+{ const c = A.CAVES, sq = (n, i, j) => [c[n][0] + i, c[n][1] + j];
+  P('canvas_tent', ...sq('camp', 1, 2), { face: 20, h: 2.2 }); dec('sleeping_bag', ...sq('camp', 2, 1), { face: 80 }); dec('backpack', ...sq('camp', 0, 1)); dec('cage_lamp', ...sq('camp', 2, 1)); dec('rope_coils', ...sq('camp', 3, 2)); dec('psx_flashlight_1', ...sq('camp', 1, 1)); dec('item_flare_gun', ...sq('camp', 3, 1)); dec('psx_notebook_1', ...sq('camp', 2, 2)); dec('hw_body_2', ...sq('camp', 3, 0), { face: 160 }); dec('pickaxe', ...sq('camp', 0, 0));
+  P('skull_pile', ...sq('bones', 3, 2), { h: 1.3 }); P('skull_pile', ...sq('bones', 0, 2), { h: 1.1 }); [['femur', 1, 1], ['ulna', 2, 2], ['skull', 1, 2], ['hw_part_5', 2, 1], ['hw_part_7', 3, 1], ['hw_body', 2, 0], ['skull', 3, 0], ['femur', 0, 1], ['hw_web', 3, 2], ['hw_web_2', 0, 2], ['hw_web_3', 3, 0], ['spider', 1, 2], ['spider', 2, 1], ['hw_part_3', 0, 0], ['hw_body_2', 1, 0]].forEach(q => dec(q[0], ...sq('bones', q[1], q[2])));
+  P('crystal_cluster', ...sq('pocket', 3, 0), { h: 2.6 }); P('crystal_cluster', ...sq('pocket', 2, 2), { h: 2.2, noLight: true }); P('crystal_cluster', ...sq('pocket', 0, 0), { h: 1.6, noLight: true }); [[3, 1, 1.4], [2, 0, 1.1], [0, 1, 1.2], [1, 2, 1]].forEach(q => dec('meshy_crystal_shards', ...sq('pocket', q[0], q[1]), { h: q[2] }));
+  const k = c.kept, kx = gx(k[0]), kz = gz(k[1]), ky = Y(k[4]); add('cell_bars', kx + 3.5, kz + 0.1, { face: 0, y: ky }); add('cell_bars', kx + 10.5, kz + 0.1, { face: 0, y: ky }); dec('wall_chains', ...sq('kept', 3, 1), { face: 270 }); dec('skull', ...sq('kept', 2, 1)); dec('hw_part_3', ...sq('kept', 3, 0)); dec('psx_old_mattress_mp_1', ...sq('kept', 0, 1)); dec('cnd_clump_5', ...sq('kept', 3, 1)); dec('hw_body', ...sq('kept', 0, 0), { face: 30 }); dec('rat', ...sq('kept', 1, 1)); dec('rat', ...sq('kept', 2, 0));
+  /* the ways through the rock: a torch, loose rock, webs */
+  const RK = ['psxg_rock_1', 'psxg_rock_2', 'psxg_rock_3', 'psxg_rock_4', 'ocean_rock_5', 'cave_stone'], WB = ['psx_cobweb_1', 'psx_cobweb_2', 'psx_cobweb_4', 'hw_web_3'];
+  A.WAYS.concat(Object.values(c)).forEach(([x0, y0, x1, y1], w) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { if (w === 1 || !floor(x, y) || K[y][x] !== 't' || used[x + ',' + y]) continue; const r = rnd(); if (r < 0.34 && w >= A.WAYS.length) dec(RK[Math.floor(rnd() * RK.length)], x, y, { h: r2(0.4 + rnd() * 0.5) }); else if (r < 0.14) dec(WB[Math.floor(rnd() * WB.length)], x, y); } });
+  [[4, 42, 1], [56, 42, 1], [51, 5, 0], [55, 5, 1], [22, 44, 0], [38, 2, 0], [43, 46, 1], [8, 4, 0]].forEach(([x, y, on]) => { if (floor(x, y)) add('cave_torch', gcx(x) - 1.2, gcz(y) - 1.2, on ? {} : { noLight: true }); }); }
 
-/* ── THE ROOF: greedy rectangles of open squares under one roof height; each a slab of rock from its roof up to the crust, stalactites under ── */
-const ROCK = [0xe4ded4, 0xd8d2c8, 0xece6dc, 0xd0cac0]   /* near white: the sheet's own colour shows */, grnd = mkRnd(9137);
-{ const used = new Uint8Array(W * Hh);
-  for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) { const i = y * W + x; if (!open(x, y) || used[i]) continue; const r = ROOFY[i];
-      let w = 1; while (x + w < W && open(x + w, y) && !used[i + w] && ROOFY[i + w] === r) w++;
-      let h = 1; rows: while (y + h < Hh) { for (let k = 0; k < w; k++) { const j = (y + h) * W + x + k; if (!open(x + k, y + h) || used[j] || ROOFY[j] !== r) break rows; } h++; }
-      for (let j = 0; j < h; j++) for (let k = 0; k < w; k++) used[(y + j) * W + x + k] = 1;
-      const ox = r2(gx(x) + w * C / 2), oz = r2(gz(y) + h * C / 2), parts = [{ s: 'box', p: [0, 0, 0], size: [r2(w * C + 0.02), r2(CRUST + 1 - r), r2(h * C + 0.02)], top: false, under: true, key: 'hz_stone_01', tint: 0xe8e4dc, uv: 7 }];
-      const n = Math.min(10, Math.floor(w * h / 3));
-      for (let k = 0; k < n; k++) { const len = r2(0.7 + grnd() * Math.min(2.6, Math.max(0.5, r - walkOf(x, y) - 3.2))), rr = r2(0.18 + grnd() * 0.35);
-          parts.push({ s: 'cyl', p: [r2((grnd() - 0.5) * (w * C - 1)), r2(-len), r2((grnd() - 0.5) * (h * C - 1))], r: 0.03, r2: rr, h: len, seg: 6, key: 'hz_stone_02', tint: ROCK[Math.floor(grnd() * ROCK.length)], uv: 3.5 }); }
-      ARCH.push({ k: 'arch', id: 'aga:roof:' + x + '_' + y, x: ox, z: oz, rot: 0, y: r, parts }); count.roofs = (count.roofs || 0) + 1; } }
+/* ── THE PEOPLE (the same thirteen; data.js HQ_NPC_PLACES names the Spire's guardian and the gate's golem) ── */
+const native = (race, sx, sy, face) => { if (!floor(sx, sy) && race !== 'loch ness monster') errs.push(race + ' off the floor at ' + sx + ',' + sy); npc.push({ x: gcx(sx), z: gcz(sy), face, race }); };
+native('crystal guardian', 9, 11, 180); native('nordic', 12, 9, 220); native('nordic', 16, 9, 160); native('nordic', 28, 37, 160); native('nordic', 32, 42, 330); native('crystal guardian', 44, 42, 0); native('golem', 42, 42, 0); native('crystal guardian', 37, 20, 0); native('loch ness monster', 31, 28, 60);
+{ const q = room('home1'); q.who('nordic', 0.6, 1.6, 180); const p = room('home6'); p.who('nordic', 0.4, 1.8, 180); }
+require('./docs/interiors/candles.js').dress(props, CAT, {});
+npc.forEach(n => { if (RACES.indexOf(n.race) < 0) errs.push('not a unit: ' + n.race); });
+if (errs.length) { console.log(errs.join('\n')); if (!DRY) process.exit(1); }
 
-/* ── THE LADDERS (the plan's `stairs`: a ladder up the face, both ways) and THE ROPES (the plan's `found` free climbs: an old fixed rope) ── */
-const climbAt = (lo, hi, look, id) => { const dx = hi[0] - lo[0], dy = hi[1] - lo[1]; if (Math.abs(dx) + Math.abs(dy) !== 1) throw new Error('a climb between squares that do not touch: ' + lo + ' ' + hi);
-    const face = dy < 0 ? 0 : dx > 0 ? 90 : dy > 0 ? 180 : 270, bx = dx ? gx(Math.max(lo[0], hi[0])) : gcx(lo[0]), bz = dy ? gz(Math.max(lo[1], hi[1])) : gcz(lo[1]);
-    feat({ k: 'climb', id, x: r2(bx - dx * 0.3), z: r2(bz - dy * 0.3), face, look, y0: walkOf(lo[0], lo[1]), y1: walkOf(hi[0], hi[1]) });
-    taken.add(lo[0] + ':' + lo[1]); LINKS.push([lo, hi]); };
-(PLAN.stairs || []).forEach(([a, b], i) => { const la = walkOf(a[0], a[1]), lb = walkOf(b[0], b[1]); if (la === lb) return; climbAt(la < lb ? a : b, la < lb ? b : a, 'ladder', 'aga:ladder:' + i); count.ladders = (count.ladders || 0) + 1; });
-(PLAN.found || []).filter(f => /free climb/.test(f.name)).forEach((f, i) => { climbAt(f.from, f.to, 'rope', 'aga:rope:' + i); count.ropes = (count.ropes || 0) + 1; });
-
-/* ── THE SUMPS AND THE LAKE: black water over the plan's `w` squares (greedy rectangles at one level) ── */
-{ const used = new Uint8Array(W * Hh);
-  for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) { if (!wet(x, y) || used[y * W + x]) continue; const lv = lvW(x, y), ok = (X, Y) => wet(X, Y) && !used[Y * W + X] && lvW(X, Y) === lv;
-      let w = 1; while (ok(x + w, y)) w++; let h = 1; rows: while (y + h < Hh) { for (let k = 0; k < w; k++) if (!ok(x + k, y + h)) break rows; h++; }
-      for (let j = 0; j < h; j++) for (let k = 0; k < w; k++) used[(y + j) * W + x + k] = 1;
-      /* THE LAKE IS WADED (2026-11-22, the soft-lock pass; mondo: "no tiny crevices or huge drops where there is no room to get out or move"):
-         the floorOf note above always said a pit's water "is waded, out to its ladder", but the row said `deep_water`, a liquid nobody enters:
-         a walker who stepped off the ring or the Spire's island slid 8 m down the pit's face to the waterline and stood there for good
-         (5 crevices, 3 traps on the bed's dry corners). A run that keeps its level (the Spire's lake, 0.58 m deep, its ladder's foot beside
-         it) is `water`: fallen into, waded round the island to the ladder, climbed out of. The shallow pools under a floor stay black. */
-      const lake = !POOL.has(x + ',' + y) ? 'water' : 'deep_water';
-      /* the ends stop 0.4 m short of the rect's edges (seen 11-20: an end ON the line of higher ground lifted the whole surface to it) */
-      /* (`absY`: the lake's surface is the plan's, 0.58 m over its bed; without it the row's y was read over the ground and stood 2.3 m higher: too deep to wade) */
-      F.push(Object.assign(h >= w ? { k: 'stream', pts: [[r2(gx(x) + w * C / 2), r2(gz(y) + 0.4)], [r2(gx(x) + w * C / 2), r2(gz(y + h) - 0.4)]], w: r2(w * C - 0.2), y: r2(walkOf(x, y) - 0.12), depth: 0.6, key: lake }
-                    : { k: 'stream', pts: [[r2(gx(x) + 0.4), r2(gz(y) + h * C / 2)], [r2(gx(x + w) - 0.4), r2(gz(y) + h * C / 2)]], w: r2(h * C - 0.2), y: r2(walkOf(x, y) - 0.12), depth: 0.6, key: lake }, lake === 'water' ? { absY: true, look: 'deep_water' } : null));   /* (`look`: still drawn as black water; the key only says it is waded. mondo 11-22: "the color shouldnt change the behavior of the water") */
-      count.sumps = (count.sumps || 0) + 1; } }
-
-/* ── THE BRIDGES (the plan's `bridges`: a deck from one square over to another, walked both ways); the design file's `bridge` = its look ── */
-(PLAN.bridges || []).forEach(([a, b], i) => { const la = walkOf(a[0], a[1]), lb = walkOf(b[0], b[1]); if (la !== lb) throw new Error('a bridge between two levels: ' + a + ' ' + b);
-    const dx = Math.sign(b[0] - a[0]), dy = Math.sign(b[1] - a[1]);
-    const ex = (q, s) => dx ? r2(gcx(q[0]) + s * dx * (C / 2 + 0.4)) : gcx(q[0]), ez = (q, s) => dy ? r2(gcz(q[1]) + s * dy * (C / 2 + 0.4)) : gcz(q[1]);
-    feat(Object.assign({ k: 'bridge', id: 'aga:bridge:' + i, absY: true, x0: ex(a, 1), z0: ez(a, 1), x1: ex(b, -1), z1: ez(b, -1), w: C, y: la, thick: 0.35, rails: true }, DESIGN.bridge || {}));
-    LINKS.push([a, b]); count.bridges = (count.bridges || 0) + 1; });
-
-/* ── THE OPEN GROUND as `space` rows ── */
-const spaces = [];
-{ const used = new Uint8Array(W * Hh);
-  for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) { if (!open(x, y) || used[y * W + x]) continue;
-      let w = 1; while (x + w < W && !used[y * W + x + w] && open(x + w, y)) w++;
-      let h = 1; rows: while (y + h < Hh) { for (let k = 0; k < w; k++) if (used[(y + h) * W + x + k] || !open(x + k, y + h)) break rows; h++; }
-      for (let j = 0; j < h; j++) for (let k = 0; k < w; k++) used[(y + j) * W + x + k] = 1;
-      spaces.push({ k: 'space', x: r2(gx(x) + w * C / 2), z: r2(gz(y) + h * C / 2), w: w * C, d: h * C }); } }
-
-/* ── THE PAINT: 0 = the cave floor; the design file's squares (marble, crystal, the adit's dirt) ── */
-/* THE UNDERGROUND'S ONE PALETTE (mondo 11-20: "don't use the calm textures, use from the urban decay or horror pack"; "use these textures too to match"):
-   the raw rock is the Cavern's (hz_stone_01 walls + roof, hz_stone_02 floor, hz_stone_10 hot / cliff rock, hz_floor_03 mud, hz_stone_06 mineral);
-   the city's built surfaces keep their own non-calm sheets (hz_wall_01 cream stone for the marble, hz_stone_12 pale grey, hz_misc_05 crystal) */
-const PAL = ['hz_wall_01', 'hz_misc_05', 'hz_floor_03', 'hz_stone_02', 'hz_stone_10', 'hz_stone_06', 'hz_stone_01', 'hz_stone_12'];
-const PAINT_OF = { marble_light: 'hz_wall_01', crystal: 'hz_misc_05', dirt_2: 'hz_floor_03', rocks_dark_fantasy: 'hz_stone_06', obsidian: 'hz_stone_01', marble_2: 'hz_stone_12' };
-const paint = new Uint8Array(W * Hh);
-PAINT.forEach((key0, i) => { const key = PAINT_OF[key0] || key0, v = PAL.indexOf(key); if (v < 0) throw new Error('a paint the palette does not hold: ' + key); paint[i] = v + 1; });
-
-/* ── checks: every prop key and unit exists; nothing stands in the rock; every open square of the plan is walked from the spawn with the
-   ladders, the ropes and the drops (the plan tool's own walk, here on the baked floor) ── */
-const CAT = vm.runInContext('DOOR_HQ.catalogue', D), RACES = vm.runInContext('AVAILABLE_RACES', D);
-require('./docs/interiors/candles.js').dress(props, CAT, {});   // THE CANDLE PASS (11-30)
-props.forEach(p => { if (!CAT[p.key]) throw new Error('not in the catalogue: ' + p.key); });
-npc.forEach(n => { if (RACES.indexOf(n.race) < 0) throw new Error('not a unit: ' + n.race); });
-props.forEach(p => { const sx = Math.floor((p.x + HX) / C), sy = Math.floor((p.z + HZ) / C); if (!open(sx, sy)) throw new Error(p.key + ' stands in the rock at ' + sx + ',' + sy); });
-const SP = DESIGN.spawn || PLAN.start;
-{ const seen = new Uint8Array(W * Hh), st = [SP], LK = new Map(); LINKS.forEach(([a, b]) => { [[a, b], [b, a]].forEach(([p, q]) => { const k = p[1] * W + p[0]; if (!LK.has(k)) LK.set(k, []); LK.get(k).push(q); }); });
-  seen[SP[1] * W + SP[0]] = 1;
-  while (st.length) { const [x, y] = st.pop(); (LK.get(y * W + x) || []).forEach(q => { if (!seen[q[1] * W + q[0]]) { seen[q[1] * W + q[0]] = 1; st.push(q); } });
-      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = x + dx, Y = y + dy; if (!open(X, Y) || seen[Y * W + X]) continue; const up = walkOf(X, Y) - walkOf(x, y); if (up > 0.6) continue; seen[Y * W + X] = 1; st.push([X, Y]); } }
-  const cold = []; for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) if (open(x, y) && !seen[y * W + x]) cold.push(x + ',' + y);
-  if (process.env.AGARTHA_DUMP) console.log(B.T.map((r, y) => r.map((ch, x) => open(x, y) && !wet(x, y) && !seen[y * W + x] ? '!' : open(x, y) ? ch : ' ').join('')).join('\n'));
-  if (cold.length) throw new Error('squares not walked to from the spawn: ' + cold.slice(0, 30).join(' '));
-  /* and back: every square climbs back out to the spawn (the ladders and ropes run both ways; a drop does not) */
-  const back = new Uint8Array(W * Hh), st2 = [SP]; back[SP[1] * W + SP[0]] = 1;
-  while (st2.length) { const [x, y] = st2.pop(); (LK.get(y * W + x) || []).forEach(q => { if (!back[q[1] * W + q[0]]) { back[q[1] * W + q[0]] = 1; st2.push(q); } });
-      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = x + dx, Y = y + dy; if (!open(X, Y) || back[Y * W + X]) continue; if (walkOf(x, y) - walkOf(X, Y) > 0.6) continue; back[Y * W + X] = 1; st2.push([X, Y]); } }
-  const trap = []; for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) if (open(x, y) && !back[y * W + x]) trap.push(x + ',' + y);
-  if (trap.length) throw new Error('squares you cannot climb back out of: ' + trap.slice(0, 30).join(' '));
-  let op = 0; for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) if (open(x, y)) op++;
-  Object.assign(count, { openSquares: op }); }
-/* THE HEIGHTS CHECK (WORLD_POLISH_PLAN section 4: print the baked room's heights before any browser run): every plot's level against the plan */
-{ const bad = []; B.PLOTS.forEach(p => { const sq = squaresIn(p.bx * N, p.by * N, p.bx * N + N - 1, p.by * N + N - 1, (x, y) => open(x, y) && !wet(x, y)), lv = {};
-      sq.forEach(([x, y]) => { lv[Lv(x, y)] = (lv[Lv(x, y)] || 0) + 1; }); if (!lv[p.level]) bad.push(p.name + ' has no square at its level ' + p.level); });
-  if (bad.length) throw new Error('THE HEIGHTS:\n  ' + bad.join('\n  ')); }
-
-Object.assign(count, { spaces: spaces.length, features: F.length + ARCH.length, props: props.length, natives: npc.length, crust: CRUST });
-const SUNS = (typeof DESIGN.suns === 'function' ? DESIGN.suns(ctx) : []).slice(0, 4);
-const AIR = typeof DESIGN.airZones === 'function' ? DESIGN.airZones(ctx).map(z => ({ x0: gx(z.sx0), z0: gz(z.sy0), x1: gx(z.sx1), z1: gz(z.sy1), kind: z.kind, color: z.color, n: z.n, speed: z.speed })) : [];
+/* ── the paint (never seen under the model; what a footstep reads) and the plots ── */
+const PAL = ['marble_light', 'marble_2', 'cave_floor'], paint = Buffer.alloc(W * H); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) paint[y * W + x] = open(x, y) ? (K[y][x] === 't' ? 3 : 'rb'.includes(K[y][x] || '-') ? 1 : 2) : 3;
+const NAMES = []; A.NAMES.forEach((r, j) => r.forEach((n, i) => { const c = {}; for (let y = j * 12; y < j * 12 + 12; y++) for (let x = i * 12; x < i * 12 + 12; x++) if (floor(x, y)) c[L[y][x]] = (c[L[y][x]] || 0) + 1; NAMES.push(['P0' + i + '-0' + j, n, 'A', +(Object.entries(c).sort((a, b) => b[1] - a[1])[0] || [A.ZERO])[0] - A.ZERO]); }));
+const SUNS = [{ x: SPX, y: r2(Y(114) + 30), z: SPZ, color: 0x9fe4ff, intensity: 1.9, dist: 130, decay: 1 }, { x: SPX, y: r2(Y(114) + 8), z: SPZ, color: 0xa8ecff, intensity: 1.0, dist: 60, decay: 1 }, { x: gx(10), y: r2(Y(134) + 9), z: gz(9), color: 0xa8ecff, intensity: 1.2, dist: 55, decay: 1 }, { x: gx(34), y: r2(Y(124) + 12), z: gz(41), color: 0xffdcb0, intensity: 0.8, dist: 55, decay: 1 }];
+const DOORS = [{ id: 'ow_h_m15_m8', wall: 's', x: gx(A.DOORS.long[0] + 1), way: 'tunnel', passage: { wallColor: 0x1c1a18, floorColor: 0x6a6a6a }, leaf: null, label: 'THE LONG TUNNEL', sub: 'THE LONG TUNNEL · DOWN TO THE CAVERN', action: { room: 'site_prebuilt_hollow_earth_ug_long', at: 'ow_h_m15_m8' }, desc: '' }];
+const LINKPLACE = { shasta_lemuria: "wall: 'n', x: " + gx(A.DOORS.lemuria[0] + 1), northpole_agartha: "wall: 'n', x: " + gx(A.DOORS.north[0] + 1) };
+const COUNTERS = [{ id: 'battle_agartha', x: gcx(9), z: gcz(12), face: 270, plateY: 2.35, radius: 2.3, verb: 'BATTLE', site: 'prebuilt_agartha', proc: 'battle_marker', label: 'BATTLE', sub: 'AGARTHA · THE ARENA', action: { overlay: 'crossing' } }];
+const SP = [6, 6];
 
 /* ── the room ── */
-const SPM = { x: gcx(SP[0]), z: gcz(SP[1]) }, L = [];
-L.push("        /* AGARTHA-UG-BEGIN — AGARTHA, THE LABYRINTH CITY (2026-11-20, world polish thread 9): written by `node bake-agartha.js` from docs/plans/world-polish/plans/ug-agartha.js + docs/areas/cavern/agartha/room.js. Never hand-edit between the markers; edit the plan or the design file and rerun. */");
-L.push("        " + ROOM + ": {");
-L.push("            label: 'AGARTHA',");
-L.push("            sub: 'THE CRYSTAL CITY · THE LEMURIA ADIT · THE UPPER SHELF · THE LABYRINTH',");
-L.push("            kind: 'box', site: '" + SITE + "', part: '" + PART + "',");
-L.push("            /* THE ONE WORLD: where this room stands (data.js hqOwIndex): the old Agartha's place, which it replaced 2026-11-20 (the Long Tunnel's north door meets its plot 3,3) */");
-L.push("            world: { hub: 'cavern', layer: 'under', wx: " + WORLD.wx + ", wy: " + WORLD.wy + " },");
-L.push("            shell: { w: " + (2 * HX) + ", d: " + (2 * HZ) + ", h: " + SH + ", wallH: " + SH + ", dadoH: 1.1, open: false,");
-L.push("                     floor: 'hz_stone_02', wall: 'hz_stone_01', dado: 'hz_stone_02', trim: 'hz_stone_01', ceiling: 'hz_stone_01', floorColor: 0x8a8278, wallColor: 0x6e675e, dadoColor: 0x585048, ceilColor: 0x2a2622,");
-L.push("                     pipes: false, strips: false, lights: [], mood: { light: 0xbfe6ff, ambient: " + (DESIGN.ambient != null ? DESIGN.ambient : 0.16) + ", hero: false }, plate: { x: " + SPM.x + ", z: " + SPM.z + ", y: " + r2(walkOf(SP[0], SP[1]) + 4.2) + " },");
-L.push("                     look: HQ_ROOM_LOOKS.cave,");
-L.push("                     /* THE BIG LIGHTS (three-renderer.js _hqBoxRoomLamps): the city's crystals */");
-L.push("                     suns: " + J(SUNS) + (AIR.length ? ", atmos: " + J({ kind: 'none', zones: AIR }) : "") + " },");
-L.push("            parti: '" + String(DESIGN.parti || '').replace(/'/g, "\\'") + "',");
-L.push("            typology: 'grid',");
-L.push("            plots: { cell: " + C + ", plot: " + (N * C) + ", nx: " + (W / N) + ", nz: " + (Hh / N) + ", names: " + J(B.PLOTS.map(p => ['P0' + p.bx + '-0' + p.by, (DESIGN.plotNames || {})[p.bx + ',' + p.by] || p.name, p.d, p.level - ZERO])) + " },");
-L.push("            terrain: {");
-L.push("                res: 0.875, floor: 'hz_stone_02', cliff: 'hz_stone_01', path: 'hz_floor_03',");
-L.push("                noise: { amp: 0, scale: 5 }, crag: false, stalactites: false, backdrop: false,");
-L.push("                slope: { cells: { res: " + C + ", x0: " + gx(0) + ", z0: " + gz(0) + ", nx: " + W + ", nz: " + Hh + ", d: '" + slope.toString('base64') + "' } },");
-L.push("                paint: { pal: " + J(PAL) + ", t: 'u8', res: " + C + ", x0: " + gcx(0) + ", z0: " + gcz(0) + ", nx: " + W + ", nz: " + Hh + ", d: '" + Buffer.from(paint).toString('base64') + "' },");
-L.push("                /* THE ROCK IS THE HEIGHT SHEET: every square that is not a `space` stands to the crust (" + CRUST + " m); no gen wall, no tree */");
-L.push("                gen: { kind: 'plan', look: 'trees', seed: 91, rim: 0, forceGrow: 0, treeGap: 2.6, treeIn: 0.9, spacing: 3.5, depth: 5.25, maxTrees: 0, treeH: [5.5, 8.5], kinds: ['pine'], zones: " + J([{ x0: gx(0) - 50, z0: gz(0) - 50, x1: gx(W) + 50, z1: gz(Hh) + 50, none: true }]) + " },");
-L.push("                features: [");
-spaces.concat(F, ARCH).forEach(f => L.push("                    " + J(f) + ","));
-L.push("                ],");
-L.push("            },");
-L.push("            doors: [");
-doors.forEach(d => L.push("                " + J(d) + ","));
-L.push("            ],");
-L.push("            counters: " + J(counters) + ",");
-L.push("            props: [");
-for (let i = 0; i < props.length; i += 4) L.push("                " + props.slice(i, i + 4).map(J).join(", ") + ",");
-L.push("            ],");
-L.push("            agents: [],");
-L.push("            npcSpots: " + J(npc) + ",");
-L.push("            onlineSpots: [],");
-L.push("            lines: " + J(OLD.l) + ",");
-L.push("            spawn: { x: " + SPM.x + ", z: " + SPM.z + ", face: " + (DESIGN.spawnFace || 180) + " },");
-L.push("        },");
-L.push("        /* AGARTHA-UG-END */");
-const block = L.join('\n') + '\n';
-console.log(JSON.stringify(count));
-const file = path.join(REPO, 'data.js'); let src = fs.readFileSync(file, 'utf8');
-/* the rows in data.js that name a place in this room (written by hand there): the tool refuses to bake when one has drifted */
-{ const flat = src.replace(/ +/g, ' '), WANT = Object.keys(LINKPLACE).map(k => ["b: { site: '" + SITE + "', part: '" + PART + "', " + LINKPLACE[k] + ",", 'link ' + k + ' (b)']).concat([["site_prebuilt_hollow_earth_ow_agartha: '" + ROOM + "'", 'DOOR_HQ.retired (the old Agartha)']]);
-  const missing = WANT.filter(w => flat.indexOf(w[0]) < 0); if (missing.length) { console.log('data.js rows to write by hand:'); missing.forEach(w => console.log('  ' + w[1] + ':  ' + w[0])); if (!DRY) throw new Error('data.js does not point at this room yet'); } }
-if (DRY) process.exit(0);
-const END = '        /* AGARTHA-UG-END */\n', b0 = src.indexOf('        /* AGARTHA-UG-BEGIN'), b1 = src.indexOf(END);
-if (b0 >= 0 && b1 > b0) src = src.slice(0, b0) + block + src.slice(b1 + END.length);
-else { const anchor = '        /* CAVERN36-BEGIN'; const a = src.indexOf(anchor); if (a < 0) throw new Error('anchor not found in data.js: ' + anchor); src = src.slice(0, a) + block + src.slice(a); }   // the first bake: before the Cavern's block
-fs.writeFileSync(file, src);
-console.log('data.js: ' + ROOM + ' written (' + block.length + ' bytes)');
+const S = [];
+S.push('        /* AGARTHA-UG-BEGIN — AGARTHA, THE CRYSTAL CITY (2026-12-24): written by `node bake-agartha.js` from docs/areas/cavern/agartha/plan.js + city.json. Never hand-edit between the markers; edit the plan or the tool and rerun. */');
+S.push('        ' + ROOM + ': {', "            label: 'AGARTHA',", "            sub: 'THE CRYSTAL CITY · THE SPIRE · THE HALL OF RECORDS · THE LAKE',", "            kind: 'box', site: '" + SITE + "', part: '" + PART + "',", "            world: { hub: 'cavern', layer: 'under', wx: " + WORLD.wx + ', wy: ' + WORLD.wy + ' },');
+S.push('            shell: { w: ' + 2 * HX + ', d: ' + 2 * HZ + ', h: 104, wallH: 104, dadoH: 1.1, open: false,', "                     floor: 'hz_stone_12', wall: 'hz_stone_12', dado: 'hz_stone_12', trim: 'hz_stone_12', ceiling: 'hz_stone_12', floorColor: 0x3a4660, wallColor: 0x2a3448, dadoColor: 0x2a3448, ceilColor: 0x141a28,",
+    '                     pipes: false, strips: false, lights: [], sunShadow: false, mood: { light: 0xc8e2ff, ambient: 0.8, hero: false }, plate: { x: ' + gcx(SP[0]) + ', z: ' + gcz(SP[1]) + ', y: ' + r2(Y(134) + 4.2) + ' },', '                     fog: { color: 0x14304c, density: 0.003 }, look: HQ_ROOM_LOOKS.agartha,',
+    '                     suns: ' + J(SUNS) + ", atmos: { kind: 'none', zones: " + J([{ x0: gx(26), z0: gz(15), x1: gx(49), z1: gz(33), kind: 'spores', color: 0x9fe8ff, n: 90 }]) + ' } },');
+S.push("            parti: 'You come out of an old mine onto a white terrace, and the whole cavern opens: a city stepping down in rings to a black lake, and on its island a crystal as tall as a cathedral, lit from inside.',", "            typology: 'grid',");
+S.push('            plots: { cell: 3.5, plot: 42, n: 5, nx: 5, nz: 4, names: ' + J(NAMES) + ' },', '            terrain: {', "                res: 0.875, floor: 'marble_2', cliff: 'marble_2', path: 'marble_light',", '                noise: { amp: 0, scale: 5 }, crag: false, stalactites: false, backdrop: false, outer: false,');
+S.push('                fieldOut: { nx: ' + W + ', nz: ' + H + ', x0: ' + gx(0) + ', z0: ' + gz(0) + ', C: 3.5, d: ' + J(out.toString('base64')) + ' },', '                slope: { cells: { res: 3.5, x0: ' + gx(0) + ', z0: ' + gz(0) + ', nx: ' + W + ', nz: ' + H + ', sheer: true, low: ' + J(low.toString('base64')) + ', d: ' + J(slope.toString('base64')) + ' } },');
+S.push('                paint: { pal: ' + J(PAL) + ", t: 'u8', res: 3.5, x0: " + gcx(0) + ', z0: ' + gcz(0) + ', nx: ' + W + ', nz: ' + H + ', d: ' + J(paint.toString('base64')) + ' },', '                features: ['); F.concat(ARCH).forEach(f => S.push('                    ' + J(f) + ',')); S.push('                ],', '            },');
+S.push('            doors: ['); DOORS.forEach(d => S.push('                ' + J(d) + ',')); S.push('            ],', '            counters: ' + J(COUNTERS) + ',', '            props: ['); for (let i = 0; i < props.length; i += 4) S.push('                ' + props.slice(i, i + 4).map(J).join(', ') + ','); S.push('            ],');
+S.push('            agents: [], npcSpots: ' + J(npc) + ',', "            onlineSpots: [], lines: ['“Where is the sun?” “Inside.”'],", '            spawn: { x: ' + gcx(SP[0]) + ', z: ' + gcz(SP[1]) + ', face: 118 },', '        },', '        /* AGARTHA-UG-END */');
+const block = S.join('\n') + '\n', file = path.join(REPO, 'data.js'); let src = fs.readFileSync(file, 'utf8');
+{ const flat = src.replace(/ +/g, ' '); Object.keys(LINKPLACE).forEach(k => { if (flat.indexOf("b: { site: '" + SITE + "', part: '" + PART + "', " + LINKPLACE[k] + ',') < 0) { console.log('the link ' + k + ' does not point at ' + LINKPLACE[k]); if (!DRY) process.exit(1); } }); }
+console.log(ROOM + ' ' + JSON.stringify({ props: props.length, lights: props.filter(p => p.key === 'lamp_light').length, rows: F.length + ARCH.length, people: npc.length, kb: Math.round(block.length / 1024) })); if (DRY) process.exit(0);
+const E1 = '        /* AGARTHA-UG-END */\n', a0 = src.indexOf('        /* AGARTHA-UG-BEGIN'), a1 = src.indexOf(E1); if (a0 < 0 || a1 < a0) throw new Error('no AGARTHA-UG markers');
+fs.writeFileSync(file, src.slice(0, a0) + block + src.slice(a1 + E1.length)); console.log('written: data.js ' + ROOM);
