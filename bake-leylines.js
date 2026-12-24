@@ -217,15 +217,13 @@ const ATMOS = AIR.length ? " atmos: " + J({ kind: 'dust', color: 0xe8d8b8, n: 60
 /* ══ THE ONE WORLD MOVE (2026-11-17, mondo's approved map v13; docs/plans/one-world/BUILD_PLAN.md phase 3, the Leylines row: "districts round the
    plateau, the ley line from Giza through all of them (moved, not reshaped)") ═══════════════════════════════════════════════════════════════════
    Everything above builds Leylines in THE HOME FRAME, the 9 x 7 room the six district files were written for (no district file changed). Here the
-   result is stood where the One World map puts it (docs/plans/one-world/plots.json; the mover = ow-move.js), as FOUR rooms by the room-splitting rule
+   result is stood where the One World map puts it (docs/plans/one-world/plots.json; the mover = ow-move.js), as THREE rooms by the room-splitting rule
    (areas-complexes.md "ONE WORLD, THE ROOM-SPLITTING RULE": join what touches until a number stops it; the box 12 x 12, 30 plots, 12 in a straight row):
      THE LINE   (G + Y) -> site_prebuilt_gobekli_ow_line, world 19..30 x 29..31, 18 plots: Göbekli Tepe and the Ley Line west of it, twelve plots west
                            to east (the straight-row limit). The robbers' tunnel to Giza (link gobekli_giza) is on its west wall where the line's row meets it.
      BABEL      (T + Z) -> site_prebuilt_gobekli_ow_babel, world 28..34 x 29..36, 29 plots: Babel east of the line's East Mouth, the wild link L16 (two plots:
                            rule 4, this tool lays them, THE TRAIL BELOW BABEL) down to Tenochtitlan on its lake.
-     BUG COLONY (B)     -> site_prebuilt_gobekli_ow_bugs, written by THE ROUTE KIT (`node bake-route.js L14`, docs/areas/routes/L14.json): the wild links L14
-                           (from Göbekli's Dry Slope) and L15 (on to Tenochtitlan) with the district between them. This tool stands its nine plots and hands
-                           them over (`--export ow_bugs <file>`), at half squares of paint (the kit reads `paintHalf`).
+     BUG COLONY (B)     -> gone since 2026-12-24 (GONE below): its own zone is the giant tree beside the Woods (bake-bug-colony.js, bake-bug-nest.js).
      STONEHENGE (S)     -> site_prebuilt_gobekli_ow_henge, world -31..-29 x -9..-7, alone on the plain north-west (its way on is route R12, the Stone Path,
                            BUILD_PLAN phase 4.1; until then Room 56's frame is the way in).
    A plot keeps its name, its squares, its heights, its paint and every piece on it. What is laid again is the tool's own: the lake's rows, the open ground
@@ -253,10 +251,13 @@ ORDER.forEach(k => { if (typeof DISTRICTS[k].ways === 'function') DISTRICTS[k].w
 const MOVER = require('./ow-move.js')({ cols: GX, rows: GY, cell, fill: ' ', plots: HOMEP, features: F, props, npc, doors: HOMEDOORS });
 const v13 = letter => { const d = PJ.districts.find(q => q.today && q.today.room === ROOM && q.today.districts.indexOf(letter) >= 0); if (!d) throw new Error('plots.json has no Leylines district ' + letter);
     return d.plots.filter(q => q.was).map(q => { const p = plot[q.was]; if (!p || p.d !== letter || (p.name !== q.n && letter !== 'B')) throw new Error('plots.json and the layout disagree on ' + q.was + ' ' + q.n); /* (Bug Colony's names changed with its redesign, 11-17: the layout's win; plots.json keeps the old ones, gen.js reads the retired room) */ return { id: q.was, wx: q.x, wy: q.y }; }); };
-const R_LINE = 'site_prebuilt_gobekli_ow_line', R_BABEL = 'site_prebuilt_gobekli_ow_babel', R_BUGS = 'site_prebuilt_gobekli_ow_bugs', R_HENGE = 'site_prebuilt_gobekli_ow_henge';
+/* BUG COLONY LEFT (2026-12-24, mondo: "i dont like how its in the desert"; "Yes, move in, remove the desert one"): its own zone is the giant tree beside the Woods
+   (bake-bug-colony.js, bake-bug-nest.js). District B stays in the home frame (the mover's squares are counted on it) and is written nowhere. */
+const GONE = 'B';
+const R_LINE = 'site_prebuilt_gobekli_ow_line', R_BABEL = 'site_prebuilt_gobekli_ow_babel', R_HENGE = 'site_prebuilt_gobekli_ow_henge';
 const L16 = PJ.links.find(l => l.id === 'L16'); if (!L16 || L16.plots.length !== 2) throw new Error('plots.json: L16 is not two plots any more (rule 4: a link of three or more is the route kit\'s)');
 /* every home plot's world place (to draw a cell of a room's box that is another Leylines room's plot) */
-const WORLD_OF = {}; ORDER.forEach(k => v13(k).forEach(q => { WORLD_OF[q.wx + ',' + q.wy] = plot[q.id]; }));
+const WORLD_OF = {}; ORDER.filter(k => k !== GONE).forEach(k => v13(k).forEach(q => { WORLD_OF[q.wx + ',' + q.wy] = plot[q.id]; }));
 /* THE LEY LINE'S ROOM DESIGN (2026-11-20, world polish thread 12, mondo's OK on docs/plans/world-polish/plans/leylines-line.js): the plan's squares and levels
    are laid square by square on the Ley Line's plots (district Y) in the room's own frame; the new plots north and south of the Line stand in plots.json with no
    `was` (docs/plans/one-world/after-v13.js row 8). What stands on the designed squares: docs/areas/leylines/districts/Y-room.js. THE PILOT (11-20) designs the
@@ -275,7 +276,6 @@ const STAND = [
           /* R11, THE DELTA CAUSEWAY (2026-11-17, the One World 4.3 thread's one change to this tool; a dated note on docs/notes/claims.md): the road from Giza comes
              in on Göbekli Tepe's south-west plot (world 19,31), seven squares down its west side (the route kit's own end there) */
           { plot: 'P00-02', side: 'W', along: 7, id: 'ow_v_19_31', room: 'site_ow_r11', open: 11, label: 'THE DELTA CAUSEWAY', sub: 'WEST OVER THE REED FLATS · TO GIZA', desc: 'A dirt road runs west off the tell over the reed flats to the pyramids.' },
-          { plot: 'P02-02', side: 'S', along: 6, id: 'ow_h_21_32', room: R_BUGS, open: 5, label: 'THE TRAIL · BUG COLONY', sub: 'THE DRY SLOPE · THE FOOTPATH SOUTH', desc: 'A footpath goes off the slope south into the dry scrub.' },
       ] },
     { id: R_BABEL, part: 'ow_babel', label: 'LEYLINES · BABEL + TENOCHTITLAN', sub: 'THE TOWER · THE TRAIL · THE CITY ON THE LAKE · 29 PLOTS', letters: ['T', 'Z'], lines: OLD.babel.l.concat(OLD.temple.l),
       list: v13('T').concat(v13('Z')).concat(L16.plots.map((p, i) => ({ wx: p[0], wy: p[1], name: 'The trail', district: 'R', level: 0, link: 'L16', li: i }))),
@@ -283,10 +283,7 @@ const STAND = [
       spawn: { seam: 'ow_v_31_30', face: 90 },
       seams: [
           { plot: 'P00-05', side: 'W', along: 6, id: 'ow_v_31_30', room: R_LINE, open: 11, label: 'THE LEY LINE', sub: 'THE KILN · THE LINE WEST', desc: 'The line runs west, straight back across the plain.' },
-          { plot: 'P04-04', side: 'W', along: 6, id: 'ow_v_28_34', room: R_BUGS, open: 5, label: 'THE TRAIL · BUG COLONY', sub: 'THE GARDEN ISLETS · THE FOOTPATH WEST', desc: 'A footpath leaves the lake shore west through the long grass.' },
       ] },
-    /* THE JOINING RULE: the route kit writes this room and takes the district in (docs/areas/routes/L14.json `join`) */
-    { id: R_BUGS, part: 'ow_bugs', label: 'BUG COLONY', letters: ['B'], list: v13('B'), kit: true, lines: [], seams: [], spawn: { home: [48, 18], face: 90 } },
     { id: R_HENGE, part: 'ow_henge', label: 'STONEHENGE', sub: 'LEYLINES · THE STONES ON THE PLAIN · 9 PLOTS', letters: ['S'], list: v13('S'), lines: OLD.henge.l,
       parti: 'The stones in their ring on the open plain, the barrows round them and the avenue to the river, alone a long way from the line.',
       spawn: { door: 'bay56', back: 2, face: 0 },
@@ -479,7 +476,7 @@ ROOMS_OUT.forEach(o => console.log(o.S.id + (o.S.kit ? ' (the route kit writes i
    the floor in metres, null = solid up to the roof). Written here as box rooms with a height field: a solid square stands to the roof with sheer
    sides, a floor square's corners are the mean of the floor squares round them (so a run of squares climbing 3.5 m over four is a slope you walk).
    Every floor square must be reached from the door by the walker's step (0.3 of a square). ══ */
-const INSIDES = []; ORDER.forEach(k => { if (typeof DISTRICTS[k].insides === 'function') DISTRICTS[k].insides(CTX[k]).forEach(q => INSIDES.push(q)); });
+const INSIDES = []; ORDER.filter(k => k !== GONE).forEach(k => { if (typeof DISTRICTS[k].insides === 'function') DISTRICTS[k].insides(CTX[k]).forEach(q => INSIDES.push(q)); });
 INSIDES.forEach(q => { const { W, D, h } = q, fl = (x, y) => x >= 0 && y >= 0 && x < W && y < D && h[y][x] !== null;
     const corner = (x, y) => { let s = 0, n = 0; [[x - 1, y - 1], [x, y - 1], [x - 1, y], [x, y]].forEach(t => { if (fl(t[0], t[1])) { s += h[t[1]][t[0]]; n++; } }); return n ? s / n : (q.blocks ? 0 : q.wallH); };
     /* `blocks: true` (the Hive): the solid squares are sheer `plateau` blocks (a run of a row each) standing on a floor-high field, so their sides are
@@ -512,7 +509,7 @@ INSIDES.forEach(q => { const { W, D, h } = q, fl = (x, y) => x >= 0 && y >= 0 &&
 const stripDoor = d => { const o = Object.assign({}, d); delete o.plotCol; delete o.plotRow; delete o.side; delete o.along; return o; };
 /* ── the rooms ── */
 const L = [];
-L.push("        /* LEYLINES63-BEGIN — LEYLINES ON PLOTS (2026-11-16) + THE ONE WORLD MOVE (2026-11-17: the six districts stand at their One World places, three rooms here + Bug Colony in the route kit's L14 room): written by `node bake-leylines.js` from docs/areas/leylines/layout.json + districts/*.js + docs/plans/one-world/plots.json. Never hand-edit between the markers; edit the tool, the layout or a district file and rerun. */");
+L.push("        /* LEYLINES63-BEGIN — LEYLINES ON PLOTS (2026-11-16) + THE ONE WORLD MOVE (2026-11-17: the six districts stand at their One World places, three rooms here; Bug Colony left 2026-12-24): written by `node bake-leylines.js` from docs/areas/leylines/layout.json + districts/*.js + docs/plans/one-world/plots.json. Never hand-edit between the markers; edit the tool, the layout or a district file and rerun. */");
 ROOMS_OUT.forEach(o => { const { S, R } = o; if (S.kit) return;
     const w = 2 * R.HX, d = 2 * R.HZ, atmos = o.air.length ? " atmos: " + J({ kind: 'dust', color: 0xe8d8b8, n: Math.max(20, Math.round(60 * S.list.length / 63)), zones: o.air }) + "," : "";
     const zones = [], Dz = o.DES && S.design || null, GEN = Dz ? Dz.gen : { depth: 5.25, maxTrees: 0, treeH: [5.5, 8.5], kinds: ['tree_53'] };
@@ -616,4 +613,4 @@ const END = '        /* LEYLINES63-END */\n', b0 = src.indexOf('        /* LEYLI
 if (b0 >= 0 && b1 > b0) src = src.slice(0, b0) + block + src.slice(b1 + END.length);
 else throw new Error('the LEYLINES63 markers are not in data.js');
 fs.writeFileSync(file, src);
-console.log('data.js: ' + ROOMS_OUT.filter(o => !o.S.kit).map(o => o.S.id).join(', ') + ' written (' + block.length + ' bytes). Then: node bake-route.js L14 (Bug Colony\'s room, with L15).');
+console.log('data.js: ' + ROOMS_OUT.filter(o => !o.S.kit).map(o => o.S.id).join(', ') + ' written (' + block.length + ' bytes).');

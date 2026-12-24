@@ -11265,7 +11265,7 @@ The old room `site_prebuilt_gobekli_ancient` is in `DOOR_HQ.retired` (-> the Lin
 |---|---|---|---|---|---|
 | `site_prebuilt_gobekli_ow_line` | THE LINE: Göbekli Tepe (G) + the Ley Line (Y) east of it | 19..30 x 29..31 | 12 x 3 | 18 | `bake-leylines.js` |
 | `site_prebuilt_gobekli_ow_babel` | Babel (T), the wild link L16 (2 plots, rule 4: the tool lays them), Technoticlan (Z) | 28..34 x 29..36 | 7 x 8 | 29 | `bake-leylines.js` |
-| `site_prebuilt_gobekli_ow_bugs` | the wild link L14, Bug Colony (B), the wild link L15 | 21..27 x 32..36 | 7 x 5 | 15 | `node bake-route.js L14` (`docs/areas/routes/L14.json`: `with` L15, `join` B from `bake-leylines.js --export ow_bugs`) |
+| GONE 12-24: `site_prebuilt_gobekli_ow_bugs` | the wild link L14, Bug Colony (B), the wild link L15 | 21..27 x 32..36 | 7 x 5 | 15 | `node bake-route.js L14` (`docs/areas/routes/L14.json`: `with` L15, `join` B from `bake-leylines.js --export ow_bugs`) |
 | `site_prebuilt_gobekli_ow_henge` | Stonehenge (S), alone on the plain north-west | -31..-29 x -9..-7 | 3 x 3 | 9 | `bake-leylines.js` |
 
 Bake order: `node bake-leylines.js`, then `node bake-route.js L14`, then `node bake-map.js <the four rooms>` and `--put` the pictures.
@@ -11304,6 +11304,8 @@ Bake order: `node bake-leylines.js`, then `node bake-route.js L14`, then `node b
   21 lines are there. The five MISSING lines are the ones above (the room-wide cave stones now a row a room, the two ring ditches, the Giza tunnel's door on Göbekli
   Tepe's west wall, the one lake row). The extras are the seams, the stoppers, the trail plots and the kit's dressing.
 - Proof pictures: `docs/plans/one-world/proof/leylines_*.jpg`.
+
+(GONE 12-24: this desert colony was removed, see "THE BUG COLONY, THE BUGS MOVE IN".)
 
 ## BUG COLONY, THE GIANT TREE + THE ANT NEST (2026-11-17, owner side, the Leylines One World thread)
 - **LATER (mondo 11-17: "fine for now but that tree looks terrible ... will need exterior/interior passes later")**: an exterior pass (remake the Giant Tree first) and an interior pass (Hive + Ant Nest) are on the plan: docs/plans/one-world/BUILD_PLAN.md "Phase 6: the dressing passes".
@@ -16639,7 +16641,7 @@ green) writes `giant_tree.glb` (39.5k wood + 36.3k leaf triangles) and `giant_tr
   walker; leaves and moss never. A row's `sunk: true` = its `y` is the height of the model's LOWEST point from the room's floor, whatever ground is there.
 - NEW MODELS: five by Meshy (`bug_*`: ant mound, cocoon, comb, curled leaf, lily pad), five in code (`giant_log`, `giant_grass_1/2`, `giant_fern`, `giant_web`: bake-giant-tree.py).
 - An insect's catalogue size is its `span`: a row's `h` does nothing on it (the tool turns `h` into `span` for such keys).
-- NOT YET: the way in is a closed glow until step 4 (trunk hall + nest); the anthill's own way down opens with it. No people, no fights: the bugs move in at step 6, when the
+- NOT YET: the way in is a closed glow until step 4 (trunk hall + nest); the anthill's own way down opens with it. The bugs moved in at step 6, when the
   desert's old colony goes.
 
 ## ANTARCTICA REBUILT, PLAN 4 (2026-12-24, owner side, thread "Rebuild Antarctica's visuals"; mondo picked "Build all of it" on the plan page)
@@ -16673,9 +16675,9 @@ Room `site_prebuilt_antarctica_plots`, same 72 x 72 squares, same doors, landing
 - PAINTED LAMPLIGHT: a material named `ewbaked_*` is drawn unlit with its vertex colours (the lamps are baked into the earth by `lit()`); `ewglow_<hex>_<percent>` = self-lit by its
   own picture; proc `lamp_light` = a lamp with no body. File props give no lamp, so every lamp is its own row.
 - PROOF 12-24 (cloud, WebGL): all tunnels walked, every way in and out both ways, leaf lift ridden, `find-softlocks.js` 0 in both rooms, fights started in the Web Den
-  and the Deepest Chamber with the Move squares up (none in the hall). Not checked: his PC's frame rate; no residents until step 6.
+  and the Deepest Chamber with the Move squares up (none in the hall). Not checked: his PC's frame rate; residents: step 6, below.
 
-- NOT YET: the way in is a closed glow until step 4 (trunk hall + nest); the anthill's own way down opens with it. No people, no fights: the bugs move in at step 6, when the
+- NOT YET: the way in is a closed glow until step 4 (trunk hall + nest); the anthill's own way down opens with it. The bugs moved in at step 6, when the
   desert's old colony goes.
 
 ## THE GIANT TREE, THE HIVE (2026-12-24, step 5 of the Bug Colony's own zone; mondo picked "Yes, build the hive")
@@ -16687,7 +16689,22 @@ Room `site_prebuilt_antarctica_plots`, same 72 x 72 squares, same doors, landing
 - FIVE MESHY PROPS `world/props/meshy/bugs/bug_*` (seat, honey vat, brood comb, wax pillar, pollen heap).
 - THE BOARD UP HERE needs `terrain.fieldStack` (seamless-field-encounter.md "THE STOREY THE FIGHT IS ON").
 - PROOF 12-24 (cloud): every hall and the lookout walked both ways, `find-softlocks.js` 0 in both rooms, fights in the Queen's Court and on the lookout start, frame and end at
-  the right height. Stepping off the lookout's edge drops you to the meadow, no trap. Not checked: his PC's frame rate; no residents until step 6.
+  the right height. Stepping off the lookout's edge drops you to the meadow, no trap. Not checked: his PC's frame rate; residents: step 6, below.
+
+## THE BUG COLONY, THE BUGS MOVE IN (2026-12-24, step 6 of 6; mondo picked "Yes, move in, remove the desert one")
+
+- WHO LIVES WHERE (data.js `HQ_NPC_PLACES`; the squares, loops and lines = `PEOPLE` / `TALK` in `bake-bug-colony.js` + `bake-bug-nest.js`):
+  GROUNDS: Antperson x3 (Anthill, Ant Road, Leaf Cutters), Cicada Brood (Cocoon Trees), Moth Queen (Mushroom Ring; she had no home before),
+  Mantid (Flower Field), Voidweaver (Web Hollow). INSIDE: Bee Queen before her seat in the hive, Mantid before the seat in the Deepest Chamber,
+  an Antperson in the trunk hall and five in the chambers, Cicada Brood (Cicada Cellar), Voidweaver (Web Den). Butterfly Girl stays in the Fairy Forest.
+- THE AUTHORED LOOP: a spot's own `way: [[x, z], ...]` is its walk (`hqPlacesExpand` uses it before it draws random points). A room with floors
+  over floors needs it: random points can land on another floor.
+- GONE: the rooms `site_prebuilt_gobekli_ow_bugs`, `_hive`, `_nest`, the links L14 + L15, `docs/areas/routes/L14.json`, their map picture, the seams
+  `ow_h_21_32` (the Line) and `ow_v_28_34` (Tenochtitlan). `DOOR_HQ.retired` sends the old ids to the new rooms. `after-v13.js` row 13 takes B, L14 and
+  L15 off `plots.json`. bake-leylines.js: `GONE = 'B'`; `districts/B.js` stays on disk because the home frame is still laid from it.
+- CHECKED: every bug seen in place, a fight in the Deepest Chamber and one on the grounds, both old trail ends, no door to a missing room.
+  PROBE TRAP: playtest_handover.js can show the battle camera sliding off to the right: the virtual screen's own pointer rests at x 1270 = an edge pan.
+  Not checked: his PC's frame rate.
 
 ## THE SPACESHIP, ONE ROOM (2026-12-24, mondo: "Build it")
 - One room now, walked end to end with no loading: `site_prebuilt_derelict_airlock`, 8 x 25 squares, written by `node bake-spaceship.js` between `SPACESHIP-BEGIN / END` in

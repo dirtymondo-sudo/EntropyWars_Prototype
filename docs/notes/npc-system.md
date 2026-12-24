@@ -569,6 +569,7 @@ His Relationship Web board decides who stands where. The list he approved, his c
   (`cast:<id>` stands a story character). `hqPlacesExpand()` runs once at load: it rewrites `room.npcSpots` (spots with a cast, a TALK, a clone or a pose are
   never touched), sets `room.placed` and writes the room's `HQ_AREA_ENCOUNTERS` row from the rows' races (`spots: false`). `hqPlacesExpand.report` = per room
   rows / took / fresh / kept / gone / miss (a `miss` = a district or plot name that matched nothing: fix the row).
+  A spot's authored `way: [[x, z], ...]` is its loop (12-24; rooms with floors over floors: the giant tree).
   A made spot carries `place: true`, `route: [[x, z], ...]`, `hours`, `snap` (no authored square: three-renderer.js `_hqPlaceSnap` moves it to the nearest floor).
 - **To change who stands where:** edit a row; nothing else. A room not on the table keeps its authored people (DOOR HQ, the Mall, the Spaceship, the Frozen Sea).
   A zone tool that rewrites a room's `npcSpots` changes nothing the table decides: only the squares and lines of the races the table names there.
