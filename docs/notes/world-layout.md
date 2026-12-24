@@ -391,10 +391,10 @@ Room 1954, the looking-glass / dead tree pair, the wells.
 
 | Place | Room id | Where it stands (plots: x east, y south) | Plots | Ways out |
 |---|---|---|---|---|
-| LEYLINES · THE LINE | `site_prebuilt_gobekli_ow_line` | x 19..30, y 29..31 | 18 | LEYLINES (walk on); THE DELTA CAUSEWAY (walk on); BUG COLONY (walk on); GIZA (a door); + 1 door to insides / DOOR HQ |
-| LEYLINES · BABEL + TENOCHTITLAN | `site_prebuilt_gobekli_ow_babel` | x 28..34, y 29..36 | 29 | LEYLINES (walk on); BUG COLONY (walk on); AGARTHA (a door); ANTARCTICA (boat); THE BEACH (boat); + 2 doors to insides / DOOR HQ |
+| LEYLINES · THE LINE | `site_prebuilt_gobekli_ow_line` | x 19..30, y 29..31 | 18 | LEYLINES (walk on); THE DELTA CAUSEWAY (walk on); GIZA (a door); + 1 door to insides / DOOR HQ |
+| LEYLINES · BABEL + TENOCHTITLAN | `site_prebuilt_gobekli_ow_babel` | x 28..34, y 29..36 | 29 | LEYLINES (walk on); AGARTHA (a door); ANTARCTICA (boat); THE BEACH (boat); + 2 doors to insides / DOOR HQ |
 | STONEHENGE | `site_prebuilt_gobekli_ow_henge` | x -31..-29, y -9..-7 | 9 | THE STONE PATH (a trail gap); + 1 door to insides / DOOR HQ |
-| BUG COLONY | `site_prebuilt_gobekli_ow_bugs` | x 21..27, y 32..36 | 15 | LEYLINES (walk on); LEYLINES (walk on); + 2 doors to insides / DOOR HQ |
+| BUG COLONY (moved 12-24, beside the Woods) | `site_prebuilt_fairy_forest_bugs` + inside `site_prebuilt_fairy_forest_nest` | x -22..-18, y -7..-3 | 25 | THE OLD ROAD (walk on); THE REDWOOD TRAIL (walk on); the Long Tunnel (from the nest) |
 
 **ANTARCTICA**
 

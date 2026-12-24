@@ -16,7 +16,7 @@
    THE TREE'S FOOT is read from docs/areas/bugs/tree-foot.json (which squares the trunk and the roots stand on); the wood itself is solid by its own drawn
    triangles (catalogue `woodUnder`, three-renderer.js THE GIANT WOOD).
    LATER STEPS: 4 the hall in the trunk and the nest under it (the way in and the anthill's own way down open then), 5 the hive and the lookout, 6 the
-   bugs move in and the desert colony goes. Until then no people stand here: only small life.
+   bugs move in and the desert colony goes. Step 6 (12-24): the bugs live here now.
    Notes: docs/notes/areas-complexes.md "THE BUG COLONY, THE GROUNDS". */
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
@@ -218,7 +218,19 @@ L.push('            },');
 L.push('            doors: ['); DOORS.forEach(d => L.push('                ' + J(d) + ',')); L.push('            ],');
 L.push('            counters: [],');
 L.push('            props: ['); for (let i = 0; i < props.length; i += 4) L.push('                ' + props.slice(i, i + 4).map(J).join(', ') + ','); L.push('            ],');
-L.push('            agents: [], npcSpots: [], onlineSpots: [], lines: [],');
+/* ── THE BUGS (step 6, 2026-12-24; mondo: "Yes, move in, remove the desert one"): who stands where. data.js HQ_NPC_PLACES names the same races with the same count: change
+   both together. `way` = the loop a spot walks (squares of the plan, on its trails). ── */
+const wayOf = list => list.map(q => [r2(-HX + q[0] * C), r2(-HZ + q[1] * C)]), bug = (race, x, y, face, way, say) => Object.assign({ x: r2(-HX + x * C), z: r2(-HZ + y * C), face, race, way: wayOf(way) }, say ? { say } : {});
+const PEOPLE = [
+    bug('antperson', 51, 48.2, 270, [[48.6, 48], [48.6, 38], [53, 50.5]], ['“We did not dig it.” “Then who?” “It was here when we were small. It is still here. We are still small.”']),   // the Anthill
+    bug('antperson', 20, 53.4, 90, [[18, 53.5], [30, 51.5], [43, 53]]),   // the Ant Road
+    bug('antperson', 43, 53, 180, [[52, 53], [42, 52], [37.5, 44]]),   // the Leaf Cutters
+    bug('cicada brood', 8, 30, 90, [[15, 31], [6.8, 36], [7, 25]]),   // the Cocoon Trees
+    bug('moth queen', 6.5, 42, 60, [[6.8, 51], [7.2, 35], [6.5, 42]]),   // the Mushroom Ring
+    bug('mantid', 30.5, 8.5, 180, [[30.5, 16], [41, 7.6], [20, 6.8]]),   // the Flower Field
+    bug('voidweaver', 6.6, 17, 90, [[7, 8.5], [15, 19.4], [7.4, 23.5]]),   // the Web Hollow
+];
+L.push('            agents: [], npcSpots: ' + J(PEOPLE) + ', onlineSpots: [], lines: [],');
 L.push('            spawn: { x: ' + mx(34) + ', z: ' + mz(56) + ', face: 0 },');
 L.push('        },');
 L.push('        /* BUGCOLONY-END */');
