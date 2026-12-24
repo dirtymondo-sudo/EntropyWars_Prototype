@@ -16661,3 +16661,23 @@ The same room id, `site_prebuilt_heaven_plots`; the height plan he liked on 11-2
 - **MOVED, NOT CUT:** every person, line, find, link and the three doors. 14 loose Greek columns and 16 castle tower props are now drawn as
   part of the white buildings; nothing else of the old room is missing.
 - After a change: `node bake-afterlife.js`, `node bake-map.js site_prebuilt_heaven_plots`, then `find-softlocks.js` + `find-doors.js`.
+
+- THE WAYS IN (step 4): the arch in the trunk (door `gate`) and the hole at the great mound's foot (door `hill`; the mound is `sunk` 4.15 m so its own hole stands on the ground).
+- THE BATTLE GRID (mondo 12-24): every solid thing stands on whole 3.5 m squares (1 x 1, 2 x 2, the great mound 5 x 5), moved there by the tool; `terrain.fieldOut` names them.
+- NOT YET: no people, no fights: the bugs move in at step 6, when the desert's old colony goes.
+
+## THE GIANT TREE, THE INSIDE (2026-12-24, step 4 of the Bug Colony's own zone; mondo picked "Yes, build the inside")
+- ROOM `site_prebuilt_fairy_forest_nest` (hub `bugs`): the hall in the trunk (hollow, a high way winding up the wood, a shaft in its floor) and the ant nest under it, y 42 at
+  the root gate down to y 0 at the Deepest Chamber. The plan is `docs/areas/bugs/nest-plan.js` (chambers `CH`, tunnels `TU`, ways kept clear `LANES`).
+- THE ORDER: `node bake-bug-nest.js --cells` (writes nest-cells.json: open squares, heights, lamps) -> `python3 bake-bug-nest.py` (the one model `bug_nest.glb`: earth, wood, root) ->
+  `node bake-bug-nest.js` (data.js) -> `node bake-map.js site_prebuilt_fairy_forest_nest`. A changed model also needs `--put` + `find-unoptimized.js --fix --redo --keys`.
+- PLACES: Trunk Hall, Leaf Gallery, Fungus Garden, Honeypot Larder, Nursery, Web Den, Husk Cellar, Deepest Chamber (the mantis seat, empty). A leaf lift rides the shaft, 0 to 42 m.
+  The high way stops at a landing 28 m up, closed with comb: step 5 (the hive) opens it.
+- WAYS OUT: root gate + anthill to the grounds, link `nest_long` to the Long Tunnel (`site_prebuilt_hollow_earth_ug_long`).
+- A FREE OPEN DOOR's `passage.deep` must be nearer the line than the arrival's 0.9 m (`deep: -0.5` here): at -0.9 you land on the trigger and are sent straight back.
+- THE BATTLE BOARD is read from data, never from meshes: `terrain.fieldOut` (data.js `hqFieldOutOf`), a digit a square: 1 = the ground there is no square, 2 = the slab over it is
+  none. Curved walls run through THE RING, the squares just outside the open ones, so every open square is whole.
+- PAINTED LAMPLIGHT: a material named `ewbaked_*` is drawn unlit with its vertex colours (the lamps are baked into the earth by `lit()`); `ewglow_<hex>_<percent>` = self-lit by its
+  own picture; proc `lamp_light` = a lamp with no body. File props give no lamp, so every lamp is its own row.
+- PROOF 12-24 (cloud, WebGL): all tunnels walked, every way in and out both ways, leaf lift ridden, `find-softlocks.js` 0 in both rooms, fights started in the Web Den
+  and the Deepest Chamber with the Move squares up (none in the hall). Not checked: his PC's frame rate; no residents until step 6.
