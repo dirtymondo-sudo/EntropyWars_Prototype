@@ -6541,8 +6541,7 @@ of black after ENTER.
   has finished 12 pictures in a row under 80 ms (or 5 s). Behind the title a picture waits for `onSubmittedWorkDone` of the one
   before: a covered page is not held back by the browser, pictures piled up on the card and the first visible one came 9 s late
   (cloud). Warm = it stops drawing until ENTER.
-- Behind the menu the spell props go onto the DISK only (`ThreeRenderer.prefetchQuiet`, one at a time, never while a model is on
-  its way), so the battle's loading card reads them off the disk.
+- The spell library loads behind the MENU instead: THE QUIET LIBRARY, below.
 Cloud after: ENTER lights at ~21-23 s with the scene complete, and it is on screen at the press (before: ENTER at ~10 s, scene at
 ~51-55 s). Both biomes. Pictures: /mnt/project-files/menu-behind-title/.
 
@@ -6562,3 +6561,13 @@ Select Your Team built its room on opening and each body on the press. Now both 
 - The arrows of the desk were left off when Random was pressed with one saved team; they come on now.
 Cloud (Firefox WebGPU): saved team 5/5 standing as the desk opens; 9 s on the menu, then Random pressed once a second: 5/5 at once for
 4 presses, the 5th 2/5 (the cloud builds slower than that pace). Pictures: /mnt/project-files/menu-behind-title/team-select-*.png.
+
+## THE QUIET LIBRARY + THE HOVER WAITS (2026-12-24, mondo: "the spells still have to load at some point bc in the party builder when you hover over a spell its supposed to play the full spell vfx")
+- three-vfx-effects.js `warmSpellLibraryQuiet(clear, over)` (map.js `_spellFilesWarm`): once the menu stands and the teams ahead are
+  built, the spell props load three at a time, only while no other model is on its way, then the rest of the library
+  (`_spellLibWarm`). It stops when the player walks into the building or a fight. Low mode: not at all.
+- party-builder.js `libWant`: a hover before the library is in was dropped; now the last spell pointed at plays the moment the library
+  lands (the note counts LOADING SPELLS n / total), unless the pointer has left it.
+- three-renderer.js `_mmViewerRoots`: bodies on the team room's bench count as worn, so the memory sweep keeps their pictures.
+Cloud (Firefox WebGPU): library whole after about 50 s on the menu; hover then plays at once. Builder opened 2 s after ENTER: the first
+hover played after 23 s by itself. Menu stops while it loads: mostly 50-120 ms on the cloud's software card, a few of 200-500.
