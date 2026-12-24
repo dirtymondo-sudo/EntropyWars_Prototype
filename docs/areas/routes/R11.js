@@ -8,8 +8,10 @@ module.exports = { dress(ctx) {
     const { at, mx, mz } = K, X = s => mx(ctx, s), Z = s => mz(ctx, s), C = ctx.C;
     const pave = (x0, y0, x1, y1) => { for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) ctx.setPaint(x, y, 'calm_sandstone'); };
     ctx.clear(2, 1, 23, 22); ctx.clear(25, 13, 46, 34);
+    /* the flats lie flat: the water's edge is one low bank all round */
+    ctx.flat(0, 0, 24, 24, 0, 2); ctx.flat(23, 12, 48, 36, 0, 2);
     /* the water: north of the deck, south of it, and the open flats in the south-east */
-    [[8.5, 4.6, 5.4, 3.6], [10, 19.2, 7.6, 3.4], [36, 16.5, 8, 2.9], [42.6, 23, 3, 8.4], [36, 29.6, 8.4, 3], [29.4, 19.2, 3, 2.1], [29.4, 26.8, 3, 2.1]].forEach(p => ctx.feat({ k: 'pool', x: X(p[0]), z: Z(p[1]), r: p[2] * C, rz: p[3] * C, y: -0.3, depth: 0.7, key: 'water', bank: 2.0 }));
+    [[8.5, 5.2, 5, 3], [10, 18.8, 7.6, 2.9], [36, 16.5, 8, 2.9], [42.6, 23, 3, 8.4], [36, 29.6, 8.4, 3], [29.4, 19.2, 3, 2.1], [29.4, 26.8, 3, 2.1]].forEach(p => ctx.feat({ k: 'pool', x: X(p[0]), z: Z(p[1]), r: p[2] * C, rz: p[3] * C, y: -0.3, depth: 0.4, key: 'water', bank: 2.0 }));
     /* the causeway: four squares wide; ramp up, deck, platform, ramp down */
     ctx.level(6, 10, 14, 14, LV); ctx.level(14, 5, 20, 14, LV);
     ctx.level(3, 10, 6, 14, 0, LV, 'x'); ctx.level(20, 6, 23, 10, LV, 0, 'x'); ctx.level(16, 14, 18, 17, LV, 0, 'y');

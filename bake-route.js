@@ -263,6 +263,9 @@ let SHEER = false;   // (`cells.sheer`: a step over a metre stands ON the square
 const level = (sx0, sy0, sx1, sy1, h0, h1, axis) => { SHEER = true; const H = (x, y) => h1 == null ? h0 : h0 + (h1 - h0) * (axis === 'y' ? (y - sy0) / (sy1 - sy0) : (x - sx0) / (sx1 - sx0));
     for (let y = sy0; y < sy1; y++) for (let x = sx0; x < sx1; x++) { if (plotOf(x, y) < 0) { console.error('bake-route: level square ' + x + ',' + y + ' is no route plot'); process.exit(1); }
         [[0, 0], [1, 0], [0, 1], [1, 1]].forEach((q, k) => slope.writeInt16LE(Math.round(H(x + q[0], y + q[1]) * 100), (y * W + x) * 8 + k * 2)); } };
+/* `ctx.flat(sx0, sy0, sx1, sy1, h, m)` = the same squares eased to one height (a marsh, a lake shore): the land's own rise comes back over the last `m` squares */
+const flat = (sx0, sy0, sx1, sy1, h, m) => { for (let y = sy0; y < sy1; y++) for (let x = sx0; x < sx1; x++) { if (plotOf(x, y) < 0) continue;
+    [[0, 0], [1, 0], [0, 1], [1, 1]].forEach((q, k) => { const cx = x + q[0], cy = y + q[1], d = Math.min(1, Math.max(0, Math.min(cx - sx0, sx1 - cx, cy - sy0, sy1 - cy) / m)), t = d * d * (3 - 2 * d), o = (y * W + x) * 8 + k * 2; slope.writeInt16LE(Math.round(slope.readInt16LE(o) * (1 - t) + h * 100 * t), o); }); } };
 /* A JOINED DISTRICT'S OWN CORNERS (2026-11-20, world polish thread 17, the Estate's room design; opt-in): an export with `cells` (its slope cells, four
    corners a square) keeps them on its own squares, so a ledge it lays is a drop here too (the shared corner grid above would smooth it into a slope).
    No other export has `cells`: every other room bakes as before. */
@@ -460,7 +463,7 @@ if (RAISED && MEDIAN.length) {   // THE MEDIAN BARRIER: off the deck and its ram
         if (!near(prev, r) && !byDeck(r[0], r[1])) { const m = M(r[0] - u[0] * 0.35, r[1] - u[1] * 0.35); props.push({ key: 'traffic_barrel', x: m[0], z: m[1], face: 0 }); }
         if (!near(r, next) && !byDeck(r[2], r[3])) { const m = M(r[2] + u[0] * 0.35, r[3] + u[1] * 0.35); props.push({ key: 'traffic_barrel', x: m[0], z: m[1], face: 90 }); } });
 }
-const CTX = { ID, ROOM, LOOK, C, N, W, D: Dq, BX0, BY0, COLS, ROWS, PLOTS, cell, gx, gz, gcx, gcz, r2, walked, free, nearPath, plotOf, kindAt, groundAt, hAt, feat, props, npc, doors, marks, P, dec, tree, rnd, pick, taken, ENDS, CAT, F, TRAFFIC, clear, level, LINE: PARTS[0].LINE, SPEC, RAISED, ASPH, setPaint: (x, y, key) => { if (x >= 0 && y >= 0 && x < W && y < Dq && plotOf(x, y) >= 0) paint[y * W + x] = pal(key); } };
+const CTX = { ID, ROOM, LOOK, C, N, W, D: Dq, BX0, BY0, COLS, ROWS, PLOTS, cell, gx, gz, gcx, gcz, r2, walked, free, nearPath, plotOf, kindAt, groundAt, hAt, feat, props, npc, doors, marks, P, dec, tree, rnd, pick, taken, ENDS, CAT, F, TRAFFIC, clear, level, flat, LINE: PARTS[0].LINE, SPEC, RAISED, ASPH, setPaint: (x, y, key) => { if (x >= 0 && y >= 0 && x < W && y < Dq && plotOf(x, y) >= 0) paint[y * W + x] = pal(key); } };
 if (HOOK && typeof HOOK.dress === 'function') HOOK.dress(CTX);
 if (SPEC.cars && LOOK === 'highway') { const c = SPEC.cars, pts = carPts;
     /* the polyline offset by `o` squares to the right of its way (a mitred corner), in metres */
