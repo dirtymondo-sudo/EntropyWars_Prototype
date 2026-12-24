@@ -716,6 +716,13 @@
             ems.forEach(el => el.classList.remove('sq-fit-break'));
             const row = plate.querySelector('.sq-plate-faces');
             if (row) row.style.removeProperty('column-gap');
+            /* LOOSE PAPER (styles-base.css): the names stand under the units, outside the plate; only the team's name can run out of its strip */
+            const de = document.documentElement.classList;
+            if (de.contains('ew-paper') && de.contains('ew-open-team') && !de.contains('ew-mobile')) {
+                const nm = plate.querySelector('.sq-plate-name');
+                if (nm && nm.scrollWidth > nm.clientWidth + 1) nm.style.setProperty('font-size', Math.max(SQ_FIT_MIN_PX, (parseFloat(getComputedStyle(nm).fontSize) || 20) * nm.clientWidth / nm.scrollWidth * 0.98).toFixed(2) + 'px', 'important');
+                return;
+            }
             /* 0) MANY FACES (a team of 5 to 8): slots narrower than a face close their gap a little and the faces fit their slot */
             const slotW = () => Math.min(...[...plate.querySelectorAll('.sq-plate-slot')].map(sl => sl.clientWidth || 999), 999);
             if (row && faces.length && slotW() < Math.max(...faces.map(f => f.offsetWidth || 0))) row.style.setProperty('column-gap', '8px', 'important');
