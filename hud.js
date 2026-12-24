@@ -6934,7 +6934,13 @@ function _hrlgPickIs(pt, x, y, u) {
   return !body || body === u;
 }
 
+/* THE ONE AIM (battle.js _tossHold): while a toss (Horn Toss) holds a unit, every row still reads as a pick of ITS OWN
+   unit: its number, its !, its walk, never the held one's. The ✓ sits on the held unit's row. */
 function _hrlgTargetBlades(unit, st, mode) {
+  const held = (mode !== 'attack' && typeof window._tossHeld === 'function') ? window._tossHeld(unit) : null;
+  return held ? window._ewTossFresh(unit, () => _hrlgTargetBladesOf(unit, st, mode, held)) : _hrlgTargetBladesOf(unit, st, mode, null);
+}
+function _hrlgTargetBladesOf(unit, st, mode, held) {
   let targets = [], titleText = 'Targets', titleIcon = '⌖';
   let spell = null;
   if (mode === 'attack') {
@@ -6975,7 +6981,7 @@ function _hrlgTargetBlades(unit, st, mode) {
     let label = '', hpVal = 0, hpMax = 0, tUnit = t.unit || null;
     /* two bodies can share a column (a flyer over a ground unit): the ✓ goes on the row of the body the pick is
        for — x,y alone marked BOTH rows and put CONFIRM on the wrong one (playtest 2026-10-21) */
-    const isPending = _hrlgPickIs(st.pendingTarget, t.x, t.y, tUnit);
+    const isPending = held ? !!(tUnit && tUnit.id === held.id) : _hrlgPickIs(st.pendingTarget, t.x, t.y, tUnit);
     if (tUnit) {
       label = typeof unitDisplayName === 'function' ? unitDisplayName(tUnit) : (tUnit.name || tUnit.cls);
       hpVal = tUnit.hp; hpMax = tUnit.maxHp;
@@ -7123,18 +7129,12 @@ function _hrlgTargetBlades(unit, st, mode) {
       // Second (confirming) click fires the action → hide the menus NOW.
       fire: () => {
         if (isPending && typeof window._hrlgNoteAction === 'function') window._hrlgNoteAction();
-        if (typeof selectTargetFromMenu === 'function') selectTargetFromMenu(t.x, t.y, tz);
+        if (typeof selectTargetFromMenu === 'function') selectTargetFromMenu(t.x, t.y, tz, { row: true });
       },
-      // THE STRIKE ARROW (ui.js): the hovered attack row draws the red arrow onto its target, leaving goes back to the pick
-      // THE STRIKE ARROWS (ui.js): a hovered spell row in reach paints its cast (footprint, numbers, an arrow onto
-      // every body it hits, the ricochet hop); leaving goes back to the pick
-      // a MOVE→ATK / MOVE→CAST row draws its walk arrow + landing ghost instead (battle.js _ewApproachRowHover)
-      hoverIn: t._approach ? () => { if (typeof window._ewApproachRowHover === 'function') window._ewApproachRowHover(t.x, t.y); }
-        : mode === 'attack' ? () => { if (typeof window._ewAttackAimArrow === 'function') window._ewAttackAimArrow(t.x, t.y, tz); }
-        : spell ? () => { if (typeof window._ewSpellAimHover === 'function') window._ewSpellAimHover(t.x, t.y, tz); } : undefined,
-      hoverOut: t._approach ? () => { if (typeof window._ewApproachRowHover === 'function') window._ewApproachRowHover(null); }
-        : mode === 'attack' ? () => { if (typeof window._ewAttackAimArrow === 'function') window._ewAttackAimArrow(null); }
-        : spell ? () => { if (typeof window._ewSpellAimHover === 'function') window._ewSpellAimHover(null); } : undefined,
+      // THE ONE AIM (battle.js _ewAimHover): the hovered row paints all a pick of it would (strike arrow, footprint,
+      // numbers, the !, its walk when it is a step away); leaving goes back to the pick
+      hoverIn: () => { if (typeof window._ewAimHover === 'function') window._ewAimHover(t.x, t.y, tz); },
+      hoverOut: () => { if (typeof window._ewAimHover === 'function') window._ewAimHover(null); },
     };
   });
   // (The ×1/×2/×3 multi-strike picker is gone: an attack ENDS the turn, so
@@ -8284,7 +8284,8 @@ function ActionMenu({ st, hidden }) {
     if (am === 'spell' && !_pt.selfCast && typeof _mtcReachesPick === 'function' && typeof findSpellApproachTile === 'function') {
       const _cSp = (unit.spells || []).find(s => s.name === st.selectedTool) || (unit._raceAbilities || []).find(s => s.name === st.selectedTool);
       /* the approach search runs once per pick, not once per menu render */
-      const _mtcKey = [unit.id, unit.x, unit.y, unit.z, unit.ap, unit.movesThisTurn, st.selectedTool, _pt.x, _pt.y, _pt.z].join('|');
+      const _mtcKey = [unit.id, unit.x, unit.y, unit.z, unit.ap, unit.movesThisTurn, st.selectedTool, _pt.x, _pt.y, _pt.z,
+        st._spellPick1 ? st._spellPick1.id : ''].join('|');
       if (_hrlgMtcLabelCache.k !== _mtcKey) {
         let v = '';
         try {
@@ -8300,10 +8301,14 @@ function ActionMenu({ st, hidden }) {
     const _qaFrom = (st._quickAoeStage === 'confirm' && st._quickAoePlace === st.selectedTool && st._quickAoeFrom != null)
       ? (st.units || []).find(u => u.id === st._quickAoeFrom && !u.dead) : null;
     if (_qaFrom) _ptUnit = _qaFrom;
+    /* THE ONE AIM: a held toss's CONFIRM names the unit it throws, then the tile it is thrown toward */
+    const _tossU = (am === 'spell' && typeof window._tossHeld === 'function') ? window._tossHeld(unit) : null;
+    const _tossTo = (_tossU && (_pt.x !== _tossU.x || _pt.y !== _tossU.y) && typeof coordLabel === 'function') ? ' → ' + coordLabel(_pt.x, _pt.y) : '';
+    if (_tossU) _ptUnit = _tossU;
     confirmObj = {
       label: _pt.selfCast ? 'SELF' : _mtcPrefix + ((_ptUnit
         ? (typeof unitDisplayName === 'function' ? unitDisplayName(_ptUnit) : (_ptUnit.name || _ptUnit.cls))
-        : (typeof pickTargetName === 'function' ? pickTargetName(_pt.x, _pt.y, _pt.z) : (_pt.x + ',' + _pt.y))) + _repSuffix),   // THE PICK'S NAME
+        : (typeof pickTargetName === 'function' ? pickTargetName(_pt.x, _pt.y, _pt.z) : (_pt.x + ',' + _pt.y))) + _tossTo + _repSuffix),   // THE PICK'S NAME
       fire: () => {
         if (typeof window._hrlgNoteAction === 'function') window._hrlgNoteAction();
         if (typeof selectTargetFromMenu === 'function') selectTargetFromMenu(_pt.x, _pt.y, _pt.z);
