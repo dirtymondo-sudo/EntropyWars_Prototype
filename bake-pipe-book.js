@@ -31,10 +31,11 @@ function pack(dirs, out, older) {
     for (const k in B.pipes) {
       const e = B.pipes[k], h = J.pipes[k];
       J.codes[e.d.v.module] = B.codes[e.d.v.module]; if (e.d.f) J.codes[e.d.f.module] = B.codes[e.d.f.module];
-      if (!h) { J.pipes[k] = { d: e.d, m: e.m, u: e.u, s: e.s || [], n: 1 }; continue; }
+      if (!h) { J.pipes[k] = { d: e.d, m: e.m, u: e.u, s: e.s || [], b: e.b, n: 1 }; continue; }
       if (h.m !== '*') { h.m = e.m === '*' ? '*' : [...new Set([...(h.m || []), ...(e.m || [])])]; }   // every map it was met on: a map's fog and light make its own version of an effect
       if (e.u) h.u = h.u ? h.u.filter(r => e.u.includes(r)) : e.u;
       h.s = [...new Set([...h.s, ...(e.s || [])])];   // everybody whose turn brought it on
+      if (e.b) h.b = [...new Set([...(h.b || []), ...e.b])];   // the units on whose own body it was drawn
       h.n++;
     }
     console.log(f, Object.keys(B.pipes).length, 'pipelines,', Object.keys(J.pipes).length - had, 'new');
@@ -125,7 +126,9 @@ async function gather(dir) {
       say('card'); await page.waitForFunction(() => !window._ewBattleCard, null, { timeout: 150000 });
       await page.evaluate(() => { GAME.state.controllers = { 1: 'local', 2: 'local' }; });
       say('fight'); const tally = {}; let yaw = 0;
-      const keep = async next => { const B = await page.evaluate(() => ThreeRenderer.pipeBook('export')); if (P1) { for (const c in P1.B.codes) if (!B.codes[c]) B.codes[c] = P1.B.codes[c]; for (const k in P1.B.pipes) if (!B.pipes[k]) B.pipes[k] = P1.B.pipes[k]; } fs.writeFileSync(part, JSON.stringify({ next, B })); return B; };
+      const keep = async next => { const B = await page.evaluate(() => ThreeRenderer.pipeBook('export')); if (P1) { for (const c in P1.B.codes) if (!B.codes[c]) B.codes[c] = P1.B.codes[c]; for (const k in P1.B.pipes) if (!B.pipes[k]) B.pipes[k] = P1.B.pipes[k]; } 
+        if (next >= 5 && !Object.values(B.codes).some(c => /skinIndex/.test(c))) throw new Error('no 3D bodies on this page: the CDN hands its models only to localhost:3000 (12-24: a whole gather on another port knew no body at all)');
+        fs.writeFileSync(part, JSON.stringify({ next, B })); return B; };
       for (let u = P1 ? P1.next : 0; u < 12; u++) { if (u) await keep(u); for (let s = 0; s < 14; s++) {
         const r = await page.evaluate(FIRE, [u, s]); if (r === 'end') { u = 99; break; } if (r === 'next') break;
         say(u, s, r); const w = r.split(' ')[0]; tally[w] = (tally[w] | 0) + 1; if (w === 'threw' || w === 'refused') got.bad = (got.bad || '') + ' ' + r;
