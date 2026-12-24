@@ -261,6 +261,7 @@
             try { localStorage.setItem('ew_sq_team', String(n)); } catch (e) {}
             try { playSfx('uiCursorMove'); } catch (e) {}
             _sqRandomFit();   // THE RANDOM TEAM
+            _sqAheadRolls = []; _sqAheadFill();   // THE TEAM AHEAD, in the new size
             _sqRender();
             _sqRoomTeam();
         }
@@ -304,12 +305,7 @@
         }
         function _sqRandomRoll() {
             if (_sqBusy) return;
-            const prev = _sqRandom ? _sqRandom.slots.map(_sqRaceKey).sort().join('|') : '';
-            let slots = [];
-            for (let tries = 0; tries < 6; tries++) {   // each press shows a different team than the one on screen
-                slots = _sqRandomMetas(SQ_DEPLOY).map(_sqRandomSlot);
-                if (slots.map(_sqRaceKey).sort().join('|') !== prev) break;
-            }
+            const slots = _sqAheadTake() || _sqRollSlots();   // THE TEAM AHEAD: the next roll is already standing by
             if (!slots.length) { try { playSfx('uiError'); } catch (e) {} return; }
             _sqRandom = { id: SQ_RANDOM_ID, name: 'Random Team', slots, random: true };
             try { playSfx('uiCursorMove'); } catch (e) {}
@@ -318,6 +314,58 @@
             _sqFocusId = SQ_RANDOM_ID;
             if (wasEmpty) _sqRender();
             _sqPaintTeam(true);
+            _sqAheadFill();
+        }
+        /* a rolled team of SQ_DEPLOY, never the one on screen (nor one already standing by) */
+        const _sqRollKey = slots => slots.map(_sqRaceKey).sort().join('|');
+        function _sqRollSlots() {
+            const not = _sqAheadRolls.concat(_sqRandom ? [_sqRandom.slots] : []).map(_sqRollKey);
+            let slots = [];
+            const scope = window._ewRosterScope;
+            window._ewRosterScope = 'all';   // THE ROSTER LOCK: a roll made ahead, under the title or the menu, still draws from the desk's whole roster
+            try {
+                for (let tries = 0; tries < 6; tries++) {
+                    slots = _sqRandomMetas(SQ_DEPLOY).map(_sqRandomSlot);
+                    if (not.indexOf(_sqRollKey(slots)) < 0) break;
+                }
+            } finally { window._ewRosterScope = scope; }
+            return slots;
+        }
+        /* THE TEAM AHEAD (2026-12-24, mondo: "popping in one at a time as i keep hitting random team. Can they not just already be
+           loaded?"): the next SQ_AHEAD random teams are rolled before the press and their bodies are built off stage
+           (three-renderer.js teamRoom.ahead), from the menu on. A press shows the first one that is built, else the first in line
+           (its members go on from where they are). A press then rolls the next. Low mode rolls on the press as before. */
+        const SQ_AHEAD = 4;
+        let _sqAheadRolls = [];
+        const _sqBodies = slots => slots.map(s => ({ race: s.race, gender: s.gender, appearance: s.appearance || null }));
+        function _sqAheadOn() { try { return !window.EW_PERF_LOW && typeof ThreeRenderer !== 'undefined' && !!ThreeRenderer.teamRoom; } catch (e) { return false; } }
+        function _sqAheadTake() {
+            _sqAheadRolls = _sqAheadRolls.filter(r => r.length === SQ_DEPLOY && !_sqGone(r).length);   // the 4v4 / 5v5 switch, the Demo switch
+            if (!_sqAheadRolls.length) return null;
+            let i = 0;
+            try { i = Math.max(0, _sqAheadRolls.findIndex(r => ThreeRenderer.teamRoom.aheadHas(_sqBodies(r)))); } catch (e) {}
+            return _sqAheadRolls.splice(i, 1)[0];
+        }
+        function _sqAheadFill(o) {
+            if (!_sqAheadOn()) return;
+            try {
+                if (!ThreeRenderer.teamRoom.prepare({ host: document.getElementById('sqRoom') })) return;
+                while (_sqAheadRolls.length < ((o && o.n) || SQ_AHEAD)) {
+                    const slots = _sqRollSlots();
+                    if (!slots.length) return;
+                    _sqAheadRolls.push(slots);
+                }
+                ThreeRenderer.teamRoom.ahead(_sqBodies([].concat(..._sqAheadRolls)), o);
+            } catch (e) { console.warn('[SQUAD] team ahead', e); }
+        }
+        /* under the title: the room + the team the desk will open on (no saved team yet: the first random one) */
+        function _sqAheadTitle() {
+            if (!_sqAheadOn()) return;
+            try {
+                const list = _sqPresets(), need = _sqNeed(), t = list.find(p => p.slots.length >= need) || list[0];
+                if (!t) { _sqAheadFill({ n: 1, all: true }); return; }
+                if (ThreeRenderer.teamRoom.prepare({ host: document.getElementById('sqRoom') })) ThreeRenderer.teamRoom.ahead(_sqBodies(_sqShownIdx(t).map(i => t.slots[i]).filter(Boolean)), { all: true });
+            } catch (e) { console.warn('[SQUAD] team ahead', e); }
         }
         window._sqRandomDrop = function () { _sqRandom = null; if (_sqFocusId === SQ_RANDOM_ID) _sqFocusId = null; };
         /* THE ARENA SIZES switch with a roll on the desk: 5v5 adds one more random unit, 4v4 drops the last one */
@@ -545,6 +593,7 @@
             const twice = short ? [] : _sqTwice(t), gone = short ? [] : _sqGoneBlock(t), locked = short || twice.length > 0 || gone.length > 0;   // ONE OF EACH (+ HOMOSAPIEN OUT)
             const when = t.lastUsed ? new Date(t.lastUsed) : null;
             const at = presets.findIndex(p => p.id === t.id);
+            document.querySelectorAll('#sqBody .sq-arrow').forEach(b => { b.disabled = presets.length < 2; });   // a roll beside the one saved team: the arrows come alive
             /* NO RANDOM STAMP (2026-11-07, mondo: "I also want to get rid of the random stamp"): a rolled team wears no stamp on
                the plate; its bottom line still says it is not saved. The NEW stamp on a team just forged stays. */
             plate.className = ['sq-plate', locked ? 'is-locked' : '', (t.id === _sqNewId && !rnd) ? 'is-new' : ''].filter(Boolean).join(' ');
@@ -1486,8 +1535,14 @@
             if (!window._menuSceneEnter(true)) return;
             _titleMenuT0 = performance.now();
             /* the walker's rig + the animation libraries every body moves on: they used to be parsed over the menu a second
-               after ENTER (its worst hitches). Asked for while the menu's gate is open, so the bar and ENTER count them too */
-            try { window._hqWarmArrival({ avatarOnly: true }); } catch (e) {}
+               after ENTER (its worst hitches). Asked for while the menu's gate is open, so the bar and ENTER count them too.
+               Both read the profile, whose script lands a moment after this one */
+            const t0 = performance.now();
+            (function ask() {
+                if (!window.ProfileSystem && performance.now() - t0 < 3000) { setTimeout(ask, 30); return; }
+                try { window._hqWarmArrival({ avatarOnly: true }); } catch (e) {}
+                _sqAheadTitle();   // THE TEAM AHEAD: Select Your Team's room and the team that will stand in it
+            })();
         };
         window._titleReady = function () {
             if (_titleReadyLatch) return true;
@@ -1905,7 +1960,7 @@
                     const wanted = (typeof window._menuSceneEnabled === 'function') ? !!window._menuSceneEnabled() : !!men;
                     ready = M ? !!M.revealed : !wanted;   // THE GATE (2026-09-20): the scene is on screen complete — its door, frame, car and sky landed — before the building's rig starts
                 } catch (e) { ready = true; }
-                if (ready || performance.now() - t0 > 8000) { try { window._hqWarmArrival({ avatarOnly: true }); } catch (e) {} _spellFilesWarm(); return; }   // THE MODEL QUEUE (2026-09-20): the menu warms the WALKER'S RIG only — the room's 300 MB of props buried the menu's own door leaf
+                if (ready || performance.now() - t0 > 8000) { try { window._hqWarmArrival({ avatarOnly: true }); } catch (e) {} _sqAheadFill(); _spellFilesWarm(); return; }   // THE MODEL QUEUE (2026-09-20): the menu warms the WALKER'S RIG only — the room's 300 MB of props buried the menu's own door leaf
                 _hqWarmSoonT = setTimeout(tick, 500);
             };
             _hqWarmSoonT = setTimeout(tick, 1200);
