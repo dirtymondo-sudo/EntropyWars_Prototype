@@ -32414,7 +32414,7 @@ const ThreeRenderer = (function () {
                 var act = !!(owner && blitzUnit && blitzUnit.id === owner.id);
                 if (dpo.el.classList.contains('tp-active') !== act) dpo.el.classList.toggle('tp-active', act);
                 /* aimed at (the armed confirm target on its tile) = full strength, like _syncTargetedPlateClass */
-                var pt = state.pendingTarget;
+                var pt = typeof window._ewAimNow === 'function' ? window._ewAimNow() : state.pendingTarget;
                 var tgt = !!(pt && pt.x === body.x && pt.y === body.y);
                 if (dpo.el.classList.contains('tp-targeted') !== tgt) dpo.el.classList.toggle('tp-targeted', tgt);
             }
@@ -37782,7 +37782,7 @@ const ThreeRenderer = (function () {
         var ids = {};
         if (state._enemyActionTargetId != null) ids[state._enemyActionTargetId] = 1;
         if (state.selectedUnitId != null) ids[state.selectedUnitId] = 1;
-        var pt = state.pendingTarget;
+        var pt = typeof window._ewAimNow === 'function' ? window._ewAimNow() : state.pendingTarget;   // THE ONE AIM: a hovered row lights its own unit's plate
         if (pt && typeof unitAt === 'function') {
             var ptu = (pt.z !== undefined && pt.z !== null ? unitAt(pt.x, pt.y, pt.z) : null)
                 || unitAt(pt.x, pt.y);
@@ -72081,6 +72081,7 @@ const ThreeRenderer = (function () {
        canvas mousemove handler AND from renderFrame whenever the camera pose
        changes under a stationary mouse. */
     function _resolveHoverAt(clientX, clientY) {
+        if (_stillPickAt(clientX, clientY)) return;   // THE STILL CLICK
         var unitHit = ThreeCamera.screenToUnit(clientX, clientY, canvas, unitGroup);
         /* THE REAL-LOOKING COPY: a decoy under the pointer lights up like a unit (hover ring, full-strength plate) */
         var _decoyHit = (!unitHit && _decoyEntries.size) ? ThreeCamera.screenToUnit(clientX, clientY, canvas, { children: _decoyGroups() }) : null;
@@ -72223,7 +72224,30 @@ const ThreeRenderer = (function () {
        click handler so the third-person shooter reticle (which fires while the
        pointer is LOCKED and the event's clientX/Y are frozen) can run the
        exact same unit-sprite / tower-cube / tile resolution the mouse uses. */
+    /* THE STILL CLICK (mondo 2026-12-24: "i had to press on reptilian like 3 times for it to confirm"): a pick made on the
+       board swings the camera onto that target, so a second click with the mouse at rest met whatever had slid under it.
+       While the pointer has not left the spot the pick was clicked at, the pick is what it names: the click confirms it,
+       the hover leaves it alone. */
+    var _stillPick = null, STILL_PX = 4;
+    function _stillPickAt(clientX, clientY) {
+        var p = _stillPick;
+        if (!p) return null;
+        if (typeof state === 'undefined' || !state || state.pendingTarget !== p.pt || state.actionMode !== p.mode || document.pointerLockElement
+            || Math.abs(clientX - p.x) > STILL_PX || Math.abs(clientY - p.y) > STILL_PX) { _stillPick = null; return null; }
+        return p.pt;
+    }
     function _screenClick(clientX, clientY) {
+        var pt = _stillPickAt(clientX, clientY);
+        if (pt && !state._actionExecuting && typeof window.selectTargetFromMenu === 'function') {
+            _stillPick = null;
+            window.selectTargetFromMenu(pt.x, pt.y, pt.z);
+            return;
+        }
+        _screenClickBoard(clientX, clientY);
+        _stillPick = (typeof state !== 'undefined' && state && state.pendingTarget && !state.pendingTarget.viaHover && !state.pendingTarget.selfCast
+            && !document.pointerLockElement) ? { x: clientX, y: clientY, pt: state.pendingTarget, mode: state.actionMode } : null;
+    }
+    function _screenClickBoard(clientX, clientY) {
         if (!canvas) return;
         var tx, ty;
         var unitHit = _boardPickBody(ThreeCamera.screenToUnit(clientX, clientY, canvas, unitGroup), clientX, clientY);

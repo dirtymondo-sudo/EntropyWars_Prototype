@@ -15863,8 +15863,13 @@
                 }
                 return null;
             }
-            const pt = state.pendingTarget;
+            /* THE ONE AIM: a hovered target (battle.js _ewAimHover) forecasts before the ✓ pick, like its arrows do */
+            const pt = (typeof window._ewAimNow === 'function') ? window._ewAimNow() : state.pendingTarget;
             if (!pt || state._actionExecuting || state.devAutoSim) return null;
+            if (pt !== state.pendingTarget && typeof window._ewTossFresh === 'function') return window._ewTossFresh(getSelectedUnit(), () => _aimDamagePreview(pt));
+            return _aimDamagePreview(pt);
+        }
+        function _aimDamagePreview(pt) {
             const mode = pt.mode || state.actionMode;
             if (mode !== 'attack' && mode !== 'spell' && mode !== 'item') return null;
             const attacker = typeof getSelectedUnit === 'function' ? getSelectedUnit() : null;
@@ -15886,7 +15891,8 @@
                 _pvSide = ((typeof window._ewItemLike === 'function' ? window._ewItemLike(_pvItem, 'healPotion') : _pvItem === 'healPotion') || (typeof window._ewItemLike === 'function' ? window._ewItemLike(_pvItem, 'manaPotion') : _pvItem === 'manaPotion')) ? 'ally'
                     : ((typeof ITEM_RULES !== 'undefined' && ITEM_RULES[_pvItem]?.baneType) ? 'enemy' : 'any');
             }
-            const target = (typeof resolveUnitInColumn === 'function')
+            const _tossU = (mode === 'spell' && typeof window._tossHeld === 'function') ? window._tossHeld(attacker) : null;   // a held toss hits the body it holds
+            const target = _tossU ? _tossU : (typeof resolveUnitInColumn === 'function')
                 ? resolveUnitInColumn(attacker, pt.x, pt.y, pt.z, { side: _pvSide })
                 : ((pt.z !== undefined && pt.z !== null)
                     ? (unitAt(pt.x, pt.y, pt.z) || unitAt(pt.x, pt.y))
@@ -15912,7 +15918,7 @@
                 if (!spell) return null;
             }
             const key = [attacker.id, target.id, mode, (spell && spell.name) || itemKey || '',
-                target.hp, target.shield || 0, attacker.x, attacker.y, attacker.z ?? 0].join('|');
+                target.hp, target.shield || 0, attacker.x, attacker.y, attacker.z ?? 0, pt.x, pt.y, _tossU ? _tossU.id : ''].join('|');
             if (key === _dmgPreviewCacheKey) return _dmgPreviewCacheVal;
             let val = null;
             if (itemKey) {
@@ -15930,7 +15936,7 @@
                 /* a MOVE→ATK / MOVE→CAST pick forecasts from the tile its step lands on (battle.js approachCastFrom) —
                    read from where the unit stood, the hits landed 10-35% above it (PvP playtest 2026-10-23) */
                 const _pvFrom = (mode !== 'item' && typeof approachCastFrom === 'function') ? approachCastFrom(attacker, pt.x, pt.y, pt.z) : null;
-                val = _forecastPreviewVal(attacker, target, spell, _pvFrom);
+                val = _forecastPreviewVal(attacker, target, spell, _pvFrom, _tossU ? { x: pt.x, y: pt.y } : null);
             }
             _dmgPreviewCacheKey = key;
             _dmgPreviewCacheVal = val;
@@ -16026,7 +16032,7 @@
                         const tool = (state.pendingTarget && state.pendingTarget.tool) || state.selectedTool;
                         if (mode === 'spell') spell = _manaSpellOf(caster, tool);
                         else if (_isManaPotion(tool)) itemKey = tool;
-                        const pt = state.pendingTarget;
+                        const pt = (typeof window._ewAimNow === 'function') ? window._ewAimNow() : state.pendingTarget;
                         target = null;
                         if (pt && pt.x != null) {
                             const side = itemKey ? 'ally' : 'enemy';

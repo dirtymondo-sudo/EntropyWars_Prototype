@@ -19763,6 +19763,39 @@
             state._spellPick1 = null;
             if (typeof markDirty === 'function') markDirty('hud', 'board');
         }
+        /* THE ONE AIM (2026-12-24, mondo: "the preview shows me walking over to the reptilian and attacking him, but the
+           attack arrow preview still shows me striking the superhero ... i had to press on reptilian like 3 times"): the
+           toss spells (Horn Toss, `throwAnyDirection`) hold their victim in state._spellPick1 and every reader (forecast,
+           walk finder, cast) takes the HELD body whatever tile is aimed at. So naming another unit must move the hold:
+           _tossHold does (nothing is spent on it), and a row / hover that only ASKS about another unit reads the game as
+           if nothing were held (_tossFresh; synchronous, the hold is always put back). */
+        function _armedToss(unit) {
+            if (!unit || state.actionMode !== 'spell' || !state.selectedTool) return null;
+            const sp = (unit.spells || []).find(s => s && s.name === state.selectedTool)
+                || (unit._raceAbilities || []).find(s => s && s.name === state.selectedTool);
+            return (sp && sp.throwAnyDirection && sp.kind === 'displacement') ? sp : null;
+        }
+        /* the body the armed toss holds, or null */
+        function _tossHeld(unit) {
+            const sp = _armedToss(unit);
+            return sp ? _twoClickPick(sp) : null;
+        }
+        function _tossFresh(unit, fn) {
+            const prev = _tossHeld(unit) ? state._spellPick1 : null;
+            if (!prev) return fn();
+            state._spellPick1 = null;
+            try { return fn(); } finally { state._spellPick1 = prev; }
+        }
+        function _tossHold(unit, spell, body) {
+            state._spellPick1 = { id: body.id, spellId: spell.id, x: body.x, y: body.y };
+            state.pendingTarget = null;
+            showFloatingTextForUnit(body, `① ${spell.name.toUpperCase()}`, 'buff', { durationMs: 900 });
+            addLog(`${_ctSp(spell.name)}: ${_ctName(body)} is caught.`, unit.player);
+            if (window._ewHlCache) { window._ewHlCache = { key: '', map: new Map(), zMap: new Map() }; }
+            markDirty('board', 'hud');
+        }
+        window._tossHeld = _tossHeld;
+        window._ewTossFresh = _tossFresh;
         window._twoClickPick = _twoClickPick;
         window._twoClickTeams = _twoClickTeams;
         window.clearSpellPick = clearSpellPick;
@@ -54703,6 +54736,9 @@
         window._selfCastNoWalk = _selfCastNoWalk;
         window._selfPoolWalkIn = _selfPoolWalkIn;
         function findSpellApproachTile(unit, spell, tx, ty, tz) {
+            /* THE ONE AIM: a held toss walks into reach of the body it holds, whichever way it is then thrown */
+            const _tossPk = (spell && spell.throwAnyDirection) ? _twoClickPick(spell) : null;
+            if (_tossPk) { tx = _tossPk.x; ty = _tossPk.y; tz = _tossPk.z; }
             if (_spellNeverApproaches(unit, spell)) return null;
             const _poolRow = isSpellSelfCast(spell) && _selfPoolSpell(spell);   // THE WALK-IN SELF CAST
             if (isSpellSelfCast(spell) && !_poolRow) return null;
@@ -54879,6 +54915,12 @@
             } else {
                 state.actionMenuView = (viewBefore === 'spells' || viewBefore === 'spellTargets') ? viewBefore
                     : (spell.kind === 'teleport' ? 'spells' : 'spellTargets');
+                /* THE ONE AIM: a fresh hold is aimed straight back at once (✓ + CONFIRM + its arrows); a tile beside it re-aims it */
+                const _tossPk = spell.throwAnyDirection ? _twoClickPick(spell) : null;
+                if (_tossPk) {
+                    state.pendingTarget = { x: _tossPk.x, y: _tossPk.y, z: _tossPk.z, mode: 'spell', tool: spell.name, viaHover: false };
+                    updateAoePreview(_tossPk.x, _tossPk.y);
+                }
             }
             if (window._ewHlCache) { window._ewHlCache = { key: '', map: new Map(), zMap: new Map() }; }
             markDirty('board', 'hud', 'selectedUnit');
@@ -54933,6 +54975,7 @@
 
         function _moveThenCast(unit, approach, spellName, tx, ty, tz) {
             const _viewBefore = state.actionMenuView;
+            const _tossPk0 = _tossHeld(unit) ? state._spellPick1 : null;   // THE ONE AIM: the step forgets the held pick, the throw needs it
             _clearSpellApproachPreview();
             state._enemyActionTargetId = null;
             state._actionExecuting = true;
@@ -54966,6 +55009,7 @@
                 // run the cast, clear the executing flag on no-op, else arm the
                 // shared watchdog so a stuck flag can't freeze the turn.
                 let result;
+                if (_tossPk0) state._spellPick1 = _tossPk0;
                 try {
                     result = doSpell(unit, tx, ty, tz);
                 } catch (e) {
@@ -55321,6 +55365,15 @@
            MOVE→ATK / MOVE→CAST row in the list (✓, CONFIRM, the forecast from the tile the step lands on, the walk
            arrow); the next click on it, CONFIRM or ENTER walks and acts (selectTargetFromMenu). Returns true when the
            click was such a pick or its confirm. */
+        /* a body a cast may walk to: an enemy, or (a heal, a shield, any cast that takes allies) an ally it would do something for.
+           The list has always offered those allies; the board's hover, its click and the pick's walk arrow were enemy only. */
+        function _approachAimOk(unit, spell, body) {
+            if (!body || body.dead) return false;
+            if (!sidesAllied(body.player, unit.player)) return true;
+            const km = _kindMeta(spell);
+            const helps = !!km.allyOnly || (km.tileTargeted ? spellTileTeam(spell) === 'ally' : true);   // or either side's (Botox)
+            return !km.offensive && helps && body.id !== unit.id && spellTargetUsableOn(unit, spell, body);
+        }
         function _boardApproachPick(actingUnit, x, y, z, clickedUnit) {
             if (!actingUnit) return false;
             let tz;
@@ -55329,10 +55382,10 @@
                 if (!row) return false;
                 tz = row.unit ? row.unit.z : undefined;
             } else if (state.actionMode === 'spell') {
-                if (!clickedUnit || clickedUnit.dead || sidesAllied(clickedUnit.player, actingUnit.player)) return false;
+                if (!clickedUnit || clickedUnit.dead) return false;
                 const spell = (actingUnit.spells || []).find(s => s.name === state.selectedTool)
                     || (actingUnit._raceAbilities || []).find(s => s.name === state.selectedTool);
-                if (!spell || _selfCastNoWalk(spell)) return false;
+                if (!spell || _selfCastNoWalk(spell) || !_approachAimOk(actingUnit, spell, clickedUnit)) return false;
                 if (unitSpellsBlocked(actingUnit)) return false;
                 if (typeof unitMeetsSpellTierReq === 'function' && !unitMeetsSpellTierReq(actingUnit, spell)) return false;
                 if ((actingUnit.mp || 0) < getSpellMpCostFor(actingUnit, spell)) return false;
@@ -55376,6 +55429,7 @@
                 _skyThrowLandingClick(actingUnit, x, y);
                 return true;
             }
+            if (_tossBoardPick(actingUnit, x, y, clickedUnit)) return true;   // THE ONE AIM
             if (_boardBodyPick(actingUnit, x, y, clickedUnit) || _groundAimPick(actingUnit, x, y)) return true;   // THE BODY IS THE PICK / THE TILE IS THE GROUND (host and guest alike)
             const mode = state.actionMode;
             if (mode === 'attack') {
@@ -55480,12 +55534,69 @@
             return { x: L.x, y: L.y, z: L.z, verb: a._viaSpell ? a._viaSpell.name : a._jump ? 'Jump' : 'Move' };
         }
         window.approachCastFrom = approachCastFrom;
-        window._ewApproachRowHover = function (x, y) {
+        /* THE ONE AIM: a hovered target (a list row, or a unit under the pointer that is a walk away) paints everything a
+           pick of it would paint: footprint, badges, the green !, the strike arrow and its walk. window._ewHoverAim names
+           it, so the HP-bar forecast and the lit plate (ui.js getPendingDamagePreview, three-renderer) follow the same
+           unit. Leaving it puts the ✓ pick back whole. One painter, so no part of the board can stay on the last target. */
+        function _aimHoverPaint(unit, x, y, z, src) {
+            window._ewHoverAim = { unitId: unit.id, mode: state.actionMode, tool: state.selectedTool, x, y, z, src: src || 'row' };
+            _tossFresh(unit, () => {
+                _clearSpellApproachPreview();
+                if (state.actionMode === 'attack') window._ewAttackAimArrow(x, y, z);
+                else window._ewSpellAimHover(x, y, z);
+                _paintApproachPick(unit, x, y, z);
+            });
+        }
+        function _aimHoverBack(unit) {
+            window._ewHoverAim = null;
+            if (state._actionExecuting) return;
+            _paintApproachPick(unit, null);
+            if (!state.pendingTarget || state.pendingTarget.x == null) clearAoePreview();
+        }
+        window._ewAimHover = function (x, y, z) {
             const u = getSelectedUnit();
             if (!u) return;
-            if (x == null) { _paintApproachPick(u, null); return; }
-            _paintApproachPick(u, x, y);
+            if (x == null) { _aimHoverBack(u); return; }
+            const held = _tossHeld(u);
+            if (held && held.x === x && held.y === y && (z == null || held.z === z)) { _aimHoverBack(u); return; }   // the held row reads the throw as it is aimed
+            _aimHoverPaint(u, x, y, z, 'row');
         };
+        /* what is aimed at right now: the hovered target, else the pick (viewer-local) */
+        window._ewAimNow = function () {
+            const h = window._ewHoverAim;
+            if (h && !state._actionExecuting && h.mode && h.mode === state.actionMode && h.tool === state.selectedTool && h.unitId === state.selectedUnitId) return h;
+            return state.pendingTarget;
+        };
+        /* the pointer over a tile with no confirm: the enemy a walk away is previewed as a hovered target, anything else
+           shows the ✓ pick again */
+        function _boardApproachHover(unit, x, y) {
+            _hoverPickDrop();
+            const shown = _tossFresh(unit, () => state.actionMode === 'attack' ? _attackApproachHoverPreview(unit, x, y) : _spellApproachHoverPreview(unit, x, y));
+            if (!shown) { _aimHoverBack(unit); return false; }
+            const b = (window._ewHoverBodyId != null && (state.units || []).find(u => u.id === window._ewHoverBodyId && u.x === x && u.y === y)) || unitAt(x, y);
+            _aimHoverPaint(unit, x, y, b ? b.z : undefined, 'board');
+            return true;
+        }
+        /* THE PICK OUTLIVES THE HOVER: a ✓ pick (a row, a click) the pointer crossed other targets with comes back when it
+           leaves them. It used to be thrown away, CONFIRM with it, and the target had to be picked again. */
+        let _standingPick = null;
+        function _standingPickNote() {
+            const cur = state.pendingTarget;
+            if (cur && cur.viaHover) return;   // hover to hover: the pick underneath stands
+            _standingPick = (cur && !cur.selfCast) ? { pt: cur, unitId: state.selectedUnitId, mode: state.actionMode, tool: state.selectedTool,
+                held: state._spellPick1 ? state._spellPick1.id : null } : null;
+        }
+        /* let go of a hover pick; true when one was dropped (the ✓ pick is back if it still stands) */
+        function _hoverPickDrop() {
+            if (!state.pendingTarget || !state.pendingTarget.viaHover) return false;
+            const s = _standingPick;
+            _standingPick = null;
+            const ok = s && s.unitId === state.selectedUnitId && s.mode === state.actionMode && s.tool === state.selectedTool
+                && s.held === (state._spellPick1 ? state._spellPick1.id : null) && !state._actionExecuting;
+            state.pendingTarget = ok ? s.pt : null;
+            _hudPickNow();
+            return true;
+        }
         /* the line a target-list click off the list gets (it read "Target is no longer valid." for an enemy that never
            was in reach — PvP playtest 2026-10-23) */
         function _outOfReachLine(actingUnit, clickedUnit) {
@@ -55877,13 +55988,13 @@
 
         // Hologram + bent arrow showing where the spell will knock/pull the target.
         /* Returns how many strike arrows the forecast drew (0 = the caller draws its single arrow onto the target). */
-        function _drawSpellApproachShove(spell, target, castX, castY, targetY, castYpx) {
+        function _drawSpellApproachShove(spell, target, castX, castY, targetY, castYpx, aim) {
             try {
                 if (!spell || !target) return 0;
                 /* THE FORECAST (2026-10-01): the engine's own read from the cast tile — every body the cast moves */
                 const _caster = (typeof getSelectedUnit === 'function') ? getSelectedUnit() : null;
                 if (_caster && typeof window.drawForecastMoves === 'function') {
-                    const plan = forecastSpellPlan(_caster, spell, target.x, target.y, target.z,
+                    const plan = forecastSpellPlan(_caster, spell, aim ? aim.x : target.x, aim ? aim.y : target.y, aim ? undefined : target.z,
                         { castFrom: (castX !== _caster.x || castY !== _caster.y) ? { x: castX, y: castY } : null });
                     if (plan.handled) {
                         window.drawForecastMoves(plan, _caster, 'spellApproachShove');
@@ -56271,6 +56382,10 @@
         window.moveRouteWps = moveRouteWps;
 
         function _drawSpellApproachPreview(unit, approach, tx, ty) {
+            /* THE ONE AIM: a held toss strikes the body it holds; the aimed tile is only the way it flies */
+            const _tossPk = _tossHeld(unit);
+            const _aim = (_tossPk && (_tossPk.x !== tx || _tossPk.y !== ty)) ? { x: tx, y: ty } : null;
+            if (_tossPk) { tx = _tossPk.x; ty = _tossPk.y; }
             try {
                 if (typeof ThreeRenderer === 'undefined' || !ThreeRenderer.isActive()) return;
                 ThreeRenderer.clearArrows3D();
@@ -56290,7 +56405,7 @@
                 // caster's own tile, so there's no move arrow/ghost, just aim the target.
                 if (approach._heightApproach) {
                     ThreeRenderer.setOverlay('spellApproachTarget', _spellApproachAoeTiles(_spell, unit, unit.x, unit.y, tx, ty), 0xff3333, 0.5);
-                    if (!_drawSpellApproachShove(_spell, _target, unit.x, unit.y, targetY, actingY))
+                    if (!_drawSpellApproachShove(_spell, _target, unit.x, unit.y, targetY, actingY, _aim))
                         ThreeRenderer.drawArrow3D(unit.x, unit.y, tx, ty, 0xff3333, false, actingY, targetY, { arc: 0.35, flow: true });
                     state._spellApproachActive = true;
                     return;
@@ -56359,7 +56474,7 @@
                         motion: { wps: _mw, kind: _airApp ? 'fly' : 'walk', castSpell: _spell || null, faceTo: { x: tx, y: ty } } });
                 }
                 ThreeRenderer.setOverlay('spellApproachTarget', _spellApproachAoeTiles(_spell, unit, castX, castY, tx, ty), 0xff3333, 0.5);
-                if (!_drawSpellApproachShove(_spell, _target, castX, castY, targetY, castYpx))
+                if (!_drawSpellApproachShove(_spell, _target, castX, castY, targetY, castYpx, _aim))
                     ThreeRenderer.drawArrow3D(castX, castY, tx, ty, 0xff3333, false, castYpx, targetY, { arc: 0.35, flow: true });
                 state._spellApproachActive = true;
             } catch (e) { /* preview is cosmetic — never let it break hover */ }
@@ -56370,12 +56485,12 @@
         // move probe only recomputes when the cursor changes tiles.
         function _spellApproachHoverPreview(unit, x, y) {
             if (!unit || state.actionMode !== 'spell') { _clearSpellApproachPreview(); return false; }
-            const enemy = unitAt(x, y);
-            if (!enemy || enemy.dead || sidesAllied(enemy.player, unit.player)) { _clearSpellApproachPreview(); return false; }
+            const _tossPk = _tossHeld(unit);   // THE ONE AIM: a held toss walks to the body it holds
+            const enemy = _tossPk || unitAt(x, y);
             const spell = (unit.spells || []).find(s => s.name === state.selectedTool)
                 || (unit._raceAbilities || []).find(s => s.name === state.selectedTool);
-            if (!spell || _selfCastNoWalk(spell)) { _clearSpellApproachPreview(); return false; }
-            const k = x + ',' + y + '|' + state.selectedTool;
+            if (!spell || _selfCastNoWalk(spell) || !_approachAimOk(unit, spell, enemy)) { _clearSpellApproachPreview(); return false; }
+            const k = x + ',' + y + '|' + state.selectedTool + (_tossPk ? '|' + _tossPk.id : '');
             if (state._spellApproachKey === k) return !!state._spellApproachTile;
             state._spellApproachKey = k;
             state._spellApproachTile = null;
@@ -73346,6 +73461,7 @@
 
         function setTool(mode, toolName) {
             if (state.activePlayer === state.aiPlayer) return;
+            window._ewHoverAim = null;
             playSfx('uiConfirm');
             state._enemyActionTargetId = null;
             const unit = getSelectedUnit();
@@ -73454,6 +73570,7 @@
                                the other — or a stale board-click z sent the cast "out of range" (playtest 2026-10-21) */
                             state.pendingTarget = { x: targets[0].x, y: targets[0].y, z: targets[0].unit ? targets[0].unit.z : undefined, mode: 'spell', tool: toolName, viaHover: false };
                             updateAoePreview(targets[0].x, targets[0].y);
+                            _paintApproachPick(unit, targets[0].x, targets[0].y, targets[0].unit ? targets[0].unit.z : undefined);   // a first row a walk away shows its walk
                             // enemy targeting → third person from the caster
                             _tpsTargetShot(unit, targets[0].unit || targets[0]);
                         }
@@ -74434,6 +74551,8 @@
             try { window.dispatchEvent(new Event('ew-state-change-now')); } catch (e) {}
         }
         function _mtcReachesPick(unit, spell, x, y, z) {
+            const _tossPk = (spell && spell.throwAnyDirection) ? _twoClickPick(spell) : null;
+            if (_tossPk) return !spellAimProblemOn(unit, spell, _tossPk);   // THE ONE AIM: the held body, not the tile it is thrown toward
             /* THE WALK-IN SELF CAST: the caster's own tile is the plain cast; an enemy is in reach when the pool holds it */
             if (isSpellSelfCast(spell) && _selfPoolSpell(spell)) {
                 if (x === unit.x && y === unit.y) return true;
@@ -74444,7 +74563,8 @@
                 return !spellAimProblemOn(unit, spell, body);
             return typeof getSpellRangeTiles === 'function' && getSpellRangeTiles(unit, spell).some(t => t.x === x && t.y === y);
         }
-        function selectTargetFromMenu(x, y, z) {
+        /* opts.row = the caller NAMES this unit (a list row, a click on its body), never a tile to throw the held one toward */
+        function selectTargetFromMenu(x, y, z, opts) {
             const unit = getSelectedUnit();
             if (!unit) return;
             if (state._actionExecuting) {
@@ -74460,6 +74580,20 @@
                 resetBoardCamera(true);
                 renderBattleSelectionUI({ includeBoard: false });
                 return;
+            }
+
+            window._ewHoverAim = null;
+            /* THE ONE AIM: naming a unit with a toss armed HOLDS that unit, whoever was held before; the pick is then the
+               way it is thrown (straight back until a tile beside it is clicked) and the next press on it throws, after its
+               walk when it is a step away. */
+            const _toss = _armedToss(unit);
+            if (_toss) {
+                const _held = _twoClickPick(_toss);
+                const _named = (!_held || (opts && opts.row)) ? (((z !== undefined && z !== null) && unitAt(x, y, z)) || unitAt(x, y)) : null;
+                if (_named && !_named.dead && isEnemyUnit(_named, unit)) {
+                    if (!_held || _held.id !== _named.id) _tossHold(unit, _toss, _named);
+                    else if (state.pendingTarget && !state.pendingTarget.viaHover) { x = state.pendingTarget.x; y = state.pendingTarget.y; z = state.pendingTarget.z; }
+                }
             }
 
             /* z (optional) is the picked TARGET's elevation. It must ride along
@@ -74546,6 +74680,7 @@
 
             state.pendingTarget = { x, y, z, mode: state.actionMode, tool: state.selectedTool, viaHover: false };
             playSfx('uiCursorFocus');
+            _clearSpellApproachPreview();   // the last pick's walk comes down whole
             updateAoePreview(x, y);
             _paintApproachPick(unit, x, y, z);   // THE MOVE→ATK ROWS: a pick one step out of reach shows its walk
             // picking a target from the submenu swings the caster's TPS view
@@ -74557,6 +74692,8 @@
             // looked up.
             if (state.actionMode === 'spell' && state._quickAoePlace === state.selectedTool) {
                 state._quickAoeStage = 'place';   // THE CONFIRM FIRST: a quick-menu AoE stays on the tactical view
+            } else if (_toss && _twoClickPick(_toss)) {
+                /* THE DROP PICK frames the ring round the held body (_dropPickCamCheck) */
             } else if (state.actionMode === 'attack' || state.actionMode === 'spell'
                 || state.actionMode === 'item' || state.actionMode === 'combo') {
                 const _mu = getSelectedUnit();
@@ -74576,12 +74713,15 @@
             const len = state._spellCycleTargets.length;
             state._spellCycleIndex = ((state._spellCycleIndex || 0) + direction + len) % len;
             const t = state._spellCycleTargets[state._spellCycleIndex];
+            if (t && _tossHeld(getSelectedUnit())) { selectTargetFromMenu(t.x, t.y, t.unit ? t.unit.z : undefined, { row: true }); return; }   // THE ONE AIM
             if (t) {
+                window._ewHoverAim = null;
                 state.pendingTarget = { x: t.x, y: t.y, z: t.unit ? t.unit.z : undefined };
                 updateAoePreview(t.x, t.y);
                 // the camera swings with each cycled target — still the
                 // caster's over-the-shoulder view, now looking at THIS enemy
                 const _cu = getSelectedUnit();
+                _paintApproachPick(_cu, t.x, t.y, t.unit ? t.unit.z : undefined);
                 if (_cu) _tpsTargetShot(_cu, t.unit || t);
                 scheduleBoardRender();
                 _hudPickNow();
@@ -75158,15 +75298,23 @@
                         /* THE TOSS'S DIRECTION HOVER (forced-movement playtest 2026-11-07 C1: "no landing or path is drawn
                            while hovering a direction"): after the victim pick a tile beside it is a legal aim, as the click
                            already allows (clickTile), so the hover picks it too and the forecast draws the throw that way */
-                        if (spell && spell.throwAnyDirection && _twoClickPick(spell)
-                            && getSpellRangeTiles(unit, spell).some(t => t.x === x && t.y === y)) validTargets = validTargets.concat([{ x, y }]);
+                        // THE ONE AIM: any other enemy is a hovered target of its own, never a way to throw the held one
+                        if (spell && spell.throwAnyDirection && _twoClickPick(spell)) {
+                            validTargets = getSpellRangeTiles(unit, spell);
+                            const _tb = unitAt(x, y);
+                            if (_tb && !validTargets.some(t => t.x === x && t.y === y)
+                                && _tossFresh(unit, () => _getSpellValidTargets(unit, spell)).some(t => t.unit && t.unit.id === _tb.id)) {
+                                _hoverPickDrop();
+                                _aimHoverPaint(unit, x, y, _tb.z, 'board');
+                                return false;
+                            }
+                        }
                     }
                     const isValidTarget = validTargets.some(t => t.x === x && t.y === y);
                     if (!isValidTarget) {
                         // Out of range → show the "move into range then act" arrow.
                         // (Each preview helper no-ops outside its own action mode.)
-                        if (state.actionMode === 'attack') _attackApproachHoverPreview(unit, x, y);
-                        else _spellApproachHoverPreview(unit, x, y);
+                        _boardApproachHover(unit, x, y);
                         return false;
                     }
                 }
@@ -75209,15 +75357,14 @@
                             const inRange = rangeTiles.some(t => t.x === x && t.y === y);
                             if (!inRange) {
 
-                                clearAoePreview();
-                                _spellApproachHoverPreview(unit, x, y);
+                                _boardApproachHover(unit, x, y);
                                 return false;
                             }
                         }
                         // Wrong-team occupant → no confirm target on hover.
                         if (!_spellTargetTeamOk(unit, spell, x, y, state._hoverZ)) {
-                            clearAoePreview();
-                            _clearSpellApproachPreview();   // the wipe took its arrow + ghost: forget it so the way back redraws (THE WAY BACK IN)
+                            _hoverPickDrop();
+                            _aimHoverBack(unit);
                             return false;
                         }
                     }
@@ -75229,8 +75376,8 @@
             if (state.actionMode === 'item' && !_stHoverGrab) {
                 const _itmUnit = getSelectedUnit();
                 if (_itmUnit && !_itemTargetTeamOk(_itmUnit, state.selectedTool, x, y, state._hoverZ)) {
-                    clearAoePreview();
-                    _clearSpellApproachPreview();
+                    _hoverPickDrop();
+                    _aimHoverBack(_itmUnit);
                     return false;
                 }
             }
@@ -75245,9 +75392,8 @@
                 const _hvU = getSelectedUnit();
                 const _hvB = _hvU ? _hoverAimBody(_hvU, x, y) : undefined;
                 if (_hvB === null) {
-                    clearAoePreview();
-                    _clearSpellApproachPreview();
-                    if (state.pendingTarget && state.pendingTarget.viaHover) state.pendingTarget = null;
+                    _hoverPickDrop();
+                    _aimHoverBack(_hvU);
                     return false;
                 }
                 if (_hvB) _hvZ = _hvB.z;
@@ -75265,8 +75411,11 @@
                 || _hoverPickLeft;
             if (changed) {
                 _hoverPickLeft = false;
+                _standingPickNote();
+                window._ewHoverAim = null;
                 state.pendingTarget = next;
                 updateAoePreview(x, y);
+                if (_tossHeld(getSelectedUnit())) _paintApproachPick(getSelectedUnit(), x, y);   // THE ONE AIM: a held body a walk away shows the walk whichever way it is thrown
             }
             if (_stHoverGrab && changed) {
                 /* Valid drop tile → hologram the victim at the landing spot +
@@ -75284,8 +75433,15 @@
             if (state._skyThrowDestKey) _clearSkyThrowDestPreview();
             if (state.actionMode === 'build' && _buildGhostKey) _clearBuildHoverPreview();
             const current = state.pendingTarget;
+            const _off = x != null && y != null;   // the pointer left the board; without a tile = the aim is being torn down
+            if (!_off) { _standingPick = null; window._ewHoverAim = null; }
+            else if (window._ewHoverAim && window._ewHoverAim.src === 'board') _aimHoverBack(getSelectedUnit());
             if (!current?.viaHover) return false;
-            if (x != null && y != null && (current.x !== x || current.y !== y)) return false;
+            if (_off && (current.x !== x || current.y !== y)) return false;
+            if (_off) {
+                _hoverPickDrop();
+                if (state.pendingTarget) { _aimHoverBack(getSelectedUnit()); return true; }
+            }
             state.pendingTarget = null;
 
             let _isSelfCast = false;
@@ -75499,6 +75655,22 @@
             return _aimRefused(actingUnit, aim.mode === 'item'
                 ? (aim.side === 'enemy' ? 'Choose an enemy target.' : 'Choose a living friendly unit.')
                 : _outOfReachLine(actingUnit, body));
+        }
+        /* THE ONE AIM: a toss's board click (host and guest alike). On the held body or a tile beside it: the way it is
+           thrown. On any other enemy of the list: that enemy is held instead. Elsewhere, with a body held, a line. */
+        function _tossBoardPick(actingUnit, x, y, clickedUnit) {
+            const spell = _armedToss(actingUnit);
+            if (!spell) return false;
+            const held = _twoClickPick(spell);
+            if (held && Math.max(Math.abs(x - held.x), Math.abs(y - held.y)) <= 1) {
+                selectTargetFromMenu(x, y, (x === held.x && y === held.y) ? held.z : undefined);
+                return true;
+            }
+            if (clickedUnit && !clickedUnit.dead && _tossFresh(actingUnit, () => _aimRowFor(actingUnit, { mode: 'spell', spell }, clickedUnit))) {
+                selectTargetFromMenu(clickedUnit.x, clickedUnit.y, clickedUnit.z, { row: true });
+                return true;
+            }
+            return held ? _aimRefused(actingUnit, `${_ctSp(spell.name)}: click a tile beside ${_ctName(held)}.`) : false;
         }
         /* THE TILE IS THE GROUND (mondo 2026-10-29: "the tile click should always mean the unit on the ground, clicking a
            flyer should require clicking on the actual flyer"): with a unit verb armed, a click on the ground of a column
@@ -75812,7 +75984,7 @@
             const needsConfirm = actionModeNeedsTargetConfirm();
             if (clickedUnit) focusUnitPanel(clickedUnit.id);
             if (needsConfirm && !(actingUnit._skyThrowGrab && state._skyThrowHighlight)
-                && (_boardBodyPick(actingUnit, x, y, clickedUnit) || _groundAimPick(actingUnit, x, y))) return;   // THE BODY IS THE PICK / THE TILE IS THE GROUND
+                && (_tossBoardPick(actingUnit, x, y, clickedUnit) || _boardBodyPick(actingUnit, x, y, clickedUnit) || _groundAimPick(actingUnit, x, y))) return;   // THE BODY IS THE PICK / THE TILE IS THE GROUND
 
             /* Sky-throw phase 2 is view-INDEPENDENT: once a target is grabbed, the
                next board click is the throw destination no matter what the action
@@ -75839,11 +76011,6 @@
                     // 🗺️ Elemental tile cast: an empty element-reactive tile in
                     // cast range is a legitimate free-aim target for an
                     // elemental damage spell (bolt the lake, torch the brush).
-                    // THE SPELL AUDIT Batch D: THE TOSS's direction click is a TILE beside the picked victim
-                    if (!isValidTarget && _etcSpell && _etcSpell.throwAnyDirection && _twoClickPick(_etcSpell)
-                        && getSpellRangeTiles(actingUnit, _etcSpell).some(t => t.x === x && t.y === y)) {
-                        isValidTarget = true;
-                    }
                     if (!isValidTarget && _etcSpell && !clickedUnit
                         && _elementalTileCastInfo(_etcSpell, x, y)
                         && getSpellRangeTiles(actingUnit, _etcSpell).some(t => t.x === x && t.y === y)) {
@@ -75854,14 +76021,11 @@
                         // Out of range, but the unit may be able to step into range
                         // and still act this turn → PICK it (its MOVE→ATK / MOVE→CAST
                         // row); the confirming click walks there, then attacks/casts.
-                        /* THE TOSS: with the victim caught, a click away from it says where the direction click goes */
-                        const _tossPk = (_etcSpell && _etcSpell.throwAnyDirection) ? _twoClickPick(_etcSpell) : null;
-                        if (!_tossPk && _boardApproachPick(actingUnit, x, y, state._clickedZ, clickedUnit)) return;
+                        if (_boardApproachPick(actingUnit, x, y, state._clickedZ, clickedUnit)) return;
 
                         // ── Stale highlight fix: clear + re-render + notify ──
                         if (window._ewHlCache) { window._ewHlCache = { key: '', map: new Map(), zMap: new Map() }; }
-                        addLog(_tossPk ? `${_ctSp(_etcSpell.name)}: click a tile beside ${_ctName(_tossPk)}.`
-                            : _outOfReachLine(actingUnit, clickedUnit), actingUnit.player);
+                        addLog(_outOfReachLine(actingUnit, clickedUnit), actingUnit.player);
                         playErrorSfx();
                         markDirty('board', 'hud');
                         renderIfDirty();
