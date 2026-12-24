@@ -35,7 +35,7 @@ module.exports = function (c) {
         pipe: (pts, y, r, key, tint, o) => { for (let i = 0; i + 1 < pts.length; i++) { const [a, b] = [pts[i], pts[i + 1]], pr = []; for (let k = 0; k <= 8; k++) { const t = -Math.PI * 2 * k / 8; pr.push([Math.cos(t) * r, y + Math.sin(t) * r]); }
             S.sweep(a[0], a[1], b[0], b[1], pr, key, tint, Object.assign({}, o)); } },
         prop: (key, X, y, Z, face, o) => { if (!c.CAT[key]) throw new Error('look: not in the catalogue: ' + key); props.push(Object.assign({ key, x: r2(X), z: r2(Z), y: r2(y), face: face || 0, noSeat: true, sunk: true, noBlock: true }, o)); },
-        lamp: (X, y, Z, l) => { props.push({ key: 'lamp_light', x: r2(X), z: r2(Z), y: r2(y), sunk: true, noBlock: true, light: { color: l[0], intensity: l[1], dist: l[2], y: 0 } }); count.lamps = (count.lamps || 0) + 1; },
+        lamp: (X, y, Z, l) => { props.push({ key: 'lamp_light', x: r2(X), z: r2(Z), y: r2(y), sunk: true, noBlock: true, light: { color: l[0], intensity: r2(l[1] * (LK.lampK || 1)), dist: l[2], y: 0 } }); count.lamps = (count.lamps || 0) + 1; },
         fall: (X, Z, face, w, y0, y1, o) => FALLS.push(Object.assign({ k: 'fall', x: r2(X), z: r2(Z), face, w, y0: r2(y0), y1: r2(y1) }, o)),
         water: (x0, y0, x1, y1, o) => { const w = x1 - x0 + 1, h = y1 - y0 + 1, hz = w >= h, a = C / 2, zc = gz(y0) + h * a, xc = gx(x0) + w * a;   // whole squares of shallow water (THE SQUARE WATER: a stream n squares wide)
             WATER.push(Object.assign({ k: 'stream', pts: hz ? [[r2(gx(x0) + a), r2(zc)], [r2(gx(x1 + 1) - a), r2(zc)]] : [[r2(xc), r2(gz(y0) + a)], [r2(xc), r2(gz(y1 + 1) - a)]], w: (hz ? h : w) * C, y: r2(hAt(x0, y0) + 0.28), depth: 0.32, bank: 0 }, o)); for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) c.WETSQ.add(K(x, y)); },
@@ -82,16 +82,18 @@ module.exports = function (c) {
         S.sweep(cx, cz, xb, zb, prof, L.wall, L.tint, { keys, jag: L.jag || undefined });
         count.tunnels = (count.tunnels || 0) + 1;
         /* the two ends */
-        [-1, 1].forEach(sd => { const i = sd < 0 ? 0 : t.n - 1, qx = t.x + t.dx * i, qy = t.y + t.dy * i, ex = hor ? (sd < 0 ? xa : xb) : cx, ez = hor ? cz : (sd < 0 ? za : zb); let up = -1, cl = 0; const flo = [];
+        [-1, 1].forEach(sd => { const i = sd < 0 ? 0 : t.n - 1, qx = t.x + t.dx * i, qy = t.y + t.dy * i, ex = hor ? (sd < 0 ? xa : xb) : cx, ez = hor ? cz : (sd < 0 ? za : zb); let up = -1, cl = 0, HW = null; const flo = [];
             for (let j = 0; j < t.w; j++) { const x = qx + t.dy * j, y = qy + t.dx * j, X = x + t.dx * sd, Y2 = y + t.dy * sd; if (!open(X, Y2)) { cl++; S.face(gcx(x) + t.dx * sd * 1.75, yf, gcz(y) + t.dy * sd * 1.75, C, cr - yf, -t.dx * sd, -t.dy * sd, L.wall, L.tint); continue; }
-                const n = cell[K(X, Y2)]; if (n && n.t.d === t.d && n.t.dx === t.dx && n.t.crown === cr && n.t.w === t.w) { flo.push(1); continue; } up = Math.max(up, topOf(X, Y2, t.dx, t.dy)); }
+                const n = cell[K(X, Y2)]; if (n && n.t.d === t.d && n.t.dx === t.dx && n.t.crown === cr && n.t.w === t.w) { flo.push(1); continue; } up = Math.max(up, topOf(X, Y2, t.dx, t.dy)); HW = HW || hallAt[K(X, Y2)]; }
+            /* the wall over a mouth is the room's it opens into (a tiled station, a concrete hall), not the tunnel's */
+            const mk = (HW && ((HW.axis === (hor ? 'x' : 'z') && HW.wallEnd) || HW.wall)) || L.wall, mt = HW && HW.wall && HW.tint != null ? HW.tint : L.tint;
             t[sd < 0 ? 'end0' : 'end1'] = up >= 0 ? 'mouth' : cl ? 'wall' : 'on';
-            if (up > cr - 0.01 && L.shape !== 'box') S0arch(t, L, ex, ez, hor, up); else if (up > cr) put(ex, cr, ez, { s: 'box', size: hor ? [0.3, r2(up - cr + 0.2), t.w * C] : [t.w * C, r2(up - cr + 0.2), 0.3], key: L.wall, tint: L.tint, uv: C }); });
+            if (up > cr - 0.01 && L.shape !== 'box') S0arch(t, mk, mt, ex - t.dx * sd * 0.14, ez - t.dy * sd * 0.14, hor, up);   /* (its face flush with the wall beside it) */ else if (up > cr) put(ex, cr, ez, { s: 'box', size: hor ? [0.3, r2(up - cr + 0.2), t.w * C] : [t.w * C, r2(up - cr + 0.2), 0.3], key: mk, tint: mt, uv: C }); });
         /* ribs, rings, frames, timber: every two squares, on the squares' lines */
         if (L.rib && t.w === 2 && t.h0 === t.yf) for (let i = 0; i <= t.n; i += 2) { if (i === 0 && t.end0 === 'wall' || i === t.n && t.end1 === 'wall' || i === t.n && t.end1 === 'on') continue; const X = cx + t.dx * i * C, Z = cz + t.dy * i * C; L.rib(S, X, t.yf, Z, hor, t, i); count.ribs = (count.ribs || 0) + 1; }
         if (L.run) L.run(S, t, cx, cz, xb, zb, hor);
     });
-    function S0arch(t, L, ex, ez, hor, up) { const y0 = t.yf - 0.05; put(ex, y0, ez, { s: 'archw', size: [t.w * C, r2(up - y0 + 0.2), 0.3], ry: hor ? 90 : 0, hole: [r2(t.w * C - 0.04), r2(t.spring - y0), 0], rise: r2(t.crown - t.spring), seg: 10, key: L.wall, tint: L.tint, uv: C }); }
+    function S0arch(t, mk, mt, ex, ez, hor, up) { const y0 = t.yf - 0.05; put(ex, y0, ez, { s: 'archw', size: [t.w * C, r2(up - y0 + 0.2), 0.3], ry: hor ? 90 : 0, hole: [r2(t.w * C - 0.04), r2(t.spring - y0), 0], rise: r2(t.crown - t.spring), seg: 10, key: mk, tint: mt, uv: C }); }
 
     /* ── THE NODES' CEILINGS ── */
     const isNode = (x, y) => open(x, y) && !hallAt[K(x, y)] && !cell[K(x, y)], used = new Set();
@@ -113,10 +115,10 @@ module.exports = function (c) {
         for (let a = 0; a < A; a++) { let run = null; const flush = () => { if (run) { wallRun(horiz, sg, run); run = null; } };
             for (let b = 0; b <= Bn; b++) { const x = horiz ? b : a, y = horiz ? a : b, dx = horiz ? 0 : sg, dy = horiz ? sg : 0; let q = null;
                 if (b < Bn && open(x, y)) { const X = x + dx, Y2 = y + dy, t = cell[K(x, y)], h = hallAt[K(x, y)], L = D(x, y);
-                    if (!open(X, Y2)) { if (!t && !(h && (h.noWall || (h.holes && h.holes.some(o => o[0] === x && o[1] === y && o[2] === dx && o[3] === dy))))) q = { x, y, n: 1, lo: hAt(x, y), hi: topOf(x, y, dx, dy), L, key: h && ((h.wallEnd && (h.axis === 'x' ? dx : dy)) ? h.wallEnd : h.wall), tint: h && h.tint, h, led: false }; }
+                    if (!open(X, Y2)) { if (!t && !(h && (h.noWall || (h.holes && h.holes.some(o => o[0] === x && o[1] === y && o[2] === dx && o[3] === dy))))) q = { x, y, n: 1, lo: hAt(x, y), hi: topOf(x, y, dx, dy) + (h && h.jag ? 2.2 : 0), L, key: h && ((h.wallEnd && (h.axis === 'x' ? dx : dy)) ? h.wallEnd : h.wall), tint: h && h.tint, h, led: false }; }
                     else if (LV[Y2][X] > LV[y][x] + 0.1) q = { x, y, n: 1, lo: hAt(x, y), hi: hAt(X, Y2) - 0.02, L, key: h && h.wall, tint: h && h.tint, led: true }; }
                 if (run && q && q.lo === run.lo && q.hi === run.hi && q.L === run.L && q.led === run.led && q.h === run.h && plotOf(q.x, q.y) === plotOf(run.x, run.y)) { run.n++; continue; } flush(); run = q; } } });
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { if (!open(x, y)) continue; for (const [dx, dy] of [[1, 0], [0, 1]]) { const X = x + dx, Y2 = y + dy; if (!open(X, Y2)) continue; const ka = K(x, y), kb = K(X, Y2); if (hallAt[ka] && hallAt[ka] === hallAt[kb]) continue; const ta = cell[ka], tb = cell[kb]; if (ta && tb && ta.t === tb.t) continue;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { if (!open(x, y)) continue; for (const [dx, dy] of [[1, 0], [0, 1]]) { const X = x + dx, Y2 = y + dy; if (!open(X, Y2)) continue; const ka = K(x, y), kb = K(X, Y2); if (hallAt[ka] && hallAt[ka] === hallAt[kb]) continue; if (hallAt[ka] && hallAt[kb] && (hallAt[ka].openTo === hallAt[kb].id || hallAt[kb].openTo === hallAt[ka].id)) continue; const ta = cell[ka], tb = cell[kb]; if (ta && tb && ta.t === tb.t) continue;
         const A0 = topOf(x, y, dx, dy), B0 = topOf(X, Y2, dx, dy), lo = Math.min(A0, B0), hi = Math.max(A0, B0); if (hi - lo < 0.02) continue; const low = A0 < B0 ? ta : tb; if (low && (low.t.dx ? dx : dy)) continue;   // (a tunnel's mouth is drawn with the tunnel)
         const L = D(A0 < B0 ? X : x, A0 < B0 ? Y2 : y), hh = hallAt[A0 < B0 ? kb : ka]; S.box(dx ? gx(x + 1) : gcx(x), lo - 0.02, dy ? gz(y + 1) : gcz(y), dx ? 0.3 : C, hi - lo + 0.2, dx ? C : 0.3, (hh && hh.wall) || L.wall, hh && hh.tint != null ? hh.tint : L.tint, { under: true, top: false }); count.curtains = (count.curtains || 0) + 1; } }
 

@@ -99,7 +99,7 @@ module.exports = {
         /* THE INSPECTION GALLERY (3,1; 143) and THE PRECINCT DRAIN (3,2; 142) */
         dec('psx_cobweb_1', 41, 17); dec('tire_stack', 43, 19); dec('psx_brick_1', 40, 28); dec('psx_brick_1_2', 41, 29); dec('skull', 42, 30); P('utility_box', 43, 16, { face: 270 });
         /* THE EAST RETURN, THE STORM DRAIN, THE OUTFALL (6,0 / 7,0 / 7,1; 137-138) */
-        dec('psx_metal_barrel_mp_1', 79, 5); dec('traffic_barrel', 90, 5); dec('psx_cobweb_2', 91, 17); dec('mushroom2', 88, 18); dec('woods_glowcap', 89, 19);
+        dec('psx_metal_barrel_mp_1', 77, 6); dec('traffic_barrel', 90, 5); dec('psx_cobweb_2', 91, 17); dec('mushroom2', 88, 18); dec('woods_glowcap', 89, 19);
         dec('psx_old_mattress_mp_1', 77, 17); dec('railway_lantern', 78, 18);
         a.native('sewer gator', 66, 4, 180, ['“You came down the ladder.” “Yes.” “Then you know the way up. Nobody else down here does.”']);
         a.native('sewer gator', 89, 6, 270, ['“The water goes down.” “Where to?” “Ask the mine. It has had a lot of it.”']);

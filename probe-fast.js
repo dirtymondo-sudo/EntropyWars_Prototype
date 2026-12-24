@@ -159,7 +159,8 @@ async function launch(chromium, opts) {
 async function roomReady(page, o) {
   o = Object.assign({ timeout: 240000, quiet: 2500, poll: 500, log: true, draw: !!process.env.EW_PROBE_DRAW_LOAD }, o || {});
   let live = 0, lastNet = Date.now();
-  const up = () => { live++; lastNet = Date.now(); }, down = () => { live = Math.max(0, live - 1); lastNet = Date.now(); };
+  const open = new Set(); let lastUrl = '';
+  const up = r => { live++; open.add(lastUrl = r.url()); lastNet = Date.now(); }, down = r => { live = Math.max(0, live - 1); open.delete(r.url()); lastNet = Date.now(); };
   page.on('request', up); page.on('requestfinished', down); page.on('requestfailed', down);
   const t0 = Date.now(); let g = null, lastSay = 0, readyAt = 0;
   try {
@@ -185,9 +186,11 @@ async function roomReady(page, o) {
       if (g && g.ready) {
         if (!readyAt) readyAt = Date.now();
         if (live === 0 && Date.now() - lastNet >= o.quiet) { if (o.log) say('room ready in ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s (' + g.done + ' / ' + g.total + ' files)'); return { ok: true, ms: Date.now() - t0, gate: g }; }
+        /* THE ROOM STANDS, THE NEIGHBOUR STREAMS (2026-12-24): the game fetches the next room's files behind the walker without a pause, so the network never rests: 20 s after the room stood is enough */
+        if (Date.now() - readyAt > 20000) { if (o.log) say('room ready (files of the next room still arriving)'); return { ok: true, ms: Date.now() - t0, gate: g }; }
         if (Date.now() - readyAt > 60000 && Date.now() - lastNet >= o.quiet) break;   // a request that never settles must not hold the probe
       } else readyAt = 0;
-      if (o.log && Date.now() - lastSay > 15000) { lastSay = Date.now(); if (g) say('loading ' + g.done + ' / ' + g.total + ' files' + (g.landed ? ' · setting the room' + (g.settle ? ' (' + g.settle + ')' : '') : '')); }
+      if (o.log && Date.now() - lastSay > 15000) { lastSay = Date.now(); if (g && g.ready) say('the room stands; still on the pipe: ' + live + ' ' + [...open].slice(0, 4).join(' ') + ' · last asked: ' + lastUrl); if (g) say('loading ' + g.done + ' / ' + g.total + ' files' + (g.landed ? ' · setting the room' + (g.settle ? ' (' + g.settle + ')' : '') : '')); }
       await sleep(o.poll);
     }
   } finally { try { await page.evaluate(() => { const r = ThreeRenderer.hq.dev.renderer(); if (r && r.__ewRender) { r.render = r.__ewRender; r.__ewRender = null; } }); } catch (e) {} page.off('request', up); page.off('requestfinished', down); page.off('requestfailed', down); }

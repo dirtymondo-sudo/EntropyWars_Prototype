@@ -266,7 +266,7 @@ A.kit = (letter, st) => { st = Object.assign({ lamp: 0xffc070, lampKey: 'cage_la
     /* A GRATE LIES IN THE FLOOR (2026-11-22, mondo: "there are grates standing up right"): the grate's file stands on edge (a wall grate) and it
        stood so in the middle of the channel's last square. `drain_grate_floor` is the same file lying down: as wide as the channel, over the
        channel's last two metres, its top a hand over the walk (the channel's bed is 0.8 m under the walk, the grate 0.45 m thick at this width, so it stands in the water) */
-    const grate = (ex, ey, dx, dy) => props.push({ key: 'drain_grate_floor', x: r2(gcx(ex) + dx * 0.6), z: r2(gcz(ey) + dy * 0.6), face: dx ? 90 : 0, span: 2.2, y: 0.24, noSeat: true, noBlock: true });
+    const grate = (ex, ey, dx, dy) => props.push({ key: 'drain_grate_floor', x: r2(gcx(ex) + dx * 0.6), z: r2(gcz(ey) + dy * 0.6), face: dx ? 90 : 0, span: 2.2, y: DES.look ? 0.04 : 0.24, noSeat: true, noBlock: true });
     CHRUNS.forEach(c => { if (!isW(c.x, c.y)) return; c.ends.forEach(([X, Y2, dx, dy], i) => { const ex = X - dx, ey = Y2 - dy;
         if (!open(X, Y2)) { /* the channel meets a wall: a culvert mouth in it (the start) or a grate (the end) */
             const face = dx > 0 ? 270 : dx < 0 ? 90 : dy > 0 ? 0 : 180;
@@ -276,7 +276,7 @@ A.kit = (letter, st) => { st = Object.assign({ lamp: 0xffc070, lampKey: 'cage_la
     /* the weirs: a concrete board across the lip, a sluice frame over it */
     WEIRS.forEach(w => { if (!isW(w.x, w.y)) return; const cx = gcx(w.x) + w.dx * (C / 2 - 0.15), cz = gcz(w.y) + w.dy * (C / 2 - 0.15), yf = hAt(w.x, w.y), ns = w.dx === 0, span = w.big ? 2.8 : 2.4;
         A.box(cx, yf - 0.45, cz, ns ? span : 0.3, 0.55, ns ? 0.3 : span, 'urban:ConcreteStriped1e', 0x7a7a72);
-        if (DES.look) { props.push({ key: 'sw_sluice', x: r2(cx - w.dx * 0.1), z: r2(cz - w.dy * 0.1), y: r2(yf - 0.35), face: ns ? 0 : 90, noSeat: true, sunk: true, noBlock: true }); k.weirs++; return; }
+        if (DES.look) { if (hAt(w.x, w.y) - hAt(w.x + w.dx, w.y + w.dy) > 9) return; /* (the shaft's balcony: a rail, no sluice) */ props.push({ key: 'sw_sluice', x: r2(cx - w.dx * 0.1), z: r2(cz - w.dy * 0.1), y: r2(yf - 0.35), face: ns ? 0 : 90, noSeat: true, sunk: true, noBlock: true }); k.weirs++; return; }
         for (const s of [-1, 1]) A.box(cx + (ns ? s * span / 2 : 0), yf - 0.4, cz + (ns ? 0 : s * span / 2), 0.12, 2.3, 0.12, null, 0x2c2e30);
         A.box(cx, yf + 1.85, cz, ns ? span + 0.1 : 0.14, 0.14, ns ? 0.14 : span + 0.1, null, 0x2c2e30);
         A.box(cx, yf + 1.3, cz, ns ? span - 0.2 : 0.05, 0.45, ns ? 0.05 : span - 0.2, 'urban:MetalCorrugatedPainted2a', 0x4a4a46);   // the gate, wound up
@@ -352,7 +352,11 @@ for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { if (!open(x, y)) conti
 
 /* ── WRITE ── */
 const VROWS = PL.map(p => ({ k: 'arch', id: 'lab:' + DES.part + ':' + p.id, x: r2(pox(p)), z: r2(poz(p)), rot: 0, y: 0, parts: PARTS[p.id] }));
-const ROWS = F.concat(WATER, FALLS, climbs, VROWS, DRESS.length ? [{ k: 'arch', id: 'lab:' + DES.part + ':dress', x: 0, z: 0, rot: 0, y: 0, parts: DRESS }] : []);
+/* THE SOLID SQUARES (a pillar, a tank, a train: `solid2` of the plan, [x0, y0, x1, y1, what, metres tall]): a ghost block over its whole squares, so
+   the walker is stopped at its face and a fight never offers its squares; the model or the drawn round thing is what is seen */
+const GHOSTS = DES.look ? (PLAN.solid2 || []).map(q => { const w = (q[2] - q[0] + 1) * C, d = (q[3] - q[1] + 1) * C, t = Math.min(w, d), xm = gx(q[0]) + w / 2, zm = gz(q[1]) + d / 2, a = Math.max(0.01, (w - t) / 2), b = d > w ? (d - t) / 2 : 0;
+    return { k: 'wall', x0: r2(xm - (b ? 0 : a)), z0: r2(zm - b), x1: r2(xm + (b ? 0 : a)), z1: r2(zm + b), h: q[5] || 4, t, ghost: true, rail: false }; }) : [];
+const ROWS = F.concat(GHOSTS, WATER, FALLS, climbs, VROWS, DRESS.length ? [{ k: 'arch', id: 'lab:' + DES.part + ':dress', x: 0, z: 0, rot: 0, y: 0, parts: DRESS }] : []);
 const TOP = Math.max.apply(null, ROOF.map(r => Math.max.apply(null, r))), SH = Math.ceil(TOP + 3), SPY = hAt(SP[0], SP[1]);
 const MK = DES.marker, L = [];
 L.push('        /* ' + MK + '-BEGIN — THE UNDERGROUND LABYRINTH (world polish thread 10, 2026-11-20): written by `node bake-labyrinth.js ' + DESF + '` from ' + 'the approved plan + the room design. Never hand-edit between the markers. */');
