@@ -16872,3 +16872,38 @@ Plan page https://claude.ai/artifact/DFCpbzouaeDkPzip92og18; files, concepts and
 - **MEMORY + THE BLACK BERGS** (Firefox WebGPU, cloud, pictures on the card): Frozen Sea 314 MB (was 248), Cove 407 MB (was 306). The pack ice's far bergs (`_hqEdgeIce`, Antarctica too) drew BLACK in WebGPU
   only: `material.flatShading` on a mesh with its own flat normals. The flag is gone; a new mesh with unshared corners needs `computeVertexNormals()` and nothing else.
 - Doors: the four boats and the trail to the North Pole keep their ids; their ends moved (`volcano_frozen` b, `frozen_camelot` a, `camelot_cove` b, `cove_antarctica` a). Residents, finds and natives as before.
+
+## THE SEWERS REBUILT, PLAN 2 (2026-12-24, area 9 of the area rebuild brief; mondo tapped "Build all of it")
+
+The approved maze of 11-20 stays (ways, ladders, one-way drops, doors, levels, natives); seven places are dug bigger and each of the five
+sections has its own tunnel shape, sheet and light. Page with the mock-ups: https://claude.ai/artifact/KZMVhTbu5cicvk3vdRwzHs.
+Pictures before / after: `/mnt/project-files/sewers-rebuild/`.
+
+- **THE PLAN** `docs/plans/world-polish/plans/ug-sewers-2.js` = plan 1 + `steps` on top. `solid2` = whole squares something stands on (pillars,
+  columns, tanks, the train, the riser, the fatberg). Check it: `node docs/plans/world-polish/draw-plan.js <plan>`.
+- **THE BUILD** `node bake-labyrinth.js docs/areas/sewers/districts/room.js`. A design that names `look` hands every wall, vault, ledge face and lamp to
+  `docs/areas/sewers/look.js` (the engine: how a square is drawn, its header is the manual); the Sewers' own styles and halls are
+  `docs/areas/sewers/districts/look.js`. Props, doors and natives stay in `districts/room.js`. A design with no `look` bakes as before (the other undergrounds).
+- **TUNNEL / NODE / HALL**: a stretch 1-2 squares wide walled on both sides is a swept section (round, box, rock); every other passage square is a
+  node with a higher ceiling, so a round mouth is always seen whole in a wall; a hall is a rectangle with its own walls, vault and `build(S, h)`.
+  Every face looks INTO the open ground only: a battle camera over the vault sees through it.
+- **THE SECTIONS** (`district`): W red brick + stone ribs + rusted pipes + amber; R stained concrete, steel dado, hazard line, green; T iron rings,
+  cables, warm; H mint paint over dark green, cold tubes, 4.2 m ceiling; O rough rock (`jag`), timber sets, lanterns.
+- **THE HALLS**: the Great Shaft (8 x 8, 42 m; the balcony's rail is open at its middle, that is the plan's one-way drop), the Storm Hall (8 x 20, 17 m),
+  the Cistern (8 x 10), the Junction's riser (2 x 2), the Sludge Pit's tank (4 x 4), the Settling Tank's two tanks (3 x 3), the Ghost Station (train 5 x 1 in a
+  track half a level down), the Depot (wreck 5 x 1), the Holding Cells (8 x 8), four rock halls. The Junction, Ghost Station, Depot, Sludge Pit and Settling Tank
+  have no fully empty 8 x 8 any more (said in the plan he approved).
+- **THE MODELS**: eight Meshy props `sw_*` (catalogue group `Meshy props · The Sewers`, R2 `Assets/world/props/meshy/sewers/`), fitted to whole squares:
+  rib, iron ring, pipe mouth, sluice, cistern column, storm pillar, steel tank, fatberg. The rib's underside is faced with one swept course of stone (`stoneRib`).
+- **THE LIGHT**: one lamp per ~9 m a section (`lampGap`), `lampK` = one factor on every lamp, `ambient`. No lamp moves. Classic WebGL lights
+  ten prop lamps only, so a classic cloud picture is far darker than the game: judge it with `EW_PROBE_GL=firefox … --gpu=webgpu` (Chromium WebGPU pictures of this room come out black).
+- **three-renderer.js**: `gen.wallDraw: false` (the traced plan walls stand for the walker, not drawn), sweep part option `jag` (rough rock).
+- **SOLID SQUARES**: each `solid2` row is written as a ghost block (`k: 'wall', ghost: true`) over its whole squares: the walker stops at its face and a fight
+  never offers its squares. (A prop's own blocker stops the walker only, not a fight on a terrain room.)
+- **data.js `hqTerrainDoorY`**: a free passage that stands in a labyrinth's rock (no field height) uses its row's own `y`; the Gantry Tunnel to the D.U.M.B. read floor 0 and
+  could not be walked through (older than this rebuild).
+- **probe-fast.js**: a room is ready 20 s after its gate even if the network never rests (the next room's files stream in behind the walker).
+- **MEASURED** (cloud, Chromium WebGPU, before -> after): peak GPU memory 260 -> 273 MB; draws at the Sludge Pit 4,854 -> 4,460; triangles there 1.5 -> 2.9 M; lamps lit 3 to 5 -> 362
+  (mean 6 a ground square, most 20); a lamp costs every pixel over its ground square whatever its height, so the shaft has two to four real ones a course.
+- Checked: 0 unreached squares, 0 soft-locks, the 13 ways link both ways, one real fight in the Storm Hall and back. NOT checked: his PC's frame rate; online.
+- Unchanged: water, sludge and falls (the one liquid rule), fog, every native, line and find.
