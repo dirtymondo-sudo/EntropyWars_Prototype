@@ -15,7 +15,7 @@ const under = `
       <tbody>
 <tr><td>The Sewers</td><td>Kept under Disaster City, because it is the city’s undercity. Spread under its districts: the main Sewers in the middle, the Holding Cells under Civic Center, the Radioactive Drain under Industrial, the Old Workings under Southside, the Running Tunnels down to Level P3.</td></tr>
 <tr><td>The Catacombs + Hell</td><td>Under the Vatican. The Catacombs lead down to Hell under the Colosseum. Hell stays one pit (the Rim, the Descent, the Bowl and the Walkways are rings of one bowl), so it does not split.</td></tr>
-<tr><td>The Cavern</td><td>The Cavern under Dead Man’s Cave and the Estate’s wells, Hollow Earth at the centre under its inner sun, Agartha under the Redwood Trail at the foot of Lemuria’s adit. Cave tunnels join all three; the deep road still runs from Hollow Earth to Technoticlan.</td></tr>
+<tr><td>The Cavern</td><td>The Cavern under Dead Man’s Cave and the Estate’s wells, Hollow Earth at the centre under its inner sun, Agartha under the Redwood Trail at the foot of Lemuria’s adit. Cave tunnels join all three; the deep road still runs from Hollow Earth to Tenochtitlan.</td></tr>
 <tr><td>The D.U.M.B.</td><td>Now a network of bases, the way the conspiracy tells it: Level P3 just south of the city (the Maglev station), Command under Area 51, Research under the Estate’s Ranch, Sub-Level 7 deep under Shasta, and CERN’s Ring under the plain by Stonehenge. The tube rides between them.</td></tr>
 <tr><td>The Deep</td><td>Atlantis (the Citadel and the Rings, kept together as one city) under the Bermuda Triangle, the Sea Floor off the Harbour under the Dutchman’s hold, the Trench far out towards the rim. A sub runs between them.</td></tr>
       </tbody>

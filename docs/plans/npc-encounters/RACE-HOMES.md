@@ -61,7 +61,7 @@ so "placed by hand: The Estate" is as exact as this table gets; which district i
 | Crystal Guardian | The Cavern: Agartha | placed by hand: The Cavern; old shared tables: The Cavern, The Desert | placed |  |
 | Cult Leader | The Woods: The Ritual Ground (Bohemian Grove); also Disaster City: Southside | city residents: Southside × 1; placed by hand: The Woods; old shared tables: The Cavern, Disaster City, Camelot Kingdom | placed |  |
 | Cursed Tv | Disaster City's pawn shops, the Haunted House's attic (its own data row) | NOWHERE | MISSING |  |
-| Cyborg | Leylines: Technoticlan; also Disaster City: the future city (Cyberpunk) | old shared tables: Disaster City | placed |  |
+| Cyborg | Disaster City: the future city (Cyberpunk) | old shared tables: Disaster City | placed |  |
 | Cyclops | Heaven + Hell + Vatican: Heaven (Mount Olympus) | placed by hand: The Mountains, The Desert | CHECK: not where its home is |  |
 | Deep Sea Fish | The Deep: The Trench; also The Beach: The Island (the Bermuda Triangle) | placed by hand: The Beach, The Deep; old shared tables: The Cavern, The Deep, The Beach, The Desert | placed |  |
 | Delivery Boy | Disaster City, Hero Plaza (its own data row) | NOWHERE | MISSING |  |
@@ -120,7 +120,7 @@ so "placed by hand: The Estate" is as exact as this table gets; which district i
 | Mantid | Outer Space: the Moon; also Leylines: Bug Colony | placed by hand: Outer Space, Leylines | placed |  |
 | Marksman | Disaster City: Financial (the Lodge as the Members club); also Disaster City: Industrial | city residents: Industrial × 2; placed by hand: The Desert; old shared tables: Disaster City | placed |  |
 | Martian | Outer Space: Mars | placed by hand: Outer Space; old shared tables: The Desert | placed |  |
-| Mech | Leylines: Technoticlan; also Disaster City: the future city (Cyberpunk) | old shared tables: Disaster City, The Desert | placed |  |
+| Mech | Disaster City: the future city (Cyberpunk) | old shared tables: Disaster City, The Desert | placed |  |
 | Men In Black | The Desert: Area 51; also Disaster City: Financial | city residents: Financial × 1; placed by hand: The Cavern, Antarctica, The Desert, The D.U.M.B., The Sewers, Outer Space | placed |  |
 | Mermaid | The Deep: Atlantis; also The Beach: The Shore | placed by hand: Disaster City, The Desert, The Beach, The Deep; old shared tables: The Cavern, The Deep, The Beach | placed |  |
 | Mime | Disaster City: Entertainment | city residents: Entertainment × 2; placed by hand: The Desert; old shared tables: Disaster City | placed |  |
@@ -144,13 +144,13 @@ so "placed by hand: The Estate" is as exact as this table gets; which district i
 | Priest | Heaven + Hell + Vatican: The Vatican; also Disaster City: Southside (the Church) | city residents: Southside × 2; placed by hand: Heaven + Hell + Vatican; old shared tables: Disaster City, Camelot Kingdom | placed |  |
 | Professor | The D.U.M.B.: Research; also Disaster City: University | city residents: University × 2; placed by hand: The D.U.M.B.; old shared tables: Disaster City | placed |  |
 | Quarterback | Disaster City: Sports + Culture (the Stadium) | city residents: Sports + Culture × 2; old shared tables: Disaster City | placed |  |
-| Quetzalcoatl | Leylines, Technoticlan (its own data row) | NOWHERE | MISSING |  |
+| Quetzalcoatl | Leylines, Tenochtitlan (its own data row) | NOWHERE | MISSING |  |
 | Rabbit | Camelot Kingdom: The Looking-Glass Garden | placed by hand: Camelot Kingdom, The Astral Realm; old shared tables: The Cavern, Camelot Kingdom | placed |  |
 | Referee | Disaster City, Sports + Culture (its own data row) | NOWHERE | MISSING |  |
 | Reptilian | The Cavern: Hollow Earth; also The D.U.M.B.: Sub-Level 7 | city residents: University × 1; placed by hand: The Cavern, Leylines; old shared tables: The Cavern, The Deep, The Desert | placed |  |
 | Ringmaster | DOOR HQ: The Carnival (Room 1893); also Disaster City: Entertainment | city residents: Entertainment × 1; placed by hand: The Desert; old shared tables: Disaster City | placed |  |
 | Robinhood | Camelot Kingdom: The Fairy Forest; also Camelot Kingdom: The Town | placed by hand: Camelot Kingdom; old shared tables: The Cavern, Camelot Kingdom | placed |  |
-| Robot | Leylines: Technoticlan; also Disaster City: the future city (Cyberpunk) | placed by hand: DOOR HQ; old shared tables: Disaster City | placed |  |
+| Robot | Disaster City: the future city (Cyberpunk) | placed by hand: DOOR HQ; old shared tables: Disaster City | placed |  |
 | Samurai Slug | The Sewers (its own data row) | NOWHERE | MISSING |  |
 | Santa Clause | The Poles: North Pole Village | placed by hand: The Mountains | CHECK: not where its home is |  |
 | Scarecrow | The Estate: The Corn Fields | placed by hand: The Woods, The Estate | placed |  |
@@ -168,7 +168,7 @@ so "placed by hand: The Estate" is as exact as this table gets; which district i
 | Spy | The Desert: Area 51; also Disaster City: Financial (Intelligence office) | city residents: Financial × 1; placed by hand: The Desert | placed |  |
 | Starfish | The Deep: Atlantis; also The Beach: The Shore | placed by hand: The Beach, The Deep; old shared tables: The Cavern, The Deep, The Beach | placed |  |
 | Succubus | Heaven + Hell + Vatican: Hell | placed by hand: DOOR HQ, Heaven + Hell + Vatican, The Astral Realm | placed |  |
-| Super Sentai | Leylines: Technoticlan; also Disaster City: Hero Plaza | NOWHERE | MISSING |  |
+| Super Sentai | Disaster City: Hero Plaza | NOWHERE | MISSING |  |
 | Superhero | Disaster City: Hero Plaza | city residents: Hero Plaza × 2; old shared tables: Disaster City | placed |  |
 | Swamp Monster | The Woods: Dead Man's Cave; also Disaster City: The Sewers | placed by hand: The Woods, The Sewers; old shared tables: The Cavern | placed |  |
 | Swordfighter | Camelot Kingdom: The Castle; also Disaster City: Southside (the Dojo) | city residents: Southside × 1; placed by hand: Camelot Kingdom; old shared tables: Disaster City, Camelot Kingdom | placed |  |

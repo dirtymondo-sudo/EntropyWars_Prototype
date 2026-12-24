@@ -1,4 +1,4 @@
-/* THREAD 12, LEYLINES: THE HEIGHT PLAN of BABEL, laid OVER THE ROOM AS IT STANDS (`underlay`), in the room it shares with Technoticlan.
+/* THREAD 12, LEYLINES: THE HEIGHT PLAN of BABEL, laid OVER THE ROOM AS IT STANDS (`underlay`), in the room it shares with Tenochtitlan.
    APPROVED by mondo 2026-11-20 ("The rest looks good"). Nothing is built from it yet. DATA ONLY (the format: plans/README.md).
        node docs/plans/world-polish/draw-plan.js docs/plans/world-polish/plans/leylines-babel.js
    TODAY: the Tower stands and is climbed already (four flights that spiral: north, east, south, west, to level 16). The LAND round
@@ -8,11 +8,11 @@
    - WEST, the through way from the Ley Line: the Kiln's yard (0, the seam), up to the Brick Stacks (1), down into the Clay Pits (-1).
    - EAST: the Crane on its platform (3), the Workers' Town on a level terrace (2) with two houses you walk into, the Barn yard (1).
    - Two thin ways join them round the Tower's foot, north and south; the Tower's own spiral is the third, and its top is the lookout.
-   TECHNOTICLAN (the lake city, the south half of the room) IS NOT PLANNED HERE: it is drawn as it stands. It needs its own pass.
+   TENOCHTITLAN (the lake city, the south half of the room) IS NOT PLANNED HERE: it is drawn as it stands. It needs its own pass.
    mondo 11-20 on its causeways: "Tecnoticlan can stay straight bc it's more architecture than dungeon or passageways".
    Levels: 0 = the plain today. One level = 1.75 m. */
 'use strict';
-const Z = 'Technoticlan is not planned yet: drawn as it stands', R = 'the route kit\'s trail: its squares stay as they are', TW = 'the Tower of Babel, as built: a monument is not lifted';
+const Z = 'Tenochtitlan is not planned yet: drawn as it stands', R = 'the route kit\'s trail: its squares stay as they are', TW = 'the Tower of Babel, as built: a monument is not lifted';
 module.exports = {
     approved: 'mondo 2026-11-20, shown the plan and its picture in chat: "The rest looks good"',
     zone: 'Leylines', thread: 12, room: 'site_prebuilt_gobekli_ow_babel', underlay: { deep: 6, shift: true },
@@ -21,7 +21,7 @@ module.exports = {
     mass: 'closed ground', massHeight: 0,
     tiles: { u: ['the ground and the Tower as they stand today (read from the room)', true, [120, 104, 80], [240, 226, 196]] },
     grid: { w: 84, h: 96, n: 12 }, start: [37, 18],
-    districts: { T: { name: 'Babel', color: '#f2c14e' }, Z: { name: 'Technoticlan (not planned yet)', color: '#6fb7ff', skip: Z }, R: { name: 'the trail (the route kit\'s)', color: '#9a9a9a', skip: R } },
+    districts: { T: { name: 'Babel', color: '#f2c14e' }, Z: { name: 'Tenochtitlan (not planned yet)', color: '#6fb7ff', skip: Z }, R: { name: 'the trail (the route kit\'s)', color: '#9a9a9a', skip: R } },
     plots: [
         [3, 0, 'The Brick Stacks', 'T', 0, 1], [4, 0, 'The Tower, north-west', 'T', 0, 0, { flat: TW }], [5, 0, 'The North Stair', 'T', 0, 0, { flat: 'the stair\'s forecourt; ' + TW }], [6, 0, 'The Crane', 'T', 0, 3, { flat: 'the crane\'s platform' }],
         [3, 1, 'The Kiln', 'T', 0, 0, { flat: 'the kiln\'s yard, the seam with the Ley Line' }], [4, 1, 'The Tower', 'T', 0, 0, { flat: TW }], [5, 1, 'The Tower, east', 'T', 0, 0, { flat: TW }], [6, 1, 'The Workers\' Town', 'T', 0, 2, { flat: 'the town\'s terrace: one level street' }],
@@ -31,10 +31,10 @@ module.exports = {
         [0, 6, 'The Causeway', 'Z', 0, 0, { flat: Z }], [1, 6, 'The West Gate', 'Z', 0, 0, { flat: Z }], [2, 6, 'The Canal', 'Z', 0, 0, { flat: Z }], [3, 6, 'The Pyramid', 'Z', 0, 0, { flat: Z }], [4, 6, 'The Pyramid, east', 'Z', 0, 0, { flat: Z }],
         [0, 7, 'The Reeds', 'Z', 0, 0, { flat: Z }], [1, 7, 'The Round Tower', 'Z', 0, 0, { flat: Z }], [2, 7, 'The Portcullis', 'Z', 0, 0, { flat: Z }], [3, 7, 'The Pyramid, south', 'Z', 0, 0, { flat: Z }], [4, 7, 'The Lake, south', 'Z', 0, 0, { flat: Z }]],
     steps: [
-        ['label', 59.5, 16, 'THE TOWER OF BABEL', 'mark'], ['label', 59.5, 18.4, 'as built: four flights spiral to the top', 'note'], ['label', 30, 78, 'TECHNOTICLAN: as it stands (not planned yet)', 'note'], ['label', 41, 15.4, 'THE KILN', 'mark'],
+        ['label', 59.5, 16, 'THE TOWER OF BABEL', 'mark'], ['label', 59.5, 18.4, 'as built: four flights spiral to the top', 'note'], ['label', 30, 78, 'TENOCHTITLAN: as it stands (not planned yet)', 'note'], ['label', 41, 15.4, 'THE KILN', 'mark'],
         /* ── WEST: the through way from the Ley Line ── */
         ['main', [[37, 18, 0], [37, 11, 1], [44, 11, 1]], { name: 'the Brickmakers\' Road: from the Ley Line up to the Brick Stacks' }], ['label', 41, 1.4, 'THE BRICK STACKS', 'place'],
-        ['main', [[37, 20, 0], [37, 27, -1], [42, 27, -1], [42, 34, 0]], { name: 'the Brickmakers\' Road: down through the Clay Pits to the trail south (Technoticlan)' }],
+        ['main', [[37, 20, 0], [37, 27, -1], [42, 27, -1], [42, 34, 0]], { name: 'the Brickmakers\' Road: down through the Clay Pits to the trail south (Tenochtitlan)' }],
         ['area', 44, 25, 47, 29, 'm', -1], ['label', 45.5, 24.2, 'THE CLAY PITS', 'place'],
         /* ── EAST: the Crane (3), the Workers' Town (2), the Barn yard (1) ── */
         ['area', 72, 1, 79, 8, 'c', 3], ['set', 78, 2, 'k', 3], ['label', 75.5, 6.6, 'THE CRANE', 'mark'], ['label', 75.5, 7.6, 'its platform · a board fits', 'note'],
