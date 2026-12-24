@@ -125364,6 +125364,16 @@ const ThreeRenderer = (function () {
         _asPreSeen[url] = 1; _asPreQ.push({ url: url, job: o.job || null }); _asPrePump();
         return true;
     }
+    /* THE QUIET WARM (2026-12-24): a long list onto the disk, one file at a time and only while no model is on its way (the
+       next screen's own files always go first) */
+    function _asPrefetchQuiet(urls) {
+        var list = (urls || []).slice();
+        (function next() {
+            var n = 0;
+            while (list.length && !_mqLive && !_mqJobs.length && !_asPreN && !_asPreQ.length && n++ < 200) if (_asPrefetch(list.shift())) break;   // (one already on the disk is passed over)
+            if (list.length) setTimeout(next, 250);
+        })();
+    }
     function _asPrePump() {
         while (_asPreN < 2 && _asPreQ.length) {
             var q = _asPreQ.shift(); _asPreN++;
@@ -130448,6 +130458,7 @@ const ThreeRenderer = (function () {
         var host = M.host, w = host.clientWidth, h = host.clientHeight;
         if (!(w > 0 && h > 0)) return;              // the page is hidden (display:none) — nothing to draw
         var now = performance.now();
+        if (M.behind && (M.warm || M.cardBusy)) return;   // THE MENU BEHIND THE TITLE: complete and warm, it rests until ENTER; one picture at a time on the card
         if (M.w !== w || M.h !== h) {
             M.w = w; M.h = h;
             renderer.setSize(w, h);
@@ -130469,6 +130480,35 @@ const ThreeRenderer = (function () {
             else renderer.render(M.scene, M.camera);
             _fmPicture();   // THE FRAME METER
         } finally { _hqFogBack(mfh); }
+        if (M.behind && !M.warm) _menuCardWait(M, now);
+    }
+    /* THE MENU BEHIND THE TITLE (2026-12-24, mondo: "retarded to have to wait for a loading screen and then the main menu is
+       all black bc its not even loaded yet"): map.js _titleWarmMenu enters the scene under the title page, so its files, its
+       pipelines and its first pictures (where the sheets go to the card) are paid behind the loading bar. Complete = the gate
+       has opened AND the CARD has finished MENU_WARM_FRAMES pictures in a row without a hitch (or MENU_WARM_CAP_MS on a slow
+       card). A picture behind the title waits for the one before it to be finished: under a covered page the browser does
+       not hold the loop back, so pictures piled up on the card and the first one the player saw came after all of them. */
+    var MENU_WARM_FRAMES = 12, MENU_WARM_GAP_MS = 80, MENU_WARM_CAP_MS = 5000;
+    function _menuCardWait(M, t0) {
+        var done = function () {
+            M.cardBusy = false;
+            if (!M.revealed) return;
+            var now = performance.now();
+            if (!M.warmT0) M.warmT0 = t0;
+            M.warmN = (now - t0 < MENU_WARM_GAP_MS) ? (M.warmN || 0) + 1 : 0;
+            if (M.warmN >= MENU_WARM_FRAMES || now - M.warmT0 > MENU_WARM_CAP_MS) M.warm = true;
+        };
+        var dev = renderer.backend && renderer.backend.device;
+        if (!dev || !dev.queue || !dev.queue.onSubmittedWorkDone) { done(); return; }   // the WebGL way: the call itself is the measure
+        M.cardBusy = true;
+        dev.queue.onSubmittedWorkDone().then(done, done);
+    }
+    /* how far the scene is, 0..1, for the title's bar: its files, then the first smooth pictures */
+    function _menuProgress() {
+        var M = _menu; if (!M) return 0;
+        if (M.warm) return 1;
+        if (M.revealed) return 0.95;
+        var G = M.gate; return (G && G.total) ? 0.9 * G.done / G.total : 0;
     }
     /* THE GATE (2026-09-20): reveal the scene only when it is COMPLETE — the catalogue leaf hot (the door
        rebuilt with the real GLB), every file the build asked for landed. A leaf that never lands (a 404)
@@ -130523,6 +130563,7 @@ const ThreeRenderer = (function () {
         _menu.w = w; _menu.h = h; _menu.lastNow = 0;
         _menuLive = true;
         renderer.setAnimationLoop(_menuFrame);
+        _menu.behind = !!opts.behind;                  // THE MENU BEHIND THE TITLE
         if (opts.onState) _menu.onState = opts.onState;
         if (opts.open === true) _menuSwing(1, opts.delayMs || 0);
         else if (opts.open === false) _menuReset();
@@ -130579,6 +130620,10 @@ const ThreeRenderer = (function () {
         state: function () { return _menu ? _menuState(_menu) : 'closed'; },
         /* THE GATE (2026-09-20): the scene is on screen — complete — (the arrival warm waits for this) */
         revealed: function () { return !!(_menu && _menu.revealed); },
+        /* THE MENU BEHIND THE TITLE: complete + drawn smoothly; how far; the title is gone, draw on */
+        ready: function () { return !!(_menu && _menu.warm); },
+        progress: _menuProgress,
+        front: function () { if (_menu) _menu.behind = false; },
         /* dev: the live scene graph + record (repo probes) */
         dev: { scene: function () { return _menu ? _menu.scene : null; }, rec: function () { return _menu; } },
     };
@@ -131271,6 +131316,7 @@ const ThreeRenderer = (function () {
         /* a gate session: records every request made while open; whenIdle(cb, capMs) fires once — the battle loading screen's */
         assetGate: function (name, o) { return _alGateOpen(name, o); },
         /* another module's loader (three-vfx-effects.js) files its request here: assetTrack(kind, url) → rec; rec.settle(ok) */
+        prefetchQuiet: _asPrefetchQuiet,   // THE QUIET WARM: bytes onto the disk store, no parse
         assetTrack: function (kind, url) { return _alTrack(kind, url); },
         /* THE ASSET STORE (2026-09-20): another module's GLB / texture goes through the store too */
         /* THE BATS (2026-10-27): mondo's 3D bats for the spells — batFlock(n, o) → a flock to pose each frame (null while

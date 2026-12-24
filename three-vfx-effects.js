@@ -85167,7 +85167,6 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     }
 
     /* ════ HOT AND FRESH — the box is tossed to the ally, lands, the lid flips up, the steam rolls out ════ */
-    try { _wpnLoad('pizzaBox', { bg: true }); } catch (e) {}   // warm the pack box behind the scene (a first cast before it lands uses the drawn box)
     EFFECTS['nrHotAndFresh_bolt'] = _pzDef('dbHotBox', { pzOwn: true });
     EFFECTS['nrHotAndFresh_aura'] = { layers: [
         { count: 10, sprite: 'heal-glow', ml: [700, 1100], offsetXY: 22, z: [20, 70], tint: _DB.heal, vzRange: [40, 90], size0: [6, 10], size1: 3, opacity0: 0.85, delayMs: 260 },
@@ -96990,6 +96989,8 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         warmWeapons: _wpnWarm,
         warmSpellLibrary: _spellLibWarm,          // NO STAND-INS (2026-10-05): every spell prop + model in memory, a promise
         spellLibraryProgress: _spellLibProgress,
+        /* the spell props' files, for the disk warm behind the menu (map.js _hqWarmArrivalSoon): bytes only, no parse */
+        spellLibraryFiles: function () { return _wpnGlbOff() ? [] : Object.keys(_WPN_MODELS).map(function (k) { var d = _WPN_MODELS[k]; return d.url || (_WPN_BASE + d.file); }); },
         warmWeaponsDrip: _wpnDrip,
         stopWeaponDrip: _wpnDripStop,
         weaponKeys: function () { return Object.keys(_WPN_MODELS); },

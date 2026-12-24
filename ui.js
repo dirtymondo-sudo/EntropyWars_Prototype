@@ -17521,6 +17521,8 @@
             enterGameBtn.onclick = enterGameFromTitle;
         }
         window.enterGameFromTitle = enterGameFromTitle;
+        /* THE MENU BEHIND THE TITLE: ?hq walks past both, everyone else waits on the title for the whole menu */
+        try { if (!/[?&]hq\b/.test(location.search)) window._titleWarmMenu(); } catch (e) { console.warn('[MENU] title warm', e); }
         window._gameReady = true;
         /* D.O.O.R. HQ dev entry: ?hq skips the ident + title and walks straight
            into the building (map.js _hqEnter). ?hqdev only shows the menu pill. */

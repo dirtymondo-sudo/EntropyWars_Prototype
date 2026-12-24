@@ -116,6 +116,9 @@
             _enterGameAudioHandled = true;
 
             state.audioUnlocked = true;
+            /* THE MENU BEHIND THE TITLE: pressed before the menu stands (a key, a pad): kept, and answered the moment it does
+               (index.html's ready check) */
+            if (state.gameState === GS.TITLE && !window._titleReady()) { window.__queuedEnterGame = true; return; }
             playSfx('uiButtonConfirm');
 
             /* the title theme (ff7) belongs to the title screen only — the
@@ -1446,13 +1449,13 @@
             } catch (e) {}
             return typeof ThreeRenderer !== 'undefined' && !!ThreeRenderer.menu && typeof THREE !== 'undefined';
         };
-        window._menuSceneEnter = function () {
+        window._menuSceneEnter = function (behind) {
             const page = document.getElementById('mainMenuPage');
             const host = document.getElementById('menuStage');
             if (!page || !host || !window._menuSceneEnabled()) { if (page) page.classList.remove('menu-3d'); return false; }
             let ok = false;
             try {
-                if (ThreeRenderer.menu.active()) ok = true;
+                if (ThreeRenderer.menu.active()) { ok = true; if (!behind) ThreeRenderer.menu.front(); }
                 else {
                     /* the building holds the canvas while suspended behind a
                        screen — the main menu is not that screen: let it go */
@@ -1465,12 +1468,34 @@
                        needs the shared canvas: park it — the next startMatch
                        re-activates it (same guard as _hqEnter) */
                     if (ThreeRenderer.isActive && ThreeRenderer.isActive() && state.phase !== 'battle') ThreeRenderer.deactivate();
-                    ok = !!ThreeRenderer.menu.enter({ host });
+                    ok = !!ThreeRenderer.menu.enter({ host, behind: !!behind });
                 }
             } catch (e) { console.warn('[MENU] scene enter failed', e); ok = false; }
             page.classList.toggle('menu-3d', ok);
             return ok;
         };
+        /* THE MENU BEHIND THE TITLE (2026-12-24, mondo: "retarded to have to wait for a loading screen and then the main menu
+           is all black bc its not even loaded yet"): the title's wait IS the menu's. The scene is built, downloaded and drawn
+           under the title page (ui.js calls this the moment the game is ready); the bar counts it and ENTER lights when it is
+           complete, so the menu is there in full on the press. No scene (off, no 3D, a refused enter) or a link that skips
+           the title: nothing to wait for. TITLE_MENU_CAP_MS: a dead connection still gets its ENTER. */
+        const TITLE_MENU_CAP_MS = 60000;
+        let _titleMenuT0 = 0, _titleReadyLatch = false;
+        window._titleWarmMenu = function () {
+            if (_titleMenuT0 || !state.titleScreenVisible || state.gameState !== GS.TITLE) return;
+            if (!window._menuSceneEnter(true)) return;
+            _titleMenuT0 = performance.now();
+            /* the walker's rig + the animation libraries every body moves on: they used to be parsed over the menu a second
+               after ENTER (its worst hitches). Asked for while the menu's gate is open, so the bar and ENTER count them too */
+            try { window._hqWarmArrival({ avatarOnly: true }); } catch (e) {}
+        };
+        window._titleReady = function () {
+            if (_titleReadyLatch) return true;
+            let ok = true;
+            try { ok = !_titleMenuT0 || !ThreeRenderer.menu.active() || ThreeRenderer.menu.ready() || performance.now() - _titleMenuT0 > TITLE_MENU_CAP_MS; } catch (e) {}
+            return (_titleReadyLatch = ok);
+        };
+        window._titleProgress = function () { try { return window._titleReady() ? 1 : ThreeRenderer.menu.progress(); } catch (e) { return 1; } };
         /* THE DOOR BEAT — PLAY walks through the menu's lone door
            (_goToPlayHub): the camera pushes in, the strike plate buzzes and
            the leaf swings open; the building opens as we reach it. Returns
@@ -1862,6 +1887,11 @@
            the arrival's neighbours in the same breath. Play then opens on cached files. */
         let _hqWarmedArrival = false;
         let _hqWarmSoonT = null;
+        /* the spell props go onto the disk store while the menu stands (bytes only, one at a time, never ahead of a model a
+           screen asked for), so the battle's loading card reads them off the disk */
+        function _spellFilesWarm() {
+            try { if (!window.EW_PERF_LOW) ThreeRenderer.prefetchQuiet(ThreeVFXEffects.spellLibraryFiles()); } catch (e) {}
+        }
         window._hqWarmArrivalSoon = function () {
             if (_hqWarmedArrival || _hqWarmSoonT) return false;
             const t0 = performance.now();
@@ -1875,7 +1905,7 @@
                     const wanted = (typeof window._menuSceneEnabled === 'function') ? !!window._menuSceneEnabled() : !!men;
                     ready = M ? !!M.revealed : !wanted;   // THE GATE (2026-09-20): the scene is on screen complete — its door, frame, car and sky landed — before the building's rig starts
                 } catch (e) { ready = true; }
-                if (ready || performance.now() - t0 > 8000) { try { window._hqWarmArrival({ avatarOnly: true }); } catch (e) {} return; }   // THE MODEL QUEUE (2026-09-20): the menu warms the WALKER'S RIG only — the room's 300 MB of props buried the menu's own door leaf
+                if (ready || performance.now() - t0 > 8000) { try { window._hqWarmArrival({ avatarOnly: true }); } catch (e) {} _spellFilesWarm(); return; }   // THE MODEL QUEUE (2026-09-20): the menu warms the WALKER'S RIG only — the room's 300 MB of props buried the menu's own door leaf
                 _hqWarmSoonT = setTimeout(tick, 500);
             };
             _hqWarmSoonT = setTimeout(tick, 1200);
