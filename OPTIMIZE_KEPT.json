@@ -1643,6 +1643,18 @@
   "size": 129376,
   "why": "optimizer kept the original (already compressed in place, or under 5 % gain)"
  },
+ "Assets/world/props/meshy/sewers/sw_iron_ring.glb": {
+  "size": 243924,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/props/meshy/sewers/sw_pipe_mouth.glb": {
+  "size": 275612,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/props/meshy/sewers/sw_sluice.glb": {
+  "size": 296376,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
  "Assets/world/props/meshy/spells/ew_sp_ankh.glb": {
   "size": 416384,
   "why": "optimizer kept the original (under 5 % gain)"
