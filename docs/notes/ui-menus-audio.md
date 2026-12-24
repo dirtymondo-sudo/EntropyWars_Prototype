@@ -3445,7 +3445,9 @@ slip bottom left. The MAIN MENU keeps its own look (his word). The character cre
   `:where()` or it beats the exact ones. `--u` = 1 px of a 1920 x 1080 screen, `--pu` = the page's left/right margin.
 - Battle: the command list stays standing left of an open submenu (hud.js HorologeMenu `rootEl` / `ewd-rootcol`, full layout only). The
   actor's plate is hidden, so TurnColumn `measure()` ignores a plate with no height, or the turn clock flies off the top.
-- Pause menu: `.pause-overlay` only. The BUILDING's pause menu (`#hqPause`, map.js, the story) still wears the old look.
+- Pause menus: the block THE PAUSE MENU dresses the frame, commands and settings of both the battle's (`.pause-overlay`) and the
+  building's (`#hqPause`, story); THE BUILDING'S PAUSE MENU block adds its own pages (party five across, bag, officer, quests), THE LOADOUT
+  (`#hqPause.hq-loadout`) the member's page + the rack.
 - Select Your Team: Random / Edit / New Team in one column on the left, Deploy bottom right. ALWAYS 5v5 (mondo 12-24): no 4v4 / 5v5 switch,
   map.js `SQ_DEPLOY` is a constant 5, a saved team of four has to be edited up to five. It needs `ew-open-team` too. The unit names hang above the plate at the units' spacing (188u for five, 206u for four):
   if map.js TR_SPOTS or the room camera moves, move those. `_sqFitPlate` returns early in this look (it shrank the names).
