@@ -231,7 +231,10 @@ def fit(name, gender, src, bodies_dir):
                 bmesh.ops.delete(bmh, geom=[v for v in bmh.verts if not v.link_faces], context='VERTS'); bmh.to_mesh(me_); bmh.free()
                 print('[bake-outfit] %s: %d faces of a painted-on piece cut by colour' % (name, int(cut_.sum())), flush=True)
     allc = np.vstack([co(o) for o in sh if not (NOWINGS and co(o)[:, 1].mean() > eye.y + E('WINGY', 0.22))]); xmax = np.abs(allc[:, 0]).max()   # (never the wings: the hands are the widest point)
-    tgt = {'L': Vector(allc[allc[:, 0] > 0.85 * xmax].mean(0)), 'R': Vector(allc[allc[:, 0] < -0.85 * xmax].mean(0))}
+    reach_ = {'L': allc[allc[:, 0] > 0.85 * xmax], 'R': allc[allc[:, 0] < -0.85 * xmax]}
+    for a_, b_ in (('L', 'R'), ('R', 'L')):   # (2026-12-24, the point guard: one arm sleeve, the other arm bare and cut off beforehand: that arm is aimed as its twin's mirror)
+        if not len(reach_[a_]): reach_[a_] = reach_[b_] * np.array([-1, 1, 1])
+    tgt = {k_: Vector(v_.mean(0)) for k_, v_ in reach_.items()}
     ft = {'L': Vector(allc[(allc[:, 2] < 0.05 * S) & (allc[:, 0] > 0)].mean(0)), 'R': Vector(allc[(allc[:, 2] < 0.05 * S) & (allc[:, 0] < 0)].mean(0))}
     def near_eye(o, r): c = co(o); return int((np.linalg.norm(c - np.array(eye), axis=1) < r).sum())
     headsh = max([o for o in sh if o not in eyes], key=lambda o: near_eye(o, 0.07 * S / 1.9))
