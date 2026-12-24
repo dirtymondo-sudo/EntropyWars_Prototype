@@ -19790,7 +19790,7 @@
             state._spellPick1 = { id: body.id, spellId: spell.id, x: body.x, y: body.y };
             state.pendingTarget = null;
             showFloatingTextForUnit(body, `① ${spell.name.toUpperCase()}`, 'buff', { durationMs: 900 });
-            addLog(`${_ctSp(spell.name)}: ${_ctName(body)} is picked. Confirm to throw it straight back, or click a tile beside it to throw it that way.`, unit.player);
+            addLog(`${_ctSp(spell.name)}: ${_ctName(body)} is caught.`, unit.player);
             if (window._ewHlCache) { window._ewHlCache = { key: '', map: new Map(), zMap: new Map() }; }
             markDirty('board', 'hud');
         }
@@ -50957,7 +50957,6 @@
             if (spell.hinge) return nm + ': select the HINGE — an empty tile beside an enemy. The door swings through them and pushes them ' + (spell.pushDistance || 2) + ' tiles straight away from it.';
             if (spell.kind === 'doorDeploy') {   // 🚪 THE STANDING DOORS: the tile, then (a lane door) the face
                 const _gdd = (typeof DOOR_GUN_DOORS !== 'undefined' && DOOR_GUN_DOORS[spell.door]) || {};
-                if (_gdd.lane && typeof _gunDoorPick === 'function' && _gunDoorPick(spell)) return nm + ': now pick which way it FACES — click along a lane (the wind blows ' + (_gdd.lane | 0) + ' tiles that way), or the door again to face away from you.';
                 return nm + ': pick an empty tile within ' + (spell.range || 4) + ' you can see' + (_gdd.lane ? ' — then which way the door faces.' : ' — the archers shoot anyone within ' + (_gdd.radius | 0) + ' of it.');
             }
             switch (spell.kind || '') {
@@ -50984,11 +50983,8 @@
                 case 'shadowRealm':   return nm + ': select an enemy to drag into the Shadow Realm with you.';
                 case 'link':
                 case 'transfer': {
-                    const _pk = _twoClickPick(spell);
                     const _tm = _twoClickTeams(spell);
                     const _word = t => (t === 'ally' ? 'an ally' : 'an enemy');
-                    if (_pk) return nm + ': <strong>' + esc(_ctName(_pk)) + '</strong> chosen — now select ' + _word(_tm[1])
-                        + (spell.pairRange ? ' within ' + spell.pairRange + ' tiles of it' : '') + '.';
                     return nm + ': select ' + _word(_tm[0]) + ' first, then ' + _word(_tm[1]) + '.';
                 }
                 case 'swap':          return nm + (spell.allyOnly ? ': select an ally to swap places with.' : ': select an enemy to swap places with.');
@@ -51036,65 +51032,64 @@
             return 'Select a target for ' + nm + '.';
         }
 
-        /* THE STEP PROMPTS (forced-movement playtest 2026-11-07, C1/C2/L1: Horn Toss kept "Select an enemy target" after the
-           victim pick, Teleport said "select a destination tile" when the first click had to be a unit and never changed
-           after it, Twin Doors still said "select a tile to deploy on" after the first door; only the log told the next
-           step). A two-click spell's bar names the pick it waits for at EVERY step, in the bar's own wording (the log lines
-           doSpell already writes for each step), and a hovered / picked aim reads what that click will do. Text only. */
-        function _twoStepSpellPrompt(unit, spell, pt, ptLabel, esc) {
-            const nm = '<strong>' + esc(_ctSp(spell.name)) + '</strong>';
+        /* THE SECOND STEP (mondo 2026-12-24: "this tooltip at the bottom just needs to say 'Choose where to toss Reptilian' ...
+           maximum simplicity with as little words as possible"): once a spell holds its first pick, the bar is ONE short line
+           naming what this step asks for. No spell name, no tile label, no "click to confirm", no key hints, and it does
+           not change while the aim moves. A new two-part spell gets its line here. null = not on a second step. */
+        function _secondStepText(unit, spell, esc) {
             const nmOf = u => '<strong>' + esc(_ctName(u)) + '</strong>';
-            const ptIs = (x, y) => !!pt && pt.x === x && pt.y === y;
-            const ptBody = pt ? ((pt.z !== undefined && pt.z !== null ? unitAt(pt.x, pt.y, pt.z) : null) || unitAt(pt.x, pt.y)) : null;
-            const reach = () => (typeof getEffectiveSpellRange === 'function' ? getEffectiveSpellRange(unit, spell) : 0) || spell.range || 4;
-            /* Horn Toss (throwAnyDirection): the victim, then a tile beside it (or the victim again) */
+            const nm = '<strong>' + esc(_ctSp(spell.name)) + '</strong>';
+            const verb = /toss/i.test(spell.name) ? 'toss' : /hurl/i.test(spell.name) ? 'hurl' : /abduct/i.test(spell.name) ? 'drop' : 'throw';
+            if (unit._skyThrowGrab) {
+                const held = unitFromId(unit._skyThrowGrab.id);
+                return held ? 'Choose where to ' + verb + ' ' + nmOf(held) : null;
+            }
             if (spell.throwAnyDirection && spell.kind === 'displacement') {
                 const pk = _twoClickPick(spell);
-                if (!pk) {
-                    if (ptLabel && ptBody) return _promptBarHtml(nm + ' → ' + ptLabel + ' — click to grab it.', 'or pick another target · ESC cancel');
-                    return _promptBarHtml(nm + ': select an enemy to grab.', 'ESC cancel');
-                }
-                if (pt && Math.max(Math.abs(pt.x - pk.x), Math.abs(pt.y - pk.y)) <= 1) {
-                    if (ptIs(pk.x, pk.y)) return _promptBarHtml(nm + ' throws ' + nmOf(pk) + ' straight back, away from you — click to confirm.', 'or pick another way · ESC cancel');
-                    return _promptBarHtml(nm + ' throws ' + nmOf(pk) + ' toward ' + esc(coordLabel(pt.x, pt.y)) + ' — click to confirm.', 'or pick another way · ESC cancel');
-                }
-                return _promptBarHtml(nm + ': ' + nmOf(pk) + ' is caught — click a tile beside it to throw it that way.', 'click ' + nmOf(pk) + ' again: straight back · ESC cancel');
+                return pk ? 'Choose where to ' + verb + ' ' + nmOf(pk) : null;
             }
-            /* Teleport (teleportAnyUnit): the unit to warp, then the tile it lands on */
             if (spell.kind === 'teleport' && spell.teleportAnyUnit) {
                 const mv = state._teleportingUnitId != null ? unitFromId(state._teleportingUnitId) : null;
-                if (!mv || mv.dead) {
-                    if (ptLabel && ptBody) return _promptBarHtml(nm + ' → ' + ptLabel + ' — click to pick it.', 'or pick another unit · ESC cancel');
-                    return _promptBarHtml(nm + ': select a unit to warp — then where it lands.', 'ESC cancel');
-                }
-                if (pt && !ptBody && !ptIs(mv.x, mv.y) && ptLabel) return _promptBarHtml(nm + ' warps ' + nmOf(mv) + ' to ' + ptLabel + ' — click to confirm.', 'or pick another tile · ESC cancel');
-                return _promptBarHtml(nm + ': ' + nmOf(mv) + ' chosen — now select an empty tile within ' + reach() + ' to warp it to.', 'click ' + nmOf(mv) + ' again to cancel · ESC cancel');
+                return mv && !mv.dead ? 'Choose where to ' + (spell.chToss ? 'toss' : 'teleport') + ' ' + nmOf(mv) : null;
             }
-            /* Twin Doors (deployPair + pairPicks): the first door's tile, then the second's */
-            if (spell.kind === 'deployPair' && spell.pairPicks) {
-                const pk = typeof _gunDoorPick === 'function' ? _gunDoorPick(spell) : null;
-                if (!pk) {
-                    if (ptLabel && pt && !ptBody) return _promptBarHtml(nm + ' → the first door on ' + ptLabel + ' — click to confirm.', 'or pick another tile · ESC cancel');
-                    return _promptBarHtml(nm + ': pick a lit empty tile for the first door.', 'ESC cancel');
-                }
-                const fl = esc(coordLabel(pk.x, pk.y));
-                if (ptLabel && pt && !ptBody && !ptIs(pk.x, pk.y)) return _promptBarHtml(nm + ' → the second door on ' + ptLabel + ' — click to confirm.', 'or pick another tile · ESC cancel');
-                return _promptBarHtml(nm + ': the first door goes on ' + fl + ' — now pick a lit empty tile for the second.', 'click ' + fl + ' again to cancel · ESC cancel');
-            }
-            /* a lane door (doorDeploy): the tile, then which way it faces */
-            if (spell.kind === 'doorDeploy' && typeof _gunDoorPick === 'function' && _gunDoorPick(spell) && pt) {
-                const pk = _gunDoorPick(spell);
-                if (ptIs(pk.x, pk.y)) return _promptBarHtml(nm + ' faces away from you — click to confirm.', 'or pick a lane · ESC cancel');
-                return _promptBarHtml(nm + ' faces toward ' + esc(coordLabel(pt.x, pt.y)) + ' — click to confirm.', 'or pick another lane · ESC cancel');
-            }
-            /* link / transfer (twoClick kinds): the first unit, then the second */
-            if (_kindMeta(spell).twoClick && pt && ptBody) {
+            if (spell.kind === 'deployPair' && spell.pairPicks) return _gunDoorPick(spell) ? 'Choose where to put the second door' : null;
+            if (spell.kind === 'doorDeploy') return _gunDoorPick(spell) ? 'Choose which way the door faces' : null;
+            if (_kindMeta(spell).twoClick) {
                 const pk = _twoClickPick(spell);
-                const tm = _twoClickTeams(spell);
+                if (!pk) return null;
+                if (spell.kind === 'transfer') return 'Choose who to heal';
+                return 'Choose an ' + _twoClickTeams(spell)[1] + ' to link to ' + nmOf(pk);
+            }
+            const view = state.actionMenuView;
+            if (view === 'bpPick') return spell.bpPick === 'melody' ? 'Choose a melody style' : 'Choose a ' + spell.bpPick;
+            if (view === 'tuneFreq') return 'Choose a frequency';
+            if (spell.orientable) return view === 'spellOrientation' || !state._spellOrientation ? 'Choose a direction' : 'Choose where to place ' + nm;
+            return null;
+        }
+        /* THE STEP PROMPTS (forced-movement playtest 2026-11-07, C1/C2/L1): the FIRST pick of a two-part spell names the pick
+           it waits for, and a hovered / picked aim reads what that click will do. Text only. */
+        function _twoStepSpellPrompt(unit, spell, pt, ptLabel, esc) {
+            const nm = '<strong>' + esc(_ctSp(spell.name)) + '</strong>';
+            const ptBody = pt ? ((pt.z !== undefined && pt.z !== null ? unitAt(pt.x, pt.y, pt.z) : null) || unitAt(pt.x, pt.y)) : null;
+            /* Horn Toss (throwAnyDirection): the victim */
+            if (spell.throwAnyDirection && spell.kind === 'displacement') {
+                if (ptLabel && ptBody) return _promptBarHtml(nm + ' → ' + ptLabel + ' — click to grab it.', 'or pick another target · ESC cancel');
+                return _promptBarHtml(nm + ': select an enemy to grab.', 'ESC cancel');
+            }
+            /* Teleport (teleportAnyUnit): the unit to warp */
+            if (spell.kind === 'teleport' && spell.teleportAnyUnit) {
+                if (ptLabel && ptBody) return _promptBarHtml(nm + ' → ' + ptLabel + ' — click to pick it.', 'or pick another unit · ESC cancel');
+                return _promptBarHtml(nm + ': select a unit to warp — then where it lands.', 'ESC cancel');
+            }
+            /* Twin Doors (deployPair + pairPicks): the first door's tile */
+            if (spell.kind === 'deployPair' && spell.pairPicks) {
+                if (ptLabel && pt && !ptBody) return _promptBarHtml(nm + ' → the first door on ' + ptLabel + ' — click to confirm.', 'or pick another tile · ESC cancel');
+                return _promptBarHtml(nm + ': pick a lit empty tile for the first door.', 'ESC cancel');
+            }
+            /* link / transfer (twoClick kinds): the first unit */
+            if (_kindMeta(spell).twoClick && pt && ptBody) {
                 const word = t => (t === 'ally' ? 'an ally' : 'an enemy');
-                if (!pk) return _promptBarHtml(nm + ' → ' + ptLabel + ' — click to pick it first, then ' + word(tm[1]) + '.', 'or pick another target · ESC cancel');
-                if (ptBody.id !== pk.id) return _promptBarHtml(nm + ': ' + nmOf(pk) + ' and ' + ptLabel + ' — click to confirm.', 'or pick another target · ESC cancel');
-                return _promptBarHtml(_spellTargetPromptText(spell, esc), 'click ' + nmOf(pk) + ' again to drop it · ESC cancel');
+                return _promptBarHtml(nm + ' → ' + ptLabel + ' — click to pick it first, then ' + word(_twoClickTeams(spell)[1]) + '.', 'or pick another target · ESC cancel');
             }
             return null;
         }
@@ -51110,7 +51105,9 @@
             return html + ' <span class="dlg-prompt-hint">F ' + way + '</span>';
         }
 
+        let _dlgSecondStep = false;   // the prompt just computed is a spell's second step (it owns the bar at once)
         function _computePlayerPrompt() {
+            _dlgSecondStep = false;
             try {
                 if (state.phase !== 'battle' || state.winner) return null;
                 if (state.uiDialog) return null;
@@ -51160,21 +51157,15 @@
                 if (am === 'combo') {
                     if (!state.comboPartner) return _promptBarHtml('Combo: select an adjacent ally to team up with.', 'ESC cancel');
                     const combo = (typeof getComboForUnits === 'function') ? getComboForUnits(unit, state.comboPartner) : null;
-                    const _cbWith = ' with ' + esc(_ctName(state.comboPartner));
-                    if (ptLabel) return _promptBarHtml('<strong>' + esc(_ctSp(combo?.name || 'Combo')) + '</strong>' + _cbWith + ' → ' + ptLabel + ' — click to confirm.', 'or pick another target · ESC cancel');
-                    return _promptBarHtml('<strong>' + esc(_ctSp(combo?.name || 'Combo')) + '</strong>' + _cbWith + ' ready — select a target.', 'ESC cancel');
+                    _dlgSecondStep = true;
+                    return _promptBarHtml('Choose a target for <strong>' + esc(_ctSp(combo?.name || 'Combo')) + '</strong>');   // THE SECOND STEP
                 }
                 if (am === 'spell') {
-                    if (menuView === 'spellOrientation') {
-                        return _promptBarHtml('Choose the placement orientation: ↔ Horizontal or ↕ Vertical.', 'ESC cancel');
-                    }
-                    if (unit._skyThrowGrab) {
-                        const grabbed = (state.units || []).find(u => u.id === unit._skyThrowGrab.id);
-                        return _promptBarHtml('Select a tile to throw <strong>' + esc(_ctName(grabbed)) + '</strong> to!');
-                    }
                     const spell = (unit.spells || []).find(s => s && s.name === state.selectedTool)
                         || (unit._raceAbilities || []).find(s => s && s.name === state.selectedTool);
                     if (!spell) return _promptBarHtml('Select an ability to cast.', 'ESC back');
+                    const _step2 = _secondStepText(unit, spell, esc);   // THE SECOND STEP
+                    if (_step2) { _dlgSecondStep = true; return _promptBarHtml(_step2); }
                     { const _step = _twoStepSpellPrompt(unit, spell, pt, ptLabel, esc); if (_step) return _step; }   // THE STEP PROMPTS
                     // THE SELF-CAST CONFIRM: the caster is the only target, so there is nothing else to pick
                     // THE ESCAPE PICK: the player picks where the escape lands
@@ -51189,9 +51180,8 @@
                         if (state._quickAoeStage === 'confirm' && ptLabel) {
                             return _promptBarHtml('<strong>' + esc(_ctSp(spell.name)) + '</strong> → ' + (_qaU ? '<strong>' + esc(_ctName(_qaU)) + '</strong>' : ptLabel) + ' — press CONFIRM to cast.', 'right-click to place it yourself');
                         }
-                        const _qaBack = _qaU ? 'right-click: back to ' + esc(_ctName(_qaU)) + '\'s menu' : 'ESC cancel';
-                        if (ptLabel) return _promptBarHtml('<strong>' + esc(_ctSp(spell.name)) + '</strong> → ' + ptLabel + ' — click again or CONFIRM to cast.', _qaBack);
-                        return _promptBarHtml('<strong>' + esc(_ctSp(spell.name)) + '</strong>: click a tile to place it.', _qaBack);
+                        _dlgSecondStep = true;
+                        return _promptBarHtml('Choose where to cast <strong>' + esc(_ctSp(spell.name)) + '</strong>');   // THE SECOND STEP
                     }
                     const _acf = ptLabel ? approachCastFrom(unit, pt.x, pt.y, pt.z) : null;
                     if (_acf) return _promptBarHtml(esc(_acf.verb) + ' + cast <strong>' + esc(_ctSp(spell.name)) + '</strong> → ' + ptLabel + ' — click to confirm.', 'or pick another target · ESC cancel');
@@ -51297,6 +51287,8 @@
             if (promptHtml && _dlgLastPromptHtml && promptChanged && !logIsFresh) {
                 _dlgLogConsumed = true;
             }
+            // THE SECOND STEP: it takes the bar as it opens, over the pick's own log line (a later refusal still gets its beat)
+            if (promptHtml && _dlgSecondStep && promptChanged) _dlgLogConsumed = true;
             _dlgLastPromptHtml = promptHtml;
 
             const logAge = now - _dlgLogShownAt;
@@ -75672,7 +75664,7 @@
                 selectTargetFromMenu(clickedUnit.x, clickedUnit.y, clickedUnit.z, { row: true });
                 return true;
             }
-            return held ? _aimRefused(actingUnit, `${_ctSp(spell.name)}: click a tile beside ${_ctName(held)} to throw it that way, ${_ctName(held)} again to throw it straight back, or another enemy in reach.`) : false;
+            return held ? _aimRefused(actingUnit, `${_ctSp(spell.name)}: click a tile beside ${_ctName(held)}.`) : false;
         }
         /* THE TILE IS THE GROUND (mondo 2026-10-29: "the tile click should always mean the unit on the ground, clicking a
            flyer should require clicking on the actual flyer"): with a unit verb armed, a click on the ground of a column
@@ -86644,7 +86636,7 @@
                 if (!_silentReject) {
                     playSfx('uiConfirm');
                     showFloatingTextAtTile(x, y, '🚪 ①', 'buff', { durationMs: 900 });
-                    addLog(`${_ctSp(spell.name)}: the door goes on ${coordLabel(x, y)} — now pick which way it faces (click a lane, or the tile again to face away from you).`, unit.player);
+                    addLog(`${_ctSp(spell.name)}: the door goes on ${coordLabel(x, y)}.`, unit.player);
                 }
                 if (window._ewHlCache) { window._ewHlCache = { key: '', map: new Map(), zMap: new Map() }; }
                 if (typeof markDirty === 'function') markDirty('hud', 'board', 'selectedUnit');
@@ -86665,7 +86657,7 @@
                 if (!_silentReject) {
                     playSfx('uiConfirm');
                     showFloatingTextForUnit(_thT, `① ${spell.name.toUpperCase()}`, 'buff', { durationMs: 900 });
-                    addLog(`${_ctSp(spell.name)}: ${_ctName(_thT)} is caught — now click which way to throw it (a tile beside it), or click it again to throw it straight back.`, unit.player);
+                    addLog(`${_ctSp(spell.name)}: ${_ctName(_thT)} is caught.`, unit.player);
                 }
                 if (window._ewHlCache) { window._ewHlCache = { key: '', map: new Map(), zMap: new Map() }; }
                 if (typeof markDirty === 'function') markDirty('hud', 'board', 'selectedUnit');
@@ -86693,7 +86685,7 @@
                     state._spellPick1 = { tile: true, id: null, spellId: spell.id, x, y };
                     playSfx('uiConfirm');
                     showFloatingTextAtTile(x, y, '🚪 ①', 'buff', { durationMs: 900 });
-                    addLog(`${_ctSp(spell.name)}: the first door goes on ${coordLabel(x, y)} — now pick the second (click it again to cancel).`, unit.player);
+                    addLog(`${_ctSp(spell.name)}: the first door goes on ${coordLabel(x, y)}.`, unit.player);
                     if (typeof markDirty === 'function') markDirty('hud', 'board', 'selectedUnit');
                     scheduleBoardRender();
                     return 0;
@@ -86746,7 +86738,7 @@
                     if (!_silentReject) {
                         playSfx('uiConfirm');
                         showFloatingTextForUnit(_pkT, `① ${spell.name.toUpperCase()}`, 'buff', { durationMs: 900 });
-                        addLog(`${_ctSp(spell.name)}: ${_ctName(_pkT)} chosen — now pick ${_pkWord(_pkTeams[1])}${spell.pairRange ? ` within ${spell.pairRange} tiles of it` : ''}.`);
+                        addLog(`${_ctSp(spell.name)}: ${_ctName(_pkT)} chosen.`);
                     }
                     if (typeof markDirty === 'function') markDirty('hud', 'board', 'selectedUnit');
                     if (typeof renderIfDirty === 'function') renderIfDirty();
@@ -91919,7 +91911,7 @@
                             return 0;
                         }
                         state._teleportingUnitId = teleTarget.id;
-                        addLog(`Select a destination tile for ${_ctName(teleTarget)}. Click the unit again to cancel.`);
+                        addLog(`${_ctSp(spell.name)}: ${_ctName(teleTarget)} chosen.`);
                         state.pendingTarget = null;
                         markDirty('board', 'log', 'hud');
                         renderIfDirty();
@@ -93487,7 +93479,7 @@
 
                     unit._skyThrowGrab = { id: target.id, spellId: spell.id, mpPaid: effectiveSpellCost };   // mpPaid: a back-out refunds it
                     playSfx(spellLaunchSfx(spell));
-                    addLog(`${_ctName(unit)} grabs ${_ctName(target)}! Choose where to throw them.`);
+                    addLog(`${_ctName(unit)} grabs ${_ctName(target)}!`);
                     showFloatingTextForUnit(target, 'GRABBED!', 'streak', { durationMs: 1000 });
 
                     /* Grab visuals: lock-on pillar + the victim hauled up and
