@@ -62,7 +62,7 @@ const FIRE = ([ui, si]) => {
   window._PB_UNIT = pg.race;   // what it brings on is its own, until another match shows it with somebody else
   st.units.forEach(u => { u.dead = false; u._dying = false; u.maxHp = Math.max(u.maxHp, 9000); u.hp = u.maxHp; u.mp = u.maxMp = 400; u._spellCooldowns = {}; u._spellsUsedThisTurn = {}; });
   st.controllers = { 1: 'local', 2: 'local' }; st._blitzActiveUnitId = pg.id; st.selectedUnitId = pg.id; st.currentPlayer = pg.player; st._actionExecuting = false; st.winner = null; st.aiThinking = false;
-  const near = L => L.slice().sort((a, b) => Math.hypot(a.x - pg.x, a.y - pg.y) - Math.hypot(b.x - pg.x, b.y - pg.y));
+  const near = L => L.filter(u => u.x != null).sort((a, b) => Math.hypot(a.x - pg.x, a.y - pg.y) - Math.hypot(b.x - pg.x, b.y - pg.y));
   const foe = near(st.units.filter(u => u.player !== pg.player))[0], pal = near(st.units.filter(u => u.player === pg.player && u !== pg))[0];
   /* the nearest foe comes within reach */
   if (foe && Math.hypot(foe.x - pg.x, foe.y - pg.y) > 2.3) for (const [a, b] of [[2, 0], [0, 2], [-2, 0], [0, -2], [1, 1], [-1, 1], [1, -1], [-1, -1], [1, 0], [0, 1]]) {
