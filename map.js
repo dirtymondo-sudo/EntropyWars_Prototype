@@ -6852,7 +6852,7 @@
                 try {
                     if (oldWin) win = (typeof window.hqFieldWindow === 'function') ? window.hqFieldWindow(_hqCurRoom, { x: ev.x, z: ev.z }, { x: ev.target.x, z: ev.target.z }) : null;
                     else {
-                        const feet = [{ x: ev.x, z: ev.z }, { x: ev.target.x, z: ev.target.z }];
+                        const feet = [{ x: ev.x, z: ev.z, y: ev.y }, { x: ev.target.x, z: ev.target.z }];   // y: THE STOREY THE FIGHT IS ON (data.js hqFieldStoreyOf)
                         (Array.isArray(ev.target.group) ? ev.target.group : []).forEach(g => { if (g && isFinite(+g.x) && isFinite(+g.z)) feet.push({ x: +g.x, z: +g.z }); });
                         win = window.hqFieldFrame(_hqCurRoom, feet);
                     }
@@ -19466,6 +19466,9 @@
                             else if (i > 0 && leadZ[p] !== undefined) want = leadZ[p];
                         }
                         unit.z = (want === null) ? nearestWalkableZ(c.x, c.y) : nearestWalkableZ(c.x, c.y, want);
+                        /* THE LOOKOUT (2026-12-24): the seats are laid before the board's columns stand (every square reads floor 0), and the pass after
+                           them takes the floor nearest `z`: always the ground, so a fight begun on a deck dropped everyone under it. The wished floor is kept. */
+                        if (low !== null && !getColumn(c.x, c.y).length) { const hi = FE.levels && FE.levels[c.y] ? FE.levels[c.y][c.x] : null; if (want !== null || hi !== null) unit.z = (want === null) ? hi : want; }
                         if (i === 0) leadZ[p] = unit.z;
                     }
                     index.set(unit.id, i);

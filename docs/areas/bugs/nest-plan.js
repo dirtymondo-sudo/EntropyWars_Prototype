@@ -33,4 +33,11 @@ const TU = [
 const LANES = [[[0, 35], [0, 18]], [[-18, 0], [-28, 0], [-45, 6], [-52, 20], [-54, 30], [-60, 34], [-74, 22]], [[-72, -20], [-60, -34], [-60.5, -38.5], [-59, -44], [-50, -48], [-44, -50], [-40, -52]], [[-10, -66], [8, -66]],
     [[28, -60], [38, -56], [54, -57], [70, -48]], [[38, -56], [38, -42], [37, -26]], [[46, 28], [44, 46], [44, 62]], [[44, 46], [60, 48], [66, 50]], [[22, 72], [14, 66], [14, 46]], [[12, 17], [8, 8], [0, -8], [0, -26]]];
 const HALL = [[[0, 35], [0, 15], [-6, 10.5], [-11, 3], [-22, 0]], [[0, 15], [8, 13.5]], [[11, -9], [-10, -9], [-11, 3]]];
-module.exports = { LANES, HALL, G, CH, TU, R: { hall: 17.2, shaft: 6, deck: 19.6 } };
+/* THE HIVE (step 5): three halls of comb outside the trunk's east side, over solid earth where nothing of the nest lies but the east way (the guard hall is a
+   slab over it; the other two stand on the room's own ground, raised). Floors: guard 70 (the ledge's landing), queen + 3.5, honey + 7; two squares of slope between.
+   The same frame outside: bake-bug-hive.py hangs the hive's outside there (outside height = inside height - G). */
+const HIVE = { y: G + 28, lift: 3.5, ends: [73.5, 77],
+    neck: { x0: 17.5, x1: 24.5, z0: -3.5, z1: 7, roof: 8.5 },
+    guard: { n: 'The Guard Hall', x: 33.25, z: 1.75, r: 13, roof: 13 }, queen: { n: 'The Queen\'s Court', x: 62, z: 3.5, r: 12.6, roof: 22 }, honey: { n: 'The Honey Nursery', x: 57.75, z: -21, r: 11, roof: 14 },
+    lanes: [[[17, 1.75], [33, 1.75], [48, 3.5], [58, 3.5], [76, 3.5]], [[60, 3.5], [60, -20]]] };
+module.exports = { HIVE, LANES, HALL, G, CH, TU, R: { hall: 17.2, shaft: 6, deck: 19.6 } };
