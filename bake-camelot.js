@@ -257,7 +257,7 @@ function townSide(id, horiz, fix, c0, c1, along, gi, out, front) {
             const q0 = pt(s0), q1 = pt(s1), fx = horiz ? 0 : front * 1.55, fz = horiz ? front * 1.55 : 0, e = dir * 0.9;
             feat({ k: 'bridge', x0: r2(q0[0] + (horiz ? e : 0) + fx), z0: r2(q0[1] + (horiz ? 0 : e) + fz), x1: r2(q1[0] - (horiz ? e : 0) + fx), z1: r2(q1[1] - (horiz ? 0 : e) + fz), w: 0.5, y: TOPT + 1.8, thick: 4.0, plain: true, rails: false, key: WALL, id: 'town_gate_' + gid + '_front' });
             townArch.roof('gable', mid[0], TOPT + 4.4, mid[1], 7.4, 2.8, 4.6, SLATE_T, 0xa84a3c, { keyEnd: 'wood_planks', tintEnd: 0xb89468, ry: horiz ? 0 : 90 });
-            for (const s of [-1, 1]) townArch.box(mid[0] + (horiz ? s * 3.3 : 0), TOPT + 2.4, mid[1] + (horiz ? 0 : s * 3.3), horiz ? 0.3 : 4.4, 2.0, horiz ? 4.4 : 0.3, 'wood', 0x6a4a30);
+            for (const s of [-1, 1]) townArch.box(mid[0] + (horiz ? s * 3.3 : 0), TOPT + 2.4, mid[1] + (horiz ? 0 : s * 3.3), horiz ? 0.3 : 4.4, 2.0, horiz ? 4.4 : 0.3, 'wood_planks', 0xb08a60, { gain: 1.8 });
             for (const n of [A, B]) { const p = dpt(n.a); townHead(p[0], p[1], 3.5, id); }
             continue; }
         const a0 = A.a + dir * (A.corner ? 4.85 : 2.5) / C, a1 = B.a - dir * (B.corner ? 4.85 : 2.5) / C, p0 = pt(a0), p1 = pt(a1), tw = n => { const p = n.corner ? pt(n.a) : dpt(n.a); return { x: p[0], z: p[1], r: n.corner ? 5.25 : 3.5 }; };
@@ -280,7 +280,8 @@ function townHead(x, z, r, side) { const y = TOPT, DIR = { s: 180, n: 0, w: 270,
     if (side) { for (const d of [-75, -25, 25, 75]) pier(DIR[side] + d, r - 0.4); for (const d of [155, 205]) pier(DIR[side] + d, r - 0.1); } else for (const d of [45, 135, 225, 315]) pier(d, r - 0.4);
     townArch.cyl(x, y + 2.5, z, r + 0.15, 2.4, WALL, 0xfaf0de, { seg: 16, ri: r - 0.6, cap: true }); townArch.cyl(x, y + 2.3, z, r + 0.35, 0.4, WALL, 0xb8b0a4, { seg: 16, ri: r - 0.7 }); townArch.cyl(x, y + 4.7, z, r + 0.3, 0.35, WALL, 0xfff6e4, { seg: 16 });
     townArch.box(x, y + 3.1, z, 0.55, 1.2, 0.12, G_TALL + '-Glow', 0xffd98a, { glow: 0.9, win: 'keep', ring: { n: 6, r: r + 0.17, a0: 0 } });
-    townArch.cyl(x, y + 5.0, z, r + 1.0, r * 2.1, SLATE_T, 0x4a6cb8, { seg: 16, r2: 0, roof: true, gain: 1.5 }); townArch.cyl(x, y + 4.98, z, r + 1.0, 0.05, 'wood', 0x4a3626, { seg: 16, roof: true });
+    townArch.cyl(x, y + 5.0, z, r + 1.0, r * 2.1, SLATE_T, 0x4a6cb8, { seg: 16, r2: 0, roof: true, gain: 1.5 }); townArch.cyl(x, y + 4.98, z, r + 1.0, 0.05, 'wood_planks', 0xc8a478, { seg: 16, roof: true, gain: 2.4 });
+    if (side) townArch.cyl(x, y - 0.02, z, r - 0.02, 0.05, WALL, 0xe6dccb, { seg: 24, cap: true, gain: 1.2 });   // the drum's own floor: the round block's top draws black (its wedges close to a point)
     townArch.cyl(x, y + 5 + r * 2.1 - 0.4, z, 0.22, 1.1, null, 0xd8b050, { seg: 8, r2: 0, roof: true }); }
 const SLATE_T = 'urban:MetalRoofTiles1a';
 /* the stairs from the streets up to the wall walk (district T builds them: T.js THE WALL STAIRS; here only where the parapet opens for each landing) */
