@@ -9,7 +9,7 @@
 //        real VS CPU boards (Firefox WebGPU), ten units a match, another map each: every unit fires each of its spells and its
 //        basic attack through the real engine calls, the camera goes round, units fade and die. One <n>.book.json a match; one
 //        already there is skipped and one whose page died goes on at its unit, so run it again until all are there. Needs `npm start`. About 3 minutes a match; two shards fit 4 cores.
-//   node bake-pipe-book.js --pack <dir> [<dir> …] --out pipe_book.json
+//   node bake-pipe-book.js --pack <dir> [<dir> …] --out pipe_book.json [--with <the list before>]
 //        joins them: every map a pipeline was met on, everybody whose turn brought it on (s), in how many matches (n).
 //   then: node sync-zip.js --put pipe_book.json Assets/data/pipe_book.json     (the game re-reads it, no ?v= token)
 //
@@ -23,7 +23,7 @@ const say = (...a) => { if (process.env.LIVE) console.log('  ', new Date().toISO
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 /* ───────── pack ───────── */
-function pack(dirs, out) {
+function pack(dirs, out, older) {
   const J = { v: 1, codes: {}, pipes: {} }; let files = 0;
   for (const dir of dirs) for (const f of fs.readdirSync(dir).filter(x => /\.book\.json$/.test(x)).sort()) {
     const B = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')); files++;
@@ -38,6 +38,11 @@ function pack(dirs, out) {
       h.n++;
     }
     console.log(f, Object.keys(B.pipes).length, 'pipelines,', Object.keys(J.pipes).length - had, 'new');
+  }
+  if (older) {   // what the last list knew and no match here met (another unit on another map): kept with its own words, no casters (.s) known
+    const O = JSON.parse(fs.readFileSync(older, 'utf8')); let kept = 0;
+    for (const k in O.pipes) if (!J.pipes[k]) { const e = O.pipes[k]; J.pipes[k] = e; J.codes[e.d.v.module] = O.codes[e.d.v.module]; if (e.d.f) J.codes[e.d.f.module] = O.codes[e.d.f.module]; kept++; }
+    console.log(older, kept, 'more kept from it');
   }
   fs.writeFileSync(out, JSON.stringify(J));
   const P = Object.values(J.pipes);
@@ -137,5 +142,5 @@ async function gather(dir) {
   await Promise.race([b.close(), sleep(5000)]); process.exit(0);
 }
 if (args[0] === '--gather') gather(args[1]).catch(e => { console.error(e); process.exit(1); });
-else if (args[0] === '--pack') pack(args.slice(1).filter((x, i, L) => x !== '--out' && L[i - 1] !== '--out'), arg('--out', 'pipe_book.json'));
+else if (args[0] === '--pack') pack(args.slice(1).filter((x, i, L) => !/^--(out|with)$/.test(x) && !/^--(out|with)$/.test(L[i - 1] || '')), arg('--out', 'pipe_book.json'), arg('--with', ''));
 else console.log(fs.readFileSync(__filename, 'utf8').split('\n').filter(l => /^\/\//.test(l)).join('\n'));

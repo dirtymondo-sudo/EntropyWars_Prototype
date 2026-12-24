@@ -6642,7 +6642,8 @@ the way three does it. Pieces in a recorded group and everything first drawn on 
 match, and the silent gaps (`hb` = `worst`, `wj` small) stop growing.
 **Check (cloud, one page):** the old way for 150 s of play, then the switch: records 941 -> 764 (182 let go), in no scene 184 -> 1, value slots 1,152 -> 966,
 the page's memory after a forced collection 261.8 -> 256.8 MB, about 28 KB a record. His 9 slabs are some 30,000 slots, one a record: several hundred MB
-by that measure (an estimate, NOT measured on his PC).
+by that measure (an estimate, NOT measured on his PC). Drawn for real (Atlantis, WebGPU in software): 18 let go while it
+played, 0 graphics errors, nothing missing from the picture.
 
 ## ONLY WHERE THE GROUND MOVED (2026-12-24, master plan job 03, his Atlantis match rows 519-536)
 **The rows.** 42-54 FPS, JS 12-18 ms, draws 83-185, 14-46 gaps over 50 ms a minute, worst 93-295 ms. By class: (A) a spell dents the ground, 110-295 ms;
