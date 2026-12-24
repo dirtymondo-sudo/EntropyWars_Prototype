@@ -29,7 +29,7 @@ Where each model STANDS (which map, room, spell) is MODEL_INDEX.md; this file is
 | Meshy AI, reworked by Claude | no | 46 |
 | Claude in Blender | no | 105 |
 | Claude in code (three.js, no file) | no | 116 |
-| Built by Claude in code (a bake tool writes the file) | no (pack bark picture) | 40 |
+| Built by Claude in code (a bake tool writes the file) | no (pack bark picture) | 49 |
 | Motion capture (real actors), cut into loops by Claude | yes (motion) | 2 |
 | **UNSORTED** (no SOURCES row yet) | ? | 7 |
 
@@ -3809,6 +3809,20 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | leaf_window_large | `Assets/world/hq/models/DOOR WITH LARGE WINDOW.glb` | Asset pack (author not recorded yet) | Door leaves (mondo's upload, author not recorded) |
 | leaf_window_medium | `Assets/world/hq/models/DOOR WITH MEDIUM WINDOW.glb` | Asset pack (author not recorded yet) | Door leaves (mondo's upload, author not recorded) |
 | leaf_wooden | `Assets/world/hq/models/Wooden Door.glb` | Asset pack (author not recorded yet) | Door leaves (mondo's upload, author not recorded) |
+
+### The Flying Dutchman's woodwork (hull ribs, beams, bulkheads, stern windows, hatch, mast, hammock, cargo ropes): written by Claude in plain Python, no Blender (bake-dutchman-kit.py, mondo's OK 2026-12-24), in the game's own wood sheets — Built by Claude in code (a bake tool writes the file) (9)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| dut_bulkheads | `Assets/world/kits/dutchman/dut_bulkheads.glb` | Built by Claude in code (a bake tool writes the file) | The Flying Dutchman's woodwork (hull ribs, beams, bulkheads, stern windows, hatch, mast, hammock, cargo ropes): written by Claude in plain Python, no Blender (bake-dutchman-kit.py, mondo's OK 2026-12-24), in the game's own wood sheets |
+| dut_cabin | `Assets/world/kits/dutchman/dut_cabin.glb` | Built by Claude in code (a bake tool writes the file) | The Flying Dutchman's woodwork (hull ribs, beams, bulkheads, stern windows, hatch, mast, hammock, cargo ropes): written by Claude in plain Python, no Blender (bake-dutchman-kit.py, mondo's OK 2026-12-24), in the game's own wood sheets |
+| dut_hammock | `Assets/world/kits/dutchman/dut_hammock.glb` | Built by Claude in code (a bake tool writes the file) | The Flying Dutchman's woodwork (hull ribs, beams, bulkheads, stern windows, hatch, mast, hammock, cargo ropes): written by Claude in plain Python, no Blender (bake-dutchman-kit.py, mondo's OK 2026-12-24), in the game's own wood sheets |
+| dut_hatchway | `Assets/world/kits/dutchman/dut_hatchway.glb` | Built by Claude in code (a bake tool writes the file) | The Flying Dutchman's woodwork (hull ribs, beams, bulkheads, stern windows, hatch, mast, hammock, cargo ropes): written by Claude in plain Python, no Blender (bake-dutchman-kit.py, mondo's OK 2026-12-24), in the game's own wood sheets |
+| dut_hold | `Assets/world/kits/dutchman/dut_hold.glb` | Built by Claude in code (a bake tool writes the file) | The Flying Dutchman's woodwork (hull ribs, beams, bulkheads, stern windows, hatch, mast, hammock, cargo ropes): written by Claude in plain Python, no Blender (bake-dutchman-kit.py, mondo's OK 2026-12-24), in the game's own wood sheets |
+| dut_lashing | `Assets/world/kits/dutchman/dut_lashing.glb` | Built by Claude in code (a bake tool writes the file) | The Flying Dutchman's woodwork (hull ribs, beams, bulkheads, stern windows, hatch, mast, hammock, cargo ropes): written by Claude in plain Python, no Blender (bake-dutchman-kit.py, mondo's OK 2026-12-24), in the game's own wood sheets |
+| dut_mast | `Assets/world/kits/dutchman/dut_mast.glb` | Built by Claude in code (a bake tool writes the file) | The Flying Dutchman's woodwork (hull ribs, beams, bulkheads, stern windows, hatch, mast, hammock, cargo ropes): written by Claude in plain Python, no Blender (bake-dutchman-kit.py, mondo's OK 2026-12-24), in the game's own wood sheets |
+| dut_overhead | `Assets/world/kits/dutchman/dut_overhead.glb` | Built by Claude in code (a bake tool writes the file) | The Flying Dutchman's woodwork (hull ribs, beams, bulkheads, stern windows, hatch, mast, hammock, cargo ropes): written by Claude in plain Python, no Blender (bake-dutchman-kit.py, mondo's OK 2026-12-24), in the game's own wood sheets |
+| dut_sides | `Assets/world/kits/dutchman/dut_sides.glb` | Built by Claude in code (a bake tool writes the file) | The Flying Dutchman's woodwork (hull ribs, beams, bulkheads, stern windows, hatch, mast, hammock, cargo ropes): written by Claude in plain Python, no Blender (bake-dutchman-kit.py, mondo's OK 2026-12-24), in the game's own wood sheets |
 
 ### THE INTERNET ICONS: a flat icon traced + extruded in code by Claude (cv2 + trimesh); icons from the SunGraphica Minimal Game Icons pack (envelope, speech bubble, folder, heart, like; credit SunGraphica) and Phosphor Icons (pointer, document, picture, bell; MIT) — Built by Claude in code (a bake tool writes the file) (9)
 

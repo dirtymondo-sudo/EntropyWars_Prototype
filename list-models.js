@@ -78,6 +78,7 @@ const HOW = {
     MOCAP:     { label: 'Motion capture (real actors), cut into loops by Claude', human: 'yes (motion)' },
 };
 const SOURCES = [
+    { re: /world\/kits\/dutchman\/dut_/, how: 'CODE_FILE', src: "The Flying Dutchman's woodwork (hull ribs, beams, bulkheads, stern windows, hatch, mast, hammock, cargo ropes): written by Claude in plain Python, no Blender (bake-dutchman-kit.py, mondo's OK 2026-12-24), in the game's own wood sheets" },
     { re: /races\/glass_saint\/female\/Meshy_AI_glass_saint(_v2)?_Running\.glb/, how: 'MESHY', src: "Meshy AI, Claude's prompts (2026-12-03, mondo picked look C, the battle angel with the visor): the body rigged by Meshy, the wings cut out of the whole-look model and hung on ewwing_L/R (bake-wing-cut.py), the loose halo hung on ewhalo (bake-halo.py); project files glass-saint/" },
     { re: /races\/(harpy|moth_queen)\/female\/Meshy_AI_(harpy|moth_queen)_v\d+_Running\.glb/, how: 'MESHY', src: "Meshy AI, mondo's own model (2026-11-28, inbox Meshy_AI_Harpy_girl / moth_queen_alien _20261128_texture.glb); wings cut off, the body rigged by Meshy, the wings put back on ewwing_L/R by Claude (bake-winged.py; project files harpy-moth/)" },
     { re: /races\/mermaid\/female\/mermaid_tail_v\d+\.glb/, how: 'MESHY', src: "Meshy AI: v1 = mondo's own model (2026-11-28) rigged in cloud Blender; v2 = a Meshy rigged woman (Claude's concept from his model, his pick A) + a Meshy tail piece, joined by bake-mermaid.py (legs cut, a swimming tail chain ewtail_0..6)" },
