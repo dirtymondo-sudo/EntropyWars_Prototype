@@ -3455,3 +3455,6 @@ slip bottom left. The MAIN MENU keeps its own look (his word). The character cre
   (EWFitText) still shrinks what runs out of its box; after a font change it refits on resize.
 - A new row / chip / window on these screens needs a look here too, or it shows up as a black box on paper.
 
+- THE PARTY CARDS (12-24, mondo: "i really dont like the swap and relieve button on every unit's card ... 'sheet' should be 'info'"): a card on the
+  story pause menu's Party page (map.js `_hqPauseCardQuickHtml`) carries INFO only, plus a heal spell / potion while it can be used right now. SWAP = drag
+  a card onto another (an open slot = last in the order; `_hqPpDrag`, it runs the same `swapto`). SWAP + RELIEVE buttons live on the member's own page.
