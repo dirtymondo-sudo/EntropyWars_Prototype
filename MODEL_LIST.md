@@ -25,7 +25,7 @@ Where each model STANDS (which map, room, spell) is MODEL_INDEX.md; this file is
 | MakeHuman parts, baked by Claude in Blender | yes (parts) | 20 |
 | mondo's own model | yes | 1 |
 | mondo's own model, texture by Meshy AI (Retexture on his UVs) | yes (mesh) | 2 |
-| Meshy AI | no | 1507 |
+| Meshy AI | no | 1517 |
 | Meshy AI, reworked by Claude | no | 46 |
 | Claude in Blender | no | 105 |
 | Claude in code (three.js, no file) | no | 116 |
@@ -3907,6 +3907,19 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | babel_house_yard | `Assets/world/props/meshy/meshy_babel_house_yard_open.glb` | Meshy AI | Meshy image-to-3D from Claude's concept, mondo OK'd 11-05 (DOOR_HQ.catalogue babel_house_*, the Babel room) |
 | babel_house_yard_shut | `Assets/world/props/meshy/meshy_babel_house_yard.glb` | Meshy AI | Meshy image-to-3D from Claude's concept, mondo OK'd 11-05 (DOOR_HQ.catalogue babel_house_*, the Babel room) |
 
+### Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE D.U.M.B. REBUILT: the detector, the ring magnet, the war console, the vat, the tram, the blast door, the freight lift, the jet under a sheet; seated + the detector put together from two of them by bake-dumb-models.py; raw files in project files dumb-rebuild/models/) — Meshy AI (8)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| dumb_blastdoor | `Assets/world/props/meshy/dumb/dumb_blastdoor.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE D.U.M.B. REBUILT: the detector, the ring magnet, the war console, the vat, the tram, the blast door, the freight lift, the jet under a sheet; seated + the detector put together from two of them by bake-dumb-models.py; raw files in project files dumb-rebuild/models/) |
+| dumb_console | `Assets/world/props/meshy/dumb/dumb_console.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE D.U.M.B. REBUILT: the detector, the ring magnet, the war console, the vat, the tram, the blast door, the freight lift, the jet under a sheet; seated + the detector put together from two of them by bake-dumb-models.py; raw files in project files dumb-rebuild/models/) |
+| dumb_detector | `Assets/world/props/meshy/dumb/dumb_detector.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE D.U.M.B. REBUILT: the detector, the ring magnet, the war console, the vat, the tram, the blast door, the freight lift, the jet under a sheet; seated + the detector put together from two of them by bake-dumb-models.py; raw files in project files dumb-rebuild/models/) |
+| dumb_lift | `Assets/world/props/meshy/dumb/dumb_lift.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE D.U.M.B. REBUILT: the detector, the ring magnet, the war console, the vat, the tram, the blast door, the freight lift, the jet under a sheet; seated + the detector put together from two of them by bake-dumb-models.py; raw files in project files dumb-rebuild/models/) |
+| dumb_magnet | `Assets/world/props/meshy/dumb/dumb_magnet.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE D.U.M.B. REBUILT: the detector, the ring magnet, the war console, the vat, the tram, the blast door, the freight lift, the jet under a sheet; seated + the detector put together from two of them by bake-dumb-models.py; raw files in project files dumb-rebuild/models/) |
+| dumb_tarpjet | `Assets/world/props/meshy/dumb/dumb_tarpjet.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE D.U.M.B. REBUILT: the detector, the ring magnet, the war console, the vat, the tram, the blast door, the freight lift, the jet under a sheet; seated + the detector put together from two of them by bake-dumb-models.py; raw files in project files dumb-rebuild/models/) |
+| dumb_tram | `Assets/world/props/meshy/dumb/dumb_tram.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE D.U.M.B. REBUILT: the detector, the ring magnet, the war console, the vat, the tram, the blast door, the freight lift, the jet under a sheet; seated + the detector put together from two of them by bake-dumb-models.py; raw files in project files dumb-rebuild/models/) |
+| dumb_vat | `Assets/world/props/meshy/dumb/dumb_vat.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE D.U.M.B. REBUILT: the detector, the ring magnet, the war console, the vat, the tram, the blast door, the freight lift, the jet under a sheet; seated + the detector put together from two of them by bake-dumb-models.py; raw files in project files dumb-rebuild/models/) |
+
 ### Houses on the water · Elbolilloduro · CC0 (piece cut out in Blender) — Asset pack (8)
 
 | catalogue key | file (R2 bucket path) | made by | source |
@@ -4234,6 +4247,13 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | --- | --- | --- | --- |
 | bug_hive | `Assets/world/nature/flora/bug_hive.glb` | Built by Claude in code (a bake tool writes the file) | THE BUG COLONY: the giant tree's ant nest + honeycomb halls and the bee hive outside, built in code from the pack bark and mondo's own ground sheets (bake-giant-tree.py, bake-bug-nest.py, bake-bug-hive.py) |
 | bug_nest | `Assets/world/nature/flora/bug_nest.glb` | Built by Claude in code (a bake tool writes the file) | THE BUG COLONY: the giant tree's ant nest + honeycomb halls and the bee hive outside, built in code from the pack bark and mondo's own ground sheets (bake-giant-tree.py, bake-bug-nest.py, bake-bug-hive.py) |
+
+### Meshy AI, made by Claude through the Meshy API (CAME A LOT REBUILT, mondo's OK 2026-12-24): the Round Table and the knight's chair of the Throne Hall — Meshy AI (2)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| cam_knight_chair | `Assets/world/props/meshy/cam_knight_chair.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (CAME A LOT REBUILT, mondo's OK 2026-12-24): the Round Table and the knight's chair of the Throne Hall |
+| cam_round_table | `Assets/world/props/meshy/cam_round_table.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (CAME A LOT REBUILT, mondo's OK 2026-12-24): the Round Table and the knight's chair of the Throne Hall |
 
 ### Pizzeria PSX · Elbolilloduro · CC0 (piece cut out in Blender) — Asset pack (2)
 

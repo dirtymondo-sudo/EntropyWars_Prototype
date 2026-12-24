@@ -3833,6 +3833,9 @@ const ThreeRenderer = (function () {
     function _texBmpOk() {
         return typeof createImageBitmap === 'function' && typeof navigator !== 'undefined' && !!navigator.userAgentData && !(typeof window !== 'undefined' && window.EW_NO_BITMAPS);
     }
+    /* THE PICTURES WITH A TOP (2026-12-24): a map, a sky, a page: seen in Chrome on WebGPU a bitmap is turned twice (at its decode and at its upload) and hangs
+       upside down. Nobody sees that on a brick wall; these files keep the <img> path, right way up everywhere. */
+    var _TEX_UPRIGHT = /\/hq\/textures\/dumb_[a-z]+\.png/i;
     function _texBmpFrom(blob, tex, src) {
         var flip = !tex || tex.flipY !== false;
         return createImageBitmap(blob, { imageOrientation: flip ? 'flipY' : 'from-image', premultiplyAlpha: (tex && tex.premultiplyAlpha) ? 'premultiply' : 'none', colorSpaceConversion: 'none' }).then(function (bmp) {
@@ -3850,7 +3853,7 @@ const ThreeRenderer = (function () {
             _texHoldUntil = Math.max(_texHoldUntil, now0 + TEX_HOLD_MS);
             var done0 = false;
             _asFetch(src, { priority: 'high', rec: o && o.rec }).then(function (res) { return res.blob(); }).then(function (blob) {
-                if (o && o.bitmap && _texBmpOk()) {
+                if (o && o.bitmap && _texBmpOk() && !_TEX_UPRIGHT.test(String(src))) {
                     return _texBmpFrom(blob, o.bitmap, src).then(function (bmp) { if (done0) return; done0 = true; _texLanded(); o.bitmap._ew_bmp = true; onOk(bmp); }, function () { return decodeImg(blob); });
                 }
                 return decodeImg(blob);
@@ -5926,7 +5929,11 @@ const ThreeRenderer = (function () {
         var opaque = !m.transparent && m.blending === THREE.NormalBlending;
         var cutout = m.transparent !== true && m.alphaTest > 0;
         if (opaque || cutout) {
-            o.castShadow = true;
+            /* `shell.propShadow: false` (2026-12-24, Came A Lot Castle): floors over floors in an open room: a chair on the third floor cast the sky's shadow down through
+               every slab onto the walls of the rooms below. In such a room the furniture casts nothing; people still do. */
+            var quiet = !!(_hq && _hq.room && _hq.room.shell && _hq.room.shell.propShadow === false);
+            if (quiet) for (var up = o.parent; up; up = up.parent) if (up === _hq.charGroup) { quiet = false; break; }
+            o.castShadow = !quiet;
             if (lit) o.receiveShadow = true;
             if (cutout && m.map) {
                 o.customDepthMaterial = _getCutoutDepthMat(m.map);
@@ -60523,6 +60530,45 @@ const ThreeRenderer = (function () {
         }
         U.dirty = false; U.flushes++;
     }
+    /* WHAT LEFT THE SCENE LEAVES THE LIST (2026-12-24, master plan job 03, his Atlantis match rows 556-580: 55 FPS at its start, 40-49
+       after 21 minutes; freezes with nothing going on, 140 ms at 8 minutes, 240 at 17, 420 at 21, the page's own thread silent through
+       each; value slabs 1 -> 9). three r186 keeps a draw record (RenderObject: its object, material, node state, value slots) for every
+       object it ever drew in one strong set, until the object, its material or its geometry says 'dispose'. An effect's flash, a
+       number, a dropped prop share their sheets with the next one and are only taken out of the scene: every one of them stayed for
+       the whole match, and Firefox walks all of it each time it clears its memory. (THE DRAW RECORDS GO TOO, 11-24, did this for a
+       left room.)
+       A few records a frame, round and round the set (never a scene walk): one whose object hangs in no scene and that no pass has
+       asked for in _EW_RO_MS is disposed the way three does it. Drawn again later, it gets a new record from the kept shaders. A
+       piece inside a recorded group is never touched (the recording names its slots), nor what was first drawn on a walk (a parked room
+       comes back whole). Nothing drawn changes. Off:
+       window.EW_KEEP_DRAW_RECORDS. Read: ThreeRenderer.uboStats().rec = [records now, let go, laps]; the beacon's `ro`. */
+    var _EW_RO_MS = 20000, _ewRo = { it: null, set: null, gone: 0, laps: 0, now: 0 };
+    function _ewRoSetup(r) {
+        var O = r && r._objects; if (!O || O._ewRo || typeof O.get !== 'function' || !(O._renderObjects instanceof Set)) return;
+        O._ewRo = true;
+        var get = O.get;
+        O.get = function (object, material, scene, camera, lightsNode, renderContext, clippingContext, passId) {
+            var ro = get.call(this, object, material, scene, camera, lightsNode, renderContext, clippingContext, passId);
+            if (ro._ewF === undefined) ro._ewF = !!active;   // first drawn in a fight
+            ro._ewAt = _ewRo.now;
+            return ro;
+        };
+    }
+    function _ewRoSweep(r) {
+        var R = _ewRo, O = r && r._objects, S = O && O._ewRo ? O._renderObjects : null; if (!S) return;
+        R.now = performance.now();
+        if (window.EW_KEEP_DRAW_RECORDS) return;
+        if (R.set !== S) { R.set = S; R.it = null; }
+        for (var n = Math.min(80, 10 + (S.size >> 7)), cut = 12; n > 0 && cut > 0; n--) {
+            if (R.it === null) R.it = S.values();
+            var x = R.it.next(); if (x.done) { R.it = null; R.laps++; return; }
+            var ro = x.value, p = ro.object; if (!p) continue;
+            if (ro._ewF !== true || R.now - ro._ewAt < _EW_RO_MS) continue;
+            while (p !== null && !p.isScene && !p.isBundleGroup) p = p.parent || null;
+            if (p !== null) continue;   // in a scene (hidden, out of sight) or in a recorded group
+            cut--; try { ro.dispose(); R.gone++; } catch (e) { ro._ewAt = Infinity; }
+        }
+    }
     function _ewGpuUboSlab(r) {
         var B = r && r.backend, bu = B && B.isWebGPUBackend && B.bindingUtils, dev = B && B.device, q = dev && dev.queue;
         if (!bu || !q || B._ewUbo !== undefined || typeof B.createUniformBuffer !== 'function' || typeof bu.updateBinding !== 'function' || typeof GPUBufferUsage === 'undefined') return;
@@ -66886,7 +66932,7 @@ const ThreeRenderer = (function () {
             var more = !!this._ew_paneMore && !shadowPass && !quad, moreBg = null;
             if (more && sc && sc.background && sc.background.isColor) { moreBg = sc.background; sc.background = null; }
             var outer = !depth && !shadowPass && !quad && !side && !more;
-            if (outer) { this._ew_shadowFrame = true; _ewLwLog = window.EW_LATE_WHY ? (window.EW_LATE_WHY_ALL ? 2 : 1) : 0; var _fsp = _lensIn('render: gpu frees'); try { _ewUboFrame(this); _ewGpuFreeLater(this); _ewGeoFrame(this); _tpFrame(this); } finally { _lensOut(_fsp); } var _nsp = _lensIn('render: node + rig ticks'); try { _ewNodeTick(); if (!this._ew_noBunTick) _ewRigTick(sc, cam); } finally { _lensOut(_nsp); } if (!this._ew_noBunTick) { var _nss = _lensIn('tick: near sheets'); try { _nsTick(sc, cam); } catch (eNs) {} finally { _lensOut(_nss); } } if (!this._ew_noBunTick) { var _bsp = _lensIn('bundle check'); try { _ewBunTick(this, sc, cam); } finally { _lensOut(_bsp); } } }   // THE IMPOSSIBLE DOORS' picture: the real camera's check only (_hqImpDraw)
+            if (outer) { this._ew_shadowFrame = true; _ewLwLog = window.EW_LATE_WHY ? (window.EW_LATE_WHY_ALL ? 2 : 1) : 0; var _fsp = _lensIn('render: gpu frees'); try { _ewRoSweep(this); } catch (eRo) {} try { _ewUboFrame(this); _ewGpuFreeLater(this); _ewGeoFrame(this); _tpFrame(this); } finally { _lensOut(_fsp); } var _nsp = _lensIn('render: node + rig ticks'); try { _ewNodeTick(); if (!this._ew_noBunTick) _ewRigTick(sc, cam); } finally { _lensOut(_nsp); } if (!this._ew_noBunTick) { var _nss = _lensIn('tick: near sheets'); try { _nsTick(sc, cam); } catch (eNs) {} finally { _lensOut(_nss); } } if (!this._ew_noBunTick) { var _bsp = _lensIn('bundle check'); try { _ewBunTick(this, sc, cam); } finally { _lensOut(_bsp); } } }   // THE IMPOSSIBLE DOORS' picture: the real camera's check only (_hqImpDraw)
             /* THE RENDER BUNDLES (W6): a point light's six cube faces share one camera — they draw the groups the classic
                way, frustum-culled per face, instead of replaying a bundle recorded unculled */
             var unb = shadowPass && cam && cam.isPerspectiveCamera && _ewBun.marked.length ? _ewBun.marked : null;
@@ -67098,6 +67144,7 @@ const ThreeRenderer = (function () {
             try { _ewGpuSafeTextures(r); } catch (e) {} try { _shcInstall(r); } catch (e) {}
             try { _ewGpuNearestGrad(r); } catch (e) {}
             _ewGpuOneWrite(r);
+            try { _ewRoSetup(r); } catch (e) { console.warn('[ThreeRenderer] node renderer: the draw records of what left stay', e); }   // WHAT LEFT THE SCENE LEAVES THE LIST
             try { _ewGpuUboSlab(r); } catch (e) { console.warn('[ThreeRenderer] node renderer: every piece keeps its own value buffer', e); }   // THE VALUES IN ONE BUFFER
             try { _ewGpuGeoSlab(r); } catch (e) { console.warn('[ThreeRenderer] node renderer: every shape keeps its own GPU buffers', e); }   // THE SHAPES IN A FEW BUFFERS
             _ewGpuInterleaveFix(r);
@@ -71279,6 +71326,7 @@ const ThreeRenderer = (function () {
             if (B.gw0) { var gwN = _pbGpu.n - B.gw0[1]; if (gwN) out.gw = [Math.round((_pbGpu.sum - B.gw0[0]) / gwN * 10) / 10, gwN, Math.round(_pbGpu.worst)]; }   // THE GPU'S SIDE
             /* THE LAMP'S REASONS (piece 19): over the window, the hero lamp's frames, held, drawn, and why it drew (moving / changed / drift), its sides drawn, the last reason */
             if (B.hs0) { var HS = _heroStat, h0 = B.hs0; if (HS.frames - h0[0] > 0) out.hero = [HS.frames - h0[0], HS.held - h0[1], HS.drawn - h0[2], HS.moving - h0[3], HS.changed - h0[4], HS.drift - h0[5], HS.sidesDrawn - h0[6], String(HS.why || '').slice(0, 80)]; }
+            if (_ewRo.set) out.ro = [_ewRo.set.size, _ewRo.gone, _ewRo.laps, _ewUbo ? _ewUbo.live : 0];   // WHAT LEFT THE SCENE: draw records now, let go, laps, value slots in use
             if (_pBook.on) out.bk = [_pBook.shipped, _pBook.learned, Object.keys(_pBook.pipes).length, _pBook.warmed, _pBook.hit, _pBook.playNew, _pBook.bad, _pBook.card, Math.round(_pBook.warmMs)];   // THE PIPELINE BOOK: [6th] = made in play, unknown to the book
             if (B.g0) { var g1 = _perfBeaconGq(), gF = B.frames, gd = function (gi) { return Math.round((g1[gi] - B.g0[gi]) / gF * 10) / 10; }; out.gq = { wb: gd(0), kb: gd(1), sub: gd(2), cb: gd(3), runs: gd(4), upd: gd(5), made: gd(6), slab: _ewUbo ? _ewUbo.slabs.length : 0, dc: gd(7), bn: gd(8), shS: gd(9), shL: gd(10), tw: gd(11), ub: gd(12), sk: gd(13), os: gd(14), db: gd(15) };   /* os / db: two-sided see-through pieces drawn once (THE ONE SIDE) / still twice */ }
             /* THE FIGHT'S BOARD AND PARTY (job 03): which arena room the fight stands in and which races fight, so a heavy row names its fight */
@@ -133499,7 +133547,7 @@ const ThreeRenderer = (function () {
         pipeBook: function (cmd) { return _pbStats(cmd); },
         pipeBookWarm: function (onStep) { return _pbMatchWarm(onStep); },
         oneWrite: function () { return { calls: _ewOneWrite.calls, saved: _ewOneWrite.saved }; },
-        uboStats: function () { var U = _ewUbo; return { on: !!U, slabs: U ? U.slabs.length : 0, live: U ? U.live : 0, made: U ? U.made : 0, reuse: U ? U.reuse : 0, raw: U ? U.raw : 0, upd: U ? U.upd : 0, same: U ? U.same : 0, writes: U ? U.writes : 0, kb: U ? Math.round(U.bytes / 1024) : 0, flushes: U ? U.flushes : 0, gq: { wb: _ewGq.wb, kb: Math.round(_ewGq.kb), sub: _ewGq.sub, cb: _ewGq.cb }, stretch: [_ewGq.str, _ewGq.strW], hidKept: _ewBun.hidKept | 0, recs: _ewBun.recs | 0, marked: _ewBun.marked.length }; },
+        uboStats: function () { var U = _ewUbo; return { on: !!U, rec: [_ewRo.set ? _ewRo.set.size : 0, _ewRo.gone, _ewRo.laps], slabs: U ? U.slabs.length : 0, live: U ? U.live : 0, made: U ? U.made : 0, reuse: U ? U.reuse : 0, raw: U ? U.raw : 0, upd: U ? U.upd : 0, same: U ? U.same : 0, writes: U ? U.writes : 0, kb: U ? Math.round(U.bytes / 1024) : 0, flushes: U ? U.flushes : 0, gq: { wb: _ewGq.wb, kb: Math.round(_ewGq.kb), sub: _ewGq.sub, cb: _ewGq.cb }, stretch: [_ewGq.str, _ewGq.strW], hidKept: _ewBun.hidKept | 0, recs: _ewBun.recs | 0, marked: _ewBun.marked.length }; },
         /* THE FRONT DESK for the other files (three-post.js: the mask reads what joined, never the room) */
         desk: { queue: function () { return _ewDeskQueue(); }, take: function (Q) { return _ewDeskTake(Q); } },
         perfLens: {

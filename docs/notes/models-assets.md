@@ -3311,3 +3311,9 @@ The whole pack is on R2 `dirtymondo` `project-files/asset-packs/other/moltenmaps
 Made through the Meshy API (concept picture, then image-to-3d), 234 credits in all. Files `Assets/world/props/meshy/vatican/`, KTX2 copies in Assets/opt (~1 MB each), catalogue rows after `vat_resurrection`:
 `vat_baldachin` (19 m, twisted bronze posts), `vat_saint_keys` / `vat_saint_sword` / `vat_saint_cross` (3.6 m, white stone), `vat_crest` (3.6 m, the crossed keys), `vat_great_bell` (2.6 m).
 Placed by `docs/areas/afterlife/districts/B.js` + `S.js`. Raw models, concepts, scripts: project files `vatican-rebuild/meshy/`.
+
+## THE D.U.M.B.'S MESHY PIECES (2026-12-24)
+
+`python3 -I bake-dumb-models.py <raw models dir> <out dir>` seats and scales the nine Meshy models, thins them and writes eight `dumb_*` GLBs (R2 `Assets/world/props/meshy/dumb/`, catalogue group
+`Meshy props · The D.U.M.B.`). The detector is two Meshy pieces put together: a wheel each end and 16 chamber panels round a 21 m body. The vat's glass gets its own see-through material. Where they
+stand: areas-complexes.md "THE D.U.M.B. REBUILT".
