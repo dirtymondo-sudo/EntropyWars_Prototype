@@ -36,7 +36,8 @@ module.exports = {
     wx: 19, wy: 29, x0: 36, x1: X1, letters: ['Y'], lineRows: [17, 18],
     slabs: SLABS.filter(b => b[1] <= X1),
     solid: new Set(SOLID), low: new Set([].concat(...[1, 2].map(y => [117, 118].map(x => K(x, y))))), noTree: HELD.concat(...[1, 2, 3, 4, 5].map(y => [[117, y], [118, y]])),
-    cuts: [[44, 17, 135, 18], [115, 0, 120, 0]],   // closed squares whose ground stays down beside higher open ground (data.js gen.pits): the Line's bed in its cut, the scrub behind the tower
+    cuts: [[44, 17, 135, 18], [115, 0, 120, 0]], shut: [[45, 17, 64, 18], [68, 17, 84, 18], [96, 17, 101, 18], [105, 17, 123, 18], [127, 17, 134, 18], [115, 0, 120, 0]],   // (shut = the edge itself is closed too, not at a slab or a mouth)
+    // closed squares whose ground stays down beside higher open ground (data.js gen.pits): the Line's bed in its cut, the scrub behind the tower
     extra: [TOWER.concat(['k', TOP])],   // squares on top of the plan: [x0, y0, x1, y1, tile, level]
     /* the paint (the tool's eight sheets: 0 the room's grass, 1 wasteland, 2 desert, 3 dirt_2, 4 marble_light, 5 cobblestone, 6 bricks_1, 7 gold, 8 grass_dark_fantasy) */
     paint: { p: 2, q: 2, d: 2, g: 0, c: 5, k: 5, m: 1, line: 5, mass: 3 },   // (first probe: dirt_2 on the walk read dark grey, the scrub's ground pale: the walk is the pale earth now, the scrub's ground the dark)
