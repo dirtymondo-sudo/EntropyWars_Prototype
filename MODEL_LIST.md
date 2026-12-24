@@ -25,11 +25,11 @@ Where each model STANDS (which map, room, spell) is MODEL_INDEX.md; this file is
 | MakeHuman parts, baked by Claude in Blender | yes (parts) | 20 |
 | mondo's own model | yes | 1 |
 | mondo's own model, texture by Meshy AI (Retexture on his UVs) | yes (mesh) | 2 |
-| Meshy AI | no | 1462 |
+| Meshy AI | no | 1463 |
 | Meshy AI, reworked by Claude | no | 46 |
 | Claude in Blender | no | 105 |
 | Claude in code (three.js, no file) | no | 116 |
-| Built by Claude in code (a bake tool writes the file) | no (pack bark picture) | 33 |
+| Built by Claude in code (a bake tool writes the file) | no (pack bark picture) | 40 |
 | Motion capture (real actors), cut into loops by Claude | yes (motion) | 2 |
 | **UNSORTED** (no SOURCES row yet) | ? | 7 |
 
@@ -3936,6 +3936,17 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | giant_tree_far | `Assets/world/nature/flora/giant_tree_far.glb` | Built by Claude in code (a bake tool writes the file) | THE GIANT TREE of the Bug Colony (2026-12-24), its hollow log, grass, fern and web: 180 m, trunk with the root gate, roots, boughs, leaf masses, vines, moss and its pictures all built by `python3 bake-giant-tree.py` (the pack oak gives its leaf green and the grain of its bark); `_far` = the light copy for horizons |
 | giant_web | `Assets/world/nature/flora/giant_web.glb` | Built by Claude in code (a bake tool writes the file) | THE GIANT TREE of the Bug Colony (2026-12-24), its hollow log, grass, fern and web: 180 m, trunk with the root gate, roots, boughs, leaf masses, vines, moss and its pictures all built by `python3 bake-giant-tree.py` (the pack oak gives its leaf green and the grain of its bark); `_far` = the light copy for horizons |
 
+### THE TOWER OF BABEL (2026-12-24): the hollow round tower, its crown, clouds, kiln, brick stack and far copy, built in code by bake-babel.py on small tinted copies of the game's own wall sheets — Built by Claude in code (a bake tool writes the file) (6)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| babel_brick_stack | `Assets/world/landmarks/babel/babel_brick_stack.glb` | Built by Claude in code (a bake tool writes the file) | THE TOWER OF BABEL (2026-12-24): the hollow round tower, its crown, clouds, kiln, brick stack and far copy, built in code by bake-babel.py on small tinted copies of the game's own wall sheets |
+| babel_clouds | `Assets/world/landmarks/babel/babel_clouds.glb` | Built by Claude in code (a bake tool writes the file) | THE TOWER OF BABEL (2026-12-24): the hollow round tower, its crown, clouds, kiln, brick stack and far copy, built in code by bake-babel.py on small tinted copies of the game's own wall sheets |
+| babel_crown | `Assets/world/landmarks/babel/babel_crown.glb` | Built by Claude in code (a bake tool writes the file) | THE TOWER OF BABEL (2026-12-24): the hollow round tower, its crown, clouds, kiln, brick stack and far copy, built in code by bake-babel.py on small tinted copies of the game's own wall sheets |
+| babel_kiln | `Assets/world/landmarks/babel/babel_kiln.glb` | Built by Claude in code (a bake tool writes the file) | THE TOWER OF BABEL (2026-12-24): the hollow round tower, its crown, clouds, kiln, brick stack and far copy, built in code by bake-babel.py on small tinted copies of the game's own wall sheets |
+| babel_tower | `Assets/world/landmarks/babel/babel_tower.glb` | Built by Claude in code (a bake tool writes the file) | THE TOWER OF BABEL (2026-12-24): the hollow round tower, its crown, clouds, kiln, brick stack and far copy, built in code by bake-babel.py on small tinted copies of the game's own wall sheets |
+| babel_tower_far | `Assets/world/landmarks/babel/babel_tower_far.glb` | Built by Claude in code (a bake tool writes the file) | THE TOWER OF BABEL (2026-12-24): the hollow round tower, its crown, clouds, kiln, brick stack and far copy, built in code by bake-babel.py on small tinted copies of the game's own wall sheets |
+
 ### Beach Props Pack · Elegant Crow (itch.io, name your own price; the author OKs commercial use) · OBJ -> GLB by Claude (Disaster City Bayside interiors) — Asset pack (6)
 
 | catalogue key | file (R2 bucket path) | made by | source |
@@ -4184,6 +4195,12 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | catalogue key | file (R2 bucket path) | made by | source |
 | --- | --- | --- | --- |
 | abandoned_house | `Assets/world/packs/elbolilloduro/ebd_abandonedhouse_house.glb` | Asset pack | Abandoned House · Elbolilloduro · CC0 (the house exterior cut out in Blender, basement cut; DOOR_HQ.catalogue abandoned_house past the Haunted grounds) |
+
+### the winged bull of Babel's gate (2026-12-24) — Meshy AI (1)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| babel_guardian | `Assets/world/landmarks/babel/babel_guardian.glb` | Meshy AI | the winged bull of Babel's gate (2026-12-24) |
 
 ### THE FLORA FIELD: every small plant of the Retro Foliage kit (AFGameAssets) and the hand-painted flowers in one file on one sheet (bake-foliage.py); three-renderer.js grows it round the walker by climate (data.js ZONE_FLORA) — Asset pack (1)
 
@@ -4777,6 +4794,7 @@ These rows draw mondo's car pack (GGBot low-poly cars, Assets/vehicles/, `_CAR_P
 | vault | `Assets/world/props/meshy/Meshy_AI_a_bank_vault_0912231605_texture.glb` | Meshy AI | Meshy AI (mondo) |
 | vhs_player | `Assets/world/props/meshy/Meshy_AI_a_vhs_player_0922010233_texture.glb` | Meshy AI | Meshy AI (mondo) |
 | vhs_tape | `Assets/world/props/meshy/Meshy_AI_a_vhs_tape_0922010141_texture.glb` | Meshy AI | Meshy AI (mondo) |
+| vista_babel_tower_far (THE VISTAS, a far mountain) | `Assets/world/vistas/vista_babel_tower_far.glb` | Built by Claude in code (a bake tool writes the file) | THE VISTAS (2026-11-29): the far mountains outside a map, built by bake-vistas.py from open elevation surveys (Mapzen / AWS Terrain Tiles, SRTM, public domain: Licancabur, the Panamint Range, the Calico Mountains, Monument Valley, Fitz Roy, the San Gabriels); mesh thinned in code, colour sheet painted in code from the land's own slope, water flow and height. No pack picture. |
 | vista_cone (THE VISTAS, a far mountain) | `Assets/world/vistas/vista_cone.glb` | Built by Claude in code (a bake tool writes the file) | THE VISTAS (2026-11-29): the far mountains outside a map, built by bake-vistas.py from open elevation surveys (Mapzen / AWS Terrain Tiles, SRTM, public domain: Licancabur, the Panamint Range, the Calico Mountains, Monument Valley, Fitz Roy, the San Gabriels); mesh thinned in code, colour sheet painted in code from the land's own slope, water flow and height. No pack picture. |
 | vista_cruiser (THE VISTAS, a far mountain) | `Assets/world/vistas/vista_cruiser.glb` | Built by Claude in code (a bake tool writes the file) | THE VISTAS (2026-11-29): the far mountains outside a map, built by bake-vistas.py from open elevation surveys (Mapzen / AWS Terrain Tiles, SRTM, public domain: Licancabur, the Panamint Range, the Calico Mountains, Monument Valley, Fitz Roy, the San Gabriels); mesh thinned in code, colour sheet painted in code from the land's own slope, water flow and height. No pack picture. |
 | vista_front (THE VISTAS, a far mountain) | `Assets/world/vistas/vista_front.glb` | Built by Claude in code (a bake tool writes the file) | THE VISTAS (2026-11-29): the far mountains outside a map, built by bake-vistas.py from open elevation surveys (Mapzen / AWS Terrain Tiles, SRTM, public domain: Licancabur, the Panamint Range, the Calico Mountains, Monument Valley, Fitz Roy, the San Gabriels); mesh thinned in code, colour sheet painted in code from the land's own slope, water flow and height. No pack picture. |
