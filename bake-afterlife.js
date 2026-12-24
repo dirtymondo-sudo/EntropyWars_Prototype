@@ -347,6 +347,7 @@ HELLR.build(L); L.finePaint = HELLR.paint(L);
     R.doors.push(...V0.doors.map(sh)); R.counters.push(...V0.counters.map(sh)); R.marks.push(...V0.marks.map(sh)); R.inner.push(...V0.inner.map(sh));
     R._.air.push(...V0._.air.map(sh)); V0.taken.forEach(k => { const q = k.split(':'); R.taken.add(q[0] + ':' + (+q[1] + DY)); });
     Object.assign(R.BUILT, V0.BUILT); Object.assign(R.count, V0.count); R._.strays.push(...V0._.strays); R._.errs.push(...V0._.errs);
+    { R.fout = new Set(); require('./docs/areas/afterlife/vatican-kit.js').FOUT.forEach(k => { const q = k.split(':'); R.fout.add(q[0] + ':' + (+q[1] + DY)); }); }
     R.spawnSq = [V0.spawnSq[0], V0.spawnSq[1] + DY]; R.plate = Object.assign({}, V0.plate, { z: r2(V0.plate.z + DZ) });
     /* the lawn's trees (the land that is not a plot: columns 0, 4, 5 of rows 0-2): a pine here and there, off the hedges */
     const rnd = mkRnd(4242); let t = 0;
@@ -378,6 +379,8 @@ LAYOUT.rooms.forEach(P0 => { const R = ROOMS[P0.key], PLAN = R.PLAN, S = R.S, fi
     Ln.push("            plots: { cell: " + C + ", plot: " + PL + ", n: " + PLAN.cols + ", nz: " + PLAN.rows + (PLAN.mask ? ", nx: " + PLAN.cols + ", mask: " + J(PLAN.mask) : "") + ", names: " + J(PLAN.plots.map(p => [p.id, p.name.replace(' (label mine)', ''), p.d, p.level])) + " },");
     Ln.push("            terrain: {");
     Ln.push("                " + S.terrain);
+    if (R.fout) { const d = Buffer.alloc(R.W * R.H); R.fout.forEach(k => { const q = k.split(':'); d[+q[1] * R.W + +q[0]] = 3; });   // THE ROOM'S OWN WORD (data.js hqFieldOutOf): the squares a post or a pier fills are no squares of a fight
+        Ln.push("                fieldOut: { nx: " + R.W + ", nz: " + R.H + ", x0: " + R.gx(0) + ", z0: " + R.gz(0) + ", C: " + C + ", d: '" + d.toString('base64') + "' },"); }
     if (R.cloudCards) Ln.push("                cloudCards: " + J(R.cloudCards) + ",");
     if (R.marks.length) Ln.push("                marks: " + J(R.marks) + ",");
     if (fin.slope) Ln.push("                slope: { cells: { res: " + C + ", x0: " + R.gx(0) + ", z0: " + R.gz(0) + ", nx: " + R.W + ", nz: " + R.H + ", d: '" + fin.slope.toString('base64') + "'" + (S.sheer ? ", sheer: true" : "") + " } },");
