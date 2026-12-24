@@ -3289,3 +3289,8 @@ Crouch_Idle_Loop (0), ghoul Idle_8 (7), golem Idle_Loop (0), loch ness Idle_12 (
 pick a clip no other unit idles on. Idle_10 stays only as the creator's "Brawler sway" pick, the skateboard ride stance (HQ_RIDE_CLIP) and the
 victory `vicStance`. The libs 5/6/7/9 headers still say "creator picks only": that was the 11-05 rule for defaults, this ask overrides it
 for these units. Proof: the Party Builder stage (EWCharViewer) of every unit, 12-08.
+
+## THE MOLTEN MAPS SCI-FI PACK (2026-12-24)
+CC0, by Moltenbolt; 136 pieces on one small shared colour sheet, 4 m modules (x 0.875 = our 3.5 m square). 16 of them are in the game as `mlt_*` (catalogue group
+'Molten Maps Sci-Fi pack', bucket `Assets/world/packs/moltenmaps_scifi/`), art unchanged, written by `node bake-molten.js <gtlf folder> <out dir>`, first used in the Spaceship.
+The whole pack is on R2 `dirtymondo` `project-files/asset-packs/other/moltenmaps_scifi-pack/`. A GLB stands on its lowest point, so a wall piece needs its own `y`.

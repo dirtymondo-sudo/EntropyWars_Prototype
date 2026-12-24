@@ -7449,7 +7449,7 @@
             const cur = (typeof window.hqShipCourse === 'function') ? window.hqShipCourse(profile) : null;
             const sh = DOOR_HQ.ship || {}, bridge = sh.bridge ? DOOR_HQ.rooms[sh.bridge] : null;
             let html = _hqShipRows(profile, { set: false });
-            if (!cur) html += `<p class="hq-panel-note">NO COURSE LAID IN — the collar opens on the hull. Set the course on THE NAV CONSOLE${bridge ? ' (' + _hqEsc(bridge.label) + ': forward through the hold, up the ladder)' : ''}.</p>`;
+            if (!cur) html += `<p class="hq-panel-note">NO COURSE LAID IN — the collar opens on the hull. Set the course on THE NAV CONSOLE${bridge ? ' (' + _hqEsc(bridge.label) + ': forward through the hold and the crew deck)' : ''}.</p>`;
             return html;
         }
         window._hqSetCourse = function (linkId) {
