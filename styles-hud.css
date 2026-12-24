@@ -3685,6 +3685,15 @@
             font-weight: 400;
             letter-spacing: 0.06em;
         }
+        /* THE SECOND STEP (battle.js _promptStepHtml): what this step asks, bigger and glowing at a medium beat. Opacity only
+           moves (the glow itself is still), so the beat costs no repaint; hud.js _ewdCss has the footer's copy */
+        .battle-subtitle-text .dlg-step { display: inline-block; font-size: 1.4em; line-height: 1.25; animation: dlgStepGlow 1.4s ease-in-out infinite; }
+        .battle-subtitle-text .dlg-step .dlg-prompt { color: #fff; font-weight: 600; text-shadow: 1px 1px 0 #000, 0 0 10px rgba(255,214,90,0.9), 0 0 22px rgba(255,190,50,0.55); }
+        .battle-subtitle-text .dlg-step .dlg-prompt-cursor { animation: none; }
+        @keyframes dlgStepGlow {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.45; }
+        }
         @keyframes dlgPromptBlink {
             0%, 100% { opacity: 1; }
             50% { opacity: 0.25; }
