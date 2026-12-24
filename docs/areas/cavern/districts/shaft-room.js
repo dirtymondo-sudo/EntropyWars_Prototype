@@ -30,6 +30,8 @@ module.exports = {
         label: 'THE SOUTH SHAFT',
         sub: 'THE HEAD · THE LEDGES · THE LIFT · THE FOOT · DOWN TO HOLLOW EARTH',
         parti: 'A square well 112 metres deep under the hole at the bottom of the world: a cage on two ropes goes straight down the middle, four ledges and four scaffold stairs spiral down the walls, and at the foot the rock is warm and a short tunnel goes west toward a light that is not daylight.',
+        /* THE DUG CAVE (12-24, mondo "Yes, build all of it": only new rock and light here; notes areas-complexes.md "THE DUG CAVES"): the well's walls by height, black rock at the foot, iron rock, ice at the head */
+        cave: { sky: true, ownFloor: true, bands: [[24, 'basaltcold'], [84, 'iron'], [999, 'icewall']] },
         roof: false, look: 'mountain', fogColor: '0x8c98a8',
         ladderLook: 'fireescape',
         spawn: [10, 7], spawnFace: 180,
@@ -48,6 +50,7 @@ module.exports = {
         0: { link: 'hollow_byrd', end: 'a' },    // THE HEAD: the cage from the Station (the South Hole's north lip)
         1: { link: 'south_shaft', end: 'b' },    // THE FOOT: the adit west to Hollow Earth's Inner Sun
     },
+    theme(ctx, x, y) { const lv = ctx.lv(x, y); return lv >= 64 ? 'icewall' : lv > 0 ? 'iron' : 'basaltcold'; },
     paint(ctx, x, y) {
         const lv = ctx.lv(x, y);
         if (lv >= 64) return 1;
