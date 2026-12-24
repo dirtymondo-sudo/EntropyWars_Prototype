@@ -25,7 +25,7 @@ Where each model STANDS (which map, room, spell) is MODEL_INDEX.md; this file is
 | MakeHuman parts, baked by Claude in Blender | yes (parts) | 20 |
 | mondo's own model | yes | 1 |
 | mondo's own model, texture by Meshy AI (Retexture on his UVs) | yes (mesh) | 2 |
-| Meshy AI | no | 1488 |
+| Meshy AI | no | 1490 |
 | Meshy AI, reworked by Claude | no | 46 |
 | Claude in Blender | no | 105 |
 | Claude in code (three.js, no file) | no | 116 |
@@ -236,7 +236,7 @@ Every race in the game. "creator look also baked" = a character-creator build of
 | pirate | `Assets/characters/races/homosapien/male/pirate/Meshy_AI_dashingly_handsome_sw_biped_Character_output.glb` | Meshy AI | Meshy AI rigged character (mondo) |
 | pirate (female) | `Assets/characters/races/homosapien/female/pirate/Meshy_AI_hot_female_pirate_biped_Character_output.glb` | Meshy AI | Meshy AI rigged character (mondo) |
 | plastic surgeon | `Assets/characters/races/plastic_surgeon/male/Meshy_AI_plastic_surgeon_Running.glb` | Meshy AI | Meshy AI, made + rigged by Claude through the Meshy API from mondo's picked concepts (THE COMING RACES 2, 2026-11-23; the Bear's polar look + the Rat King are form looks; project files char-concepts-20261123/) |
-| point guard | `Assets/characters/races/point_guard/male/Meshy_AI_point_guard_Running.glb` | Meshy AI | Meshy AI, made + rigged by Claude through the Meshy API from mondo's picked concepts (THE CHEERLEADER + THE POINT GUARD, 2026-11-24: Cheerleader A with the DCU letters, Point Guard A; project files unit-concepts-20261124b/) |
+| point guard — creator look also baked | `Assets/characters/races/point_guard/male/Meshy_AI_point_guard_Running.glb` | Meshy AI | Meshy AI, made + rigged by Claude through the Meshy API from mondo's picked concepts (THE CHEERLEADER + THE POINT GUARD, 2026-11-24: Cheerleader A with the DCU letters, Point Guard A; project files unit-concepts-20261124b/) |
 | police officer | `Assets/characters/races/police/Meshy_AI_a_black_police_officer_Running.glb` | Meshy AI | Meshy AI rigged character (mondo) |
 | police officer · male (skin) | `Assets/characters/races/police/Meshy_AI_a_fat_white_police_officer_Running.glb` | Meshy AI | Meshy AI rigged character (mondo) |
 | police officer · prebuilt_cyberpunk · female (skin) | `Assets/characters/races/police/Meshy_AI_a_cyberpunk_police_officer_female_Running.glb` | Meshy AI | Meshy AI rigged character (mondo) |
@@ -633,7 +633,7 @@ MakeHuman beards). `_open` / `_closed` files are the same garment with the front
 | ewf_fur · Fur (whole body) | `Assets/characters/creator/wear/ewf_fur.glb` | MakeHuman parts, baked by Claude in Blender | MPFB 2 hair editor fur (Tomáš Klecer templates, MakeHuman CC0) grown + baked to a body shell in cloud Blender (bake-fur.py) |
 | ewf_fur_werewolf · Fur (whole body), werewolf colours | `Assets/characters/creator/wear/ewf_fur_werewolf.glb` | MakeHuman parts, baked by Claude in Blender | MPFB 2 hair editor fur (Tomáš Klecer templates, MakeHuman CC0) grown + baked to a body shell in cloud Blender (bake-fur.py) |
 
-### 5e. Meshy pieces in the creator (182 files, `Assets/characters/creator/wear/ewm_*`, PR #829)
+### 5e. Meshy pieces in the creator (184 files, `Assets/characters/creator/wear/ewm_*`, PR #829)
 
 Made 2026-11-03 on Meshy through the API (concept image -> mondo's OK -> model) and fitted on the MPFB bodies in Blender
 (bake-meshy.py): hats, creature heads, armour, equipment, tails. Column = the creator's own id · label (tab).
@@ -778,6 +778,8 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | ewm_t2pirate_outfit · Pirate outfit (Meshy remake) (equipment) | `Assets/characters/creator/wear/ewm_t2pirate_outfit.glb` | Meshy AI | Meshy AI piece made by Claude through the Meshy API (concept -> mondo's OK -> model), fitted on the MPFB bodies in Blender (bake-meshy.py, PR #829) |
 | ewm_t2piratef_hat · Pirate (F) headwear (Meshy remake) (hats) | `Assets/characters/creator/wear/ewm_t2piratef_hat.glb` | Meshy AI | Meshy AI piece made by Claude through the Meshy API (concept -> mondo's OK -> model), fitted on the MPFB bodies in Blender (bake-meshy.py, PR #829) |
 | ewm_t2piratef_outfit · Pirate (F) outfit (Meshy remake) (equipment) | `Assets/characters/creator/wear/ewm_t2piratef_outfit.glb` | Meshy AI | Meshy AI piece made by Claude through the Meshy API (concept -> mondo's OK -> model), fitted on the MPFB bodies in Blender (bake-meshy.py, PR #829) |
+| ewm_t2pointguard_hat · Basketball headband (Meshy) (hats) | `Assets/characters/creator/wear/ewm_t2pointguard_hat.glb` | Meshy AI | Meshy T2 a-pose remake of mondo's picked Point Guard concept, cut to its clothes and fitted on the MPFB male (2026-12-24, bake-outfit.py) |
+| ewm_t2pointguard_outfit · Basketball kit #1 (Meshy) (equipment) | `Assets/characters/creator/wear/ewm_t2pointguard_outfit.glb` | Meshy AI | Meshy T2 a-pose remake of mondo's picked Point Guard concept, cut to its clothes and fitted on the MPFB male (2026-12-24, bake-outfit.py) |
 | ewm_t2policeofficer_outfit · Police officer outfit (Meshy remake) (equipment) | `Assets/characters/creator/wear/ewm_t2policeofficer_outfit.glb` | Meshy AI | Meshy AI piece made by Claude through the Meshy API (concept -> mondo's OK -> model), fitted on the MPFB bodies in Blender (bake-meshy.py, PR #829) |
 | ewm_t2policeofficerf_outfit · Police officer outfit, female (Meshy remake) (equipment) | `Assets/characters/creator/wear/ewm_t2policeofficerf_outfit.glb` | Meshy AI | Meshy AI piece made by Claude through the Meshy API (concept -> mondo's OK -> model), fitted on the MPFB bodies in Blender (bake-meshy.py, PR #829) |
 | ewm_t2politician_outfit · Politician suit (Meshy remake) (equipment) | `Assets/characters/creator/wear/ewm_t2politician_outfit.glb` | Meshy AI | Meshy AI piece made by Claude through the Meshy API (concept -> mondo's OK -> model), fitted on the MPFB bodies in Blender (bake-meshy.py, PR #829) |
@@ -4390,6 +4392,12 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | --- | --- | --- | --- |
 | tomb_plaque | `Assets/world/props/meshy/tomb_plaque.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (text-to-3d preview 01a1df63, refine 01a1e0d0; the Tomb of the University district, mondo OK on the concept 2026-11-15 20:04) |
 
+### THE POINT GUARD's basketball (2026-11-27): mondo's own ball model (inbox basketball/Baseketball.glb, maker not recorded), its two parts (orange leather, black seams) joined into one mesh by Claude in code, the two colours as a tiny texture (project files point-guard-dribble/build.py); his held gear, the ball he dribbles and every ball he throws — Asset pack (author not recorded yet) (1)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| wp_basketball | `Assets/characters/gear/held/basketball_v3.glb` | Asset pack (author not recorded yet) | THE POINT GUARD's basketball (2026-11-27): mondo's own ball model (inbox basketball/Baseketball.glb, maker not recorded), its two parts (orange leather, black seams) joined into one mesh by Claude in code, the two colours as a tiny texture (project files point-guard-dribble/build.py); his held gear, the ball he dribbles and every ball he throws |
+
 ### THE MUSIC PRODUCER's beat pad (2026-11-24): Meshy AI text-to-3d, pad B (a retro grey MPC with red pads) mondo picked; texture cut to 1024 px by Claude (project files music-producer/models/) — Meshy AI (1)
 
 | catalogue key | file (R2 bucket path) | made by | source |
@@ -5124,7 +5132,6 @@ Found by scanning the scripts for literal model URLs that no table above lists (
 | dm_wing_cosmic | `Assets/characters/gear/demiurge/dm_wing_cosmic.glb` | Meshy AI | Meshy AI body + Meshy AI parts made by Claude through the Meshy API from mondo's concepts (THE DEMIURGE, 2026-11-26: two forms, armoured + cosmic; wings, serpent, tail, horn crest, halo, void eye, robe, staff and cube apart so they animate with his spells); shrunk + given bones by bake-demiurge.js (project files boss-concepts/) | sprites.js |
 | angel_f_halo | `Assets/characters/gear/halos/angel_f_halo.glb` | Meshy AI | Meshy AI part made by Claude (THE UNIT GEAR, 2026-11-18: halos cut out of the angel models, the fairy wing cut out of the old fairy, the trident + the hoodless cape made apart) | sprites.js |
 | angel_m_halo | `Assets/characters/gear/halos/angel_m_halo.glb` | Meshy AI | Meshy AI part made by Claude (THE UNIT GEAR, 2026-11-18: halos cut out of the angel models, the fairy wing cut out of the old fairy, the trident + the hoodless cape made apart) | sprites.js |
-| basketball_v3 | `Assets/characters/gear/held/basketball_v3.glb` | Asset pack (author not recorded yet) | THE POINT GUARD's basketball (2026-11-27): mondo's own ball model (inbox basketball/Baseketball.glb, maker not recorded), its two parts (orange leather, black seams) joined into one mesh by Claude in code, the two colours as a tiny texture (project files point-guard-dribble/build.py); his held gear, the ball he dribbles and every ball he throws | three-renderer.js |
 | paparazzi_camera | `Assets/characters/gear/held/paparazzi_camera.glb` | Meshy AI | Meshy AI part made by Claude (THE UNIT GEAR, 2026-11-18: halos cut out of the angel models, the fairy wing cut out of the old fairy, the trident + the hoodless cape made apart) | sprites.js |
 | pitchfork | `Assets/characters/gear/held/pitchfork.glb` | Meshy AI | Meshy AI part made by Claude (THE UNIT GEAR, 2026-11-18: halos cut out of the angel models, the fairy wing cut out of the old fairy, the trident + the hoodless cape made apart) | sprites.js |
 | umbrella_closed | `Assets/characters/gear/held/umbrella_closed.glb` | Asset pack (author not recorded yet) | mondo's umbrella pack (inbox Umbrella_Blend_fbx_glb.zip, maker not recorded), the big umbrella exported by Claude with Blender: open with its Close shape key (spell prop) and shut with the key applied (the Weatherman's held gear), 2026-11-24 | sprites.js |

@@ -376,3 +376,14 @@ whether the page's thread or the browser's graphics side held them. Notes: rende
 *The list is up:* 717 pipelines over every unit and 22 maps; a first visit in cloud Firefox made 9 in play (58 without it). The small gaps
 are likely Firefox's garbage collection over 4.3 M live objects (a quarter = every room's data); read `hb` in his next rows before cutting
 that. Found by the gathering and fixed: a dash aimed at a body off the board looped until the tab died (map.js `getLinePoints`).
+
+**Batch 8 (12-24, later): ONLY WHERE THE GROUND MOVED.** His Atlantis match on the pipeline book (rows 519-536, 19:32-19:50Z, 12 rounds): 42-54 FPS,
+steady 30 met; new pipelines in play 7-31 a match against 62-141 the session before, so the book works on his PC. What was left: 14-46 pictures
+a minute over 50 ms, worst 93-295. A dozen of the worst named one place: a spell denting the ground ('fight: units + turns' 47-134 ms + 'what
+blocks the view' 15-62). three-renderer.js now lays only the squares that changed (floor, paint, normals, liquid sheets), makes the first
+dent's work behind the match's card, and keeps the sight lines' trees. battle.js no longer colours the whole combat log again at every
+unit's turn. The room's animals are measured one in 100 ms, not all in one picture. Cloud (WebGPU, his party, Atlantis, AI against AI, 300 s
+before / 240 s after; two matches never play the same): ground rebuild 648 -> 165 ms, longest 330 -> 36; log 761 -> 357 ms, longest 96 -> 15.
+Proof: 83 old-beside-new checks, 0 differences. NOT measured on his PC yet. The dips now carry `wd` (what the worst picture alone sent to the card)
+and `wn` (the pipelines made in it by name): READ THEM for the 160-270 ms gaps where the page's thread was free (`hb` 17-50), the biggest class
+left. Notes: rendering-loading-perf.md "ONLY WHERE THE GROUND MOVED".
