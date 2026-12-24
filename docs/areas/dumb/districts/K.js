@@ -72,7 +72,7 @@ module.exports = {
                 if (cut) { if ((x + y) % 2 === 0 || x % 2 === 0) magnet(gcx(x), gcz(y), dx * dy > 0 ? 45 : 135); }
                 else if (k % 2 === 0) magnet(ew ? r2(dx > 0 ? 37.5 * C : -37.5 * C) : gcx(x), ew ? gcz(y) : r2(dy > 0 ? 37.5 * C : -37.5 * C), ew ? 90 : 0);
                 else ctx.part({ s: 'box', p: [gcx(x), RB, gcz(y)], size: [0.5, 0.75, 0.5], key: U('MetalPipePainted3a'), tint: 0xffd850, gain: 1.6 });
-                ctx.feat({ k: 'wall', x0: r2(gx(x) + 0.06), z0: gcz(y), x1: r2(gx(x + 1) - 0.06), z1: gcz(y), t: 3.38, h: 1.75, y: r2(RB + 1.75), y0: RB, ghost: true, rail: false }); ctx.SOLIDS.push([gx(x), gz(y), gx(x + 1), gz(y + 1), RB]); } }
+                ctx.feat({ k: 'wall', block: true, x0: r2(gcx(x) - 0.02), z0: gcz(y), x1: r2(gcx(x) + 0.02), z1: gcz(y), t: 3.4, h: 3.25, y: r2(RB + 3.25), y0: RB, ghost: true, rail: false }); ctx.SOLIDS.push([gx(x), gz(y), gx(x + 1), gz(y + 1), RB]); } }
         /* the alcoves' ceilings at the vault's foot (their squares: docs/plans/world-zones/draw-dumb.js), the corners', the spurs' */
         const LOW = (a, b, d, e) => M.ceil(a, b, d, e, 4.2, U('MetalWallRibbed1a'), 0x9aa4b0, { gain: 1.5 });
         [[15, 0, 21, 4], [27, 8, 33, 11], [51, 8, 57, 11], [63, 0, 69, 4], [0, 15, 4, 21], [8, 27, 11, 33], [8, 51, 11, 57], [73, 15, 76, 21], [80, 27, 84, 33], [80, 51, 84, 57], [15, 73, 21, 76], [27, 80, 33, 84], [51, 80, 57, 84], [63, 73, 69, 76],

@@ -151,7 +151,8 @@ function mkRoom(tag, u0, v0, NU, NV, B) {
     R.cyl = (u, v, y, r, h, key, tint, x) => { const p = Object.assign({ s: 'cyl', p: [X(u), y, Z(v)], r, h, seg: 12 }, x || {}); if (key) p.key = key; if (tint != null) p.tint = tint; return part(p); };
     /* whole squares filled solid (nu x nv from (u, v), h metres over height y): what a big model or a thing built here blocks, on the grid's own lines */
     R.solid = (u, v, nu, nv, h, y) => { const y0 = r2(B + (y || 0)), wide = nu >= nv, a = 0.06; for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) taken.add(sqk(u + i, v + j));
-        const row = wide ? { k: 'wall', x0: r2(X(u) + a), z0: Z(v + nv / 2), x1: r2(X(u + nu) - a), z1: Z(v + nv / 2), t: r2(nv * C - 2 * a) } : { k: 'wall', x0: X(u + nu / 2), z0: r2(Z(v) + a), x1: X(u + nu / 2), z1: r2(Z(v + nv) - a), t: r2(nu * C - 2 * a) };
+        const m = r2(Math.min(nu, nv) * C - 2 * a), e = m / 2 + a, cu = X(u + nu / 2), cv = Z(v + nv / 2);   // a `block` row has SQUARE ends that reach t / 2 past its line (a plain thick wall ends in a round cap: it bulged 1.7 m into the next square)
+        const row = wide ? { k: 'wall', block: true, x0: r2(Math.min(cu - 0.02, X(u) + e)), z0: cv, x1: r2(Math.max(cu + 0.02, X(u + nu) - e)), z1: cv, t: m } : { k: 'wall', block: true, x0: cu, z0: r2(Math.min(cv - 0.02, Z(v) + e)), x1: cu, z1: r2(Math.max(cv + 0.02, Z(v + nv) - e)), t: m };
         F.push(Object.assign(row, { h, y: r2(y0 + h), y0, ghost: true, rail: false })); SOLIDS.push([X(u), Z(v), X(u + nu), Z(v + nv), y0]); };
     R.keep = (u, v) => taken.add(sqk(u, v));
     /* every free-standing prop that stands in one of this room's walls steps out of it; a wall piece comes out to 2 cm proud of it */

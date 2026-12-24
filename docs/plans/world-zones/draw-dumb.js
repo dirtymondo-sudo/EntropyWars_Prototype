@@ -101,6 +101,9 @@ plot(4, 4, 'C', 1, 5.25, 'The Pool', 'the Bunker: a heated pool eighty metres un
 /* the tunnel's west end runs on to the room's west wall (the Hangar 18 door stands there) */
 set(0, 5 * N + 2, 4, 5 * N + 6, 'o'); set(0, 5 * N + 3, 4, 5 * N + 4, 'j');
 
+/* the slivers behind the beam pipe at the two gantries' south ends are rock (2026-12-24: the pipe fills its squares whole now, nobody could climb back out of them) */
+for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) { const dx = Math.abs(x + 0.5 - W / 2), dy = Math.abs(y + 0.5 - W / 2); if (dx > 30 && dy > 26.6 && dx + dy - 27 >= 38 && dx < 38 && dy < 38 && (cell[y][x] === 'r' || cell[y][x] === 'f')) { const px = x / N | 0, py = y / N | 0; if ((px === 0 || px === 6) && py === 5) cell[y][x] = 'x'; } }
+
 /* ── the openings: where two plots of different levels meet (the port = the three middle squares on that side) ── */
 const OPENINGS = [
     { a: 'P02-03', b: 'P01-03', kind: 'stair', wide: 3, name: 'the stair up to Research' },

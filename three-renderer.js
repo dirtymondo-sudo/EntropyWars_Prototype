@@ -3833,6 +3833,9 @@ const ThreeRenderer = (function () {
     function _texBmpOk() {
         return typeof createImageBitmap === 'function' && typeof navigator !== 'undefined' && !!navigator.userAgentData && !(typeof window !== 'undefined' && window.EW_NO_BITMAPS);
     }
+    /* THE PICTURES WITH A TOP (2026-12-24): a map, a sky, a page: seen in Chrome on WebGPU a bitmap is turned twice (at its decode and at its upload) and hangs
+       upside down. Nobody sees that on a brick wall; these files keep the <img> path, right way up everywhere. */
+    var _TEX_UPRIGHT = /\/hq\/textures\/dumb_[a-z]+\.png/i;
     function _texBmpFrom(blob, tex, src) {
         var flip = !tex || tex.flipY !== false;
         return createImageBitmap(blob, { imageOrientation: flip ? 'flipY' : 'from-image', premultiplyAlpha: (tex && tex.premultiplyAlpha) ? 'premultiply' : 'none', colorSpaceConversion: 'none' }).then(function (bmp) {
@@ -3850,7 +3853,7 @@ const ThreeRenderer = (function () {
             _texHoldUntil = Math.max(_texHoldUntil, now0 + TEX_HOLD_MS);
             var done0 = false;
             _asFetch(src, { priority: 'high', rec: o && o.rec }).then(function (res) { return res.blob(); }).then(function (blob) {
-                if (o && o.bitmap && _texBmpOk()) {
+                if (o && o.bitmap && _texBmpOk() && !_TEX_UPRIGHT.test(String(src))) {
                     return _texBmpFrom(blob, o.bitmap, src).then(function (bmp) { if (done0) return; done0 = true; _texLanded(); o.bitmap._ew_bmp = true; onOk(bmp); }, function () { return decodeImg(blob); });
                 }
                 return decodeImg(blob);
