@@ -25,7 +25,7 @@ Where each model STANDS (which map, room, spell) is MODEL_INDEX.md; this file is
 | MakeHuman parts, baked by Claude in Blender | yes (parts) | 20 |
 | mondo's own model | yes | 1 |
 | mondo's own model, texture by Meshy AI (Retexture on his UVs) | yes (mesh) | 2 |
-| Meshy AI | no | 1501 |
+| Meshy AI | no | 1507 |
 | Meshy AI, reworked by Claude | no | 46 |
 | Claude in Blender | no | 105 |
 | Claude in code (three.js, no file) | no | 116 |
@@ -4033,6 +4033,18 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | giant_tree_far | `Assets/world/nature/flora/giant_tree_far.glb` | Built by Claude in code (a bake tool writes the file) | THE GIANT TREE of the Bug Colony (2026-12-24), its hollow log, grass, fern and web: 180 m, trunk with the root gate, roots, boughs, leaf masses, vines, moss and its pictures all built by `python3 bake-giant-tree.py` (the pack oak gives its leaf green and the grain of its bark); `_far` = the light copy for horizons |
 | giant_web | `Assets/world/nature/flora/giant_web.glb` | Built by Claude in code (a bake tool writes the file) | THE GIANT TREE of the Bug Colony (2026-12-24), its hollow log, grass, fern and web: 180 m, trunk with the root gate, roots, boughs, leaf masses, vines, moss and its pictures all built by `python3 bake-giant-tree.py` (the pack oak gives its leaf green and the grain of its bark); `_far` = the light copy for horizons |
 
+### Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d latest, standard topology ~83k triangles; THE RESURRECTION, the Basilica apse backdrop, mondo 2026-12-01; originals in project files resurrection-statue/) — Meshy AI (7)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| vat_baldachin | `Assets/world/props/meshy/vatican/baldachin.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d latest, standard topology ~83k triangles; THE RESURRECTION, the Basilica apse backdrop, mondo 2026-12-01; originals in project files resurrection-statue/) |
+| vat_crest | `Assets/world/props/meshy/vatican/papal_crest.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d latest, standard topology ~83k triangles; THE RESURRECTION, the Basilica apse backdrop, mondo 2026-12-01; originals in project files resurrection-statue/) |
+| vat_great_bell | `Assets/world/props/meshy/vatican/great_bell.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d latest, standard topology ~83k triangles; THE RESURRECTION, the Basilica apse backdrop, mondo 2026-12-01; originals in project files resurrection-statue/) |
+| vat_resurrection | `Assets/world/props/meshy/vatican/resurrection_statue.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d latest, standard topology ~83k triangles; THE RESURRECTION, the Basilica apse backdrop, mondo 2026-12-01; originals in project files resurrection-statue/) |
+| vat_saint_cross | `Assets/world/props/meshy/vatican/saint_cross.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d latest, standard topology ~83k triangles; THE RESURRECTION, the Basilica apse backdrop, mondo 2026-12-01; originals in project files resurrection-statue/) |
+| vat_saint_keys | `Assets/world/props/meshy/vatican/saint_keys.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d latest, standard topology ~83k triangles; THE RESURRECTION, the Basilica apse backdrop, mondo 2026-12-01; originals in project files resurrection-statue/) |
+| vat_saint_sword | `Assets/world/props/meshy/vatican/saint_sword.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d latest, standard topology ~83k triangles; THE RESURRECTION, the Basilica apse backdrop, mondo 2026-12-01; originals in project files resurrection-statue/) |
+
 ### THE TOWER OF BABEL (2026-12-24): the hollow round tower, its crown, clouds, kiln, brick stack and far copy, built in code by bake-babel.py on small tinted copies of the game's own wall sheets — Built by Claude in code (a bake tool writes the file) (6)
 
 | catalogue key | file (R2 bucket path) | made by | source |
@@ -4435,12 +4447,6 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | catalogue key | file (R2 bucket path) | made by | source |
 | --- | --- | --- | --- |
 | tomb_plaque | `Assets/world/props/meshy/tomb_plaque.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (text-to-3d preview 01a1df63, refine 01a1e0d0; the Tomb of the University district, mondo OK on the concept 2026-11-15 20:04) |
-
-### Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d latest, standard topology ~83k triangles; THE RESURRECTION, the Basilica apse backdrop, mondo 2026-12-01; originals in project files resurrection-statue/) — Meshy AI (1)
-
-| catalogue key | file (R2 bucket path) | made by | source |
-| --- | --- | --- | --- |
-| vat_resurrection | `Assets/world/props/meshy/vatican/resurrection_statue.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d latest, standard topology ~83k triangles; THE RESURRECTION, the Basilica apse backdrop, mondo 2026-12-01; originals in project files resurrection-statue/) |
 
 ### THE POINT GUARD's basketball (2026-11-27): mondo's own ball model (inbox basketball/Baseketball.glb, maker not recorded), its two parts (orange leather, black seams) joined into one mesh by Claude in code, the two colours as a tiny texture (project files point-guard-dribble/build.py); his held gear, the ball he dribbles and every ball he throws — Asset pack (author not recorded yet) (1)
 

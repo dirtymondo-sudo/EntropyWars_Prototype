@@ -16907,3 +16907,19 @@ Pictures before / after: `/mnt/project-files/sewers-rebuild/`.
   (mean 6 a ground square, most 20); a lamp costs every pixel over its ground square whatever its height, so the shaft has two to four real ones a course.
 - Checked: 0 unreached squares, 0 soft-locks, the 13 ways link both ways, one real fight in the Storm Hall and back. NOT checked: his PC's frame rate; online.
 - Unchanged: water, sludge and falls (the one liquid rule), fog, every native, line and find.
+
+## THE VATICAN, THE REBUILD (2026-12-24, mondo chose "Build it, with 6 Meshy models")
+Area 12 of the area rebuild. Districts B, S, P, C rebuilt in look; the Colosseum (O), the Gardens (G) and the Catacombs (K) untouched; every person, door, find and link kept.
+- WHY IT WAS BROWN: `ZONE_LOOKS.zones.vatican` (data.js) swaps the plaster sheet for one blotchy brown sheet, and the Basilica was plaster from floor to lantern. `docs/areas/afterlife/vatican-kit.js`
+  (`KIT.M` = the materials) names sheets the zone look does not swap. Do not name `zl_*` plaster on a new Vatican wall. The room's terrain `cliff` stays `bricks_3`: the Campanile's stump and the hedge maze draw with it.
+- THE KIT: `pen` / `wall` (openings with frames), `block(R, x, y, w, d, y0, h)` = a whole-square ghost wall (what a fight reads), `batter` = a leaning stone foot round a terrain mount,
+  `cityWall(R)` = the city wall as drawn stone boxes on its own squares (the ground under them is flattened, block walls stand in), `house` = the outside of a small walk-in.
+- THE GRID: every colonnade column pair, front column, altar post, tempietto column and observatory pier stands on whole squares; curves (roofs, domes, the arcs' entablature) run over them.
+- `block` also names its squares in the room's `terrain.fieldOut` (written by the bake): without it a lone filled square is a ledge in a fight (move squares and a fighter 6 m up on a column). A wall row is ROUND at both
+  ends, half its thickness past them: `block` stops its line short, else one column blocks half the next square as well.
+- `floor: true` on a prop = it stands on the terrain, not on the highest drawn top over it. Needed under every arch and roof and on a pedestal, else the prop climbs onto the roof.
+- THE BASILICA (B): pale stone, framed windows, a six-column front with a pediment, a bigger dome; cream inside with a gilded vault. The altar's canopy, the crest and the attic's saints are Meshy models (models-assets.md "THE VATICAN'S SIX MODELS").
+- THE SQUARE (S): two roofed arcs with saints on the roof, temple-front ends, a walk-in gatehouse, and the four corners: stalls NW, flags NE, a small fountain SW, the great bell in a stone frame SE.
+- THE PALACE (P): the Archive reads as three storeys and has a gallery (a ramp on the east side, two sides of walk), the Observatory stands on stone feet with a dome.
+- THE CLOISTER (C): roofed arches round the garth, cypresses for the four pines, a round temple over the Cistern's well, a walk-in gardener's shed.
+- Checks: find-softlocks 0 traps in the rebuilt districts (4 narrow slots in the Colosseum, not touched), find-doorways 11 of 11 clear, find-collision: nothing open refuses the walker, no drawn floor he falls through.

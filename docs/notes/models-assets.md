@@ -3306,3 +3306,8 @@ The whole pack is on R2 `dirtymondo` `project-files/asset-packs/other/moltenmaps
 - Four Meshy models used whole: `cliff_face`, `cliff_stack`, `ice_ridge`, `treasure_heap`, R2 `Assets/world/props/meshy/cove/`. About 234 credits in all (6 concepts + 6 models).
 - `find-unoptimized.js --fix` with the npm tools missing writes every file into OPTIMIZE_KEPT.json as "under 5 % gain": check that the log says KTX2 and not "missing tools" before committing.
 - `playtest_city.js` with `EW_LOCAL_GLB=<folder>` answers a model by its file name from a folder: see a new GLB in the game before it is uploaded.
+
+## THE VATICAN'S SIX MODELS (2026-12-24, the Vatican rebuild)
+Made through the Meshy API (concept picture, then image-to-3d), 234 credits in all. Files `Assets/world/props/meshy/vatican/`, KTX2 copies in Assets/opt (~1 MB each), catalogue rows after `vat_resurrection`:
+`vat_baldachin` (19 m, twisted bronze posts), `vat_saint_keys` / `vat_saint_sword` / `vat_saint_cross` (3.6 m, white stone), `vat_crest` (3.6 m, the crossed keys), `vat_great_bell` (2.6 m).
+Placed by `docs/areas/afterlife/districts/B.js` + `S.js`. Raw models, concepts, scripts: project files `vatican-rebuild/meshy/`.
