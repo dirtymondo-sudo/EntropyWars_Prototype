@@ -20305,7 +20305,7 @@ const UX_DEF = {
      level (the p* Name / Level reach only the full plates now); mAt = the camera's distance to a unit, in battle squares,
      from which its plate is the small one (miniSignal -> window._ewMiniPlateLook, three-renderer _plateFarAtSq) */
   mBars: 'side', mName: true, mLvl: true, mAt: 11,
-  sPanel: 'theme', sPanelCol: '', sEdgeCol: '', sFont: '', sScoreFont: '', sScoreSize: 22, sScoreCol: '', sModeSize: 8, sModeCol: '',
+  tOpen: true, sPanel: 'open', sPanelCol: '', sEdgeCol: '', sFont: '', sScoreFont: '', sScoreSize: 22, sScoreCol: '', sModeSize: 8, sModeCol: '',
   sLineSize: 9, sTimeCol: '', sRoundCol: '', sNameSize: 12, sGap: 12, sSideW: 0, sDot: true,
   /* pass 11 (2026-10-17, mondo: "i want to remove the arena mode text and also be able to make the team names different
      colors, and do different settings for the entropy and tower bars. let me rearrange where the text goes too, like i
@@ -21085,6 +21085,10 @@ function btnTidy() {
 let _sbSent = '';
 function sbSignal() {
   const X = uxOf(), L = { mode: !!X.sModeShow, cap: !!X.sCapShow, time: X.sTimePos, round: X.sRoundPos, pips: X.sPipsPos };
+  /* THE OPEN LOOK (2026-12-24): the classes styles-base.css "THE OPEN LOOK" hangs on. A Fill or an Edge picked for the
+     scoreboard's panel is a box asked for, so it wins over the open look */
+  const C = document.documentElement.classList;
+  C.toggle('ew-open-team', !!X.tOpen); C.toggle('ew-open-score', X.sPanel === 'open' && !X.sPanelCol && !X.sEdgeCol);
   const k = JSON.stringify(L); if (k === _sbSent) return;
   _sbSent = k; window._ewSbLook = L;
   try { window.dispatchEvent(new Event('ew-state-change')); } catch (e) {}   // repaint the HUD with it
@@ -22320,7 +22324,7 @@ function qpForm() {
 function scoreForm() {
   const X = uxOf();
   let h = `<div class="uim-h">The scoreboard</div>`;
-  h += sec('spanel', 'Centre panel', xp(fSeg('Panel', 'sPanel', [['theme', 'Theme'], ['dark', 'Dark'], ['none', 'None']], X.sPanel)
+  h += sec('spanel', 'Centre panel', xp(fSeg('Panel', 'sPanel', [['open', 'Open (no box)'], ['theme', 'Theme'], ['dark', 'Dark'], ['none', 'None']], X.sPanel)
     + fColorOpt('Fill', 'sPanelCol', X.sPanelCol, 'rgba(6,6,12,0.9)', true) + fColorOpt('Edge', 'sEdgeCol', X.sEdgeCol, '#3a3448')
     + fRange('Space to the sides', 'sGap', 0, 80, 1, +X.sGap)));
   h += sec('slay', 'Text layout', xp(fSeg('Time', 'sTimePos', [['line', 'Under the score'], ['top', 'Above the score'], ['off', 'Hidden']], X.sTimePos)
@@ -24277,6 +24281,8 @@ function pieceDetail() {
   if (P.hero) h += heroForm();
   if (P.icons) h += iconsForm(P.icons);
   if (P.score) h += scoreForm();
+  if (/^sq(head|stage|drop|bar|act|b[a-z]+|foot)$/.test(P.id)) h += xCheck('Open look (no boxes)', 'tOpen', uxOf().tOpen)
+    + '<div class="uim-note">On: Select Your Team places and dresses its own title, buttons and team. Off: the boxes come back, with your moves, sizes and skins.</div>';
   if (P.ap) h += apForm();
   if (P.clog) h += clogForm();
   if (P.mmap) h += mmapForm();
