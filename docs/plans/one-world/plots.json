@@ -72,9 +72,9 @@
       "####~~~~~~~~~~~~~~~~~~~~~~~~~~wwgggggFsssbbbdddDDDDDDDDDDddddddbgn~~~~~~~~~~~~~~~~~~~~~~#####",
       "#####~~~~~~~~~~~~~~nn~~~~~~~~~~wgggggFFssbbbdddDDDDDDDDDDDddddddggnnnn~~~~~~~~~~~~~~~~~######",
       "#####~~~~~~~~~~~~~~nnn~~~~~~~~~wgggggaFssbbbdddDDDDDDDDDDDdddddggggsssnnnnnnnnn~~~~~~~~######",
-      "######~~~~~~~~~~~~~~n~~~~~~~~~~~nggggsssbbbddddDDDDDDDDDDDdddddgggbssssssaaaaggnn~~~~~#######",
+      "######~~~~~~~~~~~~~~n~~~~~~~~~~~nggggsssbbbddddDDDDDDDDDDDdddddgggbssssssssssggnn~~~~~#######",
       "######~~~~~~~~~~~~~~~~nnn~~~~~~~~nnggssFbddddddDDDDDDDDDDDddDDdsggbsssgagaaaaaagn~~~~~#######",
-      "#######~~~~~~~~~nnn~~~nn~~~~~~~~~~~ngssFbddddddDDDDDDDDDDdddDDdsggbssssssaaaaaaan~~~~########",
+      "#######~~~~~~~~~nnn~~~nn~~~~~~~~~~~ngssFbddddddDDDDDDDDDDdddDDdsggbssssssssssaaan~~~~########",
       "#######~~~~~~~~~nnn~~~~~~~~~~~~~~~~~ngsFbddddddDDDDDDDDDDdddDDdsggbsssagaaaaaaaagn~~~########",
       "########~~~~~~~~nnn~~~~~~nn~~~~~~~~~~nsFFddddddDDDDDDDDDDDdddddgggbssssgaagaaaagn~~~#########",
       "########~~~~~~~~~~~~~~~~~n~~~~~~~~~~~~nsbdddddDDDDDDDDDDDDDdddbggMssssssgaaaaaagn~~~#########",
@@ -941,7 +941,7 @@
         {"n":"The T-Pillars","x":20,"y":31,"was":"P01-02"},
         {"n":"The Dry Slope (label mine)","x":21,"y":31,"was":"P02-02"}
       ]},
-    {"id":"leyY","hub":"ley","zone":"Leylines","name":"The Ley Line","state":"moves","layer":"surface","x":22,"y":29,"w":9,"h":3,"shape":"band","count":19,"today":{"room":"site_prebuilt_gobekli_ancient","districts":["Y"],"at":[0,3]},
+    {"id":"leyY","hub":"ley","zone":"Leylines","name":"The Ley Line","state":"moves","layer":"surface","x":22,"y":29,"w":9,"h":3,"shape":"band","count":27,"today":{"room":"site_prebuilt_gobekli_ancient","districts":["Y"],"at":[0,3]},
       "plots": [
         {"n":"The West Mouth","x":22,"y":30,"was":"P00-03"},
         {"n":"The Niches","x":23,"y":30,"was":"P01-03"},
@@ -961,7 +961,15 @@
         {"n":"The Low Ground","x":23,"y":31},
         {"n":"The South Bank","x":24,"y":31},
         {"n":"The Sink","x":25,"y":31},
-        {"n":"The Fork's End","x":26,"y":31}
+        {"n":"The Fork's End","x":26,"y":31},
+        {"n":"The Shoulder","x":27,"y":29},
+        {"n":"The High Stone","x":28,"y":29},
+        {"n":"The East Knoll","x":29,"y":29},
+        {"n":"The East Bank","x":30,"y":29},
+        {"n":"The Flat","x":27,"y":31},
+        {"n":"The South Rise","x":28,"y":31},
+        {"n":"The Hollow","x":29,"y":31},
+        {"n":"The Last Niche","x":30,"y":31}
       ]},
     {"id":"ley2","hub":"ley","zone":"Leylines","name":"Babel","state":"moves","layer":"surface","x":31,"y":29,"w":4,"h":3,"shape":"block","count":12,"today":{"room":"site_prebuilt_gobekli_ancient","districts":["T"],"at":[0,4]},
       "plots": [
@@ -977,18 +985,6 @@
         {"n":"The Tower, south-west","x":32,"y":31,"was":"P01-06"},
         {"n":"The South Face (label mine)","x":33,"y":31,"was":"P02-06"},
         {"n":"The Barn Door (label mine)","x":34,"y":31,"was":"P03-06"}
-      ]},
-    {"id":"leyB","hub":"ley","zone":"Leylines","name":"Bug Colony","state":"moves","layer":"surface","x":23,"y":34,"w":3,"h":3,"shape":"block","count":9,"today":{"room":"site_prebuilt_gobekli_ancient","districts":["B"],"at":[3,0]},
-      "plots": [
-        {"n":"The Hive (label mine)","x":23,"y":34,"was":"P03-00"},
-        {"n":"The Anthill (label mine)","x":24,"y":34,"was":"P04-00"},
-        {"n":"The Flower Field (label mine)","x":25,"y":34,"was":"P05-00"},
-        {"n":"The Honeycomb (label mine)","x":23,"y":35,"was":"P03-01"},
-        {"n":"The Ant Tunnels (label mine)","x":24,"y":35,"was":"P04-01"},
-        {"n":"The Tall Grass (label mine)","x":25,"y":35,"was":"P05-01"},
-        {"n":"The Bee Yard (label mine)","x":23,"y":36,"was":"P03-02"},
-        {"n":"The Ant Road (label mine)","x":24,"y":36,"was":"P04-02"},
-        {"n":"The Meadow (label mine)","x":25,"y":36,"was":"P05-02"}
       ]},
     {"id":"leyZ","hub":"ley","zone":"Leylines","name":"Tenochtitlan","state":"moves","layer":"surface","x":28,"y":34,"w":5,"h":3,"shape":"block","count":15,"today":{"room":"site_prebuilt_gobekli_ancient","districts":["Z"],"at":[4,4]},
       "plots": [
@@ -1635,23 +1631,17 @@
       ]},
     {"id":"L14","zone":"Leylines","hub":"ley","look":"trail","wide":1,"from":"ley","to":"leyB","fromPlot":[21,31],"toPlot":[23,34],"legs":[[21,31],[21,34],[23,34]],
       "plots": [
-        [21,32],
-        [21,33],
-        [21,34],
-        [22,34]
+
       ],
       "meets": [
-        {"plot":[21,32],"side":"n","district":"ley","at":[21,31]},
-        {"plot":[22,34],"side":"e","district":"leyB","at":[23,34]}
+
       ]},
     {"id":"L15","zone":"Leylines","hub":"ley","look":"trail","wide":1,"from":"leyB","to":"leyZ","fromPlot":[25,34],"toPlot":[28,34],"legs":[[25,34],[28,34],[28,34]],
       "plots": [
-        [26,34],
-        [27,34]
+
       ],
       "meets": [
-        {"plot":[26,34],"side":"w","district":"leyB","at":[25,34]},
-        {"plot":[27,34],"side":"e","district":"leyZ","at":[28,34]}
+
       ]},
     {"id":"L16","zone":"Leylines","hub":"ley","look":"trail","wide":1,"from":"ley2","to":"leyZ","fromPlot":[31,31],"toPlot":[31,34],"legs":[[31,31],[31,34],[31,34]],
       "plots": [

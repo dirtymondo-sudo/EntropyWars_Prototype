@@ -197,7 +197,23 @@ L.push('                paint: { pal: ' + J(PAL) + ", t: 'u8', res: 1.75, x0: " 
 L.push('                features: ['); F.forEach(f => L.push('                    ' + J(f) + ',')); L.push('                ],', '            },');
 L.push('            doors: ['); DOORS.forEach(d => L.push('                ' + J(d) + ',')); L.push('            ],', '            counters: [],');
 L.push('            props: ['); for (let i = 0; i < props.length; i += 4) L.push('                ' + props.slice(i, i + 4).map(J).join(', ') + ','); L.push('            ],');
-L.push('            agents: [], npcSpots: [], onlineSpots: [], lines: [],', '            spawn: { x: 0, z: 28, y: ' + G + ', face: 0 },', '        },', '        /* BUGNEST-END */');
+/* ── THE BUGS (step 6, 2026-12-24; mondo: "Yes, move in, remove the desert one"): who stands where. data.js HQ_NPC_PLACES names the same races, one row a race with the
+   same count: change both together. `way` = the loop a spot walks, inside its own chamber; `y` only on a slab (the trunk hall, the hive's guard hall). The lines came with
+   them from the desert's hive and nest. ── */
+const TALK = ['“Left at the leaves, down past the eggs.” “And then?” “And then she sees you.”', '“They farm.” “Ants farm?” “Mushrooms. Better than you do.”'].concat(['“It hums.” “Everything in here hums.” “The walls hum.”', '“Six sides.” “Every room?” “Every room. Count them.”']);
+const PEOPLE = [
+    { x: 7, z: 10.5, y: G, face: 200, race: 'antperson' },   // the trunk hall
+    { x: -54, z: 33, face: 90, race: 'antperson', way: [[-60, 34], [-50, 31], [-54, 37]] },   // the Root Gallery
+    { x: -60.5, z: -42, face: 90, race: 'antperson', way: [[-59, -46], [-49, -48], [-60, -35]] },   // the Fungus Garden, two at work
+    { x: -49, z: -39, face: 300, race: 'antperson', way: [[-49, -46], [-42, -39.5]] },
+    { x: -5, z: -66, face: 180, race: 'antperson', way: [[-7, -66], [7, -66]] },   // the Larder
+    { x: 38, z: -56, face: 0, race: 'antperson', way: [[31, -57], [40, -55], [52, -57]] },   // the Nursery
+    { x: 49, z: 39, face: 200, race: 'voidweaver', way: [[44, 50], [60, 47.5], [49, 38.5]] },   // the Web Den
+    { x: 15, z: 69, face: 300, race: 'cicada brood', way: [[13, 70], [18.5, 71], [14, 66]] },   // the Cicada Cellar
+    { x: 0, z: -26, face: 180, race: 'mantid' },   // before the Mantid's Seat, at the bottom of it all
+    { x: 66.5, z: 8.75, face: 0, race: 'bee queen' },   // before her seat in the Queen's Court
+];
+L.push('            agents: [], npcSpots: ' + J(PEOPLE) + ', onlineSpots: [], lines: ' + J(TALK) + ',', '            spawn: { x: 0, z: 28, y: ' + G + ', face: 0 },', '        },', '        /* BUGNEST-END */');
 const BLOCK = L.join('\n') + '\n'; console.log(ROOM + ' ' + JSON.stringify({ props: props.length, lights: props.filter(p => p.light).length, kb: Math.round(BLOCK.length / 1024) })); if (DRY) process.exit(0);
 const file = path.join(REPO, 'data.js'); let src = fs.readFileSync(file, 'utf8'); const B0 = '        /* BUGNEST-BEGIN', B1 = '        /* BUGNEST-END */\n', a = src.indexOf(B0), b = src.indexOf(B1);
 if (a >= 0) src = src.slice(0, a) + BLOCK + src.slice(b + B1.length); else { const i = src.indexOf('        /* HYPERBOLEA-BEGIN'); if (i < 0) throw new Error('no HYPERBOLEA-BEGIN marker'); src = src.slice(0, i) + BLOCK + src.slice(i); }
