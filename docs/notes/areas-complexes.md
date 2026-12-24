@@ -16741,6 +16741,31 @@ The same room id, `site_prebuilt_heaven_plots`; the height plan he liked on 11-2
   part of the white buildings; nothing else of the old room is missing.
 - After a change: `node bake-afterlife.js`, `node bake-map.js site_prebuilt_heaven_plots`, then `find-softlocks.js` + `find-doors.js`.
 
+## HELL, THE REBUILD (2026-12-24, mondo: "Build it, no haze in Hell")
+The same room id, `site_prebuilt_hell_plots`; no floor, flight, bridge or way out moved. He liked the lava bowl; round it was bare black rock.
+- **WHERE IT LIVES:** `docs/areas/afterlife/districts/hell-room.js` = the masonry, the ground, the landmarks, laid by `bake-afterlife.js`. The
+  district files R, D, L, W still lay their own props, people and finds.
+- **THE PLACE:** 280 furnace arches, one a battle square, on every terrace face (bone on the upper ring, red brick round the bowl, black over
+  the sea); 75 barred cells on the outer rock; the Plinth, 38 m, white fire on top, four giant chains; the skull over the east wall with a
+  26 m lava fall and two smaller faces; horned piers, ribs, an ash skull (3 x 3 squares), cages, fire pits, burnt trees; the queue under its
+  NOW SERVING sign; red, amber and green fires on the platforms. Every arch is barred: no walk-in building in Hell (his word, 11-20).
+- **THE GRID:** a solid thing fills whole 3.5 m squares, a round one stands inside a whole-square footprint. The tool refuses a square that
+  gets cut off and anything at the end of a flight or a bridge. Nothing may stand up in a walkway's mouth (`onBridge`).
+- **ENGINE KEYS ADDED (any room):** `free: true` on a `fall` row (the lip hangs in the air: a mouth, a spout); `iron: true` on a flight (rusted
+  railings); `terrain.plays: '<ground>'` = the ground a FIGHT plays the floor as. hz_stone_10 plays as loose rock: without `plays` the board
+  grew boulders and two-step squares.
+- **`slope.cells.sheer` + res 0.875** = straight cliffs on the square line. A rope or ladder in a sheer room: its ends now find the node at
+  their own height (`hqTerrainClimbEdges` `flat`); before, the node ON the cliff line read as the low square and the climb was lost.
+- **A WALL HUNG OVER A LOWER FLOOR** needs `y0`, and its ends must not touch the higher ground (0.1 m short), or it stands to the ground and
+  shuts the way under it.
+- **ADDED WAY BACK:** a rope at square 33,32, the one low square on the shore with no way up.
+- **MOVED, NOT CUT:** a gravestone (4,41 to 6,44) and the Plinth's two wall chains (out to its new sides).
+- **THE CHAINS:** `node docs/areas/afterlife/hell-chains.js <hell_link.glb> <out.glb>` hangs the one link 119 times (one draw) and writes
+  `hell-chains.json`.
+- **THE COST** (cloud, Firefox WebGPU, 1280 x 720, the same three spots, old to new): draws 204 to 310, 63 to 96, 223 to 297; memory on the
+  card about 380 MB to 420 MB.
+- After a change: `node bake-afterlife.js`, `node bake-map.js site_prebuilt_hell_plots`, `node find-softlocks.js site_prebuilt_hell_plots`.
+
 ## THE FLYING DUTCHMAN, BELOW DECK (2026-12-24, mondo picked "Build it as drawn")
 - ONE ROOM `site_prebuilt_revenge_below` (part `below`) stands for the three old ones (`_gundeck`, `_cabin`, `_hold`: `DOOR_HQ.retired`, their rows kept): great cabin 4 x 5, gun deck 9 x 7, crew
   berth 4 x 5, one floor down the hold 11 x 5 (its after part under water), an open hatch with a stair between them. No loading between decks. Written by `node bake-dutchman.js` (its header has the
