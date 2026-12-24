@@ -16865,6 +16865,9 @@ The whole Ley Line of the approved height plan stands now (the pilot's west half
 - **THE ROUTE KIT, NEW** (bake-route.js): `ctx.level(sx0, sy0, sx1, sy1, h0, h1, axis)` = whole squares at a height, sides straight up (turns on `cells.sheer`), or a ramp along `axis`; a spec's `cliff` = the sheet of
   its steep sides; a spec's `keep: [[x0, y0, x1, y1] ...]` = the squares its hook builds on, so the places on the way stand clear of them; south-kit.js `place(ctx, id, sx, sy)` = one of the places set down by hand.
   Giza's side: R11 now has `spawnOnPath`, so its bake needs no hand repair any more.
+- `flat(sx0, sy0, sx1, sy1, h, m)` eases land to one height (the marsh under the causeway); a spec's `spawnOnPath: true` keeps the arrival square on the path when the hook's clearing would move it (R11, L6).
+- **MEASURED** (same spots, old room | new, draws a frame, WebGL): R11 619 | 548, 390 | 339, 448 | 403; R10 285 | 269, 606 | 576; R5 752 | 732, 413 | 405; L6 240 | 307 (the bridge), 176 | 160; R8 704 | 724, 494 | 464. WebGPU memory on R11: 205 MB textures + 61 MB buffers, was 202 + 65.
+- **A LAID MODEL IS SOLID AS IT LIES** (three-renderer.js `_mcFor`, `o.pose`): a row with `pose` that blocks (the heeled trawler, the Sewers' tipped metro car; Antarctica's Spaceship is `noBlock`) had its mesh collider upright and `mid` metres too high, so its hull was walked under. The collider now takes the pose.
 
 ## THE FROZEN SEA + PIRATES' COVE, REBUILT (2026-12-24, story area 11; mondo picked "Build all of it" on the plan + mock-ups)
 Plan page https://claude.ai/artifact/DFCpbzouaeDkPzip92og18; files, concepts and the raw Meshy models: `/mnt/project-files/frozen-sea-pirates-cove/`. It replaces `growCove` / `growFrozen`.

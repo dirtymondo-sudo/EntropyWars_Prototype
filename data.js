@@ -88267,7 +88267,7 @@ const DOOR_HQ = {
             kind: 'box', site: 'prebuilt_camelot', part: 'ow_l6',
             /* THE ONE WORLD: where this room stands on the world's plot grid (data.js hqOwIndex) */
             world: { hub: 'kingdom', layer: 'surface', wx: -25, wy: -16, route: 'L6', look: 'trail' },
-            shell: hqAncientShell({ w: 126, d: 252, h: 20, wallH: 20, floor: 'ice', apron: 'ice', skirt: 'dirt_2', apronColor: 0xffffff, floorColor: 0xffffff, plate: { x: -29.75, z: 120.75, y: 5.0 },
+            shell: hqAncientShell({ w: 126, d: 252, h: 20, wallH: 20, floor: 'ice', apron: 'ice', skirt: 'dirt_2', apronColor: 0xffffff, floorColor: 0xffffff, plate: { x: -40.25, z: 124.25, y: 5.0 },
                                     mood: { lamp: 0xffb060, glow: 0xff9a40, strip: 0xffd8a0, light: 0xf0f6ff, ambient: 0.6 },
                                     sky: { night: 0, tint: 0x9fc4e8, tintAmt: 0.32, stars: 0.5, nebula: 0.4, day: 1, clouds: 0.35, fog: { color: 0xbfd8ea, amount: 0.5, top: 0.05, band: 0.45, density: 0.006 }, scenery: 'none', landmarks: 'world' },
                                     look: HQ_ROOM_LOOKS.plateau }),
@@ -88369,7 +88369,7 @@ const DOOR_HQ = {
             npcSpots: [],
             onlineSpots: [],
             lines: [],
-            spawn: { x: -29.75, z: 120.75, face: 252 },
+            spawn: { x: -40.25, z: 124.25, face: 0 },
         },
         /* OWROUTE L6-END */
         /* OWROUTE R11-BEGIN — written by `node bake-route.js R11` from docs/plans/one-world/plots.json (THE ROUTE KIT). Never hand-edit between the markers. */

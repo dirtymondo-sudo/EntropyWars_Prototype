@@ -152,7 +152,7 @@ const ThreeRenderer = (function () {
         }
     })();
     /* THE BUILD LINE (the perf lens): bump the stamp in every PR that changes this file's walk / fight drawing */
-    var _EW_TR_STAMP = '12-24 the surest first';
+    var _EW_TR_STAMP = '12-24 the soft ground edge';
     function _ewBuildTok() {
         var sc = document.querySelectorAll('script[src*="three-renderer.js"]'), t = '';
         for (var i = 0; i < sc.length; i++) { var m = /[?&]v=([^&#]+)/.exec(sc[i].src || ''); if (m) { t = m[1]; break; } }
@@ -104036,7 +104036,7 @@ const ThreeRenderer = (function () {
                     if (_hq) { _hq.dirty = true; _hqSeatLater(); }
                     /* THE REAL COLLISION (2026-10-06): the model's own triangles replace the footprint (or give a prop that had none its floors and walls) */
                     if (Hrec && cat.woodUnder) { try { _hqGiantWood(g, G, Hrec, y, cat.woodUnder, p.key); } catch (eGw) { console.warn('[HQ] the giant wood', eGw); } }
-                    if (Hrec && _hqMcWants(p, cat, blk, onWall, onCeil, flip, kick, tabletop, mount)) _mcFor(grp, g, blk, { H: Hrec, y: y, need: !blk });
+                    if (Hrec && _hqMcWants(p, cat, blk, onWall, onCeil, flip, kick, tabletop, mount)) _mcFor(grp, g, blk, { H: Hrec, y: y, need: !blk, pose: Array.isArray(p.pose) });
                 }
             };
             /* THE CAR PACK (2026-10-04): a catalogue car with a `pack` pool draws mondo's car pack (a paint picked off the row's
@@ -107261,7 +107261,8 @@ const ThreeRenderer = (function () {
     function _mcFor(grp, root, blk, o) {
         if (typeof window !== 'undefined' && window.EW_HQ_NO_MESH_COLLISION) return;
         var snap, rootM, key;
-        try { root.updateMatrix(); rootM = root.matrix.clone(); snap = _mcSnap(root); if (!snap.length) return; key = _mcKey(snap, rootM); } catch (e) { return; }
+        try { root.updateMatrix(); rootM = root.matrix.clone(); if (o.pose) for (var pq = root.parent; pq && pq !== grp; pq = pq.parent) { pq.updateMatrix(); rootM.premultiply(pq.matrix); }   /* THE POSE: a model laid at an angle collides at that angle (2026-12-24: a heeled boat's hull was walked under, its collider upright and `mid` metres high) */
+            snap = _mcSnap(root); if (!snap.length) return; key = _mcKey(snap, rootM); } catch (e) { return; }
         var waiter = { grp: grp, blk: blk, H: o.H, y: o.y, need: !!o.need };
         if (Object.prototype.hasOwnProperty.call(_mcCache, key)) { _mcAttach(waiter, _mcCache[key]); return; }
         for (var i = 0; i < _mcJobs.length; i++) if (_mcJobs[i].key === key) { _mcJobs[i].wait.push(waiter); return; }
