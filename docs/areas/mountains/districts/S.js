@@ -101,7 +101,7 @@ const hut = (a, w, d, dr, q, ctx) => { const { WD, WD2, SHG, FLR } = ctx, h = q.
         a.roof('shed', 0, 2.7, d / 2 + 1.35, w + 0.6, 0.7, 2.9, rk, rt, rq); }
     /* the lantern by the door (a real piece: a hook, a cage, a warm pane) and the board over it */
     { const lx = dr.lx - side * (dr.cw / 2 + 0.55), z = d / 2 + 0.2; a.box(lx, 1.95, z - 0.06, 0.06, 0.06, 0.2, WD2, TR); a.box(lx, 1.62, z + 0.06, 0.2, 0.3, 0.2, 'marble_light', 0xffb050, { glow: 1.3 }); a.box(lx, 1.92, z + 0.06, 0.26, 0.05, 0.26, 'gunmetal', 0x3a3e44); a.box(lx, 1.58, z + 0.06, 0.26, 0.04, 0.26, 'gunmetal', 0x3a3e44); }
-    if (q.name) { const bw = Math.min(w - 1.2, q.name.length * 0.42 + 1.4), y = q.porch ? 3.0 : q.front ? h + 0.2 : 2.62, z = d / 2 + (q.porch ? 2.72 : q.front ? 0.14 : 0.16), rr = (q.porch || q.front) ? { roof: true } : null;
+    if (q.name) { const bw = Math.min(w - 1.2, q.name.length * 0.42 + 1.4), y = q.porch ? 3.0 : q.front ? h + 0.2 : 2.62, z = d / 2 + (q.porch ? 2.72 : q.front ? 1.0 : 0.16), rr = (q.porch || q.front) ? { roof: true } : null;
         SG.put(a, q.name, 0, y, z, bw, 0.8, { x: rr }); } };
 /* a cairn: flat stones stacked, tapering (a look; its square is taken and blocked by a ghost wall) */
 const cairn = (a, k, top) => { let y = 0; const n = Math.round(4 * k); for (let i = 0; i < n; i++) { const r = (0.7 - 0.42 * i / n) * k, hh = 0.2 + 0.05 * ((i * 7) % 3); a.cyl(((i * 37) % 7 - 3) * 0.03 * k, y, ((i * 53) % 7 - 3) * 0.03 * k, r, hh, 'rocks_5', i % 2 ? 0xa8a8b0 : 0xc0c0c8, { seg: 7, r2: r * 0.9, gain: 1.7, a0: i * 23 }); y += hh; } if (top) { a.box(0, y, 0, 0.09, 0.9, 0.09, WD2c, 0x8a6a48, { gain: 1.6 }); a.box(0.2, y + 0.6, 0, 0.4, 0.26, 0.03, 'marble_light', 0xc8482c, { glow: 0.9 }); } };

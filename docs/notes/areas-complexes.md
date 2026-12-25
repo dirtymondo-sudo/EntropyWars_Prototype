@@ -17087,6 +17087,7 @@ Every sign of the ski mountain and the North Pole village is an object of its ow
 - The letters lie on the body: a `txt:` key with no board colour, `kind: 'over'`; the ninth field (`none.none.<letters>.<wear>`) is for the sign thread's letter looks.
 - **Slats need a `plate`** behind thin or script letters (Ski Shop, The Home Run): letters over many colours cannot be read.
 - Thin display faces (Limelight, Ewert, Marcellus) break up on small boards at the game's picture size. Pack sheets average 0.4: a body needs gain about 3.4 and glow 0.22 or it draws black in the shade.
+- A sign on a gable end stands clear of the overhang (`d / 2 + 1.0`): at the wall it hides inside the gable (Bigfoot's Cabin, the Spring Shrine).
 - The chairlifts' boards stand 9.2 m beside the line, on whichever side the ground is level (at 5.5 m the lift's columns hid them).
 
 ## THE CITY INSIDES, REBUILT (2026-12-25, area 20 of the story area brief; mondo picked "Build all three, with 2 Meshy models")
