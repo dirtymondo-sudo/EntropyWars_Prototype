@@ -16869,6 +16869,17 @@ The whole Ley Line of the approved height plan stands now (the pilot's west half
 - Checked 12-24: every named place reached from the door (23 spots), find-softlocks.js 0 traps and 0 crevices, 3 doors clear, find-doors.js 0 closed, fights with the move squares showing in the ring, at the watch tower, on the Flat and under the West Mouth's gate;
   cloud WebGPU 47.9 FPS (46.0 before), pictures 149 -> 194 MB. NOT checked: his PC, an online guest's view.
 
+## SATURN, THE PVP MAP (2026-12-25, mondo on the mock-up: "not a fan of these crystals", then "Yes, build it" on the rocks)
+- Room `pvp_saturn` (73 x 73 squares), map id `prebuilt_saturn_13x13_delta`, corner starts; it takes the site's old 5v5 boards. Story fights keep the whole planet (`site_prebuilt_moon_plots`).
+- `docs/areas/pvp/saturn.js`, written by `node bake-pvp-map.js docs/areas/pvp/saturn.js`, a map laid whole (`whole`). THE BOARD is the letter plan at the file's top: from above it is Saturn, the round landing pad one level up in the
+  middle = the planet, two arcs of fallen rock (`I` pale banded `wdes_rock_2`, `R` dark `asteroid_*`) = its rings, two slate ledges in the free corners. 18 steps to the enemy, 7 to the middle. Change a letter AND its half turn.
+- NO CRYSTALS / BLUE ICE on it (his word). Ground = the story's own sheets: gold `desert`, `mars_2` belts, `moon_3` rim.
+- **THE SMALL WORLD**: the ground falls away as a ball (`BALL`, `FLAT`) in `slope.cells`, so no edge of board or room shows. No `sheer` (it cracks the slopes).
+- **THE RINGS IN THE SKY** (three-renderer.js `ship_space`, new params on an `open` row): `rings` { R how deep the planet's middle lies, r0, r1 the edges in metres, lat, az, tint }, `sun` [x, y, z, scale], `far` (how far off the black
+  hangs; past 200 m it also pushes the fight's lens past its own 274 m end, else the sky is cut and the fog colour shows).
+- Props with `sunk: true` take an absolute y (the ground's height minus how deep they are buried); `floor: true` ignores y.
+- Checked in the cloud: the fairness tool, a VS CPU match with both sides on the computer, a two-browser online 5v5, Firefox WebGPU pictures (the flood masts at 0.5: at 1.2 they washed the sand pale there). Plan, pictures, probes: `/mnt/project-files/pvp-saturn/` (`online-probe.js` hands the browser one file at a time: two
+  clients fetching at once overran the browser's pipe and closed it).
 ## THE MOON, THE PVP MAP (2026-12-25, mondo picked "Yes, build it" on the plan + mock-up)
 - Room `pvp_moon` (73 x 73 squares), map id `prebuilt_moon_13x13_delta`; it takes the site's old 9 x 9 / 11 x 11 out of 5v5. Story fights keep the whole planet. File `docs/areas/pvp/moon.js`, laid whole
   (`node bake-pvp-map.js docs/areas/pvp/moon.js`); the Habitat, solar rows and flag are read out of the story room (`site_prebuilt_moon_plots`) on every bake.
@@ -17438,6 +17449,25 @@ fronts, props and sheets on the plan (`BOARD`), and `front()` reads each front f
 - A DECK you stand on = a `plateau` with `bld: { skin: false }` + its look as an `arch`, the planks 4 cm over it. Parts marked `roof` vanish in a fight: the flag is taken off.
 - THE LIGHT: the battle view drew the dark timber near black; `shell.openLight` 1.8, the two darkest sheets swapped for the pack's lighter boards, tints up (`LIFT`).
 
+## THE FLYING DUTCHMAN, THE PVP MAP (2026-12-25, mondo on the plan + mock-up: "Yes, build it like this")
+
+A LANE board, 13 x 13, a team at each end of the ship: room `pvp_dutchman`, map id `prebuilt_revenge_13x13_delta`, in place of the site's old 5v5 boards (9 and 11; the
+10 and 12 stay for the 4v4 modes). File `docs/areas/pvp/dutchman.js`, built by `node bake-pvp-map.js docs/areas/pvp/dutchman.js` (maps-terrain-battle.md "THE PVP MAPS' OWN
+ROOMS"). Laid whole (`whole`), not cut: the story's main deck is a straight 34 x 14 plate, which gives a boxy board.
+- THE SHIP runs along x, stern west (seat 1), bow east (seat 2): the voyage's own line, so the sea still streams past her. `BEAM0` = her half-beam along her length, in squares; the
+  hull, the bulwarks, the planking and the rail are all drawn off that one curve, so a new shape is one table.
+- THE BOARD: the waist at 0, the two castles and the gangways down each side at +1, a gun platform over the middle of each gangway at +2; the main hatch is the middle zone. Cover: two masts,
+  two stacks of lashed cargo, two boats, barrels and capstan, skylight and anchor, four guns. 12 steps to the enemy (the masts stand before the zones), 4 to the middle. The corners past her
+  curve are closed (`fieldOut`, 0.5 m, shots go over).
+- THE TIMBER is the rebuilt decks' below (`urban:WoodFlooring1a/1b`, cladding, beams); the hull, masts and rigging are the story ship's own builder.
+- THE BUILDER, three-renderer.js `_hqBuildGalleon`, takes `hull.plan` (all optional; the story ship has none and draws as before): `beam`, `sheer`, `x0/x1` = her lines; `beak` = the foredeck runs
+  on into the prow at that height; `furl` = the sails rolled on the yards in folds, so none hangs over the fight; `rain: n` = streaks round her on the sea's clock.
+- What bit: (1) a room's `shell.atmos` is the walk's alone, no ticker runs in a fight, so a storm map needs `plan.rain`. (2) The sea is `deep_water`: `water` is a pale tropical blue even by
+  night. (3) A corner square whose neighbour outside the hull is the sea's bed (-9) is judged solid at one end only: lay a scrap of deck past it on both ends. (4) A map with a `site` has the id
+  `<site>_13x13_delta`, not `custom_pvp_*`, and a probe must set `_msSelectedTeamSize = 5` or it is dealt the 4v4 board. (5) FIREFOX WEBGPU, look there too: a transparent thing in a room piece (the rain) needs
+  `_ew_bunOut = true`, else the deck's and the sea's recordings are laid over it; a rope drawn as a line turned into a big dark shard when it ran past the camera, so with a plan the
+  ropes are three-sided cords (the story ship still draws lines); lamps at 1.5 bleached the planks there, 0.45 reads right.
+
 ## DISASTER CITY, THE PVP MAP (2026-12-25, mondo on the plan + mock-up: "Yes, build it like this")
 `pvp_disaster_city` (map id `custom_pvp_disaster_city`, a new card), `docs/areas/pvp/disaster_city.js`, baked with
 `node bake-pvp-map.js docs/areas/pvp/disaster_city.js`. Hero Plaza, STANDARD 13 x 13, corner starts, 18 steps zone to zone.
@@ -17584,7 +17614,7 @@ Avengers, the "345" buoys, the lighthouse) but stands them on its own sandbar, b
 - NO STREWN ROCKS on a PvP map with its own room (`room.of`; `rebuildTerrainDecorations`): the board's random boulders lay on the wrecks and in the sea.
 - THE LIGHT: `shell.openLight` 1.22 and the story look's tint down to 0.12; at the story's values the sand read grey-green from a fight's height.
 
-## PIRATES' COVE, THE PVP MAP (2026-12-25)
+## PIRATES' COVE, THE PVP MAP (2026-12-25, mondo on the plan + mock-up: "Yes, build it like this")
 
 A new 5v5 map with its own card (`custom_pvp_pirates_cove`, room `pvp_pirates_cove`), STANDARD 13 x 13, corner starts: THE PLANK TOWN over the lagoon.
 File `docs/areas/pvp/pirates_cove.js`, built by `node bake-pvp-map.js docs/areas/pvp/pirates_cove.js` (maps-terrain-battle.md "THE PVP MAPS' OWN
@@ -17597,4 +17627,5 @@ ROOMS"). Laid whole, not cut: the story cove's Plank Town is too thin for a fair
   the ground under them is lettered `wood_planks`, so fire spreads on them and water puts it out (the game's old wood rule).
 - An `arch` part's `ry` is in plus degrees: a box's long side x points to (cos ry, sin ry), the other way round from three's own sign.
 - ROUND IT: the broken galleon (stern on the north beach, bow in the west lagoon), stilt huts, cliffs all round with a mouth to the sea.
-- Checked in the cloud: fair, Firefox WebGPU from both sides, computer against computer for three rounds (it uses the walks and fights at the middle).
+- Checked in the cloud: fair, Firefox WebGPU from both sides, computer against computer for three rounds (it uses the walks and fights at the middle);
+  online, two browsers: a 5v5 friendly room starts with both seats on the 13 x 13 board, played into round 3.
