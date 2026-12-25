@@ -115,7 +115,7 @@ function whole(src, sb) {
     [-3, 3].forEach(s => { box(s, 0, 0, 2.3, 0.35, 2.3, RIB, DARKW); [0, 45].forEach(a => box(s, 0.35, 0, 1.9, 0.5, 1.9, RIB, TRIM, { ry: a })); p('rope_coils', s, 0.33, 0, s * 20, { span: 1.1 }); p('rope_coils', s - 0.33, -0.1, 0, s * 50, { span: 1 }); });
 
     /* ── LAMPS: a lit lantern on a post at every corner of the breaks ── */
-    const lamp = (s, t, y, real) => { box(s, y, t, 0.16, 2.1, 0.16, RIB, DARKW); box(s, y + 2.1, t, 0.4, 0.08, 0.4, RIB, GILT); p('mh_lantern_lit', s, t, y + 2.18, 0, { h: 0.75 }); if (real) props.push({ key: 'light_glow', x: x(s), z: x(t), y: r2(y + 2.6), light: { color: 0xffa850, intensity: 1.5, dist: 17, y: 0 } }); };
+    const lamp = (s, t, y, real) => { box(s, y, t, 0.16, 2.1, 0.16, RIB, DARKW); box(s, y + 2.1, t, 0.4, 0.08, 0.4, RIB, GILT); p('mh_lantern_lit', s, t, y + 2.18, 0, { h: 0.75 }); if (real) props.push({ key: 'light_glow', x: x(s), z: x(t), y: r2(y + 2.6), light: { color: 0xffa850, intensity: 0.45, dist: 17, y: 0 } }); };
     [-1, 1].forEach(a => [-1, 1].forEach(b => { lamp(a * 3.62, b * 4.62, LV, true); lamp(a * 6.62, b * 4.0, 2 * LV, true); lamp(a * 1.56, b * 6.75, 2 * LV, false); }));
     props.push({ key: 'light_glow', x: 0, z: 0, y: 0.6, light: { color: GHOST, intensity: 1.0, dist: 13, y: 0 } });
 

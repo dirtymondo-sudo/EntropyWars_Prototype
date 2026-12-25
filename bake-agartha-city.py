@@ -1,21 +1,24 @@
 #!/usr/bin/env python3
 """bake-agartha-city.py: THE DRAWN CITY OF AGARTHA AND ITS CAVERN (2026-12-24; notes: docs/notes/areas-complexes.md "AGARTHA, THE CRYSTAL CITY").
   python3 bake-agartha-city.py <out dir>   -> agartha_cave.glb (the rock), agartha_city.glb (terraces, streets, stairs, houses) + docs/areas/cavern/agartha/city.json (doors and lamps, read by bake-agartha.js)
+  python3 bake-agartha-city.py <out dir> --plan pvp-plan   -> agartha_pvp_cave.glb, agartha_pvp_city.glb + pvp-city.json: the PvP map (docs/areas/cavern/agartha/pvp-plan.js; its round plaza = the PLAZA block below)
 The squares come from docs/areas/cavern/agartha/plan.js (run through node). THE GRID RULE: every solid thing fills whole squares; a round wall's cut squares are out of a fight.
 The crystals, columns, mushrooms, statues are the game's own models (props of the room), never drawn here."""
 import sys, os, json, math, subprocess, importlib.util
 import numpy as np, shapely
 from shapely.geometry import Polygon, box as sbox
 HERE = os.path.dirname(os.path.abspath(__file__)); sp_ = importlib.util.spec_from_file_location('kit', os.path.join(HERE, 'bake-cave-kit.py')); kit = importlib.util.module_from_spec(sp_); sp_.loader.exec_module(kit)
-A = json.loads(subprocess.check_output(['node', '-p', 'JSON.stringify(require("%s"))' % os.path.join(HERE, 'docs/areas/cavern/agartha/plan.js')]))
+PLAN = sys.argv[sys.argv.index('--plan') + 1] if '--plan' in sys.argv else 'plan'
+A = json.loads(subprocess.check_output(['node', '-p', 'JSON.stringify(require("%s"))' % os.path.join(HERE, 'docs/areas/cavern/agartha', PLAN + '.js')]))
 W, H, C, ROCK = A['W'], A['H'], A['C'], A['ROCK']; L = np.array(A['L']); K = np.array(A['K'], dtype=object); X = lambda c: -W * C / 2 + c * C; Z = lambda c: -H * C / 2 + c * C; Y = lambda l: (l - A['ZERO']) * A['LV']
 OPEN = L != ROCK; LX = kit.fill_out(L, OPEN); near = kit.nd.binary_dilation(OPEN, np.ones((3, 3), bool)); LK, E1, E2 = A['LAKE'], A['E1'], A['E2']; BRIM = Y(118)
 MATS = {  # sheet, metres a sheet, tint
     'rock': ('Horror_Stone_12', 13, (.80, .86, 1.0)), 'rockd': ('Horror_Stone_12', 8, (.42, .45, .52)), 'inlay': ('Horror_Stone_12', 7, (.62, .80, 1.0)), 'marble': ('Horror_Stone_05', 7, (1.05, 1.08, 1.18)), 'white': ('Horror_Stone_05', 10.5, (1.25, 1.3, 1.42)), 'slab': ('Horror_Floor_12', 7, (1.35, 1.4, 1.5)),
+    'plaza': ('Horror_Floor_12', 7, (2.2, 2.3, 2.45)),
     'cream': ('Horror_Wall_01', 5, (.86, .9, 1.05)), 'plaster': ('Horror_Wall_01', 5, (1.15, 1.05, .92)), 'verd': ('Horror_Stone_06', 9, (.85, 1.35, 1.75)), 'pave': ('Horror_Floor_11', 7, (1.05, 1.15, 1.25)), 'ashlar': ('Horror_Brick_09', 3.5, (1.05, 1.15, 1.35)), 'mint': ('Horror_Stone_03', 3.5, (.62, .8, .8)), 'moss': ('Horror_Brick_07', 6, (.55, .8, .6)), 'glow': (None, 1, (1, 1, 1))}
 CY, WARM, AMB = (.45, .92, 1.0), (1.0, .62, .26), (1.0, .66, .30)
 CR, _ = kit.small_model('world/props/meshy/Meshy_AI_crystal_shard_1027232226_texture.glb', 'crystal_shard', 110)   # the game's own crystal, few corners
-MATS['shard'] = ('crystal_shard', 1, (1, 1, 1)); s = kit.Kit(MATS, (.075, .095, .145)); rg = np.random.default_rng(5); SPX, SPZ = X(37), Z(24); doors, lamps = [], []
+MATS['shard'] = ('crystal_shard', 1, (1, 1, 1)); s = kit.Kit(MATS, (.075, .095, .145)); rg = np.random.default_rng(5); SPX, SPZ = [q(v) for q, v in zip((X, Z), A.get('SPIRE', (37, 24)))]; doors, lamps = [], []
 def hot(x, y, z, c, I, r, real=True, tag=None):
     """a painted lamp; `real` = the room gets one like it too, for the props and the people"""
     s.lamp(x, y, z, c, I, r, tag)
@@ -32,9 +35,10 @@ def ao(P, N):
 s.ao = ao
 inl = lambda x, y: 0 <= x < W and 0 <= y < H
 lev = lambda x, y: LX[y, x]; kd = lambda x, y: K[y, x]
-c1 = lambda x, y: inl(x, y) and kd(x, y) == 'c' and ((x + .5 - LK['x']) / E1['rx']) ** 2 + ((y + .5 - LK['y']) / E1['ry']) ** 2 > .72           # cut by the quay's outer wall (else by the lake's rim)
+c1 = lambda x, y: inl(x, y) and kd(x, y) == 'c' and ((x + .5 - LK['x']) / E1['rx']) ** 2 + ((y + .5 - LK['y']) / E1['ry']) ** 2 > A.get('CUT', .72)           # cut by the quay's outer wall (else by the lake's rim)
 def paving(x, y):
     k, l = kd(x, y), lev(x, y)
+    if 'PLAZA' in A: return 'slab' if k == 'r' or l == 114 else ('marble' if 28 < x < 32 or 28 < y < 32 else 'inlay' if (x + y) % 9 == 0 else 'pave') if l == 118 else 'white' if (x - y) % 7 else 'inlay'
     if k == 't': return 'slab'
     if k == 'r': return 'slab'
     if l == 114: return 'pave' if k != 'b' and math.hypot((x + .5 - LK['x']) / 11.2, (y + .5 - LK['y']) / 9.8) > 1.0 else 'slab'
@@ -61,19 +65,20 @@ for y in range(H):
     for x in range(W):
         if not near[y, x]: continue
         k, l, h = kd(x, y) if OPEN[y, x] else 't', lev(x, y), Y(lev(x, y))
-        if k == 'w': flat('rockd', x, y, WET, 3.5)
+        if k == 'p': continue
+        if k in ('w', 'z'): flat('rockd', x, y, WET, 3.5)
         elif k == 'c':
             up, pg = (BRIM, P1) if c1(x, y) else (Y(114), P2); flat('inlay' if c1(x, y) else 'rockd', x, y, Y(114) if c1(x, y) else WET); poly('pave' if c1(x, y) else 'inlay', cell(x, y).difference(pg), up)
         elif k == 's':
             dx, dy = down[x, y]
             for i in range(6): t = (i + .5) / 6; top = h + 1.75 * (1 - (i + .5) / 6) + .05; s.box('cream', X(x + .5) + dx * (t - .5) * C, h - .4, Z(y + .5) + dy * (t - .5) * C, C / 6 if dx else C, top - h + .4, C / 6 if dy else C, sub=9)
         else: flat(paving(x, y) if OPEN[y, x] else 'rockd', x, y, h)
-        if k == 'w' or k == 'c' and not c1(x, y): continue
+        if k in ('w', 'z') or k == 'c' and not c1(x, y): continue
         if k == 'c': h = BRIM
         for dx, dy in D4:
             a, b = x + dx, y + dy
             if not inl(a, b) or not near[b, a] or k == 'c' and kd(a, b) != 's': continue
-            kb = kd(a, b) if OPEN[b, a] else 't'; lb = 118 if c1(a, b) else lev(a, b); hb = Y(lb) if kb != 'w' and not (kb == 'c' and not c1(a, b)) else WET
+            kb = kd(a, b) if OPEN[b, a] else 't'; lb = 118 if c1(a, b) else lev(a, b); hb = Y(lb) if kb not in ('w', 'z') and not (kb == 'c' and not c1(a, b)) else WET
             if k == 's': h_ = h + 1.75 if (dx, dy) == (-down[x, y][0], -down[x, y][1]) else h
             else: h_ = h
             mx, mz = X(x + .5) + dx * C / 2, Z(y + .5) + dy * C / 2; tx, tz = (dy, -dx); e0, e1 = (mx - tx * C / 2, mz - tz * C / 2), (mx + tx * C / 2, mz + tz * C / 2)
@@ -89,7 +94,7 @@ for y in range(H):
             if k == 's': continue
             tall = h - hb; wm = 'cream' if tall < 1.5 else 'marble' if l != 124 else 'ashlar'; s.quad(wm, (e0[0], hb, e0[1]), (e1[0], hb, e1[1]), (e1[0], h, e1[1]), (e0[0], h, e0[1]))
             w, d = (.5, C) if dx else (C, .5)
-            if kb == 'w' or kb == 'c' and not c1(a, b): 
+            if kb in ('w', 'z') or kb == 'c' and not c1(a, b): 
                 s.box('cream', mx - dx * .2, h, mz - dy * .2, w, .16, d)
                 if k == 'r': rail_edge(x, y, dx, dy, h)
                 continue
@@ -108,9 +113,13 @@ def band(k, e, d0, y0, d1, y1, a0, a1, n=2):
     """a strip between two offsets of an ellipse"""
     def f(u, v): a = a0 + u * (a1 - a0); d = d0 + (d1 - d0) * v; return np.stack([X(LK['x']) + (e['rx'] * C + d) * np.cos(a), y0 + (y1 - y0) * v, Z(LK['y']) + (e['ry'] * C + d) * np.sin(a)], 1)
     s.grid(k, f, n, max(1, round(abs(y1 - y0) / 3.5)), flip=True)
-N1 = 48; q0 = Y(114)
+N1 = A.get('RING', 48); q0 = Y(114)
 for i in range(N1):
     a0, a1 = 2 * math.pi * i / N1, 2 * math.pi * (i + 1) / N1; am = (a0 + a1) / 2; px, pz = ELL(E1, 0, 1, am, am)[0]; sx, sy = int((px - X(0)) // C), int((pz - Z(0)) // C)
+    if 'PLAZA' in A and any(kd(int((qx - X(0)) // C), int((qz - Z(0)) // C)) == 's' for qx, qz in ELL(E1, .4, 4, a0 + .01, a1 - .01)):      # beside a flight: the wall runs up to it in slices
+        for j in range(10):
+            b0, b1 = a0 + (a1 - a0) * j / 10, a0 + (a1 - a0) * (j + 1) / 10; qx, qz = ELL(E1, .1, 1, (b0 + b1) / 2, b1)[0]
+            if kd(int((qx - X(0)) // C), int((qz - Z(0)) // C)) != 's': band('marble', E1, 0, q0, 0, BRIM, b0, b1, 1); band('cream', E1, -.22, BRIM - .5, -.22, BRIM + .04, b0, b1, 1); band('cream', E1, -.22, BRIM + .04, .45, BRIM + .04, b0, b1, 1)
     if not any(kd(int((qx - X(0)) // C), int((qz - Z(0)) // C)) in ('s',) for qx, qz in ELL(E1, .4, 4, a0 + .01, a1 - .01)):
         band('marble', E1, 0, q0, 0, BRIM, a0, a1); band('cream', E1, -.22, BRIM - .5, -.22, BRIM + .04, a0, a1); band('cream', E1, -.22, BRIM + .04, .45, BRIM + .04, a0, a1); band('cream', E1, 0, BRIM - .5, -.22, BRIM - .5, a0, a1); band('cream', E1, -.3, q0, -.3, q0 + .5, a0, a1); band('cream', E1, -.3, q0 + .5, 0, q0 + .5, a0, a1)
         e = ELL(E1, .25, 1, a0, a1); s.rail([(e[0][0], BRIM + .04, e[0][1]), (e[1][0], BRIM + .04, e[1][1])]); n = (-math.cos(am) * E1['ry'], -math.sin(am) * E1['rx']); m = math.hypot(*n); n = (n[0] / m, n[1] / m); q = ELL(E1, 0, 2, a0, a1); c = ((q[0][0] + q[2][0]) / 2, (q[0][1] + q[2][1]) / 2)
@@ -120,6 +129,71 @@ for i in range(72):
     a0, a1 = 2 * math.pi * i / 72, 2 * math.pi * (i + 1) / 72; px, pz = ELL(E2, 0, 1, (a0 + a1) / 2, a1)[0]
     if kd(int((px - X(0)) // C), int((pz - Z(0)) // C)) == 'r': continue
     band('cream', E2, 0, WET, 0, q0 + .16, a0, a1, 1); band('cream', E2, 0, q0 + .16, .6, q0 + .16, a0, a1, 1); band('cream', E2, .6, q0 + .16, .6, q0, a0, a1, 1)
+# ---------------------------------------------------------------- THE PLAZA (the PvP map only): a round floor in the lake that holds the board
+def ring_wall(k, pg, y0, y1, sub=1.75):
+    """the walls round a shape, seen from outside it (its holes from inside them)"""
+    for g in getattr(pg, 'geoms', [pg]):
+        g = shapely.geometry.polygon.orient(g, 1)
+        for r in [g.exterior] + list(g.interiors):
+            c = list(r.coords)
+            for a, b in zip(c[:-1], c[1:]): s.quad(k, (b[0], y0, b[1]), (a[0], y0, a[1]), (a[0], y1, a[1]), (b[0], y1, b[1]), sub=sub)
+def slab(pg, y0, y1, wall='marble', top='slab', lip=.3):
+    """a raised floor: walls, a pale lip round its edge, its paving"""
+    ring_wall(wall, pg, y0, y1 - .34); ring_wall('cream', pg.buffer(.05, join_style=2), y1 - .34, y1); inn = pg.buffer(-lip); poly('cream', pg.buffer(.05, join_style=2).difference(inn), y1); poly(top, inn, y1)
+if 'PLAZA' in A:
+    PZ = A['PLAZA']; px, pz, pr, fy = X(PZ['x']), Z(PZ['y']), PZ['r'] * C, Y(114); pt = shapely.geometry.Point(px, pz); circ = lambda r, n=24: pt.buffer(r * C, quad_segs=n); BD, BU, BV, BN = A['BOARD'], A['BU'], A['BV'], A['N']
+    cells = lambda chars: shapely.union_all([cell(BU + x, BV + y) for y in range(BN) for x in range(BN) if BD[y][x] in chars] or [Polygon()])
+    def wedge(a, half): t = [math.radians(a + half * i / 6) for i in range(-6, 7)]; return Polygon([(px, pz)] + [(px + math.cos(q) * 80, pz + math.sin(q) * 80) for q in t])
+    disc_ = circ(PZ['r']); brd = sbox(X(BU), Z(BV), X(BU + BN), Z(BV + BN)); br = shapely.union_all([sbox(X(a), Z(b), X(c + 1), Z(d + 1)) for a, b, c, d in A['BRIDGES']]); pools = cells('w'); up1, up2 = cells('12'), cells('2')
+    crest = [(disc_.buffer(-.25).difference(brd).intersection(wedge(a, 34)).difference(wedge(a, 25)), disc_.buffer(-.25).difference(brd).intersection(wedge(a, 25))) for a in (225, 45)]; crs = shapely.union_all([q for c in crest for q in c])
+    free = disc_.difference(shapely.union_all([br, pools, up1, crs])); done = Polygon()
+    star = lambda n, r0, r1, t=0: Polygon([(px + math.cos(t + math.pi * i / n) * (r1 if i % 2 else r0) * C, pz + math.sin(t + math.pi * i / n) * (r1 if i % 2 else r0) * C) for i in range(2 * n)])
+    rays = shapely.union_all([wedge(i * 22.5, 3.2) for i in range(16)])
+    for k, g in (('white', star(8, 1.25, .55)), ('inlay', star(8, 2.1, .95, math.pi / 8)), ('slab', circ(2.12)), ('verd', circ(2.4)), ('white', circ(2.62)), ('plaza', circ(4.7)), ('inlay', circ(5.0)), ('white', circ(5.15)), ('marble', circ(9.0).intersection(rays)), ('plaza', circ(9.0)), ('white', circ(9.15)), ('inlay', circ(9.6)), ('cream', disc_)):
+        poly(k, free.intersection(g).difference(done), fy); done = done.union(g)
+    s.lathe('marble', px, WET, pz, [(pr, 0), (pr, .5)], 96); s.lathe('cream', px, WET, pz, [(pr, .5), (pr + .22, .55), (pr + .22, .76), (pr - .3, .76)], 96)          # the rim over the water
+    for i in range(96):                                                       # its balustrade, open at the two bridges and behind the raised walks
+        q = [(px + (pr - .15) * math.cos(a), pz + (pr - .15) * math.sin(a)) for a in (i * math.pi / 48, (i + 1) * math.pi / 48)]; m = shapely.geometry.Point((q[0][0] + q[1][0]) / 2, (q[0][1] + q[1][1]) / 2)
+        if not br.buffer(.3).contains(m) and not crs.buffer(.6).contains(m): s.rail([(q[0][0], fy, q[0][1]), (q[1][0], fy, q[1][1])])
+    for g in getattr(pools, 'geoms', [pools]):                                 # the pools: a sunk bed, a stone edge, rounded corners laid over the water's
+        poly('inlay', g, fy - .62); g_ = shapely.geometry.polygon.orient(g, 1); c = list(g_.exterior.coords)
+        for a, b in zip(c[:-1], c[1:]): s.quad('verd', (a[0], fy - .62, a[1]), (b[0], fy - .62, b[1]), (b[0], fy, b[1]), (a[0], fy, a[1]))
+        inn = g.buffer(-2.2).buffer(1.9, quad_segs=6); rim = g.buffer(.18).difference(inn); poly('white', rim, fy + .05); ring_wall('cream', rim, fy - .12, fy + .05); x_, z_ = g.centroid.x, g.centroid.y; s.lamp(x_, fy + 1.2, z_, CY, .5, 9)
+    for g1 in getattr(up1, 'geoms', [up1]):                                     # the corner balconies, a round outer corner on each step
+        soft = lambda q: q.buffer(-1.1, join_style=2).buffer(1.1, quad_segs=5).union(q.intersection(shapely.union_all(list(crs.geoms) if hasattr(crs, 'geoms') else [crs]).buffer(1.8)))
+        slab(soft(g1).difference(up2), fy, fy + 1.75, 'ashlar', 'slab')
+        for g2 in getattr(up2.intersection(g1), 'geoms', [up2.intersection(g1)]): slab(soft(g2), fy, fy + 3.5, 'ashlar', 'white')
+    wa = math.atan2(SPZ - pz, SPX - px) % (2 * math.pi)
+    for (lo, hi), a in zip(crest, (225, 45)):                                   # the raised walks behind them: a curve of the plaza's rim, a step and then the walk
+        for g in getattr(lo, 'geoms', [lo]): slab(g, fy - .6, fy + 1.75, 'marble', 'pave')
+        for g in getattr(hi, 'geoms', [hi]): slab(g, fy - .6, fy + 3.5, 'marble', 'slab')
+        for h, d0, d1 in ((3.5, -25, 25), (1.75, -34, -25), (1.75, 25, 34)):
+            n = max(2, round((d1 - d0) / 4)); q = [math.radians(a + d0 + (d1 - d0) * i / n) for i in range(n + 1)]
+            for b0, b1 in zip(q[:-1], q[1:]):
+                if a == 225 and h > 2 and abs((b0 + b1) / 2 - wa) < .1: continue                                  # (the way over to the Spire)
+                s.rail([(px + (pr - .5) * math.cos(b), fy + h, pz + (pr - .5) * math.sin(b)) for b in (b0, b1)])
+        for d in (-22, -11, 11, 22):                                          # lit arches in the walk's outer wall, seen over the water
+            b = math.radians(a + d); n = (math.cos(b), math.sin(b)); s.arch(px + n[0] * (pr - .28), fy - .1, pz + n[1] * (pr - .28), n, 1.4, 2.7, lit=tuple(np.array(WARM) * .95))
+    # the Spire's round island and the bridge to it, on the raised walk's level
+    v = (SPX - px, SPZ - pz); m = math.hypot(*v); v = (v[0] / m, v[1] / m); IR = 3.7 * C; p0, p1 = (px + v[0] * (pr - .6), pz + v[1] * (pr - .6)), (SPX - v[0] * (IR - .6), SPZ - v[1] * (IR - .6)); way_ = shapely.LineString([p0, p1]).buffer(2.4, cap_style=2)
+    isl = shapely.geometry.Point(SPX, SPZ).buffer(IR, quad_segs=16); s.lathe('marble', SPX, WET, SPZ, [(IR + .9, 0), (IR + .5, 1.0), (IR + .02, 1.1), (IR, 3.75)], 64); s.lathe('cream', SPX, WET, SPZ, [(IR, 3.7), (IR + .3, 3.8), (IR + .3, 4.25), (IR - .1, 4.25)], 64)
+    isl_in = isl.buffer(-1.0); poly('white', isl.difference(isl_in), fy + 3.5); poly('inlay', isl_in.difference(isl.buffer(-2.2)), fy + 3.5); poly('slab', isl.buffer(-2.2), fy + 3.5)
+    for i in range(16): b = i * math.pi / 8; n = (math.cos(b), math.sin(b)); s.arch(SPX + n[0] * IR, fy + .5, SPZ + n[1] * IR, n, 1.3, 2.2, lit=(.42, .82, .95))
+    for i in range(48):
+        b0, b1 = i * math.pi / 24, (i + 1) * math.pi / 24; bm = (b0 + b1) / 2
+        if math.cos(bm) * -v[0] + math.sin(bm) * -v[1] < .975: s.rail([(SPX + (IR - .3) * math.cos(b), fy + 3.5, SPZ + (IR - .3) * math.sin(b)) for b in (b0, b1)])
+    wy = way_.difference(isl).difference(disc_.buffer(-.25)); slab(wy, fy + 2.7, fy + 3.5, 'cream', 'slab'); poly('cream', wy, fy + 2.7); side = (-v[1], v[0]); q0_, q1_ = (px + v[0] * (pr - .3), pz + v[1] * (pr - .3)), (SPX - v[0] * (IR - .2), SPZ - v[1] * (IR - .2))
+    for sg in (-1, 1): s.rail([(q0_[0] + side[0] * sg * 2.15, fy + 3.5, q0_[1] + side[1] * sg * 2.15), (q1_[0] + side[0] * sg * 2.15, fy + 3.5, q1_[1] + side[1] * sg * 2.15)])
+    for i in (1, 2): u = i / 3; s.lathe('marble', q0_[0] + (q1_[0] - q0_[0]) * u, WET, q0_[1] + (q1_[1] - q0_[1]) * u, [(1.9, 0), (1.6, .8), (1.25, 2.4), (2.2, 3.5)], 16)
+    # the covers: whole squares, everything on them round
+    for y in range(BN):
+        for x in range(BN):
+            c = BD[y][x]; cx, cz = X(BU + x + .5), Z(BV + y + .5)
+            if c == 'C': s.lathe('cream', cx, fy, cz, [(1.6, 0), (1.6, .3), (1.3, .34), (1.3, .7), (.02, .7)], 8, smooth=False); hot(cx, fy + 2.4, cz, CY, .75, 13)
+            elif c == 'G': s.lathe('cream', cx, fy, cz, [(1.62, 0), (1.62, .8), (1.3, .8), (1.3, .66)], 24, smooth=False); s.lathe('moss', cx, fy, cz, [(1.3, .66), (.02, .8)], 24); hot(cx, fy + 2.6, cz, (.45, .95, .8), .5, 10)
+            elif c == 'g' and BD[y][x - 1] != 'g': b = shapely.LineString([(cx, cz), (cx + C, cz)]).buffer(1.62, quad_segs=8); ring_wall('cream', b, fy, fy + .8); poly('cream', b.difference(b.buffer(-.32)), fy + .8); poly('moss', b.buffer(-.32), fy + .74); hot(cx + C / 2, fy + 2.8, cz, (.6, .55, 1), .6, 12)
+            elif c == 'P': hot(cx, fy + 4.6, cz, AMB, .5, 11)
+    for a in range(12): hot(px + math.cos(a * math.pi / 6 + .26) * pr * .93, fy + 3.0, pz + math.sin(a * math.pi / 6 + .26) * pr * .93, AMB if a % 2 else CY, .5, 15)
 # ---------------------------------------------------------------- the houses
 def door_side(x0, y0, x1, y1, l):
     """the side whose squares outside are all walked at the house's own level, the one that looks at the Spire first"""
@@ -127,7 +201,7 @@ def door_side(x0, y0, x1, y1, l):
     for dx, dy in D4:
         r = [(x1 + 1 if dx > 0 else x0 - 1, y) for y in range(y0, y1 + 1)] if dx else [(x, y1 + 1 if dy > 0 else y0 - 1) for x in range(x0, x1 + 1)]; m = r[len(r) // 2]
         if not (inl(*m) and OPEN[m[1], m[0]] and kd(*m) == '' and lev(*m) == l): continue
-        q = sum(inl(*c) and OPEN[c[1], c[0]] and kd(*c) == '' and lev(*c) == l for c in r) + .5 * ((dx * (37 - (x0 + x1) / 2) + dy * (24 - (y0 + y1) / 2)) / 30)
+        q = sum(inl(*c) and OPEN[c[1], c[0]] and kd(*c) == '' and lev(*c) == l for c in r) + .5 * ((dx * (LK['x'] - .5 - (x0 + x1) / 2) + dy * (LK['y'] - (y0 + y1) / 2)) / 30)
         if best is None or q > best[0]: best = (q, (dx, dy))
     return best and best[1]
 def home(id_, x0, y0, x1, y1, kind):
@@ -203,11 +277,13 @@ for id_, x0, y0, x1, y1, kind in A['B']:
             for i, c in enumerate(((.3, .95, .8), (.45, .6, 1), (.75, .5, 1))): hot(x + (i - 1) * w * .3, h + 3, z + (i - 1) * d * .2, c, .4, 11, real=i == 1)
         else: hot(x, h + 3.5, z, CY, .9, 24)
 # the lamp posts' light (the posts are the game's own stone lanterns: bake-agartha.js stands one at each)
-POSTS = [(20, 22), (20, 26), (27, 22), (27, 26), (13, 35), (12, 40), (8, 36), (8, 41), (34, 14), (40, 14), (34, 33), (40, 33), (48, 22), (48, 26), (40, 38), (46, 41), (32, 41), (26, 41), (22, 14), (29, 13), (12, 5), (12, 11), (20, 10), (41, 7), (51, 6), (52, 15), (53, 30), (17, 38), (4, 22), (9, 27), (40, 11), (34, 11), (30, 37), (44, 37)]; posts = []
+POSTS = A.get('POSTS') or [(20, 22), (20, 26), (27, 22), (27, 26), (13, 35), (12, 40), (8, 36), (8, 41), (34, 14), (40, 14), (34, 33), (40, 33), (48, 22), (48, 26), (40, 38), (46, 41), (32, 41), (26, 41), (22, 14), (29, 13), (12, 5), (12, 11), (20, 10), (41, 7), (51, 6), (52, 15), (53, 30), (17, 38), (4, 22), (9, 27), (40, 11), (34, 11), (30, 37), (44, 37)]; posts = []
 for px, py in POSTS:
     if not OPEN[py, px] or kd(px, py) != '': print('a lamp post on', px, py, kd(px, py)); continue
     posts.append([px, py]); hot(X(px + .5), Y(lev(px, py)) + 2.3, Z(py + .5), AMB, .55, 14)
-for nm, c, I in (('camp', AMB, .5), ('bones', (.5, .7, .8), .35), ('pocket', CY, 1.2), ('kept', (.6, .7, .9), .3)): x0, y0, x1, y1, l = A['CAVES'][nm]; hot(X((x0 + x1 + 1) / 2), Y(l) + 2.6, Z((y0 + y1 + 1) / 2), c, I, 15)
+for nm, c, I in (('camp', AMB, .5), ('bones', (.5, .7, .8), .35), ('pocket', CY, 1.2), ('kept', (.6, .7, .9), .3)):
+    if nm not in A['CAVES']: continue
+    x0, y0, x1, y1, l = A['CAVES'][nm]; hot(X((x0 + x1 + 1) / 2), Y(l) + 2.6, Z((y0 + y1 + 1) / 2), c, I, 15)
 for x0, y0, x1, y1, l in A['WAYS']: hot(X((x0 + x1 + 1) / 2), Y(l) + 3.2, Z((y0 + y1 + 1) / 2), AMB if y0 < 30 else CY, .5, 15)
 
 # ---------------------------------------------------------------- the cavern
@@ -215,11 +291,11 @@ S = 1.5; gx = np.arange(X(0) - 6, X(W) + 6.1, S); gz = np.arange(Z(0) - 6, Z(H) 
 yy = gy[:, None, None]; xg, zg = np.meshgrid(gx, gz); shape = (len(gy), len(gz), len(gx)); pts = np.stack(np.broadcast_arrays(xg[None], yy, zg[None]), -1).reshape(-1, 3); lump = (kit.noise(pts, 13, 7) * 2.6 + kit.noise(pts * [1, .5, 1], 4.6, 8) * 1.2 + np.abs(kit.noise(pts * [1, .3, 1], 3, 9)) * .9).reshape(shape); del pts
 D = kit.depth_in(cave, C, X(0), Z(0), gx, gz, 2.2) + 2.2; F = kit.field(Y(kit.fill_out(L, cave)), C, X(0), Z(0), gx, gz, .8); rr = np.clip(D / 46, 0, 1); ce = np.minimum(F, 26) + 20 + (86 - np.minimum(F, 26) - 20) * np.sqrt(1 - (1 - rr) ** 2.2)
 f = np.minimum(D[None] - np.clip(lump, -.6, 4) * np.clip((yy - F[None]) / 5, .25, 1), (ce[None] - yy) * .8 + lump * 1.6); f = np.minimum(f, (yy - 3) * .9)
-Dw = kit.depth_in(way, C, X(0), Z(0), gx, gz, .8, through=True) + 1.2; Fw = kit.field(Y(kit.fill_out(np.where(way, L, 0), way)), C, X(0), Z(0), gx, gz); q = np.clip(Dw / 3.6, 0, 1); cw = Fw + 5.6 * (.42 + .58 * np.sqrt(1 - (1 - q) ** 2.2)); f = np.maximum(f, np.minimum(np.minimum(Dw[None] + np.clip(lump * .25, -.3, .5), (cw[None] - yy) * .8 + lump * .25), (yy - Fw[None] + 1.6) * .9))
+if way.any(): Dw = kit.depth_in(way, C, X(0), Z(0), gx, gz, .8, through=True) + 1.2; Fw = kit.field(Y(kit.fill_out(np.where(way, L, 0), way)), C, X(0), Z(0), gx, gz); q = np.clip(Dw / 3.6, 0, 1); cw = Fw + 5.6 * (.42 + .58 * np.sqrt(1 - (1 - q) ** 2.2)); f = np.maximum(f, np.minimum(np.minimum(Dw[None] + np.clip(lump * .25, -.3, .5), (cw[None] - yy) * .8 + lump * .25), (yy - Fw[None] + 1.6) * .9))
 falls = []
 nd_at = lambda f, p: kit.nd.map_coordinates(f, [[(p[1] - gy[0]) / S], [(p[2] - gz[0]) / S], [(p[0] - gx[0]) / S]], order=1)[0]
 for q in A['FALLS']:                                                           # the holes the water comes out of
-    b = next(b for b in A['B'] if b[0] == q['id']); h = Y(max(L[b[2]:b[4] + 1, b[1]:b[3] + 1].ravel())); v = {270: (-1, 0), 0: (0, -1)}[q['face']]; x, z, y1 = X(q['x']), Z(q['y']), h + q['up']; wl = lambda yq: next((t for t in np.arange(0, 26, .5) if nd_at(f, (x + v[0] * (14 - t), yq, z + v[1] * (14 - t))) < 0), 26); ws = {yq: wl(yq) for yq in np.arange(h + 3, y1 + 6, 1)}; best = min((yq for yq in ws if yq > h + 14), key=lambda yq: ws[yq] - min(ws[k] for k in ws if k <= yq) - yq * .02); y1 = best - 1.6; lip = min(ws[k] for k in ws if k <= best) - 1.2; print('fall', q['id'], y1, ws[best], lip); x, z = x + v[0] * (14 - lip), z + v[1] * (14 - lip); u = np.clip((xg - x) * -v[0] + (zg - z) * -v[1], -3, 24); f = np.maximum(f, 4.2 - np.sqrt((xg + v[0] * u - x)[None] ** 2 + (zg + v[1] * u - z)[None] ** 2 + (yy - y1 - 1.6) ** 2) + lump * .3); falls.append([round(x, 2), round(z, 2), q['face'], round(y1, 2), round(h, 2)]); s.lamp(x + v[0] * 5, y1 + 2, z + v[1] * 5, CY, .9, 24)
+    b = next(b for b in A['B'] if b[0] == q['id']); h = Y(max(L[b[2]:b[4] + 1, b[1]:b[3] + 1].ravel())); v = {270: (-1, 0), 0: (0, -1), 90: (1, 0), 180: (0, 1)}[q['face']]; x, z, y1 = X(q['x']), Z(q['y']), h + q['up']; wl = lambda yq: next((t for t in np.arange(0, 26, .5) if nd_at(f, (x + v[0] * (14 - t), yq, z + v[1] * (14 - t))) < 0), 26); ws = {yq: wl(yq) for yq in np.arange(h + 3, y1 + 6, 1)}; best = min((yq for yq in ws if yq > h + 14), key=lambda yq: ws[yq] - min(ws[k] for k in ws if k <= yq) - yq * .02); y1 = best - 1.6; lip = min(ws[k] for k in ws if k <= best) - 1.2; print('fall', q['id'], y1, ws[best], lip); x, z = x + v[0] * (14 - lip), z + v[1] * (14 - lip); u = np.clip((xg - x) * -v[0] + (zg - z) * -v[1], -3, 24); f = np.maximum(f, 4.2 - np.sqrt((xg + v[0] * u - x)[None] ** 2 + (zg + v[1] * u - z)[None] ** 2 + (yy - y1 - 1.6) ** 2) + lump * .3); falls.append([round(x, 2), round(z, 2), q['face'], round(y1, 2), round(h, 2)]); s.lamp(x + v[0] * 5, y1 + 2, z + v[1] * 5, CY, .9, 24)
 r = kit.Kit(MATS, s.amb, s.gain); r.L = [l for l in s.L if l[8] is None]; P, N, T = kit.skin(f, S, gx[0], gy[0], gz[0]); c = P[T].mean(1); nn = N[T].mean(1); g = kit.field(Y(LX), C, X(0), Z(0), gx, gz); cg = ground(c[:, 0], c[:, 2]); T = T[~((nn[:, 1] > .55) & (c[:, 1] < cg + .4)) & (c[:, 1] > cg - 1.6) & (np.abs(c[:, 2]) < Z(H) + .5)]   # (nothing past the room's own walls: a tunnel's mouth stays open)
 def rock_ao(P_, N_): d = kit.nd.map_coordinates(kit.nd.gaussian_filter((f > 0).astype(np.float32), 1.6), [(P_[:, 1] - gy[0] + N_[:, 1] * 1.5) / S, (P_[:, 2] - gz[0] + N_[:, 2] * 1.5) / S, (P_[:, 0] - gx[0] + N_[:, 0] * 1.5) / S], order=1); return np.clip(d * 1.5 - .1, .3, 1)
 r.ao = rock_ao; r.tri('rock', P, T, N=N); far = kit.noise(P[T].reshape(-1, 3), 1, 1)[:1]                 # (one sheet, no seams: the rock is one skin)
@@ -238,16 +314,16 @@ def wtower(a, rad, H0, base):
     s.lamp(x - c * (rad + 3), base + 3, z - q * (rad + 3), AMB, .8, 16)
 FA = [math.atan2(v[1], v[0]) for v in falls]
 for i in range(34):
-    a = i * 2 * math.pi / 34 + rg.uniform(-.04, .04); c, q = math.cos(a), math.sin(a); R = 1 / ((abs(c) / 95) ** 3.2 + (abs(q) / 73) ** 3.2) ** (1 / 3.2)
+    a = i * 2 * math.pi / 34 + rg.uniform(-.04, .04); c, q = math.cos(a), math.sin(a); R = 1 / ((abs(c) / (W * C / 2 - 10)) ** 3.2 + (abs(q) / (H * C / 2 - 11)) ** 3.2) ** (1 / 3.2)
     if any(abs((a - b + math.pi) % (2 * math.pi) - math.pi) < .16 for b in FA): continue
     i_, j_ = min(W - 1, max(0, int((c * R * .97 - X(0)) // C))), min(H - 1, max(0, int((q * R * .97 - Z(0)) // C))); wtower(a, rg.uniform(2.6, 4.4), rg.uniform(8, 19), Y(lev(i_, j_)) + rg.choice([8, 10, 13, 18, 25]))
 r.L = [l for l in s.L if l[8] is None]
 for i in range(130):                                                           # crystals in the roof, like stars
-    a = rg.uniform(0, 6.283); q = math.sqrt(rg.uniform(.02, .92)); x, z = math.cos(a) * 88 * q, math.sin(a) * 66 * q; j, k = int((z - gz[0]) / S), int((x - gx[0]) / S); col = np.where(f[:, j, k] > 0)[0]
+    a = rg.uniform(0, 6.283); q = math.sqrt(rg.uniform(.02, .92)); x, z = math.cos(a) * (W * C / 2 - 17) * q, math.sin(a) * (H * C / 2 - 18) * q; j, k = int((z - gz[0]) / S), int((x - gx[0]) / S); col = np.where(f[:, j, k] > 0)[0]
     if not len(col) or gy[col[-1]] < 55: continue
     hh = rg.uniform(1.6, 5.5) * (1.6 if rg.random() < .12 else 1); y = gy[col[-1]] + S; t = rg.uniform(-.22, .22, 2); c, d = math.cos(a * 7), math.sin(a * 7); V = CR[0] * [hh, -hh, hh]; V = np.stack([V[:, 0] * c - V[:, 2] * d + V[:, 1] * t[0] + x, V[:, 1] + y + .6, V[:, 0] * d + V[:, 2] * c + V[:, 1] * t[1] + z], 1); g = .3 + .7 * np.clip((y - V[:, 1]) / hh, 0, 1)
     r.tri('shard', V, CR[2][:, ::-1], uv=CR[1], emit=np.array([(.45, .9, 1.), (.72, .78, 1.), (.5, 1., .85)][i % 3])[None] * g[:, None] * .9)
 if __name__ == '__main__':
-    out = sys.argv[1]; os.makedirs(out, exist_ok=True); BX = ((X(0) - 6, -3, Z(0) - 6), (X(W) + 6, 101, Z(H) + 6)); r.write(os.path.join(out, 'agartha_cave.glb'), BX, 'agartha_cave', solid=lambda k: k == 'rock'); s.write(os.path.join(out, 'agartha_city.glb'), BX, 'agartha_city', solid=lambda k: k != 'glow')
-    json.dump({'about': 'written by bake-agartha-city.py, read by bake-agartha.js: doors [id, x, y, z, face, wide, high, double, the room\'s middle x, z, its half width], lamps [x, y, z, colour, strength, reach], posts (squares), falls [x, z, face, top, foot], tops of the roofs', 'doors': doors, 'lamps': lamps, 'posts': posts, 'falls': falls, 'tops': tops}, open(os.path.join(HERE, 'docs/areas/cavern/agartha/city.json'), 'w'), separators=(',', ':'), default=float)
+    out = sys.argv[1]; PRE = A.get('PRE', 'agartha'); os.makedirs(out, exist_ok=True); BX = ((X(0) - 6, -3, Z(0) - 6), (X(W) + 6, 101, Z(H) + 6)); r.write(os.path.join(out, PRE + '_cave.glb'), BX, PRE + '_cave', solid=lambda k: k == 'rock'); s.write(os.path.join(out, PRE + '_city.glb'), BX, PRE + '_city', solid=lambda k: k != 'glow')
+    json.dump({'about': 'written by bake-agartha-city.py, read by bake-agartha.js: doors [id, x, y, z, face, wide, high, double, the room\'s middle x, z, its half width], lamps [x, y, z, colour, strength, reach], posts (squares), falls [x, z, face, top, foot], tops of the roofs', 'doors': doors, 'lamps': lamps, 'posts': posts, 'falls': falls, 'tops': tops}, open(os.path.join(HERE, 'docs/areas/cavern/agartha', A.get('OUT', 'city.json')), 'w'), separators=(',', ':'), default=float)
     print('doors', len(doors), 'lamps', len(lamps), 'rock', len(T))
