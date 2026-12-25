@@ -176,6 +176,22 @@ flag ("the beach is in the city": it flies the city flag). Hell + Antarctica: ro
     pole, and the Shore's (beach S.js) lifeguard station + both swim flags (were red over yellow) are `mark:flag:dc` boxes (waving city flags).
     Rebaked with bake-disaster-city.js (the three barrels the bake moves on a fresh main were put back by hand: that drift is not this change's).
 
+## THE SIGN MAKERS (12-25)
+mondo 12-25, for the fourth time: "really not a fan of these gneric signs with generic font, everything looks the same". One maker now draws every sign of the
+game that a room's rows ask for, and the shop fronts, signposts and plaques the code draws by itself. Code: three-renderer.js, the block over `_hqArchSignTex`.
+- **NOTHING TO DO FOR A PLAIN SIGN.** A plain key (`txt:WORDS|fg|bg|aspect`) is given its look by WHERE it hangs (`_SM_ZONES`, a row a room label: its
+  boards, frames, lettering, wear and typefaces) and by its own words (a warning, a way sign, anything else). The same sign always comes out the same;
+  two signs in one room come out different. The colours stay the ones written. A typeface the row names is kept, except the few everybody wrote (`keep` in the zone's row).
+- **TO CHOOSE ONE YOURSELF:** the ninth field (or the eighth) is `board.frame.letters.wear`, e.g. `wood`-framed gilt on slate, a little worn = `slate.wood.gilt.1`.
+  Boards: `planks barn log clad enamel tin rust steel rivet panel brass bronze stone sandstone marble slate plaster paper parchment cloth felt lightbox plastic screen none`.
+  Frames: `none wood pale iron bolts bead gilt rope alu bulbs snow stone`. Letters: `burnt gilt carved paint stencil chalk print raised vinyl neon`. Wear: 0 to 5.
+  `none` = no board: the letters alone, on whatever stands behind them. The one-word looks of THE SIGN LOOKS (below) work as before.
+- **IT HAS DEPTH.** The sign's quad is folded into a rim, a slab and standing letters (`_hqSignRelief`, vertex colours for the shade): no new models, no extra draws.
+- **THE GRAIN IS THE GAME'S OWN SHEETS** (`HQ_SIGN_SHEETS`), read only, never repainted. Painting waits for the typeface and the sheet, 5 ms at a time.
+- **A NEW ROOM** wants a row in `_SM_ZONES`; without one it gets `_SM_DEF`. A new typeface = a `HQ_SIGN_FONTS` id + the family in index.html's font links.
+- Code-drawn boards (`_hzTextTex` keys `hq_shop_`, `hq_trail_`, `hq_road_`, `hq_store_`, `hq_banner_`...) go through `_smBuilderSign`: a new kind gets a row in `_SM_BUILD`.
+- Left alone on purpose: mondo's own logo files, the Internet and the Astral Realm (their own signs). `window.EW_NO_SIGN_MAKERS = true` before the room loads = the old signs.
+
 ## THE SIGN LOOKS (12-25)
 mondo 12-25, on the Hospital's green door plates: "really not a fan of these gneric signs with generic font, everything looks the same".
 - **WHAT IT WAS.** The Tower, Hospital and Mall signs named typefaces that do not exist (`sans`, `deco`; also `serif`, `anton`, `bangers`, or none), so
@@ -191,7 +207,7 @@ mondo 12-25, on the Hospital's green door plates: "really not a fan of these gne
 - The probe's font cache keyed all three Google sheets as one file, so new faces showed as the fallback in cloud pictures; fixed in playtest_city.js.
 - A sign on a side wall: the tools wrote 90 for "faces +x", the renderer turns the other way, so every such sign looked into its wall and was never seen; `dress()` turns them.
 - The ski mountain and the North Pole village: one row a sign in `docs/areas/mountains/signs.js` (areas-complexes.md "THE MOUNTAIN SIGNS").
-- The rest of the game's signs: the thread "Give every sign its own look" builds on this.
+- The rest of the game's signs: THE SIGN MAKERS, above.
 
 ## Still open with mondo
 - "Skinwalker Ranch" is a real place name: keep, or parody it (Shapeshifter Ranch)?
