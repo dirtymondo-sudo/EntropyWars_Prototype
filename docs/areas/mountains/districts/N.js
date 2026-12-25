@@ -145,9 +145,8 @@ const dado = (a, w, d, dr, tint, WD2) => { const t = dark(tint, 0.68), q = { gai
     a.box(0, y, -(d / 2 + e / 2), w + 2 * e, hh, e, WD2, t, q); for (const s of [-1, 1]) a.box(s * (w / 2 + e / 2), y, 0, e, hh, d, WD2, t, q);
     const x0 = dr.lx - dr.cw / 2 - 0.22, x1 = dr.lx + dr.cw / 2 + 0.22, E = w / 2 + e; a.box((x0 - E) / 2, y, d / 2 + e / 2, x0 + E, hh, e, WD2, t, q); a.box((x1 + E) / 2, y, d / 2 + e / 2, E - x1, hh, e, WD2, t, q); };
 /* a painted board: the words (THE SIGN FONTS: one face a trade), a white frame round it, snow lying on its top edge */
-const board = (a, words, x, y, z, w, h, fg, bg, font, q) => { a.sign(words, x, y, z, w, h, fg, bg, font, q);
-    const f = (px, py, bw, bh) => a.box(px, py, z - 0.02, bw, bh, 0.06, 'marble_light', TRIM, q || null); f(x, y - 0.07, w + 0.14, 0.07); f(x, y + h, w + 0.14, 0.07); for (const s of [-1, 1]) f(x + s * (w / 2 + 0.035), y, 0.07, h);
-    a.box(x, y + h + 0.07, z, w + 0.2, 0.08, 0.16, 'ice', 0xf4f8ff, q || null); };
+const SG = require('../signs.js');
+const board = (a, words, x, y, z, w, h, fg, bg, font, q) => SG.put(a, words, x, y, z, w, h, { x: q });
 const cottage = (a, w, d, dr, q, ctx) => { const { WD, WD2, FLR } = ctx, h = q.h;
     a.shell(w, h, d, WD, q.tint, dr, [3.5, 1.75]); a.P.slice(-2).forEach(p => { p.gain = 1.7; });   // (gain: the boards' paint read as near black at night under the brown sheet)
     a.box(0, 0, 0, w + 0.4, 0.8, d + 0.4, 'rocks_5', 0xa8a8b0, { faces: 'blr', top: false });

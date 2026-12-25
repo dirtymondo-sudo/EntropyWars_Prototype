@@ -41,9 +41,10 @@ const run = async () => {
     if ((ext === '.js' || ext === '.css') && fs.existsSync(path.join(REPO, base))) { cnt.local++; return route.fulfill({ status: 200, contentType: CT[ext], body: fs.readFileSync(path.join(REPO, base)) }); }
     if (/\/terrain\/urban\//.test(u.pathname) && ext === '.png') { const b2 = decodeURIComponent(base); for (const c of [path.join(REPO, 'textures', b2), path.join(REPO, b2)]) if (fs.existsSync(c)) { cnt.urban++; return route.fulfill({ status: 200, contentType: 'image/png', body: fs.readFileSync(c) }); } }
     /* the CDN through the egress proxy: fetched here and re-served WITH a CORS header (the proxy strips it and WebGL then
-       refuses every image as cross-origin — the whole city rendered black), cached on disk so a second run is fast */
+       refuses every image as cross-origin — the whole city rendered black), cached on disk so a second run is fast. (12-25) The font sheets differ only in their query: without it in the name all
+       three were the first one fetched, and most signs drew in the fallback face in every cloud picture. */
     if (/^https?:/.test(url)) {
-      const key = (u.hostname + u.pathname).replace(/[^a-zA-Z0-9._-]/g, '_'), cf = path.join(CACHE, key), cm = cf + '.meta';
+      const key = (u.hostname + u.pathname + (/fonts\.googleapis/.test(u.hostname) ? '_' + require('crypto').createHash('sha1').update(u.search).digest('hex').slice(0, 10) : '')).replace(/[^a-zA-Z0-9._-]/g, '_'), cf = path.join(CACHE, key), cm = cf + '.meta';
       if (fs.existsSync(cf) && fs.existsSync(cm)) { cnt.cache++; return route.fulfill({ status: 200, contentType: fs.readFileSync(cm, 'utf8'), headers: { 'access-control-allow-origin': '*' }, body: fs.readFileSync(cf) }); }
       try {
         const resp = await route.fetch(); const body = await resp.body(); const ctype = resp.headers()['content-type'] || 'application/octet-stream';
