@@ -240,10 +240,12 @@ function toBall(P0, R) {
     /* the next free open square to (X, Y) on the ball */
     const near = (X, Y, shared) => { for (let r = 0; r <= 4; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
         const x = X + dx, y = Y + dy; if (open(x, y) && cell[y][x] !== 'B' && (shared || !taken.has(x + ':' + y))) return [x, y]; } return null; };
+    const SEAT = {};
     const carry = (q0, isUnit) => { const q = Object.assign({}, q0), b = inB(q.x, q.z);
         if (b) { const p = inside(b, q.x, q.z); q.x = p[0]; q.z = p[1]; if (q.face != null || isUnit) q.face = turnF(q.face, b.d); return q; }
-        const m = at(q.x, q.z);
-        if (q0._mid) { const s = near(Math.floor(m.X), Math.floor(m.Y), !isUnit && q0.key && false); if (!s) { errs.push(R.id + ': no square on the ball for ' + (q.key || q.race)); return q; }
+        const m = at(q.x, q.z), k0 = q0.x + ':' + q0.z;
+        if (q0._mid) { const s = (!isUnit && SEAT[k0]) || near(Math.floor(m.X), Math.floor(m.Y), false); if (!isUnit && s) SEAT[k0] = s;   /* what stands ON a piece (a terminal on its table) lands on that piece's own square: before 12-25 it was pushed to the next free one and hung in the air there */
+            if (!s) { errs.push(R.id + ': no square on the ball for ' + (q.key || q.race)); return q; }
             taken.add(s[0] + ':' + s[1]); q.x = gcx(s[0]); q.z = gcz(s[1]); }
         else { let X = Math.floor(m.X), Y = Math.floor(m.Y); if (!open(X, Y) || cell[Y][X] === 'B') { const s = near(X, Y, true); if (s) { q.x = gcx(s[0]); q.z = gcz(s[1]); } } else { q.x = m.x; q.z = m.z; } }
         if (q.face != null || isUnit) q.face = turnF(q.face, m.turn); return q; };

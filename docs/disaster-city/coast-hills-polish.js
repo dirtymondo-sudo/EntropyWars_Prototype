@@ -91,9 +91,10 @@ function lay(ctx) {
     LAMPS.forEach(q => { const p = at('iron_lamp_post', q[0], q[1], 0.2); if (!p) { c.missing.push('iron_lamp_post ' + q[0] + ',' + q[1]); return; }
         const part = glow && glow.parts.find(w => w.s === 'cyl' && w.glow && !w.n && Math.abs(glow.x + w.p[0] - p.x) < 0.1 && Math.abs(glow.z + w.p[2] - p.z) < 0.1);
         p.x = q[2]; p.z = q[3]; if (part) { part.p[0] = r3(q[2] - glow.x); part.p[2] = r3(q[3] - glow.z); } c.lamps++; });
-    /* every harbour lamp's drawn light sat on its lantern's cap: down into the glass */
+    /* every lamp's drawn light sat on its lantern's cap: down into the glass */
     ['hb:h_lamps_quay:look', 'hb:h_lamps_pier:look'].forEach(id => { const f = T.features.find(w => w.id === id); if (!f) { c.missing.push(id); return; }
         f.parts.forEach(w => { if (w.s === 'cyl' && w.glow && w.r === 0.19) w.p[1] = r3(w.p[1] - 0.42); }); });
+    { const f = T.features.find(w => w.id === 'hills:obs_lamps'); if (f) f.parts.forEach(w => { if (w.s === 'box' && w.glow && w.p[1] === 3.05) w.p[1] = 2.5; }); else c.missing.push('hills:obs_lamps'); }   // the observatory terrace's eight, the same
 
     /* the Juice Bar's counters (unseen walls) went with the bar; the vanished house's rug and lamps lie in the open */
     T.features.forEach(f => { if (f.k === 'wall' && f.ghost && f.z0 > 53 && f.z0 < 55.4 && (f.x0 === 240.467 || f.x0 === 238.667) && f.x0 === f.x1) { f.z0 = r3(f.z0 - 21); f.z1 = r3(f.z1 - 21); c.walls++; } });

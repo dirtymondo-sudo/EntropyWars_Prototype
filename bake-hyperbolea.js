@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* bake-hyperbolea.js — HYPERBOLEA, THE ROOM (2026-11-30, the thread "Build Hyperbolea, the room"; repo-only tooling, never uploaded).
 
-       node bake-hyperbolea.js [--dry-run]      writes the room between HYPERBOLEA-BEGIN / END in data.js, and its two link rows
+       node bake-hyperbolea.js [--dry-run]      writes the room between HYPERBOLEA-BEGIN / END in data.js, and its link rows (none now)
        node bake-hyperbolea.js --check          reads the baked room back (load-data.js) and compares every open square's height with the plan
 
    mondo 11-30 (the plan doc "Sword and sorcery area plan", his ten answers): a sword-and-sorcery land joined to Hollow Earth, "the land the
@@ -22,8 +22,8 @@
    - THE STAIRS: each `stairs` pair of the plan is one cut stone flight on its LOW square (two levels in one square, 45 degrees).
    - THE FOUND WAYS: each `found` row is a `climb` (vine, rope, chain, handholds, a ladder) on the low side of its ledge.
    - THE CITY WALL (`f`): the ground under it stays at the wall's foot; the wall is mud brick drawn in code with an unseen wall inside it.
-   - THE WAYS IN: the Old Oak's trail (the room's `doors` row `ow_h_m25_8`, a walked seam with Came A Lot's Forest, its twin = bake-camelot.js OUT) and
-     `colosseum_pit` (DOOR_HQ.links, between HYPERBOLEA-LINKS-BEGIN / END: a hidden draught, the Colosseum's beast cages <-> the Pit's cages).
+   - THE WAYS IN: the Old Oak's trail (the room's `doors` row `ow_h_m25_8`, a walked seam with Came A Lot's Forest, its twin = bake-camelot.js OUT),
+     the only one. `colosseum_pit`, a hidden way between the Pit's Beast Cages and the Colosseum, was CUT 2026-12-25 (mondo: it made no sense to him).
    A DISTRICT FILE (docs/areas/hyperbolea/districts/<S G J C R>.js, one thread a file; R = the Skull Crag: K is The Cavern's letter in this zone's map) exports `build(ctx)`. Squares are the PLAN's (x east,
    y south). ctx: C, LV, r2, rnd, gx gz (a square's north-west corner, metres) mx mz (its middle), lv(x, y) h(x, y) tile(x, y) open(x, y)
    free(x, y) take(x, y) onWay(x, y) district(x, y); P(key, x, y, o) a blocker on a square's middle; dec(key, x, y, o) decor off the middle;
@@ -62,9 +62,10 @@ const hash = (x, y) => { let h = (x * 374761393 + y * 668265263) >>> 0; h = ((h 
 
 /* ── THE SHEETS ── */
 const U = n => 'urban:' + n;
-const TX = { steppe: 'calm_redgrass', jungle: 'leaves', ash: 'hz_stone_03', crag: 'hz_stone_01', sand: 'hz_stone_13', pave: 'hz_brick_09', road: 'dirt_2', rock: 'hz_stone_10',
-    brick: 'hz_brick_01', bronze: 'copper', dark: 'hz_stone_02', wood: U('WoodGeneric1a'), wood2: U('WoodGeneric1b'), thatch: U('WoodGeneric2a'), boards: U('WoodFlooring1d'), plaster: U('PlasterWallStucco2a'), bone: 'hz_stone_05' };
-const MUD = 0xc8a070, MUD2 = 0xb08a5c, BRONZE = 0xc88a3a, BONE = 0xe8e0c8, BLACK = 0x3a3440, TIMBER = 0x4a3424;
+const TX = { steppe: 'calm_redgrass', jungle: 'leaves', ash: 'calm_sand', crag: 'calm_scorched', sand: 'hz_stone_13', pave: 'hz_floor_13', road: 'dirt_2', rock: 'hz_stone_10',
+    brick: 'hz_brick_12', bronze: 'copper', dark: 'hz_stone_02', wood: U('WoodGeneric1a'), wood2: U('WoodGeneric1b'), thatch: U('WoodGeneric2a'), boards: U('WoodFlooring1d'), plaster: U('PlasterWallStucco2a'), bone: 'hz_stone_05' };
+const LANDY = 0;
+const MUD = 0xf0d8b0, MUD2 = 0xd8b088, BRONZE = 0xc88a3a, BONE = 0xe8e0c8, BLACK = 0x3a3440, TIMBER = 0x4a3424;
 
 /* ── THE WATER: each run of `w` squares on one plan level; its rim = the lowest dry ground beside it ── */
 const RIM = new Map(), POOLS = [];
@@ -94,9 +95,9 @@ const HI = 16;
    map's own land carries on (`terrain.edges.world`): the ring of plots round the room is bare rock on the map, so mountains stand behind it. */
 const ridgeLv = (x, y) => { const w = 0.5 + 0.25 * Math.sin(x * 0.37 + y * 0.29) + 0.25 * Math.sin(x * 0.11 - y * 0.17 + 1.3), north = y <= 3 && x > 3 && x < W - 4;
     return north ? 3 + 2 * w : 4 + 5 * w; };
-/* THE LOW LIPS: the rock along a lookout's edge is a kerb 0.45 of a level high (over a step, under the eye), so the land is SEEN from it.
+/* THE LOW LIPS: the rock along a lookout's edge is a kerb 0.45 of a level high (over a step, under the eye), so the land is SEEN from it. (12-24: the kerb is gone: the lip is level ground, a bone fence on its outer edge, an unseen rail in the fence)
    THE SKULL'S SEAT: the rock between the Crag Stair's first landing and its top terrace stays one level over the ground beside it: the Skull Crag's face (hb_skull_cliff) stands in it (a thing past the room's edge is cut by the cavern's wall: the skull stands inside) */
-const LIPS = [[24, 11, 35, 11], [48, 36, 52, 36], [55, 36, 58, 36]], SEAT = [[43, 39, 47, 41]], inRects = (R, x, y) => R.some(q => x >= q[0] && x <= q[2] && y >= q[1] && y <= q[3]);
+const LIPS = [[27, 11, 35, 11], [48, 36, 52, 36], [55, 36, 58, 36]], SEAT = [[43, 39, 47, 41]], inRects = (R, x, y) => R.some(q => x >= q[0] && x <= q[2] && y >= q[1] && y <= q[3]);
 const edgeDist = (x, y) => Math.min(x, y, W - 1 - x, H - 1 - y);
 /* THE GATE'S MOUTH (2026-12-01, mondo: the Bone Gate's view north was a wall): the ridge either side of the trail north dips to a saddle, a level over
    the trail at its side, rising back to the ridge four squares out, so the land past the line lies at the gate's own height and the Forest is seen */
@@ -106,7 +107,7 @@ const mouthLv = (x, y) => (y <= 4 && Math.abs(x - DN0) <= 7) ? Math.max(0.6, (Ma
       for (const [dx, dy] of D8) { const X = x + dx, Y = y + dy; if (inG(X, Y) && !isNaN(FOOT[Y * W + X])) need = Math.max(need, FOOT[Y * W + X] + 1); }
       if (need === -Infinity) continue; const jungle = distOf(x, y) === 'J' && T[y][x] !== 'r', edge = x === 0 || y === 0 || x === W - 1 || y === H - 1;
       let lv = Math.max(need, T[y][x] === 'r' ? L[y][x] : -Infinity); if (!jungle) lv += Math.min(mouthLv(x, y), hash(x, y) * 0.5 + (edge ? 3 + hash(y, x) * 2 : 0));
-      if (inRects(LIPS, x, y)) { lv = need - 1 + 0.45; hard[o] = 1; } else if (inRects(SEAT, x, y)) lv = need;
+      if (inRects(LIPS, x, y)) { lv = need - 1 + 0.02; hard[o] = 1; } else if (inRects(SEAT, x, y)) lv = need;
       ring.push([x, y, lv]); }
   const BASE = new Float32Array(W * H).fill(NaN); ring.forEach(([x, y, lv]) => { BASE[y * W + x] = lv; });
   ring.forEach(([x, y, lv]) => { hgt[y * W + x] = lv * LV; });
@@ -120,24 +121,44 @@ const mouthLv = (x, y) => (y <= 4 && Math.abs(x - DN0) <= 7) ? Math.max(0.6, (Ma
           const cap = inRects(SEAT, x, y) ? base * LV : edgeDist(x, y) <= 3 ? (base + Math.min(ridgeLv(x, y), mouthLv(x, y))) * LV : (base + 2.5) * LV;
           return [Math.min(cap, (n ? (s / n + m) / 2 : HI * LV) + (jungle ? 0.2 + hash(x, y) * 0.5 : (0.7 + hash(x, y) * 1.3) * LV) + (edge && !jungle && mouthLv(x, y) === Infinity ? 2 * LV : 0)), base]; });
       next.forEach(([x, y], i) => { hgt[y * W + x] = vals[i][0]; BASE[y * W + x] = vals[i][1]; }); q = next; } }
-const hOf = (x, y) => r2(hgt[y * W + x]);                 // a square's ground, metres (a ramp square: its middle)
-/* a square's four corners: an open square is level (a ramp square tilts); the rock is soft: a corner is the mean of the rock squares round it */
+/* ══ THE NEW ROCK (2026-12-24, the rebuild): every rock square has a flat TOP on whole half-levels, mesa by mesa (slow noise picks each table's height);
+   bake-hyperbolea-land.py cuts the cliffs (strata, basalt columns) round them from land.json, inside the squares the plan already closes. ══ */
+const TOPM = new Float32Array(W * H).fill(NaN), isRock = (x, y) => inG(x, y) && !hard[y * W + x] && !inRects(LIPS, x, y);
+{ const n2 = (x, y, s) => { const f = (a, b) => hash(a * 7 + s, b * 11 + 3 * s), X = Math.floor(x), Y = Math.floor(y), u = x - X, v = y - Y, q = t => t * t * (3 - 2 * t); return (f(X, Y) * (1 - q(u)) + f(X + 1, Y) * q(u)) * (1 - q(v)) + (f(X, Y + 1) * (1 - q(u)) + f(X + 1, Y + 1) * q(u)) * q(v); };
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const o = y * W + x; if (!isRock(x, y)) continue; const d = distOf(x, y), e = edgeDist(x, y);
+      /* the ground it stands by: the nearest walked squares' highest level */
+      let base = -Infinity, dn = 99; for (let j = -6; j <= 6; j++) for (let i = -6; i <= 6; i++) { const X = x + i, Y = y + j; if (!inG(X, Y) || isNaN(FOOT[Y * W + X])) continue; const q = Math.max(Math.abs(i), Math.abs(j)); if (q < dn - 0.01) { dn = q; base = FOOT[Y * W + X]; } else if (q <= dn + 0.01) base = Math.max(base, FOOT[Y * W + X]); }
+      if (base === -Infinity) base = hgt[o] / LV - 2;
+      let lv;
+      if (inRects(SEAT, x, y)) lv = base + 1;
+      else if (d === 'J' && T[y][x] !== 'r') lv = base + 1.5;
+      else { const t = n2(x / 4.2, y / 4.2, 5), step = t < 0.34 ? 1.5 : t < 0.6 ? 2.5 : 4; lv = base + step + (e <= 2 ? 1.5 + 5 * n2(x / 5, y / 5, 9) : 0) + (d === 'R' && e <= 3 ? 3 : 0); lv = Math.min(lv, base + Math.max(1, mouthLv(x, y))); }
+      TOPM[o] = Math.round(lv * 2) / 2 * LV; hard[o] = 0; } }
+const topAt = (x, y) => inG(x, y) ? TOPM[y * W + x] : NaN;
+const hOf = (x, y) => isRock(x, y) ? r2(topAt(x, y)) : r2(hgt[y * W + x]);                 // a square's ground, metres (a ramp square: its middle)
+/* a square's four corners: an open square is level (a ramp square tilts); a rock square stands straight up on its own lines (data.js THE SHEER SQUARES) to its table's top, never less
+   than 2.2 m over the walked ground beside it, so nobody walks or drops onto it; the ground under it is drawn low (`low`): the cliffs' own model is what is seen */
 const soft = (x, y) => inG(x, y) && !hard[y * W + x];
-const corner = (cx, cy) => { let s = 0, n = 0; for (const [dx, dy] of [[-1, -1], [0, -1], [-1, 0], [0, 0]]) { const X = cx + dx, Y = cy + dy; if (soft(X, Y)) { s += hgt[Y * W + X]; n++; } } return s / n; };
-const slope = Buffer.alloc(W * H * 8);
+const WALKTOP = new Map(), walkTop = (x, y) => { const k = x + ',' + y; if (WALKTOP.has(k)) return WALKTOP.get(k); let t = isRock(x, y) ? topAt(x, y) : hgt[y * W + x];
+    for (const [dx, dy] of D8) { const X = x + dx, Y = y + dy; if (inG(X, Y) && !isRock(X, Y)) t = Math.max(t, hgt[Y * W + X] + 2.2); } WALKTOP.set(k, t); return t; };
+const LOWSQ = Buffer.alloc(W * H); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (isRock(x, y) && edgeDist(x, y) > 0) LOWSQ[y * W + x] = 1;   // (the room's own edge squares are drawn at their height: the land outside starts there)
+const CORN = new Map(), slope = Buffer.alloc(W * H * 8);
 for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const o = (y * W + x) * 8, rp = open(x, y) ? rampOf(x, y) : null, sf = soft(x, y);
-    [[0, 0], [1, 0], [0, 1], [1, 1]].forEach((q, k) => { let h = sf ? corner(x + q[0], y + q[1]) : hgt[y * W + x];
+    [[0, 0], [1, 0], [0, 1], [1, 1]].forEach((q, k) => { let h = sf ? walkTop(x, y) : hgt[y * W + x];
         if (rp) h = (L[y][x] + 0.25 * (rp[0] ? (q[0] ? 1 : -1) * rp[0] : (q[1] ? 1 : -1) * rp[1])) * LV;
-        slope.writeInt16LE(Math.round(h * 100), o + k * 2); }); }
+        CORN.set(x + ',' + y + ',' + k, h); slope.writeInt16LE(Math.round(h * 100), o + k * 2); }); }
 
 /* ── THE PAINT: one sheet a square ── */
-const PAL = [TX.steppe, TX.jungle, TX.ash, TX.crag, TX.sand, TX.pave, TX.road, TX.rock], paint = new Uint8Array(W * H);
-const WAYT = 'pPqQdD', GROUND = { S: TX.steppe, G: TX.ash, J: TX.jungle, C: TX.pave, K: TX.crag };
-for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const t = T[y][x], d = distOf(x, y); let key;
-    if (t === 't') key = TX.steppe; else if (t === 'j') key = TX.jungle; else if (t === 'b') key = TX.ash; else if (t === 'h') key = TX.crag; else if (t === 's') key = TX.sand; else if (t === 'c') key = TX.pave;
-    else if (WAYT.indexOf(t) >= 0) key = TX.road; else if (t === 'k') key = GROUND[d] || TX.rock; else if (t === 'f') key = TX.pave;
-    else if (t === 'w') key = d === 'J' ? TX.jungle : TX.rock; else key = (d === 'J' && t !== 'r') ? TX.jungle : TX.rock;
-    paint[y * W + x] = PAL.indexOf(key) + 1; }
+const PAL = [TX.steppe, TX.jungle, TX.ash, TX.crag, TX.sand, TX.pave, TX.road, TX.rock], PF = 4, PR = C / PF, paint = new Uint8Array(W * PF * H * PF);
+const WAYT = 'pPqQdD', GROUND = { S: TX.steppe, G: TX.ash, J: TX.jungle, C: TX.steppe, K: TX.crag, R: TX.crag };
+const sheetOf = (x, y) => { const t = T[y][x], d = distOf(x, y);
+    if (t === 't') return TX.steppe; if (t === 'j') return TX.jungle; if (t === 'b') return TX.ash; if (t === 'h') return TX.crag; if (t === 's') return TX.sand; if (t === 'c' || t === 'f') return TX.pave;
+    if (WAYT.indexOf(t) >= 0) return TX.road; return GROUND[d] || TX.rock; };
+/* THE SOFT EDGES (2026-12-24): four paint squares a square, each reading the ground a little way off (slow noise), so two grounds meet along a wandering line, never a stair-step; the city's paving keeps its laid edge */
+{ const wob = (x, y, s) => 0.42 * (Math.sin(x * 1.7 + s + 1.3 * Math.sin(y * 1.1 + s)) + 0.6 * Math.sin(x * 3.9 - y * 2.3 + s * 2));
+  for (let j = 0; j < H * PF; j++) for (let i = 0; i < W * PF; i++) { const fx = (i + 0.5) / PF, fy = (j + 0.5) / PF, x = Math.floor(fx), y = Math.floor(fy); let key = sheetOf(x, y);
+      if (key !== TX.pave && key !== TX.sand) { const X = Math.max(0, Math.min(W - 1, Math.floor(fx + wob(fx, fy, 1)))), Y = Math.max(0, Math.min(H - 1, Math.floor(fy + wob(fy, fx, 4)))), k2 = sheetOf(X, Y); if (k2 !== TX.pave && k2 !== TX.sand) key = k2; }
+      paint[j * W * PF + i] = PAL.indexOf(key) + 1; } }
 
 /* ── the lists the room is written from ── */
 const BLK = new Set(), F = [], ARCH = [], props = [], npc = [], taken = new Set(), errs = [], count = {}, HELD = [], PIECES_PUT = [];
@@ -230,6 +251,10 @@ const ctx = { C, LV, N, W, H, r2, rnd, hash, gx, gz, mx, mz, plan, B, TX, U, MUD
         const e = Math.max(0.01, Math.abs(w - d) / 2);
         F.push(w >= d ? { k: 'wall', x0: r2(cx - e), z0: cz, x1: r2(cx + e), z1: cz, h: r2(h), t: r2(d), ghost: true, rail: false } : { k: 'wall', x0: cx, z0: r2(cz - e), x1: cx, z1: r2(cz + e), h: r2(h), t: r2(w), ghost: true, rail: false });
         for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { taken.add(x + ',' + y); SOLIDSQ.add(x + ',' + y); BLK.add(x + ',' + y); } },
+    /* the lookout fence: bone panels, two a square, on a square row's outer edge (`side` 'n' | 's'), an unseen rail in them */
+    fence(x0, x1, y, side) { const z = side === 's' ? gz(y + 1) - 0.4 : gz(y) + 0.4, g = r2(L[side === 's' ? y - 1 : y + 1][x0] * LV); for (let x = x0; x <= x1; x++) for (const s of [0.25, 0.75]) props.push({ key: need('hb_bone_fence'), x: r2(gx(x) + s * C), z: r2(z), y: g, face: hash(x, s * 40) < 0.5 ? 180 : 0, h: r2(1.25 + hash(x * 3, s * 80) * 0.12), sunk: true, noSeat: true, noBlock: true });
+        F.push({ k: 'wall', x0: gx(x0), z0: r2(z), x1: gx(x1 + 1), z1: r2(z), h: 1.3, t: 0.3, ghost: true, rail: false }); },
+    top: (x, y) => r2(topAt(x, y)),
     building(id, q, h, o, parts) { const [sx0, sy0, sx1, sy1, side] = q, ew = side === 'E' || side === 'W', fw = (ew ? sy1 - sy0 : sx1 - sx0) * C, fd = (ew ? sx1 - sx0 : sy1 - sy0) * C, cx = gx((sx0 + sx1) / 2), cz = gz((sy0 + sy1) / 2), rot = ROT[side];
         const g = hgt[sy0 * W + sx0];
         for (let y = sy0; y < sy1; y++) for (let x = sx0; x < sx1; x++) { if (!open(x, y) || rampOf(x, y)) errs.push(id + ': not on level open ground at ' + x + ',' + y); else if (Math.abs(hgt[y * W + x] - g) > 0.01) errs.push(id + ': its squares are not one level at ' + x + ',' + y); if (WAYSQ.has(x + ',' + y)) errs.push(id + ': stands on a way at ' + x + ',' + y); if (taken.has(x + ',' + y) && !(plan.doors || []).some(q => q[0] === x && q[1] === y) && !REACHSQ.has(x + ',' + y)) errs.push(id + ': square taken ' + x + ',' + y); taken.add(x + ',' + y); }   /* (a way in may stand inside a building: the Pit's Beast Cages hold the hidden way) */
@@ -255,15 +280,22 @@ const ctx = { C, LV, N, W, H, r2, rnd, hash, gx, gz, mx, mz, plan, B, TX, U, MUD
       let w = 1; while (same(x + w, y)) w++; let h = 1; rows: for (;;) { for (let i = 0; i < w; i++) if (!same(x + i, y + h)) break rows; h++; }
       for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) used.add((x + i) + ',' + (y + j));
       const tall = r2(top * LV - foot); if (tall < 1) continue; ctx.solid(x, y, x + w - 1, y + h - 1, tall);
-      const a = sheet(), ww = w * C, dd = h * C, tower = top >= 9;
-      a.box(0, 0, 0, ww, tall, dd, TX.brick, tower ? MUD2 : MUD, { uv: [1.75, 1.75] });
-      /* the parapet: merlons along the long sides */
+      const a = sheet(), ww = w * C, dd = h * C, tower = top >= 9, UV = { uv: [3, 3], gain: 2.1 };
+      if (tower && Math.abs(ww - dd) < 0.1) { /* a ROUND tower inside its whole squares: a battered foot, a drum, a crown of merlons, a bronze dome */
+          const R = ww / 2 - 0.1, T2 = tall + 3.5; a.cyl(0, 0, 0, R, 2.2, TX.brick, MUD2, { r2: R - 0.35, seg: 16, uv: [3, 3], gain: 2.1 }); a.cyl(0, 2.2, 0, R - 0.35, T2 - 2.2, TX.brick, MUD, { r2: R - 0.55, seg: 16, uv: [3, 3], gain: 2.1 });
+          a.cyl(0, T2, 0, R - 0.5, 0.5, TX.brick, MUD2, { r2: R, seg: 16, uv: [3, 3], gain: 2.1 }); a.cyl(0, T2 + 0.5, 0, R, 0.7, TX.brick, MUD, { seg: 16, uv: [3, 3], gain: 2.1 });
+          for (let i = 0; i < 10; i++) { const t = i * Math.PI / 5; a.box((R - 0.3) * Math.sin(t), T2 + 1.2, (R - 0.3) * Math.cos(t), 0.95, 0.9, 0.5, TX.brick, MUD2, { ry: i * 36, uv: [3, 3], gain: 2.1 }); }
+          a.cyl(0, T2 * 0.62, 0, R - 0.38, 0.35, TX.bronze, BRONZE, { seg: 16 }); a.cyl(0, T2 + 1.2, 0, R - 1.1, 1.2, TX.brick, MUD, { seg: 14, uv: [3, 3], gain: 2.1 }); a.dome(0, T2 + 2.4, 0, R - 0.9, R * 1.15, TX.bronze, BRONZE, { seg: 16, rings: 6 }); a.cyl(0, T2 + 2.4 + R * 1.15 - 0.2, 0, 0.14, 2.2, TX.bronze, BRONZE, { r2: 0.02, seg: 6 }); }
+      else {
+      a.box(0, 0, 0, ww, tall, dd, TX.brick, MUD, UV);
+      if (tall > 3) a.box(0, tall - 0.9, 0, ww + 0.24, 0.3, dd + 0.24, TX.brick, MUD2, UV);   /* a string course under the parapet */
       const n = Math.max(1, Math.round((ww >= dd ? ww : dd) / 1.75));
-      for (let i = 0; i < n; i += 2) for (const s of [-1, 1]) { if (ww >= dd) a.box(-ww / 2 + (i + 0.5) * (ww / n), tall, s * (dd / 2 - 0.35), ww / n * 0.9, 0.8, 0.7, TX.brick, MUD2, { uv: [1.75, 1.75] }); else a.box(s * (ww / 2 - 0.35), tall, -dd / 2 + (i + 0.5) * (dd / n), 0.7, 0.8, dd / n * 0.9, TX.brick, MUD2, { uv: [1.75, 1.75] }); }
-      if (tower) { a.box(0, tall + 0.8, 0, ww + 0.5, 0.3, dd + 0.5, TX.bronze, BRONZE); }
+      for (let i = 0; i < n; i += 2) for (const s of [-1, 1]) { if (ww >= dd) a.box(-ww / 2 + (i + 0.5) * (ww / n), tall, s * (dd / 2 - 0.35), ww / n * 0.9, 0.9, 0.7, TX.brick, MUD2, UV); else a.box(s * (ww / 2 - 0.35), tall, -dd / 2 + (i + 0.5) * (dd / n), 0.7, 0.9, dd / n * 0.9, TX.brick, MUD2, UV); }
+      if (tower) a.box(0, tall + 0.9, 0, ww - 0.9, 0.3, dd - 0.9, TX.bronze, BRONZE); }
       ARCH.push({ k: 'arch', id: 'hyp:wall:' + x + '_' + y, x: r2(gx(x) + ww / 2), z: r2(gz(y) + dd / 2), rot: 0, y: r2(foot), parts: a.P }); count.walls = (count.walls || 0) + 1; }
   void parts; }
 
+props.push({ key: 'hyp_land', x: 0, z: 0, face: 180, y: LANDY, sunk: true, noSeat: true, noBlock: true });   // THE CLIFFS (bake-hyperbolea-land.py)
 /* ── the districts ── */
 const DIST = {}; ['S', 'G', 'J', 'C', 'R'].forEach(d => { const f = path.join(REPO, 'docs/areas/hyperbolea/districts', d + '.js'); if (fs.existsSync(f)) DIST[d] = require(f); });
 Object.keys(DIST).forEach(d => (DIST[d].reach || []).forEach(q => { taken.add(q[0] + ',' + q[1]); REACHSQ.add(q[0] + ',' + q[1]); }));   // a place the bake proves is reached stays clear of every district's props
@@ -281,21 +313,39 @@ Object.keys(DIST).forEach(d => DIST[d].build(ctx));
    great canyon rocks; past the city wall, boulders and scrub trees. The jungle's ridge is its own trees (above). Never on a way, a ramp or the pass. ── */
 { const n = { trees: 0, rocks: 0, bones: 0, crags: 0 }, ROCKS = ['wdes_rock_1_red', 'wdes_rock_2_red', 'wdes_rock_3_red'], BONES = ['skull_pile', 'cattle_skull', 'wdes_bison_skull'], FOREST_T = ['tree', 'tree_2', 'tree_3', 'tree_5'];
   const pass = (x, y) => y <= 5 && Math.abs(x - DN0) <= 4;
-  const put = (key, x, y, o) => { props.push(Object.assign({ key, x: r2(mx(x) + (hash(x * 13, y) - 0.5) * 1.4), z: r2(mz(y) + (hash(x, y * 13) - 0.5) * 1.4), face: Math.round(hash(x + 31, y + 7) * 360), noBlock: true }, o || {})); };
+  const put = (key, x, y, o) => { if (!inner(x, y)) return; props.push(Object.assign(distOf(x, y) === 'R' && /wdes/.test(key) ? { tint: 0x6e6880 } : {}, { key, y: r2(topAt(x, y) - 0.1), sunk: true, noSeat: true, x: mx(x), z: mz(y), face: Math.round(hash(x + 31, y + 7) * 360), noBlock: true }, o || {})); };
+  /* a thing on a table stands where rock lies all round its square: nearer the edge the layers step back from under it */
+  const inner = (x, y) => D8.every(q => !inG(x + q[0], y + q[1]) || (isRock(x + q[0], y + q[1]) && topAt(x + q[0], y + q[1]) >= topAt(x, y) - 0.9));
   let lastCrag = -99;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const ed = edgeDist(x, y); if (ed > 3 || open(x, y) || isW(x, y) || isF(x, y) || taken.has(x + ',' + y) || WAYSQ.has(x + ',' + y) || rampOf(x, y) || pass(x, y)) continue;
       const d = distOf(x, y); if (d === 'J' && T[y][x] !== 'r') continue;   // the jungle's bank: its own trees
       const v = hash(x * 5 + 3, y * 3 + 11), north = y <= 3 && x > 3 && x < W - 4;
-      if (north) { if (v < 0.55) { F.push({ k: 'tree', x: r2(mx(x) + (hash(x, y * 7) - 0.5) * 1.6), z: r2(mz(y) + (hash(x * 7, y) - 0.5) * 1.6), kind: FOREST_T[Math.floor(hash(x + 2, y + 9) * 4)], h: r2(7 + hash(x + 5, y + 3) * 5), r: 0.8 }); n.trees++; }
+      if (north) { if (v < 0.55 && walkTop(x, y) < topAt(x, y) + 0.1 && D4.every(q => !inG(x + q[0], y + q[1]) || isRock(x + q[0], y + q[1]))) { F.push({ k: 'tree', x: r2(mx(x) + (hash(x, y * 7) - 0.5) * 1.6), z: r2(mz(y) + (hash(x * 7, y) - 0.5) * 1.6), kind: FOREST_T[Math.floor(hash(x + 2, y + 9) * 4)], h: r2(7 + hash(x + 5, y + 3) * 5), r: 0.8 }); n.trees++; }
           else if (v < 0.66) { put(ROCKS[Math.floor(hash(x, y + 5) * 3)], x, y); n.rocks++; } continue; }
       /* the great canyon rocks: one about every eleven squares along the outer two rows of the crag and the giant's ground */
       if ((d === 'R' || d === 'G') && ed >= 1 && ed <= 2 && (x + y) - lastCrag >= 11 && v < 0.5) { put('wdes_canyon_rock', x, y, { face: Math.round(hash(x, y) * 4) * 90 }); lastCrag = x + y; n.crags++; continue; }
       if (d === 'S' || d === 'G') { if (v < 0.2) { put(BONES[Math.floor(hash(x + 3, y) * 3)], x, y); n.bones++; } else if (v < 0.38) { put(ROCKS[Math.floor(hash(x, y + 5) * 3)], x, y); n.rocks++; }
-          else if (v < 0.45) { F.push({ k: 'tree', x: mx(x), z: mz(y), kind: 'tree_3', h: r2(6 + hash(x, y) * 3), r: 0.7 }); n.trees++; } continue; }
+          continue; }
       if (d === 'R') { if (v < 0.08) { put('skull_pile', x, y); n.bones++; } else if (v < 0.42) { put(ROCKS[Math.floor(hash(x, y + 5) * 3)], x, y); n.rocks++; } continue; }
       /* the city's side (south of the Thieves' Quarter and the Pit): boulders and scrub trees */
-      if (v < 0.28) { put(ROCKS[Math.floor(hash(x, y + 5) * 3)], x, y); n.rocks++; } else if (v < 0.5) { F.push({ k: 'tree', x: mx(x), z: mz(y), kind: FOREST_T[Math.floor(hash(x + 2, y + 9) * 4)], h: r2(6 + hash(x + 5, y + 3) * 4), r: 0.7 }); n.trees++; } }
+      if (v < 0.28) { put(ROCKS[Math.floor(hash(x, y + 5) * 3)], x, y); n.rocks++; } }
   count.edge = n; }
+
+/* a prop over a rock square stands at its own height (`sunk`), never on the square's unseen top: the Skull Crag's face, the Bone Gate's ribs, the furniture at the Black Tower's east wall */
+props.forEach(p => { const x = Math.floor((p.x - gx(0)) / C), y = Math.floor((p.z - gz(0)) / C); if (p.sunk || !isRock(x, y)) return; const inTower = x === 59 && y >= 37 && y <= 40;
+    p.y = p.key === 'hb_skull_cliff' ? 25.45 : inTower ? (p.y >= 1 ? p.y : 16 * LV + (p.y || 0)) : p.y >= 1 ? Math.max(p.y, r2(topAt(x, y) - 0.3)) : r2(topAt(x, y) - 0.3 + (p.y || 0)); p.sunk = true; p.noSeat = true; });
+
+/* ── THE CLIFFS' UNSEEN WALLS (2026-12-24): what is drawn as rock is solid rock. Every rock square within one square of walked ground stands behind an unseen block over
+   whole squares, up to its own table's top : the walker and the camera stop at its face and a fight never offers its square ── */
+{ const need2 = (x, y) => isRock(x, y) && !SOLIDSQ.has(x + ',' + y) && D8.some(q => { const X = x + q[0], Y = y + q[1]; return inG(X, Y) && !isRock(X, Y); }), used = new Set(); let n = 0;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { if (!need2(x, y) || used.has(x + ',' + y)) continue; const t0 = walkTop(x, y);
+      const ok = (X, Y) => inG(X, Y) && need2(X, Y) && !used.has(X + ',' + Y) && Math.abs(walkTop(X, Y) - t0) < 0.95;
+      let w = 1; while (ok(x + w, y)) w++; let h = 1; if (w === 1) while (ok(x, y + h)) h++;
+      let top = -Infinity; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { used.add((x + i) + ',' + (y + j)); top = Math.max(top, walkTop(x + i, y + j)); }
+      const cx = r2((gx(x) + gx(x + w)) / 2), cz = r2((gz(y) + gz(y + h)) / 2), e = Math.max(0.01, (Math.max(w, h) - 1) * C / 2), o = { h: 0.6, y: r2(top + 0.6), t: C, block: true, ghost: true, rail: false };
+      F.push(Object.assign(w >= h ? { k: 'wall', x0: r2(cx - e), z0: cz, x1: r2(cx + e), z1: cz } : { k: 'wall', x0: cx, z0: r2(cz - e), x1: cx, z1: r2(cz + e) }, o)); n++; }
+  F.push({ k: 'wall', x0: -10.21, z0: -3.2, x1: -10.19, z1: -3.2, h: 1.75, y: 7, t: 0.6, block: true, ghost: true, rail: false });   // the moat's corner by the gate road: a body that stepped off there stood on one spot between two banks (find-softlocks.js); it stands on the bank
+  count.cliffWalls = n; }
 
 /* ── THE WALK CHECK: from the Bone Gate, every open square the plan reaches on foot is reached with the blockers in (a step up over a ledge is
    refused, a drop is walked, a stair, a climb and the bridge are both ways); every `reach` square a district names is walked to ── */
@@ -313,19 +363,15 @@ Object.keys(DIST).forEach(d => DIST[d].build(ctx));
 props.forEach(p => { if (!CAT[p.key]) errs.push('not in the catalogue: ' + p.key); });
 if (errs.length) { console.log(errs.join('\n')); if (!DRY) throw new Error(errs.length + ' problems'); }
 
-/* ── THE WAYS IN: the two link rows (DOOR_HQ.links), written between their own markers ── */
+/* ── THE WAYS IN: the link rows (DOOR_HQ.links; none since 2026-12-25), written between their own markers ── */
 /* (2026-11-30, mondo: "move hyperbolea to the surface ... south of the camelot kingdom forest"): the cleft from Hollow Earth's Nesting Ground is gone; the
    way in is THE OLD OAK'S TRAIL, a walked seam from Came A Lot's Forest (the Old Oak's plot, world -25,7) south through the pass to the Bone Gate: a
-   door row of this room (`doors` below) and its twin in the Forest (bake-camelot.js OUT, `ow_h_m25_8`). The hidden way stays: both ends are on the surface now. */
-const CAGES = { x: 8.75, z: -36.75 };           // the Colosseum's plaza, beside the east beast wagon at the Gate of Death (docs/areas/afterlife/districts/O.js)
-const DN = plan.doors[0], DS = plan.doors[1];
+   door row of this room (`doors` below) and its twin in the Forest (bake-camelot.js OUT, `ow_h_m25_8`). The hidden way to the Colosseum was cut 2026-12-25 (mondo). */
+const DN = plan.doors[0];
 const FOREST = 'site_prebuilt_camelot_ow_forest', SEAM = 'ow_h_m25_8';   // the seam's id: the Old Oak's plot (-25, 7), its south side (ow-move.js seamId)
 const DOORS = [{ id: SEAM, wall: 'n', x: mx(DN[0]), way: 'trail', label: 'CAME A LOT · THE FOREST', sub: 'THE BONE GATE · NORTH OVER THE PASS TO THE OLD OAK', action: { room: FOREST, at: SEAM }, desc: 'The trail climbs out of the pass between the ribs and goes down north into the trees.' }];
 const LINKS = [
-    "        { id: 'colosseum_pit', route: 'seams', leaf: 'leaf_cell', secret: true,   // HYPERBOLEA (2026-11-30, mondo's yes on the plan doc): the hidden way, a DRAUGHT at both ends (on the surface since 11-30: a tunnel, not a shaft)",
-    "          a: { site: 'prebuilt_vatican', part: 'plots', wall: 'free', x: " + CAGES.x + ", z: " + CAGES.z + ", face: 0, sub: 'THE BEAST TUNNEL · UNDER THE GATE OF DEATH' },",
-    "          b: { site: '" + SITE + "', part: '" + PART + "', wall: 'free', x: " + mx(DS[0]) + ", z: " + r2(gz(DS[1] + 1) - 0.6) + ", face: 0, sub: 'THE BEAST TUNNEL · TO THE COLOSSEUM' },",
-    "          why: 'the Colosseum\\'s beasts were never shipped in; the cages by the Gate of Death stand over a tunnel, and what comes along it was caught in a land the empire does not put on maps', note: 'it smells of animals', draft: true },",
+    "        /* CUT 2026-12-25 (mondo: \"can we also get rid of the door leading from the coliseum to the pit, it doesnt really make sense to me\"): link `colosseum_pit`, the hidden way between the Colosseum's plaza and the Pit's Beast Cages. */",
 ];
 
 /* ── the room ── */
@@ -336,6 +382,8 @@ const SUNS = [   /* under the real sky since 11-30: the clock's sun lights the l
     { x: mx(10), y: r2(6 * LV + 16), z: mz(32), color: 0x9affc8, intensity: 0.5, dist: 90, decay: 1.3 },        // the Mushroom Jungle's green glow
     { x: mx(54), y: r2(16 * LV + 18), z: mz(40), color: 0xb89aff, intensity: 0.7, dist: 90, decay: 1.3 },       // the Black Tower's violet
 ];
+/* THE FAR LAND: red tables west and north-east, one burning mountain behind the Crag */
+const VISTA = ['world', { k: 'cone', side: 's', out: 380, at: -40, w: 1150, rise: 1.9 }, { k: 'mesa', side: 'w', out: 260, at: -60, w: 900, rise: 1.9, turn: 30 }, { k: 'mesa', side: 'e', out: 260, at: -40, w: 900, rise: 1.9, turn: 200 }, { k: 'mesa', side: 's', out: 300, at: 620, w: 800, rise: 1.8 }];
 const Lr = [];
 Lr.push("        /* HYPERBOLEA-BEGIN — HYPERBOLEA, THE ROOM (2026-11-30, mondo's yes on the plan doc \"Sword and sorcery area plan\"): written by `node bake-hyperbolea.js` from docs/plans/world-polish/plans/hyperbolea.js + docs/areas/hyperbolea/districts/. Never hand-edit between the markers. */");
 Lr.push('        ' + ROOM + ': {');
@@ -348,20 +396,20 @@ Lr.push('            shell: { w: ' + r2(2 * HX) + ', d: ' + r2(2 * HZ) + ', h: '
 Lr.push('                     floor: ' + J(TX.steppe) + ', wall: ' + J(TX.rock) + ', dado: ' + J(TX.rock) + ', trim: ' + J(TX.rock) + ', ceiling: ' + J(TX.rock) + ', apron: ' + J(TX.steppe) + ', skirt: ' + J(TX.rock) + ', apronColor: 0xffffff, floorColor: 0x8a8278, wallColor: 0x5e5850, dadoColor: 0x4a443e,');
 Lr.push('                     pipes: false, strips: false, lights: [], mood: { lamp: 0xffb070, glow: 0xff9a50, strip: 0xffd0a0, light: 0xfff0d8, ambient: 0.56 }, plate: { x: ' + mx(sp[0]) + ', z: ' + mz(sp[1]) + ', y: ' + r2(hOf(sp[0], sp[1]) + 4.2) + ' },');
 /* THE SKY (2026-11-30): a hot dusty day over the land on the clock (HQ_WORLD_CLOCK.dayLook has its warm haze), the far sights of the map, a range of its own south */
-Lr.push("                     sky: { night: 0, tint: 0xb8a890, tintAmt: 0.3, stars: 0.5, nebula: 0.3, day: 1, clouds: 0.25, fog: { color: 0xd2b08a, amount: 0.5, top: 0.06, band: 0.5, density: 0.006 }, scenery: 'none', landmarks: 'world' },");
+Lr.push("                     sky: { night: 0, tint: 0xb8a890, tintAmt: 0.3, stars: 0.5, nebula: 0.3, day: 1, clouds: 0.25, fog: { color: 0xd2b08a, amount: 0.5, top: 0.06, band: 0.5, density: 0.006 }, scenery: 'none', landmarks: 'world', vista: " + J(VISTA) + " },");
 Lr.push("                     look: { name: 'HYPERBOLEA', retro: { enabled: true, preset: 'amber', pixelSize: 1, ditherStrength: 0.36, grain: 0.024, tintAmount: 0.22, levels: 26 }, cin: { vignette: true, vigAmount: 0.32, vigSize: 0.56 }, nightMood: 0.15, bloom: 0.26 },");
 Lr.push('                     suns: ' + J(SUNS) + ' },');
 Lr.push("            parti: 'The land the Flood never reached, behind the mountains south of Came A Lot: from the Bone Gate the red steppe falls away to a walled city of mud brick and bronze round its fighting pit, a dead giant lies along the east, a jungle of giant mushrooms fills the west, and over all of it the Black Tower stands on the Skull Crag.',");
 Lr.push("            typology: 'grid',");
 Lr.push('            plots: { cell: ' + C + ', plot: ' + (N * C) + ', nx: ' + (W / N) + ', nz: ' + (H / N) + ', districts: ' + J(districts) + ', names: ' + J(names) + ' },');
 Lr.push('            terrain: {');
-Lr.push('                res: 0.875, floor: ' + J(TX.steppe) + ', cliff: ' + J(TX.rock) + ', path: ' + J(TX.road) + ", stairs: 'stone',");
+Lr.push('                res: 0.875, floor: ' + J(TX.steppe) + ', cliff: ' + J('hz_stone_07') + ', path: ' + J(TX.road) + ", stairs: 'stone',");
 Lr.push('                noise: { amp: 0, scale: 5 }, crag: false, stalactites: false,');
 Lr.push("                /* THE HORIZON READS THE MAP: the land past every line is the world's own ground (bare rock round the room: mountains), the trail north opens the pass */");
 Lr.push('                backdrop: false, edges: { world: true, reach: 440, ways: [{ side: \'n\', at: ' + mx(DN[0]) + ' }] },');
 Lr.push('                /* THE HEIGHTS ARE THE PLAN: every open square flat at its level (four corners a square, cm; a ramp square tilts); a ledge is a real drop; the rock stands a level over everything walked */');
-Lr.push('                slope: { cells: { res: ' + C + ', x0: ' + gx(0) + ', z0: ' + gz(0) + ', nx: ' + W + ', nz: ' + H + ", d: '" + slope.toString('base64') + "' } },");
-Lr.push('                paint: { pal: ' + J(PAL) + ", t: 'u8', res: " + C + ', x0: ' + mx(0) + ', z0: ' + mz(0) + ', nx: ' + W + ', nz: ' + H + ", d: '" + Buffer.from(paint).toString('base64') + "' },");
+Lr.push('                slope: { cells: { res: ' + C + ', x0: ' + gx(0) + ', z0: ' + gz(0) + ', nx: ' + W + ', nz: ' + H + ", d: '" + slope.toString('base64') + "', sheer: true, low: '" + LOWSQ.toString('base64') + "' } },");
+Lr.push('                paint: { pal: ' + J(PAL) + ", t: 'u8', res: " + PR + ', x0: ' + (gx(0) + PR / 2) + ', z0: ' + (gz(0) + PR / 2) + ', nx: ' + W * PF + ', nz: ' + H * PF + ", d: '" + Buffer.from(paint).toString('base64') + "' },");
 Lr.push('                features: [');
 F.concat(ARCH).forEach(f => Lr.push('                    ' + J(f) + ','));
 Lr.push('                ],');
@@ -386,6 +434,10 @@ Lr.push('            lines: ' + J([
 Lr.push('            spawn: { x: ' + mx(sp[0]) + ', z: ' + mz(sp[1]) + ', face: 180 },');
 Lr.push('        },');
 Lr.push('        /* HYPERBOLEA-END */');
+fs.writeFileSync(path.join(REPO, 'docs/areas/hyperbolea/land.json'), JSON.stringify({ W, H, C, LV, x0: gx(0), z0: gz(0),
+    kind: [...Array(H).keys()].map(y => [...Array(W).keys()].map(x => isRock(x, y) ? 'r' : isF(x, y) ? 'f' : isW(x, y) ? 'w' : rampOf(x, y) ? 'p' : 'o').join('')),
+    dist: [...Array(H).keys()].map(y => [...Array(W).keys()].map(x => distOf(x, y) === 'J' && T[y][x] === 'r' ? 'S' : (distOf(x, y) || 'S')).join('')),
+    h: [...Array(H).keys()].map(y => [...Array(W).keys()].map(x => isRock(x, y) ? r2(topAt(x, y)) : r2(hgt[y * W + x] - (rampOf(x, y) ? LV * 0.25 : 0)))) }));
 const BLOCK = Lr.join('\n') + '\n';
 console.log(ROOM + ' ' + JSON.stringify(Object.assign({ squares: [W, H], shellH: SH, features: F.length + ARCH.length, props: props.length, natives: npc.length, kb: Math.round(BLOCK.length / 1024) }, count)));
 if (PIECES_PUT.length) console.log('THE SET PIECES: ' + PIECES_PUT.join(' · '));

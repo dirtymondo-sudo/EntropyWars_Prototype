@@ -74,9 +74,10 @@ const RW = gx(42), RE = gx(44);
 for (const x of [RW + 0.14, RE - 0.14]) for (const q of [[80, 87], [89, 96]]) S.box(x, 0, (gx(q[0]) + gx(q[1])) / 2, 0.28, 0.16, gx(q[1]) - gx(q[0]), STONE, ST, SG);
 /* THE MODEL PASS: the wish-list `lantern_post` (2.2 m) in place of the post drawn from boxes with the Village's lantern hung on it. A post
    blocks, so every one stands just OFF its way, under the first trees (a tree square: nothing walks there). */
-const LFACE = { n: 180, e: 270, s: 0, w: 90 };
-const lantern = (x, z, side) => { at('lantern_post', x, z, { face: LFACE[side === 1 ? 'e' : side === -1 ? 'w' : side] }); S.box(x, 2.2, z, 0.2, 0.03, 0.2, null, 0xffc860, { glow: 1 }); };   // the model's glass does not glow: a lit cap on the post's head, so a post is found at night (which side the lantern hangs on did not follow `face` in the probe)
-[81.2, 85.2, 90.6, 94.4].forEach(y => lantern(RW - 0.45, gx(y), 1)); [83.2, 86.6, 92.6].forEach(y => lantern(RE + 0.45, gx(y), -1));
+const LFACE = { n: 270, e: 0, s: 90, w: 180 };   // (12-25: the lantern hangs along (cos face, sin face) from its post: measured in the file, seen on screen; before, every one hung along the road, not over it)
+const lantern = (x, z, side) => { const f = LFACE[side === 1 ? 'e' : side === -1 ? 'w' : side], a = f * Math.PI / 180; at('lantern_post', x, z, { face: f });
+    S.cyl(r2(x + Math.cos(a) * 0.234), 1.39, r2(z + Math.sin(a) * 0.234), 0.1, 0.16, null, 0xffd890, { seg: 8, glow: 1 }); };   // the model's glass does not glow: a lit sleeve round it, the village's way (T.js); bake-camelot.js THE LANTERNS turns the woods' own to the way each stands on
+[81.2, 85.2, 91.2, 94.4].forEach(y => lantern(RW - 0.45, gx(y), 1)); [83.2, 86.95, 92.6].forEach(y => lantern(RE + 0.45, gx(y), -1));
 const bannerPole = (x, z) => { S.cyl(x, 0, z - 0.2, 0.3, 0.5, STONE, ST, Object.assign({ seg: 8, r2: 0.22 }, SG)); S.box(x, 0.5, z - 0.2, 0.14, 5.0, 0.14, WOOD, WT, WG); S.cyl(x, 5.5, z - 0.2, 0.13, 0.34, null, 0xd8b050, { seg: 6, r2: 0 }); S.banner(x, 2.7, z, 1.15, 2.5); };
 for (const y of [91.5, 80.4]) { bannerPole(RW + 0.95, gx(y)); bannerPole(RE - 0.95, gx(y)); }
 /* the milestones (THE MODEL PASS: the wish-list `milestone` in place of the drawn stone), off the road's edge */
@@ -88,7 +89,7 @@ put('ancient_well', 41, 85); at('wooden_bucket', gc(41) + 0.9, gc(85) + 1.0, { f
 { const x = gc(41), z = gc(89); sq(41, 89); S.box(x, 0, z, 1.5, 0.22, 1.5, STONE, ST, SG); S.box(x, 0.22, z, 1.05, 0.5, 1.05, STONE, 0xd2ccc0, SG); at('cross', x, z, { y: 0.72, face: 90, floor: true }); ghost(41, 89);
   at('hw_candles', x + 0.5, z + 0.92, { face: 20, floor: true }); at('hw_candle', x - 0.35, z + 0.95, { floor: true }); at('woods_healflower', x - 1.05, z - 0.5, { face: 200, floor: true }); at('woods_healflower', x + 1.1, z - 0.9, { face: 80, floor: true }); }
 sq(45, 86); sq(46, 86); at('covered_wagon', gx(46), gc(86), { face: 0 }); put('horse_brown', 44, 86, { face: 270 });
-at('meshy_burlap_sack', gx(45) + 0.6, gc(85) + 1.0, { face: 30 }); at('meshy_burlap_sack', gx(45) + 1.3, gc(85) + 0.7, { face: 210 }); at('psx_wooden_crate_2', gx(44) + 0.6, gc(85) - 1.15, { face: 15 }); at('psx_wooden_crate_4', gx(44) + 3.0, gc(85) - 1.2, { face: 70 }); put('wooden_barrel', 44, 85); at('water_trough', gc(44) + 1.25, gc(89), { face: 90 });
+at('meshy_burlap_sack', gx(45) + 0.6, gc(85) + 1.0, { face: 30 }); at('meshy_burlap_sack', gx(45) - 0.1, gc(85) + 0.75, { face: 210 }); at('psx_wooden_crate_2', gx(44) + 0.6, gc(85) - 1.15, { face: 15 }); at('psx_wooden_crate_4', gx(44) + 3.0, gc(85) - 1.2, { face: 70 }); put('wooden_barrel', 44, 85); at('water_trough', gc(44) + 1.25, gc(89), { face: 90 });
 put('hitching_rail', 44, 89, { face: 90 });
 /* a great oak either side of the bay and in the notches of the forest track */
 tree('tree_52', 12, 41, 92, 1.0); tree('tree_52', 11, 44, 93, 1.0); tree('tree_52', 12.5, 21, 86, 1.0); tree('tree_52', 11.5, 66, 86, 1.0);
@@ -96,7 +97,7 @@ tree('tree_52', 12, 41, 92, 1.0); tree('tree_52', 11, 44, 93, 1.0); tree('tree_5
 /* ── THE GLADE, WEST (P02-07): the woodcutter's glade. A great oak on the knoll, a stack of cut logs, a sawn trunk ── */
 tree('tree_52', 13, 22, 91, 1.1);
 sq(25, 89); at('firewood_stack', gc(25), gc(89) - 0.4, { face: 0 }); at('firewood_stack', gc(25), gc(89) + 0.4, { face: 0 }); at('owl_perched', gc(25) + 0.3, gc(89) - 0.4, { y: 0.82, face: 200 }); sq(24, 91); at('firewood_stack', gc(24) + 0.4, gc(91) + 0.3, { face: 60 });   // THE MODEL PASS: `firewood_stack` in place of the drawn logs; an owl on the stack
-at('psx_hand_saw_1', gc(24) + 0.9, gc(90) - 0.7, { face: 130 }); dec('stump', 21, 92); at('meshy_stump', gc(23) + 1.2, gc(92) - 0.3, { face: 70 });
+at('psx_hand_saw_1', gc(23) - 0.95, gc(90) + 0.35, { face: 130 }); dec('stump', 21, 92); at('meshy_stump', gc(23) + 1.2, gc(92) - 0.3, { face: 70 });
 
 /* ── THE WOODCUTTER'S HUT (pass 2; P02-07, squares 19..21 x 89..90, its door on the forest track): boards on a stone foot under a thatched
    hip roof, a stone chimney, two lit windows. Walked into: three squares by two. The door's column (the middle) stays clear; what blocks
@@ -167,8 +168,8 @@ at('psx_hand_saw_1', gc(24) + 0.9, gc(90) - 0.7, { face: 130 }); dec('stump', 21
 /* ── THE GLADE, EAST (P05-07): a camp on the road. Two striped tents, the fire, a pot, a spear and shield against a crate ── */
 /* THE MODEL PASS: two wish-list `medieval_pavilion` in place of the two drawn ridge tents */
 put('medieval_pavilion', 68, 89, { face: 180 }); put('medieval_pavilion', 63, 89, { face: 140 }); put('wooden_barrel', 67, 89); put('hay_rack', 67, 91, { face: 30 }); at('woven_baskets', gc(64) + 1.3, gc(89) + 0.9, { face: 70 });
-put('cauldron', 65, 89); dec('fallen_log', 63, 90); at('psx_wooden_crate_2', gc(69) - 0.2, gc(89) + 2.2, { face: 20, floor: true }); at('spear', gc(69) + 0.5, gc(89) + 2.3, { face: 0, floor: true }); at('spell_shield', gc(69) - 0.9, gc(89) + 2.5, { face: 200, floor: true });
-at('meshy_burlap_sack', gc(63) + 1.6, gc(89) + 1.3, { face: 100, floor: true }); put('horse_black', 68, 91, { face: 300 });
+put('cauldron', 65, 89); dec('fallen_log', 63, 90); Object.assign(props[props.length - 1], { x: gc(63) + 0.5, z: gc(90) + 0.7, face: 8 }); at('psx_wooden_crate_2', gc(69) - 0.2, gc(89) + 1.5, { face: 20, floor: true }); at('spear', gc(69) + 0.5, gc(89) + 1.55, { face: 0, floor: true }); at('spell_shield', gc(69) - 0.75, gc(89) + 1.75, { face: 200, floor: true });
+at('meshy_burlap_sack', gc(64) + 0.55, gc(89) + 0.7, { face: 100, floor: true }); put('horse_black', 68, 91, { face: 300 });
 
 /* ── THE STONE RING (P07-07, the deep forest): five standing stones round an altar stone ── */
 put('menhir', 87, 89, { face: 20 }); put('sarsen', 89, 89, { face: 90 }); put('menhir', 91, 89, { face: 200 }); put('menhir', 88, 91, { face: 130 }); put('menhir', 90, 91, { face: 290 }); put('stone_altar', 89, 90, { face: 0 });
@@ -185,7 +186,7 @@ for (const x of [30, 58]) { at(x === 30 ? 'rowboat' : 'meshy_rowboat', gc(x), gx
 
 /* ── THE UNDERGROWTH: ferns, stones, dead bushes and old stumps under the first trees along the road, the forest track and the bank's
    track (by the district's own dice; only on tree squares, so nothing stands in a way) ── */
-const UNDER = ['fern', 'fern', 'fern', 'fern', 'psxg_rock_1', 'psxg_rock_2', 'psxg_rock_3', 'fern', 'moss_clump', 'meshy_stump', 'hw_stone', 'fern', 'psxg_rock_4', 'fern', 'fern', 'wild_flowers'];   // THE MODEL PASS: moss and wild flowers joined the mix, one in sixteen each (a wish-list model is 1,300 to 8,200 triangles: a fern is the cheap filler), the dead bush left it
+const UNDER = ['fern', 'fern', 'fern', 'fern', 'psxg_rock_1', 'psxg_rock_2', 'psxg_rock_3', 'fern', 'moss_clump', 'meshy_stump', 'psxg_rock_2', 'fern', 'psxg_rock_4', 'fern', 'fern', 'wild_flowers'];   // THE MODEL PASS: moss and wild flowers joined the mix, one in sixteen each (a wish-list model is 1,300 to 8,200 triangles: a fern is the cheap filler), the dead bush left it; (12-25) `hw_stone` is a GRAVESTONE: a field stone lies there now
 const under = (x, z) => { const kx = Math.floor((x + 168) / 3.5), ky = Math.floor((z + 168) / 3.5); if (kx < 0 || ky < 0 || kx > 95 || ky > 95 || cell[ky][kx] !== 't') return; at(UNDER[Math.floor(rnd() * UNDER.length)], x, z, { face: Math.round(rnd() * 360) }); };
 for (let y = 80; y < 96; y += 0.55 + rnd() * 0.5) { under(RW - 0.5 - rnd() * 1.5, gx(y)); under(RE + 0.5 + rnd() * 1.5, gx(y + 0.3)); }
 for (let x = 9; x < 88; x += 0.7 + rnd() * 0.9) { under(gx(x), gx(87) - 0.5 - rnd() * 1.6); under(gx(x + 0.4), gx(89) + 0.5 + rnd() * 1.6); }
@@ -199,7 +200,7 @@ put('signpost', 6, 88, { face: 90 }); put('signpost', 90, 87, { face: 270 });
 /* trodden earth: before the hut's door, round the camp's fire, inside the stone ring, at the well and the wagon; fallen leaves under the oaks */
 const patch = (x, z, r, key, tint, o) => { if (key === 'dirt_2') P.push({ s: 'cyl', p: [r2(x), 0, r2(z)], r: r2(r * 1.22), h: 0.018, seg: 22, key: 'grass_dark_fantasy', tint: 0xb8a878, gain: 1.2 }); P.push(Object.assign({ s: 'cyl', p: [r2(x), 0, r2(z)], r, h: 0.03, seg: 22, key, tint, gain: 1.45 }, o || {})); };
 patch(gc(64), gc(90), 3.1, 'dirt_2', 0xc8b8a0); patch(gc(89), gc(90), 4.4, 'dirt_2', 0xb8b0a0); patch(gc(41), gc(85), 2.0, 'dirt_2', 0xc8b8a0); patch(gx(46), gc(86), 3.0, 'dirt_2', 0xc8b8a0); patch(gc(22) + 1.2, gc(89) + 0.8, 2.4, 'dirt_2', 0xc8b8a0);
-for (const q of [[41, 92, 2.6], [44, 93, 2.4], [21, 86, 2.6], [66, 86, 2.5]]) patch(gc(q[0]), gc(q[1]), q[2], 'leaves_3', 0xd8c890, { gain: 1.3 });
+for (const q of [[41, 92, 2.6], [44, 93, 2.4], [21, 86, 2.6], [66, 88, 2.5]]) patch(gc(q[0]), gc(q[1]), q[2], 'leaves_3', 0xd8c890, { gain: 1.3 });
 /* stepping stones: from the track into the camp, and into the stone ring */
 [[65.2, 88.9, 10], [65.0, 89.25, 200], [64.7, 89.6, 80], [89.9, 88.6, 40], [89.6, 89.0, 150], [89.3, 89.35, 260]].forEach((q, i) => at(i % 2 ? 'psxg_stepping_stone_2' : 'psxg_stepping_stone_1', gx(q[0]), gx(q[1]), { face: q[2], h: 0.024 }));
 /* flowers under the great oaks and at the glades' edges (the Rejuvenation flower: the only flower in the game), bees and butterflies over them */
@@ -210,7 +211,7 @@ at('bee', gc(41) + 0.9, gc(91) + 0.6, { y: 0.8 }); at('bumblebee', gc(22) + 0.6,
 at('ladybug', gc(40) + 0.2, gc(86) + 0.1, { y: 0.62 }); at('anthill', gc(22) + 0.9, gc(86) - 0.9, { face: 30 }); at('ant', gc(22) + 0.4, gc(86) - 0.5, { face: 200 }); at('ant', gc(22) + 0.1, gc(86) - 0.2, { face: 210 });
 /* the hut's yard: straw, hens, a pumpkin patch by the lean-to; the camp: a drum and a fiddle by the fire log, hay for the horse */
 at('hw_straw', gc(22) - 0.2, gc(91) - 1.0, { face: 80 }); at('hw_straw_2', gc(21) + 0.9, gc(92) - 0.6, { face: 95 }); at('chicken', gc(23) + 0.3, gc(90) + 0.9, { face: 140 }); at('chicken', gc(24) - 0.5, gc(91) - 1.1, { face: 300 }); at('chicken', gc(22) + 1.0, gc(91) - 1.4, { face: 30 });
-at('hw_pumpkin', gc(24) + 1.1, gc(90) + 1.2, { face: 10 }); at('hw_pumpkin_2', gc(25) - 0.4, gc(90) + 0.6, { face: 100 });
+at('hw_pumpkin', gc(25) + 1.45, gc(90) + 1.0, { face: 10 }); at('hw_pumpkin_2', gc(25) + 1.0, gc(90) + 1.5, { face: 100 });
 at('instrument_drum', gc(63) + 0.9, gc(90) - 1.2, { face: 20 }); at('instrument_violin_lying', gc(63) - 0.2, gc(90) + 1.25, { face: 110 }); at('wooden_bucket', gc(68) - 1.2, gc(91) + 0.9);
 /* the stone ring: candles on the altar, a staff leant on a stone; a wolf at the forest's edge beyond it; crows on the stones */
 at('hw_candles', gc(89) - 0.5, gc(90), { y: 0.95, floor: true }); at('hw_candle', gc(89) + 0.4, gc(90) + 0.1, { y: 0.95, floor: true }); at('item_wizard_staff', gc(88) + 0.7, gc(91) - 0.5, { face: 40, floor: true });
@@ -232,7 +233,7 @@ at('cairn', gc(9), gc(89), { face: 0 }); at('cairn', gc(90), gc(86), { face: 120
 
 /* ── PASS 4, THE ATMOSPHERE (2026-11-16): four more lantern posts where the forest track meets a way (so the track is found at night), a
    lantern under the hut's eave, smoke over the camp's fire. The air itself is the airZones export below. ── */
-lantern(gx(9) + 0.45, gx(87) - 0.45, 's'); lantern(gx(88) - 0.45, gx(87) - 0.45, 's'); lantern(gx(23) + 0.5, gx(87) - 0.45, 's'); lantern(gx(65), gx(87) - 0.45, 's');
+lantern(gx(9) + 0.45, gx(87) - 1.05, 's'); lantern(gx(88) - 0.45, gx(87) - 0.45, 's'); lantern(gx(23) + 0.5, gx(87) - 0.45, 's'); lantern(gx(65), gx(87) - 0.45, 's');
 lantern(gx(42) - 0.5, gx(79) + 0.5, 1); lantern(gx(44) + 0.5, gx(79) + 0.5, -1);
 at('chimney_smoke', gc(64), gc(90), { y: 1.0, rise: 4 });
 /* PASS 5, POLISH: a lantern half way up each side path; a lit pane under every lantern; smaller stepping stones; a softer edge on the trodden earth */

@@ -20,8 +20,9 @@ module.exports = {
         P('crow', 50, 14, { dx: -0.6, y: 0.1 }); P('crow', 51, 15); P('hw_scarecrow', 53, 16, { face: 200 }); P('cairn', 56, 15, { dx: 0.5 }); P('missing_board', 54, 19, { face: 0 });
         P('rf_rock_3', 50, 19, { face: 120 }); P('hw_web', 50, 13, { dx: 0.9 }); P('psxg_dead_bush_2', 55, 13);
         /* ── THE POND (5,1; level 0): the hollow the oak's ledges drop into ── */
-        P('reeds', 61, 14); P('reeds', 66, 14); P('reeds', 61, 19); P('reeds', 67, 18, { dx: -0.6 }); P('meshy_rowboat', 63, 19, { face: 80, dz: 0.6 });
-        P('psxg_dead_tree_1', 60, 20); P('psxg_dead_tree_2', 67, 13); P('meshy_frog', 62, 19); P('meshy_frog', 66, 20); P('stump', 67, 20);
+        a.feat({ k: 'pool', x: a.gx(64), z: a.gz(17), r: 6.6, rz: 6.2, y: -0.3, depth: 0.7, key: 'water', bank: 1.4 });   // the plan's pond (62..65 by 15..18): it had stayed dry, a boat on a lawn (THE PLACEMENT POLISH, 12-25)
+        P('reeds', 61, 15, { dx: 1.2, dz: 1 }); P('reeds', 66, 15, { dx: -1.2 }); P('reeds', 61, 18, { dx: 1.2, dz: -0.4 }); P('reeds', 66, 18, { dx: -1.2 }); P('meshy_rowboat', 63, 19, { face: 80, dz: -1.2 });
+        P('psxg_dead_tree_1', 60, 20); P('psxg_dead_tree_2', 67, 13); P('meshy_frog', 62, 18, { dx: -0.6 }); P('meshy_frog', 66, 16, { dx: -0.8 }); P('stump', 67, 20);
         /* ── THE OLD CAMP (the hollow south of the switchbacks; level 2): somebody's, left in a hurry ── */
         P('camping_tent', 39, 27, { face: 200 }); P('meshy_campfire_ring', 41, 29); P('backpack', 42, 27); P('sleeping_bag', 39, 30, { face: 90 }); P('film_camera', 43, 30, { face: 250 });
         P('railway_lantern', 40, 31, { noLight: true }); P('field_radio', 42, 31); P('psxg_dead_bush_1', 38, 26, { dx: -0.6 });

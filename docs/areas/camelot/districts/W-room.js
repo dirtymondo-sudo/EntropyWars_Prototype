@@ -82,7 +82,9 @@ function room(k) {
     /* ── THE DRESSING ── */
     /* the road: signposts where a way leaves it, a milestone at each bend, lantern posts on the verges */
     A('signpost', 16.6, 14.5); A('signpost', 22.4, 23.5); A('signpost', 33.5, 29.4); A('signpost', 47.4, 38.6); A('milestone', 16.6, 29.4); A('milestone', 47.4, 24.4); A('milestone', 41.6, 44.4);
-    [[22.4, 18], [26, 23.6], [38, 29.4], [41.6, 33], [47.4, 42]].forEach(q => A('lantern_post', q[0], q[1], { face: 90 }));
+    [[22.4, 18], [26, 23.6], [38, 29.4], [41.6, 33], [47.3, 44.4]].forEach(q => A('lantern_post', q[0], q[1]));   // (which way each hangs: the tool's THE LANTERNS)
+    /* (12-25) the camp's great oak stood in the middle of the Crown's Road: it stands on the road's south edge now, over the way into the camp */
+    { const t = k.R.features.find(f => f.k === 'tree' && f.kind === 'tree_52' && Math.hypot(f.x - mx(30.5), f.z - mz(26.5)) < 1); if (!t) throw new Error('W-room: the camp oak is not where it was'); t.x = r2(mx(30.4)); t.z = r2(mz(28.6)); }
     /* the glade: a fallen log to sit on, stumps, brush */
     A('meshy_fallen_log', 14.4, 31.5, { face: 80 }); A('meshy_stump', 19.5, 34.5); A('psxg_dead_bush_1', 13.5, 35.4); A('fern', 16.4, 33.6); A('fern', 18.6, 30.6); A('psxg_rock_1', 17.4, 34.6); A('deer', 15.5, 33, { face: 60 });
     /* the hollow: ferns and rocks round its floor, a ring of standing stones, the chest */
@@ -123,7 +125,7 @@ function room(k) {
     at0(16.5, 16); VG([['fallen_log', 0, 0, { face: 2 }], ['moss_clump', -0.15, -0.35], ['moss_clump', 0.1, 0.4], ['mushroom2', 0.35, -0.2, { h: 0.55 }], ['mushroom2', 0.45, 0.05, { h: 0.38 }], ['rf_grass_6', -0.3, 0.6], ['rf_grass_5', 0.35, 0.7]]);   // a log the woodmen left, gone to moss
     at0(22.6, 20.6); VG([['psxg_rock_1', 0, 0], ['psxg_rock_3', 0.45, 0.3], ['psxg_rock_4', -0.3, 0.4], ['moss_clump', 0.15, -0.3], ['wild_flowers', -0.4, -0.25], ['wild_flowers', 0.5, -0.4], ['rf_grass_5', 0.65, 0.1]]);   // rocks at the bend, flowers in their lee
     at0(28, 23.3); VG([['meshy_stump', 0, 0], ['mushroom2', 0.3, 0.2, { h: 0.5 }], ['mushroom2', -0.25, 0.3, { h: 0.34 }], ['moss_clump', 0.05, 0.35], ['leafy_bush', -0.6, -0.3], ['rf_grass_6', 0.5, -0.2]]);   // a stump going back to the wood
-    at0(31.5, 29.4); VG([['hw_stone_2', 0, 0], ['psxg_rock_2', 0.4, 0.15], ['wild_flowers', -0.4, 0.1], ['wild_flowers', -0.2, 0.45], ['wild_flowers', 0.25, 0.5], ['rf_flower_1', 0.55, 0.45], ['rf_grass_5', -0.6, 0.4]]);   // an old boundary stone in a drift of flowers
+    at0(40, 29.4); VG([['menhir', 0, 0, { h: 1.15 }], ['psxg_rock_2', 0.4, 0.15], ['wild_flowers', -0.4, 0.1], ['wild_flowers', -0.2, 0.45], ['wild_flowers', 0.25, 0.5], ['rf_flower_1', 0.55, 0.45], ['rf_grass_5', -0.6, 0.4]]);   // an old boundary stone in a drift of flowers (12-25: it stood inside the camp's barrel and tent, and was a gravestone)
     at0(37.5, 22.7); VG([['meshy_fallen_log', 0, 0, { face: 90 }], ['wild_flowers', -0.5, 0.25], ['wild_flowers', 0.6, 0.3], ['moss_clump', 0.1, -0.3], ['woods_healflower', -0.75, -0.2], ['rf_grass_5', 0.85, -0.1]]);   // a log seat under the Bluff, the road seen both ways
     at0(47.4, 30.5); VG([['psxg_rock_1', 0, 0, { face: 200 }], ['psxg_rock_3', 0.35, -0.35], ['moss_clump', -0.2, -0.3], ['leafy_bush', 0.45, 0.55], ['woods_healflower', -0.3, 0.45], ['rf_grass_6', 0.7, 0.1]]);   // a mossy rock with a heal flower in its shade
     at0(41.5, 34.5); VG([['leafy_bush', 0, 0], ['leafy_bush', 0.35, 0.7], ['wild_flowers', -0.3, 0.4], ['wild_flowers', -0.2, -0.45], ['rf_flower_3', 0.3, -0.4], ['psxg_rock_4', -0.45, 0.85]]);   // brush and flowers at the charcoal burners' corner
