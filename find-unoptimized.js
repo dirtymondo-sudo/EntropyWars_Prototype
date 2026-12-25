@@ -165,6 +165,8 @@ async function fix(g) {
         log = log.split('\n').filter(l => !retry.some(s => l.includes(s) && /(FAIL|BAD)/.test(l))).join('\n') + '\n' + r2.out;
     }
     fs.writeFileSync(path.join(mirror, 'optimize.log'), log);
+    /* the optimizer never ran: without this every file was written down as "kept" (12-25) */
+    if (/missing tools|needs the Basis encoder/.test(log)) { console.error(log.trim().split('\n').slice(0, 4).join('\n')); process.exit(1); }
     const alt = readJson(path.join(flat, 'alt.json'), {});
     const man = readJson(MAN_FILE, null), kept = readJson(KEPT_FILE, {});
     let up = 0, bad = 0;
