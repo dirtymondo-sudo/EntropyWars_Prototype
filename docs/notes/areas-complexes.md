@@ -17023,3 +17023,19 @@ plus two Meshy pieces, `mri_scanner` (`Assets/world/props/meshy/hospital/`) and 
 - **THE FLOORS APART** (three-renderer.js `_hqFloorsOf`): a room row's `floorsAt` = { y: the levels, x0, z0, x1, z1 } puts each floor's furniture in its own prop chunk, drawn only while the camera or the walker is on that floor (all of them from outside). Cloud, WebGPU, one
   view: Hospital 1,254 -> 236 draws, Tower 2,042 -> 1,004. Not for a room with an open well (the Mall). Off: `window.EW_HQ_NO_FLOORS_APART`. Graphics memory before -> after: Tower 0.44 -> 0.65 GB, Hospital 0.36 -> 0.52, Mall 0.46 -> 0.69.
 - **Tools' checks:** tower 43/43 stops, hospital 27/27, mall 45/45 and all six doors; find-softlocks 0 traps in the three; find-doors 0 shut doors.
+
+## DISASTER CITY, THE PLACED STREET (2026-12-25, area 21, thread "Polish Disaster City's middle")
+mondo 12-25: "Disaster City is the most developed, but even it could use some polish with the specific placement of stuff". Polish of where things stand, no rebuild.
+- **`docs/disaster-city/place-pass.js`** runs on the FINISHED room (after the spread and the harbour), just before THE CLEAR WALK, on the districts in its `ON` (`CFUH` = Civic Center, Financial, University,
+  Hero Plaza). **A thread that polishes another district adds its letter to `ON`** and reads what moved with `DC_PLACE_LOG=1 node bake-disaster-city.js`. `DC_NO_PLACE=1` = the room without it. It MOVES
+  props, never drops one. In order: by hand (`HAND`: the school bus off two shop doors), bus shelters off the foot of a stair, globe lamps / urns / pots as PAIRS the same way off on both sides of a door,
+  nothing on a door's own ground, power boxes and fans round the back or onto a wall again (the spread had cut some off from their wall), benches that look at open ground (4.5 m or more), bins and spare
+  pots to a bench's ends, newspaper racks to a shelter or a door, and THE BEDS.
+- **THE BEDS (city-wide):** the catalogue's `planter` is a bare box of soil. Every outdoor one in the city now has a clipped hedge (arch rows `arch:dc:beds:*`, one row a plot; they replace `arch:H:beds*`,
+  which H.js `last` still writes and the pass takes out). Do not add hedges to planters by hand.
+- **THE SIGNS ON THEIR CANOPIES** (`.signs`, ON districts): a name board over its own canopy or awning could not be read from the pavement. Boards hidden by half or more from an eye 7 and 11 m out move, with
+  their backing, onto the canopy's front edge. CITY HALL and COURTHOUSE go up on the stone band over their columns, bigger.
+- **THE SHUT LEDGES** (`.ledges`, city-wide): a cornice, cap, drum or roof wider than the wall under it had no underside, so the sky showed through as a bright slit (the Courthouse's gable). Each gets its
+  underside in its own sheet: no new draw.
+- **WHAT BIT:** `docs/disaster-city/props.js` has its line that collects the doors swallowed by a comment, so the shared wall dressing never knew where a door was. It is NOT repaired there on purpose: repairing
+  it shifts the dressing's dice for the whole city; the pass clears the doors of the districts in `ON` instead.
