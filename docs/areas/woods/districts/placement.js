@@ -131,6 +131,8 @@ module.exports = function place(part, R, o) {   // o: { cell, W, D, gx, gz, h(x,
         else { set('stump', 0.8 * v, 0.6, (s.s >>> 8) % 360); set('cave_stone', -0.9 * v, 0.7, (s.s >>> 6) % 360); if ((s.s >>> 5) % 2) set('cave_stone', -2.0 * v, 0.4, (s.s >>> 9) % 360); } }
     if (left()) throw new Error('placement.js: ' + part + ' has no room for ' + JSON.stringify(want)); }
   if (R.props.length !== n0 + laid) throw new Error('placement.js: the count of pieces changed');
-  let keep = null; if (D.keep) { keep = new Uint8Array(W * H); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (at(x, y) === 'p') keep[y * W + x] = 1; }
+  let keep = null; if (D.keep) { keep = new Uint8Array(W * H); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (at(x, y) === 'p') keep[y * W + x] = 1;
+    R.props.forEach(p => { if (p.key !== 'canvas_tent') return; const a = (p.face || 0) * Math.PI / 180;   // a tent's mouth: no giant mushroom grows in front of it
+      [2.6, 4.4, 6.2].forEach(d => { const [cx, cy] = sq(p.x + Math.cos(a) * d, p.z + Math.sin(a) * d); if (cx >= 0 && cy >= 0 && cx < W && cy < H) keep[cy * W + cx] = 1; }); }); }
   return { keep, log: part + ': ' + todo.length + ' moved, ' + hung + ' hung, ' + posts + ' posts off the trail, ' + laid + ' loose pieces laid at the wood\'s edge' };
 };

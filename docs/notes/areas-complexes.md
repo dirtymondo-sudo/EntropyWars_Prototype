@@ -17110,3 +17110,5 @@ Three rooms: the Clearing + Dead Man's Cave, the Redwood Trail, the Ritual Groun
 - **ON THE BARK:** the drawn trunks were measured in the browser (a `dump` view that cuts the meshes at 1.3 / 2 / 2.6 m). The tree at (-8.75, -12.25) says `r: 1.4` and is drawn 7 m through (`fl_giant_redwood`, its middle about
   (-9.4, -12.8)): dolls and a ward totem stood inside it. A tree with no `face` is turned by dice, another way on every load, so a tree that carries something gets a fixed `face` (`turned` in the file).
 - **`hw_web*` LIES FLAT** (a disc for a floor). A web on a trunk or a frame is a `psx_cobweb_*`, which stands upright; seven hung ones were swapped.
+- **In front of a tent:** the flora composer had grown a 4 m toadstool before a tent's mouth. `keepClear` now has the three squares before every `canvas_tent` too.
+- **Checked (cloud, WebGL2, 15 same views, before / after):** draws 12,673 / 12,433 in all, no view more than 54 up; find-softlocks 0; find-collision: no moved piece named beyond its own block.
