@@ -96298,7 +96298,9 @@ const ThreeRenderer = (function () {
                 if (!shut) { var dm = (t0 + t1) / 2, dw = HQ_SHOP.doorW / 2; quad(B.door, P, dm - dw, dm + dw, y0 + 0.04, y0 + HQ_SHOP.doorH, out + 0.012, [[0, 0], [1, 0], [1, 1], [0, 1]]); }
                 /* the fascia: a sign per bay, proud of the glass */
                 var name = String(names[(i + ri) % names.length] || 'STORE');
-                var tex = _hzTextTex('hq_shop_' + name.replace(/[^A-Z0-9]+/gi, '_').toLowerCase() + '_' + (shut ? 'x' : 'o'), [name], { w: HQ_SHOP.signW, h: HQ_SHOP.signH, bg: shut ? '#3a3632' : ['#1e3a8a', '#8a1e2a', '#1e6a3a', '#5a2a7a', '#8a5a1e'][(i + ri) % 5], color: shut ? '#8a847a' : '#fff4e0', border: shut ? '#54504a' : '#ffffff', pad: 0.2 });
+                /* (2026-12-25, THE SIGN LOOKS: each unit's own face and board; a shut one's old painted wood) */
+                var LK = (shut || name === 'OUT OF BUSINESS') ? ['#d8cdb4', '#5a4a3a', 'bigsten', 'wood'] : [['#ffe9b0', '#1e3a8a', 'racing', 'box'], ['#fff0d0', '#8a1e2a', 'lobster', 'wood'], ['#17201a', '#c8a04a', 'playfair', 'plaque'], ['#ffd83a', '#3a1a5a', 'bungee', 'bulbs'], ['#fff4e0', '#1e6a5a', 'federo', 'box']][(i + ri) % 5];
+                var tex = _hqArchSignTex('txt:' + name + '|' + LK[0] + '|' + LK[1] + '|' + Math.round(sw / HQ_SHOP.fasciaH * 100) / 100 + '||' + LK[2] + '||' + LK[3]);
                 var Bs = bucket(); quad(Bs, P, t0 + p, t1 - p, gTop, fTop, out + HQ_SHOP.fasciaOut, [[0, 0], [1, 0], [1, 1], [0, 1]]);
                 signMeshes.push({ B: Bs, tex: tex, shut: shut });
                 /* the fascia's underside + top (so the sign is a box, not a card): thin wall-sheet strips */

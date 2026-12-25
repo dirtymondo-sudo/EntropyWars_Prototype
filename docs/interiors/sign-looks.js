@@ -24,7 +24,7 @@ const LOOKS = {
         'SUPPLY': ['enamel', 'bigsten', '#20242a', '#9aa09a', {}], 'STAFF': ['paper', 'marker', '#23408a', '#f2ecdc', {}],
         'IMAGING · REMOVE ALL METAL': ['enamel', 'bigsten', '#1a1608', '#e8b81e', { to: 'IMAGING · ~REMOVE ALL METAL', mark: 'ray', w: 3.0, h: 0.75, dy: -0.15 }],
         'THEATRE 1': ['box', 'hwy', '#fff2ea', '#a81a16', {}], 'THEATRE 2': ['box', 'hwy', '#fff2ea', '#a81a16', {}], 'SCRUB': ['ward', 'fira', '#ffffff', '#1f8a94', { to: 'Scrub', mark: 'drops' }], 'RECOVERY': ['ward', 'fira', '#ffffff', '#3a8a4a', { to: 'Recovery', mark: 'bed' }],
-        'COSMETIC': ['plaque', 'paris', '#5a2838', '#e0a89a', {}], 'BEFORE': ['paper', 'elite', '#3a3230', '#e6dfce', {}], 'AFTER': ['leaf', 'playball', '#e8a4b4', '#5a2838', { h: 0.3, dy: -0.05 }],
+        'COSMETIC': ['plaque', 'paris', '#5a2838', '#e0a89a', {}], 'BEFORE': ['paper', 'elite', '#3a3230', '#e6dfce', { dy: 0.12 }], 'AFTER': ['leaf', 'playball', '#e8a4b4', '#5a2838', { h: 0.3, dy: 0.08 }],
         'COSMETIC SURGERY · NO WAITING': ['raised', 'ital', '#f0c4b8', '#8a4a58', { to: 'COSMETIC SURGERY · ~no waiting', small: 'paris', w: 4.6, h: 0.8, dy: -0.15 }],
         'PHARMACY': [['box', 'capra', '#ffffff', '#1f9a5a', { mark: 'cross', at: 6 }], ['ward', 'fira', '#ffffff', '#1f9a5a', { to: 'Pharmacy', mark: 'pill' }]],
         'WARD A': ['ward', 'fira', '#ffffff', '#4a5aa8', { to: 'Ward A', mark: 'bed' }], 'WARD B': ['ward', 'fira', '#ffffff', '#c87a1e', { to: 'Ward B', mark: 'bed' }],
@@ -62,6 +62,7 @@ function dress(parts, table) {
     const add = [], missed = {};
     parts.forEach(P => {
         if (!P || P.s !== 'quad' || typeof P.key !== 'string' || !/^txt:/.test(P.key)) return;
+        const face = (P.ry || 0) * Math.PI / 180; P.ry = (360 - (P.ry || 0)) % 360;   // the tools mean 90 = facing +x; the renderer turns a part the other way, so every sign on a side wall looked into its wall (found 2026-12-25)
         const q = P.key.slice(4).split('|'), asp = parseFloat(q[3]) || 1; let R = table[q[0]];
         if (R === undefined) { missed[q[0]] = 1; return; } if (R === null) return;
         if (Array.isArray(R[0])) R = R.find(x => x[4].at && Math.abs(x[4].at - asp) < 0.02) || R.find(x => !x[4].at);   // the same words on two boards: `at` = the first one's width / height
@@ -70,7 +71,7 @@ function dress(parts, table) {
         P.key = 'txt:' + [o.to || q[0], fg, bg == null ? q[2] : bg, r2(w / h), '', font, o.mark || '', look, o.small || ''].join('|').replace(/\|+$/, '');
         P.kind = /^(enamel|paper|raised|leaf|paint)$/.test(look) ? 'over' : 'wall'; delete P.gain;
         const gl = o.glow != null ? o.glow : LIT[look]; if (gl) P.glow = gl; else delete P.glow;
-        const F = FRAME[look]; if (F) { const a = (P.ry || 0) * Math.PI / 180, e = F[1] / 2; add.push({ s: 'box', p: [r3(P.p[0] - Math.sin(a) * 0.035), r2(P.p[1] - e), r3(P.p[2] - Math.cos(a) * 0.035)], size: [r2(w + 2 * e), r2(h + 2 * e), 0.06], ry: P.ry || 0, key: F[0], gain: 1.7, uv: 1 }); }
+        const F = FRAME[look]; if (F) { const e = F[1] / 2; add.push({ s: 'box', p: [r3(P.p[0] - Math.sin(face) * 0.035), r2(P.p[1] - e), r3(P.p[2] - Math.cos(face) * 0.035)], size: [r2(w + 2 * e), r2(h + 2 * e), 0.06], ry: P.ry || 0, key: F[0], gain: 1.7, uv: 1 }); }
     });
     add.forEach(p => parts.push(p));
     if (Object.keys(missed).length) console.log('SIGNS WITH NO LOOK (docs/interiors/sign-looks.js): ' + Object.keys(missed).join(', '));
