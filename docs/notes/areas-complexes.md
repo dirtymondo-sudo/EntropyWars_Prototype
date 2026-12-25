@@ -17696,6 +17696,16 @@ are read out of `site_prebuilt_bermuda_katana` on every bake (`story()`: the out
   (the finder's one trap is the open sea). NOT checked: his PC's frame rate, the minimap.
 - Plan, mock-up, map picture: `/mnt/project-files/pvp-katana/`.
 
+## THE SKI LODGE, THE PVP MAP (2026-12-25; a new map, it takes Mount Shasta's place in PvP)
+- Room `pvp_ski_lodge` (58 x 58 squares), its own card (`custom_pvp_ski_lodge`, no `site`), 13 x 13 with corner starts, 5v5. Written by `node bake-pvp-map.js docs/areas/pvp/ski_lodge.js`, laid whole (`whole`).
+  18 steps to the enemy, 7 to the middle, 20 solid squares, 42 raised (highest 3).
+- **THE BOARD** is the letter plan at the file's top (`R` ski rack, `G` groomer, `W` logs, `M` snowman, `H` hot tub, `P` picnic table, `S` snowmobile); change a letter AND its half turn. The heights are `rise`: a ski run
+  out of each empty corner (levels 1-3, slopes you walk up), a two-square snow jump beside each team. The middle is a round timber sun deck.
+- **ROUND IT**: the story's own Lodge, Ski Shop, Rental Hut, Inn, Ski Patrol, Top Station and lift pylons, read from `site_prebuilt_shasta_ow_lodge` at the bake; the Black Run climbs on 24 m to the Top Station, the Bunny Slope 13 m.
+- **What bit.** (1) A flat ribbon (plank walk, ski tracks) on a height sheet: `hug: true` on its `arch` row puts every corner on the ground; the drawn snow is a little rounder than the sheet, so a walk still sinks where it
+  crosses a hill's foot: route it clear. (2) All snow sheets look the same by design, so a groomed run needs lines (the ski tracks), not another sheet. (3) Tall firs stay 21 squares out (14 on the runs) or they stand between
+  the camera and the board. Plan, pictures: `/mnt/project-files/pvp-ski-lodge/`.
+
 ## HYPERBOLEA, THE PVP MAP (2026-12-25, a NEW map)
 
 Room `pvp_hyperbolea`, map `custom_pvp_hyperbolea`, its own card, STANDARD 13 x 13 corners. File `docs/areas/pvp/hyperbolea.js`, laid whole (`whole`), built by `node bake-pvp-map.js docs/areas/pvp/hyperbolea.js`.
