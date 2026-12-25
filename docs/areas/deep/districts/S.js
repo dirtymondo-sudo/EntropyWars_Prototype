@@ -7,22 +7,13 @@
 'use strict';
 exports.build = ctx => {
     const { gx, gz, cx, cz, look, feat, MB, scatter } = ctx;
-    /* THE STATION (P01-00): the deck is a block of the height map (squares 15..17 x 3..5, 3.5 m); its rail, its legs' feet, its mast */
-    feat({ k: 'rail', x0: gx(15), z0: gz(3), x1: gx(18), z1: gz(3) }); feat({ k: 'rail', x0: gx(15), z0: gz(3), x1: gx(15), z1: gz(6) });
-    look('station', gx(16.5), gz(4.5), 0, a => { a.box(0, 0, 0, 4.2, 2.6, 3.4, 'urban:MetalCorrugated1a', 0x8aa0a8); a.roof('shed', 0, 2.6, 0, 4.6, 0.5, 3.8, 'urban:MetalCorrugated1a', 0x5f7880); a.cyl(4.2, 0, -4.2, 0.12, 6, null, 0x9aa8b0); a.dome(4.2, 6, -4.2, 0.3, 0.3, null, 0xff5040, { glow: 1 });
-        a.box(0, 0.9, 1.75, 1.6, 1.1, 0.08, 'urban:GlassWindowTall1a', 0x8fd8e8, { glow: 0.5 }); });
-    /* THE KELP FOREST (P00-00) */
-    scatter('kelp', 120, 6, 6, 6.4, 11); scatter('ocean_seaweed', 14, 6, 6, 6.4, 48); scatter('ocean_seaweed_2', 20, 6, 6, 6.4, 49);
-    /* THE REEF WALL (P00-04, P01-04's south): coral all along the ridge */
-    [[4, 56], [9, 57], [14, 55], [19, 52]].forEach((q, i) => { scatter('ocean_coral', 7, q[0], q[1], 3, 60 + i); scatter('ocean_coral_3', 5, q[0], q[1], 3, 70 + i); scatter('ocean_coral_5', 6, q[0], q[1], 3, 80 + i); scatter('ocean_coral_6', 5, q[0], q[1], 3, 90 + i); scatter('anemone', 8, q[0], q[1], 3, 100 + i); });
+    /* (2026-12-24, ATLANTIS + THE DEEP, REBUILT: the Station on its legs, the tall kelp, the Spire's rock and the Reef Wall's coral are docs/areas/deep/open-floor.js's) */
     /* the open floor: rocks and weed */
     scatter('ocean_rock_3', 4, 6, 30, 6, 51); scatter('ocean_rock_4', 4, 17, 52, 6, 52); scatter('ocean_rock', 5, 66, 8, 5, 53); scatter('ocean_seaweed_2', 12, 6, 30, 6, 54); scatter('ocean_rock_2', 5, 66, 52, 6, 55);
 };
 exports.dress = ctx => {
     const { P, dec, swim } = ctx;
     P('submarine', 20, 4, { face: 90 });                                                         // THE BATHYSCAPHE, moored off the station (first: its lamp keeps under the light cap)
-    dec('paper_sheet', 16, 4, { y: 0.01, face: 140 });                                           // the station's log, dissolving
-    P('gate_valve', 17, 5); P('scba_rack', 15, 5, { face: 90 });
     /* THE WRECK (P00-01): the Dutchman below, on her side; her gear spilled round her */
     P('ship_wreck', 5, 17, { face: 350 }); P('ship_anchor', 9, 15, { face: 60 }); P('ship_cannon', 3, 20, { face: 200 }); P('ship_cannon', 8, 21, { face: 130 }); dec('sea_chest', 6, 20); dec('sea_chest', 10, 19); dec('skull_pile', 4, 14); P('ship_wheel', 2, 16, { face: 80 }); dec('ships_bell', 9, 20);
     swim('ocean_shark', 5, 17, 7); swim('ocean_hammerhead', 9, 22, 5);

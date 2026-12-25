@@ -25,11 +25,11 @@ Where each model STANDS (which map, room, spell) is MODEL_INDEX.md; this file is
 | MakeHuman parts, baked by Claude in Blender | yes (parts) | 20 |
 | mondo's own model | yes | 1 |
 | mondo's own model, texture by Meshy AI (Retexture on his UVs) | yes (mesh) | 2 |
-| Meshy AI | no | 1501 |
+| Meshy AI | no | 1523 |
 | Meshy AI, reworked by Claude | no | 46 |
 | Claude in Blender | no | 105 |
 | Claude in code (three.js, no file) | no | 116 |
-| Built by Claude in code (a bake tool writes the file) | no (pack bark picture) | 85 |
+| Built by Claude in code (a bake tool writes the file) | no (pack bark picture) | 89 |
 | Motion capture (real actors), cut into loops by Claude | yes (motion) | 2 |
 | **UNSORTED** (no SOURCES row yet) | ? | 7 |
 
@@ -3907,6 +3907,19 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | babel_house_yard | `Assets/world/props/meshy/meshy_babel_house_yard_open.glb` | Meshy AI | Meshy image-to-3D from Claude's concept, mondo OK'd 11-05 (DOOR_HQ.catalogue babel_house_*, the Babel room) |
 | babel_house_yard_shut | `Assets/world/props/meshy/meshy_babel_house_yard.glb` | Meshy AI | Meshy image-to-3D from Claude's concept, mondo OK'd 11-05 (DOOR_HQ.catalogue babel_house_*, the Babel room) |
 
+### Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE D.U.M.B. REBUILT: the detector, the ring magnet, the war console, the vat, the tram, the blast door, the freight lift, the jet under a sheet; seated + the detector put together from two of them by bake-dumb-models.py; raw files in project files dumb-rebuild/models/) — Meshy AI (8)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| dumb_blastdoor | `Assets/world/props/meshy/dumb/dumb_blastdoor.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE D.U.M.B. REBUILT: the detector, the ring magnet, the war console, the vat, the tram, the blast door, the freight lift, the jet under a sheet; seated + the detector put together from two of them by bake-dumb-models.py; raw files in project files dumb-rebuild/models/) |
+| dumb_console | `Assets/world/props/meshy/dumb/dumb_console.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE D.U.M.B. REBUILT: the detector, the ring magnet, the war console, the vat, the tram, the blast door, the freight lift, the jet under a sheet; seated + the detector put together from two of them by bake-dumb-models.py; raw files in project files dumb-rebuild/models/) |
+| dumb_detector | `Assets/world/props/meshy/dumb/dumb_detector.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE D.U.M.B. REBUILT: the detector, the ring magnet, the war console, the vat, the tram, the blast door, the freight lift, the jet under a sheet; seated + the detector put together from two of them by bake-dumb-models.py; raw files in project files dumb-rebuild/models/) |
+| dumb_lift | `Assets/world/props/meshy/dumb/dumb_lift.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE D.U.M.B. REBUILT: the detector, the ring magnet, the war console, the vat, the tram, the blast door, the freight lift, the jet under a sheet; seated + the detector put together from two of them by bake-dumb-models.py; raw files in project files dumb-rebuild/models/) |
+| dumb_magnet | `Assets/world/props/meshy/dumb/dumb_magnet.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE D.U.M.B. REBUILT: the detector, the ring magnet, the war console, the vat, the tram, the blast door, the freight lift, the jet under a sheet; seated + the detector put together from two of them by bake-dumb-models.py; raw files in project files dumb-rebuild/models/) |
+| dumb_tarpjet | `Assets/world/props/meshy/dumb/dumb_tarpjet.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE D.U.M.B. REBUILT: the detector, the ring magnet, the war console, the vat, the tram, the blast door, the freight lift, the jet under a sheet; seated + the detector put together from two of them by bake-dumb-models.py; raw files in project files dumb-rebuild/models/) |
+| dumb_tram | `Assets/world/props/meshy/dumb/dumb_tram.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE D.U.M.B. REBUILT: the detector, the ring magnet, the war console, the vat, the tram, the blast door, the freight lift, the jet under a sheet; seated + the detector put together from two of them by bake-dumb-models.py; raw files in project files dumb-rebuild/models/) |
+| dumb_vat | `Assets/world/props/meshy/dumb/dumb_vat.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE D.U.M.B. REBUILT: the detector, the ring magnet, the war console, the vat, the tram, the blast door, the freight lift, the jet under a sheet; seated + the detector put together from two of them by bake-dumb-models.py; raw files in project files dumb-rebuild/models/) |
+
 ### Houses on the water · Elbolilloduro · CC0 (piece cut out in Blender) — Asset pack (8)
 
 | catalogue key | file (R2 bucket path) | made by | source |
@@ -4033,6 +4046,18 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | giant_tree_far | `Assets/world/nature/flora/giant_tree_far.glb` | Built by Claude in code (a bake tool writes the file) | THE GIANT TREE of the Bug Colony (2026-12-24), its hollow log, grass, fern and web: 180 m, trunk with the root gate, roots, boughs, leaf masses, vines, moss and its pictures all built by `python3 bake-giant-tree.py` (the pack oak gives its leaf green and the grain of its bark); `_far` = the light copy for horizons |
 | giant_web | `Assets/world/nature/flora/giant_web.glb` | Built by Claude in code (a bake tool writes the file) | THE GIANT TREE of the Bug Colony (2026-12-24), its hollow log, grass, fern and web: 180 m, trunk with the root gate, roots, boughs, leaf masses, vines, moss and its pictures all built by `python3 bake-giant-tree.py` (the pack oak gives its leaf green and the grain of its bark); `_far` = the light copy for horizons |
 
+### Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d latest, standard topology ~83k triangles; THE RESURRECTION, the Basilica apse backdrop, mondo 2026-12-01; originals in project files resurrection-statue/) — Meshy AI (7)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| vat_baldachin | `Assets/world/props/meshy/vatican/baldachin.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d latest, standard topology ~83k triangles; THE RESURRECTION, the Basilica apse backdrop, mondo 2026-12-01; originals in project files resurrection-statue/) |
+| vat_crest | `Assets/world/props/meshy/vatican/papal_crest.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d latest, standard topology ~83k triangles; THE RESURRECTION, the Basilica apse backdrop, mondo 2026-12-01; originals in project files resurrection-statue/) |
+| vat_great_bell | `Assets/world/props/meshy/vatican/great_bell.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d latest, standard topology ~83k triangles; THE RESURRECTION, the Basilica apse backdrop, mondo 2026-12-01; originals in project files resurrection-statue/) |
+| vat_resurrection | `Assets/world/props/meshy/vatican/resurrection_statue.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d latest, standard topology ~83k triangles; THE RESURRECTION, the Basilica apse backdrop, mondo 2026-12-01; originals in project files resurrection-statue/) |
+| vat_saint_cross | `Assets/world/props/meshy/vatican/saint_cross.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d latest, standard topology ~83k triangles; THE RESURRECTION, the Basilica apse backdrop, mondo 2026-12-01; originals in project files resurrection-statue/) |
+| vat_saint_keys | `Assets/world/props/meshy/vatican/saint_keys.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d latest, standard topology ~83k triangles; THE RESURRECTION, the Basilica apse backdrop, mondo 2026-12-01; originals in project files resurrection-statue/) |
+| vat_saint_sword | `Assets/world/props/meshy/vatican/saint_sword.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d latest, standard topology ~83k triangles; THE RESURRECTION, the Basilica apse backdrop, mondo 2026-12-01; originals in project files resurrection-statue/) |
+
 ### THE TOWER OF BABEL (2026-12-24): the hollow round tower, its crown, clouds, kiln, brick stack and far copy, built in code by bake-babel.py on small tinted copies of the game's own wall sheets — Built by Claude in code (a bake tool writes the file) (6)
 
 | catalogue key | file (R2 bucket path) | made by | source |
@@ -4055,6 +4080,17 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | beach_life_ring | `Assets/world/packs/elegantcrow_beach/beach_life_ring.glb` | Asset pack | Beach Props Pack · Elegant Crow (itch.io, name your own price; the author OKs commercial use) · OBJ -> GLB by Claude (Disaster City Bayside interiors) |
 | beach_swim_ring | `Assets/world/packs/elegantcrow_beach/beach_swim_ring.glb` | Asset pack | Beach Props Pack · Elegant Crow (itch.io, name your own price; the author OKs commercial use) · OBJ -> GLB by Claude (Disaster City Bayside interiors) |
 
+### Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; ATLANTIS + THE DEEP, REBUILT, 2026-12-24) — Meshy AI (6)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| deep_chimney | `Assets/world/props/meshy/deep/deep_chimney.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; ATLANTIS + THE DEEP, REBUILT, 2026-12-24) |
+| deep_reef_dome | `Assets/world/props/meshy/deep/deep_reef_dome.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; ATLANTIS + THE DEEP, REBUILT, 2026-12-24) |
+| deep_reef_shelf | `Assets/world/props/meshy/deep/deep_reef_shelf.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; ATLANTIS + THE DEEP, REBUILT, 2026-12-24) |
+| deep_station_pod | `Assets/world/props/meshy/deep/deep_station_pod.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; ATLANTIS + THE DEEP, REBUILT, 2026-12-24) |
+| deep_statue | `Assets/world/props/meshy/deep/deep_statue.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; ATLANTIS + THE DEEP, REBUILT, 2026-12-24) |
+| deep_whale_bones | `Assets/world/props/meshy/deep/deep_whale_bones.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; ATLANTIS + THE DEEP, REBUILT, 2026-12-24) |
+
 ### DINER · Elbolilloduro · CC0 (piece cut out in Blender) — Asset pack (5)
 
 | catalogue key | file (R2 bucket path) | made by | source |
@@ -4073,6 +4109,15 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | asteroid_b | `Assets/world/hq/models/asteroid_2.glb` | Asset pack (author not recorded yet) | D.O.O.R. kit upload (mondo, author not recorded) |
 | computer_chair_blue | `Assets/world/hq/models/computer_chair_blue.glb` | Asset pack (author not recorded yet) | D.O.O.R. kit upload (mondo, author not recorded) |
 | computer_chair_grey | `Assets/world/hq/models/computer_chair_grey.glb` | Asset pack (author not recorded yet) | D.O.O.R. kit upload (mondo, author not recorded) |
+
+### THE DUG CAVES (2026-12-24): the rock, floors and dripstone of the Cavern and the tunnels, built in code by bake-caves.py — Built by Claude in code (a bake tool writes the file) (4)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| cave_cavern | `Assets/world/landmarks/caves/cave_cavern.glb` | Built by Claude in code (a bake tool writes the file) | THE DUG CAVES (2026-12-24): the rock, floors and dripstone of the Cavern and the tunnels, built in code by bake-caves.py |
+| cave_long | `Assets/world/landmarks/caves/cave_long.glb` | Built by Claude in code (a bake tool writes the file) | THE DUG CAVES (2026-12-24): the rock, floors and dripstone of the Cavern and the tunnels, built in code by bake-caves.py |
+| cave_shaft | `Assets/world/landmarks/caves/cave_shaft.glb` | Built by Claude in code (a bake tool writes the file) | THE DUG CAVES (2026-12-24): the rock, floors and dripstone of the Cavern and the tunnels, built in code by bake-caves.py |
+| cave_west | `Assets/world/landmarks/caves/cave_west.glb` | Built by Claude in code (a bake tool writes the file) | THE DUG CAVES (2026-12-24): the rock, floors and dripstone of the Cavern and the tunnels, built in code by bake-caves.py |
 
 ### Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; THE FROZEN SEA + PIRATES' COVE, 2026-12-24) — Meshy AI (4)
 
@@ -4222,6 +4267,13 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | --- | --- | --- | --- |
 | bug_hive | `Assets/world/nature/flora/bug_hive.glb` | Built by Claude in code (a bake tool writes the file) | THE BUG COLONY: the giant tree's ant nest + honeycomb halls and the bee hive outside, built in code from the pack bark and mondo's own ground sheets (bake-giant-tree.py, bake-bug-nest.py, bake-bug-hive.py) |
 | bug_nest | `Assets/world/nature/flora/bug_nest.glb` | Built by Claude in code (a bake tool writes the file) | THE BUG COLONY: the giant tree's ant nest + honeycomb halls and the bee hive outside, built in code from the pack bark and mondo's own ground sheets (bake-giant-tree.py, bake-bug-nest.py, bake-bug-hive.py) |
+
+### Meshy AI, made by Claude through the Meshy API (CAME A LOT REBUILT, mondo's OK 2026-12-24): the Round Table and the knight's chair of the Throne Hall — Meshy AI (2)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| cam_knight_chair | `Assets/world/props/meshy/cam_knight_chair.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (CAME A LOT REBUILT, mondo's OK 2026-12-24): the Round Table and the knight's chair of the Throne Hall |
+| cam_round_table | `Assets/world/props/meshy/cam_round_table.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (CAME A LOT REBUILT, mondo's OK 2026-12-24): the Round Table and the knight's chair of the Throne Hall |
 
 ### Pizzeria PSX · Elbolilloduro · CC0 (piece cut out in Blender) — Asset pack (2)
 
@@ -4435,12 +4487,6 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | catalogue key | file (R2 bucket path) | made by | source |
 | --- | --- | --- | --- |
 | tomb_plaque | `Assets/world/props/meshy/tomb_plaque.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (text-to-3d preview 01a1df63, refine 01a1e0d0; the Tomb of the University district, mondo OK on the concept 2026-11-15 20:04) |
-
-### Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d latest, standard topology ~83k triangles; THE RESURRECTION, the Basilica apse backdrop, mondo 2026-12-01; originals in project files resurrection-statue/) — Meshy AI (1)
-
-| catalogue key | file (R2 bucket path) | made by | source |
-| --- | --- | --- | --- |
-| vat_resurrection | `Assets/world/props/meshy/vatican/resurrection_statue.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d latest, standard topology ~83k triangles; THE RESURRECTION, the Basilica apse backdrop, mondo 2026-12-01; originals in project files resurrection-statue/) |
 
 ### THE POINT GUARD's basketball (2026-11-27): mondo's own ball model (inbox basketball/Baseketball.glb, maker not recorded), its two parts (orange leather, black seams) joined into one mesh by Claude in code, the two colours as a tiny texture (project files point-guard-dribble/build.py); his held gear, the ball he dribbles and every ball he throws — Asset pack (author not recorded yet) (1)
 

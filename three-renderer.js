@@ -152,7 +152,7 @@ const ThreeRenderer = (function () {
         }
     })();
     /* THE BUILD LINE (the perf lens): bump the stamp in every PR that changes this file's walk / fight drawing */
-    var _EW_TR_STAMP = '12-24 the surest first';
+    var _EW_TR_STAMP = '12-25 whose body';
     function _ewBuildTok() {
         var sc = document.querySelectorAll('script[src*="three-renderer.js"]'), t = '';
         for (var i = 0; i < sc.length; i++) { var m = /[?&]v=([^&#]+)/.exec(sc[i].src || ''); if (m) { t = m[1]; break; } }
@@ -3833,6 +3833,9 @@ const ThreeRenderer = (function () {
     function _texBmpOk() {
         return typeof createImageBitmap === 'function' && typeof navigator !== 'undefined' && !!navigator.userAgentData && !(typeof window !== 'undefined' && window.EW_NO_BITMAPS);
     }
+    /* THE PICTURES WITH A TOP (2026-12-24): a map, a sky, a page: seen in Chrome on WebGPU a bitmap is turned twice (at its decode and at its upload) and hangs
+       upside down. Nobody sees that on a brick wall; these files keep the <img> path, right way up everywhere. */
+    var _TEX_UPRIGHT = /\/hq\/textures\/dumb_[a-z]+\.png/i;
     function _texBmpFrom(blob, tex, src) {
         var flip = !tex || tex.flipY !== false;
         return createImageBitmap(blob, { imageOrientation: flip ? 'flipY' : 'from-image', premultiplyAlpha: (tex && tex.premultiplyAlpha) ? 'premultiply' : 'none', colorSpaceConversion: 'none' }).then(function (bmp) {
@@ -3850,7 +3853,7 @@ const ThreeRenderer = (function () {
             _texHoldUntil = Math.max(_texHoldUntil, now0 + TEX_HOLD_MS);
             var done0 = false;
             _asFetch(src, { priority: 'high', rec: o && o.rec }).then(function (res) { return res.blob(); }).then(function (blob) {
-                if (o && o.bitmap && _texBmpOk()) {
+                if (o && o.bitmap && _texBmpOk() && !_TEX_UPRIGHT.test(String(src))) {
                     return _texBmpFrom(blob, o.bitmap, src).then(function (bmp) { if (done0) return; done0 = true; _texLanded(); o.bitmap._ew_bmp = true; onOk(bmp); }, function () { return decodeImg(blob); });
                 }
                 return decodeImg(blob);
@@ -5926,7 +5929,11 @@ const ThreeRenderer = (function () {
         var opaque = !m.transparent && m.blending === THREE.NormalBlending;
         var cutout = m.transparent !== true && m.alphaTest > 0;
         if (opaque || cutout) {
-            o.castShadow = true;
+            /* `shell.propShadow: false` (2026-12-24, Came A Lot Castle): floors over floors in an open room: a chair on the third floor cast the sky's shadow down through
+               every slab onto the walls of the rooms below. In such a room the furniture casts nothing; people still do. */
+            var quiet = !!(_hq && _hq.room && _hq.room.shell && _hq.room.shell.propShadow === false);
+            if (quiet) for (var up = o.parent; up; up = up.parent) if (up === _hq.charGroup) { quiet = false; break; }
+            o.castShadow = !quiet;
             if (lit) o.receiveShadow = true;
             if (cutout && m.map) {
                 o.customDepthMaterial = _getCutoutDepthMat(m.map);
@@ -24908,12 +24915,36 @@ const ThreeRenderer = (function () {
         for (var id in _TG_HELD) if (u.status[id] > 0) return _TG_HELD[id];
         return null;
     }
+    /* THE CLIP'S OWN POSE BACK (2026-12-24, mondo: "he's just spinning around really fast when he should be idle"): three.js'
+       mixer writes a node only when the clip's value CHANGES, so a node a clip holds still (the Tangram's body in his idle) keeps
+       whatever a body tick turned it to, and a tick that turns it "on top of the clip" (premultiply / multiply / += / lerp) piles
+       up every frame. Such a tick opens with _tkBase(store, nodes) (what the last tick wrote is taken off again, unless the clip
+       wrote the node since) and closes with _tkKeep. _tkKeep's 1e-9 tells the tick's own values from a clip's (1 is a common one). */
+    function _tkBase(S, nodes) {
+        for (var i = 0; i < nodes.length; i++) {
+            var n = nodes[i]; if (!n) continue;
+            var r = S.get(n);
+            if (!r) S.set(n, r = { p: n.position.clone(), q: n.quaternion.clone(), s: n.scale.clone(), wp: n.position.clone(), wq: n.quaternion.clone(), ws: n.scale.clone() });
+            if (n.position.equals(r.wp)) n.position.copy(r.p); else r.p.copy(n.position);
+            if (n.quaternion.equals(r.wq)) n.quaternion.copy(r.q); else r.q.copy(n.quaternion);
+            if (n.scale.equals(r.ws)) n.scale.copy(r.s); else r.s.copy(n.scale);
+        }
+    }
+    function _tkKeep(S, nodes) {
+        for (var i = 0; i < nodes.length; i++) {
+            var n = nodes[i], r = n && S.get(n); if (!r) continue;
+            n.position.x += 1e-9; n.quaternion.x += 1e-9; n.scale.x += 1e-9;
+            r.wp.copy(n.position); r.wq.copy(n.quaternion); r.ws.copy(n.scale);
+        }
+    }
     var _tgV = new THREE.Vector3(), _tgV2 = new THREE.Vector3(), _tgQm = new THREE.Quaternion();
     function _tgTick(entry, uid, dt) {
         var m = entry.model; if (!m) return;
         var T = entry._ew_tg || (entry._ew_tg = { w: 0, form: null, spin: 0, loose: {}, nodes: null });
-        if (!T.nodes || T.model !== m) { T.nodes = {}; T.model = m; _TG_KEYS.forEach(function (k) { T.nodes[k] = m.getObjectByName('ewTg' + k); }); }
+        if (!T.nodes || T.model !== m) { T.nodes = {}; T.model = m; _TG_KEYS.forEach(function (k) { T.nodes[k] = m.getObjectByName('ewTg' + k); });
+            T.body = m.getObjectByName('ewTgBody'); T.tk = new Map(); T.all = [T.body].concat(_TG_KEYS.map(function (k) { return T.nodes[k]; })); }
         if (!T.nodes.LA) return;
+        _tkBase(T.tk, T.all);
         var u = _findUnit(uid), dying = !u || u.dead || u._dying || _deathTweens.has(uid);
         /* the held shape: eased in over the clip's pose, out while another move plays (its own clip ends in the shape: no pop) */
         var held = dying ? null : _tgHeldOf(u), shot = entry._ew_oneShot && _animNow() < entry._ew_oneShot.until ? entry._ew_oneShot.name : null;
@@ -24936,7 +24967,7 @@ const ThreeRenderer = (function () {
         }
         /* THE FLAT FIGURE FACES THE LENS (Paper Mario's rule): the seven stand in one plane, so the whole body turns on its
            post (yaw only) to show that plane to the camera, the running man's nose on whichever side he is heading */
-        var body = T.body || (T.body = m.getObjectByName('ewTgBody')), cam = _entCam(entry);
+        var body = T.body, cam = _entCam(entry);
         if (body && body.parent && cam && !dying) {
             body.parent.updateWorldMatrix(true, false);
             _tgV.copy(cam.position); body.parent.worldToLocal(_tgV);
@@ -24989,6 +25020,7 @@ const ThreeRenderer = (function () {
             }
             if (f >= 1 || dying) { if (r2.mesh.parent) r2.mesh.parent.remove(r2.mesh); delete T.loose[k]; }
         }
+        _tkKeep(T.tk, T.all);
     }
     function _tgDrop(entry) {   // the entry goes: its loose tans go with it (the meshes only: the geometry and wood are the body's)
         var T = entry && entry._ew_tg; if (!T) return;
@@ -25650,6 +25682,7 @@ const ThreeRenderer = (function () {
         var on = [0, 0, 0], idx = [], k;
         for (i = 0; i < n; i++) { var st = H ? (H[i].s | 0) % 3 : i % 3; idx.push([st, on[st]]); on[st]++; }
         var kk = Math.min(1, (dt || 0.016) * 6);
+        if (R.stk) { _tkBase(R.tk, R.stk); R.stk = null; }   // THE CLIP'S OWN POSE BACK: last frame's lunge off the neck
         var anim = entry._ew_curAnim; if (anim !== R.anim) { R.anim = anim; R.t0 = now || performance.now(); }
         var sd = _HY_STRIKE[anim], su = sd ? Math.min(1, ((now || performance.now()) - R.t0) / 1000 / sd) : 1;
         for (i = 0; i < _HY_HEADS; i++) {
@@ -25674,11 +25707,14 @@ const ThreeRenderer = (function () {
             if (striking) {
                 var back = _hyB(su, 0.0, 0.3, 0.5);
                 var ch2 = N.userData.ewHyChain || [];
+                if (!R.tk) R.tk = new Map();
+                _tkBase(R.tk, ch2);
                 for (j = 0; j < ch2.length; j++) {
                     var b = ch2[j]; if (!b) continue;
                     var w = j === ch2.length - 1 ? 1.2 : 1;
                     T.e.set((-0.22 * back + 0.3 * out) * w, 0, 0, 'XYZ'); T.q.setFromEuler(T.e); b.quaternion.multiply(T.q);
                 }
+                _tkKeep(R.tk, ch2); R.stk = ch2;
             }
         }
     }
@@ -26831,6 +26867,8 @@ const ThreeRenderer = (function () {
     function _saStep(R, uid, dt, now) {
         var i, m = R.root;
         var d = Math.min(0.1, dt || 0.016), cp = R.ctl.position, u = uid != null ? _findUnit(uid) : null, dying = uid != null && (_deathTweens.has(uid) || !!(u && (u.dead || u._dying)));
+        if (!R.tk) { R.tk = new Map(); R.tkN = [R.all, R.gn].concat(R.moon.slice(0, 5)); }
+        _tkBase(R.tk, R.tkN);   // THE CLIP'S OWN POSE BACK: the moons' own turn, the lift and the glass never pile up
         /* THE HARVEST: the whole of him goes up and holds (ThreeRenderer.saLift) */
         var lf = uid != null ? _saLifts[uid] : null, lift = 0, lpw = 0;
         if (lf) {
@@ -26894,6 +26932,7 @@ const ThreeRenderer = (function () {
                 if (run) { var f = ((now / 420) + i / G.grains.length) % 1; gr.position.set(0.006 * K.GS * Math.sin(i * 2.3 + now / 90), -f * len, 0.006 * K.GS * Math.cos(i * 1.7 + now / 110)); }
             }
         }
+        _tkKeep(R.tk, R.tkN);
         /* the glow: the edges and the core by `power`, the disk a little */
         var pwT = Math.max(-1, Math.min(1, cp.z)) + lpw; if (dying) pwT = Math.min(pwT, -0.6);
         R.pw += (pwT - R.pw) * Math.min(1, d * 8);
@@ -60491,6 +60530,45 @@ const ThreeRenderer = (function () {
         }
         U.dirty = false; U.flushes++;
     }
+    /* WHAT LEFT THE SCENE LEAVES THE LIST (2026-12-24, master plan job 03, his Atlantis match rows 556-580: 55 FPS at its start, 40-49
+       after 21 minutes; freezes with nothing going on, 140 ms at 8 minutes, 240 at 17, 420 at 21, the page's own thread silent through
+       each; value slabs 1 -> 9). three r186 keeps a draw record (RenderObject: its object, material, node state, value slots) for every
+       object it ever drew in one strong set, until the object, its material or its geometry says 'dispose'. An effect's flash, a
+       number, a dropped prop share their sheets with the next one and are only taken out of the scene: every one of them stayed for
+       the whole match, and Firefox walks all of it each time it clears its memory. (THE DRAW RECORDS GO TOO, 11-24, did this for a
+       left room.)
+       A few records a frame, round and round the set (never a scene walk): one whose object hangs in no scene and that no pass has
+       asked for in _EW_RO_MS is disposed the way three does it. Drawn again later, it gets a new record from the kept shaders. A
+       piece inside a recorded group is never touched (the recording names its slots), nor what was first drawn on a walk (a parked room
+       comes back whole). Nothing drawn changes. Off:
+       window.EW_KEEP_DRAW_RECORDS. Read: ThreeRenderer.uboStats().rec = [records now, let go, laps]; the beacon's `ro`. */
+    var _EW_RO_MS = 20000, _ewRo = { it: null, set: null, gone: 0, laps: 0, now: 0 };
+    function _ewRoSetup(r) {
+        var O = r && r._objects; if (!O || O._ewRo || typeof O.get !== 'function' || !(O._renderObjects instanceof Set)) return;
+        O._ewRo = true;
+        var get = O.get;
+        O.get = function (object, material, scene, camera, lightsNode, renderContext, clippingContext, passId) {
+            var ro = get.call(this, object, material, scene, camera, lightsNode, renderContext, clippingContext, passId);
+            if (ro._ewF === undefined) ro._ewF = !!active;   // first drawn in a fight
+            ro._ewAt = _ewRo.now;
+            return ro;
+        };
+    }
+    function _ewRoSweep(r) {
+        var R = _ewRo, O = r && r._objects, S = O && O._ewRo ? O._renderObjects : null; if (!S) return;
+        R.now = performance.now();
+        if (window.EW_KEEP_DRAW_RECORDS) return;
+        if (R.set !== S) { R.set = S; R.it = null; }
+        for (var n = Math.min(80, 10 + (S.size >> 7)), cut = 12; n > 0 && cut > 0; n--) {
+            if (R.it === null) R.it = S.values();
+            var x = R.it.next(); if (x.done) { R.it = null; R.laps++; return; }
+            var ro = x.value, p = ro.object; if (!p) continue;
+            if (ro._ewF !== true || R.now - ro._ewAt < _EW_RO_MS) continue;
+            while (p !== null && !p.isScene && !p.isBundleGroup) p = p.parent || null;
+            if (p !== null) continue;   // in a scene (hidden, out of sight) or in a recorded group
+            cut--; try { ro.dispose(); R.gone++; } catch (e) { ro._ewAt = Infinity; }
+        }
+    }
     function _ewGpuUboSlab(r) {
         var B = r && r.backend, bu = B && B.isWebGPUBackend && B.bindingUtils, dev = B && B.device, q = dev && dev.queue;
         if (!bu || !q || B._ewUbo !== undefined || typeof B.createUniformBuffer !== 'function' || typeof bu.updateBinding !== 'function' || typeof GPUBufferUsage === 'undefined') return;
@@ -61900,7 +61978,15 @@ const ThreeRenderer = (function () {
         }
         if (B && B.createRenderPipeline) {
             var crp = B.createRenderPipeline;
-            B.createRenderPipeline = function () { _ewKeep.pipes++; return crp.apply(this, arguments); };
+            B.createRenderPipeline = function (ro) { _ewKeep.pipes++; _pBook.of = _pbOwner(ro); try { return crp.apply(this, arguments); } finally { _pBook.of = ''; } };
+        }
+        if (typeof window !== 'undefined' && window._PB_GATHER && P && P.getForRender) {   // the gathering tool: a look two bodies share is both's (three hands the second one its kept pipeline)
+            var pgf = P.getForRender, seen = new WeakSet();
+            P.getForRender = function (ro) {
+                var pl = pgf.apply(this, arguments);
+                if (ro && !seen.has(ro)) { try { var gp = B.get(pl).pipeline, gk = gp && _pBook.keyOf && _pBook.keyOf(gp), ge = gk && _pBook.book[gk]; if (ge && ge.o) { seen.add(ro); _pBook.of = _pbOwner(ro); _pbOwn(ge.o); _pBook.of = ''; } } catch (eG) {} }
+                return pl;
+            };
         }
         if (off) return;
         /* (4) THE SHARED INSTANCING: the render-object class is not exported, so its prototype is patched at the first one */
@@ -63119,6 +63205,20 @@ const ThreeRenderer = (function () {
             if (pal.length && builder.geometry && builder.geometry.hasAttribute('aPaintA')) {
                 var A = T.attribute('aPaintA', 'vec3'), B = T.attribute('aPaintB', 'vec3'), C = T.attribute('aPaintC', 'vec3');
                 var W = [A.x, A.y, A.z, B.x, B.y, B.z, C.x, C.y], pc = T.vec4(0).toVar(), pw = T.float(0).toVar();
+                if (D.softN) {   // THE SOFT GROUND EDGE (= _hqTerrainMat): the natural sheets' shares sorted per pixel by two noises
+                    W = pal.map(function (t, i) { return T.float(W[i]).toVar(); });
+                    var sF = T.float(0).toVar(), sT = T.float(0).toVar(), sM = T.float(0).toVar(), sum = W.reduce(function (a, w) { return a.add(w); }, T.float(0));
+                    if (D.softF) sF.assign(T.max(0, T.float(1).sub(sum)));
+                    sT.assign(sF); sM.assign(sF);
+                    W.forEach(function (w, i) { if (D.softN[i]) { sT.addAssign(w); sM.assign(T.max(sM, w)); } });
+                    T.If(sM.lessThan(sT.sub(0.004)), function () {
+                        var sN = NZ.vnoise(uyv.mul(1.15).add(5.3)).mul(1.25).add(NZ.vnoise(uyv.mul(4.7).add(17.9)).mul(0.75)).mul(6.2832).toVar();
+                        var sort = function (w, ph) { return T.pow(w.div(sT).mul(T.exp(T.sin(sN.add(ph)).mul(0.95))), 3.5); };
+                        sF.assign(sort(sF, 0)); var sS = T.float(sF).toVar();
+                        W.forEach(function (w, i) { if (D.softN[i]) { w.assign(sort(w, +((i + 1) * 2.4).toFixed(2))); sS.addAssign(w); } });
+                        W.forEach(function (w, i) { if (D.softN[i]) w.mulAssign(sT.div(sS)); });
+                    });
+                }
                 pal.forEach(function (t, i) { var nat = !!(D.palNt && D.palNt[i]); T.If(W[i].greaterThan(cut), function () { var px = rd(t, uyv, gyx, gyy, nat); pc.addAssign((nat ? px.mul(T.vec4(natDrift, natDrift, natDrift, 1)) : px).mul(W[i])); }); pw.addAssign(W[i]); });
                 T.If(pw.greaterThan(0.001), function () { c.assign(T.mix(c, pc.div(pw), T.clamp(pw, 0, 1))); });
             }
@@ -66022,9 +66122,21 @@ const ThreeRenderer = (function () {
         } catch (e) {}
         return { m: '', u: null };
     }
+    /* WHOSE BODY (2026-12-24): a look drawn on a unit's own body (its skin, its shell, its aim ghost: one a bone count and clothes) is that
+       unit's, whoever's turn it is. '' = nobody's (ground, effects). */
+    function _pbOwner(ro) {
+        try {
+            for (var o = ro && ro.object, i = 0; o && i < 40; o = o.parent, i++) if (o._ew_unitId != null) {
+                var u = (typeof unitFromId === 'function' && unitFromId(o._ew_unitId)) || null; return (u && u.race) || '';
+            }
+        } catch (e) {}
+        return '';
+    }
+    function _pbOwn(e) { var r = _pBook.of; if (r) { if (!e.b) e.b = []; if (e.b.indexOf(r) < 0) { e.b.push(r); return true; } } return false; }
     /* the tags of a used pipeline: up to twelve maps (more = every map), and the units that were there EVERY time (none left = everyone's);
        n = on how many visits it was used (a second match of the same visit adds its tags, not a visit) */
     function _pbTag(e, w, now, again) {
+        _pbOwn(e);
         if (w.m && e.m !== '*') { if (!e.m) e.m = []; if (e.m.indexOf(w.m) < 0) e.m.push(w.m); if (e.m.length > 12) e.m = '*'; }
         if (w.m && w.m.charAt(0) === 'b') e.u = e.u ? e.u.filter(function (r) { return w.u.indexOf(r) >= 0; }) : w.u.slice();
         if (window._PB_UNIT) { if (!e.s) e.s = []; if (e.s.indexOf(window._PB_UNIT) < 0) e.s.push(window._PB_UNIT); }   // the gathering tool: everybody whose turn asked for it
@@ -66033,7 +66145,7 @@ const ThreeRenderer = (function () {
     function _pbUsed(key, desc) {
         _pBook.asked++;
         var w = _pbWhere(), s = w.m + '|' + (w.u || []).join(), was = _pBook.used[key];
-        if (was === s) return;
+        if (was === s) { if (_pBook.of && _pBook.book[key] && _pbOwn(_pBook.book[key].o)) { _pBook.dirty[key] = 1; _pbArm(4000); } return; }
         _pBook.used[key] = s;
         var e = _pBook.book[key]; if (!e) e = _pBook.book[key] = { d: desc };
         _pbTag(e.o || (e.o = { n: 0 }), w, Date.now(), was !== undefined);   // (.o = what THIS browser saw; e.m, e.u, e.n = the shipped list's word)
@@ -66103,6 +66215,7 @@ const ThreeRenderer = (function () {
             if (B.fly[k]) return B.fly[k];
             return B.fly[k] = cra.call(dev, o).then(function (p) { delete B.fly[k]; if (!B.pipes[k]) B.pipes[k] = p; return p; }, function (e) { delete B.fly[k]; throw e; });
         };
+        B.keyOf = function (p) { for (var k in B.pipes) if (B.pipes[k] === p) return k; return ''; };
         dev.createRenderPipelineAsync = function (o) {
             var d = plain(o); if (!d) return cra.apply(dev, arguments);
             var j = JSON.stringify(d), k = _pbHash(j), p = B.pipes[k];
@@ -66119,10 +66232,10 @@ const ThreeRenderer = (function () {
         var B = _pBook; if (B.loaded) return B.loaded;
         /* the shipped word and this browser's own are kept apart (joined, a map's look met once by ten units counted as the map's for good).
            An own row from before the split (no .s) has the two mixed: one visit is all it can vouch for */
-        var ship1 = function (k, e) { var h = B.book[k] || (B.book[k] = { d: e.d }); h.m = e.m; h.u = e.u; h.n = e.n | 0; h.s = e.s; };
+        var ship1 = function (k, e) { var h = B.book[k] || (B.book[k] = { d: e.d }); h.m = e.m; h.u = e.u; h.n = e.n | 0; h.s = e.s; h.b = e.b; };
         var own1 = function (k, e) {
-            var h = B.book[k] || (B.book[k] = { d: e.d }), a = h.o, o = { m: e.m, u: e.u, n: e.s ? e.n | 0 : 1, t: e.t || 0 };
-            if (a) { o.n += a.n; o.t = a.t; o.m = a.m === '*' || o.m === '*' ? '*' : (o.m || []).concat((a.m || []).filter(function (x) { return (o.m || []).indexOf(x) < 0; })); o.u = o.u && a.u ? o.u.filter(function (r) { return a.u.indexOf(r) >= 0; }) : o.u || a.u; }   // used already, before the list was read
+            var h = B.book[k] || (B.book[k] = { d: e.d }), a = h.o, o = { m: e.m, u: e.u, n: e.s ? e.n | 0 : 1, t: e.t || 0, b: e.b };
+            if (a) { if (a.b) o.b = (o.b || []).concat(a.b.filter(function (x) { return !o.b || o.b.indexOf(x) < 0; })); o.n += a.n; o.t = a.t; o.m = a.m === '*' || o.m === '*' ? '*' : (o.m || []).concat((a.m || []).filter(function (x) { return (o.m || []).indexOf(x) < 0; })); o.u = o.u && a.u ? o.u.filter(function (r) { return a.u.indexOf(r) >= 0; }) : o.u || a.u; }   // used already, before the list was read
             h.o = o;
         };
         var ship = fetch(_PB_URL + (typeof window._ewPbVer === 'string' ? window._ewPbVer : ''), { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (J) {
@@ -66163,7 +66276,7 @@ const ThreeRenderer = (function () {
         try {
             var tx = B.db.transaction(['code', 'pipe'], 'readwrite'), cs = tx.objectStore('code'), ps = tx.objectStore('pipe');
             var kc = function (h) { if (h && !B.codeKept[h] && B.codes[h] !== undefined) { B.codeKept[h] = 1; cs.put(B.codes[h], h); } };
-            for (var k in D) { var e = B.book[k], o = e && e.o; if (!o) continue; kc(e.d.v.module); if (e.d.f) kc(e.d.f.module); ps.put({ d: e.d, m: o.m, u: o.u, n: o.n, t: o.t, s: 1 }, k); }
+            for (var k in D) { var e = B.book[k], o = e && e.o; if (!o) continue; kc(e.d.v.module); if (e.d.f) kc(e.d.f.module); ps.put({ d: e.d, m: o.m, u: o.u, n: o.n, t: o.t, s: 1, b: o.b }, k); }
         } catch (e) {}
     }
     function _pbArm(ms) { if (_pBook.timer) return; _pBook.timer = setTimeout(function () { _pBook.timer = 0; _pbSave(); }, ms); }
@@ -66177,11 +66290,15 @@ const ThreeRenderer = (function () {
          no unit in common shared that much); more often, some one unit's: only when that unit is here;
        · else on how many of the shipped list's matches, or of this browser's visits, it was used; a third of that when this browser has
          fought on this map before and never met it here (a map's fog and light make its own version of every effect).
+       · WHOSE BODY (.b, the units on whose own body it was drawn; replaces the units met with, and the turn's owner, where known): one of
+         them here .9; else only how often it is met at all;
        w null (the title, nobody chosen yet): this browser's own first, by how often, then the shipped ones by how often. */
     function _pbOdds(e, w, N) {
         var o = e.o, p = 0, sh = N.ship ? (e.n | 0) / N.ship : 0, own = o && N.own ? o.n / N.own : 0;
         if (!w) return o ? .5 + own / 2 : sh / 2;
+        var of = e.b || (o && o.b);
         var met = function (x) { return !!x.m && x.m !== '*' && x.m.indexOf(w.m) >= 0; };
+        if (of && of.length && w.u) return Math.max(of.some(function (r) { return (e.b && e.b.indexOf(r) >= 0 || o && o.b && o.b.indexOf(r) >= 0) && w.u.indexOf(r) >= 0; }) ? (met(e) || (o && met(o)) ? .9 : .5) : 0, met(e) || !N.map ? sh : sh * .35, o && o.n > 1 && (met(o) || o.m === '*') ? own : 0);
         var here = function (x) { return x.u.filter(function (r) { return w.u.indexOf(r) >= 0; }).length / x.u.length; };
         var theirs = function (x) { return !!(w.u && x.u && x.u.length); };   // some units' own (a walked room has no units: its map alone tells)
         if (e.n && e.s) p = Math.max(met(e) || !N.map ? sh : sh * .35, (e.s.some(function (r) { return w.u && w.u.indexOf(r) >= 0; }) ? .9 : e.s.length > 2 ? .4 : 0) * (met(e) || !N.map ? 1 : .5));
@@ -66234,7 +66351,7 @@ const ThreeRenderer = (function () {
         var B = _pBook;
         if (cmd === 'export') {
             var J = { v: 1, codes: {}, pipes: {} };
-            for (var k in B.used) { var e = B.book[k], o = e.o || {}; J.pipes[k] = { d: e.d, m: o.m, u: o.u, s: o.s, n: 1 }; J.codes[e.d.v.module] = B.codes[e.d.v.module]; if (e.d.f) J.codes[e.d.f.module] = B.codes[e.d.f.module]; }
+            for (var k in B.used) { var e = B.book[k], o = e.o || {}; J.pipes[k] = { d: e.d, m: o.m, u: o.u, s: o.s, b: o.b, n: 1 }; J.codes[e.d.v.module] = B.codes[e.d.v.module]; if (e.d.f) J.codes[e.d.f.module] = B.codes[e.d.f.module]; }
             return J;
         }
         return { on: B.on, book: Object.keys(B.book).length, shipped: B.shipped, learned: B.learned, made: Object.keys(B.pipes).length, asked: B.asked, handedOver: B.hit, warmed: B.warmed, failed: B.bad,
@@ -66840,7 +66957,7 @@ const ThreeRenderer = (function () {
             var more = !!this._ew_paneMore && !shadowPass && !quad, moreBg = null;
             if (more && sc && sc.background && sc.background.isColor) { moreBg = sc.background; sc.background = null; }
             var outer = !depth && !shadowPass && !quad && !side && !more;
-            if (outer) { this._ew_shadowFrame = true; _ewLwLog = window.EW_LATE_WHY ? (window.EW_LATE_WHY_ALL ? 2 : 1) : 0; var _fsp = _lensIn('render: gpu frees'); try { _ewUboFrame(this); _ewGpuFreeLater(this); _ewGeoFrame(this); _tpFrame(this); } finally { _lensOut(_fsp); } var _nsp = _lensIn('render: node + rig ticks'); try { _ewNodeTick(); if (!this._ew_noBunTick) _ewRigTick(sc, cam); } finally { _lensOut(_nsp); } if (!this._ew_noBunTick) { var _nss = _lensIn('tick: near sheets'); try { _nsTick(sc, cam); } catch (eNs) {} finally { _lensOut(_nss); } } if (!this._ew_noBunTick) { var _bsp = _lensIn('bundle check'); try { _ewBunTick(this, sc, cam); } finally { _lensOut(_bsp); } } }   // THE IMPOSSIBLE DOORS' picture: the real camera's check only (_hqImpDraw)
+            if (outer) { this._ew_shadowFrame = true; _ewLwLog = window.EW_LATE_WHY ? (window.EW_LATE_WHY_ALL ? 2 : 1) : 0; var _fsp = _lensIn('render: gpu frees'); try { _ewRoSweep(this); } catch (eRo) {} try { _ewUboFrame(this); _ewGpuFreeLater(this); _ewGeoFrame(this); _tpFrame(this); } finally { _lensOut(_fsp); } var _nsp = _lensIn('render: node + rig ticks'); try { _ewNodeTick(); if (!this._ew_noBunTick) _ewRigTick(sc, cam); } finally { _lensOut(_nsp); } if (!this._ew_noBunTick) { var _nss = _lensIn('tick: near sheets'); try { _nsTick(sc, cam); } catch (eNs) {} finally { _lensOut(_nss); } } if (!this._ew_noBunTick) { var _bsp = _lensIn('bundle check'); try { _ewBunTick(this, sc, cam); } finally { _lensOut(_bsp); } } }   // THE IMPOSSIBLE DOORS' picture: the real camera's check only (_hqImpDraw)
             /* THE RENDER BUNDLES (W6): a point light's six cube faces share one camera — they draw the groups the classic
                way, frustum-culled per face, instead of replaying a bundle recorded unculled */
             var unb = shadowPass && cam && cam.isPerspectiveCamera && _ewBun.marked.length ? _ewBun.marked : null;
@@ -67052,6 +67169,7 @@ const ThreeRenderer = (function () {
             try { _ewGpuSafeTextures(r); } catch (e) {} try { _shcInstall(r); } catch (e) {}
             try { _ewGpuNearestGrad(r); } catch (e) {}
             _ewGpuOneWrite(r);
+            try { _ewRoSetup(r); } catch (e) { console.warn('[ThreeRenderer] node renderer: the draw records of what left stay', e); }   // WHAT LEFT THE SCENE LEAVES THE LIST
             try { _ewGpuUboSlab(r); } catch (e) { console.warn('[ThreeRenderer] node renderer: every piece keeps its own value buffer', e); }   // THE VALUES IN ONE BUFFER
             try { _ewGpuGeoSlab(r); } catch (e) { console.warn('[ThreeRenderer] node renderer: every shape keeps its own GPU buffers', e); }   // THE SHAPES IN A FEW BUFFERS
             _ewGpuInterleaveFix(r);
@@ -69033,6 +69151,9 @@ const ThreeRenderer = (function () {
     /* one square, asked once: 2 = water, 1 = wall / building / cliff / outside the room, 0 = open ground */
     function _hqMmAsk(i, j) {
         var cx = (i + 0.5) * HQMM_SQ, cz = (j + 0.5) * HQMM_SQ, q = HQMM_SQ / 4, solid = 0;
+        /* THE DUG CAVES (2026-12-24): a square the room itself calls rock (`terrain.fieldOut`, bit 4) is a wall, whatever ground or water lies under the drawn stone */
+        var fo = _hmm.fo; if (!fo || fo.r !== _hq.room) { fo = _hmm.fo = { r: _hq.room, f: null }; try { fo.f = typeof hqFieldOutOf === 'function' ? hqFieldOutOf(_hq.room) : null; } catch (e0) {} }
+        if (fo.f && fo.f(cx, cz) & 4) return 1;
         try { if (_hq.terrain && typeof hqTerrainFluidAt === 'function' && hqTerrainFluidAt(_hq.terrain, cx, cz)) return 2; } catch (e) {}
         for (var s = 0; s < 4; s++) {
             var x = cx + ((s & 1) ? q : -q), z = cz + ((s & 2) ? q : -q);
@@ -71233,6 +71354,7 @@ const ThreeRenderer = (function () {
             if (B.gw0) { var gwN = _pbGpu.n - B.gw0[1]; if (gwN) out.gw = [Math.round((_pbGpu.sum - B.gw0[0]) / gwN * 10) / 10, gwN, Math.round(_pbGpu.worst)]; }   // THE GPU'S SIDE
             /* THE LAMP'S REASONS (piece 19): over the window, the hero lamp's frames, held, drawn, and why it drew (moving / changed / drift), its sides drawn, the last reason */
             if (B.hs0) { var HS = _heroStat, h0 = B.hs0; if (HS.frames - h0[0] > 0) out.hero = [HS.frames - h0[0], HS.held - h0[1], HS.drawn - h0[2], HS.moving - h0[3], HS.changed - h0[4], HS.drift - h0[5], HS.sidesDrawn - h0[6], String(HS.why || '').slice(0, 80)]; }
+            if (_ewRo.set) out.ro = [_ewRo.set.size, _ewRo.gone, _ewRo.laps, _ewUbo ? _ewUbo.live : 0];   // WHAT LEFT THE SCENE: draw records now, let go, laps, value slots in use
             if (_pBook.on) out.bk = [_pBook.shipped, _pBook.learned, Object.keys(_pBook.pipes).length, _pBook.warmed, _pBook.hit, _pBook.playNew, _pBook.bad, _pBook.card, Math.round(_pBook.warmMs)];   // THE PIPELINE BOOK: [6th] = made in play, unknown to the book
             if (B.g0) { var g1 = _perfBeaconGq(), gF = B.frames, gd = function (gi) { return Math.round((g1[gi] - B.g0[gi]) / gF * 10) / 10; }; out.gq = { wb: gd(0), kb: gd(1), sub: gd(2), cb: gd(3), runs: gd(4), upd: gd(5), made: gd(6), slab: _ewUbo ? _ewUbo.slabs.length : 0, dc: gd(7), bn: gd(8), shS: gd(9), shL: gd(10), tw: gd(11), ub: gd(12), sk: gd(13), os: gd(14), db: gd(15) };   /* os / db: two-sided see-through pieces drawn once (THE ONE SIDE) / still twice */ }
             /* THE FIGHT'S BOARD AND PARTY (job 03): which arena room the fight stands in and which races fight, so a heavy row names its fight */
@@ -89430,6 +89552,8 @@ const ThreeRenderer = (function () {
            (natDrift: two noises, about 40 m and 8 m, 0.74..1.16), and a painted natural sheet is read without a repeat and drifts the same.
            Both renderers (_ewNodeTerrain reads palNt / ntC). Kill switch window.EW_NO_NATURAL_ROCK. */
         var natOn = !(typeof window !== 'undefined' && window.EW_NO_NATURAL_ROCK);
+        /* THE SOFT GROUND EDGE (_hqSoftShares): which of the painted sheets, and the floor, are natural ground: their shares are sorted per pixel */
+        var softN = _hqSoftOn(info) ? pal.map(function (k) { return _hqSoftKey(k) ? 1 : 0; }) : [], softF = _hqSoftKey(info.floor) ? 1 : 0, softOn = softN.some(function (v) { return v; });
         var palNt = pal.map(function (k) { return (natOn && _calmNoTile(k)) ? 1 : 0; }), natC = (natOn && ntC) ? 1 : 0;
         m.onBeforeCompile = function (sh) {
             sh.uniforms.tCliff = { value: cliffTex }; sh.uniforms.tPath = { value: pathTex };
@@ -89444,6 +89568,16 @@ const ThreeRenderer = (function () {
                 pf += 'varying vec3 vPaintA;\nvarying vec3 vPaintB;\nvarying vec3 vPaintC;\n';
                 var W = ['vPaintA.x', 'vPaintA.y', 'vPaintA.z', 'vPaintB.x', 'vPaintB.y', 'vPaintB.z', 'vPaintC.x', 'vPaintC.y'];
                 pb = ' float pW = 0.0; vec4 pCol = vec4(0.0);\n';
+                if (softOn) {
+                    palTex.forEach(function (t, i) { pb += ' float sW' + i + ' = ' + W[i] + ';\n'; });
+                    var all = palTex.map(function (t, i) { return 'sW' + i; }), ns = all.filter(function (w, i) { return softN[i]; });
+                    pb += ' float sF = ' + (softF ? 'max( 0.0, 1.0 - ' + all.join(' - ') + ' )' : '0.0') + ', sT = sF + ' + ns.join(' + ') + ', sM = sF;\n';
+                    ns.forEach(function (w) { pb += ' sM = max( sM, ' + w + ' );\n'; });
+                    pb += ' if ( sM < sT - 0.004 ) {\n  float sN = 6.2832 * ( 1.25 * ntN( triUy * 1.15 + 5.3 ) + 0.75 * ntN( triUy * 4.7 + 17.9 ) );\n  sF = pow( sF / sT * exp( 0.95 * sin( sN ) ), 3.5 ); float sS = sF;\n';
+                    softN.forEach(function (v, i) { if (v) pb += '  sW' + i + ' = pow( sW' + i + ' / sT * exp( 0.95 * sin( sN + ' + ((i + 1) * 2.4).toFixed(2) + ' ) ), 3.5 ); sS += sW' + i + ';\n'; });
+                    softN.forEach(function (v, i) { if (v) pb += '  sW' + i + ' *= sT / sS;\n'; });
+                    pb += ' }\n'; W = all;
+                }
                 /* THE NATURAL ROCK (below): a painted NATURAL sheet (rock, dirt, grass, snow: the calm table's noTile list) is read without a repeat and takes the land's tone drift */
                 palTex.forEach(function (t, i) { pb += ' if ( ' + W[i] + ' > uTriCut ) pCol += ' + (palNt[i] ? 'ntRead( tPaint' + i + ', triUy, triGyX, triGyY, 1.0 ) * natDrift' : 'textureGrad( tPaint' + i + ', triUy, triGyX, triGyY )') + ' * ' + W[i] + '; pW += ' + W[i] + ';\n'; });
                 pb += ' if ( pW > 0.001 ) texelColor = mix( texelColor, pCol / pW, clamp( pW, 0.0, 1.0 ) );\n';
@@ -89465,8 +89599,8 @@ const ThreeRenderer = (function () {
                 .replace('#include <map_fragment>', '#ifdef USE_MAP\n vec3 triW = abs( normalize( vTriN ) ); triW = triW * triW * triW * triW; triW /= ( triW.x + triW.y + triW.z + 0.0001 );\n vec2 triUy = vTriPos.xz / uTriTM; vec2 triUx = vTriPos.zy / uTriTM; vec2 triUz = vTriPos.xy / uTriTM;\n vec2 triGyX = dFdx( triUy ); vec2 triGyY = dFdy( triUy ); vec2 triGxX = dFdx( triUx ); vec2 triGxY = dFdy( triUx ); vec2 triGzX = dFdx( triUz ); vec2 triGzY = dFdy( triUz );\n vec4 texelColor = vec4( 0.0 );\n if ( triW.y > uTriCut ) texelColor += ntRead( map, triUy, triGyX, triGyY, uNt.x ) * triW.y; if ( triW.x > uTriCut ) texelColor += ntRead( map, triUx, triGxX, triGxY, uNt.x ) * triW.x; if ( triW.z > uTriCut ) texelColor += ntRead( map, triUz, triGzX, triGzY, uNt.x ) * triW.z;\n texelColor.rgb *= uFloorT;\n float natDrift = 0.80 + 0.30 * ntN( triUy * 0.085 + vTriPos.y / uTriTM * 0.05 + 3.7 ) + 0.12 * ( ntN( triUy * 0.41 + 19.1 ) - 0.5 );\n vec4 cliffColor = vec4( 0.0 );\n float cliffB = vBlend.x;\n' + (steepCliff ? ' cliffB = max( cliffB, 1.0 - smoothstep( 0.25, 0.6, triW.y ) );\n' : '') + ' if ( cliffB > uTriCut ) { if ( triW.y > uTriCut ) cliffColor += ntRead( tCliff, triUy * uCliffK, triGyX * uCliffK, triGyY * uCliffK, uNt.z ) * triW.y; if ( triW.x > uTriCut ) cliffColor += ntRead( tCliff, triUx * uCliffK, triGxX * uCliffK, triGxY * uCliffK, uNt.z ) * triW.x; if ( triW.z > uTriCut ) cliffColor += ntRead( tCliff, triUz * uCliffK, triGzX * uCliffK, triGzY * uCliffK, uNt.z ) * triW.z;' + (natC ? ' float natK = 0.29 * uCliffK; vec4 natBig = vec4( 0.0 ); if ( triW.y > uTriCut ) natBig += textureGrad( tCliff, triUy * natK + 0.37, triGyX * natK, triGyY * natK ) * triW.y; if ( triW.x > uTriCut ) natBig += textureGrad( tCliff, triUx * natK + 0.37, triGxX * natK, triGxY * natK ) * triW.x; if ( triW.z > uTriCut ) natBig += textureGrad( tCliff, triUz * natK + 0.37, triGzX * natK, triGzY * natK ) * triW.z; cliffColor = mix( cliffColor, natBig, 0.42 ); cliffColor.rgb *= natDrift;' : '') + ' }\n cliffColor.rgb *= uCliffT;\n vec4 pathColor = vec4( 0.0 );\n if ( vBlend.y > uTriCut ) { if ( triW.y > uTriCut ) pathColor += ntRead( tPath, triUy, triGyX, triGyY, uNt.y ) * triW.y; if ( triW.x > uTriCut ) pathColor += ntRead( tPath, triUx, triGxX, triGxY, uNt.y ) * triW.x; if ( triW.z > uTriCut ) pathColor += ntRead( tPath, triUz, triGzX, triGzY, uNt.y ) * triW.z; }\n pathColor.rgb *= uPathT;\n' + pb + ' texelColor = mix( texelColor, pathColor, vBlend.y );\n texelColor = mix( texelColor, cliffColor * vec4(0.92, 0.92, 0.92, 1.0), cliffB );\n texelColor.rgb *= vAO;\n diffuseColor *= texelColor;\n#endif')
                 .replace('#include <emissivemap_fragment>', '#ifdef USE_MAP\n totalEmissiveRadiance *= texelColor.rgb;\n#endif');
         };
-        m.customProgramCacheKey = function () { return 'hqTerrainTri4' + (palTex.length ? 'P' + palTex.length + 'n' + palNt.join('') : '') + (steepCliff ? 'S' : '') + (natC ? 'N' : ''); };
-        _ewNodeTag(m, { k: 'terrain', cliff: cliffTex, path: pathTex, TM: (info._TM || 1), pal: palTex, cliffK: 1 / look.cliffZoom, tFloor: look.floor, tCliff: look.cliff, tPath: look.path, ntF: ntF, ntP: ntP, ntC: ntC, steep: steepCliff, palNt: palNt, natC: natC });   // WEBGPU W1: the same sheets for the node renderer
+        m.customProgramCacheKey = function () { return 'hqTerrainTri4' + (palTex.length ? 'P' + palTex.length + 'n' + palNt.join('') : '') + (steepCliff ? 'S' : '') + (natC ? 'N' : '') + (softOn ? 'E' + softF + softN.join('') : ''); };
+        _ewNodeTag(m, { k: 'terrain', cliff: cliffTex, path: pathTex, TM: (info._TM || 1), pal: palTex, cliffK: 1 / look.cliffZoom, tFloor: look.floor, tCliff: look.cliff, tPath: look.path, ntF: ntF, ntP: ntP, ntC: ntC, steep: steepCliff, palNt: palNt, natC: natC, softN: softOn ? softN : null, softF: softF });   // WEBGPU W1: the same sheets for the node renderer
         _gwInject(m);   // THE GROUND WINDOW: a rise between the lens and a fighter opens over its body
         return m;
     }
@@ -92072,9 +92206,41 @@ const ThreeRenderer = (function () {
        (a small room) or the switch (window.EW_HQ_NO_TILES). */
     /* THE GROUND GRIDS (EDITOR_PLAN E3): a painted index per vertex (0 = none, n = palette sheet n) → the three vec3 weights
        _hqTerrainMat reads (sheets 1–3 in A, 4–6 in B, 7–8 in C). The editor rewrites them live under a paint stroke. */
-    function _hqPaintAttrs(geo, P, n) {
+    /* THE SOFT GROUND EDGE (2026-12-24, the roads between zones; mondo's brief: "no square stair-step edges where two grounds meet. Paint edges can be soft: only
+       solid things must follow the grid"). A painted sheet is laid square by square (3.5 m), one sheet a node, so sand met grass along a staircase with a blurred
+       rim. Where two NATURAL grounds meet (_hqSoftKey: grass, dirt, sand, snow, ice, rock, leaves) a node now carries a share of every natural sheet within
+       HQ_SOFT_EDGE_M of it, which rounds the stairs off, and the field's shader sorts the shares pixel by pixel with two noises (uSoft; both renderers), so the
+       line wanders in tongues and patches and each pixel is one ground or the other, never a smear. A built sheet (asphalt, paving, planks, marble) keeps its
+       own straight line. The paint itself (info.paint.P: what the walker, the grass and a fight read) is not touched. No new draw, no new sheet, nothing that
+       repeats: the shares are worked out once when the room is built. Kill switch window.EW_NO_SOFT_EDGE. */
+    var HQ_SOFT_EDGE_M = 2.7;
+    var _HQ_SOFT_RE = /(^|_)(grass|dirt|desert|sand|ice|snow|glacier|rocks?|leaves|wasteland|scorched|mud|moss|clover|rubble|gravel|forest)(_|$|\d)/, _HQ_HARD_RE = /^urban:|plank|brick|tile|wall|marble|flag|cobble|pav|floor|igloo|concrete|gold|roof|carpet|sandstone/;
+    function _hqSoftKey(k) { k = String(k || ''); return !_HQ_HARD_RE.test(k) && (_HQ_SOFT_RE.test(k) || _calmNoTile(k)); }
+    function _hqSoftOn(info) { return !!(info && info.paint && info.paint.pal && info.paint.pal.length && !info.paint.seam && !(typeof window !== 'undefined' && window.EW_NO_SOFT_EDGE)); }
+    /* → (node k, slot table or null) => null (one sheet here: as painted) or [[slot, share], …] (slot 1..8; the floor's share is what is left) */
+    function _hqSoftShares(info) {
+        if (!_hqSoftOn(info)) return null;
+        var P = info.paint.P, nx = info.nx, nz = info.nz, res = info.res, pal = info.paint.pal, nat = [_hqSoftKey(info.floor)], any = 0;
+        pal.forEach(function (k) { var v = _hqSoftKey(k); nat.push(v); if (v) any++; });
+        if (!any || !(res > 0) || res > 3.6) return null;
+        var R = Math.max(1, Math.floor(HQ_SOFT_EDGE_M / res + 0.01)), K = [];
+        for (var j = -R; j <= R; j++) for (var i = -R; i <= R; i++) { var d = Math.hypot(i, j) * res / HQ_SOFT_EDGE_M; if (d <= 1.02) K.push([i, j, Math.exp(-2.2 * d * d)]); }
+        var F = Int32Array.from(K, function (q) { return q[1] * nx + q[0]; });
+        return function (k, slot) {
+            var v = P[k]; if (!nat[v]) return null;
+            var ci = k % nx, cj = (k - ci) / nx, S = null, sum = 0, mixd = false;
+            /* most of a room is one sheet all round: a plain read of the neighbours first (the city's million nodes) */
+            if (ci >= R && cj >= R && ci < nx - R && cj < nz - R) { var same = true; for (var f = 0; f < F.length; f++) if (P[k + F[f]] !== v) { same = false; break; } if (same) return null; }
+            for (var q = 0; q < K.length; q++) { var x = ci + K[q][0], y = cj + K[q][1]; if (x < 0 || y < 0 || x >= nx || y >= nz) continue; var u = P[y * nx + x]; if (u !== v) { if (!nat[u]) continue; mixd = true; } (S || (S = {}))[u] = (S[u] || 0) + K[q][2]; sum += K[q][2]; }
+            if (!mixd) return null;
+            var out = []; for (var u2 in S) { var s2 = slot ? (slot[u2] | 0) : +u2; if (s2 > 0 && s2 <= 8) out.push([s2, S[u2] / sum]); }
+            return out;
+        };
+    }
+    function _hqPaintAttrs(geo, P, n, soft) {
         var A = new Float32Array(n * 3), B = new Float32Array(n * 3), C = new Float32Array(n * 3);
-        for (var k = 0; k < n; k++) { var v = P ? P[k] : 0; if (v > 0 && v <= 8) { var q = v - 1, arr = q < 3 ? A : q < 6 ? B : C; arr[k * 3 + (q % 3)] = 1; } }
+        if (soft) for (var ks = 0; ks < n; ks++) { var sh = soft(ks, null); if (!sh) { var vs = P[ks]; sh = (vs > 0 && vs <= 8) ? [[vs, 1]] : []; } for (var qs = 0; qs < sh.length; qs++) { var q1 = sh[qs][0] - 1; (q1 < 3 ? A : q1 < 6 ? B : C)[ks * 3 + (q1 % 3)] = sh[qs][1]; } }
+        else for (var k = 0; k < n; k++) { var v = P ? P[k] : 0; if (v > 0 && v <= 8) { var q = v - 1, arr = q < 3 ? A : q < 6 ? B : C; arr[k * 3 + (q % 3)] = 1; } }
         geo.setAttribute('aPaintA', new THREE.BufferAttribute(A, 3)); geo.setAttribute('aPaintB', new THREE.BufferAttribute(B, 3)); geo.setAttribute('aPaintC', new THREE.BufferAttribute(C, 3));
     }
     /* THE GROUND ZONES (2026-11-16, mondo: "make Hollywood hills a part of disaster city"): a room may say `terrain.zones: [{ x0, z0, x1, z1,
@@ -92128,6 +92294,7 @@ const ThreeRenderer = (function () {
         if (tx * tz <= 1) return null;
         var A = geo.attributes, P = A.position.array, N = A.normal.array, UV = A.uv.array, B = A.aBlend.array, O = A.aAO.array;
         var PA = A.aPaintA ? [A.aPaintA.array, A.aPaintB.array, A.aPaintC.array] : null;   // E3: the painted sheets ride along
+        var softZ = zones ? _hqSoftShares(info) : null;   // THE SOFT GROUND EDGE in a zone's own eight sheets
         var byTile = {};
         for (var q = 0; q < idx.length; q += 6) {   // a quad's six indices: a, c, b, b, c, d (a = its low corner)
             var a = idx[q], ai = a % nx, aj = (a - ai) / nx, key = Math.floor(aj / nT) * tx + Math.floor(ai / nT);
@@ -92148,7 +92315,7 @@ const ThreeRenderer = (function () {
                 pos[dst * 3] = P[src * 3]; pos[dst * 3 + 1] = P[src * 3 + 1]; pos[dst * 3 + 2] = P[src * 3 + 2];
                 nor[dst * 3] = N[src * 3]; nor[dst * 3 + 1] = N[src * 3 + 1]; nor[dst * 3 + 2] = N[src * 3 + 2];
                 uv[dst * 2] = UV[src * 2]; uv[dst * 2 + 1] = UV[src * 2 + 1]; bl[dst * 2] = B[src * 2]; bl[dst * 2 + 1] = B[src * 2 + 1]; ao[dst] = O[src];
-                if (pa && zslot) { var zv = zslot[PP[src]] | 0; if (zv > 0) pa[(zv - 1) / 3 | 0][dst * 3 + (zv - 1) % 3] = 1; }   // THE GROUND ZONES: the node's sheet in the zone's own eight
+                if (pa && zslot) { var zs = softZ ? softZ(src, zslot) : null; if (zs) for (var zsi = 0; zsi < zs.length; zsi++) pa[(zs[zsi][0] - 1) / 3 | 0][dst * 3 + (zs[zsi][0] - 1) % 3] = zs[zsi][1]; var zv = zs ? 0 : zslot[PP[src]] | 0; if (zv > 0) pa[(zv - 1) / 3 | 0][dst * 3 + (zv - 1) % 3] = 1; }   // THE GROUND ZONES: the node's sheet in the zone's own eight
                 else if (pa) for (var pq = 0; pq < 3; pq++) { pa[pq][dst * 3] = PA[pq][src * 3]; pa[pq][dst * 3 + 1] = PA[pq][src * 3 + 1]; pa[pq][dst * 3 + 2] = PA[pq][src * 3 + 2]; }
                 var py = P[src * 3 + 1]; if (py < y0) y0 = py; if (py > y1) y1 = py;
             }
@@ -92447,7 +92614,7 @@ const ThreeRenderer = (function () {
             /* the water above and below the lip (a square's worth each way), else the ground */
             var up = hqTerrainFluidAt(info, f.x - dx * 1.75, f.z - dz * 1.75), dn = hqTerrainFluidAt(info, f.x + dx * 1.75, f.z + dz * 1.75);
             if (f.free) up = null;   // (12-24, Hell's stone faces: `free: true` = the lip hangs in the air over the lower liquid, its height is the row's own y0)
-            var y0 = (up && isFinite(up.y)) ? up.y : isFinite(f.y0) ? +f.y0 : hqTerrainHeight(info, f.x - dx * 1.75, f.z - dz * 1.75);
+            var y0 = (up && isFinite(up.y) && !(isFinite(f.y0) && +f.y0 > up.y + 2)) ? up.y : isFinite(f.y0) ? +f.y0 : hqTerrainHeight(info, f.x - dx * 1.75, f.z - dz * 1.75);
             var y1 = (dn && isFinite(dn.y) && dn.y < y0 - 0.3) ? dn.y : isFinite(f.y1) ? +f.y1 : hqTerrainHeight(info, f.x + dx * 1.75, f.z + dz * 1.75);
             var h = y0 - y1; if (!(h > 0.4)) return;
             var key = f.key || (up && up.key) || 'water'; if (key === 'deep_water') key = 'water';
@@ -92886,7 +93053,7 @@ const ThreeRenderer = (function () {
         geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
         geo.setAttribute('aBlend', new THREE.BufferAttribute(blend, 2));
         geo.setAttribute('aAO', new THREE.BufferAttribute(ao, 1));   // THE LIGHT PASS 2.3
-        if (info.paint && info.paint.pal && info.paint.pal.length) _hqPaintAttrs(geo, info.paint.P, nx * nz);   // THE GROUND GRIDS (E3): the painted sheets, one-hot per vertex
+        if (info.paint && info.paint.pal && info.paint.pal.length) _hqPaintAttrs(geo, info.paint.P, nx * nz, _hqSoftShares(info));   // THE GROUND GRIDS (E3): the painted sheets, one-hot per vertex
         geo.setIndex(idx); geo.computeVertexNormals();
         if (_hqSliceDue()) yield;
         info._TM = TS;   // ONE SPRITE PER SQUARE (the sheet, not the model scale) — THE TRIPLANAR CLIFF: the sheet's tile in world units (the uv = pos / TM rule, now on every axis)
@@ -92998,6 +93165,7 @@ const ThreeRenderer = (function () {
             var seaMat = fluidMatFor(info.sea.key); seaMat.side = THREE.DoubleSide;
             var seaMesh = new THREE.Mesh(seaGeo, seaMat); if (isPlane) seaMesh.rotation.x = -Math.PI / 2; seaMesh.position.y = info.sea.y * U + 0.4; seaMesh.renderOrder = 2; seaMesh.frustumCulled = false; seaMesh._ew_hqSea = true;
             G.add(seaMesh);
+            if (info.sea.under) { try { _hqSeaRoof(G, info, U, TM, seaMesh); } catch (e) { console.warn('[HQ] the sea from below failed', e); } }
             _hq.seaFx = _hq.seaFx || {}; _hq.seaFx.sheet = seaMesh;
             /* THE COAST (OPEN_WORLD_PLAN Phase 7, 2026-09-27): an ISLAND's sea (the cay, the Dutchman) is its host's surface at one
                height (data.js hqWorldValidate), so the island's own sheet stands down while the host is on the stage (the host's
@@ -100331,7 +100499,7 @@ const ThreeRenderer = (function () {
             var g = new THREE.Group();
             var seed = (_hqProcSeed++) * 1.9;
             var rnd = _gemRng(Math.floor(seed * 7919) + 101);
-            var gem = _gemPick(rnd);
+            var gem = (p && p.gem && _GEMS[p.gem]) ? p.gem : _gemPick(rnd);   // (a row's own `gem` names it: the Long Road's lamps are one colour)
             /* THE GREAT CRYSTALS (2026-11-10, the battle map polish): a row's own `h` grows the cluster (a board's cover on a 3.5 m square:
                the 1.4 m gem read as a speck there); no `h` = the 1.4 m cluster it always was */
             var gs = (p && +p.h > 0) ? (+p.h / 1.4) : 1;
@@ -103948,7 +104116,7 @@ const ThreeRenderer = (function () {
                     if (_hq) { _hq.dirty = true; _hqSeatLater(); }
                     /* THE REAL COLLISION (2026-10-06): the model's own triangles replace the footprint (or give a prop that had none its floors and walls) */
                     if (Hrec && cat.woodUnder) { try { _hqGiantWood(g, G, Hrec, y, cat.woodUnder, p.key); } catch (eGw) { console.warn('[HQ] the giant wood', eGw); } }
-                    if (Hrec && _hqMcWants(p, cat, blk, onWall, onCeil, flip, kick, tabletop, mount)) _mcFor(grp, g, blk, { H: Hrec, y: y, need: !blk });
+                    if (Hrec && _hqMcWants(p, cat, blk, onWall, onCeil, flip, kick, tabletop, mount)) _mcFor(grp, g, blk, { H: Hrec, y: y, need: !blk, pose: Array.isArray(p.pose) });
                 }
             };
             /* THE CAR PACK (2026-10-04): a catalogue car with a `pack` pool draws mondo's car pack (a paint picked off the row's
@@ -107173,7 +107341,8 @@ const ThreeRenderer = (function () {
     function _mcFor(grp, root, blk, o) {
         if (typeof window !== 'undefined' && window.EW_HQ_NO_MESH_COLLISION) return;
         var snap, rootM, key;
-        try { root.updateMatrix(); rootM = root.matrix.clone(); snap = _mcSnap(root); if (!snap.length) return; key = _mcKey(snap, rootM); } catch (e) { return; }
+        try { root.updateMatrix(); rootM = root.matrix.clone(); if (o.pose) for (var pq = root.parent; pq && pq !== grp; pq = pq.parent) { pq.updateMatrix(); rootM.premultiply(pq.matrix); }   /* THE POSE: a model laid at an angle collides at that angle (2026-12-24: a heeled boat's hull was walked under, its collider upright and `mid` metres high) */
+            snap = _mcSnap(root); if (!snap.length) return; key = _mcKey(snap, rootM); } catch (e) { return; }
         var waiter = { grp: grp, blk: blk, H: o.H, y: o.y, need: !!o.need };
         if (Object.prototype.hasOwnProperty.call(_mcCache, key)) { _mcAttach(waiter, _mcCache[key]); return; }
         for (var i = 0; i < _mcJobs.length; i++) if (_mcJobs[i].key === key) { _mcJobs[i].wait.push(waiter); return; }
@@ -114375,6 +114544,30 @@ const ThreeRenderer = (function () {
             b.sp.scale.setScalar((big ? 0.16 : 0.08 + Math.random() * 0.06) * U); b.sp.material.opacity = 0.55; b.sp.visible = true;
             return;
         }
+    }
+    /* ══ THE SEA FROM BELOW (2026-12-24, ATLANTIS + THE DEEP, REBUILT): a drowned room's surface was the lit water sheet seen from its dark side: a flat black
+       ceiling with a hard edge. Its underside is now two unlit copies of the same water picture sliding across each other, pale over the head, sinking into the room's
+       own deep colour and thinning out with distance (vertex colours + alpha), so there is no edge. It rides with the camera in whole tiles, so the picture stands still. No rays, no beams
+       (mondo). Plain materials: the same on both renderers; two draws; one position and two offsets a frame, by the sheet's own draw. ══ */
+    function _hqSeaRoof(G, info, U, TM, sheet) {
+        var tex = getTerrainTexture('water'); if (!tex || typeof THREE.RingGeometry !== 'function') return;
+        var tile = 7 * U, R = 620 * U, near = new THREE.Color(0xa8e6f0), mid = new THREE.Color(0x3f93a8), far = new THREE.Color(0x0a3448), S = _hq && _hq.room && _hq.room.shell;
+        if (S && S.sky && S.sky.tint != null) far.setHex(S.sky.tint);
+        var g = new THREE.RingGeometry(0.01, R, 48, 26), p = g.attributes.position, n = p.count, col = new Float32Array(n * 4), uv = new Float32Array(n * 2), c = new THREE.Color();
+        for (var i = 0; i < n; i++) { var x = p.getX(i), y = p.getY(i), r = Math.hypot(x, y) / R, k = r * r * r; if (r > 0) { x *= r * r; y *= r * r; } p.setXY(i, x, y); var m = k * 620;   // the rings crowd round the middle
+            if (m < 110) c.copy(near).lerp(mid, m / 110); else c.copy(mid).lerp(far, Math.min(1, (m - 110) / 130));
+            col[i * 4] = c.r; col[i * 4 + 1] = c.g; col[i * 4 + 2] = c.b; col[i * 4 + 3] = 1 - Math.max(0, Math.min(1, (m - 90) / 80));   // it thins into the room's own water, no line where it ends
+            uv[i * 2] = x / tile; uv[i * 2 + 1] = y / tile; }
+        g.setAttribute('color', new THREE.BufferAttribute(col, 4)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+        var own = function (rep) { var t = tex.clone(); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); t.needsUpdate = true; return t; };
+        var a = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: tex.image ? own(1) : null, vertexColors: true, side: THREE.DoubleSide, fog: true, transparent: true, depthWrite: false }));
+        var b = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: tex.image ? own(2) : null, vertexColors: true, side: THREE.DoubleSide, fog: true, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false }));
+        [a, b].forEach(function (m, i) { m.rotation.x = -Math.PI / 2; m.position.y = (info.sea.y - 0.1 - i * 0.6) * U; m.frustumCulled = false; m.castShadow = false; m.receiveShadow = false; m.renderOrder = i ? -8 : -9; m._ew_hqSea = true; m._ew_hqWater = true; m.name = 'hq:sea:under' + i; G.add(m); });
+        a.onBeforeRender = function (rr, sc, cam) { var t = performance.now() * 0.001, e = cam.matrixWorld.elements, px = Math.round(e[12] / tile) * tile, pz = Math.round(e[14] / tile) * tile;
+            a.position.x = b.position.x = px; a.position.z = b.position.z = pz;
+            if (!a.material.map) { if (!tex.image) return; a.material.map = own(1); b.material.map = own(2); a.material.needsUpdate = b.material.needsUpdate = true; }   // the sheet landed after the room was built
+            a.material.map.offset.set((t * 0.011) % 1, (t * 0.007) % 1); b.material.map.offset.set((-t * 0.017) % 1, (t * 0.013) % 1); };
+        sheet.visible = false;   // the top side is never seen here: the swimmer's cap is under it
     }
     /* per frame: the camera's depth decides the look; the rays / the snow follow the camera; the bubbles rise */
     function _hqTickSea(dt, now) {
@@ -122409,8 +122602,9 @@ const ThreeRenderer = (function () {
             var lampMax = _hqPropLightMax();
             if (open) {
                 var skyC = new THREE.Color((S.sky.tint != null) ? S.sky.tint : 0x8090b0), nightO = S.sky.night ? 1 : 0, LRo = _hqOpenLR(room);   // THE WHITE DAYLIGHT
-                field.hemi = { sky: _hqSkyHemiC(skyC, nightO).getHex(), ground: _hqOpenHemiG(room), intensity: nightO ? LRo.nightHemi : LRo.dayHemi };
+                field.hemi = { sky: (S.sky.light != null) ? S.sky.light : _hqSkyHemiC(skyC, nightO).getHex(), ground: _hqOpenHemiG(room), intensity: nightO ? LRo.nightHemi : LRo.dayHemi };
                 field.sun = { color: nightO ? 0xaabfe0 : 0xfff1d6, intensity: nightO ? LRo.nightSun : LRo.daySun, dir: [0.45, 1, 0.3] };
+                if (S.sky.light != null && S.rig) { if (S.rig.color != null) field.sun.color = S.rig.color; if (S.rig.intensity != null) field.sun.intensity = +S.rig.intensity; }
                 /* THE WORLD CLOCK (OPEN_WORLD_PLAN Phase 3): a fight starts at the hour the room was at — a clocked room's rig is the
                    held hour's (the sun or the moon as the key, the hemisphere between the day and night rows); a locked room keeps its own */
                 var CV = null; try { CV = _hqClockVals(room, R.roomId, _hqClockHourNow()); } catch (e) { CV = null; }
@@ -128597,7 +128791,7 @@ const ThreeRenderer = (function () {
         var skyC = new THREE.Color((sky.tint != null) ? sky.tint : 0x8090b0);
         return {
             fogC: new THREE.Color((sky.fog && sky.fog.color != null) ? sky.fog.color : 0x0d0e12), fogD: ((sky.fog && sky.fog.density > 0) ? sky.fog.density : 0.00005 * U) / U,
-            hemiC: _hqSkyHemiC(skyC, night ? 1 : 0), hemiI: night ? LRo.nightHemi : LRo.dayHemi,
+            hemiC: (sky.light != null) ? new THREE.Color(sky.light) : _hqSkyHemiC(skyC, night ? 1 : 0) /* `sky.light`: a drowned room's own water light */, hemiI: night ? LRo.nightHemi : LRo.dayHemi,
             keyC: new THREE.Color(rig.color != null ? rig.color : (night ? 0xaabfe0 : 0xfff1d6)), keyI: (rig.intensity != null) ? +rig.intensity : (night ? LRo.nightSun : LRo.daySun),
             tint: new THREE.Color((sky.tint != null) ? sky.tint : 0x000000), night: night,
             env: { tint: sky.tint, tintAmt: (sky.tint != null && sky.tintAmt != null) ? sky.tintAmt : 0, stars: (sky.stars != null) ? sky.stars : 1, nebula: (sky.nebula != null) ? sky.nebula : 1,
@@ -129572,7 +129766,7 @@ const ThreeRenderer = (function () {
             /* THE KEY LIGHT (2026-09-20): the numbers are HQ_LIGHT_RULES.open — a night room keeps a real MOON key
                (the user: "I have to turn the brightness all the way up in some places that are dark") */
             var LRo = _hqOpenLR(room);   // THE WHITE DAYLIGHT: a white-floored room's sky light × HQ_LIGHT_RULES.whiteDay
-            _hq.hemiLight = new THREE.HemisphereLight(_hqSkyHemiC(skyC, nightO), _hqOpenHemiG(room), nightO ? LRo.nightHemi : LRo.dayHemi); sc.add(_hq.hemiLight);   // (THE STAGE blends it at a crossing)
+            _hq.hemiLight = new THREE.HemisphereLight((S.sky.light != null) ? new THREE.Color(S.sky.light) : _hqSkyHemiC(skyC, nightO), _hqOpenHemiG(room), nightO ? LRo.nightHemi : LRo.dayHemi); sc.add(_hq.hemiLight);   // (THE STAGE blends it at a crossing)
             var sun = new THREE.DirectionalLight(nightO ? 0xaabfe0 : 0xfff1d6, nightO ? LRo.nightSun : LRo.daySun); sun.position.set(0.45, 1, 0.3).multiplyScalar(1000); sc.add(sun); _hq.keyLight = sun;
             var ofill = new THREE.DirectionalLight(_hqLightRules().fillColor, _hqLightRules().fill); ofill.position.set(-0.55, 0.45, -0.4).multiplyScalar(1000); sc.add(ofill); _hq.fillLight = ofill;   // the cool fill from behind: no black side on a face
             _hqOpenRoomLamps(room, sc);   // the lamp masts (a stage neighbour hangs them in its part)
@@ -133410,7 +133604,7 @@ const ThreeRenderer = (function () {
         pipeBook: function (cmd) { return _pbStats(cmd); },
         pipeBookWarm: function (onStep) { return _pbMatchWarm(onStep); },
         oneWrite: function () { return { calls: _ewOneWrite.calls, saved: _ewOneWrite.saved }; },
-        uboStats: function () { var U = _ewUbo; return { on: !!U, slabs: U ? U.slabs.length : 0, live: U ? U.live : 0, made: U ? U.made : 0, reuse: U ? U.reuse : 0, raw: U ? U.raw : 0, upd: U ? U.upd : 0, same: U ? U.same : 0, writes: U ? U.writes : 0, kb: U ? Math.round(U.bytes / 1024) : 0, flushes: U ? U.flushes : 0, gq: { wb: _ewGq.wb, kb: Math.round(_ewGq.kb), sub: _ewGq.sub, cb: _ewGq.cb }, stretch: [_ewGq.str, _ewGq.strW], hidKept: _ewBun.hidKept | 0, recs: _ewBun.recs | 0, marked: _ewBun.marked.length }; },
+        uboStats: function () { var U = _ewUbo; return { on: !!U, rec: [_ewRo.set ? _ewRo.set.size : 0, _ewRo.gone, _ewRo.laps], slabs: U ? U.slabs.length : 0, live: U ? U.live : 0, made: U ? U.made : 0, reuse: U ? U.reuse : 0, raw: U ? U.raw : 0, upd: U ? U.upd : 0, same: U ? U.same : 0, writes: U ? U.writes : 0, kb: U ? Math.round(U.bytes / 1024) : 0, flushes: U ? U.flushes : 0, gq: { wb: _ewGq.wb, kb: Math.round(_ewGq.kb), sub: _ewGq.sub, cb: _ewGq.cb }, stretch: [_ewGq.str, _ewGq.strW], hidKept: _ewBun.hidKept | 0, recs: _ewBun.recs | 0, marked: _ewBun.marked.length }; },
         /* THE FRONT DESK for the other files (three-post.js: the mask reads what joined, never the room) */
         desk: { queue: function () { return _ewDeskQueue(); }, take: function (Q) { return _ewDeskTake(Q); } },
         perfLens: {

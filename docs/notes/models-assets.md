@@ -3306,3 +3306,19 @@ The whole pack is on R2 `dirtymondo` `project-files/asset-packs/other/moltenmaps
 - Four Meshy models used whole: `cliff_face`, `cliff_stack`, `ice_ridge`, `treasure_heap`, R2 `Assets/world/props/meshy/cove/`. About 234 credits in all (6 concepts + 6 models).
 - `find-unoptimized.js --fix` with the npm tools missing writes every file into OPTIMIZE_KEPT.json as "under 5 % gain": check that the log says KTX2 and not "missing tools" before committing.
 - `playtest_city.js` with `EW_LOCAL_GLB=<folder>` answers a model by its file name from a folder: see a new GLB in the game before it is uploaded.
+
+## THE VATICAN'S SIX MODELS (2026-12-24, the Vatican rebuild)
+Made through the Meshy API (concept picture, then image-to-3d), 234 credits in all. Files `Assets/world/props/meshy/vatican/`, KTX2 copies in Assets/opt (~1 MB each), catalogue rows after `vat_resurrection`:
+`vat_baldachin` (19 m, twisted bronze posts), `vat_saint_keys` / `vat_saint_sword` / `vat_saint_cross` (3.6 m, white stone), `vat_crest` (3.6 m, the crossed keys), `vat_great_bell` (2.6 m).
+Placed by `docs/areas/afterlife/districts/B.js` + `S.js`. Raw models, concepts, scripts: project files `vatican-rebuild/meshy/`.
+
+## THE D.U.M.B.'S MESHY PIECES (2026-12-24)
+
+`python3 -I bake-dumb-models.py <raw models dir> <out dir>` seats and scales the nine Meshy models, thins them and writes eight `dumb_*` GLBs (R2 `Assets/world/props/meshy/dumb/`, catalogue group
+`Meshy props · The D.U.M.B.`). The detector is two Meshy pieces put together: a wheel each end and 16 chamber panels round a 21 m body. The vat's glass gets its own see-through material. Where they
+stand: areas-complexes.md "THE D.U.M.B. REBUILT".
+
+## THE DEEP'S SIX MODELS (2026-12-24, the Atlantis rebuild)
+Made through the Meshy API (concept picture, then image-to-3d), 144 credits in all. Files `Assets/world/props/meshy/deep/`, KTX2 copies in Assets/opt: `deep_statue` (25 m, the nameless king),
+`deep_whale_bones`, `deep_chimney` (the Trench's vent), `deep_reef_dome` + `deep_reef_shelf` (coral heads), `deep_station_pod`. Placed by `docs/areas/deep/open-floor.js`.
+The room prop `kelp` is the ocean pack's `SeaWeed.fbx`, nearly black: the tall kelp wears a row `tint: [6, 2.7, 2.2]` (a gain), the file is untouched.

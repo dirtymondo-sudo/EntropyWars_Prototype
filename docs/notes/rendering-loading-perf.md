@@ -6628,6 +6628,23 @@ Atlantis, so the 20 s went to other parties' looks and the effects EVERY match u
 matches of other parties on that map); with nothing learned 32 -> 33, 48 -> 30, 61 -> 50. What is left are looks the shipped list ties to ten units at once.
 **The gathering tool** now writes every map a row was met on and everybody whose turn (or death) brought it on (`s`), which names those.
 
+## WHAT LEFT THE SCENE LEAVES THE LIST (2026-12-24, master plan job 03, his rows 556-580)
+**The rows.** One Atlantis match, rows to 588, 32 minutes: 55 FPS at its start, 40-49 from minute 21, and freezes with NO work in them (JS 12-22 ms, no pipeline, no
+upload, `hb` as long as the gap = the page's own thread silent): 141 ms at 8 minutes, 218-257 at 17, 424-442 at 21, 103-354 after. Textures, objects and
+lights flat; `gq.slab` (THE VALUES IN ONE BUFFER, 4,096 slots each) 1 -> 9. Silent and growing with play = garbage collection over a pile.
+**The pile.** three r186 `RenderObjects._renderObjects` is a strong Set: a draw record per object x material x pass, holding the object, its node state
+and its value slots, let go only on a 'dispose' event of the object, its material or its geometry. Effects share those and are only removed.
+Cloud, his party, 200 s: 829 records made since the start still held, 399 of them for objects in no scene (ribbons, aim ghosts, effect meshes).
+**The fix** (three-renderer.js `_ewRoSetup`, `_ewRoSweep`, called where the value slots are freed): `RenderObjects.get` stamps the record; 10-80 records a frame
+are looked at, round and round the set; one first drawn in a fight, whose object hangs in no scene and that no pass asked for in 20 s, is disposed
+the way three does it. Pieces in a recorded group and everything first drawn on a walk are left alone. Off: `window.EW_KEEP_DRAW_RECORDS`.
+**Read:** `ThreeRenderer.uboStats().rec` = [records, let go, laps]; beacon `ro` = [records, let go, laps, value slots in use]; watch it stay level over a
+match, and the silent gaps (`hb` = `worst`, `wj` small) stop growing.
+**Check (cloud, one page):** the old way for 150 s of play, then the switch: records 941 -> 764 (182 let go), in no scene 184 -> 1, value slots 1,152 -> 966,
+the page's memory after a forced collection 261.8 -> 256.8 MB, about 28 KB a record. His 9 slabs are some 30,000 slots, one a record: several hundred MB
+by that measure (an estimate, NOT measured on his PC). Drawn for real (Atlantis, WebGPU in software): 18 let go while it
+played, 0 graphics errors, nothing missing from the picture.
+
 ## ONLY WHERE THE GROUND MOVED (2026-12-24, master plan job 03, his Atlantis match rows 519-536)
 **The rows.** 42-54 FPS, JS 12-18 ms, draws 83-185, 14-46 gaps over 50 ms a minute, worst 93-295 ms. By class: (A) a spell dents the ground, 110-295 ms;
 (B) held outside our code with the page's thread free (`hb` 17-50), 160-270 ms, some with 1-7 new pipelines, some with none: STILL OPEN; (C) 'mask:
@@ -6647,3 +6664,24 @@ touch, in the same order (same bits). The paint's triangle list stays one list: 
 one name; only then is it in the key now. Off: `window.EW_CT_EVERY_TURN`.
 **C, the animals** (`_mkAnimalOut`): one measured in 100 ms. Suspected from his rows, never caught in the cloud's profile. Off: `window.EW_MASK_MEASURE_ALL`.
 **For B:** beacon dips `wd` = the counters of the picture inside the worst gap alone (`d` sums the whole dip), `wn` = names of pipelines made in it.
+
+## THE SOFT GROUND EDGE (2026-12-24, the roads thread; mondo picked "Build all of it")
+- Where two NATURAL grounds meet (grass, dirt, sand, snow, ice, rock) the line between them wanders through up to 2.7 m instead of following the squares. Laid and built grounds (asphalt, paving, tiles, brick, planks,
+  `calm_sandstone`) keep their straight line. Every outdoor room, no data: three-renderer.js `_hqSoftKey` / `_HQ_SOFT_RE` / `_HQ_HARD_RE` say which sheet is which, `_hqSoftShares` spreads the shares over the ground's own
+  corners once, at the build; GLSL in `_hqTerrainMat`, TSL in `_ewNodeTerrain`. No new mesh, picture or draw. Fights, walking and the paint data are untouched. Off: `EW_NO_SOFT_EDGE = true` before entering.
+- A new natural sheet whose name is not in `_HQ_SOFT_RE` keeps a hard line: add its word there.
+
+## WHOSE BODY (2026-12-24, master plan job 03, THE PIPELINE BOOK's third list)
+**What was still made in play.** Replayed against three recorded matches, the live list (THE SUREST FIRST) still missed 97 of the 191 looks needed
+(card budget 129, two matches remembered). Most were looks drawn on a unit's own body (its shell, its tint, its ghost: each bone count and
+set of clothes makes its own), filed under the ten units that stood there or under whose turn it was.
+**The rule** (three-renderer.js `_pbOwner`, `_pbOwn`, `_pbOdds`): a look asked for by an object under a unit's group carries that unit (`.b`, in the
+shipped list and in the browser's own): one of them here = .9, nobody here = only how often it is met at all. (Tried and
+dropped: no "other map" discount for looks that read no light or fog of the room; 35 missed instead of 31.)
+**The list** is gathered with `_PB_GATHER` on, which also notes the second, third... owner of a shared look (three hands them the kept pipeline).
+**Traps of the gather:** the CDN hands its models only to `localhost:3000`: a whole gather from port 3001 had no 3D body in it and looked
+fine (210 rows, 0 skinned); the tool now stops by unit 5 when it has met none. A match page with bodies takes ~5 GB while it loads: two at a time, and only
+one LOADING at a time.
+**Result (replay of three recorded matches, 191 looks needed in play, budget 129):** missed 97 -> 31 with two matches remembered, 113 -> 27 on a first
+visit. The list: 759 rows, 8.4 MB. NOT measured on his PC: read `bk` ([6th] made in play, 72-93 before).
+One match in cloud Firefox, a new browser, old list against new: ready when asked 100 of 150 -> 146 of 153, made in play 6 -> 1, 0 failed.

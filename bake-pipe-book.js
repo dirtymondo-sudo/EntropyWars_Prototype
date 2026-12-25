@@ -9,7 +9,7 @@
 //        real VS CPU boards (Firefox WebGPU), ten units a match, another map each: every unit fires each of its spells and its
 //        basic attack through the real engine calls, the camera goes round, units fade and die. One <n>.book.json a match; one
 //        already there is skipped and one whose page died goes on at its unit, so run it again until all are there. Needs `npm start`. About 3 minutes a match; two shards fit 4 cores.
-//   node bake-pipe-book.js --pack <dir> [<dir> …] --out pipe_book.json
+//   node bake-pipe-book.js --pack <dir> [<dir> …] --out pipe_book.json [--with <the list before>]
 //        joins them: every map a pipeline was met on, everybody whose turn brought it on (s), in how many matches (n).
 //   then: node sync-zip.js --put pipe_book.json Assets/data/pipe_book.json     (the game re-reads it, no ?v= token)
 //
@@ -23,7 +23,7 @@ const say = (...a) => { if (process.env.LIVE) console.log('  ', new Date().toISO
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 /* ───────── pack ───────── */
-function pack(dirs, out) {
+function pack(dirs, out, older) {
   const J = { v: 1, codes: {}, pipes: {} }; let files = 0;
   for (const dir of dirs) for (const f of fs.readdirSync(dir).filter(x => /\.book\.json$/.test(x)).sort()) {
     const B = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')); files++;
@@ -31,13 +31,19 @@ function pack(dirs, out) {
     for (const k in B.pipes) {
       const e = B.pipes[k], h = J.pipes[k];
       J.codes[e.d.v.module] = B.codes[e.d.v.module]; if (e.d.f) J.codes[e.d.f.module] = B.codes[e.d.f.module];
-      if (!h) { J.pipes[k] = { d: e.d, m: e.m, u: e.u, s: e.s || [], n: 1 }; continue; }
+      if (!h) { J.pipes[k] = { d: e.d, m: e.m, u: e.u, s: e.s || [], b: e.b, n: 1 }; continue; }
       if (h.m !== '*') { h.m = e.m === '*' ? '*' : [...new Set([...(h.m || []), ...(e.m || [])])]; }   // every map it was met on: a map's fog and light make its own version of an effect
       if (e.u) h.u = h.u ? h.u.filter(r => e.u.includes(r)) : e.u;
       h.s = [...new Set([...h.s, ...(e.s || [])])];   // everybody whose turn brought it on
+      if (e.b) h.b = [...new Set([...(h.b || []), ...e.b])];   // the units on whose own body it was drawn
       h.n++;
     }
     console.log(f, Object.keys(B.pipes).length, 'pipelines,', Object.keys(J.pipes).length - had, 'new');
+  }
+  if (older) {   // what the last list knew and no match here met (another unit on another map): kept with its own words, no casters (.s) known
+    const O = JSON.parse(fs.readFileSync(older, 'utf8')); let kept = 0;
+    for (const k in O.pipes) if (!J.pipes[k]) { const e = O.pipes[k]; J.pipes[k] = e; J.codes[e.d.v.module] = O.codes[e.d.v.module]; if (e.d.f) J.codes[e.d.f.module] = O.codes[e.d.f.module]; kept++; }
+    console.log(older, kept, 'more kept from it');
   }
   fs.writeFileSync(out, JSON.stringify(J));
   const P = Object.values(J.pipes);
@@ -120,7 +126,9 @@ async function gather(dir) {
       say('card'); await page.waitForFunction(() => !window._ewBattleCard, null, { timeout: 150000 });
       await page.evaluate(() => { GAME.state.controllers = { 1: 'local', 2: 'local' }; });
       say('fight'); const tally = {}; let yaw = 0;
-      const keep = async next => { const B = await page.evaluate(() => ThreeRenderer.pipeBook('export')); if (P1) { for (const c in P1.B.codes) if (!B.codes[c]) B.codes[c] = P1.B.codes[c]; for (const k in P1.B.pipes) if (!B.pipes[k]) B.pipes[k] = P1.B.pipes[k]; } fs.writeFileSync(part, JSON.stringify({ next, B })); return B; };
+      const keep = async next => { const B = await page.evaluate(() => ThreeRenderer.pipeBook('export')); if (P1) { for (const c in P1.B.codes) if (!B.codes[c]) B.codes[c] = P1.B.codes[c]; for (const k in P1.B.pipes) if (!B.pipes[k]) B.pipes[k] = P1.B.pipes[k]; } 
+        if (next >= 5 && !Object.values(B.codes).some(c => /skinIndex/.test(c))) throw new Error('no 3D bodies on this page: the CDN hands its models only to localhost:3000 (12-24: a whole gather on another port knew no body at all)');
+        fs.writeFileSync(part, JSON.stringify({ next, B })); return B; };
       for (let u = P1 ? P1.next : 0; u < 12; u++) { if (u) await keep(u); for (let s = 0; s < 14; s++) {
         const r = await page.evaluate(FIRE, [u, s]); if (r === 'end') { u = 99; break; } if (r === 'next') break;
         say(u, s, r); const w = r.split(' ')[0]; tally[w] = (tally[w] | 0) + 1; if (w === 'threw' || w === 'refused') got.bad = (got.bad || '') + ' ' + r;
@@ -137,5 +145,5 @@ async function gather(dir) {
   await Promise.race([b.close(), sleep(5000)]); process.exit(0);
 }
 if (args[0] === '--gather') gather(args[1]).catch(e => { console.error(e); process.exit(1); });
-else if (args[0] === '--pack') pack(args.slice(1).filter((x, i, L) => x !== '--out' && L[i - 1] !== '--out'), arg('--out', 'pipe_book.json'));
+else if (args[0] === '--pack') pack(args.slice(1).filter((x, i, L) => !/^--(out|with)$/.test(x) && !/^--(out|with)$/.test(L[i - 1] || '')), arg('--out', 'pipe_book.json'), arg('--with', ''));
 else console.log(fs.readFileSync(__filename, 'utf8').split('\n').filter(l => /^\/\//.test(l)).join('\n'));
