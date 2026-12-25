@@ -271,6 +271,14 @@
   "size": 254488,
   "why": "optimizer kept the original (under 5 % gain)"
  },
+ "Assets/world/landmarks/agartha/agartha_pvp_cave.glb": {
+  "size": 2556096,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/landmarks/agartha/agartha_pvp_city.glb": {
+  "size": 8609308,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
  "Assets/world/landmarks/leyline/ley_beam.glb": {
   "size": 5656,
   "why": "optimizer kept the original (under 5 % gain)"
