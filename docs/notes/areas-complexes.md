@@ -16841,6 +16841,17 @@ The whole Ley Line of the approved height plan stands now (the pilot's west half
 - Checked 12-24: every named place reached from the door (23 spots), find-softlocks.js 0 traps and 0 crevices, 3 doors clear, find-doors.js 0 closed, fights with the move squares showing in the ring, at the watch tower, on the Flat and under the West Mouth's gate;
   cloud WebGPU 47.9 FPS (46.0 before), pictures 149 -> 194 MB. NOT checked: his PC, an online guest's view.
 
+## TENOCHTITLAN, THE PVP MAP (2026-12-25, the first STANDARD map of the PvP remake; mondo picked "Yes, build it" on the mock-up)
+- Room `pvp_tenochtitlan` (48 x 58 squares), map id `prebuilt_technoticlan_13x13_delta`; it takes the site's old 9 x 9 / 11 x 11 out of 5v5. The 10 / 12 (Clash, Gauntlet) are untouched.
+- `docs/areas/pvp/tenochtitlan.js`, written by `node bake-pvp-map.js docs/areas/pvp/tenochtitlan.js`. It is not a cut (a raw 13 lands on the temple stairs): the map file lays the WHOLE room
+  (`whole(src, sb)`, a new key of the tool: no cut, no turning, x / z / pad / half / drop / edit are not read; the tool adds the seats and judges the board as for any other).
+- **THE BOARD** is the letter plan at the file's top (`#` altar of two squares, `E` eagle, `w` pool, `1` / `2` levels): the Sun Stone's dais one level up in the middle, two stepped painted platforms in the free
+  corners, six altars, four eagles, four pools. 18 steps to the enemy, 7 to the middle. Change a letter AND its half turn.
+- **ROUND IT**: the Great Temple north (its stair comes down to the board), skull rack, obelisk and ball court east, market, canal and star tower west, the causeway and garden islets south, Babel and the mountains far off
+  (the story room's own `HQ_VISTAS` through `room.of`).
+- **What bit.** A white floor sheet (`terrain.floor: 'marble_light'`) wears three quarters of the daylight (`whiteDay`): the floor is `desert` and the marble is painted. A pool's water must stop 0.3 m short of its
+  squares or it wets the next one and the board reads uneven. Judge the colours with fog of war off. Plan + pictures: `/mnt/project-files/pvp-tenochtitlan/`.
+
 ## TENOCHTITLAN, THE PAINTED CITY (2026-12-24, the Ley Line / Babel / Tenochtitlan rebuild, step 2; mondo picked "Yes, build Tenochtitlan")
 - His word on the look: "techoticlan is a typo, not meant to be techno": the real Aztec city. Paint (red, turquoise, ochre, cream), fire the only light; never neon, a screen, a gear or a machine. Ids keep the
   old spelling. Mock-up, plan and the Meshy scripts: `/mnt/project-files/leyline-babel-rebuild/`. Step 3 (the Line) waits his look at this one.
@@ -17190,7 +17201,7 @@ mondo: "Disaster City is the most developed, but even it could use some polish w
   E: a road case, a wheeled bin) and half the barrels / crates between them change; E's second drinks machine on a front is a phone, a news rack or the other machine.
 - **THE YARD LAMPS:** the generator set a lamp a quarter of the way into each yard (one stood in a fountain, one behind the goal posts, twelve in lawns). Each goes to the edge of the nearest walk, its arm over the walk (`nx, nz` point AWAY from the arm).
 - **THE ROADS:** Stadium Drive (z 315) runs on to the avenue (it stopped at a pavement 14 m short); the coast road turns its corner whole (strips of pavement, a lamp and a pole stood in it); no asphalt stub behind the taxi rank's kerb.
-- **THE THREE IDEAS** (mondo 12-25, "All three"): THE FREIGHT TRAIN in Industrial's rail yard (`TRAIN`: `freight_loco`, `freight_boxcar`, `freight_boxcar_green` on `rail_section` at span 7.05, the subway car on a siding of its own); THE MOVIE SCREEN `movie_screen` in Entertainment's backstage yard (projector + nine chairs before it); THE BUS LOOP west of the Bus stop court (paint + a `gen.streets` row off the west road, bus + shelter at the court's kerb). Models: Meshy t2.5, `Assets/world/props/meshy/neighborhoods/`; the green box car = the red one recoloured.
+- **THE THREE IDEAS** (mondo 12-25, "All three"): THE FREIGHT TRAIN in Industrial's rail yard (`TRAIN`: `freight_loco`, `freight_boxcar`, `freight_boxcar_green` on `rail_section` at span 7.05, the subway car on a siding of its own); THE MOVIE SCREEN `movie_screen` in Entertainment's backstage yard (projector + nine chairs before it); THE BUS LOOP west of the Bus stop court (paint + a `gen.streets` row off the west road, bus + shelter at the court's kerb). Models: Meshy t2.5, `Assets/world/props/meshy/neighborhoods/`; the green box car = the red one recoloured. The city's chunk files (`?chunks=1`) were baked again after it and the jazz club (12-25).
 - **THE STADIUM'S TEAM BENCHES** looked into the stands: they look at the pitch. THE PLACED STREET's `ON` now has R, I, S, E too.
 - **SOUTHSIDE'S SCRUB** (`districts/R.js` weeds): a leafy and a dead bush a clump; it was two dark boxes of the leaf sheet. The foliage kit's `rf_plant_7 / 8 / 9` read WHITE in the city's daylight: not on a lawn.
 ## THE WOODS, THE PLACEMENT PASS — what stands where (2026-12-25, mondo: "even it could use some polish with the specific placement of stuff"; section 7 of the area rebuild brief)
