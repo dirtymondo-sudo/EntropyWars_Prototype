@@ -16841,6 +16841,16 @@ The whole Ley Line of the approved height plan stands now (the pilot's west half
 - Checked 12-24: every named place reached from the door (23 spots), find-softlocks.js 0 traps and 0 crevices, 3 doors clear, find-doors.js 0 closed, fights with the move squares showing in the ring, at the watch tower, on the Flat and under the West Mouth's gate;
   cloud WebGPU 47.9 FPS (46.0 before), pictures 149 -> 194 MB. NOT checked: his PC, an online guest's view.
 
+## THE NORTH POLE, THE PVP MAP (2026-12-25, mondo picked "Yes, put it live" on the mock-up)
+- Room `pvp_north_pole` (58 x 58 squares), map id `prebuilt_northpole_13x13_delta`; it takes the site's old 9 x 9 / 11 x 11 out of 5v5. Written by `node bake-pvp-map.js docs/areas/pvp/north_pole.js`, laid
+  whole (`whole`), not cut: the story square is 9 squares wide between its houses, too tight for corner starts.
+- **THE BOARD** is the letter plan at the file's top (`F` snow fort, `T` Christmas tree, `S` sleigh, `G` sacks, `M` snowman, `W` logs). 20 steps to the enemy, 8 to the middle. The middle is a round skating rink; a
+  bowed snow fort guards each corner; the two free corners climb sled hills. Change a letter AND its half turn.
+- **ROUND IT**: the rebuilt village's own houses, Workshop, Pole, lamps and string lights (lifted from the story room), each at its own angle; a frozen stream in an S and a lake, firs, ice cliffs, peaks, the World Tree.
+- **What bit.** (1) A solid square wears the room's `cliff` sheet, and a `rocks_1..5` sheet there makes the engine stand boulders on it: `calm_glacier` instead. (2) The floor sheet `ice` PLAYS as ice (units slide,
+  fire melts it): `terrain.plays: 'marble_light'` keeps the look and plays it as snow, as the old board did. (3) Curved snow and ice are `sweep` ribbons; an open end of one looks torn, so it runs out in a heap (`dome`).
+  (4) A white floor needs `shell.openLight` (1.7 here). Plan, pictures and tools: `/mnt/project-files/pvp-north-pole/`.
+
 ## TENOCHTITLAN, THE PVP MAP (2026-12-25, the first STANDARD map of the PvP remake; mondo picked "Yes, build it" on the mock-up)
 - Room `pvp_tenochtitlan` (48 x 58 squares), map id `prebuilt_technoticlan_13x13_delta`; it takes the site's old 9 x 9 / 11 x 11 out of 5v5. The 10 / 12 (Clash, Gauntlet) are untouched.
 - `docs/areas/pvp/tenochtitlan.js`, written by `node bake-pvp-map.js docs/areas/pvp/tenochtitlan.js`. It is not a cut (a raw 13 lands on the temple stairs): the map file lays the WHOLE room
