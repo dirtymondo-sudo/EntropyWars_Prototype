@@ -16810,6 +16810,20 @@ The same room id, `site_prebuilt_hell_plots`; no floor, flight, bridge or way ou
 - **THE HORIZON**: data.js `HQ_VISTAS.weenies` `babel_tower_far` at world plot 33, 30.5, within 1,500 m, `hubs: ['desert', 'ley']` (new word: only these zones see it). It stands at the end of the Ley Line.
 - Residents, finds, doors and links as before; the old square tower, its ziggurat stairs and the old houses' places are gone from T.js.
 
+## ATLANTIS, THE PVP MAP (2026-12-25, a STANDARD map; mondo picked "Yes, build it like this" on the plan + mock-up)
+- Room `pvp_atlantis`, map id `prebuilt_atlantis_13x13_delta`; it takes the site's old 9 x 9 / 11 x 11 out of 5v5. Written by `node bake-pvp-map.js docs/areas/pvp/atlantis.js`: the rebuilt
+  ring city cut whole round the Agora (`half: null`, 24 squares of city round the board: temple, palace, rings, canals, causeways), the round island's own floor laid new.
+- **THE BOARD** is the letter plan at the file's top (`R` ruined porch, `P` roofed porch, `D` dolphins, `U` broken columns, `B` crystal, `m` the little moat, 1 / 2 the Speakers' Steps). 18 steps to the
+  enemy, 7 to the middle. The middle is the round shell mosaic in a moat one level down with four causeways; the two free corners climb the steps. Change a letter AND its half turn.
+- **ROUND EVERYWHERE** (mondo hates boxy boards): every square of the island is a `slope.cells.low` square, so the ground is drawn at the room's floor while walking and fighting read the true heights, and
+  the floor, moat, steps, quay and the canal's far bank are all circles and arcs in code. A curve must clear the middle of every open square.
+- **THE STONE** is Atlantis' own: write the raw key `calm_paving`, the zone look turns it into the zone's paving (an `hz:` key does not resolve in the paint).
+- **What bit.** (1) `_hqSeaRoof` (the sea's surface) covered the board: it was drawn from both sides and a fight's camera flies above it. It is drawn from BELOW only now (every drowned room), and this
+  room's sea stands at 70 m. (2) The story's far whale (240 m) swam through a room this small: `sky.landmarks = []`, a small `ocean_whale` instead. (3) An animal prop with `statue` still swims in circles
+  unless `swim: false`. (4) The south gate's lintel and towers hid team 1's corner: only its columns stand.
+- Checked in the cloud: fair, no soft locks, computer against computer into round 3, two browsers online 5v5 (same board), Firefox WebGPU pictures. NOT checked: his PC's frame rate.
+  A probe must wait for `hqArenaOf(id).ready` before it forces `startMatch`, else the fight starts on the bare default board (the game itself waits). Files: `/mnt/project-files/pvp-atlantis/`.
+
 ## AGARTHA, THE PVP MAP (2026-12-25, a STANDARD map; mondo picked "Yes, put it live" on the plan + the pictures)
 - Room `pvp_agartha` (54 x 54 squares), map id `prebuilt_agartha_13x13_delta`; it takes the site's old 9 x 9 / 11 x 11 out of 5v5. The 10 / 12 (Clash, Gauntlet) are untouched.
 - Not a cut: the story city has no level ground of 13 x 13 by its lake. The same tool draws the city, the lake and the cavern again round A ROUND PLAZA IN THE LAKE (radius 10.2 squares, the board inside it). In this order:
@@ -16865,6 +16879,29 @@ The whole Ley Line of the approved height plan stands now (the pilot's west half
   **Black boulders on the solid squares**: the board grows loose rock on `rocks_1..5`, and hz_stone_08 plays as `rocks_5`; `terrain.playsRock: 'rock_wall_1'` (new, any room; data.js hqFieldTerrainInfo, beside
   `terrain.plays`) names what a solid square plays as. The drawn cliff does not change.
 - Plan + pictures: `/mnt/project-files/pvp-hollow-earth/`.
+## VATICAN CITY, THE PVP MAP (2026-12-25, a LANE map of the PvP remake: a team at each end of the Basilica's nave)
+- Room `pvp_vatican` (49 x 65 squares, `oddField`), map id `prebuilt_vatican_13x13_delta`; it takes the site's old 9 x 9 / 11 x 11 out of 5v5. The 10 / 12 (Clash, Gauntlet) are untouched.
+- `docs/areas/pvp/vatican.js`, written by `node bake-pvp-map.js docs/areas/pvp/vatican.js`. Laid whole (`whole`), not cut: the story Basilica is closed and an even number of squares wide. It is built with the
+  rebuilt Vatican's own kit (`docs/areas/afterlife/vatican-kit.js`), columns, pews, saints, canopy and bronze.
+- **THE BOARD** is the letter plan at the file's top (`P` column, `W` pews, `S` saint, `F` font, `C` confessional, `1` / `2` the singers' tribunes). 10 steps to the enemy, 4 to the middle. Change a letter AND its half turn.
+- **ROUND IT**: four round chapels a side, the choir, the triumphal arch, the altar under its canopy and the half dome north; the bowed front with the bronze doors south, the Square with obelisk and colonnade beyond.
+- **What bit.** The kit's `wht` (`calm_marble`) is a DARK tile sheet: a big floor of it reads as the generic grey stone, so the floor is `smo`. Arch rows never fade for the camera (only `roof: true` parts go), so every
+  wall beside the board is cut at 6.2 m, the tall arch stands four squares behind the north team, and the front has no gable (it stood in the south team's camera). Floor layers need 0.025 m between them or they flicker.
+- Plan, mock-up and tools: `/mnt/project-files/pvp-vatican/`.
+
+## GIZA, THE PVP MAP (2026-12-25, STANDARD 13 x 13, corner starts; mondo picked "Yes, build it like this" on the mock-up)
+- Room `pvp_giza` (72 x 72 squares), map id `prebuilt_giza_13x13_delta`; it takes the site's old 9 x 9 / 11 x 11 out of 5v5. `docs/areas/pvp/giza.js`, laid whole
+  (`whole`), written by `node bake-pvp-map.js docs/areas/pvp/giza.js`. The story room `site_prebuilt_area51_ow_giza` is only read (its pyramids' rows, look, sky, vistas).
+- **THE BOARD** is the letter plan at the file's top: the round sun court (middle, flat), four obelisks (`O`), columns, two pharaohs, fallen columns, casing blocks, two stepped terraces of casing
+  stone (`1` / `2`), two dig trenches one level down (`v`). 18 steps to the enemy, 7 to the middle. Change a letter AND its half turn.
+- **ROUND IT**: the Sphinx west of the board looking over the court, the Great Pyramid north-west, Khafre behind the Sphinx, Menkaure + the queens south-west, a granite hall north, the processional way
+  east, the oasis south-east, the dig camp south-west.
+- **THE STONE**: `calm_sandstone` + the desert's sand on the ground. In the desert zone a painted `bricks_1` turns into the grey `calm_flagstone` and `dirt_2` goes near black: do not paint them. An `arch`
+  part keyed `bricks_1` is the pyramids' own block sheet.
+- **What bit.** Parts marked `roof` vanish in a fight: the flag is taken off the copied pyramids or they lose their capstones. `terrain.edges.world` true, and `AT` moved west, or the horizon is green forest.
+  The trenches are the height sheet (`slope.cells`) with limestone-lined walls; `find-softlocks.js` lists them as two traps by the STORY walker's rule; a battle unit climbs out (checked in a match).
+  Plan + pictures: `/mnt/project-files/pvp-giza/`.
+
 ## BOHEMIAN GROVE, THE PVP MAP (2026-12-25, a STANDARD map of the PvP remake; mondo picked "Yes, build it" on the mock-up)
 - Room `pvp_bohemian_grove` (49 x 49 squares, `terrain.oddField`), map id `prebuilt_bohemian_grove_13x13_delta`; it takes the site's old 9 x 9 / 11 x 11 out of 5v5. The 12 (Clash, Gauntlet) is untouched.
 - `docs/areas/pvp/bohemian_grove.js`, written by `node bake-pvp-map.js docs/areas/pvp/bohemian_grove.js`; laid whole (`whole()`), like Tenochtitlan. At every bake it copies the places of the reworked Ritual Ground
@@ -16884,6 +16921,17 @@ The whole Ley Line of the approved height plan stands now (the pilot's west half
 - **What bit.** (1) A solid square wears the room's `cliff` sheet, and a `rocks_1..5` sheet there makes the engine stand boulders on it: `calm_glacier` instead. (2) The floor sheet `ice` PLAYS as ice (units slide,
   fire melts it): `terrain.plays: 'marble_light'` keeps the look and plays it as snow, as the old board did. (3) Curved snow and ice are `sweep` ribbons; an open end of one looks torn, so it runs out in a heap (`dome`).
   (4) A white floor needs `shell.openLight` (1.7 here). Plan, pictures and tools: `/mnt/project-files/pvp-north-pole/`.
+
+## HELL, THE PVP MAP (2026-12-25, a STANDARD map of the PvP remake; mondo picked "Yes, build it like this" on the plan + mock-up)
+Room `pvp_hell`, map `prebuilt_hell_13x13_delta`, file `docs/areas/pvp/hell.js` (laid `whole`; the story pit is only read; `hell-room.js` now exports its sheets `M`). 13 x 13, corner starts, 18 steps apart, 8 to the
+middle. An OVAL pit whose long axis runs corner to corner: two round lava lakes in the empty corners, a curved two-step bank over each, a round star stage in the middle with two curved lava channels.
+Behind player 1's board the horned skull stands in its lake; behind player 2's, the giant's skull under two stone faces. After a change: `node bake-pvp-map.js docs/areas/pvp/hell.js`.
+- NOTHING FOLLOWS THE BOARD'S SQUARE: in the file s runs to the skull, t to team 2's corner. The pools, banks and stage are true circles; the squares follow from their radii (`LAKE, RL, LV1, LV2, DAIS, MOAT`), so rerun the
+  tool and read its board after touching one: a radius a little off closes a square.
+- JUDGE THE LIGHT IN FIREFOX WebGPU: every lamp burns at once there. What looked right in cloud WebGL was burnt white; the lamps stand at 0.28 of that.
+- CLIFF SHEET = WHAT A SOLID SQUARE PLAYS AS: `cliff: 'hz_stone_10'` plays as loose rock and the board grew boulders on top of the pillars; `obsidian` does not.
+- A curved wall over a drawn slope needs 0.85 m of clearance (and 1.7 m at its ends), or black spikes of the ground poke through its foot.
+- A `fall` of lava alone is nearly clear in WebGPU: `pour()` lays a solid glowing curve under it. The zone's floor stains stay off the lava because the paint is 0 there.
 
 ## HEAVEN, THE PVP MAP (2026-12-25, a LANE map; mondo picked "Yes, put it in" on the plan + mock-up)
 - Room `pvp_heaven`, map id `prebuilt_heaven_13x13_delta`, file `docs/areas/pvp/heaven.js` (laid whole, `node bake-pvp-map.js docs/areas/pvp/heaven.js`). It takes Heaven's old 5v5 board's place.
