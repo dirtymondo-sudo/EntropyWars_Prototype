@@ -29,7 +29,7 @@ Where each model STANDS (which map, room, spell) is MODEL_INDEX.md; this file is
 | Meshy AI, reworked by Claude | no | 46 |
 | Claude in Blender | no | 105 |
 | Claude in code (three.js, no file) | no | 118 |
-| Built by Claude in code (a bake tool writes the file) | no (pack bark picture) | 93 |
+| Built by Claude in code (a bake tool writes the file) | no (pack bark picture) | 94 |
 | Motion capture (real actors), cut into loops by Claude | yes (motion) | 2 |
 | **UNSORTED** (no SOURCES row yet) | ? | 7 |
 
@@ -4460,6 +4460,12 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | catalogue key | file (R2 bucket path) | made by | source |
 | --- | --- | --- | --- |
 | babel_guardian | `Assets/world/landmarks/babel/babel_guardian.glb` | Meshy AI | the winged bull of Babel's gate (2026-12-24) |
+
+### THE BUG COLONY's PvP map (2026-12-25): the giant tree's root lying over the board's two free corners, built in code with bake-giant-tree.py's bark and moss (bake-bug-root.py) — Built by Claude in code (a bake tool writes the file) (1)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| bug_root_ramp | `Assets/world/nature/flora/bug_root_ramp.glb` | Built by Claude in code (a bake tool writes the file) | THE BUG COLONY's PvP map (2026-12-25): the giant tree's root lying over the board's two free corners, built in code with bake-giant-tree.py's bark and moss (bake-bug-root.py) |
 
 ### Meshy image-to-3D, cut into panels + rigged core (bake-sedan-bot.py) — Meshy AI (1)
 
