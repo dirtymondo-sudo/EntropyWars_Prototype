@@ -598,6 +598,10 @@ if (SPEC.cropBeds) { const CB = SPEC.cropBeds, bedAt = new Uint8Array(W * Dq), k
         o.x = r2(o.x + (best[0] - x) * C); o.z = r2(o.z + (best[1] - y) * C); full.add(k2(best[0], best[1])); moved++; });
     console.log('THE CROP BEDS: ' + BEDS.length + ' beds, ' + bedAt.reduce((n, v) => n + v, 0) + ' squares, ' + moved + ' pieces stepped out of them'); }
 
+/* ── THE PLACEMENT POLISH (2026-12-25): the spec's `polish` = a file of single pieces moved by hand in the room's own metres (docs/areas/estate/polish.js is the pattern), run when
+   everything stands and before the corn closes the edges ── */
+if (SPEC.polish) require('./' + SPEC.polish).run({ props, npc, F, cat: CAT, r2, sheet: (i, j, key) => { for (let b = 0; b < PR; b++) for (let a = 0; a < PR; a++) paintOut[(j * PR + b) * W * PR + i * PR + a] = pal(key || FLOOR); }, on: (x, z) => { const i = Math.floor((x - gx(0)) / C), j = Math.floor((z - gz(0)) / C); return i >= 0 && j >= 0 && i < W && j < Dq && walked(i, j); }, die: m => { console.error('bake-route: ' + m); process.exit(1); } });
+
 /* ── THE EDGE STOPPERS (2026-11-19, mondo: "there are a lot of invisible walls or places where there is just a patch of grass and it looks like I can
    walk there but I can't. Any boundaries need to have a believable obstacle"). Opt-in: the spec's `edgeStop: { key, rows, rock }` (R7.json, the
    Estate). Run last, over everything the room holds (the kit's pieces and every joined district's): each side of a walked square that meets ground

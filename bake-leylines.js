@@ -143,7 +143,7 @@ run('build');
   for (let px = 0; px < GX; px++) look('line:' + px, gx(px * N + N / 2), gz(42), 0, a => { a.box(0, 0.02, 0, N * C, 0.05, 2.4, GOLD, 0xffe08a, GL); a.box(0, 0.02, -3.2, N * C, 0.04, 0.22, GOLD, 0xffc850, GL); a.box(0, 0.02, 3.2, N * C, 0.04, 0.22, GOLD, 0xffc850, GL); });
   const fork = (id, x0, y0, y1) => { for (let y = y0; y < y1; y += 4) { const n = Math.min(4, y1 - y), hA = Hc[y * (W + 1) + x0 + 1], hB = Hc[(y + n) * (W + 1) + x0 + 1];
       if (Math.abs(hA - hB) < 0.06) look('fork:' + id + ':' + y, gx(x0 + 1), gz(y + n / 2), 0, a => a.box(0, 0.02, 0, 1.0, 0.04, n * C, GOLD, 0xffd870, GL)); } };
-  const f = A.forks; fork('g', f.gobekli[0], 24, 40); fork('a', f.anthill[0], 20, 40); fork('h', f.henge[0], 24, 40); fork('b', f.babel[0], 44, 48); fork('c', f.causeway[0], 44, 48);
+  const f = A.forks; fork('g', f.gobekli[0], 24, 40); fork('a', f.anthill[0], 20, 40); /* (Stonehenge's fork is its own file's, S.js THE LEY STRIP) */ fork('b', f.babel[0], 44, 48); fork('c', f.causeway[0], 44, 48);
   /* THE NEXUS: where the lines cross, a ring of the better gold in the paving */
   look('nexus', gx(A.nexus.x), gz(A.nexus.y), 0, a => { a.cyl(0, 0.02, 0, 3.2, 0.05, GOLD, 0xffe08a, { glow: 1.1, sides: false }); a.cyl(0, 0.03, 0, 2.5, 0.05, 'cobblestone', 0x8a8478, { sides: false }); a.cyl(0, 0.04, 0, 0.9, 0.05, GOLD, 0xfff0b0, { glow: 1.3, sides: false }); }); }
 
@@ -288,7 +288,7 @@ const STAND = [
       ] },
     { id: R_HENGE, part: 'ow_henge', label: 'STONEHENGE', sub: 'LEYLINES · THE STONES ON THE PLAIN · 9 PLOTS', letters: ['S'], list: v13('S'), lines: OLD.henge.l,
       parti: 'The stones in their ring on the open plain, the barrows round them and the avenue to the river, alone a long way from the line.',
-      spawn: { door: 'bay56', back: 2, face: 0 },
+      spawn: { door: 'bay56', back: 2, face: 352 },
       /* THE STONE PATH (route R12, One World phase 4.1, 2026-11-17): down off the plain from the South Gate's middle; written once the route's room stands */
       seams: [{ plot: 'P07-02', side: 'S', along: 6, id: 'ow_h_m30_m6', room: 'site_ow_r12', label: 'THE STONE PATH', sub: 'THE SOUTH GATE · DOWN TO CAME A LOT', desc: 'A path goes south off the plain into the woods. Came A Lot is that way.' }]
           .filter(sm => vm.runInContext('!!DOOR_HQ.rooms.' + sm.room, D)) },

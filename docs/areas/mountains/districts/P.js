@@ -113,7 +113,8 @@ const nightPane = (a, x, y, z, w, h, ew) => { const B = (px, pz, bw, bd, tint, g
 const stove = (a, x, z, top) => { a.cyl(x, 0.12, z, 0.34, 0.8, GM, 0x3a3e44, { seg: 10, gain: 1.6 }); for (const [dx, dz] of [[-0.22, -0.22], [0.22, -0.22], [-0.22, 0.22], [0.22, 0.22]]) a.box(x + dx, 0, z + dz, 0.06, 0.14, 0.06, GM, 0x3a3e44);
     a.cyl(x, 0.92, z, 0.38, 0.06, GM, 0x3a3e44, { seg: 10, gain: 1.6 }); a.cyl(x, 0.98, z, 0.1, top - 0.98, GM, 0x4a5058, { seg: 8, gain: 1.6 }); a.box(x, 0.36, z + 0.33, 0.3, 0.26, 0.04, 'marble_light', 0xff8a30, { glow: 1.5 }); };
 /* a painted board with snow on its top edge; `q.ry` turns it */
-const board = (a, words, x, y, z, w, h, fg, bg, font, q) => { a.sign(words, x, y, z, w, h, fg, bg, font, q); };
+const SG = require('../signs.js');
+const board = (a, words, x, y, z, w, h, fg, bg, font, q) => SG.put(a, words, x, y, z, w, h, { look: words === 'THE LOOKOUT' ? 'up:THE LOOKOUT' : words, x: q });
 /* THE LOG HOUSE (the Warming Hut): the zone's cabin, redrawn after the first look (the walls read black, the windows olive): painted logs with `gain`, proud log
    courses, round corner logs, a stone foot, lit panes, a stone chimney, a porch on log posts, a wood stack, drifts and icicles */
 const logHouse = (a, w, d, dr, q, ctx) => { const { WD, WD2, FLR } = ctx, h = q.h, tint = q.tint || LOG, C2 = 0x6a4c36, g = { gain: 1.7 };
@@ -222,7 +223,7 @@ exports.apply = ctx => {
       for (const s of [-1, 1]) a.box(dr.lx + s * (dr.cw / 2 + 0.08), 0, d / 2 + 0.08, 0.14, 2.3, 0.14, WD2, 0x5a4030, { gain: 1.6 }); a.box(dr.lx, 2.22, d / 2 + 0.08, dr.cw + 0.3, 0.14, 0.14, WD2, 0x5a4030, { gain: 1.6 });
       pane(a, 0, 1.2, -(d / 2 + 0.1), 0.9, 0.9, false); for (const s of [-1, 1]) pane(a, 0, 1.2, s * (w / 2 + 0.1), 0.9, 0.9, true);
       a.cyl(-w / 2 + 0.9, h, -d / 2 + 0.9, 0.12, 1.9, GM, GT, { seg: 8, roof: true }); a.cyl(-w / 2 + 0.9, h + 1.9, -d / 2 + 0.9, 0.2, 0.1, GM, GT, { seg: 8, roof: true });   // the stovepipe
-      lantern(a, dr.lx + dr.cw / 2 + 0.45, 1.6, d / 2 + 0.16); board(a, 'FISHING HUT', dr.lx, 2.42, d / 2 + 0.1, 3.0, 0.5, '#f4ecd8', '#3a2a20', 'fell'); }));
+      lantern(a, dr.lx + dr.cw / 2 + 0.45, 1.6, d / 2 + 0.16); board(a, 'FISHING HUT', dr.lx, 2.62, d / 2 + 0.85, 3.2, 0.6, '#f4ecd8', '#3a2a20', 'fell', { roof: true }); }));
 };
 
 /* THE AIR (pass 4; the tool's hook `airZones`, district S's): it snows on the pass. Hard and sideways on the Ridge, steady over the High Pass and the Tarn, thin
@@ -263,7 +264,7 @@ exports.build = ctx => { ctx0.WD2 = ctx.WD2;
             a.box(0, 5.0, s * 2.9, 0.26, 0.26, 2.0, WD2, POST, LG); lantern(a, 0, 3.6, s * 2.5); a.box(0, 3.94, s * 2.5, 0.04, 1.1, 0.04, GM, GT); }
         a.box(0, 5.3, 0, 0.5, 0.5, 10.6, WD2, POST, LG); a.box(0, 6.5, 0, 0.6, 0.5, 12.2, WD2, 0x8a2a20, { gain: 1.5 }); for (const s of [-1, 1]) a.box(0, 5.8, s * 2.2, 0.36, 0.7, 0.36, WD2, POST, LG); a.box(0, 5.8, 0, 0.36, 0.7, 0.36, WD2, POST, LG);
         a.roof('gable', 0, 7.0, 0, 13.0, 0.7, 1.6, 'ice', SNOW, { ry: 90 });
-        for (const ry of [90, 270]) board(a, 'THE PASS GATE', (ry === 90 ? 0.3 : -0.3), 4.15, 0, 5.2, 0.95, '#f4ecd8', '#3a2a20', 'fell', { ry }); }); }
+        for (const s of [-1, 1]) a.box(0, 5.0, s * 1.6, 0.05, 0.4, 0.05, GM, GT); SG.put(a, 'THE PASS GATE', 0, 3.9, 0, 5.0, 0.95, { ry: 90, both: true }); }); }
   { const q = S('P04-01', 2, 4), gx0 = r2(gx(q[0]) + 1.75), gz0 = gz(q[1] + 1); for (const s of [-1, 1]) props.push({ key: 'timber_gate', x: r2(gx0 + 2.4), z: r2(gz0 + s * 3.3), face: 0, noBlock: true }); }   // (the model pass) the gate's two leaves, swung open along the trail
   put('P04-01', 'hw_stone_3', 4, 6); dec('P04-01', 'psxg_rock_2', 5, 7); put('P04-01', 'trail_sign', 3, 6, { face: 90 }); dec('P04-01', 'railway_lantern', 4, 4);
   /* ── THE HIGH PASS (P05-01, the landmark): the great cairn on its ring, four flag poles and the flags strung to it, braziers ── */
@@ -278,7 +279,7 @@ exports.build = ctx => { ctx0.WD2 = ctx.WD2;
   { const q = S('P04-00', 5, 7); look('lookout', gx(q[0]), mz(q[1]), a => {   // THE LOOKOUT: a plank deck on the lip of the snow slope, a rail, a flag; the Pass Gate is below
         a.box(0, 0.02, 0.1, 14.2, 0.12, 3.5, FLR, 0x8c7a62, { uv: [1.75, 1.75] }); for (let x = -7; x <= 7.01; x += 2.8) { a.box(x, 0, 1.75, 0.22, 1.25, 0.22, WD2, POST, LG); a.box(x, 1.25, 1.75, 0.3, 0.06, 0.3, 'ice', SNOW); }
         for (const y of [0.55, 1.05]) { a.box(0, y, 1.75, 14.0, 0.12, 0.1, WD2, 0x6a4c36, LG); a.box(-7, y, 0.1, 0.1, 0.12, 3.3, WD2, 0x6a4c36, LG); } a.box(-7, 0, -1.55, 0.22, 1.25, 0.22, WD2, POST, LG);
-        a.box(-6.9, 0, -1.2, 0.12, 2.5, 0.12, WD2, POST, LG); board(a, 'THE LOOKOUT', -6.82, 1.9, 0.1, 2.4, 0.5, '#f4ecd8', '#3a2a20', 'fell', { ry: 90 }); }); }
+        a.box(-6.9, 0, -1.2, 0.12, 2.5, 0.12, WD2, POST, LG); SG.put(a, 'THE LOOKOUT', -6.98, 1.85, 0.1, 2.4, 0.6, { ry: 90, both: true, look: 'up:THE LOOKOUT' }); }); }
   put('P04-00', 'flag_pole', 3, 7, { face: 0 }); put('P04-00', 'weather_mast', 4, 5); put('P04-00', 'mountain_goat', 6, 5, { face: 200 });
   put('P04-00', 'brass_telescope', 4, 7, { face: 180 }); put('P04-00', 'hw_stone_2', 6, 4); dec('P04-00', 'psxg_rock_3', 5, 5);
   { const d0 = S('P05-00', 7, 5), d1 = S('P05-00', 11, 5); feat({ k: 'rail', x0: gx(d0[0]), z0: r2(gz(d0[1]) + 0.3), x1: gx(d1[0] + 1), z1: r2(gz(d1[1]) + 0.3), model: 'ranch' }); }   // the rail on the ridge trail where it looks down on the High Pass
@@ -332,7 +333,7 @@ exports.build = ctx => { ctx0.WD2 = ctx.WD2;
   { const q = S('P06-01', 2, 3); feat({ k: 'rail', x0: r2(gx(q[0]) - 0.3), z0: gz(q[1]), x1: r2(gx(q[0]) - 0.3), z1: gz(q[1] + 3), model: 'wood_fence', block: false }); }   // a snow fence on the windward side
   snowPoles('P06-01', [[4, 6, 1.5, 1.6], [2, 7, 0, -1.6], [6, 7, 1.6, 0]]);
   /* THE SLEIGH BEND: the sleigh shed in the west nook, the team's horse, hay, a second sleigh out on the snow */
-  { const q = S('P04-02', 2, 7); look('sleighshed', mx(q[0]), mz(q[1]), a => { leanTo(a, 10.5, 3.5, ctx); board(a, 'SLEIGHS', 0, 3.3, 1.72, 2.6, 0.55, '#f4ecd8', '#3a2a20', 'fell'); lantern(a, 4.6, 2.3, 1.2); }); R.ARCH[R.ARCH.length - 1].rot = 270; }
+  { const q = S('P04-02', 2, 7); look('sleighshed', mx(q[0]), mz(q[1]), a => { leanTo(a, 10.5, 3.5, ctx); board(a, 'SLEIGHS', 0, 3.45, 1.95, 3.2, 0.7, '#f4ecd8', '#3a2a20', 'fell'); lantern(a, 4.6, 2.3, 1.2); }); R.ARCH[R.ARCH.length - 1].rot = 270; }
   { const q = S('P04-02', 4, 7); look('sleightracks', mx(q[0]), mz(q[1]), a => { for (const z of [-0.55, 0.55]) { a.box(1.2, 0.015, z, 9.0, 0.02, 0.14, 'ice', 0xb4c4dc, { sides: false }); a.box(5.4, 0.015, z - 3.5, 0.14, 0.02, 7.0, 'ice', 0xb4c4dc, { sides: false }); } }); }   // (pass 5) the runners' two lines from the shed to the trail
   put('P04-02', 'sleigh', 2, 7, { face: 90 }); put('P04-02', 'hw_straw', 2, 6, { face: 0 }); dec('P04-02', 'hw_straw_2', 2, 8); put('P04-02', 'sleigh', 5, 6, { face: 30 }); put('P04-02', 'xmas_snowman', 6, 8);
   put('P04-02', 'hitching_rail', 3, 9, { face: 0 }); put('P04-02', 'reindeer', 4, 9, { face: 90 }); put('P04-02', 'reindeer', 5, 9, { face: 90 }); dec('P04-02', 'snow_sled', 4, 6); put('P04-02', 'milestone', 3, 5); dec('P04-02', 'xmas_gift', 5, 7); dec('P04-02', 'money_sacks', 4, 6); lampPost('P04-02', 4, 5, 0); native('P04-02', 'yeti', 5, 8, 300);
@@ -340,7 +341,7 @@ exports.build = ctx => { ctx0.WD2 = ctx.WD2;
   put('P05-02', 'canvas_tent', 9, 4, { face: 200 }); put('P05-02', 'drying_fish', 10, 4, { face: 90 }); put('P05-02', 'fishing_rod', 8, 3, { face: 300 }); put('P05-02', 'fishing_rod', 5, 9, { face: 120 }); dec('P05-02', 'oars', 10, 8); dec('P05-02', 'river_fish', 7, 5, { y: 0.06 }); dec('P05-02', 'river_fish', 4, 7, { y: 0.06 }); put('P05-02', 'ice_block', 8, 2); put('P05-02', 'ice_block', 3, 7); put('P05-02', 'campfire', 9, 5); dec('P05-02', 'sea_chest', 8, 5); put('P05-02', 'rowboat', 9, 8, { face: 60 }); dec('P05-02', 'lobster_traps', 8, 8);
   dec('P05-02', 'wooden_bucket', 8, 4); dec('P05-02', 'psx_chair_mp_1', 7, 5); dec('P05-02', 'psx_fish_skeleton_mp_1', 4, 7, { y: 0.06 }); dec('P05-02', 'psx_chair_mp_1', 5, 8); dec('P05-02', 'beach_cooler', 4, 8);
   /* THE ROPE BRIDGE */
-  { const q = S('P06-02', 7, 4); look('bridgeboard', r2(mx(q[0]) + 1.2), r2(mz(q[1]) + 1.2), a => { a.box(-1.3, 0, 0, 0.14, 2.3, 0.14, WD2, POST, LG); board(a, 'ROPE BRIDGE', 0, 1.6, 0.08, 2.4, 0.5, '#f4ecd8', '#3a2a20', 'fell', { ry: 180 }); board(a, 'ROPE BRIDGE', 0, 1.6, -0.08, 2.4, 0.5, '#f4ecd8', '#3a2a20', 'fell'); }); }
+  { const q = S('P06-02', 7, 4); look('bridgeboard', r2(mx(q[0]) + 1.2), r2(mz(q[1]) + 1.2), a => { a.box(-1.3, 0, 0, 0.14, 2.3, 0.14, WD2, POST, LG); a.box(1.3, 0, 0, 0.14, 2.3, 0.14, WD2, POST, LG); SG.put(a, 'ROPE BRIDGE', 0, 1.5, 0, 2.4, 0.6, { both: true }); }); }
   lampPost('P06-02', 4, 4, 0); dec('P06-02', 'psx_wooden_crate_1', 7, 3); dec('P06-02', 'psx_supply_crate_1', 5, 4);
   /* THE TREE LINE, WEST: the woodcutter's camp, and the wolves that watch it */
   { const q = S('P04-03', 3, 7); look('woodcamp', mx(q[0]), mz(q[1]), a => { for (const s of [-1, 1]) { a.box(s * 0.6, 0, 1.2, 0.08, 0.8, 0.5, WD2, POST, LG); a.box(s * 0.6, 0.4, 1.2, 0.5, 0.08, 0.08, WD2, POST, LG); } a.box(0, 0.8, 1.2, 1.9, 0.26, 0.26, WD2, 0x8a6444, { gain: 1.5 }); }); }   // a log on a sawhorse
