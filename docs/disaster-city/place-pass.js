@@ -21,7 +21,7 @@
 const PROPS = require('./props.js');
 const { SIZE, solids, foot, sat, obb, bbOf, Grid } = PROPS;
 const D2R = Math.PI / 180;
-const ON = 'CFUH';
+const ON = 'CFUHRISE';
 /* where each district's block starts in the finished room (move.js `to`, spread.js `map`) and how wide it is */
 const BLOCK_X = [-350, -98, 112], BLOCK_Z = [-252, -42, 168], BLOCK = 168;
 const POT = 'psx_planter_pot_mp_1_full', BENCH = /^(city_bench|park_bench|iron_garden_bench)$/, BACK = /^(utility_box|ind_panel|ind_vent)$/;
@@ -31,7 +31,7 @@ const HAND = [
     ['school_bus', -330.5, -92.75, -330.75, -99.75, null],   // Transit square: the bus stood across the two shop doors behind it; it stands at the shelters, under the terminal's roof
 ];
 /* the hedge of a bed, by district: [length, height, depth, tint] (one height a district, so the beds of two districts in sight of each other differ) */
-const HEDGE = { C: [1.74, 0.42, 0.78, 0xffffff], F: [1.6, 0.78, 0.6, 0xc8d8c8], U: [1.74, 0.5, 0.82, 0xffffff], H: [1.74, 0.55, 0.78, 0xffffff], E: [1.74, 0.6, 0.78, 0xffffff] };
+const HEDGE = { R: [1.6, 0.44, 0.62, 0xd2dcc0], I: [1.6, 0.66, 0.56, 0xc4cdb8], S: [1.74, 0.5, 0.7, 0xffffff], C: [1.74, 0.42, 0.78, 0xffffff], F: [1.6, 0.78, 0.6, 0xc8d8c8], U: [1.74, 0.5, 0.82, 0xffffff], H: [1.74, 0.55, 0.78, 0xffffff], E: [1.74, 0.6, 0.78, 0xffffff] };
 
 module.exports = function placePass(o) {
     const { props, features, REPO } = o, MOVE = require('./move.js'), r3 = v => Math.round(v * 1000) / 1000, LOG = !!o.LOG;

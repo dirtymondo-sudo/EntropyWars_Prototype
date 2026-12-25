@@ -17157,6 +17157,18 @@ legs at the gate, the giant's hip bone, spine and hand. Kept as they were: the S
   1,407 to 1,418 (Yard), 1,531 to 1,526 (Crag foot); graphics memory 0.72 to 0.79 GB. NOT checked: his PC, online.
 - Pictures, models, plan: `/mnt/project-files/hyperbolea-rebuild/`.
 
+## DISASTER CITY, THE NEIGHBOURHOODS PASS (2026-12-25, thread "Polish Disaster City's neighborhoods", story area 22)
+
+mondo: "Disaster City is the most developed, but even it could use some polish with the specific placement of stuff". Southside (R), Industrial (I), Sports + Culture (S), Entertainment (E).
+- **`docs/disaster-city/neighborhoods-pass.js`**, one step of `node bake-disaster-city.js` on the FINISHED room: after the spread, before the place pass and the clear walk. All its numbers are places in the
+  walked room (metres), not home squares. `DC_NO_HOODS=1` = without it, `DC_HOOD_LOG=1` prints every lamp it moves, a row that finds nothing prints `THE NEIGHBOURHOODS: no <key> at <x, z>`.
+- **MOVES** `[key, from, to, face]`; **DRIVES** = squares painted from lawn to slab under a car that stood on grass; **ADDS** = pieces the city already has, for a yard with nothing in it; **TREES** (soil only, checked).
+- **Rows:** planter boxes 3.5 m apart are pushed together in pairs (each stays in its own square); in a row of the same dumpster every second one becomes another yard piece (I: wheeled bin, wrapped pallet, open skip, cable drum;
+  E: a road case, a wheeled bin) and half the barrels / crates between them change; E's second drinks machine on a front is a phone, a news rack or the other machine.
+- **THE YARD LAMPS:** the generator set a lamp a quarter of the way into each yard (one stood in a fountain, one behind the goal posts, twelve in lawns). Each goes to the edge of the nearest walk, its arm over the walk (`nx, nz` point AWAY from the arm).
+- **THE ROADS:** Stadium Drive (z 315) runs on to the avenue (it stopped at a pavement 14 m short); the coast road turns its corner whole (strips of pavement, a lamp and a pole stood in it); no asphalt stub behind the taxi rank's kerb.
+- **THE STADIUM'S TEAM BENCHES** looked into the stands: they look at the pitch. THE PLACED STREET's `ON` now has R, I, S, E too.
+- **SOUTHSIDE'S SCRUB** (`districts/R.js` weeds): a leafy and a dead bush a clump; it was two dark boxes of the leaf sheet. The foliage kit's `rf_plant_7 / 8 / 9` read WHITE in the city's daylight: not on a lawn.
 ## THE WOODS, THE PLACEMENT PASS — what stands where (2026-12-25, mondo: "even it could use some polish with the specific placement of stuff"; section 7 of the area rebuild brief)
 Three rooms: the Clearing + Dead Man's Cave, the Redwood Trail, the Ritual Ground. Nothing added, nothing removed: pieces are moved, turned or hung (seven flat webs became upright ones).
 - **Where it lives:** `docs/areas/woods/districts/placement.js`, the last step of a room in `bake-woods.js` ("6b"). It works in the ROOM's own metres (what F3 prints), after the One World move and the room
