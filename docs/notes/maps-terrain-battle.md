@@ -2448,7 +2448,8 @@ chairs (`teal_chair`, tinted), busts, the owl.
 - THE WALL is `sweep`s WITHOUT `ds`: one-sided, so the side nearest the camera is not drawn and the far side is. No roof to hide, both players see in.
 - THE FLOOR is cut by rays from the middle (`runs`); where a ray just touches a round shape the angle is found exactly, else a dark slit stays in the floor.
 - THE GROUND under a drawn round edge: plates pulled in more than 0.2 m on two sides turn a corner square SOLID in the raster; a box's front corners step back with a
-  second plate instead.
+  second plate instead, and the drawn corner must be full enough (`n: 5.6`) to cover them, or the plate's dark side shows through the wood.
+- A flat wall picture on a curved wall stands 0.38 m in (`mount: 0`, sized by `span`; `h` is ignored); nearer, it sinks into the wall.
 - `ship_space` with `open: true, dark: true` = only the black, no stars, no sun (three-renderer.js): a hall standing in the dark.
 - Seen in cloud WebGL and in Firefox WebGPU (the lamps at 0.55 are right in both). `find-softlocks.js` names the two Tombs: that is the explorer's rule; in a fight one
   level is one step.

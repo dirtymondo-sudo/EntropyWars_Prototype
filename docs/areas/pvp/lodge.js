@@ -29,7 +29,7 @@ const nrm = i => { const a = PTS[(i - 1 + NO) % NO], b = PTS[(i + 1) % NO], tx =
 const N4 = PTS.map((p, i) => [p[0], p[1], r2(nrm(i)[0] * 100) / 100, r2(nrm(i)[1] * 100) / 100]);
 /* the round shapes in it: middle x, z, half sizes a, b (squares), roundness n, level */
 const SH = [{ x: 0, z: 0, a: 2.92, b: 2.92, n: 2, L: 2 }];
-[-1, 1].forEach(k => { SH.push({ x: 3.5 * k, z: 3.5 * k, a: 1.01, b: 1.01, n: 2.3, L: 0 }, { x: 7.2 * k, z: 0, a: 2.75, b: 1.86, n: 3.4, L: 2, box: 1 }, { x: 0, z: 7.2 * k, a: 1.86, b: 2.75, n: 3.4, L: 2, box: 1 }); });
+[-1, 1].forEach(k => { SH.push({ x: 3.5 * k, z: 3.5 * k, a: 1.01, b: 1.01, n: 2.3, L: 0 }, { x: 7.2 * k, z: 0, a: 2.75, b: 1.86, n: 5.6, L: 2, box: 1 }, { x: 0, z: 7.2 * k, a: 1.86, b: 2.75, n: 5.6, L: 2, box: 1 }); });
 const inHall = (x, z, g) => { const s = (x - z) * R2, t = (x + z) * R2; return Math.abs(s) < LONG && Math.abs(t) < hw(s) + (g || 0); };
 const inSh = (q, x, z) => Math.pow(Math.abs(x - q.x) / q.a, q.n) + Math.pow(Math.abs(z - q.z) / q.b, q.n) < 1;
 const rim = (q, a, k) => { const c = Math.cos(a), s = Math.sin(a), r = (k || 1) / Math.pow(Math.pow(Math.abs(c) / q.a, q.n) + Math.pow(Math.abs(s) / q.b, q.n), 1 / q.n); return [q.x + c * r, q.z + s * r]; };
@@ -47,7 +47,7 @@ for (let v = -5; v < 16; v++) for (let u = -5; u < 16;) { const l = levelAt(u, v
     plate(u, v, e, v + 1, 1, [ON, ON, ON, ON]); u = e; }
 plate(3, 4, 8, 7, 2, [IN, IN, IN, IN]); plate(4, 3, 7, 8, 2, [IN, IN, IN, IN]);
 /* a box's two front corners step back with its round front */
-[0, 1, 2, 3].forEach(n => { const o = 2.6, k = -0.9, b = [[-o, 4, 1, 7], [10, 4, 11 + o, 7], [4, -o, 7, 1], [4, 10, 7, 11 + o]][n], fr = [1, 0, 3, 2][n], g = [IN, IN, IN, IN]; plate(...b, 2, g.map((v, i) => i === fr ? k : v)); plate(...b, 2, g.map((v, i) => (i >> 1) !== (fr >> 1) ? k : v)); });
+[0, 1, 2, 3].forEach(n => { const o = 2.6, k = -1.05, b = [[-o, 4, 1, 7], [10, 4, 11 + o, 7], [4, -o, 7, 1], [4, 10, 7, 11 + o]][n], fr = [1, 0, 3, 2][n], g = [IN, IN, IN, IN]; plate(...b, 2, g.map((v, i) => i === fr ? k : v)); plate(...b, 2, g.map((v, i) => (i >> 1) !== (fr >> 1) ? k : v)); });
 const ghost = (u0, v0, u1, v1, L, h) => { const w = (u1 - u0) * C - 0.2, d = (v1 - v0) * C - 0.2, n = Math.max(1, Math.round(d / 1.1)), t = r2(d / n), cx = X((u0 + u1) / 2), cz = Z((v0 + v1) / 2);
     for (let i = 0; i < n; i++) { const z = r2(cz - d / 2 + t * (i + 0.5)); F.push({ k: 'wall', x0: r2(cx - w / 2 + t / 2), z0: z, x1: r2(cx + w / 2 - t / 2), z1: z, t, ghost: true, rail: false, h, y: r2(L + h), y0: L }); } };
 
@@ -91,7 +91,7 @@ SH.forEach(q => {
     for (let i = 0; i < 48; i++) { const a = TAU * (i + 0.5) / 48; runs(a).forEach(e => { if (e[1] - e[0] > 0.4) line([Math.cos(a) * (e[0] + 0.1) * C, Math.sin(a) * (e[0] + 0.1) * C], [Math.cos(a) * (e[1] - 0.12) * C, Math.sin(a) * (e[1] - 0.12) * C], 0.07, D1 + 0.012); }); }
     for (let i = 0; i < NO; i++) { const g = k => { const p = N4[(i + k) % NO]; return [p[0] - p[2] * 1.5, p[1] - p[3] * 1.5]; }, a = g(0), b = g(1); if ([a, b].every(p => Math.hypot(p[0], p[1]) < 41 * 1 && levelOf(p[0] / C, p[1] / C) === 1) && Math.hypot(a[0] - b[0], a[1] - b[1]) > 0.1) line(a, b, 0.16, D1 + 0.014); }
     [-1, 1].forEach(k => { const c = [W3(k * 7.9, -0.55), W3(k * 10.2, -0.55), W3(k * 10.2, 0.55), W3(k * 7.9, 0.55)]; poly(c, D1 + 0.016, CARPET, RED, { gain: 3, glow: 0.12 }); });
-    [-1, 1].forEach(k => { const T = SH[k < 0 ? 1 : 4]; P.push({ s: 'quad', flat: true, p: [T.x * C, 0.05, T.z * C], ry: k < 0 ? 135 : -45, size: [4.2, 1.7], key: 'txt:322|#d8b050||2.47|0|cinzel', kind: 'over', uv: 'fit', glow: 0.5 }); });
+    [-1, 1].forEach(k => { const T = SH[k < 0 ? 1 : 4]; P.push({ s: 'quad', flat: true, p: [T.x * C, 0.05, T.z * C], ry: k < 0 ? -45 : 135, size: [4.2, 1.7], key: 'txt:322|#d8b050||2.47|0|cinzel', kind: 'over', uv: 'fit', glow: 0.5 }); });
 }
 /* ── THE COVER ── */
 MAP.forEach((row, v) => [...row].forEach((c, u) => { const x = X(u + 0.5), z = Z(v + 0.5); if (c === '#') return ghost(u, v, u + 1, v + 1, D1, 6);
@@ -119,7 +119,7 @@ const mids = []; for (let i = 0; i < NO; i += ST) mids.push(i);
 mids.forEach((i, n) => { const [s, t] = OUT[i], p = N4[i], ry = r2(-Math.atan2(-p[2], -p[3]) * 180 / Math.PI), w = Math.hypot(PTS[(i + 1) % NO][0] - PTS[(i - 1 + NO) % NO][0], PTS[(i + 1) % NO][1] - PTS[(i - 1 + NO) % NO][1]) * 2 - 1.4, a = at(i, 0.45), g = levelOf((p[0] - p[2] * 1.2) / C, (p[1] - p[3] * 1.2) / C) * LV;
     if (Math.abs(s) > 12 || Math.abs(s) < 1) return;
     if (n % 2) P.push({ s: 'books', p: [r2(at(i, 0.02)[0]), g + 0.1, r2(at(i, 0.02)[1])], ry, size: [r2(Math.min(4.4, w)), D1 + 6.4 - g], row: 1.05, seed: i + 3, board: 0x4a2c20 });
-    else { const e = at(i, 1.3); if (Math.abs(s) < 11) dec('marble_bust', e[0], e[1], g, e[2], { h: 2.7 }); const pic = at(i, 0.12); dec(['west_painting_lady', 'west_painting_trio', 'west_painting_oak'][(n >> 1) % 3], pic[0], pic[1], D1 + 3.6, pic[2], { h: 2.2 }); } });
+    else { const e = at(i, 1.3); if (Math.abs(s) < 11) dec('marble_bust', e[0], e[1], g, e[2], { h: 2.7 }); const pic = at(i, 0.38); dec(['west_painting_lady', 'west_painting_mesa', 'west_painting_oak'][(n >> 1) % 3], pic[0], pic[1], D1 + 4.45, pic[2], { span: 4.4, mount: 0, tint: [2.4, 2.4, 2.4] }); } });
 /* candelabra along the lid's line, red chairs in the members' boxes */
 for (let i = 2; i < NO; i += ST) { const s = OUT[i][0]; if (Math.abs(s) > 11.5) continue; const c = at(i, 1.0), g = levelOf(c[0] / C, c[1] / C) * LV; dec('candelabra', c[0], c[1], g, c[2], { h: 2.1 }); }
 SH.filter(q => q.box).forEach(q => { const sx = Math.sign(q.x), sz = Math.sign(q.z); for (let j = 0; j < 2; j++) for (let i = -2; i <= 2; i++) { const o = i * 0.6, x = sx ? sx * (6.0 + j * 0.8) : o, z = sz ? sz * (6.0 + j * 0.8) : o; if (inHall(x + sx * 0.3, z + sz * 0.3)) dec('teal_chair', x * C, z * C, D2, FC(-sx, -sz), { tint: [3.4, 0.18, 0.18], label: 'red chair', h: 1.3 }); } });
