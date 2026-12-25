@@ -2,6 +2,7 @@
    bake-internet.js; never loaded by the game. Everything is `arch` parts (three-renderer.js THE ARCHITECTURE: boxes, cylinders, quads, signs):
    no new art. A piece is drawn in a sheet `a` (ctx.look / ctx.sky / a building's look), facing +z of the sheet unless said. */
 'use strict';
+const OS = require('./os.js');   // THE INTERNET'S SCREENS: the drawn windows
 const STEEL = 'gunmetal', DARK = 0x16181c, POST = 0x30343a;
 /* a drawn piece nobody walks through: its squares claimed, a ghost wall round it */
 const solid = (c, id, lx0, ly0, lx1, ly1, h) => { const p = c.plot[id], b = c.base(id), X0 = c.gx(p.sx + lx0), X1 = c.gx(p.sx + lx1 + 1), Z0 = c.gx(p.sy + ly0), Z1 = c.gx(p.sy + ly1 + 1);
@@ -16,6 +17,7 @@ function popup(a, x, y, z, w, h, title, lines, btns, o) { o = o || {}; const ry 
     const at = (lx, lz) => [x + lx * cs + lz * sn, z - lx * sn + lz * cs], G = { ry };
     const box = (lx, ly, lz, bw, bh, bd, tint, glow) => { const q = at(lx, lz); a.box(q[0], y + ly, q[1], bw, bh, bd, null, tint, { ry, glow }); };
     const sg = (s, lx, ly, lz, sw, sh, fg, bg, font, kind) => { const q = at(lx, lz); a.sign(s, q[0], y + ly, q[1], sw, sh, fg, bg, font, Object.assign({ ry }, kind ? { kind } : {})); };
+    if (!process.env.EW_OLD_ROOM) return OS.win(a, { t: 'dlg', title, lines: lines.map(l => Array.isArray(l) ? l[0] : l), btns: btns || [] }, x, y, z, w, h, { ry, both: o.back !== false, d: 0.22 });
     const bar = Math.min(0.9, h * 0.16), body = o.body || 0xf2f2ee;
     box(0, 0, 0, w, h, 0.22, 0xc0c4c8, 0.35);                                   // the frame
     box(0, h - bar - 0.08, 0.12, w - 0.16, bar, 0.04, o.bar || 0x0a2a90, 0.8);     // the title bar
@@ -38,10 +40,11 @@ function popupStand(a, x, z, w, h, title, lines, btns, o) { o = o || {}; const r
 function holo(a, x, z, y, w, h, textv, fg, bg, font, o) { o = o || {}; const ry = o.ry || 0, col = o.col == null ? 0x40e0ff : o.col;
     if (o.puck !== false) { a.cyl(x, 0, z, 0.55, 0.22, STEEL, POST, { seg: 10 }); a.cyl(x, 0.22, z, 0.32, 0.08, null, col, { seg: 10, glow: 1 }); a.cyl(x, 0.3, z, 0.05, Math.max(0.2, y - 0.3), null, col, { seg: 5, glow: 0.9 }); }
     const t = ry * Math.PI / 180, cs = Math.cos(t), sn = Math.sin(t);
+    if (!process.env.EW_OLD_ROOM) return OS.win(a, { t: 'ad', w: textv, bg, fg }, x, y, z, w, h, { ry, both: true, d: 0.18, px: 76, glow: 1 });
     a.sign(textv, x + 0.04 * sn, y, z + 0.04 * cs, w, h, fg, bg, font || 'archivo', { ry, glow: 1 }); a.sign(textv, x - 0.04 * sn, y, z - 0.04 * cs, w, h, fg, bg, font || 'archivo', { ry: ry + 180, glow: 1 });
     a.box(x, y - 0.1, z, w + 0.24, 0.08, 0.1, null, col, { ry, glow: 1 }); a.box(x, y + h + 0.02, z, w + 0.24, 0.08, 0.1, null, col, { ry, glow: 1 }); }
 /* a street lamp of the net: a thin post, a lit ball */
-const lamp = (a, x, z, col, h) => { a.cyl(x, 0, z, 0.07, h || 4.2, STEEL, POST, { seg: 6 }); a.dome(x, (h || 4.2), z, 0.28, 0.28, null, col == null ? 0x7fffd0 : col, { glow: 1, seg: 8, rings: 2 }); };
+const lamp = (a, x, z, col, h) => { a.cyl(x, 0, z, 0.07, h || 4.2, STEEL, POST, { seg: 6 }); a.dome(x, (h || 4.2), z, 0.28, 0.28, null, col == null ? 0xffffff : col, { glow: 1, seg: 8, rings: 2 }); };
 /* A TOWER of Popup City: a dark body, lit window bands on four sides, a neon edge, a mast. w x d metres, h high, its middle at (x, z). */
 function tower(a, x, z, w, d, h, tint, neon, o) { o = o || {};
     a.box(x, 0, z, w, h, d, o.key || 'urban:ConcretePanels1a', tint, { glow: 0.18 });

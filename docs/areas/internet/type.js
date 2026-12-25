@@ -43,5 +43,6 @@ const hash = s => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0))
 exports.dress = function (arches) { const miss = new Set(), used = {};
     arches.forEach(row => { const id = String(row.id || '').replace(/^net:/, ''); (row.parts || []).forEach(p => { if (!/^txt:/.test(p.key || '')) return; const k = p.key.split('|'), w = k[0].slice(4), big = k[5] === 'archivo' || k[5] === 'bangers' || k[5] === 'stencil';
         let f = null; if (/^glyphs/.test(id)) f = WILD[hash(w + id.slice(0, 9)) % WILD.length]; else f = SAYS[w]; if (!f) { const on = ON.find(o => o[0].test(id)); if (on) f = on[1][big ? 0 : 1]; } if (!f) { miss.add(id + ' "' + w + '"'); f = big ? 'righteous' : 'elite'; }
+        if (!k[2] && /^#(7fffd0|ffffff|40e0ff|ff5fb0|b070ff|30ff70|ffe040|ffe23a|d0fff0|9ad8ff)$/i.test(k[1])) k[1] = ['#1238c8', '#e01038', '#ff6a00', '#0a7a30', '#7a1ec8', '#0a86d8'][hash(w) % 6];   // letters in the open: strong word-processor colours, read against a bright sky
         k[5] = f; used[f] = (used[f] || 0) + 1; p.key = k.join('|'); }); });
     return { faces: Object.keys(used).length, unnamed: [...miss] }; };

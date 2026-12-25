@@ -90499,7 +90499,9 @@ const ThreeRenderer = (function () {
         var treadMat = new THREE.MeshPhongMaterial({ map: _hzTex(info.path) || null, color: 0xfff8e8, shininess: 14 }); treadMat.emissive = new THREE.Color(0x1c1a14);
         if (treadMat.map && _EMISSIVE_TERRAIN[info.path]) _emissiveTerrainMat(treadMat, info.path, treadMat.map);   // a self-lit path sheet (THE TRIP SHEETS): the floating steps glow like the floor
         var puffGeo = new THREE.SphereGeometry(1, 12, 9);
+        var bank = (room.terrain && room.terrain.cloudCards && !window.EW_NO_CLOUD_CARDS) ? [] : null;   // a room of cloud cards: its bridges wear cards too, its steps nothing
         var puff = function (x, y, z, r, sy, sx, sz) {
+            if (bank) { bank.push([x, y - r * 0.5, z, r * 1.5, 0.9]); return null; }
             var m = new THREE.Mesh(puffGeo, puffMat); m.position.set(x * U, y * U, z * U); m.scale.set(r * (sx || 1) * U, r * (sy || 0.62) * U, r * (sz || 1) * U); m.rotation.y = rng() * Math.PI * 2; m.castShadow = false; G.add(m); return m;
         };
         var voidRock = !!((info.void && !info.void.holesOnly) || (room.terrain && room.terrain.void));   // (a room whose only void is its gaps keeps its clouds)
@@ -90538,12 +90540,13 @@ const ThreeRenderer = (function () {
                     var sMid = (k2 + 0.5) * depth, topY = f.h0 + rise * k2, cx = f.x0 + ux2 * sMid, cz = f.z0 + uz2 * sMid;
                     var slab = new THREE.Mesh(new THREE.BoxGeometry(f.w * U, thick2 * U, tDepth * U), +f.gain > 1 ? bright(+f.gain) : treadMat); _nrBoxUV(slab.geometry, f.w * U, thick2 * U, tDepth * U, TM);
                     slab.position.set(cx * U, (topY - thick2 / 2) * U + 0.34, cz * U); slab.rotation.y = yaw; slab.renderOrder = 1; slab.castShadow = true; G.add(slab);
-                    if (f.puffs === false) continue;   // HEAVEN, THE REBUILD (2026-12-24): the steps alone, the room draws its own clouds (terrain.cloudCards)
+                    if (f.puffs === false || bank) continue;   // HEAVEN, THE REBUILD (2026-12-24): the steps alone, the room draws its own clouds (terrain.cloudCards)
                     var pr2 = 0.45 + rng() * 0.25 + f.w * 0.12;
                     var pm = puff(cx + (rng() - 0.5) * f.w * 0.3, topY - thick2 - pr2 * 0.45, cz + (rng() - 0.5) * depth * 0.2, pr2, 0.55, f.w / (2 * pr2) + 0.3, 1.0); pm.rotation.y = yaw;
                 }
             }
         });
+        if (bank) _hqCloudBank(G, bank, U, room.terrain.cloudCards.tint != null ? 0xd4c8f4 : null);
     }
     /* THE ISLANDS (LEVEL_DESIGN_PLAN §5, 2026-09-30 — the reference: "islands of stepped rock hanging in a starfield, flat tops,
        undersides that taper to a point"): one float plateau's rock. The outline (the ellipse, or the rect's perimeter) at the
@@ -92523,6 +92526,16 @@ const ThreeRenderer = (function () {
         var fSea = _hqCloudField(sea, G, U, 2), fNear = _hqCloudField(near, G, U, 4); _hqCloudLive(fSea); _hqCloudLive(fNear);
         if (row.tint != null) { bed.material.color.setHex(row.tint); fSea.mesh.material.color.setHex(row.tint); fNear.mesh.material.color.setHex(row.tint).lerp(new THREE.Color(0xffffff), 0.55); }   // `tint`: the sky's own colour on the clouds (the Astral Realm)
     }
+    /* THE FAR CLOUDS (2026-12-25, mondo: "i still dont like these glob looking clouds"): the clouds of a far sight or a floating bridge as cloud cards, never
+       squashed spheres. list: rows of [x, y, z, radius, how solid] in metres of `g`'s own frame; one draw. */
+    function _hqCloudBank(g, list, U, tint) {
+        if (!list.length || !_hqCloudPictures()) return null;
+        var F = _hqCloudLive(_hqCloudField(list, g, U, 3)); if (tint != null) F.mesh.material.color.setHex(tint); return F.mesh;
+    }
+    /* one long cloud: a few cards side by side (w wide, h high) */
+    function _hqCloudLong(list, x, y, z, w, h, R) {
+        var n = Math.max(3, Math.round(w / h)); for (var i = 0; i < n; i++) { var t = (i + 0.5) / n - 0.5; list.push([x + t * w, y + (R() - 0.5) * h * 0.3, z + (R() - 0.5) * h * 0.5, h * (0.62 + 0.35 * (1 - Math.abs(t) * 1.6)), 0.95]); }
+    }
     function _hqCloudLive(F) { F.x = 1e9; F.r = new THREE.Vector3(9, 9, 9); F.u = new THREE.Vector3(); F.mesh.onBeforeRender = function (rend, scene, cam) { _hqCloudTurn(F, cam); }; return F; }
     /* a field turned to the camera that draws it, read in the field's OWN frame (a fight draws the room under the board's scale) */
     var _hqCloudV = null, _hqCloudM = null;
@@ -92849,13 +92862,13 @@ const ThreeRenderer = (function () {
        is built: every mesh wearing a TERRAIN sheet (Assets/world/terrain/, by the file it came from) has its UVs scaled, per face
        group, to the field's one sheet per `TS` (the square in world units) — measured on the mesh in world space, so a box, a
        slab, a deck, a cylinder, a scaled piece all land on the same texel size. Left alone: the field itself (triplanar, already
-       the rule), cut-out decals (alphaTest: a manhole is one picture), clamped sheets, instanced / skinned meshes, GLB props (their
+       the rule), cut-out decals (alphaTest: a manhole is one picture), clamped sheets, the Internet's screens (NetOS*, NetWall: pictures, not a tiling), instanced / skinned meshes, GLB props (their
        own textures), the horizon's world-scale pieces (_hqWorldUV's chosen metres). A geometry shared by two meshes is copied.
        Off: window.EW_SHEET_ANY_DENSITY = true before the room builds. */
     var _HQ_OD_RE = /\/Assets\/world\/terrain\//;
     function _hqOdSheet(mat) {   // the material's map when it is a tiling terrain sheet this pass may re-scale, else null
         var t = mat && mat.map;
-        if (!t || !t._ew_src || !_HQ_OD_RE.test(t._ew_src) || mat._ew_triplanar || mat.alphaTest > 0) return null;
+        if (!t || !t._ew_src || !_HQ_OD_RE.test(t._ew_src) || /\/Net(OS\d|Wall)\./.test(t._ew_src) || mat._ew_triplanar || mat.alphaTest > 0) return null;
         return (t.wrapS === THREE.RepeatWrapping && t.wrapT === THREE.RepeatWrapping) ? t : null;
     }
     function _hqOneDensity(root, TS) {
@@ -94167,6 +94180,9 @@ const ThreeRenderer = (function () {
                     var hx0 = Math.max(-qw, P.hole[0] - P.hole[1] / 2), hx1 = Math.min(qw, P.hole[0] + P.hole[1] / 2), hy = Math.min(qh, P.hole[2]);
                     var gq = grp(key), hmu = fit ? 2 * qw : mu, hmv = fit ? qh : mv, pv = function (x, y) { return put(gq, [x, y, 0], [(x + qw) / hmu, y / hmv]); }, rect = function (x0, y0, x1, y1) { if (x1 - x0 < 0.01 || y1 - y0 < 0.01) return; var i0 = pv(x0, y0), i1 = pv(x1, y0), i2 = pv(x1, y1), i3 = pv(x0, y1); gq.idx.push(i0, i1, i2, i0, i2, i3); };
                     rect(-qw, 0, hx0, qh); rect(hx1, 0, qw, qh); rect(hx0, hy, hx1, qh);
+                } else if (P.crop) {   // THE INTERNET'S SCREENS (2026-12-25): `crop` [u0, v0, u1, v1] = one picture out of a sheet of many
+                    var gc = grp(key), cr = P.crop, c0 = put(gc, [-qw, 0, 0], [cr[0], cr[1]]), c1 = put(gc, [qw, 0, 0], [cr[2], cr[1]]), c2 = put(gc, [qw, qh, 0], [cr[2], cr[3]]), c3 = put(gc, [-qw, qh, 0], [cr[0], cr[3]]);
+                    gc.idx.push(c0, c1, c2, c0, c2, c3);
                 } else wq(key, [-qw, 0, 0], [qw, 0, 0], [qw, qh, 0], [-qw, qh, 0], 2 * qw, qh);
             } else if (P.s === 'poly') {
                 var pts = (P.pts || []).slice(), area = 0, phh = +P.h || 1;
@@ -97801,15 +97817,8 @@ const ThreeRenderer = (function () {
            over THE OUTER WARD (hqCastleShell landmarks, y 0.3). `s` scales the whole. */
         skycastle: function (U, o, rng) {
             var g = _hqLandmarkBuilders.castle(U, o, rng), s = o.s || 1;
-            var cloud = _hqMat('cloud_2', 3, 2, { color: 0xf0ecff, shininess: 2 });
-            var isle = new THREE.Mesh(new THREE.SphereGeometry(40 * s * U, 16, 10), cloud);
-            isle.scale.set(1, 0.3, 0.82); isle.position.y = -5 * s * U; g.add(isle);
-            var R = rng || Math.random;
-            for (var i = 0; i < 7; i++) {
-                var a = (i / 7) * Math.PI * 2 + R() * 0.4, rr = (30 + R() * 12) * s;
-                var puff = new THREE.Mesh(new THREE.SphereGeometry((7 + R() * 5) * s * U, 10, 7), cloud);
-                puff.scale.set(1, 0.55, 0.8); puff.position.set(Math.cos(a) * rr * U, (-7 - R() * 3) * s * U, Math.sin(a) * rr * 0.82 * U); g.add(puff);
-            }
+            var R = rng || Math.random, bank = []; _hqCloudLong(bank, 0, -5 * s, 0, 84 * s, 20 * s, R); _hqCloudLong(bank, 0, -7 * s, 18 * s, 60 * s, 14 * s, R); _hqCloudLong(bank, 0, -7 * s, -18 * s, 60 * s, 14 * s, R);
+            _hqCloudBank(g, bank, U, 0xf0ecff);
             return g;
         },
         /* THE STAIRWAY IN THE SKY (2026-09-17, THE DIVINE STAIR): what the Vatican's
@@ -97819,15 +97828,14 @@ const ThreeRenderer = (function () {
            shell.sky.landmarks) and a third of the way up the disc. `s` scales it. */
         stairway: function (U, o, rng) {
             var g = new THREE.Group(), s = o.s || 1;
-            var cloud = _hqMat('cloud_thick', 3, 2, { color: 0xf4f0ff, shininess: 2 });
+            var bank = [], R = rng || Math.random;
             var step = _hqMat('marble_light', 2, 1, { color: 0xfff6dc, shininess: 6 });
             var gold = _hqMat(null, 1, 1, { color: 0xffd070, shininess: 60, specular: 0x886622 });
             var isles = [[0, 0, 0, 26], [16, 14, 8, 20], [4, 30, 18, 18], [18, 46, 6, 16], [8, 62, 20, 14]];   // x, y, z, radius (× s)
             var last = null;
             isles.forEach(function (p, i) {
                 var r = p[3] * s;
-                var isle = new THREE.Mesh(new THREE.SphereGeometry(r * U, 14, 9), cloud);
-                isle.scale.set(1, 0.34, 0.8); isle.position.set(p[0] * s * U, p[1] * s * U, p[2] * s * U); g.add(isle);
+                _hqCloudLong(bank, p[0] * s, p[1] * s - r * 0.1, p[2] * s, r * 2, r * 0.62, R);
                 if (last) {
                     /* the flight between: one-tile treads (mondo 2026-11-03), as many as the climb needs to read as a stair */
                     var n = Math.max(9, Math.ceil(Math.hypot(p[0] - last[0], p[1] - last[1], p[2] - last[2]) * s / HQ_TILE_M));
@@ -97839,6 +97847,7 @@ const ThreeRenderer = (function () {
                 }
                 last = p;
             });
+            _hqCloudBank(g, bank, U, 0xf4f0ff);
             /* THE GATE at the top: two posts, a lintel, the light behind it */
             var top = isles[isles.length - 1], gx = top[0] * s, gy = (top[1] + 4) * s, gz = top[2] * s;
             [[-4, 0], [4, 0]].forEach(function (q) { var post = _hqBox(1.2 * s, 12 * s, 1.2 * s, gold); post.position.set((gx + q[0] * s) * U, (gy + 6 * s) * U, gz * U); g.add(post); });
@@ -115238,8 +115247,8 @@ const ThreeRenderer = (function () {
             var pts = []; for (var i = 0; i <= 18; i++) { var t = i / 18; pts.push(new THREE.Vector2((4 + 26 * t * t + 6 * Math.sin(t * 9)) * s * U, t * 260 * s * U)); }
             var mat = new THREE.MeshPhongMaterial({ color: 0x9fb4c0, emissive: 0x30404a, emissiveIntensity: 0.4, transparent: true, opacity: 0.78, side: THREE.DoubleSide, shininess: 4 });
             var funnel = new THREE.Mesh(new THREE.LatheGeometry(pts, 24), mat); g.add(funnel);
-            var cloud = _hqMat('cloud_thick', 3, 2, { color: 0x6a7684, shininess: 2 });
-            for (var c = 0; c < 6; c++) { var a = c * 1.05 + R() * 0.4, rr = (20 + R() * 30) * s; var puff = new THREE.Mesh(new THREE.SphereGeometry((28 + R() * 16) * s * U, 12, 8), cloud); puff.scale.set(1, 0.5, 0.9); puff.position.set(Math.cos(a) * rr * U, (250 + R() * 14) * s * U, Math.sin(a) * rr * U); g.add(puff); }
+            var bank = []; for (var c = 0; c < 6; c++) { var a = c * 1.05 + R() * 0.4, rr = (20 + R() * 30) * s; _hqCloudLong(bank, Math.cos(a) * rr, (250 + R() * 14) * s, Math.sin(a) * rr, 70 * s, 26 * s, R); }
+            _hqCloudBank(g, bank, U, 0x6a7684);
             var spray = new THREE.Mesh(new THREE.TorusGeometry(14 * s * U, 3.5 * s * U, 8, 20), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.35, fog: false })); spray.rotation.x = Math.PI / 2; spray.position.y = 2 * s * U; g.add(spray);
             if (_hq) _hq.tickers.push(function (dt) { funnel.rotation.y += dt * 0.9; funnel.rotation.z = 0.06 * Math.sin(performance.now() * 0.0003); });
             return g;
@@ -115503,8 +115512,7 @@ const ThreeRenderer = (function () {
         impossible_stair: function (U) {
             var g = new THREE.Group();
             var step = _hqMat('marble_light', 2, 1, { color: 0xfff4e0, shininess: 8 });
-            var cloud = _hqMat('cloud_thick', 3, 2, { color: 0xf0e8ff, shininess: 2 });
-            var puff = new THREE.Mesh(new THREE.SphereGeometry(3.2 * U, 14, 9), cloud); puff.scale.set(1, 0.32, 1); puff.position.y = 0.2 * U; g.add(puff);
+            var bank = [], sd = 5; _hqCloudLong(bank, 0, 0, 0, 5.4, 1.7, function () { return (sd = (sd * 16807) % 2147483647) / 2147483647; }); var puff = _hqCloudBank(g, bank, U, 0xf0e8ff) || new THREE.Object3D();
             var spin = new THREE.Group(); spin.position.y = 0.9 * U; g.add(spin);
             var L = 2.6, N = 7, RISE = 0.2, W = 0.8;   // a flight's run (m), treads per flight, the rise per tread, the tread's width
             var corners = [[-L / 2, -L / 2, 1, 0], [L / 2, -L / 2, 0, 1], [L / 2, L / 2, -1, 0], [-L / 2, L / 2, 0, -1]];
@@ -115520,7 +115528,7 @@ const ThreeRenderer = (function () {
             });
             var post = new THREE.Mesh(new THREE.CylinderGeometry(0.05 * U, 0.05 * U, (4 * N * RISE + 0.3) * U, 8), _hqMat(null, 1, 1, { color: 0xc8b070, shininess: 40 })); post.position.y = ((4 * N * RISE + 0.3) / 2) * U; spin.add(post);
             var glow = _hzGlowSprite(3.5 * U, 0xd8c8ff, 0.18, 0.06, 0.04, 0.4); glow.position.y = 2.2 * U; g.add(glow);
-            if (_hq) _hq.tickers.push(function (dt, now) { spin.rotation.y += dt * 0.12; puff.position.y = (0.2 + 0.08 * Math.sin(now * 0.0009)) * U; });
+            if (_hq) _hq.tickers.push(function (dt, now) { spin.rotation.y += dt * 0.12; puff.position.y = (0.08 * Math.sin(now * 0.0009)) * U; });
             return g;
         },
         /* A NIGHTMARE BLOOM: a flower on a stem whose petals are teeth — eight bone cones on a dark bulb, opening and closing on a
@@ -116381,8 +116389,8 @@ const ThreeRenderer = (function () {
             var eye = _hqAstralEye(120 * s * U, 0xa070ff, 0x6a4a7a, eyeTex ? { tex: eyeTex } : null);
             eye.g.position.y = 190 * s * U; g.add(eye.g);
             /* the lids' fold: a ring of dark cloud round it, so it reads as an eye in the sky and not a moon */
-            var cloud = _hqMat('cloud_thick', 3, 2, { color: 0x4a3a6a, shininess: 2 });
-            for (var c = 0; c < 7; c++) { var a = c * 0.9 + R() * 0.4, rr = (120 + R() * 40) * s; var puff = new THREE.Mesh(new THREE.SphereGeometry((60 + R() * 30) * s * U, 12, 8), cloud); puff.scale.set(1, 0.42, 0.9); puff.position.set(Math.cos(a) * rr * U, (190 + (R() - 0.5) * 60) * s * U, Math.sin(a) * rr * 0.4 * U); g.add(puff); }
+            var bank = []; for (var c = 0; c < 7; c++) { var a = c * 0.9 + R() * 0.4, rr = (120 + R() * 40) * s; _hqCloudLong(bank, Math.cos(a) * rr, (190 + (R() - 0.5) * 60) * s, Math.sin(a) * rr * 0.4, (130 + R() * 60) * s, (40 + R() * 16) * s, R); }
+            _hqCloudBank(g, bank, U, o.lit ? 0xb8a4ea : 0x6a5a92);
             if (o.lit) g.traverse(function (m) { if (m.isMesh && m.material && m.material.emissive) { m.material = m.material.clone(); m.material.emissive.copy(m.material.color); m.material.emissiveIntensity = o.lit; if (m.material.map) m.material.emissiveMap = m.material.map; } });   // THE WATCHER, SEEN (2026-12-25): its lids and cloud carry their own light (`lit`): under a night sky they read as a black hole
             var glow = _hzGlowSprite(420 * s * U, 0xb090ff, 0.16, 0.05, 0.03, 0.2); glow.position.y = 190 * s * U; glow.position.z = 40 * s * U; g.add(glow);
             var t0 = R() * 6.28, blinkT = -1, nextBlink = 6 + R() * 8;

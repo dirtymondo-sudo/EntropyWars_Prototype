@@ -5,6 +5,7 @@
    cart, the viruses kept in rings of red light. LANDMARK: THE SEARCH BAR (label mine): the bar hanging in the sky, finishing your
    question for you. A window tile's squares: floor 1..10 x 2..9; the walks run along 5-6. */
 'use strict';
+const OS = require('../os.js');   // THE INTERNET'S SCREENS
 const K = require('../kit.js'), STEEL = K.STEEL, POST = K.POST;
 const POPS = [
     ['Congratulations!', ['YOU ARE THE', '1,000,000th', 'VISITOR'], ['CLAIM PRIZE']],
@@ -30,9 +31,7 @@ exports.build = c => { const C = c.C;
     c.look('captcha', 'P05-06', 3, 5.5, 0, a => { for (let r = 0; r < 3; r++) for (let k = 0; k < 3; k++) a.quad((k - 1) * 3.5, 0.05, (r - 1) * 3.5 - (r === 1 ? 0 : (r ? -5.3 : 5.3)) * 0 + (r === 0 ? -7 : r === 2 ? 7 : 0) * 0, 3.2, 3.2, 0, null, [0x9ad8ff, 0xd8e8f8, 0xb8c8d8][(r + k) % 3], { flat: true, glow: 0.5 }); });
     c.look('captcha2', 'P05-06', 8.5, 3.4, 0, a => { K.popup(a, 0, 1.0, 0, 8.4, 4.0, 'Are you human?', ['SELECT ALL SQUARES WITH', 'TRAFFIC LIGHTS', ['[ ] I AM NOT A ROBOT', '#0a2a90']], ['VERIFY']); });
     /* THE SEARCH BAR (P06-06, the landmark): a white bar 24 m long hanging 9 m up, the glass at its end, what it thinks you want under it */
-    c.look('search', 'P06-06', 6, 3.0, 0, a => { a.box(0, 9, 0, 24, 2.6, 0.6, null, 0xf6f6f2, { glow: 0.85 }); a.cyl(-12, 9, 0, 1.3, 0.6, null, 0xf6f6f2, { seg: 12, glow: 0.85 }); a.cyl(12, 9, 0, 1.3, 0.6, null, 0xf6f6f2, { seg: 12, glow: 0.85 });
-        a.sign('how do i', -5.5, 9.4, 0.32, 9, 1.8, '#202020', '', 'way', { kind: 'over' }); a.sign('how do i', 5.5, 9.4, -0.32, 9, 1.8, '#202020', '', 'way', { kind: 'over', ry: 180 });
-        ['how do i exit the internet', 'how do i know if i am a bot', 'how do i stop scrolling', 'how do i'].forEach((s, i) => { a.sign(s, -1.5, 7.6 - i * 1.25, 0.1, 18, 1.05, '#404040', '#ffffff', 'way'); a.sign(s, 1.5, 7.6 - i * 1.25, -0.1, 18, 1.05, '#404040', '#ffffff', 'way', { ry: 180 }); }); });
+    c.look('search', 'P06-06', 6, 3.0, 0, a => { OS.win(a, { t: 'search' }, 0, 2.6, 0, 24, 11.4, { both: true, d: 0.8, px: 40 }); });
     c.at('magnifier', 'P06-06', 6 + 10.2 / C, 3.0, { h: 4.6, y: c.base('P06-06') + 7.2 });   // the glass at the bar's end = the Meshy `magnifier` (THE INTERNET MODELS, 11-18)
     /* THE CHECKOUT (P07-05): a shopping cart the size of a house, made of wire; the button */
     c.at('shopping_cart', 'P07-05', 3, 3.6, { h: 6.2, face: 180 });   // the cart = the Meshy `shopping_cart` (THE INTERNET MODELS, 11-18), house-size
@@ -40,8 +39,7 @@ exports.build = c => { const C = c.C;
     c.look('buy', 'P07-05', 8.5, 8, 0, a => { a.box(0, 0, 0, 6.4, 1.0, 3.0, null, 0xffb020, { glow: 0.85 }); a.sign('ADD TO CART', 0, 1.02, 0, 5.6, 1.8, '#111111', '', 'archivo', { kind: 'over', flat: true }); K.words(a, 'ITEMS IN CART: 412', 0, 5, 0, 9, 1.0, '#ffffff'); });
     K.solid(c, 'P07-05', 8, 8, 9, 8, 1.2);
     /* THE COOKIE BANNER (P07-06): the banner across the tile's north half, the two buttons; the cookie itself, three metres across */
-    c.look('banner', 'P07-06', 6, 2.6, 0, a => { a.box(0, 0.6, 0, 30, 3.4, 0.4, null, 0x1a1a2a, { glow: 0.3 }); a.sign('WE VALUE YOUR PRIVACY', -4, 2.5, 0.22, 16, 1.2, '#ffffff', '', 'archivo', { kind: 'over' }); a.sign('(THAT IS WHY WE SELL IT)', -4, 1.5, 0.22, 12, 0.7, '#7fffd0', '', 'dot', { kind: 'over' });
-        a.box(8.6, 1.3, 0.24, 5.2, 1.6, 0.06, null, 0x20a040, { glow: 0.9 }); a.sign('ACCEPT ALL', 8.6, 1.5, 0.3, 4.6, 1.2, '#ffffff', '', 'archivo', { kind: 'over' }); a.sign('manage 1,204 options', 8.6, 0.75, 0.3, 3.6, 0.4, '#8a8a9a', '', 'dot', { kind: 'over' }); });
+    c.look('banner', 'P07-06', 6, 2.6, 0, a => { OS.win(a, { t: 'cookies' }, 0, 0.3, 0, 26, 5.2, { both: true, d: 0.6, px: 38 }); });
     c.at('xmas_cookie_round', 'P07-06', 3, 8, { span: 6.2, face: 20 });   // the cookie = the Christmas pack's round cookie (mondo 11-18: "we already have cookies from the christmas pack")
     K.solid(c, 'P07-06', 2, 7, 3, 8, 1);
     /* CLICKBAIT (P05-07): the signs */

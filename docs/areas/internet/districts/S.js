@@ -18,12 +18,7 @@ const BLOCKS = [[0, 4], [7, 11]];
 exports.build = c => { exports.build2(c);
     /* THE LOGIN SCREEN (P00-00): a login box the size of a wall, facing the aisle you come in on */
     c.look('login', 'P00-00', 9, 1.2, 0, a => { a.box(-2.6, 0, 0, 0.4, 2.2, 0.4, STEEL, 0x30343a); a.box(2.6, 0, 0, 0.4, 2.2, 0.4, STEEL, 0x30343a);
-        a.box(0, 2.2, -0.1, 9.4, 6.2, 0.3, STEEL, 0x22262c);
-        a.sign('WELCOME BACK', 0, 6.7, 0.08, 7.6, 1.1, '#e8fff4', '#0c3a30', 'way');
-        a.sign('USERNAME', 0, 5.3, 0.08, 7.0, 0.9, '#5a6a66', '#f2f6f4', 'way');
-        a.sign('PASSWORD  ••••••••', 0, 4.15, 0.08, 7.0, 0.9, '#5a6a66', '#f2f6f4', 'way');
-        a.sign('LOG IN', 0, 2.8, 0.08, 3.2, 1.0, '#ffffff', '#1f8a5a', 'way');
-        a.sign('FORGOT PASSWORD?', 0, 2.35, 0.08, 3.4, 0.35, '#7fffd0', '', 'way', { kind: 'over' }); });
+        require('../os.js').win(a, { t: 'login' }, 0, 2.2, 0, 9.4, 6.4, { both: true, px: 60 }); });
     solid(c, 'P00-00', 8, 1, 10, 1, 9);
     /* THE CABLE TRAYS: over every aisle of the hall, 3.6 m up, a tray with four lit cables in it */
     c.plots.forEach(p => c.look('trays_' + p.id, p.id, 0, 0, 0, a => { const L = 12 * c.C;
@@ -34,7 +29,7 @@ exports.build = c => { exports.build2(c);
     /* THE COOLING TOWERS (P02-00): four chillers, a fan on each; a drawn piece a block */
     c.look('chillers', 'P02-00', 0, 0, 0, a => { [[2.5, 2.5], [9, 2.5], [2.5, 9], [9, 9]].forEach(([x, y]) => { const X = x * c.C, Z = y * c.C;
         a.cyl(X, 0, Z, 3.6, 7.5, 'urban:MetalCorrugatedPainted2a', 0xc8d4dc, { seg: 16, glow: 0.2 }); a.cyl(X, 7.5, Z, 3.8, 0.4, STEEL, 0x50565e, { seg: 16 });
-        a.cyl(X, 7.9, Z, 2.6, 0.3, null, 0x7fffd0, { seg: 16, glow: 0.8 }); a.box(X, 8.2, Z, 5.0, 0.15, 0.5, STEEL, 0x30343a); a.box(X, 8.2, Z, 0.5, 0.15, 5.0, STEEL, 0x30343a); }); });
+        a.cyl(X, 7.9, Z, 2.6, 0.3, null, 0xffffff, { seg: 16, glow: 0.8 }); a.box(X, 8.2, Z, 5.0, 0.15, 0.5, STEEL, 0x30343a); a.box(X, 8.2, Z, 0.5, 0.15, 5.0, STEEL, 0x30343a); }); });
     [[1, 1, 4, 4], [7, 1, 10, 4], [1, 7, 4, 10], [7, 7, 10, 10]].forEach(q => solid(c, 'P02-00', q[0], q[1], q[2], q[3], 9));
     /* THE CLOUD (P01-01, the landmark): a cloud over the hall's middle, 11 m up, wired down into four racks; its name under it */
     c.look('cloud', 'P01-01', 6, 6, 0, a => { const PUFF = [[0, 0, 4.2], [3.4, 0.6, 3.2], [-3.6, -0.4, 3.4], [1.2, 2.8, 2.8], [-1.4, -2.9, 2.9], [5.6, -1.4, 2.2], [-5.8, 1.6, 2.3], [2.4, -2.6, 2.4], [-2.2, 2.6, 2.5]];
@@ -54,7 +49,7 @@ exports.build = c => { exports.build2(c);
 exports.build2 = c => { const K = require('../kit.js');
     const B = c.building('server', 'P00-01', 1, 7, 4, 10, 'E', 7, { key: 'urban:MetalPanel2a', tint: 0x2a3040, glow: 0.2, leaf: 'none', keyIn: 'urban:MetalGratingGrid1a', floorIn: 'urban:MetalGratingGrid1a', roofTint: 0x16181c,
         look: (a, fw, fd, door, h) => { for (let r = 0; r < 9; r++) for (const sx of [-1, 1]) { if (r < 4 && sx < 0 && false) continue; const x = sx * (fw / 2 - 2.2); if (Math.abs(x - door.lx) < door.cw && r < 4) continue; a.box(x, 0.5 + r * 0.7, fd / 2 + 0.1, 3.4, 0.5, 0.08, null, 0x16181c, { glow: 0.1 }); a.box(x - 1.2, 0.65 + r * 0.7, fd / 2 + 0.16, 0.2, 0.14, 0.04, null, r % 3 ? 0x30ff70 : 0xffb020, { glow: 1 }); a.box(x - 0.8, 0.65 + r * 0.7, fd / 2 + 0.16, 0.2, 0.14, 0.04, null, 0x40e0ff, { glow: 1 }); }
-            a.box(door.lx, 0, fd / 2 + 0.12, door.cw + 0.5, 2.5, 0.12, null, 0x7fffd0, { glow: 1 }); K.words(a, 'STEP INSIDE THE SERVER', 0, h + 0.8, fd / 2, 11, 1.0, '#7fffd0', 'archivo'); } });
+            a.box(door.lx, 0, fd / 2 + 0.12, door.cw + 0.5, 2.5, 0.12, null, 0xffffff, { glow: 1 }); K.words(a, 'STEP INSIDE THE SERVER', 0, h + 0.8, fd / 2, 11, 1.0, '#7fffd0', 'archivo'); } });
     B.look('inside', a => { const w = B.fw / 2 - 0.5, d = B.fd / 2 - 0.5;
         for (let r = 0; r < 8; r++) for (let k = 0; k < 5; k++) { const x = -w + 1.2 + k * (2 * w - 2.4) / 4; a.box(x, 0.4 + r * 0.75, -d, 2.2, 0.55, 0.3, null, 0x16181c, { glow: 0.1 }); a.box(x - 0.7, 0.58 + r * 0.75, -d + 0.17, 0.16, 0.12, 0.03, null, (r + k) % 4 ? 0x30ff70 : 0xff3050, { glow: 1 }); a.box(x - 0.4, 0.58 + r * 0.75, -d + 0.17, 0.16, 0.12, 0.03, null, 0x40e0ff, { glow: 1 }); }
         K.cable(a, [[-w, 6.2, 0], [w, 6.2, 0]], 0xffe040, 0.1); K.cable(a, [[-w, 6.2, 1], [w, 6.2, 1]], 0xff5fb0, 0.1); K.cable(a, [[-w, 6.2, -1], [w, 6.2, -1]], 0x40e0ff, 0.1);

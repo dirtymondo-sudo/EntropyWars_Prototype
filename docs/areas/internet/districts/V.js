@@ -13,13 +13,13 @@ exports.build = c => { const C = c.C;
     const HS = c.building('headset', 'P08-00', 2, 1, 9, 4, 'S', 7, { key: null, tint: 0xe8e8ee, glow: 0.4, leaf: 'none', keyIn: 'checkerboard_2', floorIn: 'checkerboard_2', roofTint: 0xd0d0d8,
         look: (a, fw, fd, door, h) => { a.box(0, 2.6, fd / 2 + 0.2, fw - 1.2, 3.6, 0.3, null, 0x101018, { glow: 0.15 }); a.box(-fw * 0.24, 3.0, fd / 2 + 0.38, fw * 0.3, 2.6, 0.06, null, 0x40e0ff, { glow: 0.9 }); a.box(fw * 0.24, 3.0, fd / 2 + 0.38, fw * 0.3, 2.6, 0.06, null, PINK, { glow: 0.9 });
             a.cyl(0, 3.2, -fd / 2, fw / 2, 1.2, null, 0x2a2a34, { ri: fw / 2 - 0.5, arc: 180, a0: 90, seg: 14, cap: false, ds: true });
-            a.box(door.lx, 0, fd / 2 + 0.12, door.cw + 0.5, 2.5, 0.12, null, 0x7fffd0, { glow: 1 }); K.words(a, 'PUT ME ON', 0, h + 1.2, fd / 2, 9, 1.3, '#ffffff', 'archivo'); } });
+            a.box(door.lx, 0, fd / 2 + 0.12, door.cw + 0.5, 2.5, 0.12, null, 0xffffff, { glow: 1 }); K.words(a, 'PUT ME ON', 0, h + 1.2, fd / 2, 9, 1.3, '#ffffff', 'archivo'); } });
     HS.look('inside', a => { const w = HS.fw / 2 - 1, d = HS.fd / 2 - 1;
         a.box(-w + 1.5, 0, -d + 1.5, 2.2, 2.2, 2.2, 'checkerboard_2', 0xff40ff, { glow: 0.6, ry: 20 }); a.cone(w - 2, 0, -d + 1.5, 1.4, 0, 3.2, 'checkerboard_2', 0xff40ff, { glow: 0.6, seg: 6 }); a.dome(0, 0, -d + 1.2, 1.5, 1.5, 'checkerboard_2', 0xff40ff, { glow: 0.6, seg: 8, rings: 3 });
         a.sign('TEXTURE NOT FOUND', 0, 4.6, -d - 0.6, 12, 1.2, '#ff40ff', '', 'dot', { kind: 'over' }); a.sign('LOADING WORLD... 12%', 0, 3.4, -d - 0.6, 9, 0.8, '#ffffff', '', 'dot', { kind: 'over' }); });
     HS.native('occulus', 0, 1.5, 180); HS.put('gaming_chair', -6, 2, { face: 90 }); HS.put('egg_chair', 6, 2, { face: 270 });
     c.at('vr_headset', 'P08-00', 6, 9.6, { span: 6.4, face: 90 });   // a headset the size of a car lying outside the one you walk into (THE INTERNET MODELS, 11-18)
-    c.look('vr_out', 'P08-00', 6, 8.6, 0, a => { [[-9, 0.6], [9, 0.9], [-11, -2]].forEach(([x, z], i) => { a.box(x, 0, z, 1.6, 1.6, 1.6, 'checkerboard_2', 0xff40ff, { glow: 0.6, ry: i * 25 }); a.box(x, 2.4, z, 0.9, 0.9, 0.9, null, 0x7fffd0, { glow: 1, ry: 45 }); }); K.words(a, 'VIRTUAL REALITY', 0, 0.2, 2.4, 9, 0.9, '#b070ff', 'archivo'); });
+    c.look('vr_out', 'P08-00', 6, 8.6, 0, a => { [[-9, 0.6], [9, 0.9], [-11, -2]].forEach(([x, z], i) => { a.box(x, 0, z, 1.6, 1.6, 1.6, 'checkerboard_2', 0xff40ff, { glow: 0.6, ry: i * 25 }); a.box(x, 2.4, z, 0.9, 0.9, 0.9, null, 0xffffff, { glow: 1, ry: 45 }); }); K.words(a, 'VIRTUAL REALITY', 0, 0.2, 2.4, 9, 0.9, '#b070ff', 'archivo'); });
     /* THE HOLOGRAM STAGE (P08-01): a disc of light, the beam, the avatar standing in it (a resident); LIVE, the count, the hearts going up */
     c.at('holo_projector', 'P08-01', 8.6, 3.4, { span: 6.8 });   // the disc = the Meshy `holo_projector` (THE INTERNET MODELS, 11-18); the beam stays drawn
     [[4.6, 3, 0.5], [5.4, 5.4, 0.7], [4.2, 7.8, 0.45], [6.0, 9.6, 0.6], [-4.6, 9, 0.5]].forEach(([x, y, s], i) => c.at('icon_heart', 'P08-01', 8.6 + x / C, 3.4 + (i % 2) * 0.8 / C, { h: s * 2.6, y: c.base('P08-01') + y, face: (i * 23) % 50 - 25 }));   // the hearts going up (THE INTERNET ICONS)
@@ -39,7 +39,7 @@ exports.build = c => { const C = c.C;
         K.words(a, 'WAITING FOR PLAYERS 1/64', 0, 6, 0, 12, 1.2, '#ffffff'); });
     /* THE CHAT ROOM (P06-03): an inside of a thing. Its walls are chat windows; the door is a gap in them */
     const CR = c.building('chatroom', 'P06-03', 1, 2, 4, 4, 'E', 7, { key: null, tint: 0x1a1a2a, glow: 0.3, leaf: 'none', keyIn: 'holo', floorIn: 'carpet_3', roofTint: 0x1a1a2a,
-        look: (a, fw, fd, door, h) => { K.popup(a, -2.2, 2.6, fd / 2 + 0.1, 5.4, 3.6, 'chat room #1', ['A/S/L?', 'BRB', 'G2G MOM NEEDS', 'THE PHONE'], null, { back: false }); a.box(door.lx, 0, fd / 2 + 0.12, door.cw + 0.5, 2.5, 0.12, null, 0x7fffd0, { glow: 1 }); K.words(a, 'CHAT ROOM', 0, h + 1, 0, 9, 1.4, '#ffffff', 'archivo'); } });
+        look: (a, fw, fd, door, h) => { K.popup(a, -2.2, 2.6, fd / 2 + 0.1, 5.4, 3.6, 'chat room #1', ['A/S/L?', 'BRB', 'G2G MOM NEEDS', 'THE PHONE'], null, { back: false }); a.box(door.lx, 0, fd / 2 + 0.12, door.cw + 0.5, 2.5, 0.12, null, 0xffffff, { glow: 1 }); K.words(a, 'CHAT ROOM', 0, h + 1, 0, 9, 1.4, '#ffffff', 'archivo'); } });
     CR.look('inside', a => { const w = CR.fw / 2 - 0.4, d = CR.fd / 2 - 0.4;
         [['WHO IS HERE', '#3fa0ff'], ['HELLO???', '#20a040'], ['TYPING...', '#555555'], ['IS ANYBODY REAL', '#b070ff'], ['USER HAS LEFT', '#a03040']].forEach(([s, bg], i) => a.sign(s, -w + 1.4 + i * (2 * w - 2.8) / 4, 2.2 + (i % 2) * 1.6, -d, 2.6, 0.9, '#ffffff', bg, 'archivo'));
         ['CAPS LOCK IS ON', 'YOU: HELLO', 'YOU: HELLO', 'YOU: ANYONE?'].forEach((s, i) => a.sign(s, -w, 1.6 + i * 1.1, -d + 2 + i * 1.6, 3, 0.8, '#101010', '#f2f2ee', 'dot', { ry: 90 })); });

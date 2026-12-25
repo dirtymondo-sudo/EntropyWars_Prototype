@@ -213,7 +213,8 @@ const KIT = require('./docs/areas/internet/kit.js'), SKYAIR = [];
 }
 const OPEN = process.env.EW_OLD_ROOM ? null : require('./docs/areas/internet/open-floor.js');
 if (OPEN) OPEN.lay({ ctx: CTX, props, npc, ARCH, taken, errs });
-if (OPEN) { const t = require('./docs/areas/internet/type.js').dress(ARCH); count.typefaces = t.faces; if (t.unnamed.length) console.log('signs with no face of their own (docs/areas/internet/type.js):\n  ' + t.unnamed.join('\n  ')); }
+if (OPEN) { require('./docs/areas/internet/os.js').boards(ARCH); const t = require('./docs/areas/internet/type.js').dress(ARCH); count.typefaces = t.faces; if (t.unnamed.length) console.log('signs with no face of their own (docs/areas/internet/type.js):\n  ' + t.unnamed.join('\n  '));
+    const o = require('./docs/areas/internet/os.js').finish(); count.windows = o.windows.length; count.windowSheets = o.pages; fs.writeFileSync(path.join(REPO, 'docs/areas/internet/art/windows.json'), JSON.stringify(o)); }
 if (strays.length) console.log('pieces a district stood on another district\'s squares (ask that district\'s thread):\n  ' + strays.join('\n  '));
 if (errs.length) throw new Error('misplaced:\n  ' + errs.join('\n  '));
 
@@ -249,6 +250,7 @@ PLAN.openings.forEach(o => { if (o.kind === 'wide') return; const a = plot[o.a],
         JOIN.push({ k: 'ramp', x0: foot.x, z0: foot.z, x1: head.x, z1: head.z, w: 2 * C, h0: lo.base, h1: hi.base, stairs: true, float: true }); count.steps = (count.steps || 0) + 1; } });
 
 /* ── THE PAINT: one sheet a square (0 = the room's own floor sheet) ── */
+const FLOOR = OPEN ? 'urban:NetTile1' : 'holo', WAYS = OPEN ? 'urban:NetTile2' : 'aluminium';   // THE DESKTOP'S TILES: a beige key a square, the ways in title-bar blue
 const PAL = ['metal_3', 'urban:MetalGratingGrid1a', 'holo', 'aluminium', 'checkerboard_2', 'concrete_floor', 'gunmetal_2', 'holo_red', 'metal_2', PAINT.h, PAINT.r, PAINT.m, PAINT.e, PAINT.g, PAINT.y, PAINT.c, PAINT.n, PAINT.t, PAINT.i];
 const PIDX = { s: 1, a: 2, f: 3, v: 4, b: 5, p: 6, d: 8, x: 8, k: 9, w: 0, h: 10, r: 11, m: 12, e: 13, g: 14, y: 15, c: 16, n: 17, t: 18, i: 19 }, paint = new Uint8Array(W * Hh);   // (the Dark Web: dark tile, red rims, walk and ground alike)
 for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) paint[y * W + x] = PIDX[cell[y][x]] || 0;
@@ -271,29 +273,32 @@ Object.assign(count, { plots: PLAN.plots.length, features: features.length, draw
 
 /* THE AIR BY DISTRICT (three-renderer.js _hqBuildAtmos `shell.atmos.zones`): a district file may export `airZones(ctx)` =
    [{ sx0, sy0, sx1, sy1 (its own squares, the end exclusive), kind, color, n, speed, wind }]. The grid's own drifting bits are a last zone over the room. */
+if (OPEN) for (let i = 0; i < PAL.length; i++) PAL[i] = { holo: FLOOR, aluminium: WAYS, metal_2: FLOOR, metal_3: FLOOR }[PAL[i]] || PAL[i];
 const AIR = [].concat(...Object.keys(DISTRICTS).filter(k => typeof DISTRICTS[k].airZones === 'function').map(k => (DISTRICTS[k].airZones(CTX[k]) || []).map(z => {
     const q = Object.assign({}, z, { x0: gx(z.sx0), z0: gx(z.sy0), x1: gx(z.sx1), z1: gx(z.sy1) }); delete q.sx0; delete q.sy0; delete q.sx1; delete q.sy1; return q; })));
-const ATMOS = { kind: 'motes', n: 200, color: 0x7fffd0, zones: AIR.concat(SKYAIR, [{ x0: -HALF, z0: -HALF, x1: HALF, z1: HALF, kind: 'motes', n: 260, color: 0x7fffd0 }]) };
+const ATMOS = { kind: 'motes', n: 200, color: OPEN ? 0xffffff : 0x7fffd0, zones: AIR.concat(SKYAIR, [{ x0: -HALF, z0: -HALF, x1: HALF, z1: HALF, kind: 'motes', n: 260, color: OPEN ? 0xffffff : 0x7fffd0 }]) };
 
 /* ── the room ── */
 const TOP = Math.max.apply(null, PLAN.plots.map(p => p.base)), SPM = { x: gc(SP[0]), z: gc(SP[1]) };
 const SKY = { night: 1, lock: true, tint: 0x04261e, tintAmt: 0.6, stars: 0.6, nebula: 1.2, fog: { color: 0x0a3a30, amount: 0.4, top: 0.06, band: 0.5, density: 0.012 }, scenery: 'holosim', density: 0.9 };
+/* THE WALLPAPER'S DAY (2026-12-25, mondo: "think old school windows OS from like the early 2000s for the internet"): the sky over the green hills of docs/areas/internet/open-floor.js */
+if (OPEN) Object.assign(SKY, { night: 0, tint: 0x6aa8ff, tintAmt: 0.9, stars: 0, nebula: 0, fog: { color: 0x9cc4f0, amount: 0.12, top: 0.06, band: 0.5, density: 0.004 }, scenery: 'none' });
 const L = [];
 L.push("        /* INTERNET36-BEGIN — THE INTERNET ON PLOTS (2026-11-17, One World phase 4.4): written by `node bake-internet.js` from docs/areas/internet/layout.json + districts/<S F B D>.js. Never hand-edit between the markers: edit the tool, the layout or a district file and rerun. */");
 L.push("        " + ROOM + ": {");
 L.push("            label: 'THE INTERNET',");
 L.push("            sub: 'THE INFORMATION HIGHWAY · NINE DISTRICTS OVER THE GRID',");
 L.push("            kind: 'box', site: '" + SITE + "', part: '" + PART + "',");
-L.push("            shell: hqAstralShell({ w: " + r2(2 * HALF) + ", d: " + r2(2 * HALF) + ", h: " + r2(TOP + 14) + ", wallH: " + r2(TOP + 14) + ", floor: 'holo', wall: 'gunmetal', dado: 'gunmetal', apron: 'holo', skirt: 'gunmetal', ceiling: 'holo', apronColor: 0x7fffd0, floorColor: 0xd8fff0, wallColor: 0x9ad8c8, dadoColor: 0x6ab8a8,"
-    + " mood: { lamp: 0x7fffd0, glow: 0x40ffb0, strip: 0xb0ffe8, light: 0xd0fff0, ambient: 1.05, night: 1 }, sky: " + J(SKY) + ", plate: { x: " + SPM.x + ", z: " + r2(SPM.z + 3) + ", y: " + r2(plot['P00-00'].base + 3.6) + " }, look: HQ_ROOM_LOOKS.internet, openLight: 2.1, atmos: " + J(ATMOS) + " }),");
+L.push("            shell: hqAstralShell({ w: " + r2(2 * HALF) + ", d: " + r2(2 * HALF) + ", h: " + r2(TOP + 14) + ", wallH: " + r2(TOP + 14) + ", floor: '" + FLOOR + "', wall: 'gunmetal', dado: 'gunmetal', apron: '" + FLOOR + "', skirt: 'gunmetal', ceiling: 'holo', apronColor: 0x7fffd0, floorColor: " + (OPEN ? '0xffffff' : '0xd8fff0') + ", wallColor: 0x9ad8c8, dadoColor: 0x6ab8a8,"
+    + " mood: { lamp: " + (OPEN ? '0xfff4e0, glow: 0x9ac8ff, strip: 0xffffff' : '0x7fffd0, glow: 0x40ffb0, strip: 0xb0ffe8') + ", light: " + (OPEN ? "0xffffff" : "0xd0fff0") + ", ambient: 1.05, night: " + (OPEN ? 0 : 1) + " }, sky: " + J(SKY) + ", plate: { x: " + SPM.x + ", z: " + r2(SPM.z + 3) + ", y: " + r2(plot['P00-00'].base + 3.6) + " }, look: HQ_ROOM_LOOKS.internet" + (OPEN ? "_2001" : "") + ", openLight: " + (OPEN ? 1.15 : 2.1) + ", atmos: " + J(ATMOS) + " }),");
 L.push("            parti: 'No ground: 71 tiles over a glowing grid. The Information Highway crosses the middle and every district hangs off it: the Server Farm, the Inbox, the Feed, the Stream, Popup City, the Forums, the Motherboard, and the Dark Web sinking underneath. The mail flies between them.',");
 L.push("            typology: 'grid',");
 L.push("            plots: { cell: " + C + ", plot: " + (N * C) + ", n: " + GX + ", nx: " + GX + ", nz: " + GY + ", mask: " + J(Array.from({ length: GY }, (_, y) => Array.from({ length: GX }, (_, x) => Pxy(x, y) ? '#' : '.').join(''))) + ", names: " + J(PLAN.plots.map(p => [p.id, p.name, p.d, p.level])) + " },");
 L.push("            terrain: {");
-L.push("                res: 0.875, floor: 'holo', cliff: 'metal_2', path: 'aluminium',");
+L.push("                res: 0.875, floor: '" + FLOOR + "', cliff: '" + (OPEN ? FLOOR : 'metal_2') + "', path: '" + WAYS + "',");
 L.push("                noise: { amp: 0, scale: 9 }, outer: { m: 2, keep: 0, lift: -300 },   // no land past the room's edge: the grid all round");
 L.push("                /* THE VOID (the Astral Realm's): the room's floor is open sky; the tiles are the float plateaus above it; a fall puts the walker back on the last ground */");
-L.push("                void: { rock: 'metal_2', glow: 0x20ffa0, glowY: -26, fall: -8 },");
+L.push("                void: { rock: '" + (OPEN ? FLOOR : 'metal_2') + "', glow: " + (OPEN ? "0x1c2a08" : "0x20ffa0") + ", glowY: " + (OPEN ? -90 : -26) + ", fall: -8 },");
 L.push("                paint: { pal: " + J(PAL) + ", t: 'u8', res: " + C + ", x0: " + gc(0) + ", z0: " + gc(0) + ", nx: " + W + ", nz: " + Hh + ", d: '" + Buffer.from(paint).toString('base64') + "' },");
 if (TRAFFIC.length) L.push("                traffic: " + J(TRAFFIC) + ",");
 if (OPEN) L.push("                cloudCards: " + J(OPEN.cloud({ plot, gx })) + ",");
