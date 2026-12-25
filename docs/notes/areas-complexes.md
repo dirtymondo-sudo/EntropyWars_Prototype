@@ -17345,6 +17345,18 @@ fronts, props and sheets on the plan (`BOARD`), and `front()` reads each front f
 - A DECK you stand on = a `plateau` with `bld: { skin: false }` + its look as an `arch`, the planks 4 cm over it. Parts marked `roof` vanish in a fight: the flag is taken off.
 - THE LIGHT: the battle view drew the dark timber near black; `shell.openLight` 1.8, the two darkest sheets swapped for the pack's lighter boards, tints up (`LIFT`).
 
+## MOUNT OLYMPUS, THE PVP MAP (2026-12-25, mondo picked "Yes, build it" on the plan + mock-up)
+- Room `pvp_olympus` (72 x 72 squares), map id `prebuilt_olympus_13x13_delta`, STANDARD 13 x 13, corner starts; it takes the site's old 9 x 9 / 11 x 11 out of 5v5. `docs/areas/pvp/olympus.js`, written by
+  `node bake-pvp-map.js docs/areas/pvp/olympus.js`. Laid whole (`whole`), not a cut: the story crown is not fair as it stands.
+- **THE BOARD** is the letter plan at the file's top (`T` throne, `P` a god's plinth, `F` fire drum, `1` / `2` levels): the sun dais one level up in the middle with a fire drum on each corner, the twelve thrones in a
+  ring, eight plinths, a stepped marble corner (+1, +2) in the two free corners. 18 steps to the enemy, 7 to the middle. Change a letter AND its half turn.
+- **ROUND IT**: the court is a painted disc of 39 m, so the square board never shows its own outline; four springs run off it into garden pools; two curved colonnades; the grand stair north-west (the top of the screen for
+  player 1) to the story temple at 75 %, the Colossus on the crag behind; bow, gate and outer stair south-east; gardens, snowy pines, a sea of cloud (`terrain.cloudCards` with `bed: true`). The temple, podium, gate and
+  plinth are the story room's own rows, read by `lift()` on every bake; the paints are `docs/areas/mountains/kit.js`.
+- **What bit.** A row turned to the south-east is `rot: 315`, not 45. `floor: 'grass_2'` grows blades through painted marble (the floor is `calm_marble`, `grassField: false`). `outer: { none: true }` = no land past the room.
+  A spring's water under painted paving never shows: the rings outside the board are laid in quarters round the springs.
+- find-softlocks lists three traps, all outside the board (nobody walks a PvP room). Plan, pictures, probe: `/mnt/project-files/pvp-olympus/`.
+
 ## AREA 51, THE PVP MAP (2026-12-25, mondo on the plan + mock-up: "Yes, put it live")
 
 The 13 x 13 LANE map of Area 51, a team at each threshold of Runway 33. Room `pvp_area51`, map id `prebuilt_area51_13x13_delta`; it takes the site's old
