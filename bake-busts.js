@@ -3,7 +3,7 @@
    take those 3d pictures in the background"). Kept for later use; no game screen reads them yet (the face-off uses the ID cards).
    Every unit's own 3D model stands on the game's stage (EWCharViewer) in a browser and is photographed from both sides, on black
    and on white; the two give a clean see-through edge. Nothing is drawn by hand: a changed model = shoot its keys again.
-     node bake-busts.js --out <dir> [--only "clown:male,golem:male"] [--shard 0/2] [--force] [--restart 40]
+     node bake-busts.js --out <dir> [--only "clown:male,golem" | framed] [--shard 0/2] [--force] [--restart 40]
      node bake-busts.js --out <dir> --sheet          contact sheets of what is there (<dir>/sheets/*.jpg), to look at
      node bake-busts.js --out <dir> --pack           writes the upload list and prints the --put line
    <out>/<race>_<gender>_<r|l>.webp: r looks to the screen's right (the caster), l to its left (the target).
@@ -20,8 +20,17 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const fileOf = (key, side) => key.replace(/[ :]/g, '_') + '_' + side + '.webp';
 fs.mkdirSync(OUT, { recursive: true });
 
-/* a body the standard photo (half the body's height, the head near the top) does not fit: { frame, drop, yaw } */
-const FRAMES = JSON.parse(fs.existsSync(path.join(OUT, 'frames.json')) ? fs.readFileSync(path.join(OUT, 'frames.json'), 'utf8') : '{}');
+/* a body the standard photo (half the body's height, the head near the top) does not fit: a wider `frame` for tall hats, horns,
+   halos and big heads; `full` = the whole body, found by a wide first photo and cropped to it. <out>/frames.json adds to or beats these. */
+const FRAMES = {};
+for (const k of ['boltzmann_brain', 'chess piece', 'cursed tv', 'demiurge', 'dreameater', 'honda civic', 'monster truck', 'hollow', 'hydra', 'janus', 'jellyfish', 'jellyfish ufo:female',
+  'mammoth', 'occulus', 'ouroboros', 'saturn', 'seraph', 'seraphim', 'starfish', 'tangram', 'unicorn', 'virus', 'voidweaver', 'kraken', 'deep sea fish', 'snowman', 'loch ness monster']) FRAMES[k] = { full: 1 };
+for (const [f, l] of [[0.58, 'archon,pope,scarecrow,goatman,halfdemon:male,skeleton,samurai slug,moth queen,astronaut,harpy,origami girl'],
+  [0.64, 'angel:male,glass saint,rabbit,demon:male,wendigo,bunny girl,mothman,gnome,mantid,wizard:male,topiary,tree person,artist,sophia:male,fallen angel:male,ghost:male,mech:male,sharkman'],
+  [0.72, 'claymation:male,machine elves,jack o lantern,abomination'], [0.85, 'kaiju,tarotdactyl,dragon,dinosaur']]) for (const k of l.split(',')) FRAMES[k] = { frame: f };
+if (fs.existsSync(path.join(OUT, 'frames.json'))) Object.assign(FRAMES, JSON.parse(fs.readFileSync(path.join(OUT, 'frames.json'), 'utf8')));
+const _nk = k => k.replace(/_/g, ' ');
+for (const k of Object.keys(FRAMES)) FRAMES[_nk(k)] = FRAMES[k];
 
 async function open() {
   const { chromium } = require(path.join(REPO, 'node_modules/playwright'));
@@ -39,7 +48,7 @@ async function open() {
 async function shoot() {
   let { browser, page } = await open();
   let keys = await page.evaluate(() => { const o = []; for (const r in RACE_MODELS_3D) for (const g of ['male', 'female']) if (RACE_MODELS_3D[r][g]) o.push(r + ':' + g); return o; });
-  if (ONLY) keys = keys.filter(k => ONLY.includes(k));
+  if (ONLY) keys = keys.filter(k => ONLY.includes(k) || ONLY.includes(k.split(':')[0]) || (ONLY[0] === 'framed' && (FRAMES[_nk(k)] || FRAMES[_nk(k.split(':')[0])])));
   keys = keys.filter((k, i) => i % SHARD[1] === SHARD[0]);
   if (!FORCE) keys = keys.filter(k => !fs.existsSync(path.join(OUT, fileOf(k, 'l'))));
   console.log('[busts]', keys.length, 'to shoot');
@@ -53,16 +62,28 @@ async function shoot() {
       for (let t = 0; t < 120; t++) { const s = await page.evaluate(() => [/ew-cv-ready/.test(document.getElementById('bustHost').className), EWCharViewer.hasClips()]); if (s[0] && s[1]) { ready = true; break; } if (s[0] && t > 50) { ready = true; break; } await sleep(400); }
       if (!ready) throw new Error('never ready');
       await sleep(3200);
-      const f = Object.assign({ frame: 0.5, drop: 0.09, yaw: YAW }, FRAMES[key] || FRAMES[race] || {});
+      const f = Object.assign({ frame: 0.5, drop: 0.09, yaw: YAW }, FRAMES[_nk(key)] || FRAMES[_nk(race)] || {});
       const shots = await page.evaluate(async ([f, size]) => {
         const P = HTMLCanvasElement.prototype, was = P.toDataURL, out = [];
-        const px = async u => { const im = new Image(); im.src = u; await im.decode(); const c = document.createElement('canvas'); c.width = c.height = size; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0, size, size); return [c, x, x.getImageData(0, 0, size, size)]; };
+        const px = async (u, cut, bg) => { const im = new Image(); im.src = u; await im.decode(); const c = document.createElement('canvas'); c.width = c.height = size; const x = c.getContext('2d', { willReadFrequently: true });
+          x.imageSmoothingQuality = 'high'; if (cut) { x.fillStyle = bg; x.fillRect(0, 0, size, size); x.drawImage(im, cut[0], cut[1], cut[2], cut[2], 0, 0, size, size); } else x.drawImage(im, 0, 0, size, size); return [c, x, x.getImageData(0, 0, size, size)]; };
         for (const yaw of [f.yaw, -f.yaw]) {
           let two;
-          P.toDataURL = function () { return was.call(this, 'image/png'); };
-          try { two = [0, 0xffffff].map(bg => window.EWCharViewer.snapshot({ w: size, h: size, frame: f.frame, drop: f.drop, yaw, bg })); } finally { P.toDataURL = was; }
+          let cut = null;
+          const snap = (o, n) => { P.toDataURL = function () { return was.call(this, 'image/png'); }; try { return [0, 0xffffff].map(bg => window.EWCharViewer.snapshot(Object.assign({ w: n, h: n, yaw, bg }, o))); } finally { P.toDataURL = was; } };
+          /* the box of what is drawn, in parts of the picture (0..1) */
+          const box = async t => { const p = (await px(t[0]))[2].data, q = (await px(t[1]))[2].data; let x0 = size, x1 = 0, y0 = size, y1 = 0;
+            for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) { const i = (y * size + x) * 4; if (q[i] - p[i] < 200) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } } return [x0 / size, x1 / size, y0 / size, y1 / size]; };
+          if (f.full) {
+            /* THE WHOLE BODY: a wide photo finds it, a second one stands as close as that allows (always centred on the stage), the square is cut out */
+            const W = 5, wide = await box(snap({ span: [0.5 - W / 2, 0.5 + W / 2] }, size)); if (wide[1] <= wide[0]) return null;
+            const top = 0.5 + W * (0.5 - wide[2]), bot = 0.5 + W * (0.5 - wide[3]), mid = (top + bot) / 2, half = Math.max((top - bot) / 2, W * Math.max(0.5 - wide[0], wide[1] - 0.5)) * 1.08;
+            const n = size * 2; two = snap({ span: [mid - half, mid + half] }, n);
+            const b = await box(two), m = Math.max(b[1] - b[0], b[3] - b[2]) * 1.05, cx = (b[0] + b[1]) / 2, cy = (b[2] + b[3]) / 2;
+            cut = [(cx - m / 2) * n, (cy - m / 2) * n, m * n];
+          } else two = snap({ frame: f.frame, drop: f.drop }, size);
           if (!two[0] || !two[1]) return null;
-          const [c, x, k] = await px(two[0]), w = (await px(two[1]))[2], a = k.data, b = w.data;
+          const [c, x, k] = await px(two[0], cut, '#000'), w = (await px(two[1], cut, '#fff'))[2], a = k.data, b = w.data;
           for (let i = 0; i < a.length; i += 4) {
             const al = Math.max(0, Math.min(255, 255 - ((b[i] - a[i]) + (b[i + 1] - a[i + 1]) + (b[i + 2] - a[i + 2])) / 3));
             for (let j = 0; j < 3; j++) a[i + j] = Math.min(255, a[i + j] * 255 / Math.max(1, al));
