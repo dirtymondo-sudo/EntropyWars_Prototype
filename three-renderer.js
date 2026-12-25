@@ -10361,6 +10361,11 @@ const ThreeRenderer = (function () {
                 var r0 = rnd(), r1 = rnd(), r2 = rnd(), r3 = rnd(), r4 = rnd(), r5 = rnd();
                 if (edge > 0 && r0 < edge * 0.9) continue;
                 var wx = (tx + u) * ts, wz = (ty + v) * ts;
+                if (roomBare && roomBare(tx + u - 0.5, ty + v - 0.5)) continue;   // THE PAINTED GROUND, tuft by tuft (12-25): a path, a road or a chalk bank grows none, past the board too
+                if (fr) {   // the meadow ends in a ragged round edge, never a square one (12-25, mondo: "i just hate how square and boxy it looks")
+                    var ovX = Math.max(-(tx + u), tx + u - W, 0), ovZ = Math.max(-(ty + v), ty + v - H, 0);
+                    if (r3 * 0.98 > (M - Math.hypot(ovX, ovZ)) / Math.max(1, M * 0.4)) continue;
+                }
                 var gy;
                 if (fr) {   // past the board: the room's own field says where grass grows (not on a path, a rock face, water, a wall) and how high the ground is
                     var rx = wx * FT.C / ts + FT.x0, rz = wz * FT.C / ts + FT.z0, gw = 0;
@@ -13437,6 +13442,8 @@ const ThreeRenderer = (function () {
                 /* Deterministic skip: only ~40% of matching tiles get a decoration for variety */
                 var hash = (dx * 73 + dy * 137 + 7) & 0xFF;
                 if (hash > 102) continue; /* ~40% chance */
+                /* a square the ROOM closes (a standing stone, a wall, a wagon: no floor of its own) grows no loose rocks: they hung in the air at its top (12-25) */
+                try { var _dfg = (typeof _fieldGround === 'function' && _fieldGroundArmed) ? _fieldGround() : null; if (_dfg && _dfg.yAt) { var _dfy = _dfg.yAt(dx, dy); if (_dfy === null || _dfy === undefined) continue; } } catch (e) {}
 
                 var m = null;
                 if (_ROCK_TERRAIN_SET[terrain])    m = _buildRockCluster3D(dx, dy);
