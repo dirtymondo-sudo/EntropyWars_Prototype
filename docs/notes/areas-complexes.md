@@ -17029,6 +17029,7 @@ Circus, Western Town, Area 51 and Giza: about 110 pieces moved, nothing taken aw
 - **`bake-desert-insides.js` STOPS** with "its door yard asks for ward" since Area 51's yard door and storm drain are closed by data.js's list of closed doors (it was so before this pass). Nothing inside changed here, so it was not run; the next thread that edits an inside fixes the tool's door check first.
 - **LEFT AS THEY ARE, asked of mondo:** the circus gate arch stands where no road leaves; Giza's east gate is 3.5 m wide beside the Great Pyramid.
 
+
 ## MOUNT OLYMPUS + THE NORTH POLE, REBUILT (2026-12-25, area 18 of the story area brief; mondo tapped "Build all of it")
 Plan, pictures, measurements, raw models: project files `olympus-pole-rebuild/`.
 - **How it is laid:** `node bake-mountains.js` as before. Two room designs run LAST, over the finished rooms, in each room's own squares: `docs/areas/mountains/districts/O-room.js` (the crown of the ski mountain, room
