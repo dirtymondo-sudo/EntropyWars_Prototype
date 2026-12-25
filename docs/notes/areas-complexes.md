@@ -17175,6 +17175,9 @@ wrong size, so mostly the realm's own props stand there as big as houses.
 **TRAPS.** An arch part's `ry` turns clockwise (ry 90 = its front to -x). `_hqOneDensity` retiles every sheet under `Assets/world/terrain/`: a sheet that is a PICTURE is skipped there by name. A white screen under a big light washes out: dark tint + glow over 2. A prop
 hung head down (`flip`) whose model is a walk-in house lays its floor in the void (two soft locks): give it `shut: true`. A hand-written sky landmark stands inside a big room unless its id starts `ow:`. Never save a game script while a probe is loading (CODE MISMATCH).
 An arch quad has no `flat`: ground is a thin box. The wallpaper and the lawn take no fog (`urban:NetWall` / `NetLawn`, three-renderer.js), or the player's fog colour paints the hills teal.
+**CHECKED (12-25, cloud):** 0 traps, 0 crevices in both rooms; the collision audit reads only rim samples; a fight started, won and walked out of in both. Firefox WebGPU, pictures on the graphics card, old -> new: Internet 0.67 -> 0.56 GB, Astral
+Realm 0.44 -> 0.59 GB. The Astral Realm stands on ~4,700 still pieces; THE STATIC BATCH joins them into ~280 meshes. A draw count read before `ThreeRenderer.hq.batch()` says `live` is the unjoined room (10,000 calls in the software probe): wait for it.
+The Sea's cloud cards never stand over a walk (`surf`, `low()`): one hung between the camera and a fight.
 
 ## THE WOODS, THE PLACEMENT PASS — what stands where (2026-12-25, mondo: "even it could use some polish with the specific placement of stuff"; section 7 of the area rebuild brief)
 Three rooms: the Clearing + Dead Man's Cave, the Redwood Trail, the Ritual Ground. Nothing added, nothing removed: pieces are moved, turned or hung (seven flat webs became upright ones).
