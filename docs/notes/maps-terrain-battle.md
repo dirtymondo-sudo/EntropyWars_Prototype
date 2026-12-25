@@ -2433,6 +2433,7 @@ What to know when making one:
 - Features over the turning line stand twice; the tool names them ("look:"), clear or drop them.
 - Whole city rows (`gen.lamps`, streets, traffic, cropBeds) are not carried; the tool lists each.
 - Scattered plants stay off the board (`keepClear`): they are random, so never the same for both sides.
+- To draw a round floor or round steps, mark the squares `slope.cells.low` and draw them as `arch` circles (areas-complexes.md "ATLANTIS, THE PVP MAP").
 - Last step: the map's picture, ui-menus-audio.md "THE RETAKE".
 
 ## THE SPACESHIP'S PVP MAP (2026-12-25, the 11 x 11 corner pilot, mondo approved "Yes, build this one")

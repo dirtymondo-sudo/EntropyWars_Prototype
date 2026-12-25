@@ -16810,6 +16810,20 @@ The same room id, `site_prebuilt_hell_plots`; no floor, flight, bridge or way ou
 - **THE HORIZON**: data.js `HQ_VISTAS.weenies` `babel_tower_far` at world plot 33, 30.5, within 1,500 m, `hubs: ['desert', 'ley']` (new word: only these zones see it). It stands at the end of the Ley Line.
 - Residents, finds, doors and links as before; the old square tower, its ziggurat stairs and the old houses' places are gone from T.js.
 
+## ATLANTIS, THE PVP MAP (2026-12-25, a STANDARD map; mondo picked "Yes, build it like this" on the plan + mock-up)
+- Room `pvp_atlantis`, map id `prebuilt_atlantis_13x13_delta`; it takes the site's old 9 x 9 / 11 x 11 out of 5v5. Written by `node bake-pvp-map.js docs/areas/pvp/atlantis.js`: the rebuilt
+  ring city cut whole round the Agora (`half: null`, 24 squares of city round the board: temple, palace, rings, canals, causeways), the round island's own floor laid new.
+- **THE BOARD** is the letter plan at the file's top (`R` ruined porch, `P` roofed porch, `D` dolphins, `U` broken columns, `B` crystal, `m` the little moat, 1 / 2 the Speakers' Steps). 18 steps to the
+  enemy, 7 to the middle. The middle is the round shell mosaic in a moat one level down with four causeways; the two free corners climb the steps. Change a letter AND its half turn.
+- **ROUND EVERYWHERE** (mondo hates boxy boards): every square of the island is a `slope.cells.low` square, so the ground is drawn at the room's floor while walking and fighting read the true heights, and
+  the floor, moat, steps, quay and the canal's far bank are all circles and arcs in code. A curve must clear the middle of every open square.
+- **THE STONE** is Atlantis' own: write the raw key `calm_paving`, the zone look turns it into the zone's paving (an `hz:` key does not resolve in the paint).
+- **What bit.** (1) `_hqSeaRoof` (the sea's surface) covered the board: it was drawn from both sides and a fight's camera flies above it. It is drawn from BELOW only now (every drowned room), and this
+  room's sea stands at 70 m. (2) The story's far whale (240 m) swam through a room this small: `sky.landmarks = []`, a small `ocean_whale` instead. (3) An animal prop with `statue` still swims in circles
+  unless `swim: false`. (4) The south gate's lintel and towers hid team 1's corner: only its columns stand.
+- Checked in the cloud: fair, no soft locks, computer against computer into round 3, two browsers online 5v5 (same board), Firefox WebGPU pictures. NOT checked: his PC's frame rate.
+  A probe must wait for `hqArenaOf(id).ready` before it forces `startMatch`, else the fight starts on the bare default board (the game itself waits). Files: `/mnt/project-files/pvp-atlantis/`.
+
 ## AGARTHA, THE PVP MAP (2026-12-25, a STANDARD map; mondo picked "Yes, put it live" on the plan + the pictures)
 - Room `pvp_agartha` (54 x 54 squares), map id `prebuilt_agartha_13x13_delta`; it takes the site's old 9 x 9 / 11 x 11 out of 5v5. The 10 / 12 (Clash, Gauntlet) are untouched.
 - Not a cut: the story city has no level ground of 13 x 13 by its lake. The same tool draws the city, the lake and the cavern again round A ROUND PLAZA IN THE LAKE (radius 10.2 squares, the board inside it). In this order:
