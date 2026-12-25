@@ -16841,6 +16841,16 @@ The whole Ley Line of the approved height plan stands now (the pilot's west half
 - Checked 12-24: every named place reached from the door (23 spots), find-softlocks.js 0 traps and 0 crevices, 3 doors clear, find-doors.js 0 closed, fights with the move squares showing in the ring, at the watch tower, on the Flat and under the West Mouth's gate;
   cloud WebGPU 47.9 FPS (46.0 before), pictures 149 -> 194 MB. NOT checked: his PC, an online guest's view.
 
+## VATICAN CITY, THE PVP MAP (2026-12-25, a LANE map of the PvP remake: a team at each end of the Basilica's nave)
+- Room `pvp_vatican` (49 x 65 squares, `oddField`), map id `prebuilt_vatican_13x13_delta`; it takes the site's old 9 x 9 / 11 x 11 out of 5v5. The 10 / 12 (Clash, Gauntlet) are untouched.
+- `docs/areas/pvp/vatican.js`, written by `node bake-pvp-map.js docs/areas/pvp/vatican.js`. Laid whole (`whole`), not cut: the story Basilica is closed and an even number of squares wide. It is built with the
+  rebuilt Vatican's own kit (`docs/areas/afterlife/vatican-kit.js`), columns, pews, saints, canopy and bronze.
+- **THE BOARD** is the letter plan at the file's top (`P` column, `W` pews, `S` saint, `F` font, `C` confessional, `1` / `2` the singers' tribunes). 10 steps to the enemy, 4 to the middle. Change a letter AND its half turn.
+- **ROUND IT**: four round chapels a side, the choir, the triumphal arch, the altar under its canopy and the half dome north; the bowed front with the bronze doors south, the Square with obelisk and colonnade beyond.
+- **What bit.** The kit's `wht` (`calm_marble`) is a DARK tile sheet: a big floor of it reads as the generic grey stone, so the floor is `smo`. Arch rows never fade for the camera (only `roof: true` parts go), so every
+  wall beside the board is cut at 6.2 m, the tall arch stands four squares behind the north team, and the front has no gable (it stood in the south team's camera). Floor layers need 0.025 m between them or they flicker.
+- Plan, mock-up and tools: `/mnt/project-files/pvp-vatican/`.
+
 ## TENOCHTITLAN, THE PVP MAP (2026-12-25, the first STANDARD map of the PvP remake; mondo picked "Yes, build it" on the mock-up)
 - Room `pvp_tenochtitlan` (48 x 58 squares), map id `prebuilt_technoticlan_13x13_delta`; it takes the site's old 9 x 9 / 11 x 11 out of 5v5. The 10 / 12 (Clash, Gauntlet) are untouched.
 - `docs/areas/pvp/tenochtitlan.js`, written by `node bake-pvp-map.js docs/areas/pvp/tenochtitlan.js`. It is not a cut (a raw 13 lands on the temple stairs): the map file lays the WHOLE room

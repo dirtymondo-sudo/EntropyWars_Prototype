@@ -43,7 +43,7 @@ function whole(src) {
     look('floor', a => {
         const flat = (r, y, m, o) => a.cyl(0, y, 0, r, 0.03, m, Object.assign({ seg: 48 }, o || {}));
         /* the whole nave in cream marble, a rose and grey lozenge in every bay, a grey border */
-        a.flat(0, 0.045, 0.2, 46.6, 49.4, 'smo', FLOOR);
+        a.flat(0, 0.045, 0.4, 46.6, 49.8, 'smo', FLOOR);
         [-15.75, -5.25, 5.25, 15.75].forEach(z => [-19.2, -7.9, 7.9, 19.2].forEach(x => { if (Math.abs(x) > 16 && x * z > 0 && Math.abs(z) < 6) return; const k = Math.abs(x) > 16 ? 2.3 : 3.1; a.flat(x, 0.07, z, k * 1.42, k * 1.42, 'rose', { ry: 45, tint: 0xd89c88 }); a.flat(x, 0.095, z, k * 1.18, k * 1.18, 'smo', { ry: 45, tint: 0xfff0d8 }); a.flat(x, 0.12, z, k * 0.62, k * 0.62, 'lead', { ry: 45, tint: 0x9cb4b8 }); }));
         flat(5.1, 0.06, 'smo'); a.cyl(0, 0.09, 0, 4.75, 0.03, 'gold', { ri: 4.5, seg: 48 }); flat(4.2, 0.085, 'rose', { tint: 0xd06a58 }); a.cyl(0, 0.11, 0, 2.5, 0.03, 'gold', { ri: 2.3, seg: 40 }); flat(1.7, 0.11, 'smo');
         [-1, 1].forEach(s => { a.flat(0, 0.08, s * 14.2, 3.3, 17.2, 'smo', { key: 'urban:CarpetPlain1a', tint: 0xd82c34, gain: 1.7, glow: 0.15, uv: 3.5 }); [-1, 1].forEach(k => a.flat(k * 1.75, 0.105, s * 14.2, 0.16, 17.2, 'gold'));
@@ -117,13 +117,13 @@ function whole(src) {
 
     /* ── SOUTH: the front, bowed outward, five bays with the bronze doors in the middle ── */
     const SR = 30, sz = 5.4;
-    for (let i = 0; i < 5; i++) { const a0 = 40 + i * 20, m = (a0 + 10) * D2, h = i === 2 ? 8 : H; look('front' + i, a => { const o = { a0, arc: 20, seg: 144 }; a.cyl(0, 0, sz, SR + 1, h, 'ash', Object.assign({ ri: SR }, o)); a.cyl(0, 0, sz, SR + 1.3, 1.5, 'rust', Object.assign({ ri: SR + 0.8 }, o)); a.cyl(0, h - 1.5, sz, SR + 1.5, 0.5, 'smo', Object.assign({ ri: SR - 0.45 }, o)); a.cyl(0, h - 1, sz, SR + 1.2, 0.5, 'gold', Object.assign({ ri: SR - 0.2 }, o)); a.cyl(0, h - 0.5, sz, SR + 1.8, 0.5, 'smo', Object.assign({ ri: SR - 0.75 }, o));
+    for (let i = 0; i < 5; i++) { const a0 = 40 + i * 20, m = (a0 + 10) * D2, h = H; look('front' + i, a => { const o = { a0, arc: 20, seg: 144 }; a.cyl(0, 0, sz, SR + 1, h, 'ash', Object.assign({ ri: SR }, o)); a.cyl(0, 0, sz, SR + 1.3, 1.5, 'rust', Object.assign({ ri: SR + 0.8 }, o)); a.cyl(0, h - 1.5, sz, SR + 1.5, 0.5, 'smo', Object.assign({ ri: SR - 0.45 }, o)); a.cyl(0, h - 1, sz, SR + 1.2, 0.5, 'gold', Object.assign({ ri: SR - 0.2 }, o)); a.cyl(0, h - 0.5, sz, SR + 1.8, 0.5, 'smo', Object.assign({ ri: SR - 0.75 }, o));
         const V = a.wall(Math.cos(m) * SR, sz + Math.sin(m) * SR, -Math.cos(m), -Math.sin(m)), O = a.wall(Math.cos(m) * (SR + 1), sz + Math.sin(m) * (SR + 1), Math.cos(m), Math.sin(m));
         [a0, a0 + 20].forEach(q => { const t = q * D2; [[SR, -1], [SR + 1, 1]].forEach(([r, k]) => a.wall(Math.cos(t) * r, sz + Math.sin(t) * r, k * Math.cos(t), k * Math.sin(t)).pil(0, 0, 1.6, h - 1.5, k < 0 ? 'rose' : 'smo')); });
         [V, O].forEach(U => { const d = 0.35; if (i % 2) { U.win(0, 1.2, 2.2, 2.9, 'r', { glass: U === V ? 'warm' : 'glass', d }); }
-            else { const w = i === 2 ? 4.4 : 2.8, dh = i === 2 ? 5 : 3.4; U.arch(0, 0, d + 0.2, w + 1.6, dh + 1.2, 0.6, [w, dh - w / 2], 'smo', { ends: true, top: true, seg: 14 }); U.quad(0, 0, d, w, dh, 'gold', { tint: 0x7a4a26, gain: 1.1, glow: 0.12 }); U.box(0, 0, d + 0.05, 0.12, dh, 0.12, 'gold');
+            else { const w = i === 2 ? 4.4 : 2.8, dh = i === 2 ? 4.1 : 3.4; U.arch(0, 0, d + 0.2, w + 1.6, dh + 1.2, 0.6, [w, dh - w / 2], 'smo', { ends: true, top: true, seg: 14 }); U.quad(0, 0, d, w, dh, 'gold', { tint: 0x7a4a26, gain: 1.1, glow: 0.12 }); U.box(0, 0, d + 0.05, 0.12, dh, 0.12, 'gold');
                 for (let r = 0; r < (i === 2 ? 3 : 2); r++) [-1, 1].forEach(k => U.box(k * w * 0.25, 0.5 + r * 1.35, d + 0.05, w * 0.36, 1.05, 0.12, 'gold', { tint: 0xc8924a })); if (i === 2) U.gable(0, dh + 1.2, d + 0.3, w + 2.6, 1.4, 0.9, 'smo'); } });
-        if (i === 2) { const g = a.wall(0, sz + SR + 0.5, 0, 1); g.gable(0, h, 0, 12, 1.8, 2.2, 'smo'); } }); }
+        /* no gable over this bay: it stood in the south team's own camera */ }); }
     look('porch', a => { const arc = [];  for (let i = 0; i <= 24; i++) { const t = (41 + i * 98 / 24) * D2; arc.push([r2(Math.cos(t) * SR), r2(sz + Math.sin(t) * SR)]); } a.P.push(KIT_MAT({ s: 'poly', p: [0, 0, 0], pts: arc, h: 0.05 }, 'smo', FLOOR)); a.cyl(0, 0.05, sz, SR - 1.6, 0.02, 'rose', { ri: SR - 2.1, a0: 42, arc: 96, seg: 60 }); });
     [-1, 1].forEach(s => { P('angel_statue', s * 6.4, 31.2, { face: 0, h: 3 }); P('cnd_floor_brass', s * 3.6, 30, { h: 1.9 }); P('stone_urn', s * 12.4, 28.4, { h: 1.6 }); P('church_pew', s * 17.2, 26.4, { face: 0 }); });
 
