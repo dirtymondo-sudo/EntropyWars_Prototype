@@ -17078,6 +17078,16 @@ Plan, pictures, measurements, raw models: project files `olympus-pole-rebuild/`.
 - **New for any room:** `terrain.cloudCards.bed: false` = a loose ring of painted clouds with no sea of cloud under it; a catalogue row's `seenFar: true` = a giant that never goes into a distance chunk (props stop at 260 m; the
   Colossus is seen from the Lodge, 440 m off). `finish()` in the tool reads `R.squareH`, `R.paintOwn`, `R.sheer`, `R.terrainMore`.
 - **Probe trap:** a script that hides the HUD while the loading card is still up leaves the picture black: start it after the room is ready.
+
+## THE MOUNTAIN SIGNS (2026-12-25, mondo: "Everything has the same font and plain flat boring look")
+Every sign of the ski mountain and the North Pole village is an object of its own, never one green board with one face again.
+- **`docs/areas/mountains/signs.js`**: `LOOKS` has ONE ROW A SIGN (its words -> body, typeface, ink, tints). Bodies are real parts: carved logs, enamel with hood lamps, driftwood, rusted tin, stone, snowboards (`slats`),
+  toy blocks, a neon, a race banner. `put(a, words, x, y, z, w, h, o)` stands one, `mark()` hangs a run's grade over it. A sign with no row stops the bake: give a new sign its row in the same PR.
+- The letters lie on the body: a `txt:` key with no board colour, `kind: 'over'`; the ninth field (`none.none.<letters>.<wear>`) is for the sign thread's letter looks.
+- **Slats need a `plate`** behind thin or script letters (Ski Shop, The Home Run): letters over many colours cannot be read.
+- Thin display faces (Limelight, Ewert, Marcellus) break up on small boards at the game's picture size. Pack sheets average 0.4: a body needs gain about 3.4 and glow 0.22 or it draws black in the shade.
+- The chairlifts' boards stand 9.2 m beside the line, on whichever side the ground is level (at 5.5 m the lift's columns hid them).
+
 ## THE CITY INSIDES, REBUILT (2026-12-25, area 20 of the story area brief; mondo picked "Build all three, with 2 Meshy models")
 Plan, floor plans, before pictures: `/mnt/project-files/city-insides-rebuild/`. Same three rooms, same lifts, doors, natives, lines and Night Ward story pieces; the walls, floors and furniture are new. All furniture is from the packs we own
 plus two Meshy pieces, `mri_scanner` (`Assets/world/props/meshy/hospital/`) and `clothes_dummy` (`.../meshy/mall/`).
