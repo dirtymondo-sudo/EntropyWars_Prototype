@@ -16855,6 +16855,27 @@ The whole Ley Line of the approved height plan stands now (the pilot's west half
 - Checked 12-24: every named place reached from the door (23 spots), find-softlocks.js 0 traps and 0 crevices, 3 doors clear, find-doors.js 0 closed, fights with the move squares showing in the ring, at the watch tower, on the Flat and under the West Mouth's gate;
   cloud WebGPU 47.9 FPS (46.0 before), pictures 149 -> 194 MB. NOT checked: his PC, an online guest's view.
 
+## THE NORTH POLE, THE PVP MAP (2026-12-25, mondo picked "Yes, put it live" on the mock-up)
+- Room `pvp_north_pole` (58 x 58 squares), map id `prebuilt_northpole_13x13_delta`; it takes the site's old 9 x 9 / 11 x 11 out of 5v5. Written by `node bake-pvp-map.js docs/areas/pvp/north_pole.js`, laid
+  whole (`whole`), not cut: the story square is 9 squares wide between its houses, too tight for corner starts.
+- **THE BOARD** is the letter plan at the file's top (`F` snow fort, `T` Christmas tree, `S` sleigh, `G` sacks, `M` snowman, `W` logs). 20 steps to the enemy, 8 to the middle. The middle is a round skating rink; a
+  bowed snow fort guards each corner; the two free corners climb sled hills. Change a letter AND its half turn.
+- **ROUND IT**: the rebuilt village's own houses, Workshop, Pole, lamps and string lights (lifted from the story room), each at its own angle; a frozen stream in an S and a lake, firs, ice cliffs, peaks, the World Tree.
+- **What bit.** (1) A solid square wears the room's `cliff` sheet, and a `rocks_1..5` sheet there makes the engine stand boulders on it: `calm_glacier` instead. (2) The floor sheet `ice` PLAYS as ice (units slide,
+  fire melts it): `terrain.plays: 'marble_light'` keeps the look and plays it as snow, as the old board did. (3) Curved snow and ice are `sweep` ribbons; an open end of one looks torn, so it runs out in a heap (`dome`).
+  (4) A white floor needs `shell.openLight` (1.7 here). Plan, pictures and tools: `/mnt/project-files/pvp-north-pole/`.
+
+## HEAVEN, THE PVP MAP (2026-12-25, a LANE map; mondo picked "Yes, put it in" on the plan + mock-up)
+- Room `pvp_heaven`, map id `prebuilt_heaven_13x13_delta`, file `docs/areas/pvp/heaven.js` (laid whole, `node bake-pvp-map.js docs/areas/pvp/heaven.js`). It takes Heaven's old 5v5 board's place.
+- THE PLACE: the round court at the top of the stair, in the open sky. North the Gate with its towers and wall, the City and the Tower of Room 777 behind it; south the great stair; the Sun's Dial on its own lawn.
+  The Gate, wall, Dial, City and Tower are read out of `site_prebuilt_heaven_plots` on every bake (`lift`): a rebuilt Gate reaches this map on the next bake.
+- THE BOARD is the letter plan at the file's top (change a letter AND its half turn): round, 131 squares to stand on or climb, a lawn (+1) with a marble seat (+2) west and east, four tall columns, four gold orbs, two angels, two fountains,
+  two blossom trees. 10 steps to the enemy, 4 to the middle. Squares past the round rim are `fieldOut` sky.
+- **What bit.** A raised square's corners stand out of a curved front as white spikes: the raised ground is laid in strips 0.44 m deep, each as wide as the curve lets it be (`terrace`). A `sweep` with a short piece at a bend does the same:
+  walk the line in even steps (`smooth`). Two browsers at once in the cloud and Firefox shows the old voxel board: run one probe at a time.
+- **NO HAZE IN A FIGHT UNDER A VACUUM SKY** (three-renderer.js `_ewAirFightVac`): the fight's own far haze painted Heaven (and the space rooms) green while the walk had none; a room whose `shell.sky.vacuum` is set fights without it too.
+- Pictures, plan, probes, the old select picture: `/mnt/project-files/pvp-heaven/`.
+
 ## TENOCHTITLAN, THE PVP MAP (2026-12-25, the first STANDARD map of the PvP remake; mondo picked "Yes, build it" on the mock-up)
 - Room `pvp_tenochtitlan` (48 x 58 squares), map id `prebuilt_technoticlan_13x13_delta`; it takes the site's old 9 x 9 / 11 x 11 out of 5v5. The 10 / 12 (Clash, Gauntlet) are untouched.
 - `docs/areas/pvp/tenochtitlan.js`, written by `node bake-pvp-map.js docs/areas/pvp/tenochtitlan.js`. It is not a cut (a raw 13 lands on the temple stairs): the map file lays the WHOLE room
@@ -17323,3 +17344,17 @@ fronts, props and sheets on the plan (`BOARD`), and `front()` reads each front f
   Other open rooms with `fieldOut` and no `top` may have the same fault (not checked).
 - A DECK you stand on = a `plateau` with `bld: { skin: false }` + its look as an `arch`, the planks 4 cm over it. Parts marked `roof` vanish in a fight: the flag is taken off.
 - THE LIGHT: the battle view drew the dark timber near black; `shell.openLight` 1.8, the two darkest sheets swapped for the pack's lighter boards, tints up (`LIFT`).
+
+## AREA 51, THE PVP MAP (2026-12-25, mondo on the plan + mock-up: "Yes, put it live")
+
+The 13 x 13 LANE map of Area 51, a team at each threshold of Runway 33. Room `pvp_area51`, map id `prebuilt_area51_13x13_delta`; it takes the site's old
+9 x 9 / 11 x 11 5v5 boards. File `docs/areas/pvp/area51.js`, built by `node bake-pvp-map.js docs/areas/pvp/area51.js` (maps-terrain-battle.md "THE PVP
+MAPS' OWN ROOMS"). Nothing is cut: the story runway runs past an empty apron. `take()` reads the base's own buildings out of the story room on every bake.
+- THE BOARD: five runway squares down the middle; two ammunition bunkers (round earth banks, +1 / +2, sandbags on the rim), an F-22 against an F-15, a
+  jeep, crates and drums for each side. 10 steps to the enemy, 4 to the middle, 6 to the near bunker's top.
+- ROUND IT: Hangar 18's door west, the tower north, the saucer's crater south-east, aircraft and tanks on the hardstands, the fence, the desert's own mesas.
+- A ROUND HILL ON WHOLE SQUARES = two `plateau` rows with `r`: r 6.95 / edge 1.35 covers a 4 x 4 without its corners, r 4.35 / edge 0.95 its 2 x 2 top.
+- THE GROUND: `urban:ConcreteSlab2a` turns to blotches under the battle view's ink, so the apron here is `urban:ConcretePrecast1a`; `dirt_4` drew near
+  black, so the open ground is the desert sheet with `dirt_2` shoulders. `shell.openLight` 1.7.
+- Checked in the cloud: fair, no soft locks, four minutes of computer against computer (it fought down the runway and never climbed a bunker).
+- Online, two browsers: a 5v5 friendly room on it starts with both seats on the 13 x 13 board and the enemy hidden by fog; turns were not played out.

@@ -2429,6 +2429,7 @@ browsers on a 13 x 13 corner board: same board, own corner in view on both scree
 What to know when making one:
 - A room grown by a generator (`terrain.gen`, Leylines, the woods) is rock wherever no `space` row lies: `K.open()` first.
 - In a room with a height sheet (`slope.cells`) a `plateau` row is ignored: `K.raise` edits the sheet and shuts the sides (`sheer`), `K.level` flattens.
+- A solid square wears the room's `cliff` sheet: `rocks_1..5` there stands boulders on every one. A floor sheet plays by its name (`ice` = units slide): `terrain.plays: '<key>'` keeps the look, plays as another.
 - Features over the turning line stand twice; the tool names them ("look:"), clear or drop them.
 - Whole city rows (`gen.lamps`, streets, traffic, cropBeds) are not carried; the tool lists each.
 - Scattered plants stay off the board (`keepClear`): they are random, so never the same for both sides.
