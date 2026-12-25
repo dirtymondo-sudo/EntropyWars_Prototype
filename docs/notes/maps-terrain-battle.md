@@ -2401,7 +2401,7 @@ Steps on an open board, zone to enemy zone / zone to middle: 13 corner 18 / 7, 1
 site's old 9 x 9 / 11 x 11 leave every 5v5 list and draw (`hqBattleMapTakesSite`). Its 10 / 12 (Clash, Gauntlet, the tutorial) are not touched. Without `site` the
 room is a new map with its own card, `custom_<room id>`.
 
-**OUT OF PVP.** data.js `HQ_ARENA_RULES.pvpOut` (Downtown, The Strip, Cyberpunk City, CERN), asked by `hqPvpOut(mapId)`: map select, the random map,
+**OUT OF PVP.** data.js `HQ_ARENA_RULES.pvpOut` (Downtown, The Strip, Cyberpunk City, CERN; Mount Shasta 12-25, its mountain is the Ski Lodge + Olympus), asked by `hqPvpOut(mapId)`: map select, the random map,
 the reroll, the online pool. The site ids, rows and boards stay; Disaster City's doors, story fights and old records read them.
 
 **A ROOM CUT FROM ANOTHER**: `room.of = { room, x, z }` (written by the tool). Such a room takes the source's zone look, stones, flora district,
@@ -2429,6 +2429,7 @@ browsers on a 13 x 13 corner board: same board, own corner in view on both scree
 What to know when making one:
 - A room grown by a generator (`terrain.gen`, Leylines, the woods) is rock wherever no `space` row lies: `K.open()` first.
 - In a room with a height sheet (`slope.cells`) a `plateau` row is ignored: `K.raise` edits the sheet and shuts the sides (`sheer`), `K.level` flattens.
+- A solid square wears the room's `cliff` sheet: `rocks_1..5` there stands boulders on every one. A floor sheet plays by its name (`ice` = units slide): `terrain.plays: '<key>'` keeps the look, plays as another.
 - Features over the turning line stand twice; the tool names them ("look:"), clear or drop them.
 - Whole city rows (`gen.lamps`, streets, traffic, cropBeds) are not carried; the tool lists each.
 - Scattered plants stay off the board (`keepClear`): they are random, so never the same for both sides.
