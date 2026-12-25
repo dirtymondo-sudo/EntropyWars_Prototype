@@ -177,7 +177,7 @@
   "hs": 0.25,
   "v": "ded5bfb7fe",
   "bytes": 4477,
-  "s": "6.2"
+  "s": "6.6"
  },
  "site_prebuilt_camelot_ow_garden": {
   "id": "site_prebuilt_camelot_ow_garden",
@@ -237,7 +237,7 @@
   "hs": 0.25,
   "v": "508e04439a",
   "bytes": 1224,
-  "s": "2.5"
+  "s": "2.7"
  },
  "site_prebuilt_gobekli_ow_henge": {
   "id": "site_prebuilt_gobekli_ow_henge",
@@ -637,7 +637,7 @@
   "hs": 0.25,
   "v": "c616ab7ad6",
   "bytes": 1226,
-  "s": "2.5"
+  "s": "2.6"
  },
  "site_prebuilt_hollow_earth_ug_long": {
   "id": "site_prebuilt_hollow_earth_ug_long",
