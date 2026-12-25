@@ -34,6 +34,8 @@ module.exports = {
         for (const [lx, lz, f] of [[-3.6, -5.4, 0], [0, -5.4, 0], [3.6, -5.4, 0]]) ctx.put(inn, 'mh_bed', lx, lz, { face: f });
         ctx.put(inn, 'mh_carpet_3_woven', 0, 0, { noBlock: true }); ctx.put(inn, 'mh_table', -3.4, 1.5); ctx.put(inn, 'mh_stool', -3.4, 2.9, { noBlock: true }); ctx.put(inn, 'mh_barrel', 4.2, 5.6); ctx.put(inn, 'mh_sack', 4.0, 3.2, { noBlock: true }); ctx.put(inn, 'mh_lantern_lit', -3.4, 1.5, { y: r2(inn.g + 0.8), noBlock: true });
         ctx.put(inn, 'hay_bale', 4.2, -0.2, { noBlock: true }); ctx.put(inn, 'mh_tub_water', 3.4, 1.6, { noBlock: true }); ctx.put(inn, 'woven_baskets', -4.2, 4.2, { noBlock: true }); ctx.put(inn, 'mh_chest', -1.8, -5.6, { face: 0 });
+        /* THE BROKEN COLOSSUS (12-24, mondo's yes on the plan): the two bronze legs of a statue nobody finished pulling down, two squares by two each, 16 m, the Tribute Road between them (its hand lies in the giant's ground) */
+        ctx.solid(27, 20, 28, 21, 14); ctx.solid(34, 20, 35, 21, 14); ctx.at('hb_colossus_leg_r', 28, 21, { face: 0, y: ctx.h(28, 21), sunk: true, noSeat: true, noBlock: true }); ctx.at('hb_colossus_leg_l', 35, 21, { face: 0, y: ctx.h(34, 21), sunk: true, noSeat: true, noBlock: true });
         P('covered_wagon', 26, 20, { face: 90 }); P('cage_wagon', 34, 22, { face: 90 }); D('water_trough', 25, 19); D('hay_bale', 25, 21); D('hay_bale', 26, 21); P('wooden_barrel', 33, 18); D('mh_sack', 35, 18); P('tiki_torch', 28, 22); P('tiki_torch', 35, 22);
         /* ── THE BRASS GATE: a bronze lintel between the towers, its two leaves swung open against them ── */
         ctx.look('brassgate', 31.5, 23, 0, a => { for (const s of [-1, 1]) { a.box(s * 4.95, 0, 0.9, 0.3, 5.2, 3.4, TX.bronze, BRONZE, { uv: [1.2, 1.2] }); for (let i = 0; i < 3; i++) a.box(s * 4.76, 0.9 + i * 1.6, 0.9, 0.1, 0.25, 3.5, TX.dark, 0x4a3a2a); }
@@ -72,7 +74,7 @@ module.exports = {
         P('hb_hanging_cage', 25, 43); P('hb_trophy_rack', 25, 41, { face: 90 }); P('tiki_torch', 24, 43); P('tiki_torch', 34, 43); D('skull_pile', 34, 42); D('skull', 29, 39); D('sword', 31, 41);
         /* ── THE DRESSING (2026-11-30) ── */
         /* the yard: a farrier at his forge, a hay cart, baskets and rope for the caravans */
-        P('forge', 32, 19); P('anvil', 33, 20); P('hay_cart', 27, 19, { face: 90 }); D('woven_baskets', 29, 21); D('rope_coils', 32, 21); D('mh_sack', 30, 19); D('cattle_skull', 35, 20); D('mh_crate', 25, 20);
+        P('forge', 32, 19); P('anvil', 33, 20); P('hay_cart', 27, 19, { face: 90 }); D('woven_baskets', 29, 21); D('rope_coils', 32, 21); D('mh_sack', 30, 19); D('cattle_skull', 35, 19); D('mh_crate', 25, 20);
         /* the Bazaar: lines of pennants high over the square from the west wall to the east houses' roofs (nothing stands in its middle) */
         { const y0 = r2(ctx.h(28, 28) + 6.3), cols = [RED, OCHRE, BLUE, 0xd8d0b0, 0x6a8a3a];
           [25.6, 28.2, 30.8].forEach((fy, li) => ctx.look('pennants' + li, 29, fy, 0, a => { const L = 8.5 * ctx.C; a.box(0, 0, 0, L, 0.04, 0.04, TX.wood, TIMBER);

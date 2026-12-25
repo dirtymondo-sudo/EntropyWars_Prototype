@@ -95,7 +95,7 @@ const HI = 16;
    map's own land carries on (`terrain.edges.world`): the ring of plots round the room is bare rock on the map, so mountains stand behind it. */
 const ridgeLv = (x, y) => { const w = 0.5 + 0.25 * Math.sin(x * 0.37 + y * 0.29) + 0.25 * Math.sin(x * 0.11 - y * 0.17 + 1.3), north = y <= 3 && x > 3 && x < W - 4;
     return north ? 3 + 2 * w : 4 + 5 * w; };
-/* THE LOW LIPS: the rock along a lookout's edge is a kerb 0.45 of a level high (over a step, under the eye), so the land is SEEN from it.
+/* THE LOW LIPS: the rock along a lookout's edge is a kerb 0.45 of a level high (over a step, under the eye), so the land is SEEN from it. (12-24: the kerb is gone: the lip is level ground, a bone fence on its outer edge, an unseen rail in the fence)
    THE SKULL'S SEAT: the rock between the Crag Stair's first landing and its top terrace stays one level over the ground beside it: the Skull Crag's face (hb_skull_cliff) stands in it (a thing past the room's edge is cut by the cavern's wall: the skull stands inside) */
 const LIPS = [[27, 11, 35, 11], [48, 36, 52, 36], [55, 36, 58, 36]], SEAT = [[43, 39, 47, 41]], inRects = (R, x, y) => R.some(q => x >= q[0] && x <= q[2] && y >= q[1] && y <= q[3]);
 const edgeDist = (x, y) => Math.min(x, y, W - 1 - x, H - 1 - y);
@@ -130,21 +130,23 @@ const TOPM = new Float32Array(W * H).fill(NaN), isRock = (x, y) => inG(x, y) && 
       let base = -Infinity, dn = 99; for (let j = -6; j <= 6; j++) for (let i = -6; i <= 6; i++) { const X = x + i, Y = y + j; if (!inG(X, Y) || isNaN(FOOT[Y * W + X])) continue; const q = Math.max(Math.abs(i), Math.abs(j)); if (q < dn - 0.01) { dn = q; base = FOOT[Y * W + X]; } else if (q <= dn + 0.01) base = Math.max(base, FOOT[Y * W + X]); }
       if (base === -Infinity) base = hgt[o] / LV - 2;
       let lv;
-      if (inRects(LIPS, x, y)) lv = base + 0.5; else if (inRects(SEAT, x, y)) lv = base + 1;
+      if (inRects(SEAT, x, y)) lv = base + 1;
       else if (d === 'J' && T[y][x] !== 'r') lv = base + 1.5;
       else { const t = n2(x / 4.2, y / 4.2, 5), step = t < 0.34 ? 1.5 : t < 0.6 ? 2.5 : 4; lv = base + step + (e <= 2 ? 1.5 + 5 * n2(x / 5, y / 5, 9) : 0) + (d === 'R' && e <= 3 ? 3 : 0); lv = Math.min(lv, base + Math.max(1, mouthLv(x, y))); }
       TOPM[o] = Math.round(lv * 2) / 2 * LV; hard[o] = 0; } }
 const topAt = (x, y) => inG(x, y) ? TOPM[y * W + x] : NaN;
 const hOf = (x, y) => isRock(x, y) ? r2(topAt(x, y)) : r2(hgt[y * W + x]);                 // a square's ground, metres (a ramp square: its middle)
-/* a square's four corners: an open square is level (a ramp square tilts); the rock is soft: a corner is the mean of the rock squares round it */
+/* a square's four corners: an open square is level (a ramp square tilts); a rock square stands straight up on its own lines (data.js THE SHEER SQUARES) to its table's top, never less
+   than 2.2 m over the walked ground beside it, so nobody walks or drops onto it; the ground under it is drawn low (`low`): the cliffs' own model is what is seen */
 const soft = (x, y) => inG(x, y) && !hard[y * W + x];
-const corner = (cx, cy) => { let lo = Infinity, s = 0, n = 0; for (const [dx, dy] of [[-1, -1], [0, -1], [-1, 0], [0, 0]]) { const X = cx + dx, Y = cy + dy; if (!inG(X, Y)) continue; if (isRock(X, Y)) { s += topAt(X, Y); n++; } else lo = Math.min(lo, hgt[Y * W + X] - (rampOf(X, Y) ? LV * 0.5 : 0)); }
-    return lo < Infinity ? lo - 0.15 : s / n + 0.06; };   // beside a walked square the ground under a cliff falls to its foot: the cliff's own rock stands over it
-const slope = Buffer.alloc(W * H * 8);
+const WALKTOP = new Map(), walkTop = (x, y) => { const k = x + ',' + y; if (WALKTOP.has(k)) return WALKTOP.get(k); let t = isRock(x, y) ? topAt(x, y) : hgt[y * W + x];
+    for (const [dx, dy] of D8) { const X = x + dx, Y = y + dy; if (inG(X, Y) && !isRock(X, Y)) t = Math.max(t, hgt[Y * W + X] + 2.2); } WALKTOP.set(k, t); return t; };
+const LOWSQ = Buffer.alloc(W * H); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (isRock(x, y)) LOWSQ[y * W + x] = 1;
+const CORN = new Map(), slope = Buffer.alloc(W * H * 8);
 for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const o = (y * W + x) * 8, rp = open(x, y) ? rampOf(x, y) : null, sf = soft(x, y);
-    [[0, 0], [1, 0], [0, 1], [1, 1]].forEach((q, k) => { let h = sf ? corner(x + q[0], y + q[1]) : hgt[y * W + x];
+    [[0, 0], [1, 0], [0, 1], [1, 1]].forEach((q, k) => { let h = sf ? walkTop(x, y) : hgt[y * W + x];
         if (rp) h = (L[y][x] + 0.25 * (rp[0] ? (q[0] ? 1 : -1) * rp[0] : (q[1] ? 1 : -1) * rp[1])) * LV;
-        slope.writeInt16LE(Math.round(h * 100), o + k * 2); }); }
+        CORN.set(x + ',' + y + ',' + k, h); slope.writeInt16LE(Math.round(h * 100), o + k * 2); }); }
 
 /* ── THE PAINT: one sheet a square ── */
 const PAL = [TX.steppe, TX.jungle, TX.ash, TX.crag, TX.sand, TX.pave, TX.road, TX.rock], PF = 4, PR = C / PF, paint = new Uint8Array(W * PF * H * PF);
@@ -249,6 +251,10 @@ const ctx = { C, LV, N, W, H, r2, rnd, hash, gx, gz, mx, mz, plan, B, TX, U, MUD
         const e = Math.max(0.01, Math.abs(w - d) / 2);
         F.push(w >= d ? { k: 'wall', x0: r2(cx - e), z0: cz, x1: r2(cx + e), z1: cz, h: r2(h), t: r2(d), ghost: true, rail: false } : { k: 'wall', x0: cx, z0: r2(cz - e), x1: cx, z1: r2(cz + e), h: r2(h), t: r2(w), ghost: true, rail: false });
         for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { taken.add(x + ',' + y); SOLIDSQ.add(x + ',' + y); BLK.add(x + ',' + y); } },
+    /* the lookout fence: bone panels, two a square, on a square row's outer edge (`side` 'n' | 's'), an unseen rail in them */
+    fence(x0, x1, y, side) { const z = side === 's' ? gz(y + 1) - 0.4 : gz(y) + 0.4, g = r2(L[side === 's' ? y - 1 : y + 1][x0] * LV); for (let x = x0; x <= x1; x++) for (const s of [0.25, 0.75]) props.push({ key: need('hb_bone_fence'), x: r2(gx(x) + s * C), z: r2(z), y: g, face: hash(x, s * 40) < 0.5 ? 180 : 0, h: r2(1.25 + hash(x * 3, s * 80) * 0.12), sunk: true, noSeat: true, noBlock: true });
+        F.push({ k: 'wall', x0: gx(x0), z0: r2(z), x1: gx(x1 + 1), z1: r2(z), h: 1.3, t: 0.3, ghost: true, rail: false }); },
+    top: (x, y) => r2(topAt(x, y)),
     building(id, q, h, o, parts) { const [sx0, sy0, sx1, sy1, side] = q, ew = side === 'E' || side === 'W', fw = (ew ? sy1 - sy0 : sx1 - sx0) * C, fd = (ew ? sx1 - sx0 : sy1 - sy0) * C, cx = gx((sx0 + sx1) / 2), cz = gz((sy0 + sy1) / 2), rot = ROT[side];
         const g = hgt[sy0 * W + sx0];
         for (let y = sy0; y < sy1; y++) for (let x = sx0; x < sx1; x++) { if (!open(x, y) || rampOf(x, y)) errs.push(id + ': not on level open ground at ' + x + ',' + y); else if (Math.abs(hgt[y * W + x] - g) > 0.01) errs.push(id + ': its squares are not one level at ' + x + ',' + y); if (WAYSQ.has(x + ',' + y)) errs.push(id + ': stands on a way at ' + x + ',' + y); if (taken.has(x + ',' + y) && !(plan.doors || []).some(q => q[0] === x && q[1] === y) && !REACHSQ.has(x + ',' + y)) errs.push(id + ': square taken ' + x + ',' + y); taken.add(x + ',' + y); }   /* (a way in may stand inside a building: the Pit's Beast Cages hold the hidden way) */
@@ -307,12 +313,14 @@ Object.keys(DIST).forEach(d => DIST[d].build(ctx));
    great canyon rocks; past the city wall, boulders and scrub trees. The jungle's ridge is its own trees (above). Never on a way, a ramp or the pass. ── */
 { const n = { trees: 0, rocks: 0, bones: 0, crags: 0 }, ROCKS = ['wdes_rock_1_red', 'wdes_rock_2_red', 'wdes_rock_3_red'], BONES = ['skull_pile', 'cattle_skull', 'wdes_bison_skull'], FOREST_T = ['tree', 'tree_2', 'tree_3', 'tree_5'];
   const pass = (x, y) => y <= 5 && Math.abs(x - DN0) <= 4;
-  const put = (key, x, y, o) => { props.push(Object.assign({ key, x: r2(mx(x) + (hash(x * 13, y) - 0.5) * 1.4), z: r2(mz(y) + (hash(x, y * 13) - 0.5) * 1.4), face: Math.round(hash(x + 31, y + 7) * 360), noBlock: true }, o || {})); };
+  const put = (key, x, y, o) => { if (!inner(x, y)) return; props.push(Object.assign(distOf(x, y) === 'R' && /wdes/.test(key) ? { tint: 0x6e6880 } : {}, { key, y: r2(topAt(x, y) - 0.1), sunk: true, noSeat: true, x: mx(x), z: mz(y), face: Math.round(hash(x + 31, y + 7) * 360), noBlock: true }, o || {})); };
+  /* a thing on a table stands where rock lies all round its square: nearer the edge the layers step back from under it */
+  const inner = (x, y) => D8.every(q => !inG(x + q[0], y + q[1]) || (isRock(x + q[0], y + q[1]) && topAt(x + q[0], y + q[1]) >= topAt(x, y) - 0.9));
   let lastCrag = -99;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const ed = edgeDist(x, y); if (ed > 3 || open(x, y) || isW(x, y) || isF(x, y) || taken.has(x + ',' + y) || WAYSQ.has(x + ',' + y) || rampOf(x, y) || pass(x, y)) continue;
       const d = distOf(x, y); if (d === 'J' && T[y][x] !== 'r') continue;   // the jungle's bank: its own trees
       const v = hash(x * 5 + 3, y * 3 + 11), north = y <= 3 && x > 3 && x < W - 4;
-      if (north) { if (v < 0.55) { F.push({ k: 'tree', x: r2(mx(x) + (hash(x, y * 7) - 0.5) * 1.6), z: r2(mz(y) + (hash(x * 7, y) - 0.5) * 1.6), kind: FOREST_T[Math.floor(hash(x + 2, y + 9) * 4)], h: r2(7 + hash(x + 5, y + 3) * 5), r: 0.8 }); n.trees++; }
+      if (north) { if (v < 0.55 && walkTop(x, y) < topAt(x, y) + 0.1 && D4.every(q => !inG(x + q[0], y + q[1]) || isRock(x + q[0], y + q[1]))) { F.push({ k: 'tree', x: r2(mx(x) + (hash(x, y * 7) - 0.5) * 1.6), z: r2(mz(y) + (hash(x * 7, y) - 0.5) * 1.6), kind: FOREST_T[Math.floor(hash(x + 2, y + 9) * 4)], h: r2(7 + hash(x + 5, y + 3) * 5), r: 0.8 }); n.trees++; }
           else if (v < 0.66) { put(ROCKS[Math.floor(hash(x, y + 5) * 3)], x, y); n.rocks++; } continue; }
       /* the great canyon rocks: one about every eleven squares along the outer two rows of the crag and the giant's ground */
       if ((d === 'R' || d === 'G') && ed >= 1 && ed <= 2 && (x + y) - lastCrag >= 11 && v < 0.5) { put('wdes_canyon_rock', x, y, { face: Math.round(hash(x, y) * 4) * 90 }); lastCrag = x + y; n.crags++; continue; }
@@ -322,6 +330,18 @@ Object.keys(DIST).forEach(d => DIST[d].build(ctx));
       /* the city's side (south of the Thieves' Quarter and the Pit): boulders and scrub trees */
       if (v < 0.28) { put(ROCKS[Math.floor(hash(x, y + 5) * 3)], x, y); n.rocks++; } }
   count.edge = n; }
+
+/* ── THE CLIFFS' UNSEEN WALLS (2026-12-24): what is drawn as rock is solid rock. Every rock square within one square of walked ground stands behind an unseen block over
+   whole squares, up to its own table's top : the walker and the camera stop at its face and a fight never offers its square ── */
+{ const need2 = (x, y) => isRock(x, y) && !SOLIDSQ.has(x + ',' + y) && D8.some(q => { const X = x + q[0], Y = y + q[1]; return inG(X, Y) && !isRock(X, Y); }), used = new Set(); let n = 0;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { if (!need2(x, y) || used.has(x + ',' + y)) continue; const t0 = walkTop(x, y);
+      const ok = (X, Y) => inG(X, Y) && need2(X, Y) && !used.has(X + ',' + Y) && Math.abs(walkTop(X, Y) - t0) < 0.95;
+      let w = 1; while (ok(x + w, y)) w++; let h = 1; if (w === 1) while (ok(x, y + h)) h++;
+      let top = -Infinity; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { used.add((x + i) + ',' + (y + j)); top = Math.max(top, walkTop(x + i, y + j)); }
+      const cx = r2((gx(x) + gx(x + w)) / 2), cz = r2((gz(y) + gz(y + h)) / 2), e = Math.max(0.01, (Math.max(w, h) - 1) * C / 2), o = { h: 0.6, y: r2(top + 0.6), t: C, block: true, ghost: true, rail: false };
+      F.push(Object.assign(w >= h ? { k: 'wall', x0: r2(cx - e), z0: cz, x1: r2(cx + e), z1: cz } : { k: 'wall', x0: cx, z0: r2(cz - e), x1: cx, z1: r2(cz + e) }, o)); n++; }
+  F.push({ k: 'wall', x0: -10.21, z0: -3.2, x1: -10.19, z1: -3.2, h: 1.75, y: 7, t: 0.6, block: true, ghost: true, rail: false });   // the moat's corner by the gate road: a body that stepped off there stood on one spot between two banks (find-softlocks.js); it stands on the bank
+  count.cliffWalls = n; }
 
 /* ── THE WALK CHECK: from the Bone Gate, every open square the plan reaches on foot is reached with the blockers in (a step up over a ledge is
    refused, a drop is walked, a stair, a climb and the bridge are both ways); every `reach` square a district names is walked to ── */
@@ -388,7 +408,7 @@ Lr.push('                noise: { amp: 0, scale: 5 }, crag: false, stalactites: 
 Lr.push("                /* THE HORIZON READS THE MAP: the land past every line is the world's own ground (bare rock round the room: mountains), the trail north opens the pass */");
 Lr.push('                backdrop: false, edges: { world: true, reach: 440, ways: [{ side: \'n\', at: ' + mx(DN[0]) + ' }] },');
 Lr.push('                /* THE HEIGHTS ARE THE PLAN: every open square flat at its level (four corners a square, cm; a ramp square tilts); a ledge is a real drop; the rock stands a level over everything walked */');
-Lr.push('                slope: { cells: { res: ' + C + ', x0: ' + gx(0) + ', z0: ' + gz(0) + ', nx: ' + W + ', nz: ' + H + ", d: '" + slope.toString('base64') + "', sheer: true } },");
+Lr.push('                slope: { cells: { res: ' + C + ', x0: ' + gx(0) + ', z0: ' + gz(0) + ', nx: ' + W + ', nz: ' + H + ", d: '" + slope.toString('base64') + "', sheer: true, low: '" + LOWSQ.toString('base64') + "' } },");
 Lr.push('                paint: { pal: ' + J(PAL) + ", t: 'u8', res: " + PR + ', x0: ' + (gx(0) + PR / 2) + ', z0: ' + (gz(0) + PR / 2) + ', nx: ' + W * PF + ', nz: ' + H * PF + ", d: '" + Buffer.from(paint).toString('base64') + "' },");
 Lr.push('                features: [');
 F.concat(ARCH).forEach(f => Lr.push('                    ' + J(f) + ','));

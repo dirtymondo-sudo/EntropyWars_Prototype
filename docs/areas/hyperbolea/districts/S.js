@@ -13,6 +13,7 @@ module.exports = {
         const P = (k, x, y, o) => ctx.free(x, y) ? (ctx.P(k, x, y, o), true) : false, D = (k, x, y, o) => { if (ctx.open(x, y)) ctx.dec(k, x, y, o); };
         /* ── THE BONE GATE: two arches of a giant's ribs over the Tribute Road (a rib stands on its foot at its own middle and leans 10 m to its head: `face` 0 leans it east, 180 west) ── */
         { const RH = 10, RW = 10.05 * RH / 12; for (const fy of [1.4, 3.1]) { ctx.piece('giant_rib', 30.5 - RW / C, fy, { h: RH, face: 0, noBlock: true }); ctx.piece('giant_rib', 30.5 + RW / C, fy, { h: RH, face: 180, noBlock: true }); } }
+        ctx.fence(27, 35, 11, 's');   // the Overlook's edge (12-24, in place of the stone kerb)
         P('tiki_torch', 28, 3); P('tiki_torch', 32, 3); D('skull_pile', 32, 4); D('skull_pile', 28, 7);
         /* ── THE OVERLOOK: two totems at its back, skulls on spears; nothing along its south edge ── */
         P('carved_totem_pole', 29, 7, { face: 0 }); P('carved_totem_pole', 35, 7, { face: 0 }); D('spear', 28, 8); D('skull', 28, 8); D('spear', 35, 8); D('skull', 35, 8);

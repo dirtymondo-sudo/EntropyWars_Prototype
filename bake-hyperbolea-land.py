@@ -30,7 +30,10 @@ dr = nd.gaussian_filter(sd(rock).astype(np.float32), .95 / q)                   
 nr = nd.distance_transform_edt(~openm | ramp * 0 > 0, return_distances=False, return_indices=True); foot = nd.gaussian_filter(top[tuple(nr)], 1.0 / q)   # the ground it stands by
 topR = np.where(rock, top, -99); ir = nd.distance_transform_edt(~rock, return_distances=False, return_indices=True); topS = nd.gaussian_filter(top[tuple(ir)], .5 / q)
 topS = np.round((topS + noise(7, 3) * .35) / .875) * .875                                       # a table's top is flat, its steps whole layers
-DD = up(np.vectorize(ord)(D)); isR = DD == ord('R'); isG = DD == ord('G'); isJ = DD == ord('J')
+DD = up(np.vectorize(ord)(D)); 
+for ax in range(12):                                                                             # the foot of a ledge wears the rock of the ground above it
+    u, v = int(round(.75 / q * np.sin(ax * np.pi / 6))), int(round(.75 / q * np.cos(ax * np.pi / 6))); t2, d2, o2 = (np.roll(np.roll(b, u, 0), v, 1) for b in (top, DD0 if ax else DD, openm)); DD0 = DD.copy() if not ax else DD0; DD = np.where(openm & o2 & (t2 > top + .9), d2, DD)
+isR = DD == ord('R'); isG = DD == ord('G'); isJ = DD == ord('J')
 buf = {}                                                                                         # material -> [P, N, U, C] lists of triangles
 def put(m, P, N, U, col): b = buf.setdefault(m, [[], [], [], []]); [l.append(np.asarray(a, np.float32)) for l, a in zip(b, (P, N, U, col))]
 PROF = [0, .28, .12, .5, .42, .8, .66, 1.05, .9, 1.3, 1.15, 1.6]; BAND = {'red': [(1.0, .86, .8), (1.12, 1.0, .92), (.82, .66, .62), (1.05, .9, .82), (.92, .74, .68)], 'pale': [(1, 1, 1), (1.08, 1.06, 1.02), (.9, .86, .82)], 'moss': [(.9, 1, .85), (.75, .85, .7), (1, 1.05, .9)]}
@@ -101,7 +104,7 @@ for i in range(int((gx[-1] - gx[0]) / dx)):
         w = int(1.4 / q) + 1; win = slice(max(0, iy - w), iy + w + 1), slice(max(0, ix - w), ix + w + 1)
         if rock[iy, ix]:
             d = dr[iy, ix]
-            if d < .62 or d > 5.2: continue
+            if d < .62 or d > 8: continue
             ft = foot[iy, ix]; tp = top[iy, ix]; t = min(1, (d - .4) / 2.6); y1 = ft + (tp - ft) * (.35 + .65 * t) + rng.uniform(-.9, .7) + (rng.uniform(1, 3.2) if rng.random() < .07 else 0); y1 = max(y1, ft + 1.0); y0 = float(gtop[win].min()) - .4; r = R * .985
         elif openm[iy, ix] and not ramp[iy, ix]:
             near = top[win]; om = openm[win]; hi = near[om].max()
