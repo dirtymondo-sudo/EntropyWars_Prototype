@@ -1988,3 +1988,6 @@ Area queue #15 (AREA_REBUILD_BRIEF.md section 6). DOOR HQ is handmade: no room o
 - **A flat piece on a round wall** (a GLB with `wall: true` in the rotunda or a bay) now stands off by the curve's depth: the map's two ends were inside the wall.
 - **Checked by a flood of the walker's own feet** (`hq.dev.why(x, z, y).all` in half-metre steps from the landing spot): every door of the Lobby, the Ring, the
   Gantry, the Garage and the back rooms is reached. From inside the Lobby the Ring behind the Foyer (158 to 224 degrees) has no floor yet: it is laid once you stand in the Ring (old, not this pass).
+- **ONE DRAW A MATERIAL** (`_hqJoinParts(g)`): a builder's boxes joined into one mesh a material; used by `room_wall` (a panel's repeat is baked into its uv) and
+  `curved_sofa`. The Gantry: 2,029 drawn pieces to 769 (612 before the four laboratories). Use it in any new many-box builder.
+- **Cost, cloud WebGPU, before to now** (graphics memory the renderer counts, the same first room): Lobby 1,182 to 1,245 MB; 1,769 to about 1,900 pieces with the rooms beside it.
