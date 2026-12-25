@@ -52,18 +52,19 @@ module.exports = {
         /* ── THE GREAT GATE in the water: the boat sails through it (drawn: no model in the game yet) ── */
         ctx.at('kt_torii_gate', 18, 78.5, { h: 13, face: 0 });   // THE GREAT GATE: mondo's Meshy torii (11-20), 13 m, its feet on the sea bed so the water runs round its posts (was drawn in code)
         /* ── THE FIRST PROPS (pass 1; every one a model the game already has) ── */
-        ctx.P('kt_stone_lantern', 15, 59); ctx.P('kt_stone_lantern', 19, 59); ctx.P('kt_stone_lantern', 13, 52); ctx.P('kt_stone_lantern', 27, 54, { y: 0 }); ctx.P('kt_stone_lantern', 7, 72);
-        ctx.P('market_stall', 14, 53, { face: 90 }); ctx.P('market_stall', 20, 58, { face: 180 }); ctx.P('market_stall', 14, 58, { face: 90 });
-        ctx.P('taiko_drum', 19, 53); ctx.P('kt_temple_bell', 12, 51, { face: 0 }); ctx.P('lantern_post', 27, 63); ctx.P('lantern_post', 33, 63); ctx.P('lantern_post', 9, 60); ctx.P('lantern_post', 24, 71);
-        ctx.P('hand_cart', 33, 61, { face: 200 }); ctx.P('wooden_barrel', 32, 63); ctx.P('wooden_barrel', 33, 64, { y: 0 }); ctx.P('fishing_net_wall', 7, 70, { face: 90 }); ctx.P('ship_anchor', 2, 66, { face: 30 });
-        ctx.P('drying_fish', 27, 74, { face: 0 }); ctx.P('drying_fish', 32, 78, { face: 90 }); ctx.P('drying_fish', 34, 79, { face: 0 }); ctx.P('meshy_rowboat', 27, 77, { face: 70 }); ctx.P('meshy_rowboat', 31, 80, { face: 110 });
+        ctx.P('kt_stone_lantern', 15, 59); ctx.P('kt_stone_lantern', 19, 59); ctx.P('kt_stone_lantern', 13, 52); ctx.P('kt_stone_lantern', 27, 56, { y: 0 }); ctx.P('kt_stone_lantern', 7, 72);
+        ctx.P('market_stall', 21, 58, { face: 180 }); ctx.P('market_stall', 20, 58, { face: 180 }); ctx.P('market_stall', 14, 58, { face: 90 });
+        ctx.P('taiko_drum', 12, 53, { face: 90 }); ctx.P('kt_temple_bell', 12, 51, { face: 0 }); ctx.P('lantern_post', 27, 63); ctx.P('lantern_post', 33, 63); ctx.P('lantern_post', 10, 60); ctx.P('lantern_post', 24, 71);
+        ctx.P('hand_cart', 33, 61, { face: 200 }); ctx.P('wooden_barrel', 32, 63); ctx.P('wooden_barrel', 33, 64, { y: 0 }); ctx.at('fishing_net_wall', 4.5, 70.3, { face: 0 }); ctx.P('ship_anchor', 2, 66, { face: 30 });
+        ctx.P('drying_fish', 27, 74, { face: 0 }); ctx.P('drying_fish', 32, 78, { face: 90 }); ctx.P('drying_fish', 33, 78, { face: 90 }); ctx.P('meshy_rowboat', 27, 77, { face: 70 }); ctx.P('meshy_rowboat', 31, 80, { face: 110 });
         ctx.P('firewood_stack', 34, 74, { face: 90 }); ctx.P('campfire', 30, 78);
-        [[18.5, 52.5, 'woven_baskets'], [19.6, 52.6, 'wooden_barrel'], [23.4, 50.2, 'wooden_barrel'], [17.4, 51.2, 'psx_wooden_crate_1'], [9.4, 61.2, 'rope_coils'], [9.5, 66.4, 'lobster_traps'], [2.6, 62.2, 'rope_coils'],
-            [25.6, 61.4, 'wooden_barrel'], [25.5, 66.5, 'rope_coils'], [26.6, 70.5, 'woven_baskets'], [8.6, 64.6, 'oars'], [25.4, 73.4, 'oars'], [33.4, 76.6, 'fishing_rod'], [28.5, 79.5, 'woven_baskets']].forEach(q => ctx.at(q[2], q[0], q[1], { face: Math.round(rnd() * 360) }));
+        [[18.55, 51.35, 'woven_baskets'], [19.0, 51.3, 'wooden_barrel'], [23.4, 50.2, 'wooden_barrel'], [17.4, 51.2, 'psx_wooden_crate_1'], [11.3, 60.5, 'rope_coils'], [6.4, 69.65, 'lobster_traps'], [2.6, 62.2, 'rope_coils'],
+            [27.6, 61.4, 'wooden_barrel'], [24.4, 67.0, 'rope_coils'], [26.55, 69.4, 'woven_baskets'], [5.5, 65.4, 'oars'], [25.4, 73.4, 'oars'], [33.4, 76.6, 'fishing_rod'], [28.5, 79.5, 'woven_baskets']].forEach(q => ctx.at(q[2], q[0], q[1], { face: Math.round(rnd() * 360) }));
         [[17.15, 66.5], [18.85, 62.5], [11.6, 61.2], [11.6, 66.2], [24.4, 61.2], [24.4, 66.2], [15.6, 68.15], [20.4, 62.15]].forEach(q => ctx.at('mooring_bollard', q[0], q[1], {}));
         ctx.afloat('fishing_boat', 14.5, 64.5, { face: 0 }); ctx.afloat('dock_boat', 21.5, 65.8, { face: 180 }); ctx.afloat('meshy_rowboat', 13.5, 70.6, { face: 90 }); ctx.afloat('meshy_rowboat', 21.5, 61.2, { face: 90 });
         ctx.afloat('meshy_rowboat', 21.6, 70.7, { face: 270 }); ctx.afloat('fishing_boat', 15, 75, { face: 200 }); ctx.afloat('sea_buoy', 13.2, 80, {}); ctx.afloat('sea_buoy', 22.8, 80, {});
         for (let i = 0; i < 6; i++) ctx.dec('seagull', 25 + Math.floor(rnd() * 10), 76 + Math.floor(rnd() * 6)); for (let i = 0; i < 5; i++) ctx.dec('ocean_crab', 8 + Math.floor(rnd() * 3), 78 + Math.floor(rnd() * 4));
+        /* (12-25, the placement pass: nothing loose stands in a walking line or before a door; the groups by the walls are ../polish.js) */
         /* a few trees where there is sand to stand in (trees never on stone) */
         ctx.tree('tree_56', 35, 73, 7); ctx.tree('tree_56', 34, 72, 6); ctx.tree('cherry', 35, 76, 6); ctx.tree('cherry_2', 25, 82, 5.5); ctx.tree('tree_56', 10, 82, 6);
         /* ── a first few things inside (pass 2 furnishes) ── */

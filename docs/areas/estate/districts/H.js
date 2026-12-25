@@ -244,7 +244,7 @@ module.exports = {
               look('lamp' + sx + '_' + sy, at[0], at[1], at[2], a => { a.box(0, 0, 0, 0.34, 0.5, 0.34, null, IRON); a.cyl(0, 0.5, 0, 0.06, 2.7, null, IRON); a.box(0, 3.1, 0.3, 0.07, 0.07, 0.75, null, IRON);
                   a.box(0, 2.62, 0.6, 0.24, 0.36, 0.24, null, AMBER, LAMP); a.box(0, 2.98, 0.6, 0.32, 0.07, 0.32, null, IRON); a.box(0, 2.55, 0.6, 0.3, 0.07, 0.3, null, IRON); a.cyl(0, 3.05, 0.6, 0.02, 0.1, null, IRON); }); };
           lampPost(30, 42, 'W'); lampPost(31, 44, 'E'); lampPost(30, 46, 'W'); lampPost(22, 40, 'N'); lampPost(27, 40, 'N'); lampPost(33, 40, 'N');             // the Drive
-          lampPost(10, 63, 'N'); lampPost(22, 63, 'N'); lampPost(26, 63, 'N'); lampPost(34, 63, 'N'); lampPost(9, 53, 'N'); lampPost(31, 58, 'E'); lampPost(30, 60, 'W');   // the cross path, the gazebo's path, the Lawn's walk
+          lampPost(10, 63, 'N'); lampPost(22, 63, 'N'); lampPost(26, 63, 'N'); lampPost(34, 63, 'N'); lampPost(9, 53, 'N'); lampPost(31, 58, 'E'); lampPost(31, 60, 'E');   // the cross path, the gazebo's path, the Lawn's walk
           /* the house's grounds: the porch's chair and crate, the back yard, bats round the tower, crows on the ridge */
           P('rocking_chair', 16, 56, { face: 170, y: 0.16 }); P('psx_wooden_crate_4', 19, 56, { y: 0.16, face: 20 }); dec('broom', 19, 56, { y: 0.16 });
           P('cauldron', 16, 48); dec('broom', 16, 48); P('psx_wooden_crate_4', 20, 49, { face: 15 }); dec('psx_wooden_crate_6', 20, 49); P('hw_tree_5', 14, 48, { face: 80 });   // (clear of the back door, 11-30)
