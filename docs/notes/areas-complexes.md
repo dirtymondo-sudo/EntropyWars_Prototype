@@ -17404,3 +17404,16 @@ MAPS' OWN ROOMS"). Nothing is cut: the story runway runs past an empty apron. `t
   black, so the open ground is the desert sheet with `dirt_2` shoulders. `shell.openLight` 1.7.
 - Checked in the cloud: fair, no soft locks, four minutes of computer against computer (it fought down the runway and never climbed a bunker).
 - Online, two browsers: a 5v5 friendly room on it starts with both seats on the 13 x 13 board and the enemy hidden by fog; turns were not played out.
+
+## ANTARCTICA, THE PVP MAP (2026-12-25, mondo on the plan + mock-up: "Yes, put it in")
+The dig camp on the ice: STANDARD, 13 x 13, corner starts, in its own room `pvp_antarctica` (map id `prebuilt_antarctica_13x13_delta`; replaces the old
+Antarctica boards). File `docs/areas/pvp/antarctica.js`, built by `node bake-pvp-map.js docs/areas/pvp/antarctica.js` (maps-terrain-battle.md "THE PVP MAPS'
+OWN ROOMS"). Laid whole (`whole`), nothing cut: a raw cut of the story's camp is not fair. The plan is `BOARD`, one letter a square, the same turned half round.
+- THE BOARD: a trench one step down runs corner to corner between the two starts, the buried ship's round hatch in its middle (the zone), an ice bank of two
+  steps in the other two corners, an ice tower, tents, crates, a generator and two ice blocks for cover. 18 steps to the enemy, 7 to the middle, no pits.
+- NOTHING SQUARE: the trench's lips are jagged ice slabs; the trench runs on past the board to the `ant_spaceship` in the west and a ramp in the east; the
+  Ice Wall curves behind. ICE LIPS ARE CONVEX QUADS ONLY: the renderer fans a `poly` top, so a bent outline leaves dark slits.
+- THE SNOW IS THE STORY'S OWN `ice` SHEET. `calm_snow` burnt flat white in Firefox WebGPU while cloud WebGL looked fine; the floodlights are at 0.4 for
+  the same reason. Look at any white room in Firefox (`EW_PROBE_GL=firefox`) before showing it.
+- Checked: fairness, soft locks, computer against computer for two rounds, stills in Chromium and Firefox WebGPU. Not checked: a two-browser online match,
+  the minimap, the frame rate on his PC, `find-collision.js`.
