@@ -17613,3 +17613,18 @@ Avengers, the "345" buoys, the lighthouse) but stands them on its own sandbar, b
 - An open sea past the room: `terrain.outer: { keep: 1, lift: -7 }`, or the outer ground climbs back to 0 and rings the horizon with sand.
 - NO STREWN ROCKS on a PvP map with its own room (`room.of`; `rebuildTerrainDecorations`): the board's random boulders lay on the wrecks and in the sea.
 - THE LIGHT: `shell.openLight` 1.22 and the story look's tint down to 0.12; at the story's values the sand read grey-green from a fight's height.
+
+## KATANA ISLAND, THE PVP MAP (2026-12-25, a NEW map; mondo picked "Yes, build it like this" on the plan + mock-up)
+
+Room `pvp_katana_island`, map `custom_pvp_katana_island`, its own card, STANDARD 13 x 13 corners. File `docs/areas/pvp/katana_island.js`, laid whole (`whole`), built by
+`node bake-pvp-map.js docs/areas/pvp/katana_island.js`. The story's Castle Garden is one plot, too small for a board, so the garden is laid again; the keep, pavilion, pagoda, palace, gate and tea house
+are read out of `site_prebuilt_bermuda_katana` on every bake (`story()`: the outside only, roofs kept in a fight, the door shut).
+- **THE BOARD** = `BOARD` (a change = a letter AND its half turn): a raked gravel court in the middle, a wading stream each side of it with a red bridge and a stone slab (dry), a rock terrace two levels up in
+  each empty corner, boulders / stone lanterns / clipped azaleas as cover. 18 steps to the enemy, 7 to the middle, 18 solid squares.
+- **NOT SQUARE**: the streams are free curves (`round: true`, terrain `res` 0.875), a terrace's steps wear a bank of boulders (THE ROCK BANKS), and the ground past the south-east corner is a round hill (`hill`,
+  its own four corner heights a square) and not a stepped block.
+- **What bit.** (1) `terrain.cliff` on a `rocks_1..5` sheet, or on `calm_rock` (its rule is `rocks_5`): the board's own deco strews dark little boulders on TOP of every solid square; `rock_wall_1` draws the same
+  rock without them. (2) `slope.cells.low` says "a model draws this floor": the ground is drawn sunken. Left out here. (3) A prop with `floor: true` ignores its `y`; `y` + `sunk: true` sets it at a height.
+- **Checked** in the cloud: the fairness tool, computer against computer (WebGL), a two-browser online 5v5 (same board, both took turns), Firefox WebGPU pictures from both sides, no soft lock on the ground
+  (the finder's one trap is the open sea). NOT checked: his PC's frame rate, the minimap.
+- Plan, mock-up, map picture: `/mnt/project-files/pvp-katana/`.
