@@ -142,15 +142,15 @@ exports.ground = ctx => { bind(ctx);
       setRect(62, 50, 70, 53, 'B'); for (let j = 50; j < 53; j++) for (let i = 62; i < 70; i++) ctx.setPaint(i, j, 'bricks_1');
       P('pharaoh_statue', 71, 49, { face: 90 }); P('pharaoh_statue', 71, 53, { face: 90 }); P('brazier', 72, 49, {}); P('brazier', 72, 53, {}); }
     feat({ k: 'arch', id: 'des:giza:look', x: 0, z: 0, parts: PYR });
-    [[50, 62], [57, 62], [50, 69], [57, 69]].forEach(q => P('obelisk', q[0], q[1], {})); P('brazier', 52, 65, {}); P('brazier', 55, 65, {}); P('signpost', 54, 55, { face: 90 });
+    [[50, 62], [57, 62], [50, 69], [57, 69]].forEach(q => P('obelisk', q[0], q[1], {})); P('brazier', 52, 67, {}); P('brazier', 55, 67, {}); Pm('signpost', gx(55) + 1.4, gx(55) + 1.0, { face: 90 });   /* (THE PLACEMENT PASS 12-25: the braziers stood inside two papyrus columns, the signpost in the middle of the crossing) */
     /* THE DIG: two trenches a level down, the camp */
     feat({ k: 'plateau', x: gx(76.5), z: gc(50), w: 17.5, d: 3.5, h: -1, sink: true, edge: 0.3 }); feat({ k: 'plateau', x: gx(78.5), z: gc(56), w: 17.5, d: 3.5, h: -1, sink: true, edge: 0.3 });
     P('campfire', 80, 53, {}); Pm('canvas_tent', gc(82), gc(52), { face: 240 }); Pm('canvas_tent', gc(82), gc(55), { face: 280 }); dec('cardboard_boxes', 78, 53); dec('cardboard_boxes', 77, 58); P('sarcophagus', 80, 58, { face: 60 }); dec('paper_sheet', 79, 54, { y: 0.01 });
-    dec('psx_wooden_crate_2', 75, 52); P('trap_sarcophagus_box', 78, 56, { y: -1, face: 90 });
+    dec('psx_wooden_crate_2', 75, 52); P('trap_sarcophagus_box', 79, 56, { y: -1, face: 90 });
     /* THE OASIS */
     feat({ k: 'pool', x: gx(53.5), z: gx(78.5), r: 8.5, rz: 7.5, y: -0.25, depth: 1.0, key: 'water', bank: 1.6 });
     [[50, 76, 4.6], [56, 77, 5.0], [51, 81, 4.4], [55, 81, 4.8], [53, 75, 5.2], [58, 80, 4.2]].forEach(q => feat({ k: 'tree', x: gc(q[0]), z: gc(q[1]), kind: 'palm', h: q[2], r: 1.3 }));
-    dec('sea_chest', 57, 82);
+    dec('sea_chest', 57, 82, { x: gx(56.2), z: gx(82.2) });
     /* THE SAND SEA, the Robbers' Tunnel, the Tomb Door */
     P('sarcophagus', 54, 89, { face: 20, y: -0.3 }); dec('skull_pile', 62, 90); dec('skull', 50, 91); P('cave_stone', 66, 88, {}); P('cave_stone', 58, 92, {});
     dec('skull_pile', 92, 66); dec('paper_sheet', 91, 68, { y: 0.01 }); P('brazier', 71, 77, {}); P('brazier', 71, 80, {}); P('signpost', 70, 82, { face: 270 });
@@ -163,8 +163,8 @@ exports.ground = ctx => { bind(ctx);
     Pm('footbridge', gx(77), gc(50), { face: 90, y: 0.05 }); Pm('footbridge', gx(78), gc(56), { face: 90, y: 0.05 });
     P('map_table', 79, 53, { face: 30 }); dec('folding_chair', 78, 54); dec('folding_chair', 80, 54); P('film_camera', 75, 54, { face: 60 });
     dec('greek_amphora', 79, 52); dec('greek_amphora', 76, 53); dec('psx_wooden_crate_1', 77, 54); dec('psx_wooden_crate_3', 82, 57); dec('psx_wooden_crate_6', 74, 57); dec('hw_shovel', 76, 51); dec('hw_shovel', 79, 57);
-    dec('wooden_bucket', 77, 51); dec('wooden_bucket', 81, 55); dec('meshy_rope', 80, 51); dec('meshy_burlap_sack', 83, 53); dec('meshy_burlap_sack', 83, 54); dec('railway_lantern', 78, 55, NL); dec('skull', 77, 50, { y: -1 }); dec('femur', 79, 56, { y: -1 });
-    dec('greek_amphora', 75, 50, { y: -1 }); P('covered_wagon', 74, 59, { face: 90 }); P('camel', 77, 59, { face: 270 }); dec('cot', 83, 51); dec('field_radio', 82, 54);
+    dec('wooden_bucket', 77, 51); dec('wooden_bucket', 81, 55); dec('meshy_rope', 80, 51); dec('meshy_burlap_sack', 83, 53, { x: r2(gc(84) - 0.6), z: r2(gc(53) + 1.2) }); dec('meshy_burlap_sack', 83, 54); dec('railway_lantern', 78, 55, NL); dec('skull', 77, 50, { y: -1 }); dec('femur', 79, 56, { y: -1 });
+    dec('greek_amphora', 75, 50, { y: -1 }); P('covered_wagon', 73, 58, { face: 90 }); P('camel', 76, 58, { face: 270 });   /* (12-25: both stood INSIDE Khafre's pyramid) */ dec('cot', 83, 51); dec('field_radio', 82, 54);
     /* THE CANYON MOUTH + THE ROBBERS' TUNNEL: rock fall at the canyon's foot, the robbers' leavings by the tunnel */
     [[88, 56, 'hw_stone_2'], [92, 57, 'hw_stone_4'], [89, 58, 'psxg_rock_3'], [93, 55, 'hw_stone'], [86, 57, 'psxg_rock_1'], [91, 59, 'hw_stone_5'], [87, 59, 'psxg_dead_bush_1'], [94, 58, 'psxg_dead_bush_2'], [85, 55, 'psxg_dead_bush_2']].forEach(q => dec(q[2], q[0], q[1]));
     dec('crow', 88, 57, { y: 0.9 }); dec('crow', 92, 58); P('signpost', 89, 59, { face: 0 });
@@ -181,10 +181,10 @@ exports.ground = ctx => { bind(ctx);
       for (const i of [56, 58]) for (const j of [49, 51]) { T.push({ s: 'box', p: [gc(i), 3.2, r2(gc(j) + (j === 49 ? 0.82 : -0.82))], size: [0.14, 0.45, 0.14], tint: DARK }, { s: 'box', p: [gc(i), 3.65, r2(gc(j) + (j === 49 ? 0.82 : -0.82))], size: [0.2, 0.3, 0.2], tint: 0xffb040, glow: 1 }); }   // PASS 4: a torch on each post
       feat({ k: 'arch', id: 'des:giza:hall', x: 0, z: 0, y: 0, parts: T });
       for (let j = 49; j <= 51; j++) for (let i = 56; i <= 58; i++) ctx.setPaint(i, j, 'bricks_1');
-      P('stone_altar', 57, 50, { face: 90 }); dec('item_censer', 57, 50, { y: 0.96 }); dec('greek_amphora', 57, 49); dec('greek_amphora', 57, 51); dec('cat', 58, 50); }
+      P('stone_altar', 57, 50, { face: 90 }); dec('item_censer', 57, 50, { y: 0.96 }); dec('greek_amphora', 57, 49); dec('greek_amphora', 57, 51); dec('cat', 58, 50, { x: r2(gc(58) - 1.3), z: r2(gc(50) + 1.1) }); }
     /* THE SPHINX's forecourt and THE OBELISKS */
     dec('cat', 73, 51); dec('tomb_plaque', 73, 50); dec('hw_stone_2', 61, 49); dec('hw_stone_4', 68, 54, {}); dec('psxg_rock_4', 64, 48);
-    dec('tomb_plaque', 51, 64); dec('tomb_plaque', 56, 67); dec('hw_stone', 49, 66); dec('hw_stone_3', 58, 64); dec('greek_amphora', 53, 63); dec('greek_amphora', 54, 68); P('stone_altar', 53, 66, { face: 0 }); dec('crow', 50, 62, { y: 7 });
+    dec('tomb_plaque', 51, 64); dec('tomb_plaque', 56, 67); dec('hw_stone', 49, 66); dec('hw_stone_3', 58, 64); dec('greek_amphora', 53, 63, { x: r2(gx(53) - 1.3) }); dec('greek_amphora', 54, 68, { x: r2(gx(55) + 1.3) }); P('stone_altar', 56, 65, { face: 270 });   /* (12-25: the altar and the jars stood in the causeway's walk; beside it now) */ dec('crow', 50, 62, { y: 7 });
     /* THE OASIS: more palms, the well, reeds at the bank, a boat pulled up, birds, a carpet camp and the old cloth tent */
     [[48, 78, 4.9], [59, 75, 4.5], [52, 83, 5.1], [57, 73, 4.3], [49, 74, 4.7]].forEach(q => feat({ k: 'tree', x: gc(q[0]), z: gc(q[1]), kind: 'palm', h: q[2], r: 1.3 }));
     P('ancient_well', 58, 77, {}); Pm('rowboat', gx(51), gx(82.3), { face: 30 }); for (const q of [[50.2, 77.2], [51.4, 80.6], [56.6, 80.4], [56.9, 76.6], [52.4, 75.3], [55.3, 82]]) Pm('reeds', gx(q[0]), gx(q[1]), { face: Math.round(rnd() * 360) });
@@ -194,9 +194,9 @@ exports.ground = ctx => { bind(ctx);
     /* THE TOMB DOOR: the path to it between braziers and plaques */
     for (const i of [62, 65, 68]) { P('brazier', i, 76, NL); P('brazier', i, 79, NL); } dec('tomb_plaque', 63, 76); dec('tomb_plaque', 67, 79); dec('cat', 66, 78); dec('greek_amphora', 70, 76); dec('hw_stone_2', 64, 81); dec('skull', 66, 82);
     /* rubble at the pyramids' feet (blocks that came down the faces) */
-    [[72, 75], [71.6, 86], [72, 90], [78, 72], [92, 72], [95.4, 80], [95.4, 88], [71.5, 68], [71.5, 62], [80, 59], [84.4, 63], [84.4, 69], [61.5, 63], [69, 63], [64, 68], [60.5, 70], [66.6, 71.6], [75, 96.3], [88, 96.3]].forEach((q, i) => Pm(i % 4 === 3 ? 'hw_stone_' + (2 + i % 3) : 'casing_block', gx(q[0]), gx(q[1]), { face: Math.round(rnd() * 360) }));   // (THE MODEL PASS: `casing_block` in place of the stones that stood in for it)
+    [[72, 75], [71.6, 86], [72, 90], [78, 72], [92, 72], [95, 71.6], [81, 72.2], [71.5, 68], [71.5, 62], [80, 58.2], [84.4, 63], [84.4, 69], [61.5, 63], [69.6, 63], [64, 68.5], [60.5, 70], [66.6, 71.6], [75, 96.3], [88, 96.3]].forEach((q, i) => Pm('casing_block', gx(q[0]), gx(q[1]), { face: Math.round(rnd() * 360) }));   // (THE MODEL PASS: `casing_block` in place of the stones that stood in for it; 12-25: the last five of them were gravestones, the two in the narrow walk east of the Great Pyramid lie at its north foot, and none lies inside a pyramid's unseen ring, which held three of them 4 m up)
     /* THE SAND SEA: what the dunes half cover */
-    P('meshy_giant_foot', 60, 90, { face: 40 }); Pm('rowboat', gx(52), gx(93), { face: 70, y: -0.25 }); P('dinosaur_skeleton', 66, 92, { face: 200, y: -0.35 }); P('obelisk', 56, 87, { h: 3.2, face: 30 }); Pm('sea_chest', gx(63.4), gx(87.5), { face: 140, y: -0.3 });
+    P('meshy_giant_foot', 60, 90, { face: 40, y: -0.45 }); Pm('rowboat', gx(52), gx(93), { face: 70, y: -0.25 }); P('dinosaur_skeleton', 66, 92, { face: 200, y: -0.35 }); P('obelisk', 56, 87, { h: 3.2, face: 30 }); Pm('sea_chest', gx(63.4), gx(87.5), { face: 140, y: -0.3 });
     P('trap_coffin_wood', 50, 87, { face: 120, y: -0.15 }); dec('skull', 53, 90); dec('femur', 55, 90); dec('ulna', 61, 93); dec('skull_pile', 69, 94); dec('greek_amphora', 58, 89, { y: -0.3 }); dec('hw_stone_4', 64, 94); dec('psxg_dead_bush_1', 49, 94); dec('psxg_dead_bush_2', 67, 86); dec('psxg_dead_bush_1', 57, 95);
     dec('crow', 60, 91, { y: 2.3 }); dec('anatomy_skeleton', 62, 88, { y: -0.6 });
     /* more of the people who already live here (no new race, no new lines) */
@@ -231,7 +231,7 @@ exports.ground = ctx => { bind(ctx);
     /* the Canyon Mouth and the Robbers' Tunnel */
     P('vulture', 90, 56, { face: 200 }); P('cairn', 87, 58, {}); Pm('scorpion', gx(91.5), gx(58.4), {}); P('wooden_barrel', 94, 68, {}); Pm('pickaxe', gx(91.3), gx(69.6), { face: 80 }); Pm('rope_coils', gx(92.6), gx(70.4), {}); Pm('oil_lamp', gx(93.4), gx(69.2), {}); Pm('golden_idol', gx(93.6), gx(70.6), {});
     /* the Oasis: a market by the camp, reeds, a hookah at the tent */
-    P('market_stall', 55, 85, { face: 0 }); P('market_stall', 59, 85, { face: 0 }); Pm('woven_baskets', gx(57.3), gx(85.6), {}); Pm('woven_baskets', gx(60.6), gx(83.4), { face: 70 }); Pm('hookah', gx(58.6), gx(84.2), {}); Pm('oil_lamp', gx(56.8), gx(84.6), {}); Pm('wooden_barrel', gx(54.3), gx(84.5), {});
+    P('market_stall', 55, 85, { face: 180 }); P('market_stall', 59, 85, { face: 180 }); Pm('woven_baskets', gx(57.3), gx(85.6), {}); Pm('woven_baskets', gx(60.6), gx(83.4), { face: 70 }); Pm('hookah', gx(58.6), gx(84.2), {}); Pm('oil_lamp', gx(56.8), gx(84.6), {}); Pm('wooden_barrel', gx(54.3), gx(84.5), {});
     Pm('reeds', gx(54.2), gx(74.9), {}); Pm('reeds', gx(49.8), gx(79.3), {}); Pm('reeds', gx(57.6), gx(79), {});
     /* the Sand Sea: fallen columns, a camel's bones are not made: a vulture on the giant foot's toe, scorpions, a cobra by the coffin */
     P('fallen_column', 55, 92, { face: 30 }); P('fallen_column', 65, 88, { face: 100 }); Pm('fallen_column', gx(50.5), gx(89.5), { face: 160, y: -0.3 }); Pm('papyrus_column', gc(68), gc(90), { y: -2.2 }); P('vulture', 61, 91, { face: 300 });
@@ -265,8 +265,8 @@ exports.ground = ctx => { bind(ctx);
     for (let j = 51; j < 58; j++) for (const i of [90, 91]) ctx.setPaint(i, j, 'dirt_2');
     /* the worn path along the rim, so the way reads from below */
     for (let j = 51; j <= 55; j++) { ctx.setPaint(89, j, 'dirt_2'); ctx.setPaint(85, j, 'dirt_2'); } for (let i = 85; i <= 89; i++) ctx.setPaint(i, 55, 'dirt_2'); for (let i = 80; i <= 84; i++) ctx.setPaint(i, 50, 'dirt_2'); ctx.setPaint(84, 51, 'dirt_2');
-    Pm('cairn', gx(89.5), gx(55.5), {}); Pm('cairn', gx(85.5), gx(51.5), {}); Pm('item_binoculars', gx(81.6), gx(50.5), {}); Pm('sea_chest', gx(80.6), gx(50.4), { face: 200 });
-    Pm('golden_idol', gx(80.5), gx(50.9), {}); Pm('vulture', gx(84.4), gx(50.5), { face: 190 }); Pm('oil_lamp', gx(89.5), gx(52.4), {}); Pm('backpack', gx(82.5), gx(50.6), { face: 300 });
+    Pm('cairn', gx(89.35), gx(55.35), {}); Pm('cairn', gx(85.6), gx(51.35), {}); Pm('item_binoculars', gx(81.6), gx(50.5), {}); Pm('sea_chest', gx(80.6), gx(50.4), { face: 200 });
+    Pm('golden_idol', gx(80.5), gx(50.9), {}); Pm('vulture', gx(84.4), gx(50.4), { face: 190 }); Pm('oil_lamp', gx(89.5), gx(52.4), {}); Pm('backpack', gx(82.5), gx(50.4), { face: 300 });
     /* 3. THE DEEP CUT: a second excavation south of the mesa, two levels down (-1.75, -3.5: a fight's tiers), an earth ramp into each. The lower
        floor is a pavement the diggers have just reached. */
     feat({ k: 'plateau', x: gx(87.5), z: gx(60), w: 17.5, d: 28, h: -1.75, sink: true, edge: 0.3 });

@@ -96619,7 +96619,9 @@ const ThreeRenderer = (function () {
                 if (!shut) { var dm = (t0 + t1) / 2, dw = HQ_SHOP.doorW / 2; quad(B.door, P, dm - dw, dm + dw, y0 + 0.04, y0 + HQ_SHOP.doorH, out + 0.012, [[0, 0], [1, 0], [1, 1], [0, 1]]); }
                 /* the fascia: a sign per bay, proud of the glass */
                 var name = String(names[(i + ri) % names.length] || 'STORE');
-                var tex = _hzTextTex('hq_shop_' + name.replace(/[^A-Z0-9]+/gi, '_').toLowerCase() + '_' + (shut ? 'x' : 'o'), [name], { w: HQ_SHOP.signW, h: HQ_SHOP.signH, bg: shut ? '#3a3632' : ['#1e3a8a', '#8a1e2a', '#1e6a3a', '#5a2a7a', '#8a5a1e'][(i + ri) % 5], color: shut ? '#8a847a' : '#fff4e0', border: shut ? '#54504a' : '#ffffff', pad: 0.2 });
+                /* (2026-12-25, THE SIGN LOOKS: each unit's own face and board; a shut one's old painted wood) */
+                var LK = (shut || name === 'OUT OF BUSINESS') ? ['#d8cdb4', '#5a4a3a', 'bigsten', 'wood'] : [['#ffe9b0', '#1e3a8a', 'racing', 'box'], ['#fff0d0', '#8a1e2a', 'lobster', 'wood'], ['#17201a', '#c8a04a', 'playfair', 'plaque'], ['#ffd83a', '#3a1a5a', 'bungee', 'bulbs'], ['#fff4e0', '#1e6a5a', 'federo', 'box']][(i + ri) % 5];
+                var tex = _hqArchSignTex('txt:' + name + '|' + LK[0] + '|' + LK[1] + '|' + Math.round(sw / HQ_SHOP.fasciaH * 100) / 100 + '||' + LK[2] + '||' + LK[3]);
                 var Bs = bucket(); quad(Bs, P, t0 + p, t1 - p, gTop, fTop, out + HQ_SHOP.fasciaOut, [[0, 0], [1, 0], [1, 1], [0, 1]]);
                 signMeshes.push({ B: Bs, tex: tex, shut: shut });
                 /* the fascia's underside + top (so the sign is a box, not a card): thin wall-sheet strips */
@@ -113605,7 +113607,13 @@ const ThreeRenderer = (function () {
                 var CS = 72, CH = p.R + 170, cg = new THREE.Group(); cg.position.set(at.x, at.y + CH * U, at.z);
                 var cube = new THREE.Mesh(new THREE.BoxGeometry(CS * U, CS * U, CS * U), cubeMat); cube.geometry._ew_wuvOwner = true; cube.rotation.set(0.6155, 0, Math.PI / 4); cg.add(cube);   // (standing on a corner)
                 var edges = new THREE.LineSegments(new THREE.EdgesGeometry(cube.geometry), new THREE.LineBasicMaterial({ color: 0x8fd3d8, transparent: true, opacity: 0.55 })); cube.add(edges);
-                var shaftH = CH - p.R - CS * 0.87, shaft = new THREE.Mesh(new THREE.CylinderGeometry(1.2 * U, 5 * U, shaftH * U, 12, 1, true), new THREE.MeshBasicMaterial({ color: 0x8fd3d8, transparent: true, opacity: 0.2, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
+                /* + 4: the Eye's floor lies 3.5 m under the plateau (12-25: without it the light stopped in the air over the hollow, a cut-off grey pillar) */
+                var shaftH = CH - p.R - CS * 0.87 + 4, sg = new THREE.CylinderGeometry(1.2 * U, 5 * U, shaftH * U, 12, 3, true), sp0 = sg.attributes.position, sc = new Float32Array(sp0.count * 3);
+                /* it thins out toward the ground over its last 80 m (12-25: it was one flat grey pillar down to the floor) */
+                for (var qs = 0; qs < sp0.count; qs++) { var row = Math.floor(qs / 13), up = [shaftH, 80, 25, 0][row], ks = [1, 1, 0.45, 0.08][row], rs = (5 - 3.8 * up / shaftH) / (Math.hypot(sp0.getX(qs), sp0.getZ(qs)) / U);
+                    sp0.setXYZ(qs, sp0.getX(qs) * rs, (up - shaftH / 2) * U, sp0.getZ(qs) * rs); sc[qs * 3] = sc[qs * 3 + 1] = sc[qs * 3 + 2] = ks; }
+                sg.setAttribute('color', new THREE.Float32BufferAttribute(sc, 3));
+                var shaft = new THREE.Mesh(sg, new THREE.MeshBasicMaterial({ color: 0x8fd3d8, vertexColors: true, transparent: true, opacity: 0.2, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
                 shaft.position.y = -(CS * 0.87 + shaftH / 2) * U; cg.add(shaft);
                 var cgt = glowTex(0.2, true); if (cgt) { var cgl = glow(cgt, 0x4fa8b0, CS * 4.2, 0.16); cg.add(cgl); }
                 SG.add(cg); rec.cube = cg; rec.cubeBox = cube;
@@ -114488,7 +114496,15 @@ const ThreeRenderer = (function () {
     }
     /* a piece drawn as it stands whatever net it hangs over (the sky's bodies): its materials skip the bend (set before their first draw) */
     function _ewPlKeepFlat(obj) {
-        obj.traverse(function (o) { if (!o.material) return; (Array.isArray(o.material) ? o.material : [o.material]).forEach(function (m) {
+        obj.traverse(function (o) { if (!o.material) return;
+            /* A LOOK SHARED WITH THE GROUND KEEPS ITS BEND (2026-12-25): the gems have one look per colour for the whole game (_gemMatPick,
+               `_ew_shared`), and the gems hung in the sky took the bend off it, so every cluster of that colour standing on a ball was drawn
+               at its flat place: gems in the air over Saturn, their glow left on the ground. The sky's pieces wear a flat twin instead. */
+            var twin = function (m) { if (!m || !m._ew_shared || (m.userData && m.userData.ewFlatTwin)) return m;
+                if (!m._ewFlatTwin) { var t = m.clone(); t.onBeforeCompile = m.onBeforeCompile; t.customProgramCacheKey = m.customProgramCacheKey; t._ew_shared = true; t.userData = Object.assign({}, m.userData || {}, { ewFlatTwin: true }); m._ewFlatTwin = t; }
+                return m._ewFlatTwin; };
+            o.material = Array.isArray(o.material) ? o.material.map(twin) : twin(o.material);
+            (Array.isArray(o.material) ? o.material : [o.material]).forEach(function (m) {
             m.userData = m.userData || {}; if (m.userData.ewNoBend) return; m.userData.ewNoBend = true; m.defines = Object.assign({}, m.defines || {}, { EW_PL_NOBEND: 1 }); m.needsUpdate = true; }); });
     }
     /* THE CUT SEAMS ON A BIG PIECE (the ground, a long wall): a corner on the line between two faces that the flat net does not join

@@ -20,11 +20,11 @@ const LOOKS = {
         'FLOOR 3': ['ward', 'fira', '#ffffff', '#2a7a5a', { to: 'Floor 3', mark: 'bed' }], 'WARDS': ['enamel', 'fira', '#f4f0e2', '#2a6a50', {}],
         'FLOOR 4': ['enamel', 'fell', '#e8dfc4', '#23262c', {}], 'THE NIGHT WARD': ['enamel', 'fell', '#23262c', '#d8cfb2', {}],
         'TRIAGE': ['ward', 'fira', '#ffffff', '#c8302a', { to: 'Triage', mark: 'heart' }], 'RESUS': ['ward', 'fira', '#ffffff', '#8a1a1a', { to: 'Resus', mark: 'cross' }], 'WAITING': ['ward', 'fira', '#ffffff', '#2a5a9a', { to: 'Waiting', mark: 'clock' }],
-        'BILLING': ['plaque', 'cdeco', '#2a1a06', '#c79a3e', {}], 'BILLING · OUT OF NETWORK': ['plaque', 'cdeco', '#2a1a06', '#c79a3e', { to: 'BILLING · ~OUT OF NETWORK', small: 'cinzel', w: 3.6, h: 0.72, dy: -0.1 }],
+        'BILLING': ['plaque', 'playfair', '#241404', '#dcb458', {}], 'BILLING · OUT OF NETWORK': ['plaque', 'playfair', '#241404', '#dcb458', { to: 'BILLING · ~OUT OF NETWORK', small: 'cinzel', w: 3.6, h: 0.72, dy: -0.1 }],
         'SUPPLY': ['enamel', 'bigsten', '#20242a', '#9aa09a', {}], 'STAFF': ['paper', 'marker', '#23408a', '#f2ecdc', {}],
         'IMAGING · REMOVE ALL METAL': ['enamel', 'bigsten', '#1a1608', '#e8b81e', { to: 'IMAGING · ~REMOVE ALL METAL', mark: 'ray', w: 3.0, h: 0.75, dy: -0.15 }],
         'THEATRE 1': ['box', 'hwy', '#fff2ea', '#a81a16', {}], 'THEATRE 2': ['box', 'hwy', '#fff2ea', '#a81a16', {}], 'SCRUB': ['ward', 'fira', '#ffffff', '#1f8a94', { to: 'Scrub', mark: 'drops' }], 'RECOVERY': ['ward', 'fira', '#ffffff', '#3a8a4a', { to: 'Recovery', mark: 'bed' }],
-        'COSMETIC': ['plaque', 'paris', '#5a2838', '#e0a89a', {}], 'BEFORE': ['paper', 'elite', '#3a3230', '#e6dfce', {}], 'AFTER': ['leaf', 'playball', '#e8a4b4', '#5a2838', { h: 0.3, dy: -0.05 }],
+        'COSMETIC': ['plaque', 'paris', '#5a2838', '#e0a89a', {}], 'BEFORE': ['paper', 'elite', '#3a3230', '#e6dfce', { dy: 0.12 }], 'AFTER': ['leaf', 'playball', '#e8a4b4', '#5a2838', { h: 0.3, dy: 0.08 }],
         'COSMETIC SURGERY · NO WAITING': ['raised', 'ital', '#f0c4b8', '#8a4a58', { to: 'COSMETIC SURGERY · ~no waiting', small: 'paris', w: 4.6, h: 0.8, dy: -0.15 }],
         'PHARMACY': [['box', 'capra', '#ffffff', '#1f9a5a', { mark: 'cross', at: 6 }], ['ward', 'fira', '#ffffff', '#1f9a5a', { to: 'Pharmacy', mark: 'pill' }]],
         'WARD A': ['ward', 'fira', '#ffffff', '#4a5aa8', { to: 'Ward A', mark: 'bed' }], 'WARD B': ['ward', 'fira', '#ffffff', '#c87a1e', { to: 'Ward B', mark: 'bed' }],
@@ -51,7 +51,7 @@ const LOOKS = {
         'THE CANAL': [CRT('#0c4a60'), ['enamel', 'federo', '#f4f2e6', '#1f7a78', { at: 6 }]], 'THE GOO': CRT('#1c5030'), 'NO SIGNAL': CRT('#30343c'), 'XII · III · VI · IX': null,
         'THE PIER  →': ['wood', 'lobster', '#fff4d8', '#2a8a9a', { to: 'The Pier  →' }], '← THE PLAZA': ['box', 'righteous', '#ffffff', '#e8604a', {}], 'STAFF ONLY': ['paper', 'marker', '#b82a20', '#f2ecdc', {}], 'THE FOOD COURT': ['bulbs', 'lobster', '#fff0c0', '#b8342a', { h: 0.8, dy: -0.12 }],
         'HIGH SCORES': ['led', 'mono', '#ffd83a', '#100c04', {}], 'LADIES · GENTLEMEN · EVERYONE ELSE': ['leaf', 'cdeco', '#e8c878', '#2a1a10', { to: 'LADIES, GENTLEMEN, EVERYONE ELSE' }], 'FITTING ROOMS': ['leaf', 'paris', '#f0c8b0', '#4a2a28', { h: 0.6, dy: -0.06 }],
-        'PIZZA': ['raised', 'oleo', '#ff5a3a', '#f4ead0', {}], 'NOODLES': ['wood', 'dela', '#ffe8c0', '#a82a20', {}], 'BURGERS': ['box', 'bungee', '#c8281e', '#ffd040', {}], 'DONUTS': ['raised', 'titan', '#ff8ac8', '#6a3418', {}], 'COFFEE': ['chalk', 'capra', '#f4ecd8', '#2a221e', {}]
+        'PIZZA': ['raised', 'oleo', '#ff5a3a', '#f4ead0', {}], 'NOODLES': ['wood', 'dela', '#ffe8c0', '#a82a20', {}], 'BURGERS': ['box', 'bungee', '#c8281e', '#ffd040', {}], 'DONUTS': ['raised', 'titan', '#ff8ac8', '#6a3418', {}], 'COFFEE': ['chalk', 'capra', '#fff4dc', '#3a2c24', { glow: 0.45 }]
     }
 };
 ['1', '2', '3', '4', '5', '6', '7'].forEach(n => { LOOKS.tower['FLOOR ' + n] = [['plaque', 'anton', '#1c222e', '#aab4c0', { mark: 'star', at: 4.8 }], CRT('#4a3418')]; });
@@ -62,6 +62,7 @@ function dress(parts, table) {
     const add = [], missed = {};
     parts.forEach(P => {
         if (!P || P.s !== 'quad' || typeof P.key !== 'string' || !/^txt:/.test(P.key)) return;
+        const face = (P.ry || 0) * Math.PI / 180; P.ry = (360 - (P.ry || 0)) % 360;   // the tools mean 90 = facing +x; the renderer turns a part the other way, so every sign on a side wall looked into its wall (found 2026-12-25)
         const q = P.key.slice(4).split('|'), asp = parseFloat(q[3]) || 1; let R = table[q[0]];
         if (R === undefined) { missed[q[0]] = 1; return; } if (R === null) return;
         if (Array.isArray(R[0])) R = R.find(x => x[4].at && Math.abs(x[4].at - asp) < 0.02) || R.find(x => !x[4].at);   // the same words on two boards: `at` = the first one's width / height
@@ -70,7 +71,7 @@ function dress(parts, table) {
         P.key = 'txt:' + [o.to || q[0], fg, bg == null ? q[2] : bg, r2(w / h), '', font, o.mark || '', look, o.small || ''].join('|').replace(/\|+$/, '');
         P.kind = /^(enamel|paper|raised|leaf|paint)$/.test(look) ? 'over' : 'wall'; delete P.gain;
         const gl = o.glow != null ? o.glow : LIT[look]; if (gl) P.glow = gl; else delete P.glow;
-        const F = FRAME[look]; if (F) { const a = (P.ry || 0) * Math.PI / 180, e = F[1] / 2; add.push({ s: 'box', p: [r3(P.p[0] - Math.sin(a) * 0.035), r2(P.p[1] - e), r3(P.p[2] - Math.cos(a) * 0.035)], size: [r2(w + 2 * e), r2(h + 2 * e), 0.06], ry: P.ry || 0, key: F[0], gain: 1.7, uv: 1 }); }
+        const F = FRAME[look]; if (F) { const e = F[1] / 2; add.push({ s: 'box', p: [r3(P.p[0] - Math.sin(face) * 0.035), r2(P.p[1] - e), r3(P.p[2] - Math.cos(face) * 0.035)], size: [r2(w + 2 * e), r2(h + 2 * e), 0.06], ry: P.ry || 0, key: F[0], gain: 1.7, uv: 1 }); }
     });
     add.forEach(p => parts.push(p));
     if (Object.keys(missed).length) console.log('SIGNS WITH NO LOOK (docs/interiors/sign-looks.js): ' + Object.keys(missed).join(', '));

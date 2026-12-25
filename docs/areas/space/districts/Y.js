@@ -12,6 +12,12 @@ exports.dress = (c) => {
     c.P('flood_mast', 19, 17); c.P('obelisk', 37, 14);
     [[23, 5], [25, 15], [38, 9], [44, 21], [20, 23], [36, 22]].forEach(q => c.dec('cave_stone', q[0], q[1]));
     c.P('telescope', 31, 20, { face: 180 });
+    /* THE LANDING UNDER THE PYRAMID, AND THE STONES ROUND THE FORMS (2026-12-25, the placement polish): red outcrops stand in threes at the foot of
+       a form, never in the middle of the plain; a survey's gear at the collar. */
+    c.P('wdes_rock_2_red', 33, 13, { face: 30 }); c.P('wdes_rock_1_red', 32, 14, { face: 200 }); c.dec('wdes_rock_3_red', 34, 14);
+    c.P('wdes_rock_2_red', 39, 3, { face: 160 }); c.dec('wdes_rock_3_red', 38, 3); c.P('wdes_rock_1_red', 40, 4, { face: 80 });
+    c.P('wdes_rock_2_red', 23, 16, { face: 250 }); c.P('wdes_rock_1_red', 24, 17, { face: 20 }); c.P('wdes_rock_2_red', 57, 19, { face: 110 }); c.dec('wdes_rock_3_red', 56, 20);
+    c.P('ind_container', 40, 10, { face: 90 }); c.dec('psx_supply_crate_1_2', 39, 10); c.dec('psx_metal_barrel_mp_1', 40, 11); c.P('flood_mast', 34, 6);
 };
 exports.people = (c) => {
     c.native('grey', 50, 20, 180, c.sayOf('grey', 0));            // "The pyramid is a receipt."
