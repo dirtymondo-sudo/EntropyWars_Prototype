@@ -38,6 +38,10 @@ const D = require('./load-data.js').loadGameData();
 const OLDR = id => JSON.parse(vm.runInContext('JSON.stringify((r => r ? { n: r.npcSpots || [], l: r.lines || [], d: (r.doors || []).map(d => ({ id: d.id, label: d.label, sub: d.sub, desc: d.desc, leaf: d.leaf })), c: r.counters || [] } : { n: [], l: [], d: [], c: [] })(DOOR_HQ.rooms.' + id + '))', D));
 const O = { sea: OLDR(OLD[0]), nightmare: OLDR(OLD[1]), library: OLDR(OLD[2]) };
 const sayOf = (R, race, i) => (R.n.filter(n => n.race === race)[i || 0] || {}).say;
+const OPEN = process.env.EW_OLD_ROOM ? null : require('./docs/areas/astral/open-floor.js');
+/* THE HEIGHTS (2026-12-25, docs/areas/astral/heights.js): the islands' own levels, the raised and sunk corners */
+const HT = OPEN ? require('./docs/areas/astral/heights.js') : null;
+if (HT) PLAN.plots.forEach(p => { if (HT.LEVELS[p.id] == null) throw new Error('heights.js has no level for ' + p.id); p.level = HT.LEVELS[p.id]; });
 const cell = PLAN.cells.map(r => r.split(''));
 if (cell.length !== Hh || cell.some(r => r.length !== W)) throw new Error('layout.json cells: want ' + Hh + ' rows of ' + W);
 const plot = {}; PLAN.plots.forEach(p => { p.x = +p.id.slice(1, 3); p.y = +p.id.slice(4, 6); if (!PLAN.districts[p.d]) throw new Error('district? ' + p.id); p.base = r2(p.level * LEVEL); p.sx = p.x * N; p.sy = p.y * N; plot[p.id] = p; });
@@ -50,6 +54,14 @@ const GROUND = { S: 'g', L: 'j', N: 'R' }, WALK = { S: 'm', L: 'c', N: 'h' };
 const F = [], props = [], doors = [], npc = [], counters = [], ARCH = [], count = {}, taken = new Set(), errs = [], strays = [];
 const feat = o => { F.push(o); return o; };
 const setRect = (x0, y0, x1, y1, ch) => { for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) cell[y][x] = ch; };
+
+/* the corners: LIFT = levels over the island (home frame), CLIMB = a stair square [dx, dy, from, to] going up (or down) that way */
+const LIFT = cell.map(r => r.map(() => 0)), CLIMB = {};
+if (HT) Object.keys(HT.QUADS).forEach(id => { const p = plot[id]; Object.keys(HT.QUADS[id]).forEach(q => { const ex = q[1] === 'E' ? 1 : -1, ey = q[0] === 'S' ? 1 : -1;
+    HT.corner(HT.QUADS[id][q]).forEach(([u, v, L, ax, a, b]) => { const x = p.sx + (ex > 0 ? 7 + u : 4 - u), y = p.sy + (ey > 0 ? 7 + v : 4 - v);
+        if (cell[y][x] === '.' || cell[y][x] === 'k') cell[y][x] = GROUND[p.d]; if (WALKS.includes(cell[y][x])) throw new Error('a corner on the walk ' + id + ' ' + q);
+        LIFT[y][x] = L; if (ax) { CLIMB[x + ',' + y] = [ax === 'u' ? ex : 0, ax === 'v' ? ey : 0, a, b]; taken.add(x + ':' + y); } }); }); });
+const liftAt = (sx, sy) => { const x = Math.floor(sx), y = Math.floor(sy); return r2(((LIFT[y] || [])[x] || 0) * LEVEL); };
 
 /* ── placing things. A blocker stands on a square's middle (P / put), never on a walk, never two on one square; decor sits off the middle
    (dec / at), anywhere on an island; people stand on ground (native). `put` and `native` take the free ground square NEAREST the asked
@@ -95,7 +107,7 @@ Object.keys(DISTRICTS).forEach(k => { const rnd = mkRnd(7919 * k.charCodeAt(0));
     /* a plot's own point in metres: (lx, ly) in squares from its north-west corner, fractions allowed (6, 6 = its middle) */
     const pt = (id, lx, ly) => { const p = plot[id]; if (!p) throw new Error('plot? ' + id); return [r2(gx(p.sx) + lx * C), r2(gx(p.sy) + ly * C)]; };
     const ctx = CTX[k] = { d: k, C, N, W, H: Hh, LEVEL, gx, gc, r2, PLAN, plot, plots: PLAN.plots.filter(p => p.d === k), cell, setRect, open, isWalk, distAt, baseAt, feat, props, npc, counters, taken, rnd, sq, pt, O, sayOf, sheet,
-        base: id => plot[id].base,
+        base: id => plot[id].base, lift: (id, lx, ly) => liftAt(plot[id].sx + lx, plot[id].sy + ly),
         /* plan stage: make these squares of a plot island ground (never the plot's edge squares: those are the gaps) */
         fill: (id, lx0, ly0, lx1, ly1) => { const p = plot[id]; for (let y = Math.max(1, ly0); y <= Math.min(N - 2, ly1); y++) for (let x = Math.max(1, lx0); x <= Math.min(N - 2, lx1); x++) if (cell[p.sy + y][p.sx + x] === '.') cell[p.sy + y][p.sx + x] = GROUND[k]; },
         /* a blocker on the free ground square nearest (lx, ly); returns its square [sx, sy]. o.span 2 = a piece four squares big, on their shared corner */
@@ -119,9 +131,9 @@ Object.keys(DISTRICTS).forEach(k => { const rnd = mkRnd(7919 * k.charCodeAt(0));
         /* a round pool on an island: its squares turn to water ('w') or lava ('l'); never over a walk */
         pool: (id, lx, ly, r, key) => { const p = plot[id], q = pt(id, lx, ly), ch = key === 'lava' ? 'l' : 'w';
             for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const X = p.sx + x, Y = p.sy + y; if (!open(X, Y) || isWalk(X, Y)) continue; if (Math.hypot(gc(X) - q[0], gc(Y) - q[1]) < r - 0.6) { if (taken.has(X + ':' + Y)) errs.push('a pool over a taken square at ' + X + ',' + Y); cell[Y][X] = ch; } }
-            POOLS.push({ k: 'pool', x: q[0], z: q[1], r, y: p.base, depth: key === 'lava' ? 0.9 : 0.5, key: key || 'water', bank: 1 }); },
+            POOLS.push({ k: 'pool', x: q[0], z: q[1], r, y: r2(p.base + liftAt(p.sx + lx, p.sy + ly)), depth: key === 'lava' ? 0.9 : 0.5, key: key || 'water', bank: 1 }); },
         /* a drawn piece (an `arch` row) standing on a plot: fn(a) draws into a sheet whose frame is the point (lx, ly), y = 0 on the island's top */
-        look: (name, id, lx, ly, rot, fn) => { const q = pt(id, lx, ly), a = sheet(); fn(a); ARCH.push({ k: 'arch', id: 'ast:' + name + ':look', x: q[0], z: q[1], rot: rot || 0, y: plot[id].base /* `y`, never `base` (2026-11-22) */, parts: a.P }); },
+        look: (name, id, lx, ly, rot, fn) => { const q = pt(id, lx, ly), a = sheet(); fn(a); ARCH.push({ k: 'arch', id: 'ast:' + name + ':look', x: q[0], z: q[1], rot: rot || 0, y: r2(plot[id].base + liftAt(plot[id].sx + lx, plot[id].sy + ly)) /* `y`, never `base` (2026-11-22) */, parts: a.P }); },
         /* a balustrade along an island's rim: a rail on every side of a ground or walk square that faces open sky (`skip(lx, ly)` leaves a square out) */
         rimRail: (id, model, skip) => { const p = plot[id]; for (let ly = 1; ly < N - 1; ly++) for (let lx = 1; lx < N - 1; lx++) { const X = p.sx + lx, Y = p.sy + ly; if (!open(X, Y) || (skip && skip(lx, ly))) continue;
             const R = (x0, z0, x1, z1) => feat({ k: 'rail', x0, z0, x1, z1, y: p.base, model: model || 'balusters_b' });
@@ -154,8 +166,7 @@ run('build');     // landmarks, drawn pieces, pools
 run('dress');     // props
 run('people');    // the people
 
-const OPEN = process.env.EW_OLD_ROOM ? null : require('./docs/areas/astral/open-floor.js');
-if (OPEN) OPEN.lay({ ctx: CTX, props, F, ARCH, taken, cell, errs });
+const STRANGE = !OPEN ? { props: [], feats: [] } : OPEN.lay({ ctx: CTX, props, F, ARCH, taken, cell, errs });
 
 if (strays.length) console.log('pieces a district stood on another district\'s squares (ask that district\'s thread):\n  ' + strays.join('\n  '));
 if (errs.length) throw new Error('misplaced:\n  ' + errs.join('\n  '));
@@ -177,6 +188,7 @@ const XNEW = [   /* the crossings' own plots (names mine, plain): [world-frame x
     ['D', -3, 5, 'The Way Down, library end', 7], ['D', -3, 6, 'The Way Down', 6], ['D', -3, 7, 'The Way Down, nightmare end', 5],
     /* THE CUBE (2026-11-17, mondo's Rubik's cube): two plots of sky south of the Cloud Bridge's middle; the level is the plot's highest point */
     ['Q', 0, 2, 'The Broken Stair', 20], ['Q', 0, 3, 'The Cube', 21]];
+if (HT) { const n = { B: 0, D: 0 }; XNEW.forEach(x => { x[4] = HT.CROSS[x[0]] ? HT.CROSS[x[0]][n[x[0]]++] : HT.CROSS.B[1] + (x[3] === 'The Cube' ? 12 : 11); }); }
 const RM = MOVER.room(PLAN.plots.map(p => ({ id: p.id, wx: p.x + SHIFT[p.d][0], wy: p.y + SHIFT[p.d][1] }))
     .concat(XNEW.map(x => ({ wx: x[1], wy: x[2], name: x[3], district: x[0] === 'D' ? 'N' : 'S', level: x[4], cross: x[0] }))));
 if (RM.strays.length) console.log('strays (pieces over two plots that stand apart now):\n  ' + RM.strays.join('\n  '));
@@ -208,7 +220,7 @@ RM.order.forEach(e => { const has = new Set(OPEN2.filter(o => o[0] === e || o[1]
 const CUBE = (() => {
     const br = RM.order.find(e => e.cross === 'B' && e.name === 'The Cloud Bridge'), st = RM.order.find(e => e.cross === 'Q' && e.name === 'The Broken Stair'), cb = RM.order.find(e => e.cross === 'Q' && e.name === 'The Cube');
     if (!br || !st || !cb || st.col !== br.col || st.row !== br.row + 1 || cb.col !== br.col || cb.row !== br.row + 2) throw new Error('the cube\'s plots do not stand south of the Cloud Bridge');
-    const n = vm.runInContext('CUBE_RULES.N', D), top = 21, x0 = cb.sx + (N - n) / 2, y0 = cb.sy + (N - n) / 2;
+    const n = vm.runInContext('CUBE_RULES.N', D), top = cb.level, x0 = cb.sx + (N - n) / 2, y0 = cb.sy + (N - n) / 2;
     const gone = new Set(vm.runInContext('CUBE_RULES.missing', D).filter(c => c[2] === n - 1).map(c => (x0 + c[0]) + ',' + (y0 + c[1])));
     /* the path: from the bridge's walk (its south lane) south, east along the stair plot's foot, south again to the cube's north-east corner */
     const path = [], cx = br.sx + 5, ex = x0 + n - 1;
@@ -253,26 +265,48 @@ const openR = (x, y) => x >= 0 && y >= 0 && x < RW && y < RD && cellR[y][x] !== 
 /* ── THE ISLANDS: every plot's squares as float plateaus at the plot's height (greedy rectangles). A rectangle runs 0.4 m into a
    neighbour square that is island too (two plateaus that only touch leave a notch on the line) and stops on the square's line at the sky.
    The biggest rectangle of a plot hangs the island's rock; the others hang a short one, so the island tapers to one point. ── */
-const ISLE = [];
-RM.order.forEach(p => { if (p.cross === 'Q') return; const used = new Uint8Array(N * N), rects = [], isl = (lx, ly) => lx >= 0 && ly >= 0 && lx < N && ly < N && openR(p.sx + lx, p.sy + ly) && cellR[p.sy + ly][p.sx + lx] !== 'q' && !(cellR[p.sy + ly][p.sx + lx] === 'k' && (lx === 0 || ly === 0 || lx === N - 1 || ly === N - 1));
+const PAL = ['marble_light', 'carpet_3', 'wood', 'flesh', 'plague_flesh', 'marble', 'desert', 'carpet'], PIDX = { g: 7, m: 1, j: 3, c: 2, R: 4, h: 5, k: 1, w: 6, l: 5 };
+const cornerRock = p => ({ L: 'wood', N: 'flesh', S: ['marble_light', 'crystal', 'carpet_3'][(p.col * 2 + p.row) % 3] })[p.district] || 'rocks_5';   // what a raised corner is made of
+const ISLE = [], LV = [], STAIR = {}, ARMS = [];
+for (let y = 0; y < RD; y++) LV.push(new Array(RW).fill(null));
+RM.order.forEach(p => { const id = Object.keys(RM.ofHome).find(k => RM.ofHome[k] === p), h = id && plot[id];
+    for (let ly = 0; ly < N; ly++) for (let lx = 0; lx < N; lx++) { LV[p.sy + ly][p.sx + lx] = p.level + (h ? LIFT[h.sy + ly][h.sx + lx] : 0); const c = h && CLIMB[(h.sx + lx) + ',' + (h.sy + ly)]; if (c) STAIR[(p.sx + lx) + ',' + (p.sy + ly)] = [c[0], c[1], p.level + c[2], p.level + c[3]]; } });
+/* THE LONG FLIGHTS (2026-12-25): the walk between two islands' middles is ten squares; the climb takes as many of them as it has levels (eight at
+   most), centred on the gap. What is before it stays on the first island's own ground, what is after it on the second's. */
+if (HT) OPEN2.forEach(([a, b]) => { const dx = Math.sign(b.col - a.col), dy = Math.sign(b.row - a.row), d = b.level - a.level, n = Math.abs(d), s0 = 1 + Math.floor((8 - n) / 2);
+    if (n > 8) throw new Error('more than eight levels between ' + a.name + ' and ' + b.name + ' (' + d + ')');
+    const at = (s, m) => { const LX = dx ? (dx > 0 ? 7 + s : 4 - s) : m, LY = dy ? (dy > 0 ? 7 + s : 4 - s) : m; return [a.sx + LX, a.sy + LY]; };
+    for (let s = 0; s < 10; s++) { const mine = s < 5, side = s < s0 ? 'a' : s >= s0 + n ? 'b' : 'r', gap = s === 4 || s === 5; if (side !== 'r' && !gap && (side === 'a') === mine) continue;   // the island's own ground
+        for (const m of [5, 6]) { const [x, y] = at(s, m); if (!openR(x, y)) cellR[y][x] = 'k'; STAIR[x + ',' + y] = 'arm'; }
+        const p0 = at(s, 5), p1 = at(s, 6), cx = r2((RM.gcx(p0[0]) + RM.gcx(p1[0])) / 2), cz = r2((RM.gcz(p0[1]) + RM.gcz(p1[1])) / 2);
+        if (side !== 'r') ARMS.push({ k: 'plateau', x: cx, z: cz, w: dx ? C + 0.4 : 2 * C, d: dy ? C + 0.4 : 2 * C, h: r2((side === 'a' ? a : b).base), edge: 0.15, float: true, under: 'cloud' }); }
+    if (n) { const A = at(s0, 5), A2 = at(s0, 6), B = at(s0 + n - 1, 5), B2 = at(s0 + n - 1, 6), mid = (u, v, f) => (f(u) + f(v)) / 2;
+        ARMS.push({ k: 'ramp', x0: r2(mid(A[0], A2[0], RM.gcx) - dx * C / 2), z0: r2(mid(A[1], A2[1], RM.gcz) - dy * C / 2), x1: r2(mid(B[0], B2[0], RM.gcx) + dx * C / 2), z1: r2(mid(B[1], B2[1], RM.gcz) + dy * C / 2), w: 2 * C, h0: a.base, h1: b.base, stairs: true, float: true }); } });
+RM.order.forEach(p => { if (p.cross === 'Q') return; const used = new Uint8Array(N * N), rects = [], lev = (lx, ly) => (LV[p.sy + ly] || [])[p.sx + lx], isl = (lx, ly) => !STAIR[(p.sx + lx) + ',' + (p.sy + ly)] && lx >= 0 && ly >= 0 && lx < N && ly < N && openR(p.sx + lx, p.sy + ly) && cellR[p.sy + ly][p.sx + lx] !== 'q' && !(cellR[p.sy + ly][p.sx + lx] === 'k' && (lx === 0 || ly === 0 || lx === N - 1 || ly === N - 1));
     const inner = (lx, ly) => isl(lx, ly) && cellR[p.sy + ly][p.sx + lx] === 'k';
-    for (let ly = 0; ly < N; ly++) for (let lx = 0; lx < N; lx++) { if (!isl(lx, ly) || used[ly * N + lx]) continue; const cloud = inner(lx, ly);
-        let w = 1; while (isl(lx + w, ly) && !used[ly * N + lx + w] && inner(lx + w, ly) === cloud) w++;
-        let h = 1; rows: while (ly + h < N) { for (let i = 0; i < w; i++) if (!isl(lx + i, ly + h) || used[(ly + h) * N + lx + i] || inner(lx + i, ly + h) !== cloud) break rows; h++; }
+    for (let ly = 0; ly < N; ly++) for (let lx = 0; lx < N; lx++) { if (!isl(lx, ly) || used[ly * N + lx]) continue; const cloud = inner(lx, ly), lv = lev(lx, ly);
+        let w = 1; while (isl(lx + w, ly) && !used[ly * N + lx + w] && inner(lx + w, ly) === cloud && lev(lx + w, ly) === lv) w++;
+        let h = 1; rows: while (ly + h < N) { for (let i = 0; i < w; i++) if (!isl(lx + i, ly + h) || used[(ly + h) * N + lx + i] || inner(lx + i, ly + h) !== cloud || lev(lx + i, ly + h) !== lv) break rows; h++; }
         for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) used[(ly + j) * N + lx + i] = 1;
-        rects.push([lx, ly, w, h, cloud]); }
+        rects.push([lx, ly, w, h, cloud, lv]); }
     const big = rects.filter(r => !r[4]).sort((a, b) => b[2] * b[3] - a[2] * a[3])[0];
-    rects.forEach(r => { const [lx, ly, w, h, cloud] = r; let all = (x0, y0, x1, y1) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (!isl(x, y)) return false; return true; };
+    rects.forEach(r => { const [lx, ly, w, h, cloud, lv] = r, up = r2(Math.max(0, lv - p.level) * LEVEL); let all = (x0, y0, x1, y1) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (!isl(x, y) || lev(x, y) !== lv) return false; return true; };
         const eW = all(lx - 1, ly, lx - 1, ly + h - 1) ? 0.4 : 0, eE = all(lx + w, ly, lx + w, ly + h - 1) ? 0.4 : 0, eN = all(lx, ly - 1, lx + w - 1, ly - 1) ? 0.4 : 0, eS = all(lx, ly + h, lx + w - 1, ly + h) ? 0.4 : 0;
         const x0 = X(p.sx + lx) - eW, x1 = X(p.sx + lx + w) + eE, z0 = Z(p.sy + ly) - eN, z1 = Z(p.sy + ly + h) + eS;
-        const row = { k: 'plateau', x: r2((x0 + x1) / 2), z: r2((z0 + z1) / 2), w: r2(x1 - x0), d: r2(z1 - z0), h: p.base, edge: 0.15, float: true };
-        if (cloud) row.under = 'cloud'; else if (r !== big) row.depth = r2(Math.min(5, 1.5 + 0.5 * Math.max(w, h))); else row.depth = r2(Math.min(14, 4 + 0.9 * Math.max(w, h)));
+        const row = { k: 'plateau', x: r2((x0 + x1) / 2), z: r2((z0 + z1) / 2), w: r2(x1 - x0), d: r2(z1 - z0), h: r2(lv * LEVEL), edge: 0.15, float: true };
+        if (cloud) row.under = 'cloud'; else if (r !== big) row.depth = r2(up + (HT ? 4 : 0) + Math.min(5, 1.5 + 0.5 * Math.max(w, h))); else row.depth = r2(Math.min(14, 4 + 0.9 * Math.max(w, h)));
+        if (HT && lv !== p.level) row.rock = lv > p.level ? cornerRock(p) : 'rocks_5';
+        if (HT) row.top = PAL[(PIDX[cellR[p.sy + ly][p.sx + lx]] || 1) - 1];   // the rock's cap wears the island's own ground
         ISLE.push(row); });
-    count.rects = (count.rects || 0) + rects.length; });
+    count.rects = (count.rects || 0) + rects.length;
+    /* a corner's stair: a flight a square, rock under it down to the island */
+    for (let ly = 0; ly < N; ly++) for (let lx = 0; lx < N; lx++) { const X0 = p.sx + lx, Y0 = p.sy + ly, c = STAIR[X0 + ',' + Y0]; if (!Array.isArray(c)) continue; const lo = Math.min(c[2], c[3]), k = C / 2;
+        ISLE.push({ k: 'plateau', x: RM.gcx(X0), z: RM.gcz(Y0), w: C, d: C, h: r2(lo * LEVEL - 0.05), edge: 0.05, float: true, depth: r2(Math.max(0, lo - p.level) * LEVEL + 6), rock: cornerRock(p) });
+        ISLE.push({ k: 'ramp', x0: r2(RM.gcx(X0) - c[0] * k), z0: r2(RM.gcz(Y0) - c[1] * k), x1: r2(RM.gcx(X0) + c[0] * k), z1: r2(RM.gcz(Y0) + c[1] * k), w: C, h0: r2(c[2] * LEVEL), h1: r2(c[3] * LEVEL), stairs: true, float: true }); } });
 
 /* ── THE BRIDGES AND THE FLOATING STEPS: one a port pair, over the two gap squares (7 m), two squares wide (7 m) ── */
-const JOIN = [];
-OPEN2.forEach(([a0, b0]) => { if (!a0 || !b0) throw new Error('opening to a plot that is not in the room');
+const JOIN = ARMS;
+(HT ? [] : OPEN2).forEach(([a0, b0]) => { if (!a0 || !b0) throw new Error('opening to a plot that is not in the room');
     const ns = a0.col === b0.col, flip = ns ? b0.row < a0.row : b0.col < a0.col, a = flip ? b0 : a0, b = flip ? a0 : b0;
     if ((ns ? b.row - a.row : b.col - a.col) !== 1 || (ns ? a.col !== b.col : a.row !== b.row)) throw new Error('opening between plots that do not touch: ' + a.pid + ' ' + b.pid);
     const line = ns ? Z(b.sy) : X(b.sx), mid = ns ? X(a.sx + 6) : Z(a.sy + 6), pt = (along, t) => ns ? { x: along, z: t } : { x: t, z: along };
@@ -281,16 +315,17 @@ OPEN2.forEach(([a0, b0]) => { if (!a0 || !b0) throw new Error('opening to a plot
         JOIN.push({ k: 'ramp', x0: foot.x, z0: foot.z, x1: head.x, z1: head.z, w: 2 * C, h0: lo.base, h1: hi.base, stairs: true, float: true }); count.steps = (count.steps || 0) + 1; } });
 
 /* ── THE PAINT: one sheet a square (0 = the room's own astral ground) ── */
-const PAL = ['marble_light', 'carpet_3', 'wood', 'flesh', 'plague_flesh', 'marble', 'desert', 'carpet'], PIDX = { g: 7, m: 1, j: 3, c: 2, R: 4, h: 5, k: 1, w: 6, l: 5 }, paint = new Uint8Array(RW * RD);
+const paint = new Uint8Array(RW * RD);
 for (let y = 0; y < RD; y++) for (let x = 0; x < RW; x++) paint[y * RW + x] = PIDX[cellR[y][x]] || 0;
 if (OPEN) { const e = npOf('P05-03'); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = (e.sy + y) * RW + e.sx + x; if (paint[i]) paint[i] = 8; } }   // the Bed's island is its quilt
+if (OPEN) ['P03-00', 'P05-00', 'P02-01'].forEach(id => { const e = npOf(id); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = (e.sy + y) * RW + e.sx + x; if (paint[i] && paint[i] !== 6) paint[i] = (x + y) % 2 ? 1 : 2; } });   // a board: one square of the fight's grid a square
 if (OPEN) { const src = paint.slice(); for (let y = 0; y < RD; y++) for (let x = 0; x < RW; x++) if (!src[y * RW + x]) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) { const v = x + dx >= 0 && x + dx < RW && y + dy >= 0 && y + dy < RD ? src[(y + dy) * RW + x + dx] : 0; if (v) { paint[y * RW + x] = v; break; } } }   // an island's own ground runs over its edge
 
 /* ── checks: every prop key and unit exists; nothing stands over the void; every plot is walked to from the Frame ── */
 const CAT = vm.runInContext('DOOR_HQ.catalogue', D), RACES = vm.runInContext('AVAILABLE_RACES', D);
-const propsR = RM.props.concat(CUBE.props), npcR = RM.npc.concat(CUBE.npc), doorsR = RM.doors.map(d => { const o = Object.assign({}, d); delete o.plot; delete o.side; return o; });
+const moveOwn = ([id, row]) => { const e = npOf(id); return Object.assign({}, row, { x: r2(row.x + e.dx), z: r2(row.z + e.dz) }); }, propsR = RM.props.concat(CUBE.props, STRANGE.props.map(moveOwn)), npcR = RM.npc.concat(CUBE.npc), doorsR = RM.doors.map(d => { const o = Object.assign({}, d); delete o.plot; delete o.side; return o; });
 propsR.forEach(p => { if (!CAT[p.key]) throw new Error('not in the catalogue: ' + p.key);
-    const sx = Math.floor((p.x + RX) / C), sy = Math.floor((p.z + RZ) / C); if (!openR(sx, sy) && typeof p.y !== 'number') throw new Error(p.key + ' stands over the void at ' + sx + ',' + sy + ' (give it a y to hang it there)'); });
+    const sx = Math.floor((p.x + RX) / C), sy = Math.floor((p.z + RZ) / C); if (!openR(sx, sy) && typeof p.y !== 'number' && p.flipY == null) throw new Error(p.key + ' stands over the void at ' + sx + ',' + sy + ' (give it a y to hang it there)'); });
 npcR.forEach(n => { if (RACES.indexOf(n.race) < 0) throw new Error('not a unit: ' + n.race); });
 const SPh = [plot['P02-00'].sx + 5, plot['P02-00'].sy + 4], SP = RM.sq('P02-00', 5, 4); void SPh;
 { const seen = new Uint8Array(RW * RD), st = [SP]; if (!openR(SP[0], SP[1])) throw new Error('the spawn is not open'); seen[SP[1] * RW + SP[0]] = 1;
@@ -300,7 +335,7 @@ const SPh = [plot['P02-00'].sx + 5, plot['P02-00'].sy + 4], SP = RM.sq('P02-00',
   if (cold.length) throw new Error('plots not reached on foot: ' + cold.join(' | '));
   let op = 0, un = 0; for (let y = 0; y < RD; y++) for (let x = 0; x < RW; x++) if (openR(x, y)) { op++; if (!seen[y * RW + x]) un++; }
   Object.assign(count, { islandSquares: op, unreachedSquares: un }); }
-const features = ISLE.concat(JOIN, RM.features, CUBE.feats);
+const features = ISLE.concat(JOIN, RM.features, CUBE.feats, STRANGE.feats.map(moveOwn));
 Object.assign(count, { plots: RM.order.length, box: RM.cols + ' x ' + RM.rows, features: features.length, drawn: ARCH.length, props: propsR.length, doors: doorsR.length, natives: npcR.length, strays: RM.strays.length });
 
 /* THE AIR BY DISTRICT (three-renderer.js _hqBuildAtmos `shell.atmos.zones`): a district file may export `airZones(ctx)` =
@@ -322,16 +357,16 @@ L.push("        " + ROOM + ": {");
 L.push("            label: 'THE ASTRAL REALM',");
 L.push("            sub: 'THE SEA OF POSSIBILITY · THE LIBRARY OF UNTHOUGHT THINGS · THE NIGHTMARE · THREE ISLANDS FAR APART IN THE VOID',");
 L.push("            kind: 'box', site: '" + SITE + "', part: '" + PART + "',");
-L.push("            shell: hqAstralShell({ w: " + r2(2 * RX) + ", d: " + r2(2 * RZ) + ", h: " + r2(TOP + 14) + ", wallH: " + r2(TOP + 14) + ", plate: { x: " + r2(PLATE[0]) + ", z: " + r2(PLATE[1]) + ", y: " + r2(plot['P02-00'].base + 3.6) + " }, mood: { lamp: 0xffd8a0, glow: 0xb080ff, strip: 0xe0d0ff, light: 0xf0e4ff, ambient: 1.15, night: 1 }, openLight: 2.1, atmos: " + J(ATMOS) + " }),");
+L.push("            shell: hqAstralShell({ w: " + r2(2 * RX) + ", d: " + r2(2 * RZ) + ", h: " + r2(TOP + 14) + ", wallH: " + r2(TOP + 14) + ", plate: { x: " + r2(PLATE[0]) + ", z: " + r2(PLATE[1]) + ", y: " + r2(plot['P02-00'].base + 3.6) + " }, mood: { lamp: 0xffd8a0, glow: 0xb080ff, strip: 0xe0d0ff, light: 0xf0e4ff, ambient: 1.15, night: 1 }, openLight: 2.1, sky: { night: 1, tint: 0x5a2080, tintAmt: 0.85, stars: 1.6, nebula: 2.6, fog: { color: 0x5a3a9a, amount: 0.3, top: 0.05, band: 0.5, density: 0.005 }, scenery: 'none', landmarks: [{ kind: 'eye', id: 'ow:watcher', deg: 163, dist: 1.0, y: 0.12, s: 0.3, label: 'THE WATCHER' }, { kind: 'stairway', id: 'ow:nobodys_stair', deg: 252, dist: 0.9, y: -0.02, s: 0.8, label: 'A STAIR NOBODY THOUGHT OF' }] }, atmos: " + J(ATMOS) + " }),");
 L.push("            parti: 'No ground: three islands far apart over the void, the Sea of Possibility, the Library of Unthought Things and the Nightmare. A cloud bridge climbs from the Sea to the Library; the Way Down sinks from the Library to the Nightmare.',");
 L.push("            typology: 'grid',");
 L.push("            cube: " + J(CUBE.rect) + ",   // THE CUBE: a native met on the Rubik's cube's top fights on the cube (data.js hqEncounterLaunch)");
 L.push("            plots: { cell: " + C + ", plot: " + (N * C) + ", n: " + RM.cols + ", nx: " + RM.cols + ", nz: " + RM.rows + ", mask: " + J(RM.mask) + ", names: " + J(RM.names) + " },");
 L.push("            terrain: {");
-L.push("                res: 0.875, floor: 'nz_astral_a', cliff: 'crystal', path: 'marble_light',");
+L.push("                res: 0.875, floor: 'nz_astral_a', cliff: '" + (OPEN ? 'marble_light' : 'crystal') + "', path: 'marble_light',");
 L.push("                noise: { amp: 0, scale: 9 }, outer: { m: 2, keep: 0, lift: -300 },   // no land past the room's edge: the sky all round (outer: false would close the room in a block with a flat bottom)");
 L.push("                /* THE VOID (the old Sea's own): the room's floor is open sky; the islands are the float plateaus above it; a fall puts the walker back on the last ground */");
-L.push("                void: { rock: 'rocks_5', glow: 0x8a4cff, glowY: -26, fall: -8 },");
+L.push("                void: { rock: 'rocks_5', glow: 0x8a4cff, glowY: -26, fall: -8" + (OPEN ? ', sharp: true' : '') + " },");
 L.push("                paint: { pal: " + J(PAL) + ", t: 'u8', res: " + C + ", x0: " + RM.gcx(0) + ", z0: " + RM.gcz(0) + ", nx: " + RW + ", nz: " + RD + ", d: '" + Buffer.from(paint).toString('base64') + "' },");
 if (OPEN) L.push("                cloudCards: " + J(OPEN.surf({ order: RM.order.map(e => Object.assign(e, { home: XPL.indexOf(e) < 0 ? { d: distOfRoom(e) } : null })), openR, X, Z, N })) + ",");
 L.push("                features: [");
@@ -354,6 +389,10 @@ L.push("        },");
 L.push("        /* ASTRAL36-END */");
 const block = L.join('\n') + '\n';
 console.log(JSON.stringify(count));
+if (process.env.ASTRAL_PLAN) { const g = LV.map((r, y) => r.map((v, x) => { if (!openR(x, y)) return null; const st = STAIR[x + ',' + y]; return [Array.isArray(st) ? (st[2] + st[3]) / 2 : v, st ? 1 : 0, 'mchk'.includes(cellR[y][x]) ? 1 : 0]; }));
+    ARMS.forEach(f => { const x0 = Math.min(f.x0, f.x1), z0 = Math.min(f.z0, f.z1), ns = f.x0 === f.x1; if (f.k !== 'ramp') { const x = Math.floor((f.x + RX) / C - 0.01), y = Math.floor((f.z + RZ) / C - 0.01); [[0, 0], [1, 0], [0, 1], [1, 1]].forEach(([a, b]) => { const q = g[y + b] && g[y + b][x + a]; if (q && q[1]) { q[0] = f.h / LEVEL; q[1] = 0; } }); return; }
+        const n = Math.round(Math.hypot(f.x1 - f.x0, f.z1 - f.z0) / C); for (let i = 0; i < n; i++) for (const m of [-0.5, 0.5]) { const t = (i + 0.5) / n, x = Math.floor((f.x0 + (f.x1 - f.x0) * t + (ns ? m * C : 0) + RX) / C), y = Math.floor((f.z0 + (f.z1 - f.z0) * t + (ns ? 0 : m * C) + RZ) / C); if (g[y][x]) g[y][x] = [(f.h0 + (f.h1 - f.h0) * t) / LEVEL, ns ? 2 : 3, 1]; } });
+    fs.writeFileSync(process.env.ASTRAL_PLAN, JSON.stringify({ g, W: RW, H: RD, plots: RM.order.map(p => ({ name: p.name, x: p.sx, y: p.sy, level: p.level, d: p.district, cross: p.cross })), solid: features.filter(f => f.k === 'wall' && f.block && f.ghost).map(f => ({ x: Math.round((f.x0 + RX) / C), y: Math.round(((f.z0 + RZ) - f.t / 2) / C), w: Math.round((f.x1 - f.x0) / C), d: Math.round(f.t / C), h: f.h })) })); }
 /* the rows in data.js that name a place in this room (written by hand there): the tool refuses to bake when one has drifted */
 const end = id => { const q = RM.toRoom(WAY[id].x, WAY[id].z), w = { x: q[0], z: q[1], face: WAY[id].face }; return "b: { site: '" + SITE + "', part: '" + PART + "', wall: 'free', x: " + w.x + ", z: " + w.z + ", face: " + w.face + ","; };
 const WANT = [[end('dumb_astral'), 'link dumb_astral'], [end('attic_nightmare'), 'link attic_nightmare'],

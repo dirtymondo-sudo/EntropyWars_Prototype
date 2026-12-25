@@ -94295,7 +94295,38 @@ const ThreeRenderer = (function () {
         frak:      { f: '"UnifrakturMaguntia"', w: 400, ls: 0, tc: true },  // the newspaper's masthead
         sancreek:  { f: '"Sancreek"', w: 400, ls: 0.02 },              // the Western Town (Nowhere): the saloon, the hotel, the sheriff, the town-limit board
         ewert:     { f: '"Ewert"', w: 400, ls: 0.02 },                 // the Western Town: the bank
-        hwy:       { f: '"Overpass"', w: 700, ls: 0.02 }               // THE HIGHWAY SIGNS (2026-11-22): Overpass, the open face drawn after Highway Gothic
+        hwy:       { f: '"Overpass"', w: 700, ls: 0.02 },              // THE HIGHWAY SIGNS (2026-11-22): Overpass, the open face drawn after Highway Gothic
+        /* THE INTERNET'S LETTERING (2026-12-25, docs/areas/internet/type.js; mondo: the Internet's signs were "too generic and samey looking"): families index.html already links */
+        vt:        { f: '"VT323"', w: 400, ls: 0.02 },
+        press:     { f: '"Press Start 2P"', w: 400, ls: 0 },
+        silk:      { f: '"Silkscreen"', w: 700, ls: 0 },
+        pixel:     { f: '"Pixelify Sans"', w: 700, ls: 0.01 },
+        jersey:    { f: '"Jersey 10"', w: 400, ls: 0.01 },
+        tiny:      { f: '"Tiny5"', w: 400, ls: 0.02 },
+        bytes:     { f: '"Bytesized"', w: 400, ls: 0.03 },
+        jac:       { f: '"Jacquard 12"', w: 400, ls: 0.01 },
+        stmono:    { f: '"Share Tech Mono"', w: 400, ls: 0.02 },
+        kode:      { f: '"Kode Mono"', w: 700, ls: 0 },
+        major:     { f: '"Major Mono Display"', w: 400, ls: 0 },
+        elite:     { f: '"Special Elite"', w: 400, ls: 0.01 },
+        caveat:    { f: '"Caveat"', w: 700, ls: 0, tc: true },
+        marker:    { f: '"Permanent Marker"', w: 400, ls: 0.01 },
+        rock:      { f: '"Rock Salt"', w: 400, ls: 0 },
+        orbit:     { f: '"Orbitron"', w: 900, ls: 0.02 },
+        audio:     { f: '"Audiowide"', w: 400, ls: 0.02 },
+        oxan:      { f: '"Oxanium"', w: 700, ls: 0.02 },
+        russo:     { f: '"Russo One"', w: 400, ls: 0.02 },
+        sync:      { f: '"Syncopate"', w: 700, ls: 0 },
+        glitch:    { f: '"Rubik Glitch"', w: 400, ls: 0 },
+        rubikmono: { f: '"Rubik Mono One"', w: 400, ls: 0 },
+        bowlby:    { f: '"Bowlby One SC"', w: 400, ls: 0 },
+        butcher:   { f: '"Butcherman"', w: 400, ls: 0.02 },
+        eater:     { f: '"Eater"', w: 400, ls: 0.02 },
+        metal:     { f: '"Metal Mania"', w: 400, ls: 0.02 },
+        newrock:   { f: '"New Rocker"', w: 400, ls: 0.02 },
+        pirata:    { f: '"Pirata One"', w: 400, ls: 0.02 },
+        nosifer:   { f: '"Nosifer"', w: 400, ls: 0 },
+        macondo:   { f: '"Macondo"', w: 400, ls: 0.02, tc: true }
     };
     /* THE CITY MARKS (2026-11-15, mondo: "establish Disaster City as a municipality, like have D.C.P.D. and D.C.F.D. and a disaster city
        branding/logo for certain buildings or props or banners"; his OK on the branding sheet): drawn from plain shapes on the sign's own
@@ -104026,6 +104057,7 @@ const ThreeRenderer = (function () {
             if (flip) { onCeil = !onCeil; }
             var y = onCeil ? (y0 + ((p.y != null) ? p.y : ceilY)) : (y0 + (pY || 0) + mount);
             if (flip) y = (cat.ceil || p.ceil) ? (y0 + (cat.h || 0.1)) : (y0 + ceilY - mount - (p.y || 0));
+            if (flip && p.flipY != null) y = _hqLevelY(S, level) + (+p.flipY);   // THE ASTRAL REALM'S OTHER SIDE (2026-12-25): `flipY` = the height it hangs head down from, metres over the room's floor (an open room has no ceiling)
             var fitSpan = (cat.span != null && cat.h == null) || (p.span != null);
             var target = ((fitSpan ? (p.span || cat.span) : (p.h || cat.h)) || 1) * U;
             var fs = fitSpan ? ((p.span && cat.span) ? p.span / cat.span : 1) : ((p.h && cat.h) ? p.h / cat.h : 1);   // THE EDITOR (E6): a resized prop's blocker grows / shrinks with it

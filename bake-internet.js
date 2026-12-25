@@ -213,6 +213,7 @@ const KIT = require('./docs/areas/internet/kit.js'), SKYAIR = [];
 }
 const OPEN = process.env.EW_OLD_ROOM ? null : require('./docs/areas/internet/open-floor.js');
 if (OPEN) OPEN.lay({ ctx: CTX, props, npc, ARCH, taken, errs });
+if (OPEN) { const t = require('./docs/areas/internet/type.js').dress(ARCH); count.typefaces = t.faces; if (t.unnamed.length) console.log('signs with no face of their own (docs/areas/internet/type.js):\n  ' + t.unnamed.join('\n  ')); }
 if (strays.length) console.log('pieces a district stood on another district\'s squares (ask that district\'s thread):\n  ' + strays.join('\n  '));
 if (errs.length) throw new Error('misplaced:\n  ' + errs.join('\n  '));
 
