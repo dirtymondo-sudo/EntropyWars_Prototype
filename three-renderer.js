@@ -13985,14 +13985,12 @@ const ThreeRenderer = (function () {
                 }
             }
         }
-        /* THE GRAVES STAY (2026-11-07): the graves respawned units left behind (battle.js leaveRemainsOnRespawn) */
-        if (state.graves) {
-            var _grVp = (typeof getViewerPlayer === 'function') ? getViewerPlayer() : 1;
-            for (var gri = 0; gri < state.graves.length; gri++) {
-                var gr = state.graves[gri];
-                if (!gr) continue;
-                h = _hashInt(h, 10); h = _hashInt(h, gr.x); h = _hashInt(h, gr.y);
-                h = _hashStr(h, String(gr.id)); h = _hashVal(h, gr.player === _grVp);
+        /* THE LIMB PILES (2026-12-25, battle.js leaveLimbPile): each waits for its unit's fall, like the grave */
+        if (state.remains) {
+            for (var lpi = 0; lpi < state.remains.length; lpi++) {
+                var lpr = state.remains[lpi];
+                if (!lpr || _deathTweens.has(lpr.unitId)) continue;
+                h = _hashInt(h, 10); h = _hashInt(h, lpr.x); h = _hashInt(h, lpr.y); h = _hashStr(h, String(lpr.id));
             }
         }
         return h;
@@ -14344,6 +14342,75 @@ const ThreeRenderer = (function () {
         return e0;
     }
 
+
+    /* THE LIMB PILES (2026-12-25, mondo: "units can leave behind limb piles"): what a unit leaves for the Necromancer, a heap of the
+       Halloween pack's own body parts (torso, heads, legs, arms, scraps) a quarter over life size, so it reads from the battle
+       camera. Three heaps, picked by the row's seed; each is ONE
+       geometry a material, joined once and kept (a pile costs a draw or two, however many limbs it shows). NO STAND-INS: an empty
+       marker while the parts stream in, their landing rebuilds the deployables. [node, height m, x m, z m, yaw, lift m, tip x, tip z]; tipped first, then turned */
+    var _LIMB_PILES = [
+        [['Body_part', 0.7, 0.164, 0.3, 0.5, 0.2, -1.35, 0], ['Body_part_02', 1.25, -0.711, 0.622, 1.9, 0.1, 1.57, 0], ['Body_part_02', 1.25, 0.256, -0.563, 0.2, 0.12, 1.57, 0], ['Body_part_02', 1.25, -0.121, -0.647, -0.5, 0.1, 1.5, 0], ['Body_part_03', 0.188, 0.12, 0.05, 2.2, 0.38, 0.25, 0], ['Body_part_03', 0.188, -0.55, 0.5, 0.6, 0, 0, 0], ['Body_part_03', 0.188, 0.35, -0.5, 1.3, 0, -0.15, 0], ['Body_part_01', 0.388, -0.1, 0.28, 0.4, 0.3, -0.35, 0.2], ['Body_part_05', 0.05, 0.72, 0.45, 0, 0, 0, 0], ['Body_part_06', 0.1, 0.05, 0.85, 1.2, 0, 0, 0]],
+        [['Body_part', 0.7, -0.128, 0.176, 2.6, 0.2, 1.4, 0], ['Body_part_02', 1.25, -0.51, 0.243, 1.35, 0.1, 1.57, 0], ['Body_part_02', 1.25, -0.245, -0.506, -0.25, 0.12, 1.57, 0], ['Body_part_02', 1.25, -0.371, -0.352, 0.75, 0.34, 1.42, 0], ['Body_part_03', 0.188, -0.2, -0.05, -0.7, 0.36, 0.2, 0], ['Body_part_03', 0.188, 0.62, 0.2, 0.3, 0, 0, 0], ['Body_part_03', 0.188, -0.45, -0.6, 2.1, 0, 0, 0], ['Body_part_01', 0.388, 0.42, 0.55, 0.7, 0, -0.5, 0.5], ['Body_part_01', 0.388, -0.1, 0.2, -0.4, 0.3, -0.2, -0.3], ['Body_part_07', 0.088, -0.75, 0.35, 0.4, 0, 0, 0], ['Body_part_05', 0.05, 0.2, 0.85, 1, 0, 0, 0]],
+        [['Body_part_02', 1.25, -0.625, 0.318, 1.6, 0.1, 1.57, 0], ['Body_part_02', 1.25, -0.633, -0.426, 1.2, 0.12, 1.57, 0], ['Body_part', 0.7, 0.241, 0.198, 1.1, 0.3, -1.2, 0], ['Body_part_02', 1.25, 0.561, -0.479, -0.35, 0.3, 1.4, 0], ['Body_part_03', 0.188, -0.5, 0.45, -0.9, 0, 0, 0], ['Body_part_03', 0.188, 0.5, -0.45, 0.9, 0, 0, 0], ['Body_part_03', 0.188, -0.1, 0.35, 0.2, 0.24, 0.5, 0], ['Body_part_01', 0.388, -0.5, -0.1, -0.9, 0.0, -0.3, -0.35], ['Body_part_06', 0.1, 0.65, 0.55, 0.5, 0, 0, 0], ['Body_part_07', 0.088, -0.2, 0.85, 2, 0, 0, 0]]
+    ];
+    var _limbPileBuilt = [];   // variant -> [{ geo, mat }], in metres
+    function _limbPileParts(v) {
+        if (_limbPileBuilt[v]) return _limbPileBuilt[v];
+        var rows = _LIMB_PILES[v], clones = [], waiting = false;
+        for (var i = 0; i < rows.length; i++) {
+            var c = _graveHwStone(rows[i][0], rows[i][1]);   // the shared pack cut, stood on y 0 about its middle
+            if (c === null) waiting = true;
+            else if (c) clones.push([c, rows[i]]);
+        }
+        if (waiting || !clones.length) return null;
+        var byMat = new Map(), vv = new THREE.Vector3(), nm = new THREE.Matrix3();
+        clones.forEach(function (cr) {
+            var g = new THREE.Group(), r = cr[1];
+            g.rotation.order = 'YXZ'; g.add(cr[0]); g.position.set(r[2], r[5], r[3]); g.rotation.set(r[6], r[4], r[7]);
+            g.updateMatrixWorld(true);
+            g.traverse(function (n) {
+                if (!n.isMesh || !n.geometry || !n.geometry.attributes.position) return;
+                var geo = n.geometry, P = geo.attributes.position, N = geo.attributes.normal, U = geo.attributes.uv, I = geo.index;
+                var total = I ? I.count : P.count, mats = Array.isArray(n.material) ? n.material : null;
+                var groups = (mats && geo.groups.length) ? geo.groups : [{ start: 0, count: total, materialIndex: 0 }];
+                nm.getNormalMatrix(n.matrixWorld);
+                groups.forEach(function (gr) {
+                    var mat = mats ? mats[gr.materialIndex] : n.material;
+                    if (!mat) return;
+                    var b = byMat.get(mat); if (!b) byMat.set(mat, b = { p: [], n: [], u: [] });
+                    for (var k = gr.start, e = Math.min(total, gr.start + gr.count); k < e; k++) {
+                        var q = I ? I.getX(k) : k;
+                        vv.fromBufferAttribute(P, q).applyMatrix4(n.matrixWorld); b.p.push(vv.x, vv.y, vv.z);
+                        if (N) vv.fromBufferAttribute(N, q).applyMatrix3(nm).normalize(); else vv.set(0, 1, 0);
+                        b.n.push(vv.x, vv.y, vv.z);
+                        b.u.push(U ? U.getX(q) : 0, U ? U.getY(q) : 0);
+                    }
+                });
+            });
+        });
+        var out = [];
+        byMat.forEach(function (b, mat) {
+            var geo = new THREE.BufferGeometry();
+            geo.setAttribute('position', new THREE.Float32BufferAttribute(b.p, 3));
+            geo.setAttribute('normal', new THREE.Float32BufferAttribute(b.n, 3));
+            geo.setAttribute('uv', new THREE.Float32BufferAttribute(b.u, 2));
+            geo.computeBoundingSphere();
+            geo._ew_shared = true; mat._ew_shared = true;
+            out.push({ geo: geo, mat: mat });
+        });
+        return (_limbPileBuilt[v] = out);
+    }
+    function _buildLimbPile3D(x, y, seed) {
+        var ts = CONFIG.tileSize || BASE_TILE, g = new THREE.Group(), parts = _hwPackOn() ? _limbPileParts(seed % _LIMB_PILES.length) : null;
+        if (parts) {
+            parts.forEach(function (p) { g.add(new THREE.Mesh(p.geo, p.mat)); });
+            g.scale.setScalar(ts / ((typeof HQ_CAVE_CELL !== 'undefined' && HQ_CAVE_CELL > 0) ? HQ_CAVE_CELL : 1.75));   // metres → the board, as the headstones
+            g.rotation.y = ((seed >>> 8) % 628) / 100;
+        }
+        g.position.set(x * ts + ts / 2, tileTopY(x, y), y * ts + ts / 2);
+        g._ew_deployable = true;
+        return g;
+    }
 
     /* THE HALLOWEEN GRAVES (2026-10-29, mondo: "There are gravestones that we can use for when a character dies, replacing the
        current one"): a fallen ally's grave is one of the Halloween pack's six upright headstones (halloween.fbx Stone … Stone_05:
@@ -15819,29 +15886,19 @@ const ThreeRenderer = (function () {
             }
         }
 
-        /* THE GRAVES STAY (2026-11-07): a unit that respawned left its grave where it fell (state.graves, battle.js
-           leaveRemainsOnRespawn) — built and seen exactly like a dead body's grave above (its unit's id seeds the look,
-           so it keeps the same headstone it had) */
-        if (state.graves && state.graves.length && !window.EW_DISABLE_GRAVESTONES) {
-            var _lgViewer = (typeof getViewerPlayer === 'function') ? getViewerPlayer() : 1;
-            for (var lg = 0; lg < state.graves.length; lg++) {
-                var gr = state.graves[lg];
-                if (!gr || gr.x == null || gr.y == null) continue;
-                var lseed = _graveSeed(gr.unitId != null ? gr.unitId : gr.id);
-                var lmesh = (gr.player === _lgViewer)
-                    ? _buildGravestone3D(gr.x, gr.y, lseed)
-                    : _buildBonePile3D(gr.x, gr.y, lseed);
-                if (!lmesh) continue;
+        /* THE LIMB PILES: seen like a grave (your own always, an enemy's once you have seen it) */
+        if (state.remains && state.remains.length && !window.EW_DISABLE_GRAVESTONES) {
+            var _lpViewer = (typeof getViewerPlayer === 'function') ? getViewerPlayer() : 1;
+            for (var lp = 0; lp < state.remains.length; lp++) {
+                var lr = state.remains[lp];
+                if (!lr || _deathTweens.has(lr.unitId)) continue;
+                var lmesh = _buildLimbPile3D(lr.x, lr.y, _graveSeed(lr.id));
                 if (UNIT_SPRITE_SIZE_RATIO < 1) lmesh.scale.multiplyScalar(UNIT_SPRITE_SIZE_RATIO);
-                lmesh._ew_depX = gr.x; lmesh._ew_depY = gr.y;
-                if (gr.player === _lgViewer) lmesh._ew_depOwner = gr.player;
-                else {
-                    /* an enemy's bones you saw fall stay seen after it gets up (same key as the body's grave) */
-                    lmesh._ew_graveKey = _lgViewer + '|' + gr.unitId + '|' + gr.x + ',' + gr.y;
-                    _graveLive.add(lmesh._ew_graveKey);
-                }
+                lmesh._ew_depX = lr.x; lmesh._ew_depY = lr.y;
+                if (lr.player === _lpViewer) lmesh._ew_depOwner = lr.player;
+                else { lmesh._ew_graveKey = _lpViewer + '|' + lr.id; _graveLive.add(lmesh._ew_graveKey); }
                 objectGroup.add(lmesh);
-                deployableMeshes.set('grave_' + gr.id, lmesh);
+                deployableMeshes.set('limbs_' + lr.id, lmesh);
             }
         }
 
@@ -86937,6 +86994,53 @@ const ThreeRenderer = (function () {
         opts = opts || {};
         return new THREE.MeshBasicMaterial({ color: color, transparent: !!opts.transparent, opacity: (opts.opacity != null) ? opts.opacity : 1, side: opts.side || THREE.FrontSide, fog: opts.fog !== false, depthWrite: opts.depthWrite !== false });
     }
+    /* ONE DRAW A MATERIAL (2026-12-25, the DOOR HQ polish): a builder's many small boxes joined into one mesh for each material they
+       share (a box with six materials was six draws, a glass wall seventy). The same triangles in the same places, so THE REAL COLLISION
+       reads the same shape. See-through and instanced pieces stay as they are. */
+    function _hqJoinParts(g) {
+        g.updateMatrixWorld(true);
+        var inv = new THREE.Matrix4().copy(g.matrixWorld).invert(), M = new THREE.Matrix4(), NM = new THREE.Matrix3(), v = new THREE.Vector3(), by = new Map(), gone = [];
+        g.traverse(function (o) {
+            if (o === g || !o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || o.children.length) return;
+            var mats = [].concat(o.material), geo = o.geometry, at = geo && geo.attributes;
+            if (!at || !at.position || !at.normal || !at.uv || mats.some(function (m) { return !m || m.transparent; })) return;
+            M.multiplyMatrices(inv, o.matrixWorld); NM.getNormalMatrix(M);
+            if (M.determinant() < 0) return;
+            var ix = geo.index, n = ix ? ix.count : at.position.count, gr = (mats.length > 1) ? geo.groups : [{ start: 0, count: n, materialIndex: 0 }];
+            gr.forEach(function (q) {
+                var mat = mats[q.materialIndex] || mats[0], B = by.get(mat); if (!B) by.set(mat, B = { p: [], n: [], u: [], i: [] });
+                var seen = new Map(), end = Math.min(n, q.start + q.count);
+                for (var k = q.start; k < end; k++) {
+                    var a = ix ? ix.getX(k) : k, to = seen.get(a);
+                    if (to === undefined) {
+                        to = B.p.length / 3; seen.set(a, to);
+                        v.fromBufferAttribute(at.position, a).applyMatrix4(M); B.p.push(v.x, v.y, v.z);
+                        v.fromBufferAttribute(at.normal, a).applyMatrix3(NM).normalize(); B.n.push(v.x, v.y, v.z);
+                        B.u.push(at.uv.getX(a), at.uv.getY(a));
+                    }
+                    B.i.push(to);
+                }
+            });
+            gone.push(o);
+        });
+        gone.forEach(function (o) { o.parent.remove(o); o.geometry.dispose(); });
+        by.forEach(function (B, mat) {
+            var geo = new THREE.BufferGeometry();
+            geo.setAttribute('position', new THREE.Float32BufferAttribute(B.p, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(B.n, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(B.u, 2)); geo.setIndex(B.i);
+            g.add(new THREE.Mesh(geo, mat));
+        });
+        return g;
+    }
+    /* THE ROUND FLOOR'S OWN WEAVE (2026-12-24): a ring of floor whose sheet runs round it at its real size (`tile` metres a
+       repeat). _hqSectorMesh lays the sheet flat across the whole circle, so an uneven repeat (26 x 2) smeared the Lobby's
+       gallery and its marble band into long streaks. */
+    function _hqRingMesh(rIn, rOut, deg0, deg1, y, tex, tile, opts, down) {
+        var m = _hqSectorMesh(rIn, rOut, deg0, deg1, y, _hqMat(tex, 1, 1, opts), down), uv = m.geometry.attributes.uv, n = uv.count / 2;
+        var len = _hqRad(Math.abs(deg1 - deg0)) * (rIn + rOut) / 2, rep = Math.max(1, Math.round(len / tile)), dv = (rOut - rIn) / tile;
+        for (var i = 0; i < uv.count; i++) uv.setXY(i, (i % n) / (n - 1) * rep, i < n ? 0 : dv);
+        uv.needsUpdate = true;
+        return m;
+    }
     /* annular sector (metres) lying flat at y (metres), facing up (or down) */
     function _hqSectorMesh(rIn, rOut, deg0, deg1, y, mat, down) {
         var U = _hqUnits();
@@ -88050,8 +88154,7 @@ const ThreeRenderer = (function () {
         G.add(fl);
         /* inlaid rings + spokes */
         (S.bands || []).forEach(function (b) {
-            var m = _hqSectorMesh(b[0], b[1], 0, 360, 0.006, _hqMat(b[2], 24, 1, { shininess: 30 }));
-            G.add(m);
+            G.add(_hqRingMesh(b[0], b[1], 0, 360, 0.006, b[2], 1.6, { shininess: 30 }));
         });
         if (S.spokes) {
             var sp = S.spokes, spMat = _hqMat(sp.tex || texTrim, 1, 3, { shininess: 30 });
@@ -88074,8 +88177,8 @@ const ThreeRenderer = (function () {
         _hqDrumBand(G, cuts, R - 0.05, 0, 0.08, trimMk);
         G.add(_hqBand(R - 0.05, WH - 0.12, WH, trimMat));
         /* mezzanine slab: top (terrazzo), underside (ceiling panels), fascia (teal) */
-        G.add(_hqSectorMesh(MZ.inner, MZ.outer, 0, 360, WH, _hqMat(texFloor, 26, 2, { shininess: 22 })));
-        G.add(_hqSectorMesh(MZ.inner, MZ.outer, 0, 360, WH - MZ.thick, _hqMat(texCeil, 40, 2), true));
+        G.add(_hqRingMesh(MZ.inner, MZ.outer, 0, 360, WH, texFloor, 2.4, { shininess: 22 }));
+        G.add(_hqRingMesh(MZ.inner, MZ.outer, 0, 360, WH - MZ.thick, texCeil, 1.75, null, true));
         var fasciaMat = _hqMat(texTrim, circ / 1.2, 1, { side: THREE.BackSide, shininess: 40, specular: 0x555555 });   // BackSide: seen from the hall (2026-09-16, with the gallery's)
         G.add(_hqBand(MZ.inner, WH - MZ.thick, WH, fasciaMat));
         /* upper drum */
@@ -88291,11 +88394,13 @@ const ThreeRenderer = (function () {
         var texFloor = S.floor || 'concrete', texWall = S.wall || 'stone', texDado = S.dado || 'oxblood', texTrim = S.trim || 'teal', texCeil = S.ceiling || 'ceiling';
         var lenOut = _hqRad(a1 - a0) * rOut, lenIn = _hqRad(a1 - a0) * rIn;
         /* floor + ceiling (planar UVs across the ring's bounding square) */
-        G.add(_hqSectorMesh(rIn, rOut, a0, a1, 0, _hqMat(texFloor, (rOut * 2) / 2.2, (rOut * 2) / 2.2, { shininess: 6, specular: 0x222222 })));
+        /* 12 mm up: the Stair to the Woods' chequered floor runs in under this wall and showed through the carpet (12-25) */
+        G.add(_hqSectorMesh(rIn, rOut, a0, a1, 0.012, _hqMat(texFloor, (rOut * 2) / 2.2, (rOut * 2) / 2.2, { shininess: 6, specular: 0x222222 })));
         G.add(_hqSectorMesh(rIn, rOut, a0, a1, WH, _hqMat(texCeil, (rOut * 2) / 1.2, (rOut * 2) / 1.2), true));
         /* a teal guide line down the middle, an oxblood hazard band along the threshold wall */
-        G.add(_hqSectorMesh(mid - 0.08, mid + 0.08, a0, a1, 0.006, _hqMat(texTrim, 20, 1, { shininess: 30 })));
-        G.add(_hqSectorMesh(rOut - 0.95, rOut - 0.6, a0, a1, 0.006, _hqMat(texDado, 20, 1, { shininess: 14 })));
+        /* (12-25) both run round the ring with the sheet laid along them (_hqRingMesh): planar UVs drew them as smears */
+        G.add(_hqRingMesh(mid - 0.08, mid + 0.08, a0, a1, 0.02, texTrim, 1.5, { shininess: 30 }));
+        G.add(_hqRingMesh(rOut - 0.95, rOut - 0.6, a0, a1, 0.02, texDado, 2.2, { shininess: 14 }));
         /* the outer wall (seen from inside → BackSide) and the inner wall (FrontSide) */
         /* THE RING AS A HUB (DOOR HQ 2.0 wave 3): a closed ring's outer wall is cut at each joined doorway, like the hall's drum */
         var bCuts = (S.full && _hqRingHub(room)) ? _hqDrumCuts(room) : [];
@@ -95188,9 +95293,15 @@ const ThreeRenderer = (function () {
             g.fillStyle = G; g.beginPath(); g.arc(cx, 20, 6, 0, Math.PI * 2); g.fill();
             g.restore();
         },
-        door: function (g, W, H, img) {   // DOOR HQ: mondo's own Door mark on deep navy (his file, drawn as it is)
-            g.fillStyle = '#00103f'; g.fillRect(0, 0, W, H);
-            if (img && img.naturalWidth) { var h = H * 0.75, w = h * img.naturalWidth / img.naturalHeight; g.drawImage(img, (W - w) / 2, (H - h) / 2 + H * 0.02, w, h); }
+        door: function (g, W, H, img) {   // DOOR HQ (12-25, mondo: the dark flag was "too plain and flat and jarring"): his mark on woven cloth
+            var k = H / 256;   // cream cloth, three sixties bands sweeping up out of the pole's corner (his pick, 12-25: Flag 1)
+            g.fillStyle = '#fbf6e8'; g.fillRect(0, 0, W, H);
+            [['#4fb3a7', 250], ['#f6c25a', 206], ['#ff8038', 162], ['#fbf6e8', 118]].forEach(function (q) { g.fillStyle = q[0]; g.beginPath(); g.arc(-20 * k, H + 20 * k, q[1] * k, 0, Math.PI * 2); g.fill(); });
+            if (img && img.naturalWidth) { var h = H * 0.56, w = h * img.naturalWidth / img.naturalHeight; g.drawImage(img, W * 0.68 - w / 2, H * 0.1, w, h); }
+            for (var y = 0; y < H; y += 2) { g.fillStyle = (y & 2) ? 'rgba(60,40,20,0.05)' : 'rgba(255,255,255,0.05)'; g.fillRect(0, y, W, 1); }   // the weave
+            for (var x = 0; x < W; x += 2) { g.fillStyle = (x & 2) ? 'rgba(60,40,20,0.04)' : 'rgba(255,255,255,0.04)'; g.fillRect(x, 0, 1, H); }
+            for (var f = 0; f < 5; f++) { var fx = W * (0.08 + f * 0.2), fw = W * 0.13, gd = g.createLinearGradient(fx, 0, fx + fw, 0); gd.addColorStop(0, 'rgba(40,24,12,0)'); gd.addColorStop(0.5, 'rgba(40,24,12,0.12)'); gd.addColorStop(1, 'rgba(40,24,12,0)'); g.fillStyle = gd; g.fillRect(fx, 0, fw, H); }   // the folds
+            g.strokeStyle = '#c79a3a'; g.lineWidth = 7 * k; g.strokeRect(0, 0, W, H);   // the gold cord
         }
     };
     var _hqFlagTexs = {}, _hqFlagMats = {};
@@ -98931,7 +99042,7 @@ const ThreeRenderer = (function () {
             _hqDecorWear('wall_shelf', U, g, { wall: true });   // THE PACK WEAR (2026-11-04): House pack Shelf_01 (plank on two brackets)
             return g;
         },
-        metal_shelving: function (U) {
+        metal_shelving: function (U, p) {   // `p.bare` (12-25): an empty rack, its row of real things comes with it
             var g = new THREE.Group();
             var w = 0.9, d = 0.4, h = 1.8;
             var mat = _hqMat(null, 1, 1, { color: 0x555a60, shininess: 35, specular: 0x777777 });
@@ -98942,7 +99053,7 @@ const ThreeRenderer = (function () {
             ys.forEach(function (y, si) {
                 var sh = _hqBox(w, 0.02, d, mat); sh.position.y = y * U; g.add(sh);
                 var cols = [0xd8d2b8, 0x5a8fc0, 0xd9a13a, 0xc9c9c9];
-                for (var i = 0; i < 3; i++) {
+                for (var i = (p && p.bare) ? 3 : 0; i < 3; i++) {
                     if ((si + i) % 4 === 3) {
                         var bx = _hqBox(0.22, 0.2, 0.22, _hqMat(null, 1, 1, { color: 0xa88a5a, shininess: 6 }));
                         bx.position.set((-0.28 + i * 0.28) * U, (y + 0.11) * U, 0); g.add(bx);
@@ -100201,6 +100312,17 @@ const ThreeRenderer = (function () {
             if (tex && _hq) { var _shH = _hq; _hq.tickers.push(function (dt) { var k = (_shH._shaftK != null) ? _shH._shaftK : 1; tex.offset.y = ((tex.offset.y + Math.min(dt || 0, 0.1) * 0.06 * k) % 1 + 1) % 1; }); }   // the speed a scene sets (hq.sceneShaft: minus = the car going down)
             return g;
         },
+        /* THE MUSHROOM COLUMN (2026-12-24, the Lobby): a slim white shaft that opens into a wide disc under the ceiling, a lit ring
+           under the disc's edge. `p.colH` (m), `p.capR` (m) */
+        mushroom_column: function (U, p) {
+            p = p || {};
+            var g = new THREE.Group(), H = +p.colH || 4.4, C = +p.capR || 1.5, r = 0.26;
+            var pts = [[r + 0.16, 0], [r + 0.16, 0.12], [r, 0.2], [r + 0.03, H * 0.62], [r + 0.12, H - 0.85], [r + 0.4, H - 0.45], [C * 0.72, H - 0.18], [C, H - 0.08], [C, H]].map(function (q) { return new THREE.Vector2(q[0] * U, q[1] * U); });
+            g.add(new THREE.Mesh(new THREE.LatheGeometry(pts, 28), _hqMat('panel60', 4, 1, { shininess: 24, side: THREE.DoubleSide, emissive: 0x4a443a, emissiveIntensity: 1 })));
+            var foot = new THREE.Mesh(new THREE.CylinderGeometry((r + 0.2) * U, (r + 0.2) * U, 0.1 * U, 28), _hqMat('orange60', 2, 1, { shininess: 30 })); foot.position.y = 0.05 * U; g.add(foot);
+            var lit = new THREE.Mesh(new THREE.TorusGeometry(C * 0.8 * U, 0.05 * U, 8, 36), _hqBasic(0xfff0cf)); lit.rotation.x = Math.PI / 2; lit.position.y = (H - 0.2) * U; g.add(lit);
+            return g;
+        },
         concrete_pillar: function (U) {
             var g = new THREE.Group();
             var m = _hqMat('concrete', 1, 2, { color: 0xa8a6a0, shininess: 4 });
@@ -100631,7 +100753,7 @@ const ThreeRenderer = (function () {
         },
         /* the lecture hall's board: chalk, and THE TYPE WHEEL on it (read from TYPE_CHART at build) */
         chalkboard: function (U) {
-            var g = new THREE.Group();
+            var g = new THREE.Group(); g._ew_noInstance = true;   // (12-25) three boards drawn as one: only the first showed its slate
             var frame = _hqMat('wood', 3, 1, { color: 0x8a6a48, shininess: 10 });
             var W = 3.2, H = 1.3;
             var board = _hqBox(W, H, 0.03, _hqMat(null, 1, 1, { color: 0x2c4a3a, shininess: 4 })); board.position.set(0, (H / 2) * U, 0.015 * U); g.add(board);
@@ -100665,7 +100787,7 @@ const ThreeRenderer = (function () {
         riser_3: function (U) { return _hqProcBuilders._riser(U, 0.9); },
         _riser: function (U, h) {
             var g = new THREE.Group();
-            var step = _hqBox(8.4, h, 1.4, _hqMat('carpet', 6, 1, { color: 0x8a8478, shininess: 4 })); step.position.y = (h / 2) * U; g.add(step);
+            var step = _hqBox(8.4, h, 1.4, _hqMat('teak60', 4.7, h / 1.8, { shininess: 14 })); step.position.y = (h / 2) * U; g.add(step);   // (12-25) teak, like the hall: the grey carpet read as black
             var nose = _hqBox(8.4, 0.03, 0.06, _hqMat(null, 1, 1, { color: 0x3b4147, shininess: 40 })); nose.position.set(0, (h - 0.015) * U, 0.7 * U); g.add(nose);
             return g;
         },
@@ -100806,9 +100928,9 @@ const ThreeRenderer = (function () {
            deep, 1.6 m high), a laminate desk across the back, a beige CRT, a
            chair block. Front is +z (the seat side). The round cubicle is the
            building's; this one is the wing's. */
-        square_cubicle: function (U) {
+        square_cubicle: function (U, p) {   // `p.color` = the partitions' cloth (12-25: the old sheet read as black)
             var g = new THREE.Group();
-            var fabric = _hqMat('carpet_4', 2, 1, { color: 0x9a9c8e, shininess: 2 });
+            var fabric = _hqMat('carpet', 2, 1.6, { color: (p && p.color != null) ? p.color : 0xd9a03a, shininess: 2 });
             var frame = _hqMat(null, 1, 1, { color: 0x5a5c58, shininess: 30 });
             var lam = _hqMat(null, 1, 1, { color: 0xd8cfb0, shininess: 24 });
             /* the partitions: back, left, right — each a panel in a thin frame */
@@ -100928,24 +101050,41 @@ const ThreeRenderer = (function () {
         door_logo_wall: function (U, p) {
             var g = new THREE.Group();
             var W = (p && p.w) || 9, H = (p && p.h) || 3.0, LH = (p && p.logoH) || 2.8;
-            var lac = new THREE.MeshPhongMaterial({ color: 0x0b0e14, shininess: 70, specular: 0x2a2f38 });
-            var panel = _hqBox(W, H, 0.14, lac); panel.position.set(0, (H / 2) * U, 0.07 * U); g.add(panel);
-            var brass = new THREE.MeshPhongMaterial({ color: 0xc9a44a, shininess: 90, specular: 0xffe7a0 });
-            [[W + 0.12, 0.08, 0, H + 0.02], [W + 0.12, 0.08, 0, -0.02], [0.08, H + 0.12, -W / 2 - 0.02, H / 2], [0.08, H + 0.12, W / 2 + 0.02, H / 2]].forEach(function (b) {
-                var m = _hqBox(b[0], b[1], 0.06, brass); m.position.set(b[2] * U, (b[1] === 0.08 ? b[3] : b[3]) * U, 0.16 * U); g.add(m);
-            });
-            var url = (typeof DOOR_TEXT !== 'undefined' && DOOR_TEXT.LOGO) ? (DOOR_TEXT.LOGO.onDark || null) : null;
+            /* THE SIGN WITH DEPTH (2026-12-25, mondo: "i dont like the black background on the big wall door logo ... too plain and flat and
+               jarring"; he picked Sign 2): no black board, slats of teak at five depths in a chrome frame under a lit cove. His lockup is his
+               file, cut out in one piece 8 cm thick. */
+            var D0 = 0.22;
+            {
+                var n = 30, sw = W / n, dep = [0.1, 0.16, 0.12, 0.2, 0.14];
+                for (var i = 0; i < n; i++) {
+                    var sd = dep[i % 5], sl = _hqBox(sw - 0.025, H, sd, _hqMat('teak60', 0.18, H / 1.4, { shininess: 20, color: (i % 3) ? 0xffffff : 0xe2cdb6 }));
+                    sl.position.set((-W / 2 + (i + 0.5) * sw) * U, H / 2 * U, sd / 2 * U); g.add(sl);
+                }
+                var bk = _hqBox(W, H, 0.04, _hqMat('teak60', W / 1.4, H / 1.4, { color: 0x8a7060 })); bk.position.set(0, H / 2 * U, 0.02 * U); g.add(bk);
+                var chrome = _hqMat(null, 1, 1, { color: 0xc4cbd0, shininess: 110, specular: 0xffffff });
+                [[W + 0.2, 0.1, 0, H + 0.05], [W + 0.2, 0.1, 0, -0.05], [0.1, H, -W / 2 - 0.05, H / 2], [0.1, H, W / 2 + 0.05, H / 2]].forEach(function (q) { var f = _hqBox(q[0], q[1], 0.3, chrome); f.position.set(q[2] * U, q[3] * U, 0.15 * U); g.add(f); });
+                var lit = _hqBox(W, 0.05, 0.05, _hqBasic(0xfff0cf)); lit.position.set(0, (H - 0.03) * U, 0.27 * U); g.add(lit);
+            }
+            if (typeof document !== 'undefined') {
+                var gc = document.createElement('canvas'); gc.width = gc.height = 128; var gx = gc.getContext('2d'), gr = gx.createRadialGradient(64, 64, 4, 64, 64, 63);
+                gr.addColorStop(0, 'rgba(255,226,170,' + 0.5 + ')'); gr.addColorStop(0.55, 'rgba(255,214,150,' + 0.22 + ')'); gr.addColorStop(1, 'rgba(255,214,150,0)'); gx.fillStyle = gr; gx.fillRect(0, 0, 128, 128);
+                var gm = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(gc), transparent: true, depthWrite: false, fog: false });
+                var gp = new THREE.Mesh(new THREE.PlaneGeometry(LH * 1.7 * U, LH * 1.35 * U), gm); gp.position.set(0, H / 2 * U, (D0 + 0.005) * U); gp.renderOrder = 2; g.add(gp);
+            }
+            var LG = (typeof DOOR_TEXT !== 'undefined' && DOOR_TEXT.LOGO) || null, url = LG ? LG.onDark : null;
             if (url) {
                 /* the file is 1920 x 1080 with the lockup in px 464..1455 x 28..1041: the sheet is sized so the LOCKUP is LH tall */
-                var ph = LH * 1080 / 1013, pw = ph * 1920 / 1080;
-                var mat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, fog: false });
-                mat.toneMapped = false;
-                var lg = new THREE.Mesh(new THREE.PlaneGeometry(pw * U, ph * U), mat);
-                lg.position.set(0, (H / 2 + (540 - 534.5) / 1080 * ph) * U, 0.15 * U); lg.renderOrder = 3; lg.name = 'hq_door_logo';
-                g.add(lg);
+                var ph = LH * 1080 / 1013, pw = ph * 1920 / 1080, mats = [];
+                for (var k = 0; k < 8; k++) {   // the thickness: the same cut-out stacked, its sides in shade, the face on top
+                    var mat = new THREE.MeshBasicMaterial({ transparent: k === 7, alphaTest: k === 7 ? 0 : 0.5, opacity: 0, depthWrite: k !== 7, fog: false, color: k === 7 ? 0xffffff : 0x6d6a66 });
+                    mat.toneMapped = false; mat.visible = false; mats.push(mat);
+                    var lg = new THREE.Mesh(new THREE.PlaneGeometry(pw * U, ph * U), mat);
+                    lg.position.set(0, (H / 2 + (540 - 534.5) / 1080 * ph) * U, (D0 + 0.02 + k * 0.011) * U); lg.renderOrder = 3; if (k === 7) lg.name = 'hq_door_logo';
+                    g.add(lg);
+                }
                 try {
                     var tl = new THREE.TextureLoader(); if (tl.setCrossOrigin) tl.setCrossOrigin('anonymous');
-                    tl.load(url, function (t) { t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; try { t.anisotropy = Math.min(8, (renderer && renderer.capabilities.getMaxAnisotropy()) || 1); } catch (e) {} mat.map = t; mat.opacity = 1; mat.needsUpdate = true; if (_hq) _hq.dirty = true; });
+                    tl.load(url, function (t) { t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; try { t.anisotropy = Math.min(8, (renderer && renderer.capabilities.getMaxAnisotropy()) || 1); } catch (e) {} mats.forEach(function (m) { m.map = t; m.opacity = 1; m.visible = true; m.needsUpdate = true; }); if (_hq) _hq.dirty = true; });
                 } catch (e) { console.warn('[HQ] the logo wall', e); }
             }
             return g;
@@ -102151,6 +102290,20 @@ const ThreeRenderer = (function () {
             }
             inst.instanceMatrix.needsUpdate = true;
             G.add(inst);
+            /* THE STAIR'S SIDES (2026-12-24): `side: '<sheet>'` faces both sides of a round flight in one sheet at its real size, up to a
+               lip over the treads (the bare step blocks read as a dark stack from the floor) */
+            if (st.side) [[st.rIn - 0.03, 1], [rOutGeo + 0.03, 0]].forEach(function (sd) {
+                var P = [], UV = [], N = [], IX = [], K = 48, r = sd[0], T = 1.8;
+                for (var k = 0; k <= K; k++) {
+                    var ak = st.from + dir * span * k / K, hk = Math.min(S.wallH, S.wallH * k / K + rise + 0.05), a2 = _hqRad(ak), u = _hqRad(span * k / K) * r / T;
+                    P.push(Math.sin(a2) * r * U, 0, -Math.cos(a2) * r * U, Math.sin(a2) * r * U, hk * U, -Math.cos(a2) * r * U); UV.push(u, 0, u, hk / T);
+                    var ns = sd[1] ? -1 : 1; N.push(Math.sin(a2) * ns, 0, -Math.cos(a2) * ns, Math.sin(a2) * ns, 0, -Math.cos(a2) * ns);
+                    if (k < K) { var b0 = k * 2; IX.push(b0, b0 + 1, b0 + 2, b0 + 2, b0 + 1, b0 + 3); }
+                }
+                var sg = new THREE.BufferGeometry();
+                sg.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); sg.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); sg.setAttribute('uv', new THREE.Float32BufferAttribute(UV, 2)); sg.setIndex(IX);
+                G.add(new THREE.Mesh(sg, _hqMat(st.side, 1, 1, { side: THREE.DoubleSide, shininess: 14 })));
+            });
             /* inner-edge railing: posts + a sloped rail, then the top landing */
             var prev = null;
             railPts.forEach(function (rp) {
@@ -104697,6 +104850,9 @@ const ThreeRenderer = (function () {
                     var quarter = Math.abs(Math.round(turned / (Math.PI / 2))) % 2 === 1;
                     if (onWall) {
                         var depth = (quarter ? (bb.max.x - bb.min.x) : (bb.max.z - bb.min.z)) * s / U;
+                        /* A FLAT PIECE ON A ROUND WALL (2026-12-25, the Lobby's world map): seen from inside the circle the wall curves over a wide
+                           flat piece's two ends and hid them (0.2 m at 6.6 m wide), so the piece stands off by the curve's own depth */
+                        if (!isBox && !box && !inward && Rw > 0) { var wideM = (quarter ? (bb.max.z - bb.min.z) : (bb.max.x - bb.min.x)) * s / U; depth += 2 * (wideM * wideM) / (8 * Rw); }
                         place(depth);
                     }
                     /* ceiling-hung: the loader sits models on y = 0, so drop by the model's height */
@@ -116373,6 +116529,9 @@ const ThreeRenderer = (function () {
                 slab.position.y = 0.0075 * U; g.add(slab);
                 return g;
             }
+            /* one material a sheet + colour; a panel's repeat goes into its own corners (uv), so every panel of the wall joins (_hqJoinParts) */
+            var wm = {};
+            var W1 = function (tex, col, w, h) { var k = (tex || '') + '|' + col, m = wm[k] || (wm[k] = _hqMat(tex || null, 1, 1, { color: (col != null) ? col : 0xffffff, shininess: 14, specular: 0x202020 })); return { m: m, u: Math.max(0.25, w / TILE), v: Math.max(0.25, h / TILE) }; };
             var H = +p.wallH || 3.5, dH = (p.dadoH != null) ? +p.dadoH : 1.2, F = p.front || {}, B = p.back || {};
             var holes = (p.holes || []).map(function (h) { return { x0: Math.max(-L / 2, +h.x0), x1: Math.min(L / 2, +h.x1), y0: Math.max(0, +h.y0 || 0), y1: Math.min(H, +h.y1), sill: !!h.sill, glass: (h.glass != null && h.glass !== false) ? (h.glass === true ? 0x141618 : +h.glass) : null }; }).filter(function (h) { return h.x1 > h.x0 && h.y1 > h.y0; });
             var xs = [-L / 2, L / 2];
@@ -116398,10 +116557,13 @@ const ThreeRenderer = (function () {
                     cuts.push(sg[1]);
                     for (var c = 0; c + 1 < cuts.length; c++) {
                         var y0 = cuts[c], y1 = cuts[c + 1], w = b - a, hh = y1 - y0, low = y1 <= dH + 0.001;
-                        var fr = low ? M(F.dado || F.wall, low ? F.dadoColor : F.wallColor, w, hh) : M(F.wall, F.wallColor, w, hh);
-                        var bk = low ? M(B.dado || B.wall, B.dadoColor, w, hh) : M(B.wall, B.wallColor, w, hh);
-                        var ed = M(null, (p.edgeColor != null) ? p.edgeColor : 0xd8d2c4, 1, 1);
-                        var m = new THREE.Mesh(new THREE.BoxGeometry(w * U, hh * U, T * U), [ed, ed, ed, ed, fr, bk]);
+                        var fr = low ? W1(F.dado || F.wall, low ? F.dadoColor : F.wallColor, w, hh) : W1(F.wall, F.wallColor, w, hh);
+                        var bk = low ? W1(B.dado || B.wall, B.dadoColor, w, hh) : W1(B.wall, B.wallColor, w, hh);
+                        var ed = W1(null, (p.edgeColor != null) ? p.edgeColor : 0xd8d2c4, 1, 1);
+                        var en = (p.edgeColor == null && y1 > dH && F.wall === B.wall) ? W1(F.wall, F.wallColor, T, hh) : (low && F.dado && F.dado === B.dado) ? W1(F.dado, F.dadoColor, T, hh) : ed;   // (12-25) a wall's end wears its own sheets, not a plain strip
+                        var six = [en, en, ed, ed, fr, bk], bg = new THREE.BoxGeometry(w * U, hh * U, T * U), buv = bg.attributes.uv;
+                        for (var f = 0; f < 6; f++) for (var q = f * 4; q < f * 4 + 4; q++) buv.setXY(q, buv.getX(q) * six[f].u, buv.getY(q) * six[f].v);
+                        var m = new THREE.Mesh(bg, six.map(function (e) { return e.m; }));
                         m.position.set(mid * U, ((y0 + y1) / 2) * U, 0); g.add(m);
                     }
                 });
@@ -116428,7 +116590,7 @@ const ThreeRenderer = (function () {
                 var hd = _hqBox(w + 0.16, 0.08, 0.04, brass); hd.position.set(((h.x0 + h.x1) / 2) * U, (h.y1 + 0.04) * U, (T / 2 + 0.02) * U); g.add(hd);
                 [h.x0 - 0.04, h.x1 + 0.04].forEach(function (jx) { var jb = _hqBox(0.08, h.y1 - h.y0, 0.04, brass); jb.position.set(jx * U, ((h.y0 + h.y1) / 2) * U, (T / 2 + 0.02) * U); g.add(jb); });
             });
-            return g;
+            return _hqJoinParts(g);
         },
         /* THE ARC WALL (DOOR HQ 2.0 wave 3, 2026-11-26, the Works' factory): a curved partition inside a box room, the round building's
            drum and its rings. Row at the circle's centre (x, z; face 180): `arcR` (m, the wall's middle; never `r`, a box prop's `r` moves it), `a0` / `a1` (compass degrees:
@@ -116685,7 +116847,7 @@ const ThreeRenderer = (function () {
         /* THE TULIP TABLE: one stem, a white disc — `p.r` the top's radius */
         tulip_table: function (U, p) {
             var g = new THREE.Group();
-            var r = (p && p.r) ? p.r : 0.55, white = _hqMat(null, 1, 1, { color: 0xf6f4ee, shininess: 80, specular: 0x777777 });
+            var r = (p && (p.topR || (p.deg == null && p.r))) || 0.55, white = _hqMat(null, 1, 1, { color: 0xf6f4ee, shininess: 80, specular: 0x777777 });
             var pts = [[0.001, 0], [0.3, 0], [0.24, 0.04], [0.07, 0.12], [0.045, 0.45], [0.06, 0.68], [0.12, 0.7]].map(function (v) { return new THREE.Vector2(v[0] * U, v[1] * U); });
             var stem = new THREE.Mesh(new THREE.LatheGeometry(pts, 24), white); g.add(stem);
             var top = new THREE.Mesh(new THREE.CylinderGeometry(r * U, (r - 0.03) * U, 0.035 * U, 32), _hqMat('marble_light', 2, 2, { color: 0xf8f6f0, shininess: 90, specular: 0x777777 })); top.position.y = 0.705 * U; g.add(top);
@@ -116695,14 +116857,14 @@ const ThreeRenderer = (function () {
         /* THE CURVED SOFA: a 60° arc of tufted bench, the arc's centre `p.r` in FRONT (+Z) — the seat faces the centre; six rows make a ring */
         curved_sofa: function (U, p) {
             var g = new THREE.Group();
-            var R = (p && p.r) ? p.r : 2.2, c = (p && p.color != null) ? p.color : 0xe8641e, half = Math.PI / 6;
+            var R = (p && (p.arcR || p.r)) || 2.2, c = (p && p.color != null) ? p.color : 0xe8641e, half = Math.PI / 6;
             var velour = _hqMat(null, 1, 1, { color: c, shininess: 6 }), dark = _hqMat(null, 1, 1, { color: 0x2a2320, shininess: 20 });
             var inner = new THREE.Group(); inner.position.z = R * U; inner.rotation.y = Math.PI;   // the arc is drawn about its centre; the prop's origin is the seat's midpoint
             inner.add(_hqArcBox(R, -half, half, 0.62, 0.02, 0.16, 8, dark, U));          // the plinth
             inner.add(_hqArcBox(R, -half, half, 0.66, 0.16, 0.46, 8, velour, U));         // the cushion
             inner.add(_hqArcBox(R + 0.24, -half, half, 0.2, 0.46, 0.88, 8, velour, U));   // the back, on the outside
             g.add(inner);
-            return g;
+            return _hqJoinParts(g);
         },
         /* THE PORTHOLE: an oval (or round) pane onto a sky that drifts, in a chrome rim; wall, front +Z */
         porthole: function (U, p) {
@@ -116746,7 +116908,7 @@ const ThreeRenderer = (function () {
         /* THE SHAG RUG: a thick disc in the room's colour — `p.r`, `p.color` */
         shag_rug: function (U, p) {
             var g = new THREE.Group();
-            var r = (p && p.r) ? p.r : 1.6, c = (p && p.color != null) ? p.color : 0xd8632a;
+            var r = (p && (p.arcR || p.r)) || 1.6, c = (p && p.color != null) ? p.color : 0xd8632a;
             var rug = new THREE.Mesh(new THREE.CylinderGeometry(r * U, r * U, 0.03 * U, 40), _hqMat('carpet', r * 1.2, r * 1.2, { color: c, shininess: 2 })); rug.position.y = 0.015 * U; g.add(rug);
             var ring = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.62 * U, r * 0.62 * U, 0.032 * U, 36), _hqMat('carpet', r, r, { color: (p && p.color2 != null) ? p.color2 : 0xf0b64a, shininess: 2 })); ring.position.y = 0.016 * U; g.add(ring);
             return g;

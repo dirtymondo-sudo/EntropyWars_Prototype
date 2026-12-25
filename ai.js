@@ -10323,7 +10323,7 @@
             // the cast's own gate (battle.js spellCorpseUsable)
             const _cbOk = (typeof spellCorpseUsable === 'function') ? (d => spellCorpseUsable(unit, spell, d))
                 : (d => d.dead && !d._corpseConsumed && _sidesHostile(d.player, unit.player));
-            // THE GRAVES STAY: the still-dead bodies and the graves respawned units left (battle.js corpseRemainsBodies)
+            // the still-dead, uneaten bodies (battle.js corpseRemainsBodies)
             const _cbPool = (typeof corpseRemainsBodies === 'function') ? corpseRemainsBodies() : g.state.units;
             /* EITHER SIDE'S REMAINS (2026-11-10, mondo's rule 1 B): an ally's grave feeds too, but eating it pushes that
                ally's respawn back — the CPU takes an enemy's bones first, an ally's grave only when none is in reach */
@@ -10359,8 +10359,9 @@
         }
 
         if (kind === 'raiseDead') {
-            // THE GRAVES STAY: left graves too; the cast's own gate (spellCorpseUsable: a covered square can't be raised)
-            const _rdPool = (typeof corpseRemainsBodies === 'function') ? corpseRemainsBodies() : g.state.units;
+            // the cast's own gate (spellCorpseUsable: a covered square can't be raised)
+            // THE LIMB PILES: the bodies still down + the piles a Necromancer's fight keeps (battle.js corpseRemainsFor)
+            const _rdPool = (typeof corpseRemainsFor === 'function') ? corpseRemainsFor(spell) : g.state.units;
             const _rdOk = (typeof spellCorpseUsable === 'function') ? (d => spellCorpseUsable(unit, spell, d))
                 : (d => d.dead && !d._corpseConsumed);
             const remains = _rdPool.filter(_rdOk)

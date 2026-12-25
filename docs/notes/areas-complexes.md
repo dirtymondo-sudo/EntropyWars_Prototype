@@ -17201,7 +17201,7 @@ mondo: "Disaster City is the most developed, but even it could use some polish w
   E: a road case, a wheeled bin) and half the barrels / crates between them change; E's second drinks machine on a front is a phone, a news rack or the other machine.
 - **THE YARD LAMPS:** the generator set a lamp a quarter of the way into each yard (one stood in a fountain, one behind the goal posts, twelve in lawns). Each goes to the edge of the nearest walk, its arm over the walk (`nx, nz` point AWAY from the arm).
 - **THE ROADS:** Stadium Drive (z 315) runs on to the avenue (it stopped at a pavement 14 m short); the coast road turns its corner whole (strips of pavement, a lamp and a pole stood in it); no asphalt stub behind the taxi rank's kerb.
-- **THE THREE IDEAS** (mondo 12-25, "All three"): THE FREIGHT TRAIN in Industrial's rail yard (`TRAIN`: `freight_loco`, `freight_boxcar`, `freight_boxcar_green` on `rail_section` at span 7.05, the subway car on a siding of its own); THE MOVIE SCREEN `movie_screen` in Entertainment's backstage yard (projector + nine chairs before it); THE BUS LOOP west of the Bus stop court (paint + a `gen.streets` row off the west road, bus + shelter at the court's kerb). Models: Meshy t2.5, `Assets/world/props/meshy/neighborhoods/`; the green box car = the red one recoloured.
+- **THE THREE IDEAS** (mondo 12-25, "All three"): THE FREIGHT TRAIN in Industrial's rail yard (`TRAIN`: `freight_loco`, `freight_boxcar`, `freight_boxcar_green` on `rail_section` at span 7.05, the subway car on a siding of its own); THE MOVIE SCREEN `movie_screen` in Entertainment's backstage yard (projector + nine chairs before it); THE BUS LOOP west of the Bus stop court (paint + a `gen.streets` row off the west road, bus + shelter at the court's kerb). Models: Meshy t2.5, `Assets/world/props/meshy/neighborhoods/`; the green box car = the red one recoloured. The city's chunk files (`?chunks=1`) were baked again after it and the jazz club (12-25).
 - **THE STADIUM'S TEAM BENCHES** looked into the stands: they look at the pitch. THE PLACED STREET's `ON` now has R, I, S, E too.
 - **SOUTHSIDE'S SCRUB** (`districts/R.js` weeds): a leafy and a dead bush a clump; it was two dark boxes of the leaf sheet. The foliage kit's `rf_plant_7 / 8 / 9` read WHITE in the city's daylight: not on a lawn.
 ## THE WOODS, THE PLACEMENT PASS — what stands where (2026-12-25, mondo: "even it could use some polish with the specific placement of stuff"; section 7 of the area rebuild brief)
@@ -17283,3 +17283,17 @@ Entertainment, on Disaster Boulevard west of the cab stand (x 143.5..175, z -140
 - **What bit.** The city shows six placed people; a spot with `fixed` now stands on top of the six (three-renderer.js, the natives' loop), and one with `fixed` + `id` is never swept off by the
   Relationship Web's list (data.js `hqPlacesExpand`). A `plateau` or a flight slopes up to 0.875 m OUT past its edge: keep it that much smaller than the drawn deck. A tree pit's kerb
   (`terrain.beds`) is drawn wherever its row lies, also inside a new building: drop the row. New: stair kind `dark_wood`, and `treadTint` / `sideTint` on a flight.
+
+## WESTERN TOWN, THE PVP MAP (2026-12-25, mondo on the plan + mock-up: "Yes, build it like this")
+
+A new 5v5 map with its own card (`custom_pvp_western_town`, room `pvp_western_town`): the first LANE board, 13 x 13, a team at each end of Main
+Street. File `docs/areas/pvp/western_town.js`, built by `node bake-pvp-map.js docs/areas/pvp/western_town.js` (the groundwork: maps-terrain-battle.md
+"THE PVP MAPS' OWN ROOMS"). Nothing is cut out of the story town: its street is too wide and too bare for a fair lane, so the file lays the town's own
+fronts, props and sheets on the plan (`BOARD`), and `front()` reads each front from the story room again on every bake.
+- THE BOARD: the saloon's balcony against the hotel's (4 x 2 squares, +2, a stair landing at +1 in the alley beside each), the barber's porch against the
+  bank's (3 x 2, +1), two wagons, two troughs, two hay stacks, the well against the crates. 10 steps to the enemy, 4 to the middle, 6 to the near balcony.
+- THE GROUND SQUARES are closed by `terrain.fieldOut` (3 = the ground and a floor inside the house over it). `fieldOut.top` (new, data.js `hqFieldOutTop`) = how
+  tall each stands, quarter metres: without it a square closed that way stood 0 m tall under an open sky, and shots went straight through wagons and houses.
+  Other open rooms with `fieldOut` and no `top` may have the same fault (not checked).
+- A DECK you stand on = a `plateau` with `bld: { skin: false }` + its look as an `arch`, the planks 4 cm over it. Parts marked `roof` vanish in a fight: the flag is taken off.
+- THE LIGHT: the battle view drew the dark timber near black; `shell.openLight` 1.8, the two darkest sheets swapped for the pack's lighter boards, tints up (`LIFT`).

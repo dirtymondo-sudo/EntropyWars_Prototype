@@ -19842,6 +19842,7 @@
             setTimeout(() => {
                 unit._dying = false;
                 unit.dead = true;
+                if (typeof leaveLimbPile === 'function') leaveLimbPile(unit);   // THE LIMB PILES (battle.js): a Necromancer is in the fight
                 unit.skyBuff = null;   // a celestial buff lasts until the unit dies (ui.js claimCelestialBuff)
 
                 shakeBoard(_defShake);
@@ -19985,9 +19986,8 @@
                 if (unit._respawnIn <= 0) {
                     const floorTerrain = state.boardTerrain;
                     if (!floorTerrain) continue;
-                    /* THE GRAVES STAY (battle.js leaveRemainsOnRespawn): the square it fell on, read before it moves */
-                    const _graveFrom = { x: unit._dyingX != null ? unit._dyingX : unit.x, y: unit._dyingY != null ? unit._dyingY : unit.y, z: unit.z };
-                    const _leaveGrave = () => { if (typeof leaveRemainsOnRespawn === 'function') leaveRemainsOnRespawn(unit, _graveFrom); };
+                    /* THE GRAVES GO (battle.js clearRemainsOnRespawn): alive again = no headstone, no bones */
+                    const _clearRemains = () => { if (typeof clearRemainsOnRespawn === 'function') clearRemainsOnRespawn(unit); };
 
                     /* FFA mode: keep existing scattered respawn */
                     const _ffaMode = typeof getActiveMultiplayerMode === 'function' ? getActiveMultiplayerMode() : null;
@@ -20013,7 +20013,7 @@
                         const pool = candidates.slice(0, Math.max(1, Math.floor(candidates.length * 0.25)));
                         /* Engine roll (respawn placement is match state) — seeded stream. */
                         const pick = pool[engineRandInt(pool.length)];
-                        _leaveGrave();
+                        _clearRemains();
                         unit.x = pick.x;
                         unit.y = pick.y;
                         unit.z = (typeof nearestWalkableZ === 'function') ? nearestWalkableZ(pick.x, pick.y) : (state.boardHeights?.[pick.y]?.[pick.x] ?? 0);
@@ -20067,8 +20067,7 @@
                             }
                         }
                         if (placed) {
-                            /* the body itself claws out of its grave — no remains left behind (only the corpse flags reset) */
-                            if (typeof leaveRemainsOnRespawn === 'function') leaveRemainsOnRespawn(unit, null);
+                            _clearRemains();
                             unit.z = (typeof nearestWalkableZ === 'function') ? nearestWalkableZ(unit.x, unit.y) : (state.boardHeights?.[unit.y]?.[unit.x] ?? 0);
                             unit.dead = false;
                             unit._dying = false;
@@ -20167,7 +20166,7 @@
                         if (!placed) continue;
                     }
 
-                    _leaveGrave();
+                    _clearRemains();
                     unit.dead = false;
                     unit._dying = false;
                     unit.hp = unit.maxHp;
@@ -21734,7 +21733,7 @@
             state.bombs = [];
             state.plantedSeeds = [];
             state.turrets = [];
-            state.graves = [];   // THE GRAVES STAY (battle.js leaveRemainsOnRespawn): per match
+            state.remains = [];   // THE LIMB PILES (battle.js): per match
             state.wards = [];
             state.pings = [];
             state._deployedObjects = [];
@@ -23259,7 +23258,7 @@
             state.traps = [];
             state.wards = [];
             state.turrets = [];
-            state.graves = [];   // THE GRAVES STAY (battle.js leaveRemainsOnRespawn): per match
+            state.remains = [];   // THE LIMB PILES (battle.js): per match
             state.mirrors = [];
             state.warpRunes = [];
             state.pixieDust = [];
