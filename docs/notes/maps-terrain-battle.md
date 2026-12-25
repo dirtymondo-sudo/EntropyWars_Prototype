@@ -2454,3 +2454,15 @@ site `prebuilt_derelict`: it replaces that site's 9 x 9 and 11 x 11 boards in 5v
 - What closes a square: a `wall` row with `ghost: true` taller than the tier rule. A drawn curve needs the ground under it to stay behind it: the balconies' level runs on
   under the rim, a console's square is LOW ground inside its wall (the round pool cuts its corner), `res` 0.4375.
 
+## THE D.U.M.B.'S PVP MAP (2026-12-25, SMALL 11 x 11, corners)
+
+The war room, drawn round the round table and not along the board's square. `docs/areas/pvp/dumb.js` (`node bake-pvp-map.js docs/areas/pvp/dumb.js`),
+room `pvp_dumb`, site `prebuilt_dumb`: it replaces that site's boards in 5v5. A finished `room` (the Spaceship's way), nothing cut; everything is polar round
+the board's middle and the same turned half round.
+- THE BOARD: the glass world map is the middle; the round table stands round it in four arcs one level up, with a gap on each side to walk in; a console tier in
+  each empty corner (levels 1 and 2); four round tape drums, two curved desks a team and two consoles a tier are the solid squares. 14 steps to the enemy, 5 to the middle.
+- THE ENDS: the Big Board behind team 2, the blast door behind team 1; the side screens stand at both ends, so each team reads the same things.
+- MATERIALS: black studded rubber, the base's red carpet, its concrete wall and its own props (`dumb_*`, `reel_to_reel`). No calm stone.
+- A ROUND EDGE ON SQUARE GROUND: the walked level is a turned plateau kept INSIDE the drawn curve (table 1.79 to 2.55 squares, tier 0.15 square in): the ground's own
+  slope then hides behind the drawn face. Further in and the table's squares stop counting as raised, and the tool refuses the board.
+- LAMPS are set for Firefox WebGPU, where they burnt white at the strength that looked right in cloud WebGL: judge them there only.
