@@ -17009,3 +17009,19 @@ The Cavern's box walls are gone: the rock, floors, cliffs and roof are ONE drawn
 - **The Sea Floor:** the Station on legs, 20 m kelp with walkable lanes, the Spire, coral heads on the reef.
 - **THE SEA FROM BELOW** (`_hqSeaRoof`, three-renderer.js; `sea.field: true` on a drowned room): two sliding copies of the water picture overhead that follow the camera by whole tiles and fade out at 90 to 170 m. No light beams (mondo). `sky.light` = a room's own hemisphere light; `rig` = its sun, in a fight too.
 - **Checked:** soft locks 0, collision ~98 % agreement, a fight on the Long Road and back, every way of both rooms, WebGPU pictures. Graphics memory (cloud, WebGPU): Atlantis 0.22 -> 0.31 GB, Sea Floor 0.22 -> 0.26 GB. Frame rate not measured on mondo's PC.
+
+## HYPERBOLEA, THE REBUILD (2026-12-25, thread "Rebuild Hyperbolea's visuals"; mondo picked "Build it all" on the plan; area brief item 17)
+**What changed.** The rounded pebble banks are real cliffs: red sandstone layers on the steppe and round the city, pale ones round the giant, black basalt columns on the Skull Crag, mossy banks in the jungle. The Overlook's stone kerb is a bone
+fence you see through, so the city, the skull, the tower and the volcano are seen from it. Red desert round the room on the world map, not green forest. Sandstone city walls, round gate towers with bronze domes. New: two broken bronze
+legs at the gate, the giant's hip bone, spine and hand. Kept as they were: the Skull Temple, the jungle, the hide tents, the Black Tower. No path, stair, door or level moved.
+- **HOW TO REBAKE:** `node bake-hyperbolea.js` (writes the room + `docs/areas/hyperbolea/land.json`, each square's kind and height), then, only when the ground plan or the rock changed,
+  `python3 -I bake-hyperbolea-land.py <dir with red.png + pale.png> <out.glb>` (40 s; the two sheets = `/mnt/project-files/hyperbolea-rebuild/trial/`), `sync-zip.js --put` it to `Assets/world/kits/hyperbolea/hyp_land.glb`,
+  `find-unoptimized.js --fix --redo --gpu --keys` that key. The model's box is pinned (226 x 52 x 184 m) so its height row never changes. A rock square's top = `topAt`, half levels.
+- **THE ROCK IS WHOLE SQUARES:** `slope.cells.sheer` + `low`: a rock square stands straight up on its lines for the walker and the camera (its unseen top `walkTop`, 2.2 m or more over the ground beside it, so nobody drops onto it) and its own
+  ground is drawn low, so only the cliff model is seen. The room's outermost squares are NOT low (the land outside starts at their height; low there = a dark sheet in the sky). `block` ghost walls keep a fight off the rock.
+- **TRAPS:** a prop over a rock square needs `sunk: true` + its height from the room's floor, else it stands on the unseen top (the skull hung in the sky); the tool does it for every prop. A round-ended wall row leaves one-spot traps at
+  square corners: use `block: true`. A whole-room model needs `face: 180`.
+- **`ctx.fence(x0, x1, y, side)`** = the bone fence, two panels a square, with an unseen rail. Giant's bones and legs = `ctx.solid` over whole squares (legs 2 x 2, hip bone 3 x 3, a spine bone 1 x 2, the hand 2 x 3).
+- **Checked:** 1,706 open squares 0 off the plan; soft locks 0 (four narrow slots before, none now); 13 of 13 doors open; one real fight won at the Bone Gate and back. Cloud Firefox WebGPU, old to new, same spots: draws 934 to 915 (Overlook),
+  1,407 to 1,418 (Yard), 1,531 to 1,526 (Crag foot); graphics memory 0.72 to 0.79 GB. NOT checked: his PC, online.
+- Pictures, models, plan: `/mnt/project-files/hyperbolea-rebuild/`.
