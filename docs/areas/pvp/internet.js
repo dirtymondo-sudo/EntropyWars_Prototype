@@ -43,8 +43,16 @@ function whole(src) {
     const RD = 36.4;
     FAR.push(Object.assign({ s: 'cyl', p: [0, -0.46, 0], r: 326, ri: RD - 0.4, h: 0.5, seg: 64 }, LAWN));
     cyl(P, 0, -0.3, 0, RD, 0.42, BLUE, 0xffffff, { ri: r2(RD - 2.4), seg: 64 }); cyl(P, 0, -0.3, 0, RD + 0.35, 0.36, PLAST, BE2, { ri: r2(RD - 0.1), seg: 64 }); cyl(P, 0, -0.3, 0, RD - 2.35, 0.4, PLAST, BE, { ri: r2(RD - 2.75), seg: 64 });
-    twice(k => { const path = []; for (let i = 0; i <= 28; i++) { const t = i / 28, r = (RD - 0.6) * (1 - t) + 9 * t, a = 135 + 62 * Math.sin(t * Math.PI / 2) - 14 * (1 - t), [x, z] = polar(a, r); path.push([r2(k * x), r2(k * z)]); }
-        P.push({ s: 'sweep', path, prof: [[-2.1, 0.035], [2.1, 0.035]], key: BLUE, tint: 0xffffff, uv: 2.1, ds: true }); [-2.1, 2.1].forEach(e => P.push({ s: 'sweep', path, prof: [[e - 0.16, 0.045], [e + 0.16, 0.045]], key: PLAST, tint: BE, uv: 2, ds: true })); });
+    twice(k => {
+        const mid = t => { const r = (RD - 0.6) * (1 - t) + 9 * t, a = 135 + 62 * Math.sin(t * Math.PI / 2) - 14 * (1 - t); return polar(a, r); };
+        const side = (t, e) => { const u = mid(t - 0.01), v = mid(t + 0.01), c = mid(t), dx = v[0] - u[0], dz = v[1] - u[1], l = Math.hypot(dx, dz); return [c[0] - dz / l * e, c[1] + dx / l * e]; };
+        /* the ribbon runs out UNDER the rim's inner edge: its two edges are held inside the rim, so it narrows to nothing there */
+        const hold = q => { const l = Math.hypot(q[0], q[1]), m = RD - 1.2; return l > m ? [q[0] / l * m, q[1] / l * m] : q; }, path = [];
+        for (let i = -10; i <= 28; i++) { const a = hold(side(i / 28, 2.1)), b = hold(side(i / 28, -2.1)); path.push([r2(k * (a[0] + b[0]) / 2), r2(k * (a[1] + b[1]) / 2), r3(k * (b[0] - a[0]) / 4.2), r3(k * (b[1] - a[1]) / 4.2)]); }
+        P.push({ s: 'sweep', path, prof: [[-2.1, 0.035], [2.1, 0.035]], key: BLUE, tint: 0xffffff, uv: 2.1, ds: true });
+        /* its two beige edges, only where they are on the tiles: never over the rim or the lawn */
+        [-2.1, 2.1].forEach(e => { const q = []; for (let i = -40; i <= 112; i++) { const c = side(i / 112, e); if (Math.hypot(c[0], c[1]) < RD - 2.5) q.push([r2(k * c[0]), r2(k * c[1])]); } P.push({ s: 'sweep', path: q.filter((c, i) => i % 3 === 0 || i === q.length - 1), prof: [[-0.16, 0.045], [0.16, 0.045]], key: PLAST, tint: BE, uv: 2, ds: true }); });
+    });
     /* low hills on the lawn, so the desk does not lie on a table */
     [[20, 150, 70, 13], [62, 190, 90, 20], [118, 165, 80, 15], [160, 210, 95, 22], [205, 170, 75, 14], [250, 200, 95, 21], [292, 160, 70, 12], [335, 205, 90, 19]].forEach(([a, r, w, h], i) => { const [x, z] = polar(a, r); FAR.push(Object.assign({ s: 'dome', p: p3(x, -0.6, z), r: w, rz: r2(w * 0.72), h, ry: (i * 47) % 180, seg: 40, rings: 8 }, LAWN)); });
 
