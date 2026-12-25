@@ -17668,3 +17668,18 @@ are read out of `site_prebuilt_bermuda_katana` on every bake (`story()`: the out
 - **Checked** in the cloud: the fairness tool, computer against computer (WebGL), a two-browser online 5v5 (same board, both took turns), Firefox WebGPU pictures from both sides, no soft lock on the ground
   (the finder's one trap is the open sea). NOT checked: his PC's frame rate, the minimap.
 - Plan, mock-up, map picture: `/mnt/project-files/pvp-katana/`.
+
+## THE BUG COLONY, THE PVP MAP (2026-12-25, a NEW map; plan + mock-up first)
+
+Room `pvp_bug_colony`, map `custom_pvp_bug_colony`, its own card, STANDARD 13 x 13 corners. File `docs/areas/pvp/bug_colony.js`, laid whole (`whole`), built by
+`node bake-pvp-map.js docs/areas/pvp/bug_colony.js`. The story's mushroom ring is a glade 8 squares wide with the tree 85 m off behind the wood, so it is laid again before the giant tree's gate.
+- **THE BOARD** = `BOARD` (a change = a letter AND its half turn): the ring of small caps round the middle zone; a giant root over each empty corner, two levels up, down to the ring by a step; red caps to
+  stand on (one level, and one of two levels behind each pair); cover = tall toadstools, glowing bell caps, curled leaves. 18 steps to the enemy, 7 to the middle, 18 solid, 30 raised squares.
+- **THE ROOTS** = `Assets/world/nature/flora/bug_root_ramp.glb`, `python3 bake-bug-root.py <tree_rt_4.glb> <out dir>` (bark and moss of bake-giant-tree.py). The file is in the BOARD's own frame, so its `CELLS`
+  and the plan's `1` / `2` must be changed together; the tool stops when a square does not stand at its level.
+- **THE CAPS** = the story's `mushroom` with `squash` (new prop word, three-renderer.js: height x this, width kept), so the cap is a square wide and its top one or two levels up.
+- **`slope.cells.lowSoft: true`** (new, opt in): beside `low` squares the ground's sheet and shade are read from the ground as it is DRAWN. Without it a small model on a `low` square stands in a dark line, the shade of
+  the cliff that is not drawn. Other maps can take it; none was changed.
+- **THE HORIZON TREE**: a PvP room borrows its place in the world, so a landmark of HQ_VISTAS.weenies is drawn at its true place on top of the room's own. Its `rooms` list needs the PvP room (Babel's has it too).
+- **Checked** in the cloud: the fairness tool, `find-softlocks.js` (none), units standing on the caps and roots, computer against computer (WebGL), Firefox WebGPU pictures from both sides, a two-browser online 5v5 (same board, both took turns, three rounds). NOT checked: his PC's frame rate, the minimap.
+- Plan, mock-up, map picture: `/mnt/project-files/pvp-bug-colony/`.

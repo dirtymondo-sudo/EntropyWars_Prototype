@@ -93150,6 +93150,8 @@ const ThreeRenderer = (function () {
         /* THE GROUND UNDER (2026-11-03): the ground under the floating pieces = the field less the lift they add (data.js info.GD) */
         var GHa = null;
         if (info.GD && info.GD.length === info.H.length) { GHa = new Float32Array(info.H.length); for (var gk = 0; gk < GHa.length; gk++) GHa[gk] = info.H[gk] - info.GD[gk]; }
+        /* THE LOW SQUARES, SOFT (2026-12-25, data.js cells.lowSoft): the field as it is DRAWN under the squares a model stands on */
+        var GLo = null; if (info.lowK) { GLo = Float32Array.from(info.H); info.lowK.forEach(function (v, q) { GLo[q] = v; }); }
         for (var j = 0; j < nz; j++) { for (var i = 0; i < nx; i++) {
             var k = j * nx + i, px = info.x0 + i * res, pz = info.z0 + j * res, h = info.H[k];
             /* THE JOINED FLIGHTS (2026-10-06): under a flight the field is drawn at the ground it stands on, its side nodes on its sides (data.js hqTerrainCompile) */
@@ -93165,6 +93167,10 @@ const ThreeRenderer = (function () {
             var ghN = (GHa && Math.abs(GHa[k] - h) < 0.05) ? GHa : null;
             if (ghN) { var gi0 = Math.max(0, i - 1), gi1 = Math.min(nx - 1, i + 1), gj0 = Math.max(0, j - 1), gj1 = Math.min(nz - 1, j + 1);
                 sl = Math.hypot((ghN[j * nx + gi1] - ghN[j * nx + gi0]) / ((gi1 - gi0) * res || 1), (ghN[gj1 * nx + i] - ghN[gj0 * nx + i]) / ((gj1 - gj0) * res || 1)); }
+            var loL = 0, loI0 = Math.max(0, i - 1), loI1 = Math.min(nx - 1, i + 1), loJ0 = Math.max(0, j - 1), loJ1 = Math.min(nz - 1, j + 1);
+            var loN = !!GLo && (info.lowK.has(k) || info.lowK.has(j * nx + loI0) || info.lowK.has(j * nx + loI1) || info.lowK.has(loJ0 * nx + i) || info.lowK.has(loJ1 * nx + i));
+            if (loN) { var loA = GLo[j * nx + loI0], loB = GLo[j * nx + loI1], loC = GLo[loJ0 * nx + i], loD = GLo[loJ1 * nx + i];
+                sl = Math.hypot((loB - loA) / ((loI1 - loI0) * res || 1), (loD - loC) / ((loJ1 - loJ0) * res || 1)); loL = (loA + loB + loC + loD - 4 * GLo[k]) / res; }
             /* THE SHARP VOID'S EDGE (2026-11-17, the solar system): the last line of a world's net falls 60 m to the void beside it, read as a
                cliff: every cut seam of a ball wore a pale line of the room's cliff sheet. On a ball that line is no edge at all. */
             var plEdge = sl > R.cliffFrom && info.void && info.void.sharp && typeof hqTerrainVoidAt === 'function' && !hqTerrainVoidAt(info, px, pz)
@@ -93190,6 +93196,7 @@ const ThreeRenderer = (function () {
             blend[k * 2] = rock * rock * (3 - 2 * rock); blend[k * 2 + 1] = Math.max(calmF ? _calmEdge(pathW(px, pz), px, pz) : pathW(px, pz), sw) * (1 - blend[k * 2]);
             ao[k] = _hqTerrainAoAt(info, px, pz, h, res);   // THE LIGHT PASS 2.3 (2026-09-21): the field's own occlusion
             if (plEdge) ao[k] = 1;
+            if (loN) { var loT = (_hqLightRules().ao || {}).terrain; ao[k] = Math.max(0.5, 1 - (loT != null ? loT : 0.32) * Math.max(0, Math.min(1, loL * 0.9))); }
             if (ghN && Math.abs(info.H[k] - h) < 0.05 && ao[k] < 1) {   // THE GROUND UNDER: the hollow is read on the ground, not against a flank it no longer meets
                 var aoR = _hqLightRules().ao || {}, aoT2 = (aoR.terrain != null) ? aoR.terrain : 0.32;
                 var lapG = (ghN[j * nx + Math.max(0, i - 1)] + ghN[j * nx + Math.min(nx - 1, i + 1)] + ghN[Math.max(0, j - 1) * nx + i] + ghN[Math.min(nz - 1, j + 1) * nx + i] - 4 * ghN[k]) / res;
@@ -104995,6 +105002,8 @@ const ThreeRenderer = (function () {
             /* THE POSE (2026-12-24, the Spaceship in Antarctica's ice): a row's `pose: [rx, ry, rz]` (radians, turned about the model's middle, `mid` metres over its
                foot) lays a model at any angle; the row's `y` is then the middle's height */
             if (Array.isArray(p.pose)) { var pv = new THREE.Group(); pv.rotation.order = 'YZX'; pv.rotation.set(+p.pose[0] || 0, +p.pose[1] || 0, +p.pose[2] || 0); var pi = new THREE.Group(); pi.position.y = -(+p.mid || 0) * U; pi.add(inst); pv.add(pi); inst = pv; }
+            /* THE SQUASH (2026-12-25, the Bug Colony's mushrooms one stands on): `squash: k` = the row's model k times as tall and as wide as ever, foot kept on the ground */
+            if (+p.squash > 0) { var ps = new THREE.Group(); ps.scale.y = +p.squash; ps.add(inst); inst = ps; }
             grp.add(inst); if (cat.bot) { grp._ew_botInst = inst; grp._ew_mover = true; grp._ew_bunOut = true; }   // (its panels move inside it while it stands: never in a recording, THE MOVERS OUT)
             if (cat.glow && _hqLampHalo(p.key)) {
                 var gl = _hzGlowSprite(cat.glow.size * U, cat.glow.color, 0.5, 0.05, 0.03, 0.4);
