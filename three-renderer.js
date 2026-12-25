@@ -94616,7 +94616,7 @@ const ThreeRenderer = (function () {
     var _SM_BOARDS = {
         planks: { s: 'wood', sc: 1.5, raw: '#a88a62', ink: '#2c1c10', n: 3 }, barn: { s: 'barn', sc: 1.1, raw: '#a39c8e', ink: '#2a2622', n: 3 }, log: { s: 'dark', sc: 1.2, raw: '#8a6238', ink: '#f0dcae', n: 1 }, clad: { s: 'clad', sc: 1.3, raw: '#94764e', ink: '#f2e4c2', n: 1 },
         enamel: { s: 'oldsteel', sc: 1.6, raw: '#70503a', ink: '#f2efe4', gloss: 1 }, tin: { s: 'tin', sc: 1.2, raw: '#a8b0b2', ink: '#1c2226' }, rust: { s: 'rusty', sc: 1.2, raw: '#b0683a', ink: '#f2e2c4' }, steel: { s: 'steel', sc: 1.4, raw: '#a4a8ae', ink: '#16191e', gloss: 1, g: 0.4 }, rivet: { s: 'rivet', sc: 1, raw: '#8e9298', ink: '#f0ece0' },
-        panel: { s: 'panel', sc: 1.4, raw: '#5a6a6e', ink: '#e8f0ea' }, brass: { s: 'steel', g: 0.4, sc: 1.2, raw: '#c29a48', ink: '#2a1a06', paint: false, gloss: 2 }, bronze: { s: 'bronze', sc: 1.2, raw: '#8a6238', ink: '#f2d694', paint: false, gloss: 2 }, stone: { s: 'stone', sc: 1, raw: '#a09a8c', ink: '#2a2620', paint: false },
+        panel: { s: 'panel', g: 0.4, sc: 1.4, raw: '#5a6a6e', ink: '#e8f0ea' }, brass: { s: 'steel', g: 0.4, sc: 1.2, raw: '#c29a48', ink: '#2a1a06', paint: false, gloss: 2 }, bronze: { s: 'bronze', sc: 1.2, raw: '#8a6238', ink: '#f2d694', paint: false, gloss: 2 }, stone: { s: 'stone', sc: 1, raw: '#a09a8c', ink: '#2a2620', paint: false },
         sandstone: { s: 'cracked', sc: 1.4, raw: '#cfa86c', ink: '#4a2c12', paint: false }, marble: { s: 'cracked', sc: 2.6, raw: '#e6e0d4', ink: '#4a3a20', paint: false, soft: 1 }, slate: { s: 'cracked', sc: 1.8, raw: '#454a52', ink: '#e2dcc8', paint: false }, plaster: { s: 'stucco', sc: 1.4, raw: '#c8bda6', ink: '#3a3028' },
         paper: { s: 'plaster', sc: 1.4, raw: '#e6dcc2', ink: '#2a241c', paint: false, soft: 1 }, parchment: { s: 'masonry', sc: 1.5, raw: '#d8bf8c', ink: '#3a2412', paint: false, soft: 1 }, cloth: { s: 'tatter', sc: 1.3, raw: '#c4b494', ink: '#3a2a1c', dye: 1 }, felt: { s: 'cloth', sc: 1, raw: '#22222a', ink: '#f0ece0', dye: 1 },
         lightbox: { s: 'plaster', sc: 2, raw: '#f0ead8', ink: '#22262c', dye: 1, lit: 1 }, plastic: { s: 'plaster', sc: 2.4, raw: '#dcd8cc', ink: '#22262c', dye: 1, gloss: 1 }, screen: { s: null, raw: '#0a1210', ink: '#58e8a0', dye: 1 }, none: { s: 'plaster', sc: 1.5, raw: '#808080', ink: '#f0ece0' }
@@ -94638,7 +94638,7 @@ const ThreeRenderer = (function () {
     var _SM_WARN = ['enamel.bolts.stencil.4', 'steel.bolts.stencil.3', 'rust.none.stencil.3'];
     var _SM_ZONES = [
         { re: /HOSPITAL/, keep: ['grad'], f: ['fira', 'federo', 'fell'], b: ['plastic.alu.vinyl.1', 'enamel.bolts.paint.2'], wf: ['fira', 'barlow'], wb: ['plastic.alu.vinyl.1'], ink: ['raised'] },
-        { re: /SEWERS/, f: ['nobills', 'staat', 'kelly', 'bevan', 'dirt', 'teko'], b: ['enamel.iron.paint.5', 'rust.none.paint.4', 'tin.iron.paint.5', 'rivet.none.paint.4'], wf: ['saira', 'nobills'], wb: ['enamel.bolts.paint.5', 'tin.none.stencil.5'], df: ['stardos', 'bigsten', 'distressed'], db: ['enamel.iron.stencil.5', 'rust.none.stencil.4'], ink: ['paint'], bare: 0.2 },
+        { re: /SEWERS/, f: ['nobills', 'staat', 'kelly', 'bevan', 'teko'], b: ['enamel.iron.paint.4', 'enamel.bolts.paint.3', 'tin.iron.paint.4', 'rivet.bolts.paint.3'], wf: ['saira', 'nobills'], wb: ['enamel.bolts.paint.4', 'tin.none.stencil.3'], df: ['stardos', 'bigsten', 'distressed'], db: ['enamel.iron.stencil.4', 'rust.none.stencil.4'], ink: ['paint'], bare: 0.2 },
         { re: /WESTERN TOWN|NOWHERE/, keep: ['sancreek', 'ewert', 'frak'], f: ['rye', 'smokum', 'holt', 'arbutus', 'bevan', 'ultra', 'vast', 'gravitas', 'diplo', 'goblin'], b: ['planks.none.paint.4', 'barn.wood.paint.4', 'planks.pale.paint.3', 'barn.iron.burnt.3', 'clad.wood.paint.4', 'cloth.rope.paint.3', 'planks.rope.burnt.3'], wf: ['smokum', 'rye'], wb: ['barn.none.burnt.4', 'planks.none.paint.5'], df: ['holt', 'arbutus'], db: ['barn.iron.burnt.4', 'planks.none.paint.5'], ink: ['paint'], bare: 0.35 },
         { re: /CIRCUS/, f: ['rye', 'chango', 'ribeye', 'slackey', 'bshade', 'swanky', 'henny', 'freckle', 'diplo', 'chicle', 'sancreek', 'mystery'], b: ['planks.bulbs.raised.2', 'planks.gilt.paint.2', 'cloth.rope.paint.3', 'enamel.bulbs.raised.2', 'planks.rope.paint.3', 'planks.wood.gilt.3'], wf: ['chicle', 'slackey', 'freckle'], wb: ['planks.rope.paint.3', 'planks.none.paint.3'], ink: ['raised', 'paint'] },
         { re: /D\.U\.M\.B/, keep: ['dot'], f: ['stencil', 'quantico', 'russo', 'keania', 'chakra', 'goldman', 'wallpoet', 'blackops', 'saira'], b: ['steel.bolts.stencil.2', 'rivet.none.paint.3', 'panel.alu.vinyl.1', 'enamel.bolts.paint.3', 'plastic.alu.vinyl.1', 'steel.alu.raised.1'], wf: ['b612', 'allerta', 'chakra'], wb: ['steel.bolts.stencil.2', 'enamel.bolts.stencil.3'], df: ['bigsten', 'stardos'], db: ['enamel.bolts.stencil.3', 'rust.iron.stencil.2'], ink: ['paint', 'raised'], bare: 0.25 },
@@ -94669,7 +94669,7 @@ const ThreeRenderer = (function () {
     function _smHash(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } h ^= h >>> 15; h = Math.imul(h, 2246822507) >>> 0; h ^= h >>> 13; return h >>> 0; }
     function _smLum(c) { var m = /^#([0-9a-f]{6})$/i.exec(c || ''); if (!m) return 0.5; var v = parseInt(m[1], 16), f = function (x) { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }; return 0.2126 * f((v >> 16) & 255) + 0.7152 * f((v >> 8) & 255) + 0.0722 * f(v & 255); }
     function _smContrast(a, b) { var x = _smLum(a), y = _smLum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
-    function _smLookOf(q) { if (q[8] && q[8].indexOf('.') > 0) return q[8]; return (q[7] && q[7].indexOf('.') > 0) ? q[7] : ''; }
+    function _smLookOf(q) { if (q[7] === 'n') return ''; if (q[8] && q[8].indexOf('.') > 0) return q[8]; return (q[7] && q[7].indexOf('.') > 0) ? q[7] : ''; }
     /* THE MAKER: the key as written -> the key that is drawn. `place` = the room's label, `glow` = the part's own light, `over` = the part is a cut-out */
     var _smDone = {};
     function _hqSignResolve(key, place, glow, over) {
@@ -94732,7 +94732,7 @@ const ThreeRenderer = (function () {
             g.fillStyle = painted ? B.raw : base; g.fillRect(0, 0, W, H); grain(g, S, B.g || (B.soft ? 0.28 : 0.85));
             if (painted) {
                 L = layer(); L.fillStyle = base; L.fillRect(0, 0, W, H); var pz = H * 2.6; a = L.createLinearGradient(0, 0, 0, H); a.addColorStop(0, 'rgba(255,255,255,0.12)'); a.addColorStop(0.5, 'rgba(255,255,255,0)'); a.addColorStop(1, 'rgba(0,0,0,0.16)'); L.fillStyle = a; L.fillRect(0, 0, W, H);
-                erode(L, wear, pz); if (S && wear > 1) tile(L, S.dk, n, 0.12 + wear * 0.09, 'destination-out');   // the paint goes first where the grain is deep
+                erode(L, wear, pz); if (S && wear > 1) tile(L, S.dk, n, (0.12 + wear * 0.09) * (B.g || 1), 'destination-out');   // the paint goes first where the grain is deep
                 g.globalAlpha = 0.35; g.fillStyle = '#000'; g.drawImage(L.canvas, H * 0.008, H * 0.012); g.globalAlpha = 1; g.drawImage(L.canvas, 0, 0); grain(g, S, 0.3);
             }
             var nb = B.n === 3 ? (W / H > 7 ? 2 : 3) : 1;   // the joints between the boards, their nails
@@ -94766,7 +94766,7 @@ const ThreeRenderer = (function () {
         /* a thin painted line inside the frame on some painted boards: a sign writer's border */
         if (!bare && !FR.bulb && (seed >> 3) % 3 === 0 && /paint|gilt|vinyl/.test(let_)) { L = layer(); L.strokeStyle = ink; L.lineWidth = Math.max(1.5, H * 0.018); var bi = R + H * 0.045; L.strokeRect(bi, bi, W - 2 * bi, H - 2 * bi); erode(L, wear); g.drawImage(L.canvas, 0, 0); }
         /* THE WORDS STAY READABLE: round each letter the board keeps its paint (a bare board is a shade apart from the ink there), so wear and grain never eat a word */
-        if (wear > 1 || bare) { var hc = bare ? _hqSignRgb(/^#/.test(base) ? base : '#888888', _smLum(ink) > 0.3 ? 0.42 : 1.35) : base; L = layer(); L.lineJoin = 'round'; L.strokeStyle = hc; each(L, function (l, X, Y, p) { L.lineWidth = p * 0.3; L.strokeText(l.s, X, Y); }); g.save(); g.globalAlpha = bare ? 0.6 : 0.8; g.shadowColor = hc; g.shadowBlur = H * 0.08; g.drawImage(L.canvas, 0, 0); g.restore(); }
+        if (wear > 0 || bare) { var hc = bare ? _hqSignRgb(/^#/.test(base) ? base : '#888888', _smLum(ink) > 0.3 ? 0.42 : 1.35) : base; L = layer(); L.lineJoin = 'round'; L.strokeStyle = hc; each(L, function (l, X, Y, p) { L.lineWidth = p * 0.3; L.strokeText(l.s, X, Y); }); g.save(); g.globalAlpha = bare ? 0.6 : 0.8; g.shadowColor = hc; g.shadowBlur = H * 0.08; g.drawImage(L.canvas, 0, 0); g.restore(); }
         if (let_ === 'carved' || let_ === 'burnt') {
             fill(g, E * 1.6, E * 1.9, liteB); fill(g, -E * 0.9, -E, darkB);
             L = layer(); fill(L, 0, 0, let_ === 'burnt' ? '#22140a' : ink); grain(L, S, 0.4, 'source-atop'); if (let_ === 'burnt') { g.save(); g.shadowColor = 'rgba(30,14,4,0.8)'; g.shadowBlur = H * 0.03; g.drawImage(L.canvas, 0, 0); g.restore(); } else { g.globalAlpha = 0.9; g.drawImage(L.canvas, 0, 0); g.globalAlpha = 1; }
@@ -94779,7 +94779,7 @@ const ThreeRenderer = (function () {
             if (let_ === 'stencil') { L.globalCompositeOperation = 'source-over'; g.save(); g.globalAlpha = 0.2; g.shadowColor = ink; g.shadowBlur = H * 0.05; g.drawImage(L.canvas, 0, 0); g.restore(); }   // the spray round the stencil's edge
             if (let_ === 'vinyl') { fill(g, E * 0.5, E * 0.7, 'rgba(0,0,0,0.3)'); }
             if (let_ === 'neon') { g.save(); g.shadowColor = ink; g.shadowBlur = H * 0.12; g.drawImage(L.canvas, 0, 0); g.drawImage(L.canvas, 0, 0); g.restore(); }
-            if (let_ !== 'print' && let_ !== 'neon') { erode(L, wear - 2, H * 1.9); if (S && let_ !== 'vinyl') tile(L, S.dk, n, 0.12 + wear * 0.05, 'destination-out'); }
+            if (let_ !== 'print' && let_ !== 'neon') { erode(L, wear - 2, H * 1.9); if (S && let_ !== 'vinyl') tile(L, S.dk, n, 0.05 + wear * 0.04, 'destination-out'); }
             g.drawImage(L.canvas, 0, 0);
         }
         if (mk) { g.fillStyle = let_ === 'gilt' ? '#dcb04e' : ink; _hqSignMark(g, mk, x0 - mr * 1.4, H / 2, mr, base); }
