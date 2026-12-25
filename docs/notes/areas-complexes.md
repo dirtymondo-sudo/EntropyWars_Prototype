@@ -16968,6 +16968,19 @@ The castle outside, every room of the palace, the village and the town wall. The
 - **NUMBERS** (cloud Firefox WebGPU, same spots, before -> after; main moved on in between, so not all of the drop is this change): kingdom 2,939 / 3,052 / 3,253 -> 1,767 / 1,664 / 1,849 draws, about 0.70 -> 0.62 GB; palace 500 / 648 -> 351 / 433 draws, 0.49 -> 0.52 GB.
 - **CHECKS:** palace 52 of 52 stops, all five doors, 0 traps; kingdom 0 traps and the same 5 narrow slots as before; one real fight won in the field.
 - The cottages, Stables and Armoury already stood on whole squares: nothing was moved.
+## THE CASTLE IN THE SKY, REBUILT (2026-12-25; mondo: "arent there still like 2 doors to other areas in the castle that are old rooms? i want those updated too")
+One old room was left behind two doors of the castle (the Spire Room on the battlements, painted shut until now, and the secret chimney in the King's chamber): `site_prebuilt_camelot_sky`. It is built again by
+`node bake-camelot-sky.js` (its own tool; CAMELOT-SKY-BEGIN / END in data.js). It stays its own room (his word 11-15). People, their words, the find, the tape and the bridge to Heaven's stair are kept.
+- **THE PLAN**: 21 x 24 squares, mirrored; four solid levels 3.5 m apart: the cloud deck, the lower court (fountain), the bailey (two gardens), the keep (one walked-in hall, the dragon's). The tool walks the room and writes
+  nothing when a stop is not reached (21 of 21).
+- **THE KIT**: `docs/areas/camelot/castle-kit.js` (`mk`, `royalBanner`, `sheet`, `stoneRail`) is shared by the three Camelot tools, moved word for word out of the other two.
+- **THE DOORS** (`bake-camelot-castle.js`): `sky` (y 35) <-> `keep`; `flue` (y 21, secret) <-> `chimney`. All four landings checked in the game.
+- **A ROOM AN ODD NUMBER OF SQUARES WIDE**: the fight's lattice is centred on an even count, so its squares stood half a square off the room's. `terrain.oddField: true` (data.js `hqFieldGridOffset`) puts them on the room's.
+- **THE FALSE "SEALED IN"** (data.js `hqTerrainEscapes`): a wall wholly under the feet counted as a wall beside them, so arriving in the Spire Room, 35 m over the cellar's portal, dropped the walker into the cellar. Fixed for every room.
+- **THE HALLS OF THE KINGDOM**: `K.js` `insides(ctx, hall)` furnishes the Stables and the Armoury (the plinth's lid is off: it buried the horses' legs 1 m); `T.js` brighter plaster + ceilings, floors (`H.floor`), the
+  chapel's bays, ribs and marble; `T-houses.js` floors in every house.
+- `shell.skyRow` (data.js `hqCastleShell`) lets the sky castle keep Heaven's cloud cards; `ZONE_LOOKS` camelot `byRoom` keeps its stone pale.
+- **NUMBERS** (cloud Firefox WebGPU, after only): 86 and 27 draws at two spots, about 0.33 GB. **CHECKS**: 0 traps, one real fight won in the room.
 ## THE DUG CAVES (2026-12-24, the Cavern / Agartha / tunnels rebuild, part 2; mondo picked "Yes, build all of it")
 The Cavern's box walls are gone: the rock, floors, cliffs and roof are ONE drawn model a room, dug round the approved plan's squares. Every square, level, ladder, door, link, person and find stays
 (but the Crossroads, opened to 22 x 12 squares under a 40 m roof, and one 2-square pool alcove behind its pool, now rock).
@@ -16996,3 +17009,17 @@ The Cavern's box walls are gone: the rock, floors, cliffs and roof are ONE drawn
 - **The Sea Floor:** the Station on legs, 20 m kelp with walkable lanes, the Spire, coral heads on the reef.
 - **THE SEA FROM BELOW** (`_hqSeaRoof`, three-renderer.js; `sea.field: true` on a drowned room): two sliding copies of the water picture overhead that follow the camera by whole tiles and fade out at 90 to 170 m. No light beams (mondo). `sky.light` = a room's own hemisphere light; `rig` = its sun, in a fight too.
 - **Checked:** soft locks 0, collision ~98 % agreement, a fight on the Long Road and back, every way of both rooms, WebGPU pictures. Graphics memory (cloud, WebGPU): Atlantis 0.22 -> 0.31 GB, Sea Floor 0.22 -> 0.26 GB. Frame rate not measured on mondo's PC.
+
+## THE CITY INSIDES, REBUILT (2026-12-25, area 20 of the story area brief; mondo picked "Build all three, with 2 Meshy models")
+Plan, floor plans, before pictures: `/mnt/project-files/city-insides-rebuild/`. Same three rooms, same lifts, doors, natives, lines and Night Ward story pieces; the walls, floors and furniture are new. All furniture is from the packs we own
+plus two Meshy pieces, `mri_scanner` (`Assets/world/props/meshy/hospital/`) and `clothes_dummy` (`.../meshy/mall/`).
+- **SUPERHERO TOWER** (`bake-hero-tower.js`): each floor is its own place: 1 lobby + security arches, 2 fan mail, 3 wardrobe (costume cases, the sewing room), 4 the training floor round the boxing ring, 5 the lab, 6 the trophies, 7 the board room + the
+  bar, the roof. **`docs/disaster-city/tower-view-heights.json`** = the ground under the 18 skyline rows that name no height, so the bake takes seconds; after a change to the city's streets near the tower run `TOWER_FULL=1 node bake-hero-tower.js` (works them out again, minutes).
+- **HOSPITAL** (`bake-hospital.js`): plaster over a painted dado, ceilings, curtained bays (`bay()`), counters, the reception; Floor 2 has the new IMAGING room, the scanner behind glass at the hall's end. Two of the skyline rows reached into the floors (a near-black block) and are left out.
+- **BAYSIDE MALL** (`bake-mall.js`): no solid blocks left: 14 shops to walk into on the ground, 4 upstairs + the OFFICE and SECURITY, the arcade, the department store, two lounges, five counters in the food court. One unit is shuttered (OUT OF BUSINESS). A shop = `front()` (the glass, the gate,
+  the sign) + `room()` (floor, light) + `back()` (its back wall) + `d()` rows.
+- **WHAT BIT (any stacked room):** THE DOOR LANES are read in plan, so a door on Floor 1 took the furniture off the same spot on every floor over it (the boxing ring was gone, with no error). A row now says `lane: false` to be left alone; these three tools write it on every row that blocks, because they
+  walk every floor themselves. A ground-floor piece near a tall wall also needs `floor: true`, or it is set down on the wall's top.
+- **THE FLOORS APART** (three-renderer.js `_hqFloorsOf`): a room row's `floorsAt` = { y: the levels, x0, z0, x1, z1 } puts each floor's furniture in its own prop chunk, drawn only while the camera or the walker is on that floor (all of them from outside). Cloud, WebGPU, one
+  view: Hospital 1,254 -> 236 draws, Tower 2,042 -> 1,004. Not for a room with an open well (the Mall). Off: `window.EW_HQ_NO_FLOORS_APART`. Graphics memory before -> after: Tower 0.44 -> 0.65 GB, Hospital 0.36 -> 0.52, Mall 0.46 -> 0.69.
+- **Tools' checks:** tower 43/43 stops, hospital 27/27, mall 45/45 and all six doors; find-softlocks 0 traps in the three; find-doors 0 shut doors.
