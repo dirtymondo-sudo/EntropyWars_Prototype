@@ -14,10 +14,10 @@
   "nx": 72,
   "nz": 48,
   "h0": -78.82,
-  "hs": 0.33,
-  "v": "5cc671396e",
-  "bytes": 1678,
-  "s": "1.0"
+  "hs": 0.49,
+  "v": "7fdb7242da",
+  "bytes": 1343,
+  "s": "0.8"
  },
  "site_prebuilt_camelot_kingdom": {
   "id": "site_prebuilt_camelot_kingdom",
@@ -604,10 +604,10 @@
   "nx": 156,
   "nz": 120,
   "h0": -0.09,
-  "hs": 0.52,
-  "v": "91e2a5aebc",
-  "bytes": 13050,
-  "s": "10.5"
+  "hs": 0.51,
+  "v": "938e0965ab",
+  "bytes": 12102,
+  "s": "8.5"
  },
  "site_ow_r10": {
   "id": "site_ow_r10",
@@ -694,10 +694,10 @@
   "nx": 60,
   "nz": 48,
   "h0": 1.75,
-  "hs": 0.25,
-  "v": "11f6d0d33e",
-  "bytes": 2032,
-  "s": "2.3"
+  "hs": 0.38,
+  "v": "e8257c7485",
+  "bytes": 1862,
+  "s": "0.7"
  },
  "site_prebuilt_hollow_earth_ug_shaft": {
   "id": "site_prebuilt_hollow_earth_ug_shaft",
