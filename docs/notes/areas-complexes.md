@@ -17019,6 +17019,16 @@ mondo: "now for the areas you said were good, can we start a visual improvement 
 - **Cost:** 49 views, about 940 -> 990 draw calls on average. Soft locks, doors: as before (0 traps, 44 walk-ins open).
 - **Waits mondo's OK:** the monks' house stands in front of the pagoda and on the temple bell's square (the bell is not placed because of it); mock-up = the house on the High Town between the townhouse and the tea house (`bld('monks', [16, 45, 18, 47, 'N'])`), `/mnt/project-files/katana-polish/mockup_monks_house.jpg`.
 
+## THE DESERT, THE PLACEMENT PASS (2026-12-25, area 24 of the story area brief, section 7; mondo: "polish with the specific placement of stuff")
+Circus, Western Town, Area 51 and Giza: about 110 pieces moved, nothing taken away, no new model, no square, level, door or road changed. Each district file has its own rows; the gate rows are in `bake-desert.js` STAND.
+- **HUNG ONCE (`bake-desert.js`, after the `ground` stage):** a catalogue wall piece (`cat.wall` + `cat.mount`) hangs at `cat.mount + y`, so a row that also gave its height as `y` hung TWICE as high (clocks and extinguishers at the ceiling, 32 pieces). The tool now turns such a row's `y` (1 or more) into its own `mount`. In a new row write `mount: <height from the floor>`, never `y`.
+- **ON A RAIL:** a prop beside a ghost wall or fence stands on its TOP unless the row says `floor: true` (coffin lids, sandbags, meat, stanchions stood in the air that way).
+- **`dec(key, sx, sy, {x, z})`** moves one thrown prop without shifting the dice of the ones after it.
+- **THE BIG TOP'S SCATTER** has `off` (no dead tree or stones inside the tent). Runway 33's lines and lamps stop at the crater's rim. Area 51's fuel mast has its own 2 x 2 square fence (4 more `chain_fence`). Giza: five gravestones used as rubble are `casing_block` now; the wagon and camel came out of Khafre's pyramid.
+- **THE PYRAMIDS STAY CLEAR:** `bake-desert.js` writes `terrain.keepClear` for Giza (every square under a pyramid and its unseen ring), so no wild rock lands there (one stood 4 m up on Menkaure's ring).
+- **`bake-desert-insides.js` STOPS** with "its door yard asks for ward" since Area 51's yard door and storm drain are closed by data.js's list of closed doors (it was so before this pass). Nothing inside changed here, so it was not run; the next thread that edits an inside fixes the tool's door check first.
+- **LEFT AS THEY ARE, asked of mondo:** the circus gate arch stands where no road leaves; Giza's east gate is 3.5 m wide beside the Great Pyramid.
+
 ## MOUNT OLYMPUS + THE NORTH POLE, REBUILT (2026-12-25, area 18 of the story area brief; mondo tapped "Build all of it")
 Plan, pictures, measurements, raw models: project files `olympus-pole-rebuild/`.
 - **How it is laid:** `node bake-mountains.js` as before. Two room designs run LAST, over the finished rooms, in each room's own squares: `docs/areas/mountains/districts/O-room.js` (the crown of the ski mountain, room
