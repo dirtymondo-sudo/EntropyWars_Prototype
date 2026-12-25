@@ -120309,6 +120309,15 @@ var CALM_TERRAIN = {   // var: the renderer and the survey worker read it, possi
         calm_paving:     ['calm_paving_1.png', 'road', 'Old paving'],
         calm_ruins:      ['calm_ruins_1.png', 'ruins', 'Ruins rubble'],
         calm_void:       ['calm_void_1.png', 'void', 'Deep space'],
+        /* THE STONES (2026-12-25, mondo on the grey cracked paving, calm_cobble: "not really a fan of this generic stone, its everywhere in the
+           game"): `cobblestone` / `road` no longer wear one sheet. A zone's rooms name their own stone in ZONE_LOOKS below; the PvP boards and old
+           rooms of a site get theirs by `place`; whatever is left (a spell's stone wall, a voxel board) wears stone_blocks. All are sheets the game
+           already had (the urban and horror packs), nothing new to load. calm_cobble + calm_paving stay in the editor's picker only. */
+        stone_blocks:    ['https://cdn.entropywars.net/Assets/world/terrain/urban/BrickMasonry1b.png', 'cobblestone', 'Small cut stone blocks'],
+        stone_setts:     ['https://cdn.entropywars.net/Assets/world/terrain/urban/BrickUrban3a.png', 'cobblestone', 'Mossy village setts'],
+        stone_piazza:    ['https://cdn.entropywars.net/Assets/world/terrain/urban/BrickClassic6a.png', 'cobblestone', 'Small dark setts (a Roman piazza)'],
+        stone_worn:      ['https://cdn.entropywars.net/Assets/world/terrain/urban/ConcreteSidewalk4b.png', 'cobblestone', 'Grimy mossy paving'],
+        stone_flags:     ['https://cdn.entropywars.net/Assets/world/terrain/urban/ConcreteSidewalk4a.png', 'road', 'Worn square paving'],
     },
     of: {
         grass: 'calm_grass', grass_2: 'calm_grass', grass_3: 'calm_grass', grass_4: 'calm_grass',
@@ -120319,7 +120328,7 @@ var CALM_TERRAIN = {   // var: the renderer and the survey worker read it, possi
         marble: 'calm_marble', marble_2: 'calm_marble', marble_light: 'calm_marble',
         ice: 'calm_ice', ice_1: 'calm_ice', snow_wall: 'calm_ice',
         leaves: 'calm_hedge', leaves_2: 'calm_hedge', leaves_3: 'calm_hedge', leaves_4: 'calm_hedge', leaves_5: 'calm_hedge',
-        cobblestone: 'calm_cobble', cobblestone_2: 'calm_cobble',
+        cobblestone: 'stone_blocks', cobblestone_2: 'stone_blocks',   // THE STONES (12-25): was calm_cobble everywhere
         bricks_3: 'calm_darkstone',
         wood_planks: 'calm_planks', wood: 'calm_shipwood',
         obsidian: 'calm_obsidian',
@@ -120353,16 +120362,19 @@ var CALM_TERRAIN = {   // var: the renderer and the survey worker read it, possi
         damask_2: 'calm_damask_gold', damask_3: 'calm_damask', checkerboard_2: 'calm_checker', checkerboard_3: 'calm_checker',
         leather: 'calm_leather', leather_2: 'calm_leather',
         forest: 'calm_canopy', forest_2: 'calm_canopy', dark_woods: 'calm_forestfloor', purple_grass: 'calm_purplegrass',
-        road: 'calm_paving', ruins: 'calm_ruins', void: 'calm_void',
+        road: 'stone_flags', ruins: 'calm_ruins', void: 'calm_void',
     },
     /* a calm sheet wears its own colour (no room floorColor), so where a room's colour made his sheet into another ground, the place
        names the calm sheet that ground is: Mars's tan moon dust, the Singularity's violet-black floor, Babel's sandstone */
     place: { snow: { marble: 'calm_snow', marble_2: 'calm_snow', marble_light: 'calm_snow' },
              mars: { moon: 'calm_marsdust', moon_2: 'calm_marsdust', moon_3: 'calm_marsdust' },
              singularity: { moon: 'calm_moonviolet', moon_2: 'calm_moonviolet', moon_3: 'calm_moonviolet' },
-             babel: { bricks_1: 'calm_sandstone' },
+             babel: { bricks_1: 'calm_sandstone', cobblestone: 'hz_brick_12', cobblestone_2: 'hz_brick_12' },
+             camelot: { cobblestone: 'stone_setts', cobblestone_2: 'stone_setts' }, vatican: { cobblestone: 'stone_piazza', cobblestone_2: 'stone_piazza' },
+             technoticlan: { cobblestone: 'hz_brick_12', cobblestone_2: 'hz_brick_12' }, estate: { cobblestone: 'stone_worn', cobblestone_2: 'stone_worn' },
              agartha: { marble: 'calm_marblemint', marble_2: 'calm_marblemint', marble_light: 'calm_marblemint' } },
-    sites: { prebuilt_northpole: 'snow', prebuilt_antarctica: 'snow', prebuilt_mars: 'mars', prebuilt_singularity: 'singularity', prebuilt_babel: 'babel', prebuilt_agartha: 'agartha' },
+    sites: { prebuilt_northpole: 'snow', prebuilt_antarctica: 'snow', prebuilt_mars: 'mars', prebuilt_singularity: 'singularity', prebuilt_babel: 'babel', prebuilt_agartha: 'agartha',
+             prebuilt_camelot: 'camelot', prebuilt_vatican: 'vatican', prebuilt_technoticlan: 'technoticlan', prebuilt_haunted: 'estate', prebuilt_skinwalker: 'estate' },
     /* THE PIXEL LAVA + WATER (mondo 11-12: "keep all the new calm textures, but go back to the old lava and water, these new ones
        just arent looking good"): these liquids draw his own sheets and his own moving-liquid look everywhere (boards, rooms, spell
        ground, the 2D view, the editors), calm look or not. The calm versions are kept: window.EW_CALM_LIQUIDS = true before a
@@ -121375,13 +121387,13 @@ var ZONE_LOOKS = {
         camelot: {
             rooms: ['site_prebuilt_camelot_kingdom', 'site_prebuilt_camelot_palace', 'site_prebuilt_camelot_ow_garden', 'site_prebuilt_camelot_ow_pines',
                     'site_prebuilt_camelot_ow_fairy', 'site_prebuilt_camelot_ow_forest', 'site_prebuilt_camelot_sky'],
-            wall: { castle_wall: 'hz:Brick_09', bricks_2: 'hz:Brick_09', calm_castle: 'hz:Brick_09', wood: 'urban:WoodBeams1a', wood_planks: 'urban:WoodBeams2a',
+            wall: { cobblestone: 'urban:BrickUrban3a', castle_wall: 'hz:Brick_09', bricks_2: 'hz:Brick_09', calm_castle: 'hz:Brick_09', wood: 'urban:WoodBeams1a', wood_planks: 'urban:WoodBeams2a',
                     marble: 'hz:Stone_12', rocks_5: 'hz:Stone_07', gold: 'px:gold' },
-            ground: { castle_wall: 'hz:Floor_13', bricks_2: 'hz:Floor_13' },
+            ground: { cobblestone: 'urban:BrickUrban3a', castle_wall: 'hz:Floor_13', bricks_2: 'hz:Floor_13' },
             decals: { drip: 0.5, dirt: 0.25 },
             byRoom: { site_prebuilt_camelot_kingdom: { wall: { castle_wall: null, bricks_2: null, calm_castle: null, marble: null }, ground: { castle_wall: null, bricks_2: null }, decals: { drip: 0.12 } },
-                      site_prebuilt_camelot_palace: { wall: { castle_wall: null, bricks_2: null, calm_castle: null, marble: null }, ground: { castle_wall: null, bricks_2: null }, decals: { drip: 0.02 } },
-                      site_prebuilt_camelot_sky: { wall: { castle_wall: null, bricks_2: null, calm_castle: null, marble: null }, ground: { castle_wall: null, bricks_2: null }, decals: { drip: 0.02, dirt: 0 } } },
+                      site_prebuilt_camelot_palace: { wall: { castle_wall: null, bricks_2: null, calm_castle: null, marble: null }, ground: { cobblestone: 'urban:ConcreteSidewalk3a', castle_wall: null, bricks_2: null }, decals: { drip: 0.02 } },
+                      site_prebuilt_camelot_sky: { wall: { castle_wall: null, bricks_2: null, calm_castle: null, marble: null }, ground: { cobblestone: 'urban:ConcreteSidewalk1a', castle_wall: null, bricks_2: null }, decals: { drip: 0.02, dirt: 0 } } },
         },
         /* THE ESTATE: the haunted house, its graveyard and the ranch by the lake — grey weathered siding, mossy stone, lichen graves, some blood */
         estate: {
@@ -121389,7 +121401,7 @@ var ZONE_LOOKS = {
             wall: { 'urban:WoodGeneric1a': 'urban:WoodCladding3a', 'urban:WoodGeneric1b': 'urban:WoodCladding1a', 'urban:WoodGeneric2a': 'urban:WoodBeams2a',
                     marble: 'hz:Stone_03', castle_wall: 'hz:Brick_08', bricks_2: 'hz:Brick_01', 'urban:BrickMasonry1a': 'hz:Brick_01',
                     drywall_2: 'hz:Wall_08', dark_woods: 'hz:Wall_14', wood: 'urban:WoodBeams2a', wood_planks: 'urban:WoodCladding2a', 'urban:MetalCorrugated1a': 'hz:Metal_06' },
-            ground: { marble: 'hz:Stone_04', castle_wall: 'hz:Floor_13' },
+            ground: { cobblestone: 'urban:ConcreteSidewalk4b', marble: 'hz:Stone_04', castle_wall: 'hz:Floor_13' },
             decals: { blood: 0.12, dirt: 0.35, drip: 0.6, grime: 0.25 },
         },
         /* THE SEWERS: brick tunnels gone green, rusted sheet metal, grimy floors, drips everywhere, a little blood */
@@ -121414,7 +121426,7 @@ var ZONE_LOOKS = {
             rooms: ['site_prebuilt_area51_ow_giza', 'site_prebuilt_giza_pyramid', 'site_prebuilt_area51_ow_town', 'site_prebuilt_area51_ow_circus', 'site_prebuilt_area51_desert', 'site_prebuilt_area51_hangar'],
             wall: { bricks_1: 'hz:Brick_14', 'urban:WoodGeneric1a': 'urban:WoodCladding1a', 'urban:WoodGeneric1b': 'urban:WoodCladding2a', 'urban:WoodGeneric2a': 'urban:WoodBeams2a',
                     gold: 'px:gold', rock_wall_1: 'hz:Stone_09', wood: 'urban:WoodBeams2a' },
-            ground: { 'urban:WoodGeneric1a': 'urban:WoodFlooring1d', 'urban:WoodGeneric1b': 'urban:WoodFlooring1c' },
+            ground: { cobblestone: 'urban:BrickClassic3a', 'urban:WoodGeneric1a': 'urban:WoodFlooring1d', 'urban:WoodGeneric1b': 'urban:WoodFlooring1c' },
             decals: { dirt: 0.25, drip: 0.3 },
             byRoom: { site_prebuilt_area51_ow_circus: { wall: { 'urban:WoodGeneric1a': 'urban:WoodPainted2a', 'urban:WoodGeneric1b': 'urban:WoodPainted3a' } } },
         },
@@ -121473,7 +121485,7 @@ var ZONE_LOOKS = {
         leylines: {
             rooms: ['site_prebuilt_gobekli_ow_line', 'site_prebuilt_gobekli_ow_babel', 'site_prebuilt_gobekli_ow_henge'],
             wall: { rock_wall_1: 'hz:Stone_09', bricks_1: 'hz:Brick_14', cobblestone: 'hz:Brick_10', gold: 'px:gold', rocks_5: 'hz:Stone_09', mushroom: 'hz:Brick_07', wood: 'urban:WoodBeams2a' },
-            ground: { gold: 'px:gold' },
+            ground: { cobblestone: 'hz:Brick_12', gold: 'px:gold' },
             decals: { dirt: 0.2, drip: 0.3 },
             byRoom: { site_prebuilt_gobekli_ow_henge: { wall: { rock_wall_1: 'hz:Stone_11' }, ground: { rock_wall_1: 'hz:Stone_11' } },
                       site_prebuilt_gobekli_ow_babel: { wall: { rocks_5: 'hz:Brick_14' } } },
@@ -121481,8 +121493,8 @@ var ZONE_LOOKS = {
         /* THE DEEP: Atlantis' white marble drowned (pale stone gone green and gold); the Temple's dry inside the same stone, its gold the good gold */
         deep: {
             rooms: ['site_prebuilt_atlantis_deep', 'site_prebuilt_atlantis_ow_floor', 'site_prebuilt_atlantis_pocket'],
-            wall: { marble_light: 'hz:Stone_05', gold: 'px:gold', rocks_5: 'hz:Stone_02' },
-            ground: { gold: 'px:gold' },
+            wall: { calm_paving: 'hz:Floor_14', marble_light: 'hz:Stone_05', gold: 'px:gold', rocks_5: 'hz:Stone_02' },
+            ground: { calm_paving: 'hz:Floor_14', gold: 'px:gold' },
             byRoom: { site_prebuilt_atlantis_pocket: { decals: { dirt: 0.2, drip: 0.4 } } },
         },
         /* ── BATCH 4 ── HELL: scorched red-black rock, the pit's walls burnt; soot, drips and blood (the one place it belongs most) */
@@ -121493,11 +121505,15 @@ var ZONE_LOOKS = {
             decals: { blood: 0.25, soot: 0.3, drip: 0.4, dirt: 0.2 },
             floorDecals: { blood: 10, soot: 3, dirt: 2 },
         },
+        hyperbolea: {
+            rooms: ['site_prebuilt_hollow_earth_ug_hyperbolea'],   // the citadel's tower floors only (12-25)
+            wall: {}, ground: { cobblestone: 'hz:Floor_11' },
+        },
         /* THE CATACOMBS under the Vatican: old dark brick and stone gone damp, worn flag floors; dirt, drips, a little blood */
         catacombs: {
             rooms: ['site_prebuilt_vatican_under'],
             wall: { bricks_3: 'hz:Brick_09', bricks_2: 'hz:Brick_10', marble: 'hz:Stone_03' },
-            ground: { dungeon: 'hz:Floor_13', bricks_3: 'hz:Floor_13' },
+            ground: { cobblestone: 'urban:BrickMasonry2b', dungeon: 'hz:Floor_13', bricks_3: 'hz:Floor_13' },
             decals: { blood: 0.05, dirt: 0.35, drip: 0.6, grime: 0.3 },
         },
         /* VATICAN CITY: aged travertine (cream stone, not the calm marble), ochre plaster, worn grey stone, the good gold; the plaza keeps its
@@ -121506,7 +121522,7 @@ var ZONE_LOOKS = {
             rooms: ['site_prebuilt_vatican_plots'],
             wall: { marble_light: 'hz:Wall_01', calm_marble: 'hz:Wall_01', marble: 'hz:Stone_12', marble_2: 'hz:Stone_12', calm_castle: 'hz:Brick_09', castle_wall: 'hz:Brick_09',
                     bricks_3: 'hz:Brick_10', 'urban:PlasterWallPainted1a': 'hz:Wall_12', gold: 'px:gold', wood: 'urban:WoodBeams2a' },
-            ground: { marble: 'hz:Floor_12', calm_marble: 'hz:Floor_12', marble_2: 'hz:Floor_12', gold: 'px:gold' },
+            ground: { cobblestone: 'urban:BrickClassic6a', marble: 'hz:Floor_12', calm_marble: 'hz:Floor_12', marble_2: 'hz:Floor_12', gold: 'px:gold' },
             decals: { dirt: 0.15, drip: 0.25 },
         },
         /* HEAVEN: clean white stone and the good gold (12-24: the aged horror wall sheet came off with the rebuild, mondo's OK) */
@@ -121628,6 +121644,7 @@ function zoneLookRoom(room, Z) {
             if (typeof f.side === 'string') f.side = sw(W, f.side);
             if (typeof f.floorIn === 'string') f.floorIn = sw(G, f.floorIn);
             if (typeof f.keyIn === 'string') f.keyIn = sw(W, f.keyIn);
+            if (typeof f.top === 'string') f.top = sw(G, f.top);   // a plateau's top is walked on
             (f.parts || []).forEach(p => {
                 if (!p) return;
                 if (typeof p.key === 'string') p.key = sw(zlFlatPart(p) ? G : W, p.key);
