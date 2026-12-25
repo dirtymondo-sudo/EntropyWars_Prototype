@@ -1155,9 +1155,11 @@ function build(ctx) {
                     { s: 'cyl', p: [0, 0.86, 0], r: 0.24, h: 0.1, tint: 0xff7a1c, glow: 1.0, seg: 8 }, { s: 'dome', p: [0, 0.92, 0], r: 0.2, h: 0.55, tint: 0xff9a24, glow: 1.0 }, { s: 'dome', p: [0.05, 0.95, -0.04], r: 0.11, h: 0.8, tint: 0xffd060, glow: 1.0 }] });
                 n.barrels++; continue; }
             if (ch === '.' && h % 9 === 1 && n.weeds < 60 && ctx.free(cx, cy, '.') && !inC(x, z) && !near(x + ox, z + oz, 0.9)) {
-                const w = 0.9 + (h >>> 12) % 3 * 0.4;
-                out.push({ k: 'arch', id: 'dc:R-weed-' + cx + '_' + cy, x: r3(x + ox), z: r3(z + oz), y: 0, rot: (h >>> 6) % 4 * 45, parts: [
-                    { s: 'box', p: [0, 0, 0], size: [w, 0.28 + (h >>> 10) % 3 * 0.08, w * 0.7], key: 'leaves_3', tint: 0xc8d8a0 }, { s: 'box', p: [w * 0.15, 0.2, -w * 0.1], size: [w * 0.45, 0.4 + (h >>> 14) % 3 * 0.12, w * 0.4], key: 'leaves_3', tint: 0xb4c890 }] });
+                /* (2026-12-25: a clump of the foliage kit's own scrub; it was two dark boxes of the leaf sheet, a block on the lawn) */
+                const sp = (h >>> 12) % 3, a = (h >>> 6) % 12 * 30, sc = 0.55 + (h >>> 10) % 4 * 0.12, ca = Math.cos(a * Math.PI / 180), sa = Math.sin(a * Math.PI / 180);
+                prop(['rf_plant_9', 'rf_plant_9', 'rf_plant_6'][sp], x + ox, z + oz, a, { floor: true, h: r3(sc) });
+                prop(['rf_plant_7', 'rf_plant_8', 'rf_plant_9'][sp], x + ox + 0.55 * ca, z + oz + 0.55 * sa, a + 90, { floor: true, h: r3(sc * 0.6) });
+                if ((h >>> 14) % 2) prop('rf_plant_9', x + ox - 0.45 * sa, z + oz + 0.45 * ca, a + 200, { floor: true, h: r3(sc * 0.5) });
                 n.weeds++; continue; }
             if (ch === 'P' && by('I') && h % 13 === 2 && n.cans + n.bags < 26 && ctx.free(cx, cy, 'P') && !inC(x, z)) {
                 const d = by('I'), px = x + d[0] * 1.0 + (d[0] ? 0 : ox), pz = z + d[1] * 1.0 + (d[1] ? 0 : oz);

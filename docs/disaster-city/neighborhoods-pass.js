@@ -16,11 +16,10 @@ const PAVE = 1, SOIL = 2, SLAB = 3, ROAD = 0;                                   
 /* [key, from x, z, to x, z, face] (face left out = as it was) */
 const MOVES = [
     /* Southside */
-    ['dumpster', -327.25, 201.25, -339.25, 180.25, 270], ['garbage_bags', -329, 201.1, -339.4, 182.2],       // off the church's front lawn, to its side wall
+    ['dumpster', -327.25, 201.25, -344.75, 229.25, 84], ['garbage_bags', -329, 201.1, -344.9, 231.4],       // off the church's front lawn, to the Community kitchen's bins
     ['vending_machine', -185.99, 327.25, -212.9, 281.6, 90],                                                // alone on a lawn: by the bus shelter
-    ['quarter_pipe', -218.75, 302.75, -220.5, 320.6, 180], ['quarter_pipe', -218.75, 323.75, -220.5, 333.4, 0],   // one ramp stood on the ball court, one alone on the lawn: the lawn is a skate pad, the two face each other
+    ['quarter_pipe', -218.75, 302.75, -222.1, 323.6, 90], ['quarter_pipe', -218.75, 323.75, -222.1, 327.8, 90],   // one ramp stood on the ball court, one alone on the lawn: side by side against the wall, a skate pad in front
     ['bus_shelter', -344.75, 285.25, -191.6, 287, 270],                                                     // a shelter on a lawn with no road: the bus stop's other kerb
-    ['car_pack_4', -260.75, 297.5, -264.25, 297.5],
     /* Entertainment */
     ['dumpster', 152.25, -96.25, 155.75, -85.75, 0], ['popcorn_cart', 165.15, -135.25, 161, -138.3, 180],
     ['planter', 124.25, -89.25, 120.75, -85.75, 0],
@@ -28,12 +27,14 @@ const MOVES = [
     ['wrapped_pallet', 166.25, 288.75, 158.6, 285.25, 0], ['tire_stack', 160.25, 277.35, 158.9, 280.2], ['psx_metal_barrel_mp_2', 165.1, 284.75, 165.3, 282.6],
     ['traffic_barrel', 141.75, 302.75, 144.6, 307.9], ['traffic_barrel', 145.25, 306.25, 147.3, 308],
     ['con_wooden_light_ladder', 187.85, 294.25, 181.6, 287.55, 180],                                        // a ladder that leaned on nothing
+    ['psx_metal_barrel_mp_0', 264.75, 307.1, 269.6, 306.2],                                                 // (its square is road now)
+    ['psx_wooden_crate_1', 155.75, -152.25, 154.7, -153.5], ['psx_wooden_crate_1', 152.25, -89.25, 153.4, -86.8], ['psx_wooden_crate_1', 236.25, -193.5, 237.4, -195.6],
     ['power_pole', 252, 311.85, 251, 313.2]
 ];
 /* a drive under a parked car: the squares [x0, z0, x1, z1) painted from the lawn to the slab */
 const DRIVES = [
     [-304.5, 192.5, -301, 199.5], [-241.5, 213.5, -238, 220.5], [-325.5, 238, -322, 252], [-343, 245, -332.5, 248.5], [-346.5, 168, -332.5, 171.5],
-    [-192.5, 196, -185.5, 199.5], [-266, 294, -262.5, 311.5], [-294, 294, -290.5, 301], [-220.5, 280, -217, 287], [-217, 283.5, -213.5, 287],
+    [-192.5, 196, -185.5, 199.5], [-262.5, 294, -259, 311.5], [-294, 294, -290.5, 301], [-220.5, 280, -217, 287], [-217, 283.5, -213.5, 287],
     [-224, 318.5, -217, 336], [-192.5, 283.5, -189, 290.5]
 ];
 const ADDS = [
