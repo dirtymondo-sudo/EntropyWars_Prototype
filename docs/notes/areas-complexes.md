@@ -16810,6 +16810,20 @@ The same room id, `site_prebuilt_hell_plots`; no floor, flight, bridge or way ou
 - **THE HORIZON**: data.js `HQ_VISTAS.weenies` `babel_tower_far` at world plot 33, 30.5, within 1,500 m, `hubs: ['desert', 'ley']` (new word: only these zones see it). It stands at the end of the Ley Line.
 - Residents, finds, doors and links as before; the old square tower, its ziggurat stairs and the old houses' places are gone from T.js.
 
+## AGARTHA, THE PVP MAP (2026-12-25, a STANDARD map; mondo picked "Yes, put it live" on the plan + the pictures)
+- Room `pvp_agartha` (54 x 54 squares), map id `prebuilt_agartha_13x13_delta`; it takes the site's old 9 x 9 / 11 x 11 out of 5v5. The 10 / 12 (Clash, Gauntlet) are untouched.
+- Not a cut: the story city has no level ground of 13 x 13 by its lake. The same tool draws the city, the lake and the cavern again round A ROUND PLAZA IN THE LAKE (radius 10.2 squares, the board inside it). In this order:
+  `node docs/areas/cavern/agartha/pvp-plan.js` (the squares; the board = its letter plan, change a letter AND its half turn), `python3 bake-agartha-city.py <out> --plan pvp-plan` (-> `agartha_pvp_cave.glb` 93 K triangles, 2 draws,
+  `agartha_pvp_city.glb` 148 K, 10 draws, + `pvp-city.json`), `node bake-pvp-map.js docs/areas/pvp/agartha.js` (the room). Without `--plan` the tool writes the story city byte for byte as before.
+- **THE BOARD**: a round mosaic with the middle zone on its star, two balconies (+1, +2) in the free corners that run on into a raised walk along the plaza's rim, six crystals, mushroom gardens, four columns round the star, two pools.
+  Everything on a square is round, inside its square. 18 steps to the enemy, 7 to the middle.
+- **THE STONE**: the city's own Horror sheets (`plaza` = Horror_Floor_12 at a paler tint than the streets' `slab`). No calm sheet.
+- **THE SPIRE** stands WEST of the board, 58 m off. Not north-west: that is the line of player 2's camera (yaw 225), zoomed out it filled the whole picture.
+- **`battle: { cut: false }`** (new, three-renderer.js `_cutWanted` + `_cutWearRoom`): a room with no open sky is cut 2 m over the highest feet in a fight (THE CUT); here the roof is 80 m up and the cut took the Spire, the city
+  and the balconies' own floors. Any PvP room in a tall cavern or hall can set it.
+- Checked in the cloud 12-25: fair board, computer against computer for 19 rounds (fights in the middle and on the balconies, no page errors), pictures from both seats. NOT checked: his PC's frame rate, a two-browser online match on this map.
+  Plan, pictures, probe: `/mnt/project-files/pvp-agartha/`.
+
 ## AGARTHA, THE CRYSTAL CITY (2026-12-24, the Cavern / Agartha / tunnels rebuild, part 1; mondo picked "Yes, build all of it")
 The 11-20 labyrinth is gone: `site_prebuilt_hollow_earth_ug_agartha` (same id, same box, same three doors) is ONE open cavern with a city that steps down to a lake round a 53 m crystal Spire, seen from every way in.
 - **THE FILES**: `docs/areas/cavern/agartha/plan.js` = the square plan (levels, stairs, buildings; it checks itself: every square reached, every flight ends at its floor). `python3 bake-agartha-city.py <out dir>` draws
