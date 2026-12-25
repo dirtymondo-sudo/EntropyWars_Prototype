@@ -123344,7 +123344,7 @@ const ThreeRenderer = (function () {
                shader of the fight was built again with 64 lamps (about 290 builds on his Mac), for lamps hundreds of metres from the
                board that light nothing in view. Now a lamp gets its light only when its prop is drawn at all (THE BATTLE RADIUS, keepM
                from the board's rim), the nearest first, HQ_PROP_LIGHT_MAX at most. Every lamp again: window.EW_FIELD_LAMPS_ALL. */
-            var dlHR = _hqHandoverRules(), dlAll = !!W.EW_FIELD_LAMPS_ALL || !dlHR.radius;
+            var dlHR = _hqHandoverRules(room), dlAll = !!W.EW_FIELD_LAMPS_ALL || !dlHR.radius;
             var dlx0 = R.T.x0, dlx1 = R.T.x0 + R.T.W * R.T.C, dlz0 = R.T.z0, dlz1 = R.T.z0 + R.T.H * R.T.C, deskL = [];
             (room.props || []).forEach(function (pp) {
                 if (pp.key !== 'desk_lamp' && pp.key !== 'table_lamp') return;
@@ -126687,7 +126687,7 @@ const ThreeRenderer = (function () {
         var trueGround = !!_fieldGround();   // THE TRUE GROUND: no columns fill the window — the room's floor is drawn whole and every prop stands
         if (trueGround) H.floorHole = null;
         /* THE HAND-OVER (delivery 4): the walk's own groups, when the walk just left THIS room under true ground — no builder runs */
-        var HR = _hqHandoverRules();
+        var HR = _hqHandoverRules(room);
         var hand = (trueGround && HR.handover && _hqRoomHandover && _hqRoomHandover.roomId === R.roomId) ? _hqRoomHandover : null;
         var fwP = (!hand && trueGround && _fwCan()) ? _hqParked : null;   // THE FIGHT IN THE WALKED ROOM: the parked walk's own room is hung in the fight (no copies)
         if (_fw) _fwLeave();
@@ -126844,6 +126844,10 @@ const ThreeRenderer = (function () {
                 var Hs = { scene: { add: function (o) { skyH.add(o); } }, sky: {}, fxPulse: [] };
                 try { _hqBuildLandmarks(Hs, room.shell.sky.landmarks, 6000); } catch (e) { console.warn('[HQ→battle] landmarks failed', e); }
                 Hs.fxPulse.forEach(function (p) { if (p && p.mat) _hzGlowPulse.push(p); });
+            }
+            if (room.of && !fwF && !(hand && hand.sky)) {   // THE PVP MAPS' OWN ROOMS: no walk ever built this room's far mountains, so the fight does
+                var vRows = _hqVistaRows(room, R.roomId);
+                if (vRows && vRows.length) { try { _hqBuildVistas({ scene: { add: function (o) { skyH.add(o); } }, sky: {}, opts: { room: R.roomId } }, room, vRows); } catch (e) { console.warn('[HQ→battle] vistas failed', e); } }
             }
             if (skyH.children.length) { skyH.traverse(function (o) { if (o.isMesh || o.isSprite || o.isPoints) { o._ew_occSkip = true; skyN++; } }); _horizonGroup.add(skyH); }
         }
@@ -130900,7 +130904,14 @@ const ThreeRenderer = (function () {
         var h = _hqRoomHandover; _hqRoomHandover = null; if (!h) return;
         try { [h.shellGroup, h.doorGroup, h.propGroup, h.sky && h.sky.group, h.sky && h.sky.landmarks].forEach(function (g) { if (g) { if (g.parent) g.parent.remove(g); _disposeR(g); } }); } catch (e) {}
     }
-    function _hqHandoverRules() {
+    /* THE PVP MAPS' OWN ROOMS (2026-12-25): a room cut small for one board (`room.of`, bake-pvp-map.js) is drawn whole, its landmark behind the board
+       too; the battle radius is for a window in a big story room. `room.battle.keepM` / `keepFarM` still win. */
+    function _hqHandoverRules(room) {
+        var h = _hqHandoverRules0(), b = room && room.of && room.battle;
+        if (b) { h.keepM = (b.keepM > 0) ? +b.keepM : Math.max(h.keepM, 160); h.keepFarM = Math.max(h.keepM, (b.keepFarM > 0) ? +b.keepFarM : 220); }
+        return h;
+    }
+    function _hqHandoverRules0() {
         var g = (typeof HQ_FIELD_RULES !== 'undefined' && HQ_FIELD_RULES && HQ_FIELD_RULES.ground) ? HQ_FIELD_RULES.ground : {};
         var W = (typeof window !== 'undefined') ? window : {};
         return { keepM: (g.keepM > 0) ? +g.keepM : 28, keepFarM: (g.keepFarM > 0) ? +g.keepFarM : 48,

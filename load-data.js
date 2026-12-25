@@ -41,6 +41,7 @@ function makeSandbox({ quiet = true } = {}) {
         },
         Image: function Image() { return { addEventListener: noop }; },
         Audio: function Audio() { return { addEventListener: noop }; },
+        atob, btoa,   // the sheets of a room (`terrain.fieldOut`, `slope.cells`) are read headless too
         setTimeout, clearTimeout, setInterval, clearInterval,
         requestAnimationFrame: noop,
         fetch: () => Promise.resolve({ ok: false, json: () => Promise.resolve({}) }),
