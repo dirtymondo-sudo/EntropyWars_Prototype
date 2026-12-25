@@ -27,12 +27,13 @@ function whole(src) {
         F.push({ k: 'hill', id: 'pvpff:knoll' + (k > 0 ? 'w' : 'e'), x: r2(k * m(0.7)), z: r2(k * m(6.1)), r: 10.5, h: 4.4 });
     });
 
-    /* ── THE FAIRY RING: twelve toadstools, each on a corner or an edge between squares (never where a unit stands), purple grass, the moonstone ── */
+    /* ── THE FAIRY RING: twelve toadstools, each on a corner or an edge between squares (never where a unit stands), the moonstone; plain green grass inside (mondo 12-25: "not a fan of the purple grass") ── */
     const RING = 5.25 * Math.SQRT2, A0 = Math.asin(1.75 / RING);
     const ringA = []; for (let i = 0; i < 4; i++) { const q = i * Math.PI / 2; ringA.push(q - A0, q + A0, q + Math.PI / 4); }
     ringA.forEach((a, i) => { const x = r2(Math.cos(a) * RING), z = r2(Math.sin(a) * RING);
         P.push({ key: 'fae_toadstool', x, z, face: i * 30, h: i % 3 === 2 ? 1.5 : 1.2, noBlock: true, noLight: true }); });
     disc(6.5, 6.5, 1.7, 'ice', 0xd8e8ff, { p: [0, 0.05, 0], h: 0.05, glow: 0.5 });
+    ringA.forEach((a, i) => [0.17, 0.3].forEach((o, n) => P.push({ key: ['wild_flowers', 'fae_flower_small_pink', 'fae_flower_small_blue'][(i + n) % 3 && i % 2 ? 1 + (i >> 1) % 2 : 0], x: r2(Math.cos(a + o) * (RING + 0.1)), z: r2(Math.sin(a + o) * (RING + 0.1)), face: i * 47 + n * 90, h: 0.55, noBlock: true, noLight: true })));   // small flowers between the toadstools
     parts.push({ s: 'cyl', p: [0, 0.03, 0], r: 1.95, ri: 1.7, h: 0.1, seg: 24, key: 'rocks_5', tint: 0xc8c8d0, gain: 1.7 });
 
     /* ── THE COVER, whole squares ── */
@@ -42,9 +43,9 @@ function whole(src) {
         const by2 = (key, dx, dy, o) => prop(key, bx + s * dx, by + s * dy, Object.assign({}, N0, o || {}));
         if (c === 'M') { prop('fae_mushroom', bx, by, { face, h: 3.3 }); by2('woods_glowcap', 0.36, 0.3, { h: 0.7 }); by2('woods_glowcap', -0.38, 0.22, { h: 0.5 }); by2('moss_clump', 0.05, 0.42); by2('fern', -0.3, -0.36); }
         if (c === 'F') { prop(flower[(i + t) % 4], bx, by, { face, h: 3.5 }); by2('fae_flower_small_pink', 0.36, 0.28); by2('fae_flower_small_violet', -0.34, 0.34); by2('moss_clump', 0.1, -0.38); }
-        if (c === 'R') { prop('meshy_crystal_shards', bx, by, { face, h: 2.7 }); by2('ocean_rock_6', 0.3, 0.32, { h: 0.9, face: 40 }); by2('ocean_rock_9', -0.32, 0.28, { h: 0.8, face: 200 }); by2('meshy_crystal_shard', 0.05, 0.42, { h: 1, face: 90 }); by2('moss_clump', -0.3, -0.34); by2('fae_flower_small_blue', 0.38, -0.3); }
+        if (c === 'R') { prop('meshy_crystal_shards', bx, by, { face, h: 2.7 }); by2('lake_rock', 0.3, 0.32, { span: 1.1, face: 40 }); by2('lake_rock', -0.32, 0.28, { span: 0.9, face: 200 }); by2('meshy_crystal_shard', 0.05, 0.42, { h: 1, face: 90 }); by2('moss_clump', -0.3, -0.34); by2('fae_flower_small_blue', 0.38, -0.3); }
         if (c === 'S') { prop('meshy_stump', bx, by, { face, h: 1.6 }); by2('fae_toadstool', 0.06, -0.04, { h: 0.8, y: 1.45, floor: true }); by2('woods_glowcap', -0.38, 0.3, { h: 0.6 }); by2('woods_glowcap', 0.38, 0.22, { h: 0.5 }); by2('fern', 0.2, -0.42); }
-        if (c === 'T') { prop('menhir', bx, by, { face: t ? 200 : 20, h: 3 }); by2('ocean_rock_6', 0.32, 0.28, { h: 0.6 }); by2('moss_clump', -0.3, 0.3); by2('woods_glowcap', -0.34, -0.26, { h: 0.6 }); by2('fae_flower_small_violet', 0.34, -0.32); }
+        if (c === 'T') { prop('menhir', bx, by, { face: t ? 200 : 20, h: 3 }); by2('lake_rock', 0.32, 0.28, { span: 0.9, face: 70 }); by2('moss_clump', -0.3, 0.3); by2('woods_glowcap', -0.34, -0.26, { h: 0.6 }); by2('fae_flower_small_violet', 0.34, -0.32); }
         if (c === 'L' && x === 3) { prop('meshy_fallen_log', bx + s * 0.5, by, { face: t ? 180 : 0, span: 6.4 }); by2('woods_glowcap', 0.1, 0.42, { h: 0.6 }); by2('woods_glowcap', 0.95, 0.4, { h: 0.7 }); by2('woods_glowcap', 0.75, -0.4, { h: 0.5 }); by2('moss_clump', 0.4, 0.4); by2('fern', 1.2, -0.38); }
     }));
 
@@ -92,9 +93,8 @@ function whole(src) {
     for (let j = 0; j < N; j++) { let i0 = -1; for (let i = 0; i <= N; i++) { const on = i < N && open((i + 0.5) * Q - HALF, (j + 0.5) * Q - HALF); if (on && i0 < 0) i0 = i; if (!on && i0 >= 0) { F.push({ k: 'space', x: r2((i0 + i) / 2 * Q - HALF), z: r2((j + 0.5) * Q - HALF), w: r2((i - i0) * Q), d: Q }); i0 = -1; } } }
 
     /* ── THE SHEETS: the dark fairy grass, the trodden trail, leaves under the wood's edge ── */
-    const lit = (x, z) => SOLID.some(([c, sx, sy]) => (c === 'M' || c === 'R' || c === 'F') && [1, -1].some(k => Math.hypot(x - k * m(sx + 0.5), z - k * m(sy + 0.5)) < 2.1 + wob(x, z) * 0.7));   // the fairy grass grows where a big cap, a crystal or a giant flower stands
-    const PAL = ['grass_dark_fantasy', 'dirt_2', 'leaves_3', 'grass_2', 'purple_grass'], PN = N * 2, paint = Buffer.alloc(PN * PN), wob = (x, z) => Math.sin(x * 0.55 + z * 0.3) * 0.5 + Math.sin(z * 0.8 - x * 0.2) * 0.4;
-    for (let j = 0; j < PN; j++) for (let i = 0; i < PN; i++) { const x = (i + 0.5) * Q / 2 - HALF, z = (j + 0.5) * Q / 2 - HALF, d = Math.hypot(x, z) / Q - edge(Math.atan2(z, x)); paint[j * PN + i] = Math.hypot(x, z) < RING + 1.2 || lit(x, z) ? 5 : trail(x, z) < 2.3 + wob(x, z) && Math.hypot(x, z) > RING + 1 ? 2 : d > -0.9 + wob(z, x) * 0.6 ? 3 : Math.min(Math.hypot(x - m(0.7), z - m(6.1)), Math.hypot(x + m(0.7), z + m(6.1))) < 9 + wob(x, z) ? 4 : 1; }
+    const PAL = ['grass_dark_fantasy', 'dirt_2', 'leaves_3', 'grass_2'], PN = N * 2, paint = Buffer.alloc(PN * PN), wob = (x, z) => Math.sin(x * 0.55 + z * 0.3) * 0.5 + Math.sin(z * 0.8 - x * 0.2) * 0.4;
+    for (let j = 0; j < PN; j++) for (let i = 0; i < PN; i++) { const x = (i + 0.5) * Q / 2 - HALF, z = (j + 0.5) * Q / 2 - HALF, d = Math.hypot(x, z) / Q - edge(Math.atan2(z, x)); paint[j * PN + i] = trail(x, z) < 2.3 + wob(x, z) && Math.hypot(x, z) > RING + 1 ? 2 : d > -0.9 + wob(z, x) * 0.6 ? 3 : Math.min(Math.hypot(x - m(0.7), z - m(6.1)), Math.hypot(x + m(0.7), z + m(6.1))) < 9 + wob(x, z) ? 4 : 1; }
 
     const out = Buffer.alloc(N * N, 3), tall = Buffer.alloc(N * N), clear = Buffer.alloc(N * N), pad = (N - S) / 2;
     for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { out[(y + pad) * N + x + pad] = 0; clear[(y + pad) * N + x + pad] = 1; }
