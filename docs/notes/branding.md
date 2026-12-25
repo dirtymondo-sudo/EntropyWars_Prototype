@@ -176,6 +176,23 @@ flag ("the beach is in the city": it flies the city flag). Hell + Antarctica: ro
     pole, and the Shore's (beach S.js) lifeguard station + both swim flags (were red over yellow) are `mark:flag:dc` boxes (waving city flags).
     Rebaked with bake-disaster-city.js (the three barrels the bake moves on a fresh main were put back by hand: that drift is not this change's).
 
+## THE SIGN LOOKS (12-25)
+mondo 12-25, on the Hospital's green door plates: "really not a fan of these gneric signs with generic font, everything looks the same".
+- **WHAT IT WAS.** The Tower, Hospital and Mall signs named typefaces that do not exist (`sans`, `deco`; also `serif`, `anton`, `bangers`, or none), so
+  about 250 signs all fell back to Arial Black on one flat colour. The dead names are aliased to real faces now (three-renderer.js, under `HQ_SIGN_FONTS`).
+- **A SIGN IS MADE OF SOMETHING.** The key's eighth field is a look, the ninth the small lines' face: `txt:WORDS|fg|bg|aspect||font|mark|look|small`.
+  Looks (three-renderer.js THE SIGN LOOKS, drawn once over the game's own steel / wood / plaster / cloth sheets): `enamel wood plaque box bulbs felt
+  chalk paper ward led crt` (boards) and `raised leaf paint` (no board). ' · ' = a new line, a line starting with '~' is small.
+- **THE TABLES** `docs/interiors/sign-looks.js`: a bake tool ends with `dress(parts, LOOKS.<room>)`; one row a sign (face, ink, board, mark, size),
+  and a real frame box is hung behind a board. A sign with no row is printed by the bake. A new sign in those rooms gets its row in the same PR.
+- **The rule from now on:** no plain board with plain bold letters anywhere. One family (the hospital's wayfinding panels: colour + pictogram) is fine
+  where a real building would have one; what stands out of it (billing brass, taped STAFF note, lit THEATRE) is its own. No Bangers font still holds.
+- The Mall's DEPARTMENT STORE reads BLOOMINGDOOM'S inside (the approved name; the outside in districts/B.js still says DEPARTMENT STORE).
+- The probe's font cache keyed all three Google sheets as one file, so new faces showed as the fallback in cloud pictures; fixed in playtest_city.js.
+- A sign on a side wall: the tools wrote 90 for "faces +x", the renderer turns the other way, so every such sign looked into its wall and was never seen; `dress()` turns them.
+- The ski mountain and the North Pole village: one row a sign in `docs/areas/mountains/signs.js` (areas-complexes.md "THE MOUNTAIN SIGNS").
+- The rest of the game's signs: the thread "Give every sign its own look" builds on this.
+
 ## Still open with mondo
 - "Skinwalker Ranch" is a real place name: keep, or parody it (Shapeshifter Ranch)?
 - Code-drawn marks for the chains, or his own art as with DOOR?

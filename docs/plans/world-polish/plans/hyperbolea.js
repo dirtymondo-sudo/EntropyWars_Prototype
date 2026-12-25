@@ -63,9 +63,9 @@ module.exports = {
         A(25, 24, 34, 31, 'c', 3), A(29, 32, 34, 35, 'c', 3), A(24, 24, 24, 35, 'f', 6), A(35, 24, 35, 26, 'f', 6), A(35, 30, 35, 35, 'f', 6), A(28, 32, 28, 35, 'f', 5),
         A(33, 24, 34, 26, 'k', 3), A(33, 30, 34, 32, 'k', 3), ['label', 28.5, 28, 'THE BAZAAR', 'place'], ['label', 28.5, 29.2, 'the square · a board fits', 'note'],
         ['label', 34, 25.4, 'counting house', 'note'], ['label', 34, 31.4, 'tavern', 'note'],
-        /* THE PIT (1): the arena's sand two levels under its stands, the beast cages under the south stands (the hidden shaft is inside) */
+        /* THE PIT (1): the arena's sand two levels under its stands, the beast cages under the south stands */
         A(25, 36, 33, 43, 's', 1), A(24, 37, 24, 43, 'c', 3), A(34, 36, 34, 43, 'c', 3), A(35, 36, 35, 46, 'f', 6), ['set', 24, 36, 'f', 6],
-        A(27, 44, 32, 45, 'k', 1), ['label', 29.5, 39.6, 'THE PIT', 'mark'], ['label', 29.5, 40.8, 'the sand · a board fits', 'note'], ['label', 30, 45.2, 'beast cages', 'note'], ['label', 30, 46.4, 'hidden: up to the Colosseum', 'door'],
+        A(27, 44, 32, 45, 'k', 1), ['label', 29.5, 39.6, 'THE PIT', 'mark'], ['label', 29.5, 40.8, 'the sand · a board fits', 'note'], ['label', 30, 45.2, 'beast cages', 'note'],
         /* THE THIEVES' QUARTER (3): alleys and flat roofs inside the wall */
         A(13, 37, 23, 46, 'c', 3), A(12, 36, 23, 36, 'f', 6), A(12, 37, 12, 46, 'f', 6),
         A(13, 37, 15, 39, 'k', 3), A(17, 37, 19, 38, 'k', 3), A(13, 42, 15, 45, 'k', 3), A(20, 43, 23, 45, 'k', 3), ['label', 19, 41.6, 'THE THIEVES\' QUARTER', 'place'],
@@ -109,7 +109,7 @@ module.exports = {
         ['thin', [[44, 31, 6], [44, 27, 6]], { to: 'the hanging cages under the crag' }],
         ['label', 30.6, 1, 'from Came A Lot\'s Forest, over the pass', 'door'],
     ],
-    doors: [[30, 0, 'N', 'Came A Lot\'s Forest, the Old Oak (on the surface since 11-30)', 12], [30, 45, 'S', 'the Colosseum (hidden: the beast shaft)', 1]],
+    doors: [[30, 0, 'N', 'Came A Lot\'s Forest, the Old Oak (on the surface since 11-30)', 12]],
     bridges: [[[17, 29], [20, 29]]],
     /* the crag's CUT STAIRS and the bone steps (real stair pieces, two wide, walked both ways) */
     stairs: [[[35, 6], [36, 6]], [[35, 7], [36, 7]],                 // the overlook down to the battlefield
@@ -152,7 +152,7 @@ module.exports = {
         { name: 'The Caravanserai', rect: [33, 13, 35, 16], door: 'S', tall: 3, inside: 'one mud-brick hall: stalls for beasts, sleeping mats, a well' },
         { name: 'The Counting House', rect: [33, 24, 34, 26], door: 'W', tall: 3, inside: 'one room: scales, strongboxes, the money changer\'s table' },
         { name: 'The Tavern', rect: [33, 30, 34, 32], door: 'W', tall: 3, inside: 'one room: a bar, tables, a stew pot' },
-        { name: 'The Beast Cages', rect: [27, 44, 32, 45], door: 'N', tall: 2, inside: 'the vault under the south stands: cages, chains, the shaft up to the Colosseum' },
+        { name: 'The Beast Cages', rect: [27, 44, 32, 45], door: 'N', tall: 2, inside: 'the vault under the south stands: cages, chains' },
         { name: 'The Fence\'s House', rect: [13, 37, 15, 39], door: 'S', tall: 3, inside: 'one room: stolen goods to the roof' },
         { name: 'The Watch House', rect: [17, 37, 19, 38], door: 'S', tall: 3, inside: 'one room: the city guard\'s post, a cell' },
         { name: 'The Den', rect: [13, 42, 15, 45], door: 'E', tall: 3, inside: 'one room: cushions, pipes, a back table' },

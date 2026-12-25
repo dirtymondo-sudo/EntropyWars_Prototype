@@ -465,7 +465,8 @@ exports.ground = ctx => { bind(ctx);
     Pm('fortune_tent', gc(27), gc(27), { h: 5.2, face: 180 }); feat({ k: 'pool', x: gx(33), z: gx(28), r: 3.4, rz: 3.4, y: -0.2, depth: 1.4, key: 'water', bank: 0.8 }); pen(31, 26, 34, 29);
     P('park_bench', 36, 28, { face: 270 }); dec('trash_bin', 38, 25); Pm('paper_lantern', gc(27) + 1.5, gx(30) + 0.3, { y: 1.72, floor: true });   /* (12-25: it hung on nothing over the open ground; under the lady's board now) */
 
-    /* THE GATE (the road in from the highway's Exit 2): two striped towers, the name over the road */
+    /* THE GATE (12-25, mondo's yes: it stood on the forecourt, where no road goes through): over the east road in from Giza, at the front corner of the
+       Hall of Mirrors; each tower fills its own square beside the road's two */
     { const a = sheet(), X = 5.25;
       for (const s of [-1, 1]) { gores(a, 0, 1.4, 1.4, 7, 8, RED, CREAM, { seg: 16 }, null, s * X, 0);
         a.cyl(s * X, 7, 0, 1.9, 2.8, CV(), GOLD, { r2: 0.02, seg: 12 }); a.cyl(s * X, 6.7, 0, 1.6, 0.3, WD2, GOLD, { seg: 12 }); flagpole(a, s * X, 0, 12.4, s > 0 ? RED : BLUE);
@@ -473,12 +474,12 @@ exports.ground = ctx => { bind(ctx);
       a.box(0, 5.0, 0, 2 * X - 2.6, 1.9, 0.36, WD, RED, { uv: [1.75, 1.75] }); a.box(0, 6.9, 0, 2 * X - 2.2, 0.2, 0.5, WD2, GOLD); a.box(0, 4.8, 0, 2 * X - 2.2, 0.2, 0.5, WD2, GOLD);
       a.sign('CIRCUS', 0, 5.15, 0.2, 2 * X - 3.4, 1.6, '#f8e6a8', '#7a1c18', 'rye', { glow: 0.55 }); a.sign('CIRCUS', 0, 5.15, -0.2, 2 * X - 3.4, 1.6, '#f8e6a8', '#7a1c18', 'rye', { ry: 180, glow: 0.55 });
       for (const z of [0.2, -0.2]) a.box(-X + 1.6, 7.1, z, 0.1, 0.1, 0.08, null, 0xfff0c0, { glow: 1, n: 23, step: [0.33, 0, 0] });
-      arch('gate', gx(47.5), gx(32), 270, a);
-      for (const sy of [30, 33]) ghost(gx(47.5), gc(sy) - 1.4, gx(47.5), gc(sy) + 1.4, 7, 2.8); }
+      arch('gate', gc(43), gx(24), 270, a);
+      for (const sy of [22, 25]) ghost(gc(43), gc(sy) - 1.4, gc(43), gc(sy) + 1.4, 7, 2.8); }
 
     /* THE FENCE round the grounds (a ranch rail on the block's edge; the gate east, the back gate west) and its flag poles */
     { const e = 0.35, x0 = gx(12) + e, x1 = gx(48) - e, z0 = gx(0) + e, z1 = gx(36) - e, rail = (xa, za, xb, zb) => feat({ k: 'rail', x0: r2(xa), z0: r2(za), x1: r2(xb), z1: r2(zb), model: 'ranch' });
-      rail(x0, z0, x1, z0); rail(x1, z0, x1, gx(25)); rail(x1, gx(30), x1, gc(30) - 1.4); rail(x1, gc(33) + 1.4, x1, z1);
+      rail(x0, z0, x1, z0); rail(x1, z0, x1, gx(25)); rail(x1, gx(30), x1, z1);
       rail(x1, z1, gx(31), z1); rail(gx(26), z1, x0, z1); rail(x0, z1, x0, gx(33)); rail(x0, gx(31), x0, z0);
       const a = sheet(), OX = gx(12), OZ = gx(0), T = [RED, GOLD, BLUE, TEAL];
       let k = 0; for (let x = 12; x <= 48; x += 6) { flagpole(a, gx(x === 24 ? 22.4 : x) - OX + (x === 12 ? e : x === 48 ? -e : 0), e, 7.5, T[k++ % 4]);   /* (2026-11-22, THE ROAD FROM THE GATE: the north fence's third pole stood in the middle of the Badlands Highway's gate road; it stands beside it) */ flagpole(a, gx(x) - OX + (x === 12 ? e : x === 48 ? -e : 0), gx(36) - OZ - e, 7.5, T[k++ % 4]); }

@@ -41,6 +41,7 @@ const ONE2 = ctx => !!(ctx.o && ctx.o.oneMountain);   // THE ONE MOUNTAIN (11-20
 
 /* ══ THE DISTRICT THREAD (2026-11-16, mondo's order: every district prototyped; docs/plans/DISTRICT_THREAD_BRIEF.md). Notes: areas-complexes.md "MOUNT SHASTA, THE DISTRICT THREAD".
    The district's one sign face: `alfa` (a park's routed slab letters, cream on brown). Parts frame of a building: its middle, x along the front, +z out of the front. ══ */
+const SG = require('../signs.js');
 const WD2c = 'urban:WoodGeneric1a', TR = 0x3a2a20, STONE = 0x9a9aa0, CREAM = '#f0e2c0', BROWN = '#4a3222', FONT = 'alfa', GLASS = 0x2c3c50;
 const onFloor = B => { const p = B.put; B.put = (key, lx, lz, q) => p(key, lx, lz, Object.assign({ floor: true }, q || {})); return B; };   // (the pilot's rule: every inside prop is `floor: true`)
 const BUILT = {};
@@ -101,7 +102,7 @@ const hut = (a, w, d, dr, q, ctx) => { const { WD, WD2, SHG, FLR } = ctx, h = q.
     /* the lantern by the door (a real piece: a hook, a cage, a warm pane) and the board over it */
     { const lx = dr.lx - side * (dr.cw / 2 + 0.55), z = d / 2 + 0.2; a.box(lx, 1.95, z - 0.06, 0.06, 0.06, 0.2, WD2, TR); a.box(lx, 1.62, z + 0.06, 0.2, 0.3, 0.2, 'marble_light', 0xffb050, { glow: 1.3 }); a.box(lx, 1.92, z + 0.06, 0.26, 0.05, 0.26, 'gunmetal', 0x3a3e44); a.box(lx, 1.58, z + 0.06, 0.26, 0.04, 0.26, 'gunmetal', 0x3a3e44); }
     if (q.name) { const bw = Math.min(w - 1.2, q.name.length * 0.42 + 1.4), y = q.porch ? 3.0 : q.front ? h + 0.2 : 2.62, z = d / 2 + (q.porch ? 2.72 : q.front ? 0.14 : 0.16), rr = (q.porch || q.front) ? { roof: true } : null;
-        a.sign(q.name, 0, y, z, bw, 0.8, CREAM, BROWN, FONT, rr); a.box(0, y - 0.08, z - 0.03, bw + 0.2, 0.96, 0.05, WD2, TR, rr); } };
+        SG.put(a, q.name, 0, y, z, bw, 0.8, { x: rr }); } };
 /* a cairn: flat stones stacked, tapering (a look; its square is taken and blocked by a ghost wall) */
 const cairn = (a, k, top) => { let y = 0; const n = Math.round(4 * k); for (let i = 0; i < n; i++) { const r = (0.7 - 0.42 * i / n) * k, hh = 0.2 + 0.05 * ((i * 7) % 3); a.cyl(((i * 37) % 7 - 3) * 0.03 * k, y, ((i * 53) % 7 - 3) * 0.03 * k, r, hh, 'rocks_5', i % 2 ? 0xa8a8b0 : 0xc0c0c8, { seg: 7, r2: r * 0.9, gain: 1.7, a0: i * 23 }); y += hh; } if (top) { a.box(0, y, 0, 0.09, 0.9, 0.09, WD2c, 0x8a6a48, { gain: 1.6 }); a.box(0.2, y + 0.6, 0, 0.4, 0.26, 0.03, 'marble_light', 0xc8482c, { glow: 0.9 }); } };
 /* blue ice: a group of seracs (tapered prisms of the glacier's sheet) */
@@ -175,7 +176,7 @@ exports.build = ctx => {
   for (const [lx, ly, w, h] of [[3, 4, 3.2, 2.6], [3, 6, 3.0, 3.4], [4, 7, 2.6, 2.2]]) { const p = block(R, 'P13-01', lx, ly); look('redbanks:' + lx + ':' + ly, p[0], p[1], a => { a.dome(0, 0, 0, w / 2, h, 'rocks_5', 0xb0563c, { rz: 1.5, seg: 7, rings: 3 }); a.dome(0.9, 0, 0.8, w / 3, h * 0.5, 'rocks_5', 0x9c4a34, { seg: 6, rings: 3 }); }); }
   /* THE STEAM VENTS: the adit's timber set round the Lemuria door (the door is the tool's; the frame is ours), a spoil heap */
   { const q = S('P15-01', 8, 6), x = mx(q[0]), z = mz(q[1]); look('adit:frame', x, z, a => { for (const s of [-1, 1]) a.box(0.5, 0, s * 1.45, 0.4, 3.3, 0.4, WD2, 0x4a3626); a.box(0.5, 3.1, 0, 0.5, 0.4, 3.7, WD2, 0x4a3626); a.box(0.9, 3.5, 0, 1.2, 0.3, 4.4, 'rocks_5', 0x6c6c74);
-      for (const s of [-1, 1]) a.box(1.3, 0, s * 2.1, 1.6, 2.4 + s * 0.3, 1.0, 'rocks_5', 0x74747c); a.sign('LEMURIA ADIT', 0.2, 3.56, 0, 0.05, 0.5, CREAM, BROWN, FONT); }); }
+      for (const s of [-1, 1]) a.box(1.3, 0, s * 2.1, 1.6, 2.4 + s * 0.3, 1.0, 'rocks_5', 0x74747c); SG.put(a, 'LEMURIA ADIT', 0.2, 3.52, 0, 3.0, 0.55, { ry: 90 }); }); }
   put('P15-01', 'ore_heap', 7, 8, { face: 40 });   // (the model pass: the `ore_heap` model in place of the drawn spoil)
   /* THE FORK: the hub of the three trails: the great cairn, a stone windbreak with a bench in it */
   put('P14-02', 'cairn', 7, 4, { h: 2.4 });
@@ -183,7 +184,7 @@ exports.build = ctx => {
     look('fork:windbreak', x, z, a => { a.cyl(0, 0, 0, 4.2, 1.3, 'rocks_5', 0x8c8c94, { ri: 3.5, arc: 200, a0: 190, seg: 20 }); a.cyl(0, 1.3, 0, 4.25, 0.14, 'ice', 0xf4f8ff, { ri: 3.45, arc: 200, a0: 190, seg: 20 }); }); put('P14-02', 'park_bench', 9, 2, { face: 200 }); }
   /* THE TRAILHEAD: the trail's gate (two posts in the trees, a beam, the park's board) and the notice board */
   { const q = S('P13-07', 6, 9), x = ctx.r2(mx(q[0]) + 1.75), z = mz(q[1]); look('trailhead:gate', x, z, a => { for (const s of [-1, 1]) { a.cyl(s * 4.4, 0, 0, 0.3, 4.6, WD2, 0x5a4030, { seg: 8 }); a.cyl(s * 4.4, 0, 0, 0.55, 0.7, 'rocks_5', 0x8c8c94, { seg: 8 }); }
-      a.box(0, 3.9, 0, 9.6, 0.36, 0.36, WD2, 0x5a4030); a.sign('MOUNT SHASTA', 0, 3.0, 0.06, 5.2, 0.85, CREAM, BROWN, FONT); a.sign('MOUNT SHASTA', 0, 3.0, -0.06, 5.2, 0.85, CREAM, BROWN, FONT, { ry: 180 }); a.box(0, 2.94, 0, 5.4, 0.97, 0.08, WD2, TR); }); }
+      a.box(0, 3.9, 0, 9.6, 0.36, 0.36, WD2, 0x5a4030); SG.put(a, 'MOUNT SHASTA', 0, 2.96, 0, 5.2, 0.85, { both: true }); }); }
   put('P13-07', 'trail_sign', 7, 6, { face: 270 }); put('P13-07', 'outhouse', 9, 5, { face: 270 });   // (the model pass: the trail map board and the privy)
   /* THE SPRING: the spring head (a stone basin the water comes out of) above the pool */
   { const p = block(R, 'P14-04', 6, 3); look('spring:head', p[0], p[1], a => { a.cyl(0, 0, 0, 1.2, 0.7, 'rocks_5', 0xa8a8b0, { seg: 10, ri: 0.85 }); a.cyl(0, 0, 0, 0.86, 0.55, 'ice_1', 0x9fd8f0, { seg: 10, glow: 0.9 }); a.box(0, 0, -1.1, 1.6, 1.7, 0.6, 'rocks_5', 0x8c8c94); a.box(0, 1.0, -0.75, 0.3, 0.2, 0.3, 'rocks_5', 0x6c6c74); }); }
@@ -325,8 +326,7 @@ exports.build = ctx => {
         ['P15-01', 2, 6, ONE ? 'THE HOT SPRINGS' : 'THE STEAM VENTS'], ['P13-00', 7, 5, ONE ? 'THE CORNICE' : 'SHASTINA'], ['P14-00', 5, 6, ONE ? 'THE BOWL' : 'THE SUMMIT'], ['P15-00', 5, 7, 'THE GLACIER']];
     const o0 = S(L[0][0], L[0][1], L[0][2]), X0 = r2(mx(o0[0]) + 0.9), Z0 = r2(mz(o0[1]) + 1.0), G0 = gnd(R, L[0][0], L[0][1], L[0][2]);
     look('boards', X0, Z0, a => { for (const [id, lx, ly, words] of L) { const q = S(id, lx, ly), x = r2(mx(q[0]) + 0.9 - X0), z = r2(mz(q[1]) + 1.0 - Z0), y = r2(gnd(R, id, lx, ly) - G0), bw = r2(words.length * 0.2 + 0.7);
-        for (const s of [-1, 1]) a.box(x + s * (bw / 2 + 0.07), y - 0.3, z, 0.12, 1.95, 0.12, WD2, 0x5a4030, { gain: 1.5 }); a.box(x, y + 1.02, z, bw + 0.1, 0.56, 0.07, WD2, TR, { gain: 1.4 });
-        a.sign(words, x, y + 1.07, z + 0.045, bw, 0.46, CREAM, BROWN, FONT); a.sign(words, x, y + 1.07, z - 0.045, bw, 0.46, CREAM, BROWN, FONT, { ry: 180 }); a.box(x, y + 1.6, z, bw + 0.3, 0.05, 0.2, WD2, 0x4a3626); } }); }
+        for (const s of [-1, 1]) a.box(x + s * (bw / 2 + 0.07), y - 0.3, z, 0.12, 1.95, 0.12, WD2, 0x5a4030, { gain: 1.5 }); SG.put(a, words, x, y + 1.0, z, bw, 0.62, { both: true, look: 'at:' + words }); } }); }
   { const B = BUILT; let h = B.ranger; h.put('park_bench', 3.2, h.fd / 2 + 1.3, { face: 180, floor: false }); h.put('psx_metal_barrel_mp_1', -4.5, h.fd / 2 + 1.2, { floor: false }); h.put('psx_painting_1', -3.4, -3.14, WALL(h, 1.6, 180)); h.put('star_chart', -4.9, -1.8, WALL(h, 1.2, 90));
     h = B.bigfoot; h.put('psx_painting_1', 2.2, -3.14, WALL(h, 1.7, 180)); h.put('wall_shelf', 4.9, 1.6, WALL(h, 1.6, 270)); h.put('psx_canned_food_mp_1', 4.7, 1.6, { y: UP(h, 1.66), mount: 0 }); h.put('skull', -4.5, 2.5, { y: 0.02 }); h.put('stump', h.fw / 2 - 1.2, h.fd / 2 + 1.0, { floor: false });
     h = B.shaman; h.put('psx_painting_1', -4.9, 0.4, WALL(h, 1.6, 90)); h.put('wall_shelf', 4.9, -1.2, WALL(h, 1.6, 270)); h.put('item_potion_flask', 4.7, -1.2, { y: UP(h, 1.66), mount: 0 }); h.put('hw_candles', -0.9, -2.9); h.put('stump', -3.8, h.fd / 2 + 0.9, { floor: false }); h.put('instrument_drum', 3.6, h.fd / 2 + 0.9, { floor: false });

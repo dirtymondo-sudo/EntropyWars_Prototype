@@ -345,6 +345,7 @@ const check = () => { R.props.forEach(p => { if (!CAT[p.key]) throw new Error('n
     const bad = R.must.filter(k => R.block[k]).map(k => R.block[k] + ' @ ' + k); if (bad.length) throw new Error('a blocker stands in a doorway or the lift hall: ' + bad.join(' · ')); };
 check();
 const STOPS = [{ id: 'G', label: 'THE LOBBY', sub: 'HERO PLAZA · THE WAY OUT', room: CITY, at: 'hero_lift_a' }].concat(FLOORS.map(F => ({ id: F.n, label: F.name, sub: F.sub, room: ID, at: 'lift_' + F.n.toLowerCase() })));
+{ const S = require('./docs/interiors/sign-looks.js'); S.dress(R.P, S.LOOKS.tower); }   // THE SIGN LOOKS (2026-12-25): each sign its own typeface, material and frame
 const rows = R.F.concat([{ k: 'arch', id: 'tower:in', x: 0, z: 0, y: 0, parts: R.P }], VIEW.rows);
 if (R.inner.length) rows.push({ k: 'texbuilding', id: 'tower:doors', x: 0, z: 0, w: 2, d: 2, rot: 0, storeys: 1, skin: false, doorsOnly: true, leaf: 'leaf_glass', inner: R.inner });
 /* THE DOOR LANES are read in plan by the renderer (a door on Floor 1 emptied the same spot on every floor over it: the boxing ring was gone): this room's ways are walked below, floor by floor */

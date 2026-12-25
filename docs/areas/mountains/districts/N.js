@@ -145,9 +145,8 @@ const dado = (a, w, d, dr, tint, WD2) => { const t = dark(tint, 0.68), q = { gai
     a.box(0, y, -(d / 2 + e / 2), w + 2 * e, hh, e, WD2, t, q); for (const s of [-1, 1]) a.box(s * (w / 2 + e / 2), y, 0, e, hh, d, WD2, t, q);
     const x0 = dr.lx - dr.cw / 2 - 0.22, x1 = dr.lx + dr.cw / 2 + 0.22, E = w / 2 + e; a.box((x0 - E) / 2, y, d / 2 + e / 2, x0 + E, hh, e, WD2, t, q); a.box((x1 + E) / 2, y, d / 2 + e / 2, E - x1, hh, e, WD2, t, q); };
 /* a painted board: the words (THE SIGN FONTS: one face a trade), a white frame round it, snow lying on its top edge */
-const board = (a, words, x, y, z, w, h, fg, bg, font, q) => { a.sign(words, x, y, z, w, h, fg, bg, font, q);
-    const f = (px, py, bw, bh) => a.box(px, py, z - 0.02, bw, bh, 0.06, 'marble_light', TRIM, q || null); f(x, y - 0.07, w + 0.14, 0.07); f(x, y + h, w + 0.14, 0.07); for (const s of [-1, 1]) f(x + s * (w / 2 + 0.035), y, 0.07, h);
-    a.box(x, y + h + 0.07, z, w + 0.2, 0.08, 0.16, 'ice', 0xf4f8ff, q || null); };
+const SG = require('../signs.js');
+const board = (a, words, x, y, z, w, h, fg, bg, font, q) => SG.put(a, words, x, y, z, w, h, { x: q });
 const cottage = (a, w, d, dr, q, ctx) => { const { WD, WD2, FLR } = ctx, h = q.h;
     a.shell(w, h, d, WD, q.tint, dr, [3.5, 1.75]); a.P.slice(-2).forEach(p => { p.gain = 1.7; });   // (gain: the boards' paint read as near black at night under the brown sheet)
     a.box(0, 0, 0, w + 0.4, 0.8, d + 0.4, 'rocks_5', 0xa8a8b0, { faces: 'blr', top: false });
@@ -175,7 +174,7 @@ const cottage = (a, w, d, dr, q, ctx) => { const { WD, WD2, FLR } = ctx, h = q.h
     winter(a, w, h, d, dr, !!q.front, WD2, q.chimney || 0);
     if (q.porch) { a.box(0, 0, d / 2 + 1.2, w, 0.16, 2.3, FLR, 0x8c7a62); for (const s of [-1, 1]) for (let i = 0; i < 5; i++) a.box(s * (w / 2 - 0.2), i * 0.52, d / 2 + 2.15, 0.2, 0.52, 0.2, 'marble_light', i % 2 ? TRIM : 0xc83030);   // candy posts
         a.roof('shed', 0, 2.6, d / 2 + 1.25, w + 0.4, 0.6, 2.6, 'ice', 0xf4f8ff); }
-    if (q.name) board(a, q.name, 0, q.front ? h - 0.12 : 2.5, d / 2 + (q.porch ? 2.5 : q.front ? 0.86 : 0.16), Math.min(w - 1.0, q.name.length * 0.5 + 1.6), 0.86, q.ink || '#f6efd8', q.board || '#7a1f1f', q.font || 'fell', (q.front || q.porch) ? { roof: true } : null); };
+    if (q.name) board(a, q.name, 0, q.front ? h - 0.12 : 2.5, d / 2 + (q.porch ? 2.5 : q.front ? 0.86 : 0.16), q.porch ? 3.2 : Math.min(w - 1.0, q.name.length * 0.5 + 1.6), q.porch ? 1.15 : 0.86, q.ink || '#f6efd8', q.board || '#7a1f1f', q.font || 'fell', (q.front || q.porch) ? { roof: true } : null); };
 const RED = 0xb84438, GREEN = 0x3f6b4a, CREAM = 0xd8c8a8, BLUE = 0x5a7890, GINGER = 0x9a6238, PLUM = 0x7a4a6a, LOG = 0x7a5a40;
 const COTTAGES = [
     /* the village square (P02-01), round the tree */
