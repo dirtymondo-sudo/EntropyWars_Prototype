@@ -405,6 +405,7 @@ console.log('THE VIEW OUT', JSON.stringify({ rows: VIEW.rows.length, parts: VIEW
 /* THE DOOR LANES are read in plan by the renderer (a door on Floor 1 emptied the same spot on every floor over it: the boxing ring was gone): this room's ways are walked below, floor by floor */
 props.forEach(q => { const c = CAT[q.key]; if (c && c.foot > 0 && !c.wall && !q.ceil && !q.noBlock) q.lane = false; });
 const SKY = vm.runInContext("JSON.stringify(DOOR_HQ.rooms." + CITY + ".shell.sky)", DATA);
+{ const S = require('./docs/interiors/sign-looks.js'); S.dress(P, S.LOOKS.mall); }   // THE SIGN LOOKS (2026-12-25): each sign its own typeface, material and frame
 const rows = F.concat([{ k: 'arch', id: 'mall:in', x: 0, z: 0, y: 0, parts: P }, { k: 'arch', id: 'mall:roof', x: 0, z: 0, y: 0, parts: BOX.roofParts(true) }], VIEW.rows);
 if (inner.length) rows.push({ k: 'texbuilding', id: 'mall:doors', x: 0, z: 0, w: 2, d: 2, rot: 0, storeys: 1, skin: false, doorsOnly: true, leaf: 'leaf_glass', inner });
 const M = [];

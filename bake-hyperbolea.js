@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* bake-hyperbolea.js — HYPERBOLEA, THE ROOM (2026-11-30, the thread "Build Hyperbolea, the room"; repo-only tooling, never uploaded).
 
-       node bake-hyperbolea.js [--dry-run]      writes the room between HYPERBOLEA-BEGIN / END in data.js, and its two link rows
+       node bake-hyperbolea.js [--dry-run]      writes the room between HYPERBOLEA-BEGIN / END in data.js, and its link rows (none now)
        node bake-hyperbolea.js --check          reads the baked room back (load-data.js) and compares every open square's height with the plan
 
    mondo 11-30 (the plan doc "Sword and sorcery area plan", his ten answers): a sword-and-sorcery land joined to Hollow Earth, "the land the
@@ -22,8 +22,8 @@
    - THE STAIRS: each `stairs` pair of the plan is one cut stone flight on its LOW square (two levels in one square, 45 degrees).
    - THE FOUND WAYS: each `found` row is a `climb` (vine, rope, chain, handholds, a ladder) on the low side of its ledge.
    - THE CITY WALL (`f`): the ground under it stays at the wall's foot; the wall is mud brick drawn in code with an unseen wall inside it.
-   - THE WAYS IN: the Old Oak's trail (the room's `doors` row `ow_h_m25_8`, a walked seam with Came A Lot's Forest, its twin = bake-camelot.js OUT) and
-     `colosseum_pit` (DOOR_HQ.links, between HYPERBOLEA-LINKS-BEGIN / END: a hidden draught, the Colosseum's beast cages <-> the Pit's cages).
+   - THE WAYS IN: the Old Oak's trail (the room's `doors` row `ow_h_m25_8`, a walked seam with Came A Lot's Forest, its twin = bake-camelot.js OUT),
+     the only one. `colosseum_pit`, a hidden way between the Pit's Beast Cages and the Colosseum, was CUT 2026-12-25 (mondo: it made no sense to him).
    A DISTRICT FILE (docs/areas/hyperbolea/districts/<S G J C R>.js, one thread a file; R = the Skull Crag: K is The Cavern's letter in this zone's map) exports `build(ctx)`. Squares are the PLAN's (x east,
    y south). ctx: C, LV, r2, rnd, gx gz (a square's north-west corner, metres) mx mz (its middle), lv(x, y) h(x, y) tile(x, y) open(x, y)
    free(x, y) take(x, y) onWay(x, y) district(x, y); P(key, x, y, o) a blocker on a square's middle; dec(key, x, y, o) decor off the middle;
@@ -363,19 +363,15 @@ props.forEach(p => { const x = Math.floor((p.x - gx(0)) / C), y = Math.floor((p.
 props.forEach(p => { if (!CAT[p.key]) errs.push('not in the catalogue: ' + p.key); });
 if (errs.length) { console.log(errs.join('\n')); if (!DRY) throw new Error(errs.length + ' problems'); }
 
-/* ── THE WAYS IN: the two link rows (DOOR_HQ.links), written between their own markers ── */
+/* ── THE WAYS IN: the link rows (DOOR_HQ.links; none since 2026-12-25), written between their own markers ── */
 /* (2026-11-30, mondo: "move hyperbolea to the surface ... south of the camelot kingdom forest"): the cleft from Hollow Earth's Nesting Ground is gone; the
    way in is THE OLD OAK'S TRAIL, a walked seam from Came A Lot's Forest (the Old Oak's plot, world -25,7) south through the pass to the Bone Gate: a
-   door row of this room (`doors` below) and its twin in the Forest (bake-camelot.js OUT, `ow_h_m25_8`). The hidden way stays: both ends are on the surface now. */
-const CAGES = { x: 8.75, z: -36.75 };           // the Colosseum's plaza, beside the east beast wagon at the Gate of Death (docs/areas/afterlife/districts/O.js)
-const DN = plan.doors[0], DS = plan.doors[1];
+   door row of this room (`doors` below) and its twin in the Forest (bake-camelot.js OUT, `ow_h_m25_8`). The hidden way to the Colosseum was cut 2026-12-25 (mondo). */
+const DN = plan.doors[0];
 const FOREST = 'site_prebuilt_camelot_ow_forest', SEAM = 'ow_h_m25_8';   // the seam's id: the Old Oak's plot (-25, 7), its south side (ow-move.js seamId)
 const DOORS = [{ id: SEAM, wall: 'n', x: mx(DN[0]), way: 'trail', label: 'CAME A LOT · THE FOREST', sub: 'THE BONE GATE · NORTH OVER THE PASS TO THE OLD OAK', action: { room: FOREST, at: SEAM }, desc: 'The trail climbs out of the pass between the ribs and goes down north into the trees.' }];
 const LINKS = [
-    "        { id: 'colosseum_pit', route: 'seams', leaf: 'leaf_cell', secret: true,   // HYPERBOLEA (2026-11-30, mondo's yes on the plan doc): the hidden way, a DRAUGHT at both ends (on the surface since 11-30: a tunnel, not a shaft)",
-    "          a: { site: 'prebuilt_vatican', part: 'plots', wall: 'free', x: " + CAGES.x + ", z: " + CAGES.z + ", face: 0, sub: 'THE BEAST TUNNEL · UNDER THE GATE OF DEATH' },",
-    "          b: { site: '" + SITE + "', part: '" + PART + "', wall: 'free', x: " + mx(DS[0]) + ", z: " + r2(gz(DS[1] + 1) - 0.6) + ", face: 0, sub: 'THE BEAST TUNNEL · TO THE COLOSSEUM' },",
-    "          why: 'the Colosseum\\'s beasts were never shipped in; the cages by the Gate of Death stand over a tunnel, and what comes along it was caught in a land the empire does not put on maps', note: 'it smells of animals', draft: true },",
+    "        /* CUT 2026-12-25 (mondo: \"can we also get rid of the door leading from the coliseum to the pit, it doesnt really make sense to me\"): link `colosseum_pit`, the hidden way between the Colosseum's plaza and the Pit's Beast Cages. */",
 ];
 
 /* ── the room ── */
