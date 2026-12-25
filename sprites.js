@@ -9520,7 +9520,7 @@ const URBAN_TEX_FAMILIES = {
 };
 const URBAN_TEXTURES = {};
 Object.keys(URBAN_TEX_FAMILIES).forEach(fam => URBAN_TEX_FAMILIES[fam].forEach(n => { URBAN_TEXTURES[n] = `${_TU}/${n}.png`; }));
-['NetOS1', 'NetOS2', 'NetOS3', 'NetWall', 'NetLawn', 'NetTile1', 'NetTile2'].forEach(n => { URBAN_TEXTURES[n] = `${_TU}/${n}.png`; });   // THE INTERNET'S SCREENS (2026-12-25, bake-net-art.js): the drawn windows of the 2001 desktop, many on a sheet
+['NetOS1', 'NetOS2', 'NetOS3', 'NetWall', 'NetLawn', 'NetTile1', 'NetTile2', 'NetDisc', 'NetPlast'].forEach(n => { URBAN_TEXTURES[n] = `${_TU}/${n}.png`; });   // THE INTERNET'S SCREENS (2026-12-25, bake-net-art.js): the drawn windows of the 2001 desktop, many on a sheet
 /* THE URBAN DECAY PACK, THE REST OF IT (2026-11-15, mondo: "Utilize this pack to the fullest throughout disaster city and add the textures to the
    editor"): the 681 sheets of Strideh's Urban Decay Textures v1.4 the game did not have yet (roads, sidewalks, kerbs, bricks, carpets,
    wood, concrete, metal, roofs, shutters, shipping containers, fences, vents, lights, decals), box-halved like the first 320 and on R2
