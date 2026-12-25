@@ -24,7 +24,7 @@ const BOARD = [
     '.............',
     '.......#.....',
     '.....#.......'];
-const EARTH = { at: [-168, -72, -168], size: 5.2 };   // metres from the middle; the ball is 12 m x size
+const EARTH = { at: [-168, -54, -168], size: 5.2 };   // metres from the middle; the ball is 12 m x size
 const TOP = { '#': 2.75, C: 2.5, R: 1.75, P: 1.75 };   // how tall a solid square stands to a shot, metres
 
 /* u, v = squares east / south of the board's middle; s runs to team 2's corner (north-east), t to the high corner (north-west) */

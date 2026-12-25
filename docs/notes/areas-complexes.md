@@ -16841,6 +16841,18 @@ The whole Ley Line of the approved height plan stands now (the pilot's west half
 - Checked 12-24: every named place reached from the door (23 spots), find-softlocks.js 0 traps and 0 crevices, 3 doors clear, find-doors.js 0 closed, fights with the move squares showing in the ring, at the watch tower, on the Flat and under the West Mouth's gate;
   cloud WebGPU 47.9 FPS (46.0 before), pictures 149 -> 194 MB. NOT checked: his PC, an online guest's view.
 
+## THE MOON, THE PVP MAP (2026-12-25, mondo picked "Yes, build it" on the plan + mock-up)
+- Room `pvp_moon` (73 x 73 squares), map id `prebuilt_moon_13x13_delta`; it takes the site's old 9 x 9 / 11 x 11 out of 5v5. Story fights keep the whole planet. File `docs/areas/pvp/moon.js`, laid whole
+  (`node bake-pvp-map.js docs/areas/pvp/moon.js`); the Habitat, solar rows and flag are read out of the story room (`site_prebuilt_moon_plots`) on every bake.
+- **THE BOARD** is the letter plan at the file's top (`#` boulder, `C` container, `R` rover, `P` probe) + `HEIGHT(u, v)`, the ground as one round formula, so no edge is square: the big worn crater
+  whose two curved terraces come into the free corners (+1, +2), the fresh round crater in the middle with a lip (+1) open toward each team, two small craters one level down. 18 steps to the enemy, 7 to the
+  middle. Change a letter AND its half turn; HEIGHT is even under the half turn inside the board.
+- **ROUND IT**: past 34 m the ground falls off as a ball (`FLAT`, `BALL`), so the Moon's round edge stands against the black. Lander, film set and flag north, Dish west, Habitat south-east, Earth over the north-west rim.
+- **THE EARTH + THE BLACK** = the prop `ship_space` (three-renderer.js, the Spaceship map's), new keys: `world: 'THE EARTH'` (or MARS, SATURN, THE MOON) hangs that world in place of the sun, `at: [x, y, z]` m,
+  `size`, `far` (how far off the black stands, m), `glow` (its light), `turn` (which side faces us). A prop with no `face` stands turned half round: `face: 180` or the world hangs behind you.
+- **What bit.** `room.space` builds the whole solar system in a small room: left out. The story Moon's cliff sheet `zl_hz_Stone_12__moon_3` on the sunlit slopes is what makes the terraces read. `far` past
+  about 330 m is cut by the camera. Plan, pictures: `/mnt/project-files/pvp-moon/`.
+
 ## THE NORTH POLE, THE PVP MAP (2026-12-25, mondo picked "Yes, put it live" on the mock-up)
 - Room `pvp_north_pole` (58 x 58 squares), map id `prebuilt_northpole_13x13_delta`; it takes the site's old 9 x 9 / 11 x 11 out of 5v5. Written by `node bake-pvp-map.js docs/areas/pvp/north_pole.js`, laid
   whole (`whole`), not cut: the story square is 9 squares wide between its houses, too tight for corner starts.
