@@ -544,6 +544,22 @@ ROOMS_OUT.forEach(o => { const Dz = DESIGNS[o.S.id]; if (!Dz) return; const R = 
       R.features.forEach(f => { if (f.k !== 'arch' || !Array.isArray(f.parts) || f.rot) return; const n = f.parts.length; f.parts = f.parts.filter(q => !q.p || q.p[1] > 2.2 || !on(f.x + q.p[0], f.z + q.p[2])); gone += n - f.parts.length; });
       R.features = R.features.filter(f => !(f.k === 'arch' && Array.isArray(f.parts) && !f.parts.length));
       o.cleared = gone; } });
+/* THE LANTERNS (2026-12-25, the placement polish): the model's lantern hangs 0.234 m off its post along (cos face, sin face), 1.39 m up. In each wood (not the
+   castle's block: T.js turns its own) a post is turned so that the lantern hangs over the way it stands on; the lit sleeve and, on the snow, the pool of light
+   are laid HERE, one a post, so a post the design's road took leaves no pool behind and a turned post keeps its light. */
+ROOMS_OUT.forEach(o => { if (o.S.block) return; const R = o.R, all = R.props.concat(o.extraP), posts = all.filter(p => p.key === 'lantern_post'), snow = o.S.id === R_PINES, P = []; let pools = 0, left = 0;
+    const isPool = q => q.s === 'cyl' && q.r === 1.5 && q.glow === 0.93, isLit = q => q.s === 'cyl' && q.tint === 0xffd890 && q.r === 0.1;
+    R.features.forEach(f => { if (f.k !== 'arch' || !Array.isArray(f.parts) || f.rot) return; const n = f.parts.length; f.parts = f.parts.filter(q => !isPool(q) && !isLit(q)); left += n - f.parts.length; });
+    R.features = R.features.filter(f => !(f.k === 'arch' && Array.isArray(f.parts) && !f.parts.length));
+    posts.forEach(p => { let best = null; const near = f => { const c = Math.round(Math.cos(f * Math.PI / 180)), s = Math.round(Math.sin(f * Math.PI / 180)); let sc = 0;   // how much way lies within 3 m on that side
+            for (let d = 0.6; d <= 3; d += 0.6) { const [x, y] = o.sqOf(p.x + c * d, p.z + s * d), ch = o.inR(x, y) ? o.c2[y][x] : null; sc += !o.openR(x, y) ? 0 : ch === 'g' || ch === 's' ? 0.4 : 1; } return [sc, c, s]; };
+        [0, 90, 180, 270].forEach(f => { const q = near(f), sc = q[0] - 0.5 * near((f + 180) % 360)[0] + (f === p.face && q[0] > 1 ? 2 : 0); if (!best || sc > best[0]) best = [sc, f, q[1], q[2]]; });   // a district file's own `face` holds where a way still lies there
+        p.face = best[1]; const x = p.x + best[2] * 0.234, z = p.z + best[3] * 0.234;
+        P.push({ s: 'cyl', p: [r2(x), 1.39, r2(z)], r: 0.1, h: 0.16, seg: 8, tint: 0xffd890, glow: 1 });
+        if (snow) { pools++; P.push({ s: 'cyl', p: [r2(p.x + best[2] * 0.7), 0.014, r2(p.z + best[3] * 0.7)], r: 1.4, h: 0.012, seg: 14, key: 'calm_snow', tint: 0xfffaf0, glow: 0.93 }); } });
+    if (snow) all.forEach(p => { if (p.key === 'snow_heap' && p.y == null) p.y = -r2(0.045 * (p.h ? p.h / 0.276 : p.span || 2.5)); });   // the heap's model has a flat rim, 0.11 m thick at its own size: under the snow, not standing on it like a dish
+    if (P.length) o.extraF.push({ k: 'arch', id: 'cam:lanterns', x: 0, z: 0, rot: 0, y: 0, hug: true, parts: P });
+    console.log('  lanterns ' + o.S.id + ': ' + posts.length + ' posts turned to their way, ' + pools + ' pools (' + left + ' old pools and caps out)'); });
 /* 1. inside each room: two plots that touch now and did not touch that way at home get one crossing */
 ROOMS_OUT.forEach(o => { if (o.S.block || o.design) return; const R = o.R;
     R.order.forEach(A => ['E', 'S'].forEach(sd => { const B = R.at[(A.col + SIDE4[sd][0]) + ',' + (A.row + SIDE4[sd][1])]; if (!B) return;

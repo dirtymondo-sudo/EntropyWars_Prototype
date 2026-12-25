@@ -17023,3 +17023,17 @@ plus two Meshy pieces, `mri_scanner` (`Assets/world/props/meshy/hospital/`) and 
 - **THE FLOORS APART** (three-renderer.js `_hqFloorsOf`): a room row's `floorsAt` = { y: the levels, x0, z0, x1, z1 } puts each floor's furniture in its own prop chunk, drawn only while the camera or the walker is on that floor (all of them from outside). Cloud, WebGPU, one
   view: Hospital 1,254 -> 236 draws, Tower 2,042 -> 1,004. Not for a room with an open well (the Mall). Off: `window.EW_HQ_NO_FLOORS_APART`. Graphics memory before -> after: Tower 0.44 -> 0.65 GB, Hospital 0.36 -> 0.52, Mall 0.46 -> 0.69.
 - **Tools' checks:** tower 43/43 stops, hospital 27/27, mall 45/45 and all six doors; find-softlocks 0 traps in the three; find-doors 0 shut doors.
+## CAME A LOT, THE FOUR WOODS, THE PLACEMENT POLISH (2026-12-25, brief section 7 item 26)
+mondo 12-25: "even it could use some polish with the specific placement of stuff". The Pines, the Fairy Forest, the Garden and the Forest walked both ways
+(about 180 pictures before), what stood wrong moved or turned; nothing taken out, no new model, no building moved.
+- **THE LANTERNS** (`bake-camelot.js`, after THE NEW ROAD IS CLEAR; every wood, not the castle's block). `lantern_post`'s lantern hangs 0.234 m off its post along
+  (cos face, sin face) in room x, z: face 0 = east, 90 = south, 180 = west, 270 = north, 1.39 m up. Every one hung ALONG its road. The tool now turns each post
+  to the way it stands on and lays its lit sleeve and (on snow) its pool of light, one a post: `cam:lanterns`. A district file writes no `face`, no pool.
+  Before, a post the design's road took left its pool behind: twelve sandy discs on the Sleigh Road. Other zones use the same model: check their faces.
+- **`hug: true` on a drawn row** (data.js THE HUGGING ROWS) puts every corner on the ground under it. Use it for anything flat or low on a slope: the Pines' puddles (hung 0.3 m
+  up), the runners' tracks (`cam:n:runners`, now round every bend), the Fairy Forest's root steps (hung up to 1 m over the knolls).
+- **A `ry` on a part** turns its x axis to (cos ry, sin ry): x towards +z, the other way from three.js.
+- **`snow_heap`** has a flat rim 0.11 m thick at its own size: the tool sinks each one by it.
+- **`hw_stone*` are GRAVESTONES**: out of the Forest's undergrowth dice (a field stone lies there) and off the road's verge.
+- The Forest: the camp's great oak stood in the middle of the Crown's Road; it stands on the road's south edge, over the way into the camp.
+- Checks (scratch tools, not in the repo): every prop's foot against slope, solid ground, trees and the other props' feet.
