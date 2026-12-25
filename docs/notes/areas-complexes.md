@@ -17093,6 +17093,11 @@ mondo 12-25: "Disaster City is the most developed, but even it could use some po
   underside in its own sheet: no new draw.
 - **WHAT BIT:** `docs/disaster-city/props.js` has its line that collects the doors swallowed by a comment, so the shared wall dressing never knew where a door was. It is NOT repaired there on purpose: repairing
   it shifts the dressing's dice for the whole city; the pass clears the doors of the districts in `ON` instead.
+- **WHAT BIT 2:** a prop with no `floor: true` stands on the HIGHEST thing over its spot, and a shop's awning counts: pots 0.3 m from a door stood on the awning (seen only in a browser, the offline
+  ground does not know the awnings). The pass now marks every outdoor street prop of the city on plain ground `floor: true`.
+- **WHAT BIT 3:** a texbuilding's front is at `x - sin(rot) * d / 2, z + cos(rot) * d / 2` (three-renderer.js `_hqArchDoorGrid`). sidewalk-pass.js had the sine the other way round, so on every building turned
+  90 or 270 it guarded the back wall and not the door; repaired there too.
+- A globe lamp has a foot, so the game's THE DOOR LANE leaves it out nearer than 0.85 m to a doorway's side; the tree beds' kerbs (`terrain.beds`) are kept clear of benches and pots.
 
 ## HYPERBOLEA, THE REBUILD (2026-12-25, thread "Rebuild Hyperbolea's visuals"; mondo picked "Build it all" on the plan; area brief item 17)
 **What changed.** The rounded pebble banks are real cliffs: red sandstone layers on the steppe and round the city, pale ones round the giant, black basalt columns on the Skull Crag, mossy banks in the jungle. The Overlook's stone kerb is a bone
