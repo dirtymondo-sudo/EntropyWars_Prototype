@@ -1963,3 +1963,24 @@ BY `docs/plans/door-hq-2/hwing.js` (edit the tool, `--write`), inside the H-WING
   `custom: false, pvp: true`, so hqArenaPvpPool deals it online / Quick Play; the shipped boards are laid at load (a `hqBattleMapsSync()`
   after the window export) so the server's headless boot read has it. map.js lists it without the CUSTOM tag. server.js MAP_POOL fallback row added.
 - Probe: playtest_maps.js custom_hwing_threshold (VS CPU TDM, 4v4, no errors).
+
+## THE DOOR HQ POLISH — added 2026-12-25 (mondo's pick: "Sign 2 + Flag 1, build it all")
+Area queue #15 (AREA_REBUILD_BRIEF.md section 6). DOOR HQ is handmade: no room or door moved, nothing he made was taken out except what he named
+(the Lobby's hanging Cube: "i actually dont want the cube at all") and code stand-ins that came back as real props. Rows marked `THE POLISH` in data.js.
+- **The sixties walls in the back rooms** (they still wore one yellow drywall and an unlit black ceiling): `wall 'panel60'` or `'teak60'`, `dado 'teak60'`,
+  `ceiling 'light60'` + `ceilTile 1.75`, `trim 'orange60'`, terrazzo / a tinted `carpet` floor. IT (glass machine room, help desk island), Lost + Found
+  (shelves to the ceiling, claims counter), Lockers (double row down the middle), Bathroom (screens), Lecture Hall (stage, twice the seats, book corners),
+  Cubicles (sofa circle), Barbershop. Your Office: only its racks' loads; scene F's desk corner (x under -1) is untouched.
+- **Lobby**: four round lounges, `mushroom_column` under the gallery, the lit map (`lobby_world_map`) over the tape machines. In the rotunda a prop's `r` is its
+  POLAR radius: `curved_sofa` / `shag_rug` take their own size from `arcR`.
+- **Clock Room / Records / Foyer / the Gantry**: the hourglass in its ring of seats; aisles of full shelves; the waiting circle (the healing ring at
+  -4.4, 2.2 stays clear); four glass laboratories, 3 x 3 squares, their outer face just inside the doors' clear squares (15.75 m).
+- **The Foyer sign** = teak slats at five depths in a chrome frame, his lockup cut out 8 cm thick (`door_logo_wall`); **the flag** = cream cloth, three sixties
+  bands (`HQ_FLAG_ART.door`). A `zone_flag_hall` row wants `face: 180` or the logo shows mirrored. mondo: no black or flat dark background behind the logo.
+- **The Ring**: `hqRingRoom` dresses every stretch of outer wall between two doors (pictures, chairs + table, lamps, plants), `ring_wall_lamp` by each door and down the
+  inner wall. Its carpet lies 12 mm up: the Stair to the Woods' floor runs in under the wall and showed through.
+- **Renderer**: `_hqRingMesh` = a ring of floor whose sheet runs round it at its real size (the gallery, the inlaid bands, the Ring's lines were smeared by planar UVs);
+  a round flight's `side: '<sheet>'`; `room_wall` ends wear the wall's own sheets; `metal_shelving` `bare: true` = an empty rack for rows of real things;
+  `square_cubicle` `color`; `chalkboard` is never instanced (three boards drew one slate).
+- **Two Meshy models** (`Assets/world/props/meshy/doorhq/`): `ring_wall_lamp` (the globe lit by its own emissive map), `lobby_world_map` (drawn from the public-domain Natural
+  Earth coastlines, then image-to-3d; emissive at half). Originals + scripts: project files `door-hq-polish/meshy/`.
