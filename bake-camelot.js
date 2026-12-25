@@ -25,17 +25,7 @@ const WALL = 'castle_wall';
    brackets, a crimson cloth with a gold border, cut to a swallowtail at the foot; on it Arthur's arms: the gold crown over the sword in
    the stone (the blade point down in a grey stone). 11-23: the cloth is the kingdom flag's arms now (THE CLOTH below). → parts in a frame where the cloth hangs in the x plane and faces +z * nz.
    (cx, y0, cz) = the middle of its foot, w x h its size. */
-function royalBanner(cx, y0, cz, w, h, nz) {
-    const P = [], r = v => Math.round(v * 1000) / 1000, GO = 0xd8b050, IRON = 0x2a2c30, top = h;
-    /* the rod, its finials, the two brackets back to the wall */
-    P.push({ s: 'box', p: [cx, r(y0 + top), cz], size: [r(w + 0.5), 0.09, 0.09], tint: IRON }); for (const s of [-1, 1]) { P.push({ s: 'box', p: [r(cx + s * (w / 2 + 0.3)), r(y0 + top - 0.04), cz], size: [0.17, 0.17, 0.17], tint: GO }); P.push({ s: 'box', p: [r(cx + s * w * 0.3), r(y0 + top + 0.02), r(cz - nz * 0.14)], size: [0.06, 0.06, 0.3], tint: IRON }); }
-    /* THE CLOTH (2026-11-23, mondo: "camelot still has those red banners that dont match the flag"): ONE sheet with the kingdom's own arms,
-       his pick on the Zone Flags mock-up (the sword behind the shield, crests/cam_sword_shield.png): blue, a gold border, the red shield with the
-       gold chevron, the swallowtail cut out of the picture. The renderer hangs it from the rod and lets it sway (three-renderer.js
-       _hqArchFlagsOut, 'mark:banner:<flag>' = a data.js ZONE_FLAGS flag; THE ZONE FLAGS). */
-    P.push({ s: 'box', p: [cx, r(y0), r(cz + nz * 0.02)], size: [r(w), r(h), 0.03], key: 'mark:banner:camelot', tint: 0xffffff, ds: true });
-    return P;
-}
+const { royalBanner, sheet, stoneRail } = require('./docs/areas/camelot/castle-kit.js')();
 /* ══ CAMELOT KINGDOM, PLAN 3 (2026-11-15, mondo: "the village is supposed to be inside the castle walls too. so castle in the middle. village.
    walls surrounding all that. moat surrounding all that. then woods surrounding all that", and "okay that looks better" on plan 3).
    8 x 8 plots of 12 x 12 squares (336 m). From the middle out: THE CASTLE (the build above, no moat of its own), THE VILLAGE all the way
@@ -97,46 +87,6 @@ parapets(Q.upper, T2, [Q.backStair[0], Q.backStair[2]], [Q.upperStair[0], Q.uppe
 const G_TALL = 'urban:GlassWindowTall1a', SLATE = 'urban:MetalRoofTiles1a', WOODD = 'wood';
 const STONE2 = 0xb8b0a4, STONE3 = 0xfff6e4, BLUE = 0x4a6cb8, BANNER = 0xb02c36, GOLD = 0xd8b050;   // the kit's own palette (sheet().tower); a district file names its own colours
 const ROT = { S: 0, W: 90, N: 180, E: 270 };
-function sheet() {
-    const P = [];
-    const add = (o, key, tint, x) => { if (key) o.key = key; if (tint != null) o.tint = tint; if (x) Object.assign(o, x); if (/GlassWindow/.test(key || '') && o.glow == null) o.glow = 0.35; if (key === WALL) { if (o.gain == null) o.gain = 2.55; if (o.uv == null) o.uv = 2.8; } if (key === SLATE && o.gain == null) o.gain = 1.5; P.push(o); return o; };
-    return { P,
-        box: (x, y, z, w, h, d, key, tint, o) => add({ s: 'box', p: [x, y, z], size: [w, h, d] }, key, tint, o),
-        cyl: (x, y, z, r, h, key, tint, o) => add({ s: 'cyl', p: [x, y, z], r, h }, key, tint, o),
-        /* a roof is drawn from outside only, so it gets its underside (2026-11-15, mondo: "gaps in the village buildings roofs": from the street
-           you looked up past the eaves, through the roof, at the sky): one timber sheet facing down, eave to eave */
-        roof: (form, x, y, z, w, h, d, key, tint, o) => { add({ s: 'box', p: [x, y, z], size: [w, 0.02, d], sides: false, top: false, under: true, roof: true, ry: (o && o.ry) || 0 }, WOODD, 0x4a3626);
-            return add({ s: 'roof', form, p: [x, y, z], size: [w, h, d], roof: true }, key, tint, o); },
-        /* the four walls w x d, h high, 5 cm proud, the doorway cut in the front (+z) at the texbuilding's own door place */
-        shell(w, h, d, key, tint, door) { const e = 0.05, W = w + 2 * e, D = d + 2 * e;
-            add({ s: 'box', p: [0, 0, 0], size: [W, h, D], top: false, faces: 'blr' }, key, tint);
-            add({ s: 'quad', p: [0, 0, D / 2], size: [W, h], ry: 0, hole: [door.lx, door.cw, 2.2] }, key, tint); },
-        /* battlements round a flat top: merlons 1.1 long every 2 m on the four edges */
-        crown(w, d, y, key, tint) { for (const s of [-1, 1]) { const nx = Math.floor(w / 2), nz = Math.floor(d / 2);
-            add({ s: 'box', p: [-w / 2 + 0.55, y, s * (d / 2 - 0.25)], size: [1.1, 1.0, 0.5], n: nx, step: [w / nx, 0, 0] }, key, tint);
-            add({ s: 'box', p: [s * (w / 2 - 0.25), y, -d / 2 + 0.55], size: [0.5, 1.0, 1.1], n: nz, step: [0, 0, d / nz] }, key, tint); } },
-        /* A LANCET WINDOW: a stone bay proud of the wall with a pointed opening, the lit glass behind it. n = the wall it is on: f b l r */
-        lancet(x, y, z, n, w, h, o) { o = o || {}; const ry = { f: 0, r: 270, b: 180, l: 90 }[n], ex = n === 'r' ? 1 : n === 'l' ? -1 : 0, ez = n === 'f' ? 1 : n === 'b' ? -1 : 0, fr = o.fr || 0.45, rise = o.rise || w * 0.8, W2 = w + 2 * fr, H = h + 0.35;
-            add({ s: 'box', p: [x + ex * 0.06, y + 0.1, z + ez * 0.06], size: ex ? [0.12, h - 0.1, w + 0.1] : [w + 0.1, h - 0.1, 0.12] }, G_TALL + '-Glow', o.tint != null ? o.tint : 0xffd98a, { glow: o.glow || 0.9, win: 'keep', uv: [w > 2 ? 1.75 : 1.2, 2.4] });
-            add({ s: 'archw', p: [x + ex * 0.2, y, z + ez * 0.2], size: [W2, H, 0.5], hole: [w, h - rise, 0], rise, seg: 6, ry, faces: 'f', rim: [0.18, 0.14], tintRim: STONE3 }, WALL, o.stone != null ? o.stone : STONE3);
-            add({ s: 'box', p: [x + ex * 0.36, y - 0.3, z + ez * 0.36], size: ex ? [0.85, 0.35, W2 + 0.3] : [W2 + 0.3, 0.35, 0.85] }, WALL, STONE2, { under: true });
-            if (w > 1.2) for (let i = 1; i < Math.round(w / 0.9); i++) { const t = -w / 2 + i * w / Math.round(w / 0.9); add({ s: 'box', p: [x + ex * 0.2 + (ez ? t : 0), y, z + ez * 0.2 + (ex ? t : 0)], size: [0.13, h - 0.25 - rise * Math.pow(Math.abs(2 * t / w), 2), 0.13] }, WALL, STONE3); } },
-        banner(x, y, z, w, h) { royalBanner(x, y, z, w, h, 1).forEach(p => P.push(p)); },
-        /* a round tower: the shaft from y0, lit slits round it, a corbelled gallery under the eaves, the blue cone, a gilt finial, the flag */
-        tower(x, z, r, y0, h, ch, tint) { const top = y0 + h;
-            add({ s: 'cyl', p: [x, y0, z], r, h, seg: 16 }, WALL, tint);
-            add({ s: 'cyl', p: [x, top - 1.8, z], r: r + 0.5, h: 1.8, seg: 16 }, WALL, STONE3);
-            add({ s: 'cyl', p: [x, top - 2.3, z], r: r + 0.25, h: 0.5, seg: 16 }, WALL, STONE2);
-            for (let y = y0 + 6; y < top - 5; y += 7) { add({ s: 'box', p: [x, y, z], size: [0.6, 2.4, 0.12], ring: { n: 4, r: r + 0.03, a0: 45 }, glow: 0.9, win: 'keep' }, G_TALL + '-Glow', 0xffd98a); add({ s: 'archw', p: [x, y - 0.2, z], size: [1.3, 3.0, 0.4], hole: [0.6, 2.0, 0], rise: 0.55, seg: 4, faces: 'f', ring: { n: 4, r: r + 0.05, a0: 45 } }, WALL, STONE3); }
-            for (let y = y0 + 9.5; y < top - 4; y += 10.5) add({ s: 'cyl', p: [x, y, z], r: r + 0.16, h: 0.4, seg: 16 }, WALL, STONE3);
-            add({ s: 'cyl', p: [x, y0, z], r: r + 0.35, h: 1.4, seg: 16, r2: r + 0.12 }, WALL, STONE2);
-            add({ s: 'box', p: [x, top - 3.0, z], size: [0.5, 0.75, 0.7], ring: { n: Math.round(r * 5), r: r + 0.2, a0: 0 } }, WALL, STONE2);
-            add({ s: 'cyl', p: [x, top - 0.3, z], r: r + 1.0, h: 0.3, seg: 16, roof: true }, WOODD, 0x4a3626);   // the eave's underside: the cone sits ON the tower (mondo: "roofs don't connect")
-            add({ s: 'cyl', p: [x, top, z], r: r + 1.0, h: ch, seg: 16, r2: 0, roof: true }, SLATE, BLUE);
-            add({ s: 'cyl', p: [x, top + ch - 0.5, z], r: 0.3, h: 1.3, seg: 8, r2: 0, roof: true }, null, GOLD);
-            add({ s: 'cyl', p: [x, top + ch, z], r: 0.09, h: 4.2, seg: 6, roof: true }, null, 0x403830);
-            add({ s: 'box', p: [x + 1.25, top + ch + 2.6, z], size: [2.5, 1.4, 0.06], ds: true, roof: true }, 'mark:flag:camelot', 0xffffff); } };   // the kingdom flag flies (THE ZONE FLAGS: the renderer waves it)
-}
 function texbDoor(w, door) { const L = Math.max(2, w) - 0.12, cols = Math.max(1, Math.round(L / 1.75)), cw = L / cols; let col = Math.floor((cols - 1) / 2); if (door >= 1) col = Math.min(cols - 1, Math.round(door) - 1); return { lx: -L / 2 + (col + 0.5) * cw, cw }; }
 /* a building on squares sx0..sx1 x sy0..sy1 (the OLD castle squares: kingdom squares less (24, 30)), its front on `side`; → its frame (to place furniture: at(lx, lz) = world [x, z]) */
 function building(id, sx0, sy0, sx1, sy1, side, h, o, parts) {
@@ -271,9 +221,6 @@ function townSide(id, horiz, fix, c0, c1, along, gi, out, front) {
               rail(c0[0] + (horiz ? 0 : ins), c0[1] + (horiz ? ins : 0), c1[0] + (horiz ? 0 : ins), c1[1] + (horiz ? ins : 0), TOPT); stoneRail(townArch, RAILS.pop(), 0, 0); } } }
 }
 /* a parapet row drawn in stone: the foot, the low wall, a merlon every 1.75 m (q = [x0, z0, x1, z1, y], ox / oz = the sheet's middle) */
-function stoneRail(a, q, ox, oz) { const dx = q[2] - q[0], dz = q[3] - q[1], len = r2(Math.hypot(dx, dz)), px = r2((q[0] + q[2]) / 2 - ox), pz = r2((q[1] + q[3]) / 2 - oz), ew = Math.abs(dx) > Math.abs(dz), n = Math.max(1, Math.round(len / 1.75)), st = len / n;
-    a.box(px, q[4], pz, ew ? len : 0.6, 1.1, ew ? 0.6 : len, WALL, 0xfaf0de);
-    a.box(ew ? r2(px - len / 2 + st / 2) : px, q[4] + 1.1, ew ? pz : r2(pz - len / 2 + st / 2), ew ? 0.95 : 0.6, 0.6, ew ? 0.6 : 0.95, WALL, STONE3, { n, step: ew ? [st, 0, 0] : [0, 0, st] }); }
 /* a tower's head: piers on the outer half and two on the walk's inner edge (the lane between them is the whole walk), the round room over them, the cone */
 function townHead(x, z, r, side) { const y = TOPT, DIR = { s: 180, n: 0, w: 270, e: 90 };
     const pier = (deg, rr) => { const t = deg * Math.PI / 180; townArch.box(r2(x + Math.sin(t) * rr), y, r2(z - Math.cos(t) * rr), 0.7, 2.6, 0.7, WALL, 0xf0e6d4); };
