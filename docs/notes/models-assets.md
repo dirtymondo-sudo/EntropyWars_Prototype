@@ -3317,3 +3317,8 @@ Placed by `docs/areas/afterlife/districts/B.js` + `S.js`. Raw models, concepts, 
 `python3 -I bake-dumb-models.py <raw models dir> <out dir>` seats and scales the nine Meshy models, thins them and writes eight `dumb_*` GLBs (R2 `Assets/world/props/meshy/dumb/`, catalogue group
 `Meshy props · The D.U.M.B.`). The detector is two Meshy pieces put together: a wheel each end and 16 chamber panels round a 21 m body. The vat's glass gets its own see-through material. Where they
 stand: areas-complexes.md "THE D.U.M.B. REBUILT".
+
+## THE DEEP'S SIX MODELS (2026-12-24, the Atlantis rebuild)
+Made through the Meshy API (concept picture, then image-to-3d), 144 credits in all. Files `Assets/world/props/meshy/deep/`, KTX2 copies in Assets/opt: `deep_statue` (25 m, the nameless king),
+`deep_whale_bones`, `deep_chimney` (the Trench's vent), `deep_reef_dome` + `deep_reef_shelf` (coral heads), `deep_station_pod`. Placed by `docs/areas/deep/open-floor.js`.
+The room prop `kelp` is the ocean pack's `SeaWeed.fbx`, nearly black: the tall kelp wears a row `tint: [6, 2.7, 2.2]` (a gain), the file is untouched.

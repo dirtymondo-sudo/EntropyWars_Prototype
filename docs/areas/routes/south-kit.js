@@ -70,6 +70,8 @@ function building(ctx, id, sx0, sy0, sx1, sy1, side, h, o) {
 const put = (ctx, B, key, lx, lz, o) => { const p = B.at(lx, lz), r = Object.assign({ key, x: p[0], z: p[1] }, o || {}); if (r.face != null) r.face = B.face(r.face); ctx.props.push(r); };
 /* a prop at a square's middle / at metres */
 const at = (ctx, key, sx, sy, o) => ctx.props.push(Object.assign({ key, x: ctx.r2(mx(ctx, sx)), z: ctx.r2(mz(ctx, sy)) }, o || {}));
+/* one of THE PLACES ON THE WAY (ow-places.js) set down by the hook itself, its middle on square (sx, sy): for a room its hook lays out whole (R11) */
+const place = (ctx, id, sx, sy, o) => { const OWP = require('../../../ow-places.js'), put1 = (key, x, y, q) => at(ctx, key, x + 0.5, y + 0.5, Object.assign({}, q, o)); OWP.lay(OWP.PLACES[id], sx, sy, { P: put1, at: (key, x, y, q) => at(ctx, key, x, y, Object.assign({}, q, o)) }); };
 /* ── THE ROADSIDE (2026-11-22, mondo on the raised Badlands Highway: "anything else you can think to add or polish? Telephone poles? Billboards from the city?
    Mile markers? Afterward This should be the standard for how the rest of the highways get built") ── */
 /* THE CITY'S BILLBOARDS: one of Disaster City's own adverts (docs/disaster-city/billboards.js ADS: the brand, its line, its colours, its typeface, its mark;
@@ -110,4 +112,4 @@ function mileMarker(ctx, sx, sy, n, o) {
                { s: 'quad', p: [0, 1.06, z], ry: f, size: [0.44, 0.52], key: 'txt:' + n + '|#ffffff|#0b5c3a|0.85||hwy', uv: 'fit', kind: 'wall', glow: 0.2 }); }
     ctx.feat(Object.assign({ k: 'arch', id: 'ow:' + ctx.ID.toLowerCase() + ':mile:' + (nMile++), x: mx(ctx, sx), z: mz(ctx, sy), rot: o.rot || 0, parts: P }, o.y != null ? { y: o.y } : null));   // `o.rot: 90` = beside an east to west road
 }
-module.exports = { U, STEEL, WD, WD2, FLR, PLAS, CONC, ROT, sq, mx, mz, gantry, billboard, cityBoard, poleLine, mileMarker, building, put, at };
+module.exports = { U, STEEL, WD, WD2, FLR, PLAS, CONC, ROT, sq, mx, mz, gantry, billboard, cityBoard, poleLine, mileMarker, building, put, at, place };

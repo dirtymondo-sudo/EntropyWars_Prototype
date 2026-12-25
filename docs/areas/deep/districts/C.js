@@ -20,8 +20,11 @@ exports.build = ctx => {
         /* the three great steps down to the Agora, the porch's whole width */
         a.box(0, -1.75, 7 + 1.8, 22, 0.6, 3.6, MB, PALE); a.box(0, -1.15, 7 + 1.2, 22, 0.6, 2.4, MB, PALE); a.box(0, -0.55, 7 + 0.6, 22, 0.55, 1.2, MB, PALE);
         /* the rotunda: a drum, a cornice, the dome, its lantern */
-        a.cyl(0, 0, -0.6, 6.1, 9, MB, TEAL, { seg: 28 }); a.cyl(0, 9, -0.6, 6.5, 0.7, MB, PALE, { seg: 28 });
-        a.dome(0, 9.7, -0.6, 6.1, 5.2, MB, SEAGREEN, { seg: 28, glow: 0.22 }); a.cyl(0, 14.7, -0.6, 0.9, 1.2, MB, PALE, { seg: 10 }); a.dome(0, 15.9, -0.6, 0.9, 0.9, null, 0xbff8f0, { glow: 1 });
+        /* (12-24) taller: a second drum of fourteen lit windows between buttresses, a ribbed dome with a lit eye: seen from the far end of the Long Road */
+        a.cyl(0, 0, -0.6, 6.1, 9, MB, TEAL, { seg: 28 }); a.cyl(0, 9, -0.6, 6.6, 0.7, MB, PALE, { seg: 28 }); a.cyl(0, 9.7, -0.6, 5.5, 4.6, null, 0x8ff4ff, { seg: 28, glow: 0.95 });
+        for (let i = 0; i < 14; i++) { const t = i * Math.PI / 7, X = Math.sin(t), Z = Math.cos(t); a.box(X * 5.7, 9.7, -0.6 + Z * 5.7, 1.15, 4.6, 1.0, MB, PALE, { ry: t * 180 / Math.PI }); }
+        a.cyl(0, 14.3, -0.6, 6.3, 0.8, MB, PALE, { seg: 28 }); a.dome(0, 15.1, -0.6, 5.9, 5.4, MB, SEAGREEN, { seg: 28, glow: 0.3 });
+        a.cyl(0, 20.2, -0.6, 1.5, 0.4, MB, PALE, { seg: 14 }); a.cyl(0, 20.6, -0.6, 1.0, 1.7, null, 0xcffcff, { seg: 14, glow: 1 }); a.dome(0, 22.3, -0.6, 1.4, 1.2, MB, SEAGREEN, { seg: 14 });
         /* the porch: eight columns, the beam, the pediment (its ridge runs front to back) */
         for (let i = 0; i < 8; i++) { if (i === 3 || i === 4) { /* the two middle columns stand wider: the door between them */ } a.column(-9.8 + i * 2.8, 0, 6.1, 8, 0.5, PALE); }
         for (let i = 0; i < 2; i++) for (const s of [-1, 1]) a.column(s * 9.8, 0, 3.3 - i * 2.8, 8, 0.5, PALE);

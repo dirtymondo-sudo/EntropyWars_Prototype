@@ -25,7 +25,12 @@ module.exports = {
         1: { id: 'ug_cavern_west', room: 'site_prebuilt_hollow_earth_ug_cavern', label: 'THE CAVERN', sub: 'THE CAVERN · THE PASSAGE EAST, AND DOWN', desc: 'The air comes up warm from the east.' },
         2: { link: 'well_skinwalker', end: 'b', face: 180 },
     },
-    mood: { light: 0xffb070, ambient: 0.14, hero: false },
+    mood: { light: 0xe0d6c8, ambient: 0.45, hero: false },
+    /* THE DUG CAVE (12-24, mondo "Yes, build all of it": every stretch its own look; notes areas-complexes.md "THE DUG CAVES") */
+    cave: 'west',
+    theme(ctx, x, y) {
+        return { '0,0': 'basaltcold', '1,0': 'crystal', '2,0': 'slate', '3,0': 'ice', '0,1': 'well', '1,1': 'red', '2,1': 'slate', '3,1': 'flow', '0,2': 'grotto', '1,2': 'mine', '2,2': 'slate', '3,2': 'flow' }[Math.floor(x / 12) + ',' + Math.floor(y / 12)];
+    },
     vault: 1.75,
     pal: ['hz_stone_02', 'hz_stone_10', 'hz_stone_06'],   // dark cracked stone, rough red-brown rock, mineral stone (the horror pack's; the Long Tunnel's + the Cavern's)
     paint(ch, x, y, ctx) {

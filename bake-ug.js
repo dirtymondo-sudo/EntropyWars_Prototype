@@ -27,7 +27,7 @@
    Notes: docs/notes/areas-complexes.md "THE UNDERGROUND, ONE DISTRICT A ROOM". */
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
-const REPO = __dirname, DRY = process.argv.includes('--dry-run'), CHECK = process.argv.includes('--check');
+const REPO = __dirname, CELLS = process.argv.includes('--cells'), DRY = CELLS || process.argv.includes('--dry-run'), CHECK = process.argv.includes('--check');
 const DP = require('./docs/plans/world-polish/draw-plan.js');
 
 /* ── THE DISTRICTS this tool writes (one row a room; a thread adds its own) ── */
@@ -43,7 +43,7 @@ const ROOMS = {
 const KEY = process.argv.slice(2).find(a => !a.startsWith('--'));
 if (!KEY || !ROOMS[KEY]) { console.log('usage: node bake-ug.js <' + Object.keys(ROOMS).join('|') + '> [--dry-run|--check]'); process.exit(1); }
 const RM = ROOMS[KEY], plan = require(path.join(REPO, RM.plan)), DES = require(path.join(REPO, RM.design));
-const C = 3.5, LEVEL = 1.75;
+const C = 3.5, LEVEL = 1.75, CAVE = DES.room && DES.room.cave;   // `cave`: the rock is one drawn model (docs/areas/cavern/cave-shell.js: --cells, bake-caves.py, then this tool)
 const r2 = v => Math.round(v * 100) / 100;
 const J = v => JSON.stringify(v).replace(/"([a-zA-Z_][a-zA-Z0-9_]*)":/g, '$1:').replace(/'/g, "\\'").replace(/"/g, "'");
 
@@ -70,7 +70,8 @@ const SUMP_BED = 1.2, SUMP_TOP = 0.3, RIM = new Map();
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { if (!isW(x, y) || RIM.has(x + ',' + y)) continue; const comp = [[x, y]], seen = new Set([x + ',' + y]); let lo = Infinity;
       for (let i = 0; i < comp.length; i++) { const [a, b] = comp[i]; for (const [dx, dy] of D4) { const X = a + dx, Y = b + dy; if (dry(X, Y)) lo = Math.min(lo, (LV[Y][X] - BASE) * LEVEL); else if (isW(X, Y) && LV[Y][X] === LV[b][a] && !seen.has(X + ',' + Y)) { seen.add(X + ',' + Y); comp.push([X, Y]); } } }
       comp.forEach(([a, b]) => RIM.set(a + ',' + b, r2(isFinite(lo) ? lo : (LV[b][a] - BASE) * LEVEL))); } }
-const hOf = (x, y) => isW(x, y) ? r2(RIM.get(x + ',' + y) - SUMP_BED) : r2((LV[y][x] - BASE) * LEVEL);   // the floor of a square, in metres
+const bedOf = (x, y) => r2(RIM.get(x + ',' + y) - SUMP_BED - 0.4);   // (a dug cave: its water carves its own soft shore out of a flat square, bedOf = the drawn bed)
+const hOf = (x, y) => isW(x, y) ? r2(RIM.get(x + ',' + y) - (CAVE ? 0 : SUMP_BED)) : r2((LV[y][x] - BASE) * LEVEL);   // the floor of a square, in metres
 /* THE SHEETS: a design file names every surface (`room.tex`); the defaults are the old cave keys (they wear the CALM look: a district should name horror / urban sheets, mondo 11-20) */
 const TX = Object.assign({ floor: 'cave_floor', wall: 'cave_wall', dado: 'rocks_dark_fantasy', trim: 'rock_wall_2', ceiling: 'cave_wall', cliff: 'rocks_5', path: 'dirt_2', genWall: 'cave_wall', roof: 'cave_wall', stalactite: 'cave_wall' }, (DES.room && DES.room.tex) || {});
 const CEIL = (DES.room && DES.room.ceil) || 3, CEIL_CH = (DES.room && DES.room.ceilChamber) || 6;   // in levels over the floor
@@ -85,7 +86,7 @@ const FILL = new Float64Array(W * H).fill(NaN);
 { const q = []; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (open(x, y)) { FILL[y * W + x] = hOf(x, y); q.push([x, y]); }
   for (let i = 0; i < q.length; i++) { const [x, y] = q[i]; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = x + dx, Y = y + dy; if (!inG(X, Y) || !isNaN(FILL[Y * W + X])) continue; FILL[Y * W + X] = FILL[y * W + x]; q.push([X, Y]); } } }
 const slope = Buffer.alloc(W * H * 8);
-for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const o = (y * W + x) * 8, h = FILL[y * W + x]; for (let k = 0; k < 4; k++) slope.writeInt16LE(Math.round(h * 100), o + k * 2); }
+for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const o = (y * W + x) * 8, h = CAVE && !open(x, y) ? 100 : FILL[y * W + x];   /* (a dug cave: the rock stands far over every floor, unseen: a wall to the walker, the people and the trap check) */ for (let k = 0; k < 4; k++) slope.writeInt16LE(Math.round(h * 100), o + k * 2); }
 
 /* ── the features the tool owns ── */
 const FEAT = [], props = [], npc = [], counters = [], taken = new Set(), errs = [], decals = [];
@@ -96,7 +97,7 @@ const feat = o => { FEAT.push(o); return o; };
    sump's bed: stepped onto off the brim's corner, never left again (the traps of Hollow Earth and the Cavern). A sump is its own `space` row,
    pulled SUMP_IN back from every side that is rock: the rock stands out over the bed, straight up out of the water. The dry squares first. */
 const SUMP_IN = 0.6;
-{ const used = new Uint8Array(W * H);
+if (!CAVE) { const used = new Uint8Array(W * H);
   for (const is of [dry, isW]) for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { if (!is(x, y) || used[y * W + x]) continue;
       let w = 1; while (x + w < W && !used[y * W + x + w] && is(x + w, y)) w++;
       let h = 1; rows: while (y + h < H) { for (let i = 0; i < w; i++) if (used[(y + h) * W + x + i] || !is(x + i, y + h)) break rows; h++; }
@@ -115,8 +116,8 @@ const LADDERS = [];
     const face = dy < 0 ? 0 : dy > 0 ? 180 : dx > 0 ? 90 : 270;          // heading toward the high side (the face the ladder leans on)
     /* 1.05 m out from the line: the ground between two squares slopes over one mesh step (0.875 m) plus its blend, so a ladder nearer the line
        stands half inside the face (2026-11-20: a rope ladder 0.3 m out showed only its top third); its head search still finds the lip */
-    const x = r2(lineX - dx * 1.05), z = r2(lineZ - dy * 1.05);
-    feat({ k: 'climb', id: 'ug:' + KEY + ':ladder' + i, x, z, face, look: (DES.room && DES.room.ladderLook) || 'ladder', y0: hOf(lo[0], lo[1]), y1: hOf(hi[0], hi[1]) });
+    const off = CAVE && !DES.room.ladderLook ? 0.2 : 1.05, x = r2(lineX - dx * off), z = r2(lineZ - dy * off);   // (a dug cave's faces stand sheer on the line: the head must be over it)
+    feat({ k: 'climb', id: 'ug:' + KEY + ':ladder' + i, x, z, face, look: (DES.room && DES.room.ladderLook) || 'ladder', y0: hOf(lo[0], lo[1]), y1: hOf(hi[0], hi[1]), ...(CAVE ? { head: r2(off + 0.7) } : {}) });
     LADDERS.push({ hi, lo, levels: Math.abs(la - lb) }); taken.add(lo[0] + ',' + lo[1]); taken.add(hi[0] + ',' + hi[1]); });
 
 /* THE FALLS: a `drop` branch whose words say WATERFALL */
@@ -134,7 +135,8 @@ const FALLS = [];
 
 /* THE SUMPS: each run of `w` squares, black water at its plan level (a dead end you swim) */
 { const used = new Uint8Array(W * H);
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { if (!isW(x, y) || used[y * W + x]) continue;
+  if (CAVE) require('./docs/areas/cavern/cave-shell.js').pools({ W, H, C, gx, gz, open, wet: isW, level: (x, y) => LV[y][x], rim: (x, y) => RIM.get(x + ',' + y), kind: (x, y) => DES.room.sumpAt && DES.room.sumpAt(x, y) }).forEach(f => FEAT.push(f));
+  if (!CAVE) for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { if (!isW(x, y) || used[y * W + x]) continue;
       let w = 1; while (isW(x + w, y) && !used[y * W + x + w] && LV[y][x + w] === LV[y][x]) w++;
       let h = 1; rows: while (y + h < H) { for (let i = 0; i < w; i++) if (!isW(x + i, y + h) || used[(y + h) * W + x + i] || LV[y + h][x + i] !== LV[y][x]) break rows; h++; }
       for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) used[(y + j) * W + x + i] = 1;
@@ -142,13 +144,13 @@ const FALLS = [];
       /* the stream's round ends reach past its run: lay it along the axis whose ends are rock (never into the floor beside the sump) */
       let endsX = 0, endsY = 0; for (let j = 0; j < h; j++) { if (dry(x - 1, y + j)) endsX++; if (dry(x + w, y + j)) endsX++; } for (let i = 0; i < w; i++) { if (dry(x + i, y - 1)) endsY++; if (dry(x + i, y + h)) endsY++; }
       const horiz = endsX === endsY ? w >= h : endsX < endsY;
-      FEAT.push({ k: 'stream', key: (DES.room && DES.room.sumpKey) || 'deep_water', pts: horiz ? [[gx(x), r2(gz(y) + h * C / 2)], [gx(x + w), r2(gz(y) + h * C / 2)]] : [[r2(gx(x) + w * C / 2), gz(y)], [r2(gx(x) + w * C / 2), gz(y + h)]], w: (horiz ? h : w) * C, y: top, depth: r2(SUMP_BED - SUMP_TOP), bank: 0 }); } }
+      FEAT.push({ k: 'stream', key: (DES.room && DES.room.sumpAt && DES.room.sumpAt(x, y)) || (DES.room && DES.room.sumpKey) || 'deep_water', pts: horiz ? [[gx(x), r2(gz(y) + h * C / 2)], [gx(x + w), r2(gz(y) + h * C / 2)]] : [[r2(gx(x) + w * C / 2), gz(y)], [r2(gx(x) + w * C / 2), gz(y + h)]], w: (horiz ? h : w) * C, y: top, depth: r2(SUMP_BED - SUMP_TOP), bank: 0 }); } }
 
 /* THE ROOF: each open square's ceiling (levels): CEIL over the highest open square within two squares (a chamber: CEIL_CH over its floor,
    and over the floors it looks down into); one rock block a run of equal ceilings, from the ceiling up to the crust; stalactites */
 const CEILV = new Float64Array(W * H).fill(NaN);
 for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { if (!open(x, y)) continue; let top = LV[y][x];
-    const ch = chamberAt.has(x + ',' + y), R = ch ? 1 : 2;
+    const ch = chamberAt.has(x + ',' + y), R = ch || (CAVE && isW(x, y)) ? 1 : 2;
     for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) if (open(x + dx, y + dy)) top = Math.max(top, LV[y + dy][x + dx]);
     CEILV[y * W + x] = top + (ch ? CEIL_CH : CEIL); }
 /* a chamber's roof is one height: its own highest */
@@ -157,7 +159,7 @@ for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { if (!open(x, y)) conti
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (open(x, y)) CEILV[y * W + x] = m + bonus; });
 const rnd = (s => () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; })(0x5eed ^ KEY.length * 7919);
 const ROCK = [0xb8b2a8, 0xa49e94, 0xc4beb4, 0x989288];
-if (!(DES.room && DES.room.roof === false)) { const used = new Uint8Array(W * H), parts = [];   /* `room.roof: false` = open to the crust (Hollow Earth's sky) */
+if (!CAVE && !(DES.room && DES.room.roof === false)) { const used = new Uint8Array(W * H), parts = [];   /* `room.roof: false` = open to the crust (Hollow Earth's sky) */
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { if (!open(x, y) || used[y * W + x]) continue; const c = CEILV[y * W + x];
       let w = 1; while (x + w < W && !used[y * W + x + w] && open(x + w, y) && CEILV[y * W + x + w] === c) w++;
       let h = 1; rows: while (y + h < H) { for (let i = 0; i < w; i++) if (used[(y + h) * W + x + i] || !open(x + i, y + h) || CEILV[(y + h) * W + x + i] !== c) break rows; h++; }
@@ -179,8 +181,11 @@ D = require('./load-data.js').loadGameData(); CAT = vm.runInContext('DOOR_HQ.cat
 const spot = (x, y, what, shared) => { if (!inG(x, y)) { errs.push(what + ' off the map at ' + x + ',' + y); return false; } if (!dry(x, y)) { errs.push(what + ' stands in the rock or the water at ' + x + ',' + y); return false; }
     if (!shared) { if (taken.has(x + ',' + y)) errs.push(what + ': square ' + x + ',' + y + ' is taken'); taken.add(x + ',' + y); } return true; };
 const drnd = (s => () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; })(0xc0ffee ^ KEY.charCodeAt(0));
+const filled = new Set(), EXTRAS = [];   // THE DUG CAVES: squares a dripstone fills, the set pieces bake-caves.py draws
 const ctx = {
-    KEY, C, N, W, H, LEVEL, BASE, plan, B, r2, gx, gz, gcx, gcz, rnd: drnd, taken, feat, props, npc, counters, decals, LADDERS, FALLS, chamberAt, CAT, D,
+    KEY, extras: EXTRAS, filled,
+    /* a square the model fills: off the walk and out of a fight */
+    fill: (x, y) => { if (spot(x, y, 'dripstone')) filled.add(x + ',' + y); }, C, N, W, H, LEVEL, BASE, plan, B, r2, gx, gz, gcx, gcz, rnd: drnd, taken, feat, props, npc, counters, decals, LADDERS, FALLS, chamberAt, CAT, D,
     lv: (x, y) => LV[y][x], h: hOf, open: dry, wet: isW, tile: (x, y) => T[y][x], plotOf, ceil: (x, y) => r2((CEILV[y * W + x] - BASE) * LEVEL),
     free: (x, y) => dry(x, y) && !taken.has(x + ',' + y),
     /* a blocker on a square's middle; decor off it (shared: several on one square); a person */
@@ -200,7 +205,7 @@ const ctx = {
 if (errs.length) throw new Error('misplaced:\n  ' + errs.join('\n  '));
 /* THE WALK CHECK (2026-11-20): with every blocker the design stood (P, npc), every open square the plan reaches on foot is still reached
    (a step up of more than a ledge is refused, a drop is walked, a ladder is both ways): a stalagmite or a tent never cuts a passage */
-{ const blk = new Set(); props.forEach(p => { if (p.noBlock) return; blk.add(Math.floor((p.x + HX) / C) + ',' + Math.floor((p.z + HZ) / C)); });
+{ const blk = new Set(filled); props.forEach(p => { if (p.noBlock) return; blk.add(Math.floor((p.x + HX) / C) + ',' + Math.floor((p.z + HZ) / C)); });
   const LAD = {}; (plan.stairs || []).forEach(([a, b]) => { (LAD[a + ''] = LAD[a + ''] || []).push(b); (LAD[b + ''] = LAD[b + ''] || []).push(a); });
   const reach = useBlk => { const st = (DES.room && DES.room.spawn) || plan.start, seen = new Set([st + '']), q = [st];
       for (let i = 0; i < q.length; i++) { const [x, y] = q[i]; const nb = [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]].concat(LAD[[x, y] + ''] || []);
@@ -211,6 +216,15 @@ if (errs.length) throw new Error('misplaced:\n  ' + errs.join('\n  '));
   console.log('THE WALK CHECK: ' + all.size + ' squares reached, ' + blk.size + ' blocker squares, nothing cut off'); }
 require('./docs/interiors/candles.js').dress(props, CAT, {});   // THE CANDLE PASS (11-30)
 props.forEach(p => { if (!CAT[p.key]) throw new Error('not in the catalogue: ' + p.key); });
+
+/* ── THE DUG CAVE: the model in place of the walls and the roof ── */
+let SHELL = null;
+if (CAVE) { const wide = (x, y) => { const f = (plan.flats || []).find(q => x >= q.rect[0] && x <= q.rect[2] && y >= q.rect[1] && y <= q.rect[3]); return f ? r2(Math.min(f.rect[2] - f.rect[0], f.rect[3] - f.rect[1]) * 0.5 * C) : C; };
+    SHELL = require('./docs/areas/cavern/cave-shell.js')({ key: KEY, W, H, C, gx, gz, open, wet: (x, y) => isW(x, y) && ((DES.room.sumpAt && DES.room.sumpAt(x, y)) === 'lava' ? 'lava' : 'water'), blocked: (x, y) => filled.has(x + ',' + y),
+        floor: (x, y) => isW(x, y) ? bedOf(x, y) : hOf(x, y), ceil: (x, y) => (CEILV[y * W + x] - BASE) * LEVEL, high: (x, y) => { const ch = chamberAt.get(x + ',' + y); return ch == null ? CEIL * LEVEL : (CEILV[y * W + x] - BASE) * LEVEL - hOf(x, y); }, wide, theme: (x, y) => DES.theme(ctx, x, y),
+        props, extras: EXTRAS, climbs: FEAT.filter(f => f.k === 'climb').map(f => [f.x, f.z]), sh: SH, bands: CAVE.bands, sky: CAVE.sky, ownFloor: CAVE.ownFloor, doors: (plan.doors || []).map(d => [d[0], d[1]]).concat((DES.extraDoors || []).filter(e => !e.well).map(e => e.at)) });
+    if (CELLS) { SHELL.cells(); process.exit(0); }
+    SHELL.rows().forEach(p => props.push(p)); SHELL.springs().forEach(feat); }
 
 /* ── THE DOORS ── */
 const LINKS = vm.runInContext('DOOR_HQ.links', D), doors = [], WANT = [];
@@ -275,10 +289,11 @@ Lr.push('            terrain: {');
 Lr.push('                res: 0.875, floor: ' + J(TX.floor) + ', cliff: ' + J(TX.cliff) + ', path: ' + J(TX.path) + ", stairs: 'wood',");
 Lr.push('                noise: { amp: 0, scale: 5 }, crag: false, stalactites: false,');
 Lr.push('                /* THE GROUND: every square flat at its plan level (four corners a square, cm); a ledge is a real drop */');
-Lr.push('                slope: { cells: { res: ' + C + ', x0: ' + gx(0) + ', z0: ' + gz(0) + ', nx: ' + W + ', nz: ' + H + ", d: '" + slope.toString('base64') + "' } },");
+if (CAVE) Lr.push('                backdrop: false, outer: false, fieldOut: ' + SHELL.fieldOut() + ',');
+Lr.push('                slope: { cells: { res: ' + C + (CAVE ? ", sheer: true, low: '" + SHELL.low() + "'" : '') + ', x0: ' + gx(0) + ', z0: ' + gz(0) + ', nx: ' + W + ', nz: ' + H + ", d: '" + slope.toString('base64') + "' } },");
 Lr.push('                paint: { pal: ' + J(PAL) + ", t: 'u8', res: " + C + ', x0: ' + gcx(0) + ', z0: ' + gcz(0) + ', nx: ' + W + ', nz: ' + H + ", d: '" + Buffer.from(paint).toString('base64') + "' },");
-Lr.push('                /* every square that is not a `space` is the rock, up to the crust */');
-Lr.push('                gen: ' + J((DES.room && DES.room.gen) || { kind: 'plan', look: 'walls', wallKey: TX.genWall, rim: 0, forceGrow: -0.3 }) + ',');   // `room.gen`: a design's own wall (a jungle of trees in Hollow Earth)
+if (!CAVE) Lr.push('                /* every square that is not a `space` is the rock, up to the crust */');
+if (!CAVE) Lr.push('                gen: ' + J((DES.room && DES.room.gen) || { kind: 'plan', look: 'walls', wallKey: TX.genWall, rim: 0, forceGrow: -0.3 }) + ',');   // `room.gen`: a design's own wall (a jungle of trees in Hollow Earth)
 Lr.push('                features: [');
 FEAT.forEach(f => Lr.push('                    ' + J(f) + ','));
 Lr.push('                ],');

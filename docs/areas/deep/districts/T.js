@@ -13,7 +13,7 @@ exports.dress = ctx => {
     /* THE VENTS (P07-01): the smokers on their mound */
     P('sea_vent', 90, 18); P('sea_vent', 88, 17); P('sea_vent', 91, 20); P('sea_vent', 92, 16); P('sea_vent', 89, 20);
     /* THE BONES (P06-04): the great skeleton on the floor, skulls */
-    P('dinosaur_skeleton', 81, 54, { face: 70 }); dec('skull_pile', 83, 51); dec('skull_pile', 79, 56); dec('psx_fish_skeleton_mp_1', 82, 57);
+    /* (12-24: the dinosaur stand-in is a real whale now, open-floor.js) */ dec('skull_pile', 83, 51); dec('skull_pile', 79, 56); dec('psx_fish_skeleton_mp_1', 82, 57);
     /* THE BOTTOM (P07-02) + THE DARK: the kraken's black tendrils, crystals in the rock */
     [[90, 27], [92, 30], [89, 32], [93, 33]].forEach(q => P('goo_tendril', q[0], q[1], { h: 4.5 }));
     P('crystal_cluster', 87, 4); P('crystal_cluster', 92, 44); P('crystal_cluster', 81, 26);
