@@ -91727,7 +91727,7 @@ const ThreeRenderer = (function () {
             var lgeo = new THREE.BufferGeometry(), lseg;
             if (PL) {
                 /* THE ROPES AS ROPES: three-sided cords, not card lines (Firefox WebGPU drew a line that runs past the camera as a big dark shard) */
-                var rpP = [], rpI = [], rA = new THREE.Vector3(), rB = new THREE.Vector3(), rD = new THREE.Vector3(), rU = new THREE.Vector3(), rV = new THREE.Vector3(), rR = 0.03 * U;
+                var rpP = [], rpI = [], rA = new THREE.Vector3(), rB = new THREE.Vector3(), rD = new THREE.Vector3(), rU = new THREE.Vector3(), rV = new THREE.Vector3(), rR = 0.016 * U;
                 for (var li = 0; li < lines.length; li += 6) {
                     rA.fromArray(lines, li); rB.fromArray(lines, li + 3); rD.subVectors(rB, rA); if (rD.lengthSq() < 1e-6) continue; rD.normalize();
                     rU.set(Math.abs(rD.y) > 0.9 ? 1 : 0, Math.abs(rD.y) > 0.9 ? 0 : 1, 0).cross(rD).normalize(); rV.crossVectors(rD, rU);
