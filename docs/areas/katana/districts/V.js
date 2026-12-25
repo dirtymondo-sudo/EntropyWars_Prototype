@@ -17,10 +17,13 @@ module.exports = {
             ctx.feat({ k: 'pool', x: ctx.gx(q[0]), z: ctx.gz(q[1]), r: q[2], y: -0.1, depth: 0.3, key: 'lava' }); const r = Math.ceil(q[2] / 3.5); for (let y = Math.floor(q[1]) - r; y <= Math.floor(q[1]) + r; y++) for (let x = Math.floor(q[0]) - r; x <= Math.floor(q[0]) + r; x++) ctx.take(x, y); });
         /* black rocks and burnt snags over the cone's lower slopes; nothing on the ways */
         let rocks = 0;
+        /* (12-25: the boulders stood on the slope's middle height, so the downhill side hung in the air, and they were pale grey on black ground. Each is sunk by
+           the ground's own fall under it (`sunk` = a height from the room's floor) and wears the dark tint. Same boulders, same squares.) */
+        const DARK_ROCK = [0.42, 0.39, 0.4], bed = (x, y, r) => { const hs = [ctx.hAt(x, y), ctx.hAt(x - 1, y), ctx.hAt(x + 1, y), ctx.hAt(x, y - 1), ctx.hAt(x, y + 1)]; return ctx.r2(hs[0] - Math.min(1.6, 0.15 + r * Math.hypot(hs[2] - hs[1], hs[4] - hs[3]) / 7)); };
         for (let y = 0; y <= 35; y++) for (let x = 24; x <= 59; x++) { const v = rnd(); if (v > 0.07 || !soft(x, y)) continue; const d = Math.hypot(x - 41.5, y - 17.5); if (d < 5) continue; ctx.take(x, y);
-            ctx.props.push(v < 0.045 ? { key: ['psxg_rock_1', 'psxg_rock_2', 'psxg_rock_3', 'psxg_rock_4'][Math.floor(rnd() * 4)], x: ctx.mx(x), z: ctx.mz(y), face: Math.round(rnd() * 360), h: ctx.r2(1.2 + rnd() * 1.8) } : { key: 'burnt_tree', x: ctx.mx(x), z: ctx.mz(y), face: Math.round(rnd() * 360) }); rocks++; }
+            ctx.props.push(v < 0.045 ? (q => Object.assign(q, { y: bed(x, y, q.h * 0.75), sunk: true, tint: DARK_ROCK }))({ key: ['psxg_rock_1', 'psxg_rock_2', 'psxg_rock_3', 'psxg_rock_4'][Math.floor(rnd() * 4)], x: ctx.mx(x), z: ctx.mz(y), face: Math.round(rnd() * 360), h: ctx.r2(1.2 + rnd() * 1.8) }) : { key: 'burnt_tree', x: ctx.mx(x), z: ctx.mz(y), face: Math.round(rnd() * 360) }); rocks++; }
         /* the rim's gate: where the Mountain Road ends, a red gate looks down the island to the bay (drawn, like the others) */
-        ctx.at('kt_torii_gate', 39.5, 15.4, { h: 5.0, face: 0 });
+        ctx.at('kt_torii_gate', 39.8, 14.5, { h: 5.0, face: 0, y: -0.45 });   // (12-25: on the level of the rim; at 39.5,15.4 one foot hung over the crater and one was buried)
         if (soft(38, 13)) { ctx.take(38, 13); ctx.props.push({ key: 'kt_stone_lantern', x: ctx.mx(38), z: ctx.mz(13) }); } if (soft(41, 13)) { ctx.take(41, 13); ctx.props.push({ key: 'kt_stone_lantern', x: ctx.mx(41), z: ctx.mz(13) }); }
         /* the Black Cape: a watch fire and a cairn at the island's north point */
         if (soft(31, 3)) { ctx.take(31, 3); ctx.props.push({ key: 'campfire', x: ctx.mx(31), z: ctx.mz(3) }); } if (soft(29, 4)) { ctx.take(29, 4); ctx.props.push({ key: 'cairn', x: ctx.mx(29), z: ctx.mz(4) }); }

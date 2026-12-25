@@ -175,7 +175,10 @@ run('furnish');
 /* ── THE CIRCUS · WESTERN TOWN · AREA 51 · GIZA: each district's open ground is its file's `ground` hook ── */
 run('ground');
 
-
+/* HUNG ONCE (THE PLACEMENT PASS, 2026-12-25): a catalogue wall piece brings its own hanging height (`mount`), and the game ADDS a row's `y` to it. The
+   district files write `y` as the height itself, so 34 clocks, exit signs, boards and extinguishers hung at twice their height, some through the
+   roof. From 1 m up a wall piece's `y` is its mount (bake-desert-insides.js R.dec has always done this). */
+{ const CATW = vm.runInContext('DOOR_HQ.catalogue', D); let n = 0; props.forEach(p => { const c = CATW[p.key]; if (c && c.wall && c.mount && p.mount == null && p.y >= 1) { p.mount = p.y; delete p.y; n++; } }); console.log('hung once: ' + n + ' wall pieces'); }
 run('pieces');   // (Western Town's Meshy pieces: hitching rails, covered wagons, the water tower)
 /* scattered off the grid: stones, skulls, the odd bone pile (nothing on a road) */
 /* (2026-11-16, the Area 51 thread, noted on the board: `off` = Area 51's paved ground (the apron, Runway 33, the hangar's apron; room metres). A
@@ -331,29 +334,29 @@ const STAND = [
       parti: 'A circus pitched on the open sand, nine plots: the ticket booth, the Big Top, the wheel, the midway, the fence round all of it, and the road in from the Highway.',
       seams: [
         { side: 'E', at: [9, 23.04], room: 'site_ow_dh4', open: 16, label: 'THE DESERT HIGHWAY · EAST', sub: 'EXIT 2 · EAST TO GIZA', sign: 'GIZA', signSide: -1, road: { sheet: 1, lanes: [23, 24], lines: true, move: [['park_bench', 47.25, 19.25, 47.25, 15.75]] }, desc: 'The highway runs east out of the circus lot, then south across the sand to the pyramids.' },
-        { side: 'W', at: [6, 23.04], room: 'site_ow_dh1', open: 16, label: 'THE DESERT HIGHWAY · WEST', sub: 'EXIT 2 · WEST TO WESTERN TOWN', sign: 'WESTERN TOWN', road: { sheet: 1, lanes: [24, 25], lines: true }, desc: 'The highway runs west past a lone door and a bus stop to the western town.' },
-        { side: 'N', at: [6.96, 21], room: 'site_ow_r9', open: 16, label: 'THE BADLANDS HIGHWAY', sub: 'NORTH TO DISASTER CITY', sign: 'DISASTER CITY', signSide: -1, signIn: 3, road: { sheet: 1, lanes: [11, 12], lines: true, move: [['outhouse', -15.75, -61.25, -12.25, -61.25], ['outhouse', -19.25, -61.25, -15.75, -61.25], ['privacy_screen', -19.25, -50.75, -15.75, -50.75], ['costume_rack', -15.75, -47.25, -12.25, -50.75], ['makeup_vanity', -19.25, -47.25, -15.75, -47.25], ['psx_wooden_crate_2', -22.78, -46.7, -27.6, -45.9]] }, desc: 'The highway runs north through the badlands, past the last gas and a motel, to the city.' } ] },
+        { side: 'W', at: [6, 23.04], room: 'site_ow_dh1', open: 16, label: 'THE DESERT HIGHWAY · WEST', sub: 'EXIT 2 · WEST TO WESTERN TOWN', sign: 'WESTERN TOWN', signSide: -1, road: { sheet: 1, lanes: [24, 25], lines: true }, desc: 'The highway runs west past a lone door and a bus stop to the western town.' },
+        { side: 'N', at: [6.96, 21], room: 'site_ow_r9', open: 16, label: 'THE BADLANDS HIGHWAY', sub: 'NORTH TO DISASTER CITY', sign: 'DISASTER CITY', signSide: -1, signIn: 4, road: { sheet: 1, lanes: [11, 12], lines: true, move: [['outhouse', -15.75, -61.25, -12.25, -61.25], ['outhouse', -19.25, -61.25, -15.75, -61.25], ['privacy_screen', -19.25, -50.75, -15.75, -50.75], ['costume_rack', -15.75, -47.25, -12.25, -50.75], ['makeup_vanity', -19.25, -47.25, -15.75, -47.25], ['psx_wooden_crate_2', -22.78, -46.7, -27.6, -45.9]] }, desc: 'The highway runs north through the badlands, past the last gas and a motel, to the city.' } ] },
     { id: R_TOWN, part: 'ow_town', letter: 'W', label: 'WESTERN TOWN', sub: 'THE DESERT · MAIN STREET · 16 PLOTS', lines: [],
       parti: 'A western town of sixteen plots: Main Street, the saloon, the bank, the jail, the church on its rise, Boot Hill, the mine in the rock, the corral and the wagon camp.',
       seams: [
-        { side: 'N', at: [-1.25, 26], room: 'site_ow_dh1', open: 16, label: 'THE DESERT HIGHWAY · NORTH', sub: 'EXIT 3 · EAST TO THE CIRCUS', sign: 'THE CIRCUS', signIn: 3, road: { sheet: 2, lanes: [32, 33], rects: [[31, 0, 34, 1]], move: [['cow', 33.25, -71.75, 36.75, -71.75]] }, desc: 'Main Street turns to asphalt at the town line: the highway north, then east to the circus.' },
+        { side: 'N', at: [-1.25, 26], room: 'site_ow_dh1', open: 16, label: 'THE DESERT HIGHWAY · NORTH', sub: 'EXIT 3 · EAST TO THE CIRCUS', sign: 'THE CIRCUS', signIn: 3, road: { sheet: 2, lanes: [32, 33], rects: [[31, 0, 34, 1]], move: [['cow', 33.25, -71.75, 36.75, -64.75]] }, desc: 'Main Street turns to asphalt at the town line: the highway north, then east to the circus.' },
         { side: 'N', at: [-3.1, 26], room: 'site_ow_r8', open: 11, label: 'THE RANCH ROAD', sub: 'NORTH TO THE RANCH', post: true, road: { sheet: 2, lanes: [10, 11], move: [['vulture', -47.25, -71.75, -40.25, -71.75]] }, desc: 'A dirt road north out of town, past a crop circle and the cattle, to the ranch.' },
         { side: 'S', at: [-0.4167, 30], room: 'site_ow_dh2', open: 16, label: 'THE DESERT HIGHWAY · SOUTH', sub: 'EXIT 3 · SOUTH TO AREA 51', sign: 'AREA 51', signIn: 11, signSide: -1, road: { sheet: 2, lanes: [42, 43] }, desc: 'The canyon road runs through the rock to the highway: south past the trailers to the base.' } ] },
     { id: R_A51, part: 'desert', letter: 'A', label: 'AREA 51', sub: 'THE DESERT · THE BASE · 16 PLOTS', lines: O_GATE.l.concat(O_LINE.l),
       parti: 'A fenced base of sixteen plots on the open sand: the gate, the apron, the tower, Runway 33, the crater, Hangar 18 and the yard of the White Rooms.',
       seams: [
         { side: 'W', at: [2, 34.04], room: 'site_ow_dh2', open: 16, label: 'THE DESERT HIGHWAY · WEST', sub: 'THE BASE ROAD · NORTH TO WESTERN TOWN', sign: 'WESTERN TOWN', road: { sheet: 1, over: [7], lines: true }, desc: 'The base road runs west to the highway, the trailers and the town.' },
-        { side: 'E', at: [6, 33.3], room: 'site_ow_dh3', open: 16, label: 'THE DESERT HIGHWAY · EAST', sub: 'THE BASE ROAD · EAST TO GIZA', sign: 'GIZA', signSide: -1, road: { sheet: 1, lanes: [4, 5], len: 20, rects: [[7, 5, 27, 5]], lines: true, move: [['crow', 8.81, -64.91, 8.81, -66.9], ['yucca', 71.75, -68.25, 71.75, -72.6], ['agave', -51.44, -64.26, -51.44, -67.9], ['cattle_skull', 18.6, -69.01, 18.6, -72.6], ['vulture', 30.45, -68.41, 30.45, -72.4], ['coyote', 58.44, -68.6, 58.44, -72.6]] }, desc: 'The base road runs east past a caravan stop to the pyramids.' } ] },
+        { side: 'E', at: [6, 33.3], room: 'site_ow_dh3', open: 16, label: 'THE DESERT HIGHWAY · EAST', sub: 'THE BASE ROAD · EAST TO GIZA', sign: 'GIZA', signSide: -1, road: { sheet: 1, lanes: [4, 5], len: 20, rects: [[7, 5, 27, 5]], lines: true, move: [['crow', 8.81, -64.91, 10.6, -69.3], ['yucca', 71.75, -68.25, 71.75, -72.6], ['agave', -51.44, -64.26, -51.44, -67.9], ['cattle_skull', 18.6, -69.01, 18.6, -72.6], ['vulture', 30.45, -68.41, 30.45, -72.4], ['coyote', 58.44, -68.6, 58.44, -72.6]] }, desc: 'The base road runs east past a caravan stop to the pyramids.' } ] },
     { id: R_GIZA, part: 'ow_giza', letter: 'G', label: 'GIZA', sub: 'THE DESERT · THE PYRAMIDS · 16 PLOTS', lines: O_GIZA.l,
       parti: 'Three pyramids and the Sphinx on sixteen plots of sand: the causeway, the dig, the obelisks, the oasis, the Tomb Door and the Great Pyramid over four plots.',
       seams: [
         { side: 'N', at: [13.5, 29], room: 'site_ow_dh4', open: 16, label: 'THE DESERT HIGHWAY · NORTH', sub: 'THE GIZA ROAD · NORTH TO THE CIRCUS', sign: 'THE CIRCUS', signSide: -1, desc: 'The causeway turns to road and runs north to the circus.' },
-        { side: 'W', at: [13, 32.04], room: 'site_ow_dh3', open: 16, label: 'THE DESERT HIGHWAY · WEST', sub: 'THE GIZA ROAD · WEST TO AREA 51', sign: 'AREA 51', road: { sheet: 4, lanes: [37, 38], len: 25, rects: [[24, 35, 24, 36]], move: [['market_stall', -57.75, 47.25, -57.75, 54.25], ['woven_baskets', -51.45, 47.6, -51.45, 54.6], ['market_stall', -43.75, 47.25, -40.25, 54.25], ['psxg_dead_bush_2', -14.96, 51.32, -14.96, 55.3], ['casing_block', -1.4, 49, -1.4, 55.6]] }, desc: 'The road runs west past a caravan stop to the fenced base.' },
+        { side: 'W', at: [13, 32.04], room: 'site_ow_dh3', open: 16, label: 'THE DESERT HIGHWAY · WEST', sub: 'THE GIZA ROAD · WEST TO AREA 51', sign: 'AREA 51', road: { sheet: 4, lanes: [37, 38], len: 25, rects: [[24, 35, 24, 36]], move: [['market_stall', -57.75, 47.25, -57.75, 43.75], ['woven_baskets', -51.45, 47.6, -55.1, 45.1], ['market_stall', -43.75, 47.25, -43.75, 43.75], ['psxg_dead_bush_2', -14.96, 51.32, -14.96, 55.3], ['casing_block', -1.4, 49, -1.4, 55.6]] }, desc: 'The road runs west past a caravan stop to the fenced base.' },
         /* THE COAST + THE CAUSEWAY (2026-11-17, One World 4.3, the 4.3 thread's seams, re-written as `seams` rows by the 4.2 thread): R10 the Coast Road
            comes in from the north on Giza's P10-08 (world 15,29), west of the pyramid on the line between 15 and 16; R11 the Delta Causeway from the
            east on P11-11 (world 16,32), on the line between rows 31 and 32. Their side is the route kit's. */
         { side: 'N', at: [15.5, 29], room: 'site_ow_r10', open: 11, label: 'THE COAST ROAD', sub: 'NORTH ALONG THE SEA · TO THE BEACH', post: true, road: { sheet: 7, lanes: [28, 29], len: 5, move: [['wheelbarrow', 15.4, -70, 12.6, -70], ['hw_shovel', 16.03, -71.08, 12.9, -71.6], ['wooden_bucket', 19.67, -72.2, 22.4, -72.2]] }, desc: 'A dirt road runs north off the sand, the sea on its right the whole way.' },
-        { side: 'E', at: [17, 32], room: 'site_ow_r11', open: 11, label: 'THE DELTA CAUSEWAY', sub: 'EAST OVER THE REED FLATS · TO GÖBEKLI TEPE', post: true, road: { sheet: 4 }, desc: 'A dirt road runs east off the sand over the reed flats.' } ] },
+        { side: 'E', at: [17, 32], room: 'site_ow_r11', open: 11, label: 'THE DELTA CAUSEWAY', sub: 'EAST OVER THE REED FLATS · TO GÖBEKLI TEPE', post: true, signIn: 0.2, road: { sheet: 4 }, desc: 'A dirt road runs east off the sand over the reed flats.' } ] },
 ];
 const SIDE4 = { N: [0, -1], S: [0, 1], W: [-1, 0], E: [1, 0] }, FACE = { N: 180, E: 270, S: 0, W: 90 }, OPP = { N: 'S', S: 'N', E: 'W', W: 'E' };   // a free door's face = the way its opening faces, INTO its plot (ow-move.js)
 const crop = (R, homeSq) => { const out = new Uint8Array(R.W * R.D); for (let y = 0; y < R.D; y++) for (let x = 0; x < R.W; x++) { const e = R.plotOfSq(x, y); if (!e || !e.home) continue; out[y * R.W + x] = homeSq(e.home.x * N + x - e.col * N, e.home.y * N + y - e.row * N); } return out; };
@@ -368,7 +371,7 @@ STAND.forEach(S => {
     const mk = marks.map(m => { const d = deltaAt(R, (m.x0 + m.x1) / 2, (m.z0 + m.z1) / 2); return d ? shiftLine(m, d) : null; }).filter(Boolean);
     const air = AIR.map(z => { const d = deltaAt(R, (z.x0 + z.x1) / 2, (z.z0 + z.z1) / 2); return d ? shiftLine(z, d) : null; }).filter(Boolean);
     const share = R.order.length / 144, dA = S.letter === 'A' ? deltaAt(R, nc(10), nc(120)) : null;
-    const scatter = SCATTER.map(f => { const o = Object.assign({}, f, { n: Math.max(1, Math.round(f.n * share)) }); if (o.off) { if (dA) o.off = [r2(o.off[0] + dA[0]), r2(o.off[1] + dA[1]), r2(o.off[2] + dA[0]), r2(o.off[3] + dA[1])]; else delete o.off; } return o; });
+    const scatter = SCATTER.map(f => { const o = Object.assign({}, f, { n: Math.max(1, Math.round(f.n * share)) }); if (o.off) { if (dA) o.off = [r2(o.off[0] + dA[0]), r2(o.off[1] + dA[1]), r2(o.off[2] + dA[0]), r2(o.off[3] + dA[1])]; else delete o.off; } if (S.letter === 'C') o.off = [-19.5, -19.5, 16, 16]; return o; });   // (the circus: nothing of the wild grows inside the Big Top; a dead tree stood through its bleachers, 12-25)
     /* THE SEAMS (BUILD_PLAN 4.2): an open wall door on the district's side for every leg of the Desert Highway (and R8, R9) that meets it; the route
        room (bake-route.js) writes its pair, same id. `at` = the world plot point where the road's line crosses the room's wall (the route spec's line) */
     const mm = v => (v < 0 ? 'm' + (-v) : '' + v), seamDoors = [], ways = [];
@@ -528,6 +531,11 @@ ROOMS_OUT.forEach(o => { const S = o.S, w = r2(2 * o.HX), d = r2(2 * o.HZ);
     }
     M.push("                paint: { pal: " + J(PAL) + ", t: 'u8', res: " + C + ", x0: " + o.gcx0 + ", z0: " + o.gcz0 + ", nx: " + o.W + ", nz: " + o.D + ", d: '" + Buffer.from(o.paint).toString('base64') + "' },");
     M.push("                marks: " + J(o.marks.concat(o.stubMarks || [])) + ",");
+    /* THE PYRAMIDS STAY CLEAR (2026-12-25): no wild rock or bush on a square under a pyramid or its unseen ring (one stood 4 m up on Menkaure's) */
+    { const P0 = o.features.filter(f => f.k === 'arch' && /^des:giza:(great|khafre|menkaure|queen)/.test(f.id || '')).map(f => ({ x: f.x, z: f.z, h: f.parts[0].size[0] / 2 + 1 }));
+      if (P0.length) { const n = o.R.W, m = o.R.D, g = Buffer.alloc(n * m);
+        for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) { const x = -n * 1.75 + 3.5 * i + 1.75, z = -m * 1.75 + 3.5 * j + 1.75; if (P0.some(q => Math.abs(x - q.x) < q.h + 1.75 && Math.abs(z - q.z) < q.h + 1.75)) g[j * n + i] = 1; }
+        M.push("                keepClear: { res: 3.5, x0: " + (-n * 1.75) + ", z0: " + (-m * 1.75) + ", nx: " + n + ", nz: " + m + ", d: '" + g.toString('base64') + "' },"); } }
     if (o.traffic.length) { M.push("                /* THE HIGHWAY'S CARS (the city's own traffic system): in from the west along the eastbound side, south to the end, east to Giza; and back */");
         M.push("                traffic: " + J(o.traffic) + ","); }
     M.push("                features: [");
