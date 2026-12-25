@@ -17408,7 +17408,9 @@ ROOMS"). Laid whole (`whole`), not cut: the story's main deck is a straight 34 x
   on into the prow at that height; `furl` = the sails rolled on the yards in folds, so none hangs over the fight; `rain: n` = streaks round her on the sea's clock.
 - What bit: (1) a room's `shell.atmos` is the walk's alone, no ticker runs in a fight, so a storm map needs `plan.rain`. (2) The sea is `deep_water`: `water` is a pale tropical blue even by
   night. (3) A corner square whose neighbour outside the hull is the sea's bed (-9) is judged solid at one end only: lay a scrap of deck past it on both ends. (4) A map with a `site` has the id
-  `<site>_13x13_delta`, not `custom_pvp_*`, and a probe must set `_msSelectedTeamSize = 5` or it is dealt the 4v4 board.
+  `<site>_13x13_delta`, not `custom_pvp_*`, and a probe must set `_msSelectedTeamSize = 5` or it is dealt the 4v4 board. (5) FIREFOX WEBGPU, look there too: a transparent thing in a room piece (the rain) needs
+  `_ew_bunOut = true`, else the deck's and the sea's recordings are laid over it; a rope drawn as a line turned into a big dark shard when it ran past the camera, so with a plan the
+  ropes are three-sided cords (the story ship still draws lines); lamps at 1.5 bleached the planks there, 0.45 reads right.
 
 ## MOUNT OLYMPUS, THE PVP MAP (2026-12-25, mondo picked "Yes, build it" on the plan + mock-up)
 - Room `pvp_olympus` (72 x 72 squares), map id `prebuilt_olympus_13x13_delta`, STANDARD 13 x 13, corner starts; it takes the site's old 9 x 9 / 11 x 11 out of 5v5. `docs/areas/pvp/olympus.js`, written by

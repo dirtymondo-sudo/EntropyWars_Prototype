@@ -91722,8 +91722,24 @@ const ThreeRenderer = (function () {
         var spm = new THREE.MeshLambertMaterial({ map: _hqSailTex(9), color: 0xd6ccb4, side: THREE.DoubleSide, alphaTest: 0.45 }); spm.emissive = new THREE.Color(0x24221c); spm.emissiveMap = spm.map;
         add(hull, spSail, spm);
         if (lines.length) {
-            var lgeo = new THREE.BufferGeometry(); lgeo.setAttribute('position', new THREE.Float32BufferAttribute(lines, 3));
-            var lseg = new THREE.LineSegments(lgeo, new THREE.LineBasicMaterial({ color: 0x2a2118 })); lseg._ew_hqPart = 'underside'; lseg.renderOrder = 1; G.add(lseg);
+            var lgeo = new THREE.BufferGeometry(), lseg;
+            if (PL) {
+                /* THE ROPES AS ROPES: three-sided cords, not card lines (Firefox WebGPU drew a line that runs past the camera as a big dark shard) */
+                var rpP = [], rpI = [], rA = new THREE.Vector3(), rB = new THREE.Vector3(), rD = new THREE.Vector3(), rU = new THREE.Vector3(), rV = new THREE.Vector3(), rR = 0.03 * U;
+                for (var li = 0; li < lines.length; li += 6) {
+                    rA.fromArray(lines, li); rB.fromArray(lines, li + 3); rD.subVectors(rB, rA); if (rD.lengthSq() < 1e-6) continue; rD.normalize();
+                    rU.set(Math.abs(rD.y) > 0.9 ? 1 : 0, Math.abs(rD.y) > 0.9 ? 0 : 1, 0).cross(rD).normalize(); rV.crossVectors(rD, rU);
+                    var rb0 = rpP.length / 3;
+                    [rA, rB].forEach(function (e) { for (var k = 0; k < 3; k++) { var an = k * 2.0944, c = Math.cos(an) * rR, n = Math.sin(an) * rR; rpP.push(e.x + rU.x * c + rV.x * n, e.y + rU.y * c + rV.y * n, e.z + rU.z * c + rV.z * n); } });
+                    for (var k2 = 0; k2 < 3; k2++) { var k3 = (k2 + 1) % 3; rpI.push(rb0 + k2, rb0 + k3, rb0 + 3 + k3, rb0 + k2, rb0 + 3 + k3, rb0 + 3 + k2); }
+                }
+                lgeo.setAttribute('position', new THREE.Float32BufferAttribute(rpP, 3)); lgeo.setIndex(rpI);
+                lseg = new THREE.Mesh(lgeo, new THREE.MeshBasicMaterial({ color: 0x2a2118 })); lseg.name = 'hqGalleonRopes'; lseg._ew_occSkip = true;
+            } else {
+                lgeo.setAttribute('position', new THREE.Float32BufferAttribute(lines, 3));
+                lseg = new THREE.LineSegments(lgeo, new THREE.LineBasicMaterial({ color: 0x2a2118 }));
+            }
+            lseg._ew_hqPart = 'underside'; lseg.renderOrder = 1; G.add(lseg);
         }
         /* ── THE CAPSTAN and THE HELM where their trees stand ── */
         trees.forEach(function (t) {
@@ -91784,7 +91800,7 @@ const ThreeRenderer = (function () {
             var rsh = _hqAtmosShader(true), rm = new THREE.ShaderMaterial({ uniforms: { uTime: _fluidTimeUniform, uColor: { value: new THREE.Color(0xc4dcf4) }, uAlpha: { value: 0.42 }, uAdd: { value: 0 }, uBox: { value: new THREE.Vector4(rHx * U, rHz * U, rb, rH * U) },
                 uMove: { value: new THREE.Vector4(-17 * U, 0, -5 * U, 1.5 * U) }, uSize: { value: 1 }, uTwinkle: { value: 0 }, uFade: { value: 0 }, uWrapXZ: { value: 1 }, uStreak: { value: 0.85 * U } },
                 vertexShader: rsh.vs, fragmentShader: rsh.fs, transparent: true, depthWrite: false, fog: false });
-            var rain = new THREE.LineSegments(rg3, rm); rain.name = 'hqGalleonRain'; rain.frustumCulled = false; rain.renderOrder = 4; rain._ew_occSkip = true; rain._ew_shadowFlagged = true; rain._ew_hqPart = 'underside';
+            var rain = new THREE.LineSegments(rg3, rm); rain.name = 'hqGalleonRain'; rain.frustumCulled = false; rain.renderOrder = 4; rain._ew_occSkip = true; rain._ew_shadowFlagged = true; rain._ew_hqPart = 'underside'; rain._ew_bunOut = true;   // (out of the recording: each piece of a fight's room is replayed on its own, in list order, so WebGPU laid the deck and the sea over the rain)
             rain.position.set((stemX + sternX) / 2 * U, 0, zc * U); G.add(rain);
         }
         /* ── one mesh per material ── */
