@@ -601,7 +601,7 @@ function dress() {
     /* THE MODEL LIST PASS (2026-11-16, mondo: "look at the model list right now to see what else they could add"): pieces MODEL_LIST.md has
        that the first passes missed. Halloween pack: coffins, lids, a body, headstones, a hand out of a grave. Animals: dog, cat, wolf
        (the range's coyotes), eagle, rabbit, sheep, bats at the mine. Bones (femur, ulna), cobwebs, a cauldron on the camp's fire. */
-    P('hw_stone_3', 52, 2, { face: 180 }); P('hw_stone', 56, 2, { face: 180 }); P('hw_stone_1', 50, 5, { face: 180 }); P('hw_body_rising', 54, 4, { face: 160 }); Pm('hw_coffin', gc(56), gc(4) + 0.4, { face: 70, floor: true }); Pm('hw_coffin_lid', gc(56) + 1.5, gc(4) + 1.1, { face: 40, floor: true });
+    P('hw_stone_3', 52, 2, { face: 180 }); P('hw_stone', 56, 2, { face: 180 }); P('hw_stone_1', 50, 5, { face: 180 }); P('hw_body_rising', 54, 4, { face: 160 }); Pm('hw_coffin', gc(56), gc(4) + 0.4, { face: 70, floor: true, y: -0.28 }); Pm('hw_coffin_lid', gc(56) + 1.5, gc(4) + 1.1, { face: 40, floor: true });
     dec('femur', 53, 4); dec('ulna', 51, 4); Pm('hw_coffin_2', gc(57) + 0.2, gx(27) - 0.9, { face: 90 }); Pm('hw_coffin_lid_2', gc(58) + 0.3, gx(27) - 0.5, { face: 100 });
     dec('dog', 61, 22); dec('cat', 74, 26, { y: 0.2 }); dec('dog', 67, 45); dec('rabbit', 59, 41); dec('rabbit', 72, 44);
     Pm('coyote', gc(82), gc(38), { face: 250 }); Pm('coyote', gc(83) + 0.6, gc(40) - 0.4, { face: 290 }); Pm('eagle', gc(88), gc(44), { y: 9.5 }); Pm('eagle', gc(53), gc(2), { y: 6 });

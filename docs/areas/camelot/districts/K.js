@@ -103,7 +103,8 @@ const WEST = wing('west_wing', Q.westWing, -1, { hollow: false, leaf: undefined,
 note('THE LOWER COURT: the Stables (west) and the Armoury (east), a mirrored pair');
 /* the pair: a stone block under a blue gable, the same on both sides; the Stables keep their stable door and their hay loft's hatch, the Armoury its shields */
 const lodge = (id, q, side, o, extra) => kq(id, q, side, 5.25, o, (a, w, d, door) => {
-    a.shell(w, 5.25, d, WALL, STONE, door); a.box(0, 0, 0, w + 0.5, 1.0, d + 0.5, WALL, STONE2, { faces: 'blr' });
+    a.shell(w, 5.25, d, WALL, STONE, door); a.box(0, 0, 0, w + 0.5, 1.0, d + 0.5, WALL, STONE2, { faces: 'blr', top: false });   // `top: false` (2026-12-25): its lid lay a metre up right across the inside, over the horses' legs
+    for (const s of [-1, 1]) for (const z of [-7, 0, 7]) a.lancet(s * (w / 2 + 0.05), 1.7, z, s > 0 ? 'r' : 'l', 1.1, 2.3);
     a.roof('gable', 0, 5.25, 0, d + 1.6, 4.2, w + 1.6, SLATE, BLUE, { ry: 90, keyEnd: WALL, tintEnd: STONE });
     a.box(0, 4.95, 0, w + 0.7, 0.35, d + 0.7, WALL, STONE3, { under: true, top: false });
     for (const s of [-1, 1]) { a.box(s * (w / 2 - 0.5), 0, d / 2 + 0.3, 1.0, 4.9, 0.6, WALL, STONE2); a.box(s * 4.2, 1.6, d / 2 + 0.08, 1.3, 2.0, 0.12, G_TALL, WARM, { glow: 0.45 }); }
@@ -157,11 +158,8 @@ flushArch();
 
 /* ── THE INSIDES ── */
 /* (the Throne Hall, the Kitchen and the Barracks are furnished in the palace's own room) */
-/* the Stables */
-for (const [k, x] of [['horse', -4.2], ['horse_brown', 0], ['horse_black', 4.2]]) put(STABLES, k, x, -8.5, { face: 180 }); put(STABLES, 'horse_brown', -4.2, -1, { face: 90 }); put(STABLES, 'meshy_burlap_sack', 5, 6, {}); put(STABLES, 'meshy_burlap_sack', 5.6, 8, { face: 70 }); put(STABLES, 'psx_wooden_crate_3', -5, 8, {});
-/* the Armoury: harness on stands down both walls, the racks at the back, the quartermaster's table */
-for (const z of [-9, -5, -1, 3]) for (const s of [-1, 1]) put(ARMOURY, 'armour_stand', s * 5.4, z, { face: s < 0 ? 90 : 270 });
-put(ARMOURY, 'dojo_weapon_rack', -3, -11.4, { face: 180 }); put(ARMOURY, 'dojo_weapon_rack', 3, -11.4, { face: 180 }); put(ARMOURY, 'map_table', 0, -4, {}); put(ARMOURY, 'sea_chest', -5, 8.5, { face: 90 }); put(ARMOURY, 'psx_wooden_crate_2', 5, 8.5, {}); put(ARMOURY, 'brazier', 0, 4, {});
+/* the Stables and the Armoury are furnished by insides() below, with the village's own hall kit (T.js calls it) */
+BUILT.STABLES = STABLES; BUILT.ARMOURY = ARMOURY;
 
 /* ── THE COURTS (every piece mirrored about the middle line) ── */
 const P = (key, kx, ky, o) => props.push(Object.assign({ key, x: g(kx), z: g(ky) }, o || {}));
@@ -192,4 +190,38 @@ npc.push({ x: g(49.6), z: g(56.9), face: 300, race: 'swordfighter', say: say('sw
 npc.push({ x: g(56.5), z: g(54.2), face: 240, race: 'robinhood', say: say('robinhood') });
 
 }
-module.exports = { first };
+/* ══ THE TWO HALLS OF THE LOWER COURT (2026-12-25, mondo: "what about the other interiors of the castle ... i want those updated too"). Four squares by seven each, the door in the front
+   (+z), an aisle two squares wide down the middle, one thing a square down each side. The same four horses, harness, racks, table, chest and crates as before, set out. ══ */
+function insides(ctx, hall) {
+    const { WALL } = ctx, OAK = 'urban:WoodFlooring1a', PLASTER = 'urban:PlasterWallStucco2a', WOODK = 'wood_planks', PALE = 0xfff6e4, r2 = ctx.r2;
+    /* a pointed stone bay round lit glass, on the left / right wall, where the outside has its lancet */
+    const windows = H => { for (const s of [-1, 1]) for (const z of [-7, 0, 7]) { H.light(s < 0 ? 'l' : 'r', z, 1.8, 1.1, 2.2, 0xffe6b0, 1.0, WALL, PALE);
+        H.a.P.push({ s: 'archw', p: [r2(s * (H.W2 - 0.5)), 1.6, z], size: [2.0, 2.9, 0.26], hole: [1.1, 1.3, 0], rise: 0.9, seg: 6, ry: s < 0 ? 270 : 90, faces: 'f', rim: [0.16, 0.08], tintRim: PALE, key: WALL, tint: PALE, gain: 2.5, uv: 2.8, glow: 0.2 }); } };
+    { /* THE STABLES: a stall a square, boarded at the sides, a post at each corner; hay, water, tack */
+        const H = hall(BUILT.STABLES, 'stables', { top: 4.7 }), a = H.a, W2 = H.W2;
+        H.coat(PLASTER, 0xf0e2c4, 4.7, { gain: 1.5, glow: 0.12 }); H.coat(WOODK, 0xa87a4c, 1.4, { gain: 1.5, glow: 0.12 }, 0.336); H.ceiling(WOODK, 0xb89468, 0.6, 0x5a4230, [-7, 0, 7]); H.floor('cobblestone', 0xd8c8b0); windows(H);
+        for (const s of [-1, 1]) { for (let j = 1; j < 7; j++) { const z = -H.D2 + j * 3.5, x = s * (W2 - 1.75);
+                a.box(x, 0.12, z, 3.1, 1.35, 0.12, OAK, 0xd8a070, { gain: 1.8, glow: 0.2, uv: 1.75 }); a.box(x, 1.47, z, 3.2, 0.12, 0.2, OAK, 0xb07a48, { gain: 1.8, glow: 0.2, uv: 1.75 }); a.box(s * (W2 - 3.4), 0, z, 0.26, 4.4, 0.26, OAK, 0xb07a48, { gain: 1.8, glow: 0.2, uv: 1.75 });
+                H.block(s * (W2 - 3.3), z, s * (W2 - 0.4), z, 0.2, 1.6); }
+            a.box(s * (W2 - 1.8), 0.05, -1.75, 2.8, 0.03, 16.8, 'dirt_2', 0xd8b878, { gain: 1.6, glow: 0.12 }); }
+        for (const [k, i, j] of [['horse', 0, 2], ['horse_brown', 3, 2], ['horse_black', 0, 4], ['horse_brown', 3, 4]]) { const q = H.sq(i, j); H.put(k, q[0], q[1], i ? 270 : 90); }
+        for (const [i, j] of [[0, 1], [3, 1], [0, 3], [3, 3]]) { const q = H.sq(i, j), s = i ? 1 : -1; H.put('hay_bale', q[0] + s * 0.7, q[1] - 0.8, 0); H.put('hay_bale', q[0] + s * 0.7, q[1] + 0.35, 8); H.put('hay_bale', q[0] + s * 0.75, q[1] - 0.25, 90, { y: 0.62 }); H.put('hw_straw', q[0] - s * 0.6, q[1] + 0.7, 30 * j); }
+        for (const s of [-1, 1]) { H.put('water_trough', s * 5.4, 5.25, 90); H.put('hay_rack', s * 1.75, -11.4, 180); }
+        H.put('saddle', -5.6, 8.0, 90); H.put('saddle', -5.6, 9.4, 90); H.put('meshy_burlap_sack', 5.6, 8.2, 0); H.put('meshy_burlap_sack', 5.3, 9.3, 70); H.put('psx_wooden_crate_3', -5.6, 10.8, 0); H.put('wooden_barrel', 5.7, 10.9, 0); H.put('wooden_bucket', 4.6, 6.7, 0); H.put('pitchfork', 3.3, -11.7, 180);
+        for (const z of [-5.25, 5.25]) { H.torch('l', z + 1.75, 2.6); H.torch('r', z + 1.75, 2.6); }
+    }
+    { /* THE ARMOURY: eight harnesses under the windows, the racks and the arms wall at the back, the quartermaster's table */
+        const H = hall(BUILT.ARMOURY, 'armoury', { top: 4.7 }), a = H.a, W2 = H.W2, D2 = H.D2;
+        H.coat(WALL, PALE, 4.7, { gain: 1.45, glow: 0.1, uv: 2.8 }); H.coat(WOODK, 0x8a5a34, 1.3, { gain: 1.5, glow: 0.12 }, 0.336); H.ceiling(WOODK, 0xa88458, 0.6, 0x4a3626, [-7, 0, 7]); H.floor('cobblestone', 0xe8dcc8); windows(H);
+        a.box(0, 0.05, 1.2, 3.2, 0.02, 20, 'px:gold', 0xd8b050, { gain: 1.2 }); a.box(0, 0.06, 1.2, 2.9, 0.022, 19.7, 'calm_carpet', 0xff7070, { gain: 1.7, uv: 3.5, glow: 0.1 });
+        for (const j of [1, 2, 4, 5]) for (const i of [0, 3]) { const q = H.sq(i, j), s = i ? 1 : -1; a.box(q[0] + s * 0.55, 0.04, q[1], 1.8, 0.22, 1.8, WALL, PALE, { gain: 2.4, glow: 0.14, uv: 2.8 }); H.put('armour_stand', q[0] + s * 0.55, q[1], i ? 270 : 90, { y: 0.26 }); }
+        for (const i of [0, 3]) { const q = H.sq(i, 0); H.put('dojo_weapon_rack', q[0], -D2 + 0.9, 180); const m = H.sq(i, 3), s = i ? 1 : -1; H.put('dojo_weapon_rack', m[0] + s * 0.9, m[1], i ? 270 : 90); }
+        /* the arms wall: a long board, shields and swords on it, the kingdom's cloth over the table */
+        a.banner(0, 1.7, -D2 + 0.5, 1.9, 2.8); H.put('map_table', 0, -10.5, 0);
+        for (const s of [-1, 1]) { H.on('spell_shield', s * 1.75, -D2 + 0.5, 2.0, 180); H.on('spell_shield', s * 5.25, -D2 + 0.5, 2.6, 180); }
+        H.put('sea_chest', -5.2, 10.6, 90); H.put('psx_wooden_crate_2', 5.3, 10.6, 0); H.put('mh_chest', 5.3, 9.2, 270); H.put('brazier', -5.25, 8.9, 0);
+        for (const z of [-3.5, 3.5]) { H.torch('l', z, 2.6); H.torch('r', z, 2.6); }
+    }
+}
+const BUILT = {};
+module.exports = { first, insides };

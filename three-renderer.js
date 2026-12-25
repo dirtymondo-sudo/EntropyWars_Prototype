@@ -104003,7 +104003,9 @@ const ThreeRenderer = (function () {
             /* THE PROP PASS 5.2 (2026-09-21): a kickable is a BODY — it blocks nothing, the walker knocks it along (data.js hqPropKickable) */
             var kick = !onWall && !onCeil && !flip && !(p.y > 0.5) && (typeof hqPropKickable === 'function') && hqPropKickable(p.key, cat);
             /* THE DOOR LANE: nothing that blocks stands in a walk-in doorway's lane (a small piece is left out, a structural one blocks nothing) */
-            if (isBox && !onWall && !onCeil && !flip && !kick && !mount && !p.noBlock && cat.foot > 0 && !(level > 0) && !p.walkIn && (cat.block || !(p.y > 0.5 && p.y < 1))) {
+            /* `lane: false` on a row (2026-12-25, the city insides): the lanes are read in plan, so in a stacked room (the Superhero Tower, the Hospital, the Mall) a door on one floor
+               took the furniture off every other floor. Those rooms' tools check their own ways by floor and say so on the row. */
+            if (isBox && !onWall && !onCeil && !flip && !kick && !mount && !p.noBlock && cat.foot > 0 && !(level > 0) && !p.walkIn && p.lane !== false && (cat.block || !(p.y > 0.5 && p.y < 1))) {
                 var lane = null; try { lane = _hqPropInDoorLane(Hrec, p, cat, fs); } catch (eL) { lane = null; }
                 /* a link door's clear square too (a zone exit, a lift: THE CLEAR DOORWAY's squares, read from the room's door records) */
                 if (!lane && Hrec === _hq && _hq.doors && _hq.doors.length && !(typeof window !== 'undefined' && window.EW_HQ_NO_DOOR_LANE)) { try { lane = _hqInDoorSquare(+p.x || 0, +p.z || 0, null, (cat.rect ? Math.hypot(cat.rect.hw, cat.rect.hd) : (cat.foot || 0)) * (fs || 1) + HQ_DOOR_LANE.body); } catch (eD) { lane = null; } }
@@ -119444,7 +119446,7 @@ const ThreeRenderer = (function () {
             I.adds++; LS = I.leftSet = new Set();   // THE LEFT ALONE, BY NAME (_hqInstTick)
         }
         var wp = new THREE.Vector3(), added = 0;
-        var big = _hqChunkBig(H);   // THE CHUNKS: a big room's cells are groups of their own (culled, bundled one by one), its small props a cell apart
+        var big = _hqChunkBig(H) || !!_hqFloorsOf(H);   // THE CHUNKS: a big room's cells are groups of their own (culled, bundled one by one), its small props a cell apart
         I.left = 0;
         Object.keys(sc.byKey).forEach(function (key) {
             var all = sc.byKey[key];
@@ -120780,6 +120782,7 @@ const ThreeRenderer = (function () {
         return Math.max(T.nx, T.nz) * T.res >= _hqChunkRules().minSpan;
     }
     function _hqChunkReg(H, g, far) {
+        var flK = /^(?:b\|)?floor:(\d+)$/.exec(String(g._ew_pcBld || g._ew_instCell || '')); g._ew_ckFl = flK ? +flK[1] : -1;   // THE FLOORS APART: the floor this group stands on
         g._ew_ckFar = far; g._ew_ckOut = false; g._ew_ckN = -1; g._ew_ckAt = 0; g._ew_ckSph = null;
         (H.ckList || (H.ckList = [])).push(g);
         return g;
@@ -120851,6 +120854,11 @@ const ThreeRenderer = (function () {
             _hqCkFr.setFromProjectionMatrix(_hqCkM, cam.coordinateSystem);
         }
         var ce = cam ? cam.matrixWorld.elements : null, S = _hqCkS;
+        var FLT = ce ? _hqFloorsOf(H) : null, flC = -1, flP = -1, flU = _hqUnits();   // THE FLOORS APART: the camera's floor and the walker's
+        if (FLT) {
+            if (!_hqFloorIn(FLT, ce[12] / flU, ce[14] / flU, 0)) FLT = null;
+            else { var flE = H.player && H.player.entry && H.player.entry.group; flC = _hqFloorAt(FLT, ce[13] / flU); flP = flE ? _hqFloorAt(FLT, flE.position.y / flU) : flC; }
+        }
         var mwAll = typeof window !== 'undefined' && !!window.EW_HQ_CHUNK_MW_ALWAYS, addN = _ewAddCount(), addMoved = H._ckAddN !== addN; H._ckAddN = addN;
         var ckT0 = performance.now(), ckAll = typeof window !== 'undefined' && !!window.EW_HQ_CHUNK_MEASURE_ALL;
         for (var i = L.length - 1; i >= 0; i--) {
@@ -120864,8 +120872,8 @@ const ThreeRenderer = (function () {
                same frame (a door chunk's measure is a walk of the door). A count change or a first measure is done at once; the others stop at
                2 ms a frame and are done on the next frames. Off: window.EW_HQ_CHUNK_MEASURE_ALL. */
             if (g._ew_ckN !== g.children.length || ((g._ew_pChunk || !_hqCkOldPoll() ? (g._ew_ckDirty || (!g._ew_fz && g._ew_ckAdd !== addN && now - g._ew_ckAt > 4000) || now - g._ew_ckAt > 60000) : now - g._ew_ckAt > 2000) && (ckAll || performance.now() - ckT0 < 2))) { g._ew_ckN = g.children.length; g._ew_ckAt = now; g._ew_ckAdd = addN; g._ew_ckDirty = false; g._ew_ckSph = _hqChunkSphere(g); }
-            var sp = g._ew_ckSph, out = false;
-            if (sp) {
+            var sp = g._ew_ckSph, out = !!FLT && g._ew_ckFl >= 0 && g._ew_ckFl !== flC && g._ew_ckFl !== flP;
+            if (sp && !out) {
                 var dx = sp.center.x - ce[12], dy = sp.center.y - ce[13], dz = sp.center.z - ce[14];
                 if (Math.sqrt(dx * dx + dy * dy + dz * dz) - sp.radius > g._ew_ckFar) out = true;
                 else { S.center.copy(sp.center); S.radius = sp.radius + pad; out = !_hqCkFr.intersectsSphere(S); }
@@ -121343,7 +121351,19 @@ const ThreeRenderer = (function () {
         var R = (typeof HQ_ENGINE_RULES !== 'undefined' && HQ_ENGINE_RULES) ? HQ_ENGINE_RULES : {};
         return { far: (R.propFarM > 0) ? +R.propFarM : 260, roomFar: (R.roomFarM > 0) ? +R.roomFarM : 40, inset: (R.roomInsetM >= 0) ? +R.roomInsetM : 0.25 };
     }
-    function _hqPropChunkOn(H) { return !(typeof window !== 'undefined' && window.EW_HQ_NO_PROP_CHUNKS) && _hqChunkBig(H) && !!H.propGroup; }
+    function _hqPropChunkOn(H) { return !(typeof window !== 'undefined' && window.EW_HQ_NO_PROP_CHUNKS) && (_hqChunkBig(H) || !!_hqFloorsOf(H)) && !!H.propGroup; }
+    /* THE FLOORS APART (2026-12-25, the city insides): a stacked room whose floors are shut from each other (the Superhero Tower, New Haven Hospital:
+       the room row's `floorsAt` = { y: each floor's level, x0, z0, x1, z1: the plan }) drew the furniture of all its floors from any of them. Each
+       floor's placed props are one prop chunk (`b|floor:<n>`, their batches apart as a building's inside is), drawn only while the camera or the
+       walker is on that floor; from outside the walls every floor is drawn. Never for a room with an open well (the Mall). Off: window.EW_HQ_NO_FLOORS_APART. */
+    function _hqFloorsOf(H) {
+        if (!H || H.field || H.ghost || H !== _hq || !H.partRoot || !H.room || (typeof window !== 'undefined' && window.EW_HQ_NO_FLOORS_APART)) return null;
+        var F = H.room.floorsAt; return (F && F.y && F.y.length > 1) ? F : null;
+    }
+    /* the floor (its number in `floorsAt.y`) a height in metres is on: the highest level at or under it. `tol` = how far under a level still counts as on it:
+       half a metre for the walker and the camera, 0.2 for a placed prop (a ceiling lamp hangs 0.47 m under the next level: it is its own floor's) */
+    function _hqFloorAt(F, ym, tol) { var n = 0, t = (tol == null) ? 0.5 : tol; for (var i = 1; i < F.y.length; i++) if (ym >= F.y[i] - t) n = i; return n; }
+    function _hqFloorIn(F, xm, zm, pad) { return xm > F.x0 - pad && xm < F.x1 + pad && zm > F.z0 - pad && zm < F.z1 + pad; }
     /* the hollow buildings' footprints (metres), once per record */
     function _hqPropChunkRooms(H) {
         if (H._pcRooms) return H._pcRooms;
@@ -121397,7 +121417,7 @@ const ThreeRenderer = (function () {
         var mine = H._pcSet;
         if (!mine || mine.n !== H.props.length) { mine = H._pcSet = new Set(); mine.n = H.props.length; for (var i = 0; i < H.props.length; i++) if (H.props[i] && H.props[i].grp) mine.add(H.props[i].grp); }
         var RU = _hqChunkRules(), PR = _hqPropChunkRules(), U = _hqUnits(), box = _hqPcBox || (_hqPcBox = new THREE.Box3()), sph = _hqPcSph || (_hqPcSph = new THREE.Sphere());
-        var take = [];
+        var take = [], FLA = _hqFloorsOf(H);
         for (var c = 0; c < n; c++) { var o = G.children[c]; if (!o._ew_pChunk && !o._ew_pcNo && mine.has(o)) take.push(o); }
         /* THE SWEEP'S SHARE (2026-11-18, spikes thread: mondo's F3 "tick: prop chunk sweep 96 ms" on one frame, a batch of late props landing
            at once — each measured and moved into its chunk in the same frame): 3 ms a frame at most; what is left goes on the next frame.
@@ -121419,6 +121439,7 @@ const ThreeRenderer = (function () {
             if (box.isEmpty()) { p._ew_pcTry = now; pcWait++; continue; }   // its file has not landed: measured again in 0.5 s
             p._ew_pcTry = 0;
             var xm = p.position.x / U, zm = p.position.z / U, bld = _hqPropChunkRoomAt(H, xm, zm), g;
+            if (!bld && FLA && _hqFloorIn(FLA, xm, zm, 0.3)) bld = 'floor:' + _hqFloorAt(FLA, p.position.y / U, 0.2);   // THE FLOORS APART
             if (bld) g = _hqPropChunkGroup(H, 'b|' + bld, PR.roomFar * U, bld);
             else {
                 var small = box.getBoundingSphere(sph).radius < RU.smallR * U;
