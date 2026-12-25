@@ -99920,7 +99920,7 @@ const ThreeRenderer = (function () {
             var fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.Float32BufferAttribute(fp, 3)); fg.setAttribute('color', new THREE.Float32BufferAttribute(fc, 3));
             var fs = new THREE.Points(fg, new THREE.PointsMaterial({ size: 0.004 * farR * U, sizeAttenuation: true, vertexColors: true, fog: false }));
             far._ew_occSkip = fs._ew_occSkip = true; far.castShadow = far.receiveShadow = false; g.add(far); g.add(fs);
-            var world = null, ball = null, shown = null;
+            var world = null, ball = null, shown = null, hole = null;
             var orb = function (r, map, color, amb) {   // a lit ball: the day side is written on its vertices, so it needs no lamp
                 var geo = new THREE.SphereGeometry(r * U, 48, 32), n = geo.attributes.normal, cc = [], sun = new THREE.Vector3(0.72, 0.42, 0.55).normalize(); if (fixed) sun.applyEuler(new THREE.Euler(0, -turn, 0)).applyEuler(new THREE.Euler(0, 0, -0.3));   // (`turn` turns the lands, never the light)
                 for (var q = 0; q < n.count; q++) { var l = Math.max(0, n.getX(q) * sun.x + n.getY(q) * sun.y + n.getZ(q) * sun.z), v = Math.min(1, (amb || 0.05) + 1.15 * l); cc.push(v, v, v); }
@@ -99937,6 +99937,13 @@ const ThreeRenderer = (function () {
                 if (/^THE MOON/.test(label)) { ball = orb(11, _hqTex('moon', 5, 3), 0xffffff, 0.04); world.add(ball); }
                 else if (/^MARS/.test(label)) { ball = orb(12, _hqTex('mars_2', 5, 3), 0xffffff, 0.05); world.add(ball); }
                 else if (/^SATURN/.test(label)) { ball = orb(8.5, null, 0xe6cc92, 0.06); world.add(ball); m = ring(11, 21, 0xffffff); m.rotation.set(-1.15, 0.32, 0); world.add(m); }
+                else if (fixed && /^THE SINGULARITY/.test(label)) {   // the story's own hole (the PvP map's): the black ball, the burning disc, the light bent round it
+                    var HR = 6.4 * U, hTex = function (w, h, draw) { var c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); var t = new THREE.CanvasTexture(c); try { _ewTexSetSRGB(t, true); } catch (e) {} t.wrapT = THREE.RepeatWrapping; return t; };
+                    world.add(new THREE.Mesh(new THREE.SphereGeometry(HR, 48, 32), new THREE.MeshBasicMaterial({ color: 0x000000, fog: false })));
+                    var hg = new THREE.RingGeometry(HR * 1.2, HR * 3.6, 192, 1), ha = hg.attributes.position, hu = hg.attributes.uv; for (var hq = 0; hq < ha.count; hq++) hu.setXY(hq, (Math.hypot(ha.getX(hq), ha.getY(hq)) / HR - 1.2) / 2.4, Math.floor(hq % 193) / 192);   // (193 points a ring, so the sheet closes on itself)
+                    hg._ew_wuvOwner = true; hole = new THREE.Mesh(hg, new THREE.MeshBasicMaterial({ map: hTex(512, 256, function (g2, w2, h2) { _spHoleDiscPaint(g2, w2, h2, _mulberry32(20261117)); }), color: new THREE.Color(0xffffff).multiplyScalar(bare), side: THREE.DoubleSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+                    hole.rotation.set(-Math.PI / 2 + ((p && p.tilt != null) ? +p.tilt : 0.3), 0.12, 0); hole.renderOrder = 4; world.add(hole);
+                    m = new THREE.Sprite(new THREE.SpriteMaterial({ map: hTex(512, 512, _spHoleLensPaint), transparent: true, opacity: 0.95, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); m.scale.set(HR * 3.24, HR * 3.24, 1); m.renderOrder = 4; world.add(m); }
                 else if (/^THE SINGULARITY/.test(label)) { world.add(new THREE.Mesh(new THREE.SphereGeometry(6.4 * U, 40, 28), new THREE.MeshBasicMaterial({ color: 0x000000, fog: false }))); m = ring(7.4, 20, 0xff9a48, true); m.rotation.set(-1.2, 0.24, 0); world.add(m); m = ring(6.5, 9, 0xffc890, true); world.add(m); }
                 else if (label) { var E = _hqEarthSheets(); ball = orb(12, E.day, 0xffffff, 0.04); world.add(ball); m = orb(12.15, E.cloud, 0xffffff, 0.04); m.material.transparent = true; m.material.depthWrite = false; ball.add(m); }
                 else { world.add(_shipSun(U)); }
@@ -99945,7 +99952,7 @@ const ThreeRenderer = (function () {
             };
             var course = function () { if (fixed) return fixed; if (open) return ''; var d = (typeof hqShipDoor === 'function') ? hqShipDoor() : null; return (d && d._course) || ''; };
             show(shown = course());
-            if (_hq) _hq.tickers.push(function (dt) { var c = course(); if (c !== shown) show(shown = c); if (ball && !fixed) ball.rotation.y += Math.min(0.1, dt || 0) * 0.012; });
+            if (_hq) _hq.tickers.push(function (dt) { var c = course(); if (c !== shown) show(shown = c); if (ball && !fixed) ball.rotation.y += Math.min(0.1, dt || 0) * 0.012; if (hole) hole.rotation.z += Math.min(0.1, dt || 0) * 0.02; });
             return g;
         },
         /* THE SHIP'S SCREENS (2026-12-24, THE SPACESHIP, ONE ROOM): the pack's monitors and wall panels have blank glass; this is what they read.
@@ -113685,6 +113692,19 @@ const ThreeRenderer = (function () {
         for (var i = 0; i < B.length; i++) if (B[i].kind === 'ship' && (!best || Math.hypot(B[i].x - H.player.x, B[i].z - H.player.z) < Math.hypot(best.x - H.player.x, best.z - H.player.z))) best = B[i];
         if (best) { _hqBoard(best.id); if (H.vehicle && H.vehicle.upv) _hqShipLaunchStart(H.vehicle, true, H.vehicle.upv); }   // THE LAUNCH, the long one: the Bridge's stick opens on the ship on the Moon
     }
+    /* THE HOLE'S TWO SHEETS, drawn (the story's Singularity here, and the PvP map's: ship_space `world: 'THE SINGULARITY'`): the bent ring of light and the burning disc */
+    function _spHoleLensPaint(g, w) { var gr = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2);
+        gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.60, 'rgba(255,255,255,0)'); gr.addColorStop(0.665, 'rgba(255,244,220,1)'); gr.addColorStop(0.70, 'rgba(255,190,110,0.55)'); gr.addColorStop(0.80, 'rgba(255,120,40,0.18)'); gr.addColorStop(1, 'rgba(255,90,20,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, w); }
+    function _spHoleDiscPaint(g, w, h, rnd) {
+        var im = g.createImageData(w, h), D = im.data, ph = []; for (var q = 0; q < 9; q++) ph.push([1 + Math.floor(rnd() * 9), rnd() * 6.283, 4 + rnd() * 26, rnd() * 6.283]);
+        for (var y = 0; y < h; y++) { var an = y / h * 6.283185;
+            for (var x = 0; x < w; x++) { var u = (x + 0.5) / w, st = 0;
+                for (var q2 = 0; q2 < ph.length; q2++) st += Math.sin(an * ph[q2][0] + ph[q2][1] + u * ph[q2][2]) * Math.sin(u * ph[q2][2] * 0.7 + ph[q2][3]);
+                st = 0.72 + 0.28 * Math.max(-1, Math.min(1, st / 2.2));
+                var hot = Math.pow(Math.max(0, 1 - u * 2.4), 1.5), al = Math.min(1, u / 0.02) * Math.pow(1 - u, 1.7) * st, o = (y * w + x) * 4;
+                D[o] = 255; D[o + 1] = Math.min(255, (70 + 185 * hot + 60 * (1 - u) * (1 - u)) * st); D[o + 2] = Math.min(255, (8 + 240 * hot * hot) * st); D[o + 3] = Math.round(255 * Math.max(0, Math.min(1, al))); } }
+        g.putImageData(im, 0, 0);
+    }
     /* THE SOLAR SYSTEM'S LOOK: a ball under each world (its own sheet, a ring round Saturn, a hot rim round the Singularity), the Earth
        under the berth, the Sun far below in the middle, a gold ring + a name over each beacon (they turn slowly; a ticker) */
     function _hqBuildSpace(room, G) {
@@ -113817,8 +113837,7 @@ const ThreeRenderer = (function () {
         var holeTex = cv(256, 256, function (g, w) { var gr = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2);
             gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(0.975, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, w); });
         /* a thin bright ring of light bent round the hole (the far side of its disc, seen over the top of it) */
-        var lensTex = cv(512, 512, function (g, w) { var gr = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2);
-            gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.60, 'rgba(255,255,255,0)'); gr.addColorStop(0.665, 'rgba(255,244,220,1)'); gr.addColorStop(0.70, 'rgba(255,190,110,0.55)'); gr.addColorStop(0.80, 'rgba(255,120,40,0.18)'); gr.addColorStop(1, 'rgba(255,90,20,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, w); });
+        var lensTex = cv(512, 512, _spHoleLensPaint);
         var veil = cv(4, 256, function (g, w, h) { var gr = g.createLinearGradient(0, 0, 0, h);   // the sheet's top = the sphere's pole, turned to the Sun
             gr.addColorStop(0, 'rgba(0,0,6,0)'); gr.addColorStop(0.41, 'rgba(0,0,6,0)'); gr.addColorStop(0.5, 'rgba(0,0,6,0.5)'); gr.addColorStop(0.6, 'rgba(0,0,6,0.86)'); gr.addColorStop(1, 'rgba(0,0,6,0.94)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
         var saturnRing = function () { return cv(1024, 4, function (g, w, h) {
@@ -113830,15 +113849,7 @@ const ThreeRenderer = (function () {
                 g.fillStyle = 'rgba(' + Math.round(hit[2] * n) + ',' + Math.round(hit[3] * n) + ',' + Math.round(hit[4] * n) + ',' + (hit[5] * Math.max(0, edge) * (0.82 + 0.18 * rnd())).toFixed(3) + ')'; g.fillRect(x, 0, 1, h); } }); };
         /* the burning disc: no rings in it (the first one was banded like Saturn's: "looks too much like Jupiter"). One smooth fall from white
            at the hole to deep red, torn by streaks that wind round it (the sheet's rows run round the disc and close on themselves). */
-        var discTex = function () { return cv(512, 256, function (g, w, h) {
-            var im = g.createImageData(w, h), D = im.data, ph = []; for (var q = 0; q < 9; q++) ph.push([1 + Math.floor(rnd() * 9), rnd() * 6.283, 4 + rnd() * 26, rnd() * 6.283]);
-            for (var y = 0; y < h; y++) { var an = y / h * 6.283185;
-                for (var x = 0; x < w; x++) { var u = (x + 0.5) / w, st = 0;
-                    for (var q2 = 0; q2 < ph.length; q2++) st += Math.sin(an * ph[q2][0] + ph[q2][1] + u * ph[q2][2]) * Math.sin(u * ph[q2][2] * 0.7 + ph[q2][3]);
-                    st = 0.72 + 0.28 * Math.max(-1, Math.min(1, st / 2.2));
-                    var hot = Math.pow(Math.max(0, 1 - u * 2.4), 1.5), al = Math.min(1, u / 0.02) * Math.pow(1 - u, 1.7) * st, o = (y * w + x) * 4;
-                    D[o] = 255; D[o + 1] = Math.min(255, (70 + 185 * hot + 60 * (1 - u) * (1 - u)) * st); D[o + 2] = Math.min(255, (8 + 240 * hot * hot) * st); D[o + 3] = Math.round(255 * Math.max(0, Math.min(1, al))); } }
-            g.putImageData(im, 0, 0); }); };
+        var discTex = function () { return cv(512, 256, function (g, w, h) { _spHoleDiscPaint(g, w, h, rnd); }); };
         var worlds = [];
         (sp.round || []).forEach(function (p) {
             if (!p.c) return;
