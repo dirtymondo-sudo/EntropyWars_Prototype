@@ -9,7 +9,8 @@ exports.lay = function ({ ctx, npc, solid, drop }) {
         if (!best) { none.push(id + ' ' + w + 'x' + d); return; } const [, x, y, up] = best, cx = x + w / 2, cy = y + d / 2, face = Math.round(Math.atan2(6 - cx, 6 - cy) * 180 / Math.PI);
         fn(cx, cy, r2(c.base(id) + up), face); solid(c, id, x, y, w, d, h); };
     const prop = (c, id, key, w, d, lx, ly, h, o) => big(c, id, w, d, lx, ly, h, (x, y, b, face) => c.at(key, id, x, y, Object.assign({ y: r2(b + ((o || {}).dy || 0)), face: face + ((o || {}).turn || 0), noLight: true }, (o || {}).span ? { span: o.span } : { h })));
-    const look = (c, id, name, w, d, lx, ly, h, fn, rot) => big(c, id, w, d, lx, ly, h, (x, y, b, face) => c.look(name, id, x, y, rot == null ? (360 - Math.round(face / 90) * 90) % 360 : rot, a => fn(a, r2(b - c.base(id)), w * SQ, d * SQ)));
+    /* c.look() stands the piece at its corner's own height already: the parts start at 0 (2026-12-25, the lift was added twice) */
+    const look = (c, id, name, w, d, lx, ly, h, fn, rot) => big(c, id, w, d, lx, ly, h, (x, y, b, face) => c.look(name, id, x, y, rot == null ? (360 - Math.round(face / 90) * 90) % 360 : rot, a => fn(a, 0, w * SQ, d * SQ)));
 
     /* ── THE SEA ── */
     prop(S, 'P02-00', 'crystal_cluster', 2, 2, 2, 9, 13); prop(S, 'P02-00', 'giant_hourglass', 2, 2, 9, 9, 11);
