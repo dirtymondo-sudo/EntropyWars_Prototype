@@ -16810,6 +16810,20 @@ The same room id, `site_prebuilt_hell_plots`; no floor, flight, bridge or way ou
 - **THE HORIZON**: data.js `HQ_VISTAS.weenies` `babel_tower_far` at world plot 33, 30.5, within 1,500 m, `hubs: ['desert', 'ley']` (new word: only these zones see it). It stands at the end of the Ley Line.
 - Residents, finds, doors and links as before; the old square tower, its ziggurat stairs and the old houses' places are gone from T.js.
 
+## ATLANTIS, THE PVP MAP (2026-12-25, a STANDARD map; mondo picked "Yes, build it like this" on the plan + mock-up)
+- Room `pvp_atlantis`, map id `prebuilt_atlantis_13x13_delta`; it takes the site's old 9 x 9 / 11 x 11 out of 5v5. Written by `node bake-pvp-map.js docs/areas/pvp/atlantis.js`: the rebuilt
+  ring city cut whole round the Agora (`half: null`, 24 squares of city round the board: temple, palace, rings, canals, causeways), the round island's own floor laid new.
+- **THE BOARD** is the letter plan at the file's top (`R` ruined porch, `P` roofed porch, `D` dolphins, `U` broken columns, `B` crystal, `m` the little moat, 1 / 2 the Speakers' Steps). 18 steps to the
+  enemy, 7 to the middle. The middle is the round shell mosaic in a moat one level down with four causeways; the two free corners climb the steps. Change a letter AND its half turn.
+- **ROUND EVERYWHERE** (mondo hates boxy boards): every square of the island is a `slope.cells.low` square, so the ground is drawn at the room's floor while walking and fighting read the true heights, and
+  the floor, moat, steps, quay and the canal's far bank are all circles and arcs in code. A curve must clear the middle of every open square.
+- **THE STONE** is Atlantis' own: write the raw key `calm_paving`, the zone look turns it into the zone's paving (an `hz:` key does not resolve in the paint).
+- **What bit.** (1) `_hqSeaRoof` (the sea's surface) covered the board: it was drawn from both sides and a fight's camera flies above it. It is drawn from BELOW only now (every drowned room), and this
+  room's sea stands at 70 m. (2) The story's far whale (240 m) swam through a room this small: `sky.landmarks = []`, a small `ocean_whale` instead. (3) An animal prop with `statue` still swims in circles
+  unless `swim: false`. (4) The south gate's lintel and towers hid team 1's corner: only its columns stand.
+- Checked in the cloud: fair, no soft locks, computer against computer into round 3, two browsers online 5v5 (same board), Firefox WebGPU pictures. NOT checked: his PC's frame rate.
+  A probe must wait for `hqArenaOf(id).ready` before it forces `startMatch`, else the fight starts on the bare default board (the game itself waits). Files: `/mnt/project-files/pvp-atlantis/`.
+
 ## AGARTHA, THE PVP MAP (2026-12-25, a STANDARD map; mondo picked "Yes, put it live" on the plan + the pictures)
 - Room `pvp_agartha` (54 x 54 squares), map id `prebuilt_agartha_13x13_delta`; it takes the site's old 9 x 9 / 11 x 11 out of 5v5. The 10 / 12 (Clash, Gauntlet) are untouched.
 - Not a cut: the story city has no level ground of 13 x 13 by its lake. The same tool draws the city, the lake and the cavern again round A ROUND PLAZA IN THE LAKE (radius 10.2 squares, the board inside it). In this order:
@@ -16854,6 +16868,16 @@ The whole Ley Line of the approved height plan stands now (the pilot's west half
 - **WALKERS (three-renderer.js):** a person's path search refuses a stop on another piece of the nav grid at once (`_hqNavPieces`) and keeps its lists between searches: it cost 30-57 ms a time in this room (cloud). Every room gets it.
 - Checked 12-24: every named place reached from the door (23 spots), find-softlocks.js 0 traps and 0 crevices, 3 doors clear, find-doors.js 0 closed, fights with the move squares showing in the ring, at the watch tower, on the Flat and under the West Mouth's gate;
   cloud WebGPU 47.9 FPS (46.0 before), pictures 149 -> 194 MB. NOT checked: his PC, an online guest's view.
+
+## VATICAN CITY, THE PVP MAP (2026-12-25, a LANE map of the PvP remake: a team at each end of the Basilica's nave)
+- Room `pvp_vatican` (49 x 65 squares, `oddField`), map id `prebuilt_vatican_13x13_delta`; it takes the site's old 9 x 9 / 11 x 11 out of 5v5. The 10 / 12 (Clash, Gauntlet) are untouched.
+- `docs/areas/pvp/vatican.js`, written by `node bake-pvp-map.js docs/areas/pvp/vatican.js`. Laid whole (`whole`), not cut: the story Basilica is closed and an even number of squares wide. It is built with the
+  rebuilt Vatican's own kit (`docs/areas/afterlife/vatican-kit.js`), columns, pews, saints, canopy and bronze.
+- **THE BOARD** is the letter plan at the file's top (`P` column, `W` pews, `S` saint, `F` font, `C` confessional, `1` / `2` the singers' tribunes). 10 steps to the enemy, 4 to the middle. Change a letter AND its half turn.
+- **ROUND IT**: four round chapels a side, the choir, the triumphal arch, the altar under its canopy and the half dome north; the bowed front with the bronze doors south, the Square with obelisk and colonnade beyond.
+- **What bit.** The kit's `wht` (`calm_marble`) is a DARK tile sheet: a big floor of it reads as the generic grey stone, so the floor is `smo`. Arch rows never fade for the camera (only `roof: true` parts go), so every
+  wall beside the board is cut at 6.2 m, the tall arch stands four squares behind the north team, and the front has no gable (it stood in the south team's camera). Floor layers need 0.025 m between them or they flicker.
+- Plan, mock-up and tools: `/mnt/project-files/pvp-vatican/`.
 
 ## GIZA, THE PVP MAP (2026-12-25, STANDARD 13 x 13, corner starts; mondo picked "Yes, build it like this" on the mock-up)
 - Room `pvp_giza` (72 x 72 squares), map id `prebuilt_giza_13x13_delta`; it takes the site's old 9 x 9 / 11 x 11 out of 5v5. `docs/areas/pvp/giza.js`, laid whole
@@ -17379,6 +17403,34 @@ fronts, props and sheets on the plan (`BOARD`), and `front()` reads each front f
 - A DECK you stand on = a `plateau` with `bld: { skin: false }` + its look as an `arch`, the planks 4 cm over it. Parts marked `roof` vanish in a fight: the flag is taken off.
 - THE LIGHT: the battle view drew the dark timber near black; `shell.openLight` 1.8, the two darkest sheets swapped for the pack's lighter boards, tints up (`LIFT`).
 
+## THE FOOTBALL STADIUM, THE PVP MAP (2026-12-25; mondo on the first mock-up 1: "this is way too shot to be a football field. yes the playable map should be square but you can still make a long field")
+
+The 5v5 board of `prebuilt_stadium` (room `pvp_stadium`, a LANE, 13 x 13, a team at each end). File `docs/areas/pvp/stadium.js`, built by
+`node bake-pvp-map.js docs/areas/pvp/stadium.js` (the groundwork: maps-terrain-battle.md "THE PVP MAPS' OWN ROOMS"). Laid whole, not cut.
+- THE FIELD is 22 squares by nine, the city field's own length (100 yards in 18 squares, an end zone of two at each end); THE BOARD is its middle 13
+  squares, dugouts to dugouts. The board's edge is not drawn: the field, the end zones and the goal posts run on past it. mondo's rule for any place
+  with a known shape: the board is square, THE PLACE KEEPS ITS OWN SHAPE.
+- THE HIGH GROUND: a dugout roof (+1, 3 squares) and a TV camera deck (+2, its step +1, 3 squares each) on each sideline, turned half round. THE COVER:
+  tackling sleds, kit, the band's drums and speakers, each inside its own closed square (`TALL` = how high it stops a shot). 10 steps to the enemy, 4 to the middle.
+- THE STANDS: the city stand's rows (`hqStandBowl`) as one closed oval with a tunnel under each end; `ring()` / `band()` lay the limestone wall, columns, cornice,
+  pennants and rail round it. The city's own towers stand behind, read from the story room on every bake (`arch:` ids; a renamed plot stops the bake with its name).
+- Traps: a deck's planks and a plateau's own top at one height flicker (planks 5 cm over it); benches set as props under a roof stand ON the roof (they are part
+  of the dugout's arch); `shell.openLight` 1.35 (none = the concrete near black, 1.6 = washed out).
+- LIVE after mock-up 2 ("Yes, put it in"). Checked: the fairness tool, find-softlocks.js, Firefox WebGPU, three rounds of computer against computer 5v5 (nobody climbed a deck in them). Not checked: a two-browser online match, his PC's frame rate.
+
+## SKINWALKER RANCH, THE PVP MAP (2026-12-25)
+
+The ranch's old 9 x 9 / 11 x 11 boards (cut from a retired room) are replaced by one 13 x 13 corner board, card `prebuilt_skinwalker`, room
+`pvp_skinwalker_ranch`. File `docs/areas/pvp/skinwalker_ranch.js`, built by `node bake-pvp-map.js docs/areas/pvp/skinwalker_ranch.js`. Laid whole on the
+plan (`BOARD`) with the reworked Estate's own barn, farmhouse, corn, props and dirt sheets; no stone paving in it.
+- THE BOARD: a round pen (two curved fences) about the middle zone, a windmill hill and its half turn (the silo hill) in the two empty corners, corn in the
+  side squares, tractor / hay cart, hay stacks, log pile / well. 18 steps to the enemy, 7 to the middle.
+- THE HILLS are round: `hill()` is a ridge line with a soft foot, and the bake THROWS when a square's level differs from the plan. A fight reads level 1 from
+  1.2 m and level 2 from 2.95 m, sampled along one diagonal of the square, so a slope near those heights comes out different on its twin: keep a margin,
+  ground noise 0.
+- LEARNT, for any own-room map: `terrain.rail` rows are NOT drawn in a fight (the pen is arch parts here); the crop fields behind a corn line are not planted
+  in a fight (the rows are laid by hand, four deep); a solid square under `cliff: 'rocks_5'` grows loose black rocks (use `dirt_2`).
+
 ## MOUNT OLYMPUS, THE PVP MAP (2026-12-25, mondo picked "Yes, build it" on the plan + mock-up)
 - Room `pvp_olympus` (72 x 72 squares), map id `prebuilt_olympus_13x13_delta`, STANDARD 13 x 13, corner starts; it takes the site's old 9 x 9 / 11 x 11 out of 5v5. `docs/areas/pvp/olympus.js`, written by
   `node bake-pvp-map.js docs/areas/pvp/olympus.js`. Laid whole (`whole`), not a cut: the story crown is not fair as it stands.
@@ -17417,3 +17469,29 @@ OWN ROOMS"). Laid whole (`whole`), nothing cut: a raw cut of the story's camp is
   the same reason. Look at any white room in Firefox (`EW_PROBE_GL=firefox`) before showing it.
 - Checked: fairness, soft locks, computer against computer for two rounds, stills in Chromium and Firefox WebGPU. Not checked: a two-browser online match,
   the minimap, the frame rate on his PC, `find-collision.js`.
+
+## THE HAUNTED HOUSE, THE PVP MAP (2026-12-25, mondo picked "Yes, build it like this" on the plan + mock-up)
+- Room `pvp_haunted_house` (53 x 53 squares, `oddField`), map id `prebuilt_haunted_13x13_delta`, STANDARD 13 x 13, corner starts; it takes the site's old 9 x 9 / 11 x 11 boards out of 5v5.
+  `docs/areas/pvp/haunted_house.js`, written by `node bake-pvp-map.js docs/areas/pvp/haunted_house.js`. Laid whole (`whole`), not a cut.
+- **THE BOARD** is the letter plan at the file's top: `p` the open grave (one level down, the middle), the two spoil heaps beside it, a stepped family terrace (`1` / `2`) in each free corner, and closed squares
+  `G` stones, `T` tomb, `S` sarcophagus, `A` angel, `O` obelisk (heights in `TALL`). 18 steps to the enemy, 7 to the middle. Change a letter AND its half turn.
+- **NO TREE STANDS OVER THE BOARD** (the old map hid the units under pines): bare trees only on the flanks, pines past the corn.
+- **ROUND IT**: a rounded iron fence (never the board's square outline), two lych gates, curved dirt paths; the reworked house (`est:house:look`, read from the story room on every bake, lightened, `roof` marks taken off so
+  its roof stays in a fight) on a 5.25 m rise north-west, the top of the screen for player 1; the crypt opposite, the gazebo, the hearse, the corn. No calm_cobble / calm_paving.
+- **What bit.** An arch at `rot` faces south at 0, west at 90, east at 270: the house facing south-east is `rot: 315`. `terrain.edges.reach` over about 120 stood huge bare green hills behind the house. A heap whose
+  squares are listed in `slope.cells.sheer` is a box; left out, the earth leans. The room is dark: `shell.openLight` 1.5, and judge it with fog of war off.
+- find-softlocks lists one trap, the open grave: a unit climbs one level out of it, and nobody walks a PvP room. Plan, pictures: `/mnt/project-files/pvp-haunted-house/`.
+
+## THE LOOKING-GLASS, THE PVP MAP (2026-12-25; mondo on the first mock-up: "not a fan of the black and white tiles extending past the chessboard, just let the chessboard be a chessboard")
+
+Room `pvp_lookingglass`, site `prebuilt_lookingglass` (it takes that site's old 9 x 9 / 11 x 11 out of 5v5), STANDARD 13 x 13 corners. File `docs/areas/pvp/lookingglass.js`, laid whole
+(`whole`), built by `node bake-pvp-map.js docs/areas/pvp/lookingglass.js`. The story garden's own chessboard is 8 squares and flat, so nothing is cut: the garden's sheets, hedges, pieces and props are laid
+again, and the tea tent and the throne are read out of `site_prebuilt_camelot_ow_garden` at every bake (`take()`: a box of the story room, set down turned by quarter turns).
+- **THE BOARD** = the letter plan `BOARD` at the file's top (the file refuses a letter with no half turn): 14 giant chess pieces (white on team 1's half, black on team 2's), two curved hedges, the middle one
+  level up with four squares beside it, an isle of risen squares in each free corner with a wading brook round it. 18 steps to the enemy, 7 to the middle.
+- **THE TILES STOP AT THE BOARD**: a marble border with gilt lines, open only where the brook runs through; plain lawn round it. Never let the chequer run on past it (his word above).
+- **ROUND IT**: three rings of clipped hedges with rose arches and topiary, the standing looking-glass (`cheval_mirror`, 24 m) over the north-west isle where the brook begins, a giant teapot and cups south-east,
+  the throne and card soldiers north, the tea party east, fountain and flamingos south, caterpillar and mushrooms west, the wood behind.
+- **What bit.** A risen square = a `plateau` with `bld: { skin: false }` and its sides drawn as boxes: a plain plateau slopes one lattice step, and a square two levels up then reads as solid rock. A stream's bed slopes
+  a lattice step past its bank and the water shows outside it: a strip of `grass_2` along the bank covers it. Grass blades grow through drawn tiles: the squares under them are painted `marble_light`.
+- Mock-up, plan: `/mnt/project-files/pvp-lookingglass/`.
