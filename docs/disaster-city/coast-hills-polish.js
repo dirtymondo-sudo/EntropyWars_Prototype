@@ -9,7 +9,7 @@
 'use strict';
 const r3 = v => Math.round(v * 1000) / 1000;
 
-/* [key, x, z, new x, new z, new face (left out = kept), what else changes] */
+/* [key, x, z, new x, new z, new face (left out = kept), what else changes, how far off (x, z) it may stand (0.12 m)] */
 const MOVES = [
     /* ── BAYSIDE, THE CORDON AT THE MALL'S WEST DOOR. The mall's outside took 24 m of this plaza (districts/B.js mallShell) and squeezed the cordon's
        two lines into 8 m: barricades and sandbags stood in one another, two police cars in the bandstand. Each line is a line again. */
@@ -25,7 +25,7 @@ const MOVES = [
     ['traffic_cone', 154, 86.35, 152.3, 87.1], ['traffic_cone', 153.5, 86.35, 152.3, 84.4], ['traffic_cone', 238, 95.05, 239.8, 95.05],
     ['iron_garden_bench', 159.889, 84.75, 163.6, 84.75],                                                 // it stood in the palm's bed, against the trunk
     ['palm_tree', 161.667, 78.75, 271.25, -8.75],                                                        // it grew out of the ambulance and out of paving: into one of the promenade's empty beds
-    ['item_police_barricade', 222.25, 40.25, 214.6, 40.25], ['metro_bin', 140.751, 95.01, 146.9, 83.3, 180], ['car_cop', 127.75, 99.75, 120.75, 99.75],
+    ['item_police_barricade', 222.25, 40.25, 214.6, 40.25], ['metro_bin', 140.9, 96.25, 146.9, 83.3, 180, null, 1.6], ['car_cop', 127.75, 99.75, 120.75, 99.75],
     ['psx_planter_pot_mp_1_full', 202.26, 44.95, 201.35, 44.95], ['psx_planter_pot_mp_1_full', 202.51, 44.95, 203.5, 44.95],
     ['public_phone', 231.29, 82.25, 232.7, 84.75, 180], ['ind_vent', 213.29, 82.25, 213.29, 84.08, 180],   // walled up inside the mall: on its canal side
     /* ── THE JUICE BAR's counter things. The bar was moved 21 m north (districts/B.js juiceMove); its till, its rack and its machine stayed outdoors. */
@@ -83,7 +83,7 @@ function lay(ctx) {
     const { room, T, count } = ctx, props = room.props, c = { moved: 0, lamps: 0, palms: 0, beds: 0, shade: 0, walls: 0, missing: [] };
     const at = (key, x, z, d) => props.find(p => p.key === key && Math.abs(p.x - x) < (d || 0.12) && Math.abs(p.z - z) < (d || 0.12));
     /* every row is looked up first, then moved: a place one thing leaves can be the place the next one takes */
-    const todo = MOVES.map(q => { const p = at(q[0], q[1], q[2]); if (!p) c.missing.push(q[0] + ' ' + q[1] + ',' + q[2]); return [p, q]; });
+    const todo = MOVES.map(q => { const p = at(q[0], q[1], q[2], q[7]); if (!p) c.missing.push(q[0] + ' ' + q[1] + ',' + q[2]); return [p, q]; });
     todo.forEach(([p, q]) => { if (!p) return; p.x = r3(q[3]); p.z = r3(q[4]); if (q[5] != null) p.face = q[5]; if (q[6]) Object.assign(p, q[6]); c.moved++; });
 
     /* the lamps: the model + the drawn light in the works' `lamps_quay` row */
@@ -91,6 +91,9 @@ function lay(ctx) {
     LAMPS.forEach(q => { const p = at('iron_lamp_post', q[0], q[1], 0.2); if (!p) { c.missing.push('iron_lamp_post ' + q[0] + ',' + q[1]); return; }
         const part = glow && glow.parts.find(w => w.s === 'cyl' && w.glow && !w.n && Math.abs(glow.x + w.p[0] - p.x) < 0.1 && Math.abs(glow.z + w.p[2] - p.z) < 0.1);
         p.x = q[2]; p.z = q[3]; if (part) { part.p[0] = r3(q[2] - glow.x); part.p[2] = r3(q[3] - glow.z); } c.lamps++; });
+    /* every harbour lamp's drawn light sat on its lantern's cap: down into the glass */
+    ['hb:h_lamps_quay:look', 'hb:h_lamps_pier:look'].forEach(id => { const f = T.features.find(w => w.id === id); if (!f) { c.missing.push(id); return; }
+        f.parts.forEach(w => { if (w.s === 'cyl' && w.glow && w.r === 0.19) w.p[1] = r3(w.p[1] - 0.42); }); });
 
     /* the Juice Bar's counters (unseen walls) went with the bar; the vanished house's rug and lamps lie in the open */
     T.features.forEach(f => { if (f.k === 'wall' && f.ghost && f.z0 > 53 && f.z0 < 55.4 && (f.x0 === 240.467 || f.x0 === 238.667) && f.x0 === f.x1) { f.z0 = r3(f.z0 - 21); f.z1 = r3(f.z1 - 21); c.walls++; } });

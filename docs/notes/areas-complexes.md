@@ -16996,3 +16996,24 @@ The Cavern's box walls are gone: the rock, floors, cliffs and roof are ONE drawn
 - **The Sea Floor:** the Station on legs, 20 m kelp with walkable lanes, the Spire, coral heads on the reef.
 - **THE SEA FROM BELOW** (`_hqSeaRoof`, three-renderer.js; `sea.field: true` on a drowned room): two sliding copies of the water picture overhead that follow the camera by whole tiles and fade out at 90 to 170 m. No light beams (mondo). `sky.light` = a room's own hemisphere light; `rig` = its sun, in a fight too.
 - **Checked:** soft locks 0, collision ~98 % agreement, a fight on the Long Road and back, every way of both rooms, WebGPU pictures. Graphics memory (cloud, WebGPU): Atlantis 0.22 -> 0.31 GB, Sea Floor 0.22 -> 0.26 GB. Frame rate not measured on mondo's PC.
+
+## THE COAST + THE HILLS, THE PLACEMENT PASS (2026-12-25, area 23 of the area rebuild brief; mondo: "even it could use some polish with the specific placement of stuff")
+`docs/disaster-city/coast-hills-polish.js`, called by `florida.js` as its last line, so it works on the FINISHED room in the room's own metres
+(Bayside, the Shore, the Harbour, the Hollywood Hills) and before the sidewalk pass. `DC_NO_COASTPOLISH=1` = without it. It MOVES things (table
+`MOVES`: key, where it stands, where it goes); a row whose thing is gone is named under `missing` in the bake's log and skipped: fix or drop that row.
+Walked first at eye level (150 pictures), then an overlap check over every prop of the four districts: 97 pairs inside one another before, 55 after
+(what is left is brush growing together and things that belong on one another).
+- **Bayside.** The mall's outside (11-20) had squeezed the west plaza's police cordon from 31 m to 8 m: two lines of barricades and sandbags in one
+  another, two police cars in the bandstand, a palm in the ambulance. Two clean lines now, one car by the ambulance, one at the plaza's road side.
+  The Juice Bar's till, rack, drinks machine and counter walls had stayed outdoors when the bar moved 21 m north. The furniture of a house that is gone
+  (`in104`) stood in the open north of the mall: it furnishes `in103` next door; its loose rug + ceiling lamps are out. The promenade: a cone beside
+  every lamp, pots alone in the walk and drinks machines with their backs to nothing are now cones behind the four police cars, pots at the benches'
+  ends, two machines side by side at the bin. Lobster traps off the hydrants, by the pier and its bait shop.
+- **The Shore.** Five boardwalk beds had lost their palm and kerb (the short `palm_tree`, hard against the buildings); a sunbathing set lay inside the
+  lifeguard's tower; nine loungers lay metres off their umbrella (THE SHADE rule at the end of `lay`).
+- **The Harbour.** Seven lamps stood ON the wharf's rail and the quay's parapet, a metre up, their light left halfway down the post: a prop on a rail's
+  line is stood on top of the rail (the walker's own floor), so keep a prop 0.6 m in from any `rail` row. The boat to the Bermuda Triangle had its
+  mooring lying ACROSS the breakwater (a `way: 'boat'` door runs its 7.6 m of planks out behind it, away from `face`): the door stands at the
+  breakwater's sea end now (data.js link `beach_triangle`). The quay's anchor, fish boxes and sacks are out of the walking line.
+- **The Hills.** The quarry's truck out of its container, a boulder off the trail, plants of one kind that grew into one another 1 m apart.
+- Not touched: the mall's desk phones and keyboards that stand walled up in its solid outside (for the city insides thread).
