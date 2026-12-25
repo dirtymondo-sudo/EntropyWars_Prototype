@@ -17380,3 +17380,17 @@ MAPS' OWN ROOMS"). Nothing is cut: the story runway runs past an empty apron. `t
   black, so the open ground is the desert sheet with `dirt_2` shoulders. `shell.openLight` 1.7.
 - Checked in the cloud: fair, no soft locks, four minutes of computer against computer (it fought down the runway and never climbed a bunker).
 - Online, two browsers: a 5v5 friendly room on it starts with both seats on the 13 x 13 board and the enemy hidden by fog; turns were not played out.
+
+## THE COLOSSEUM, THE PVP MAP (2026-12-25)
+A new map with its own card (`custom_pvp_colosseum`, room `pvp_colosseum`), STANDARD 13 x 13, corner starts: the arena floor of the Vatican's Colosseum.
+File `docs/areas/pvp/colosseum.js` (`node bake-pvp-map.js docs/areas/pvp/colosseum.js`); plan, mock-up and picture tools in `/mnt/project-files/pvp-colosseum/`.
+- NOT A CUT: the story arena is 9 squares wide. `docs/areas/afterlife/districts/O.js` is a factory now (`O.make(OV, NB)`: any oval, any number of bays); the
+  story's own building comes out byte for byte the same (`make(STORY, 64)`), the PvP map runs it round a 72 x 45.5 m oval. A fix in O.js changes both.
+- THE OVAL LIES CORNER TO CORNER (every row at rot 315): its long way joins the two starts, a gate behind each; the long walls close the two free corners.
+  So it lies level on both players' screens (their cameras look from the south-east / north-west).
+- THE BOARD: the drawn plan at the file's top. Middle bare sand in a red ring; two round lift stages (+1); under each box the victors' stand, two round steps
+  (+1, +2); broken columns, fallen columns, beast wagons, lions on plinths (solid, heights in TALL). 18 steps start to start, 7 to the middle.
+- THE CROWD: `docs/areas/pvp/art/crowd.py` lays 45 of the game's own units (bake-busts.js pictures) into three rows of people, front and back, six sheets
+  `hq:crowd_af … crowd_cb`. A row of seats = one `sweep` ribbon with `kind: 'over'` (cut-out), its back = the same ribbon with `flip`. Two traps: `uv` v must be a
+  little more than the ribbon's height (else the sheet wraps and a dotted line runs over the heads), and rows through a box or gate platform are cut there.
+- The boxes have no canopy here: from the seat behind it, a canopy stood between the camera and the board.
