@@ -10361,6 +10361,11 @@ const ThreeRenderer = (function () {
                 var r0 = rnd(), r1 = rnd(), r2 = rnd(), r3 = rnd(), r4 = rnd(), r5 = rnd();
                 if (edge > 0 && r0 < edge * 0.9) continue;
                 var wx = (tx + u) * ts, wz = (ty + v) * ts;
+                if (roomBare && roomBare(tx + u - 0.5, ty + v - 0.5)) continue;   // THE PAINTED GROUND, tuft by tuft (12-25): a path, a road or a chalk bank grows none, past the board too
+                if (fr) {   // the meadow ends in a ragged round edge, never a square one (12-25, mondo: "i just hate how square and boxy it looks")
+                    var ovX = Math.max(-(tx + u), tx + u - W, 0), ovZ = Math.max(-(ty + v), ty + v - H, 0);
+                    if (r3 * 0.98 > (M - Math.hypot(ovX, ovZ)) / Math.max(1, M * 0.4)) continue;
+                }
                 var gy;
                 if (fr) {   // past the board: the room's own field says where grass grows (not on a path, a rock face, water, a wall) and how high the ground is
                     var rx = wx * FT.C / ts + FT.x0, rz = wz * FT.C / ts + FT.z0, gw = 0;
@@ -13400,6 +13405,8 @@ const ThreeRenderer = (function () {
         var _mergeGrass = !(state.fogOfWar && typeof _fogGridWanted === 'function' && _fogGridWanted());
         var _gVerts = [], _gCols = [], _gUvs = [], _gBend = [];
         var _monTiles = _monumentMap();
+        /* a PvP map with its own room (data.js `room.of`) is dressed by hand: no strewn rocks on it (they lay on the wrecks and in the sea) */
+        var _ownRoom = false; try { var _oa = (typeof hqArenaOf === 'function' && typeof activeGameMode !== 'undefined') ? hqArenaOf(activeGameMode) : null, _or = _oa && typeof DOOR_HQ !== 'undefined' && DOOR_HQ.rooms[_oa.room]; _ownRoom = !!(_or && _or.of); } catch (e) {}
 
         for (var dy = 0; dy < _bh; dy++) {
             for (var dx = 0; dx < _bw; dx++) {
@@ -13436,7 +13443,9 @@ const ThreeRenderer = (function () {
 
                 /* Deterministic skip: only ~40% of matching tiles get a decoration for variety */
                 var hash = (dx * 73 + dy * 137 + 7) & 0xFF;
-                if (hash > 102) continue; /* ~40% chance */
+                if (hash > 102 || _ownRoom) continue; /* ~40% chance */
+                /* a square the ROOM closes (a standing stone, a wall, a wagon: no floor of its own) grows no loose rocks: they hung in the air at its top (12-25) */
+                try { var _dfg = (typeof _fieldGround === 'function' && _fieldGroundArmed) ? _fieldGround() : null; if (_dfg && _dfg.yAt) { var _dfy = _dfg.yAt(dx, dy); if (_dfy === null || _dfy === undefined) continue; } } catch (e) {}
 
                 var m = null;
                 if (_ROCK_TERRAIN_SET[terrain])    m = _buildRockCluster3D(dx, dy);
@@ -86544,6 +86553,30 @@ const ThreeRenderer = (function () {
         r.toneMappingExposure = pd.expo || (S.bake ? PT_BAKE_EXPO : 1.05);
         r.render(P.scene, P.cam);
     }
+    /* THE FIGURES (2026-12-25, hud.js FoFigure): the body half length, turned to the right ('r') and to the left ('l'), clear
+       behind: the same photo bake-busts.js takes of every race, for a unit that wears a look of its own */
+    var PT_FIG = 512;
+    function _ptFigures(S) {
+        var P = _pt, r = P.renderer, was = S.model.rotation.y;
+        for (var k in P.subs) { var o = P.subs[k]; if (o.model) o.model.visible = (o === S); }
+        r.setSize(PT_FIG, PT_FIG, false); P.w = 0;   // (the studio's size is set again at its next photo)
+        P.cam.aspect = 1; P.cam.updateProjectionMatrix();
+        r.setClearColor(0x000000, 0);
+        r.toneMappingExposure = (S.def.portrait && S.def.portrait.expo) || (S.bake ? PT_BAKE_EXPO : 1.05);
+        try {
+            ['r', 'l'].forEach(function (d) {
+                S.model.rotation.y = d === 'r' ? 0.45 : -0.45;
+                S.model.updateMatrixWorld(true);
+                var hp = _cvHeadPoint(S), x = hp ? hp.x : 0, y = (hp ? hp.y : S.h * 0.93) - S.h * 0.09, z = hp ? hp.z : 0;
+                P.cam.position.set(x, y, z + S.h * 0.25 / Math.tan((PT_FOV * Math.PI / 180) / 2));
+                P.cam.lookAt(x, y, z);
+                r.render(P.scene, P.cam);
+                var pic = P.canvas.toDataURL('image/webp', 0.88);
+                if (pic && pic.length > 200) _ptUrls[S.key + '#figure' + d] = pic;
+            });
+        } finally { S.model.rotation.y = was; S.model.updateMatrixWorld(true); }
+        S.figure = false;
+    }
     function _ptShoot(S) {
         var P = _pt;
         if (!P || S.dead || !S.model) return;
@@ -86558,6 +86591,7 @@ const ThreeRenderer = (function () {
                 var photo = P.canvas.toDataURL('image/jpeg', 0.86);
                 if (photo && photo.length > 200) _ptUrls[S.key + '#bust'] = photo;
             }
+            if (S.figure) _ptFigures(S);
         } catch (e) { console.warn('[ThreeRenderer] portrait failed', S.key, e); }
         if (!got) _ptFail[S.key] = Date.now();
         if (got && S.live && _ptLiveOn()) { S.shot = true; S.at = 0; if (P.busy === S) P.busy = null; _ptLiveStart(); }   // THE LIVE PORTRAITS: the body stays in the studio
@@ -86839,14 +86873,19 @@ const ThreeRenderer = (function () {
             if (_ptOff()) return null;
             var spec = _ptSpec(u);
             if (!spec) return null;
-            var bust = kind === 'bust', got = _ptUrls[spec.key + (bust ? '#bust' : '')];
+            var bust = kind === 'bust', fig = kind === 'figurer' || kind === 'figurel', got = _ptUrls[spec.key + (bust || fig ? '#' + kind : '')];
             if (got) return got;
             if (_ptFail[spec.key]) { if (Date.now() - _ptFail[spec.key] < 60000) return null; delete _ptFail[spec.key]; }
             var P = _ptEnsure();
             if (!P) return null;
             var S = P.subs[spec.key];
+            if (S && fig) {
+                if (!S.shot) { S.figure = true; return null; }
+                try { _ptFigures(S); } catch (e) { console.warn('[ThreeRenderer] figure failed', S.key, e); }   // THE LIVE PORTRAITS: its body still stands in the studio
+                return _ptUrls[spec.key + '#' + kind] || null;
+            }
             if (S) { if (bust) S.bust = true; return null; }
-            P.subs[spec.key] = S = { key: spec.key, def: spec.def, look: spec.look, bust: bust || !!spec.look,   // (a look's ID photo is taken with its face: one body, both pictures)
+            P.subs[spec.key] = S = { key: spec.key, def: spec.def, look: spec.look, figure: fig, bust: bust || !!spec.look,   // (a look's ID photo is taken with its face: one body, both pictures)
                 model: null, rig: null, mixer: null, sway: null, ownedMats: [], ownedTex: [], h: 1, built: false, ready: false, dead: false, timer: 0 };
             P.queue.push(S);
             _ptPump();
@@ -91444,17 +91483,24 @@ const ThreeRenderer = (function () {
         var Y = function (m) { return m * U + 0.3; };
         var V3 = function (x, y, z) { return new THREE.Vector3(x, y, z); };
         var place = function (g, x, y, z, rx, ry, rz) { g.applyMatrix4(new THREE.Matrix4().compose(V3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx || 0, ry || 0, rz || 0)), V3(1, 1, 1))); return g; };
+        /* HER OWN LINES (2026-12-25, the Dutchman's PvP map): `hull.plan = { x0, x1, beam: [[x, half-beam], …], sheer: [[x, y], …], furl, hatch, gallery, taffrail, beak, rain, sheet, deck }`
+           draws a ship narrower or shorter than the room's field, curved in plan: the hull runs x0..x1 (then the beakhead) on those half-beams, her rail on that sheer.
+           `furl: true` = the big masts carry their sails rolled on the yards. `beak` = the prow's deck stands at that height: the foredeck runs on into it, no bulkhead between.
+           `rain: n` = n streaks of rain over her, on the sea's own clock, so it falls in a fight as on the walk (a room's `atmos` is the walk's alone). Left out = the field's own rim, as the story's deck */
+        var PL = hl.plan || null, along = function (T, x) { var n = T.length; if (x <= T[0][0]) return T[0][1]; for (var q = 1; q < n; q++) if (x <= T[q][0]) { var A = T[q - 1], B = T[q]; return A[1] + (B[1] - A[1]) * (x - A[0]) / Math.max(1e-6, B[0] - A[0]); } return T[n - 1][1]; };
         var xMin = x0, xMax = x0 + (nx - 1) * res, zMax = z0 + (nz - 1) * res, zc = (z0 + zMax) / 2, hd = (zMax - z0) / 2;
+        if (PL) { xMin = +PL.x0; xMax = +PL.x1; hd = PL.beam.reduce(function (m, q) { return Math.max(m, q[1]); }, 0); }
         var hAt = function (x, z) { var i = Math.max(0, Math.min(nx - 1, Math.round((x - x0) / res))), j = Math.max(0, Math.min(nz - 1, Math.round((z - z0) / res))); return H[j * nx + i]; };
-        var rimH = function (x) { return Math.max(hAt(x, z0), hAt(x, zMax)); };
+        var rimH = function (x) { if (PL) return along(PL.sheer, x); return Math.max(hAt(x, z0), hAt(x, zMax)); };
         var sea = room.terrain && room.terrain.sea, seaY = (sea && typeof sea.y === 'number') ? sea.y : -4.2, wl = seaY + 0.25;
         var draft = Math.max(1.5, +hl.draft || 3.8), yKeel = seaY - draft;
         var bowL = Math.max(2, (hl.bow != null) ? +hl.bow : 9.5), sternX = xMin - ((hl.stern != null) ? +hl.stern : 0.05), stemX = xMax + bowL;
-        var hb0 = hd + 0.08, TUM = 1.07, beakY = 0.75, beakRail = 1.6;
+        var hb0 = hd + 0.08, hbB = PL ? along(PL.beam, xMax) : hb0, TUM = 1.07, beakY = 0.75, beakRail = 1.6, fullBow = !!(PL && PL.beak != null);
+        if (fullBow) { beakY = +PL.beak; beakRail = along(PL.sheer, xMax) - 0.02; }
         /* THE MATERIALS: Phong with a self-lit lift (the ship sails at night: a plain side face reads black), one mesh per material */
         var phong = function (map, col, emi, shin, o) { var m = new THREE.MeshPhongMaterial({ map: map || null, color: col, shininess: shin || 8, side: THREE.DoubleSide }); m.emissive = new THREE.Color(emi); if (o) Object.assign(m, o); return m; };
-        var hullMat = phong(_hzTex('wood'), 0xa07850, 0x2a1c10, 6), bottomMat = phong(_hzTex('wood'), 0x3c3430, 0x0e0c0a, 4);
-        var darkMat = phong(_hzTex('wood'), 0x5a3e28, 0x1c120a, 6), deckMat = phong(_hzTex('wood_planks'), 0xb9885a, 0x2a1e12, 4);
+        var hullMat = phong(_hzTex((PL && PL.sheet) || 'wood'), 0xa07850, 0x2a1c10, 6), bottomMat = phong(_hzTex('wood'), 0x3c3430, 0x0e0c0a, 4);
+        var darkMat = phong(_hzTex('wood'), 0x5a3e28, 0x1c120a, 6), deckMat = phong(_hzTex((PL && PL.deck) || 'wood_planks'), PL ? 0xffd09c : 0xb9885a, PL ? 0x1c140c : 0x2a1e12, 4);
         var mastMat = phong(_hzTex('wood'), 0x7a5a3c, 0x22180e, 8), ironMat = phong(null, 0x3a3a3e, 0x121214, 30);
         var glowMat = function (col, op, amp, spd, map) {
             var m = new THREE.MeshBasicMaterial({ map: map || null, color: col, transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, side: THREE.DoubleSide });
@@ -91471,8 +91517,8 @@ const ThreeRenderer = (function () {
             var v = (x - xMax) / bowL; return beakRail + 0.9 * Math.pow(v, 2.5);
         };
         var hbT = function (x) {
-            if (x <= xMax) return hb0;
-            var v = Math.min(1, (x - xMax) / bowL); return hb0 * Math.pow(Math.max(0, Math.cos(v * Math.PI / 2)), 0.72);
+            if (x <= xMax) return PL ? along(PL.beam, x) : hb0;
+            var v = Math.min(1, (x - xMax) / bowL); if (fullBow) return hbB * Math.pow(1 - v, 0.75); return hbB * Math.pow(Math.max(0, Math.cos(v * Math.PI / 2)), 0.72);
         };
         var keelY = function (x) {
             var xf = xMax - 6;
@@ -91498,7 +91544,7 @@ const ThreeRenderer = (function () {
         };
         /* the stations: every grid node along the plate (the sheer follows the castles' steps exactly), the bow drawn out on a cosine */
         var xs = [sternX], st = Math.max(1, Math.round(0.5 / res));
-        for (var ii = 0; ii < nx; ii += st) xs.push(x0 + ii * res);
+        if (PL) { for (var px0 = xMin; px0 < xMax; px0 += 0.5) xs.push(px0); } else for (var ii = 0; ii < nx; ii += st) xs.push(x0 + ii * res);
         if (xs[xs.length - 1] < xMax - 1e-6) xs.push(xMax);
         for (var bi = 1; bi <= 14; bi++) xs.push(xMax + bowL * (0.5 - 0.5 * Math.cos(bi / 14 * Math.PI)) * (bi === 14 ? 0.999 : 1));
         var secs = xs.map(sideAt);
@@ -91543,7 +91589,7 @@ const ThreeRenderer = (function () {
             });
         }
         /* THE STERN GALLERY: the great cabin's windows across the transom, the balcony under them, her name below */
-        var tW = s0[0].z, galY = 0.35, win = [];
+        var tW = s0[0].z, galY = (PL && PL.gallery != null) ? +PL.gallery : 0.35, win = [];
         for (var wz = -tW * 0.72; wz <= tW * 0.72 + 0.01; wz += tW * 0.72 / 2.5) {
             win.push(place(new THREE.PlaneGeometry(1.3 * U, 1.25 * U), (sternX - 0.04) * U, Y(galY + 0.75), (zc + wz) * U, 0, -Math.PI / 2, 0));
             dark.push(place(new THREE.BoxGeometry(0.1 * U, 1.5 * U, 0.12 * U), (sternX - 0.06) * U, Y(galY + 0.75), (zc + wz - 0.72) * U));
@@ -91562,7 +91608,7 @@ const ThreeRenderer = (function () {
         for (k0 = 0; k0 < bp.count; k0++) { var bxx = bp.getX(k0), bzz = bp.getY(k0); bp.setXYZ(k0, bxx * U, Y(beakY), (zc + bzz) * U); buv.setXY(k0, bxx * U / TM, bzz * U / TM); }
         bg2.computeVertexNormals(); deck.push(bg2);
         var fcTop = rimH(xMax);
-        if (fcTop > beakY + 0.1) { var bh = new THREE.BoxGeometry(0.14 * U, (fcTop - beakY) * U, hb0 * 2 * U); _nrBoxUV(bh, 0.14 * U, (fcTop - beakY) * U, hb0 * 2 * U, TM); hullSkin.push(place(bh, (xMax + 0.07) * U, Y((fcTop + beakY) / 2), zc * U)); }
+        if (!fullBow && fcTop > beakY + 0.1) { var bh = new THREE.BoxGeometry(0.14 * U, (fcTop - beakY) * U, hbB * 2 * U); _nrBoxUV(bh, 0.14 * U, (fcTop - beakY) * U, hbB * 2 * U, TM); hullSkin.push(place(bh, (xMax + 0.07) * U, Y((fcTop + beakY) / 2), zc * U)); }
         /* ── THE MAIN HATCH (the plaza: the nexus) and the castles' hatches: a grating of slats over the dark hold ── */
         var grate = function (cx, cz, w) {
             var y = hAt(cx, cz) + 0.03, n = Math.round(w / 0.42);
@@ -91574,7 +91620,7 @@ const ThreeRenderer = (function () {
             }
         };
         var plaza = (room.counters || []).find(function (c) { return c && c.id === 'battle'; });
-        grate(plaza ? plaza.x : 0, plaza ? plaza.z : 0, 3.2);
+        if (!PL || PL.hatch !== false) grate(plaza ? plaza.x : 0, plaza ? plaza.z : 0, 3.2);
         /* ── THE BOWSPRIT and the jib boom, rising off the forecastle over the beakhead; the spritsail under it ── */
         var spA = 0.42, spBase = V3(xMax - 1.2, fcTop + 0.5, zc), spL = bowL + 9, spDir = V3(Math.cos(spA), Math.sin(spA), 0);
         var spTip = spBase.clone().addScaledVector(spDir, spL);
@@ -91593,7 +91639,19 @@ const ThreeRenderer = (function () {
         var trees = (info.trees || []).filter(function (t) { return t && _HQ_SHIP_TREES[t.kind]; });
         var masts = trees.filter(function (t) { return t.kind === 'mast'; }).sort(function (a, b) { return a.x - b.x; });
         var mainM = masts.slice().sort(function (a, b) { return (b.h || 0) - (a.h || 0); })[0];
-        var chOut = hb0 + 0.38;
+        var chOut = hb0 + 0.38, furl = !!(PL && PL.furl);
+        /* a sail rolled on its yard: canvas in folds, pinched in by its ropes every metre and a half */
+        var rolled = function (rad, len, x, y, z, wood, cloth) {
+            var bays = Math.max(3, Math.round(len / 1.5)), g = new THREE.CylinderGeometry(rad, rad, len, 10, bays * 6), P = g.getAttribute('position'), uv = g.getAttribute('uv');
+            for (var i = 0; i < P.count; i++) {
+                var t = (P.getY(i) / len + 0.5) * bays, f = Math.abs(Math.sin(t * Math.PI)), a = Math.atan2(P.getZ(i), P.getX(i));
+                var k = (0.62 + 0.38 * Math.sqrt(f)) * (1 + 0.09 * Math.sin(a * 3 + t * 2.1) + 0.05 * Math.sin(a * 5 - t * 4.3)) * (t < 0.5 || t > bays - 0.5 ? 0.72 : 1);
+                P.setX(i, P.getX(i) * k - Math.sqrt(f) * rad * 0.12); P.setZ(i, P.getZ(i) * k);   // the belly hangs a little under the yard
+                uv.setXY(i, t / 5.33, 0.62 + 0.3 * uv.getX(i));
+            }
+            g.computeVertexNormals(); g.rotateX(Math.PI / 2); g.rotateZ(Math.PI / 2); g.scale(U, U, U); cloth.push(place(g, x * U, Y(y), z * U));
+            for (var b = 0; b <= bays; b++) { var tg = new THREE.TorusGeometry(rad * 0.66, 0.045, 4, 9); tg.scale(U, U, U); wood.push(place(tg, x * U, Y(y + 0.03), (z - len / 2 + b * len / bays) * U)); }
+        };
         var sailGeo = function (mx, yTop, yBot, wTop, wBot, depth, foot) {   // a square sail across the beam, bellied forward (+x)
             var g = new THREE.PlaneGeometry(1, 1, 8, 6), p = g.getAttribute('position'), uvA = g.getAttribute('uv');
             for (var i = 0; i < p.count; i++) {
@@ -91605,7 +91663,7 @@ const ThreeRenderer = (function () {
         };
         masts.forEach(function (t) {
             var mx = t.x, mz = zc + (t.z - zc), y0 = hAt(t.x, t.z), h = Math.max(8, t.h || 24), s = Math.max(0.5, (t.r || 0.9) / 0.9), r0 = Math.max(0.24, (t.r || 0.9) * 0.48);
-            var isMain = t === mainM, isMizzen = masts.length > 2 && t === masts[0];
+            var isMain = t === mainM || furl, chX = PL ? hbT(t.x) + 0.38 : chOut, isMizzen = masts.length > 2 && t === masts[0];
             var rgp = new THREE.Group(); rgp.name = 'hqGalleonMast'; rgp._ew_hqPart = 'underside'; rgp._ew_occEye = true;
             var mWood = [], mDark = [], mSail = [], mFurl = [];
             var yT = y0 + h * 0.5, yHead = y0 + h * 0.84, yC = y0 + h * 0.46, yTs = y0 + h * 0.76, yTg = y0 + h * 0.95;
@@ -91642,17 +91700,18 @@ const ThreeRenderer = (function () {
                 yard(yTs, Lc * 0.5); sail(yTs, yT + 0.9, Lc * 0.5, Lc * 0.62);
             } else {
                 yard(yC, Lc); yard(yTs, Lc * 0.68); yard(yTg, Lc * 0.42);
-                if (isMain) { var fu = new THREE.CylinderGeometry(0.42 * U, 0.42 * U, Lc * 0.86 * U, 8); fu.rotateX(Math.PI / 2); mFurl.push(place(fu, (mx + 0.5) * U, Y(yC - 0.42), mz * U)); }   // the main course FURLED over the waist (the fights are under it)
+                if (furl) rolled(0.46, Lc * 0.88, mx + 0.45, yC - 0.4, mz, mDark, mFurl);
+                else if (isMain) { var fu = new THREE.CylinderGeometry(0.42 * U, 0.42 * U, Lc * 0.86 * U, 8); fu.rotateX(Math.PI / 2); mFurl.push(place(fu, (mx + 0.5) * U, Y(yC - 0.42), mz * U)); }   // the main course FURLED over the waist (the fights are under it)
                 else sail(yC, y0 + h * 0.15, Lc, Lc * 1.04);
-                sail(yTs, yC + 0.35, Lc * 0.68, Lc * 0.94);
-                sail(yTg, yTs + 0.3, Lc * 0.42, Lc * 0.66);
+                if (furl) { rolled(0.38, Lc * 0.6, mx + 0.45, yTs - 0.34, mz, mDark, mFurl); rolled(0.3, Lc * 0.37, mx + 0.45, yTg - 0.27, mz, mDark, mFurl); }
+                else { sail(yTs, yC + 0.35, Lc * 0.68, Lc * 0.94); sail(yTg, yTs + 0.3, Lc * 0.42, Lc * 0.66); }
                 /* the lifts, from the heads to the yards' arms */
                 [-1, 1].forEach(function (sd) { L2(V3(mx, yHead + 0.3, mz), V3(mx + 0.45, yTs, mz + sd * Lc * 0.34)); L2(V3(mx, yT + 1.0, mz), V3(mx + 0.45, yC, mz + sd * Lc * 0.5)); L2(V3(mx, y0 + h * 0.97, mz), V3(mx + 0.45, yTg, mz + sd * Lc * 0.21)); });
             }
             /* THE CHANNELS (the shrouds' ledges outside the hull) and THE SHROUDS with their ratlines; the topmast shrouds to the top's rim */
             var chY = rimH(mx) - 0.35;
             [-1, 1].forEach(function (sd) {
-                var cz = zc + sd * chOut, chG = new THREE.BoxGeometry(5.0 * s * U, 0.14 * U, 0.6 * U);
+                var cz = zc + sd * chX, chG = new THREE.BoxGeometry(5.0 * s * U, 0.14 * U, 0.6 * U);
                 _nrBoxUV(chG, 5.0 * s * U, 0.14 * U, 0.6 * U, TM); mDark.push(place(chG, (mx - 0.9) * U, Y(chY), (cz - sd * 0.1) * U));
                 var tops = [], feet = [];
                 for (var q3 = 0; q3 < 6; q3++) { var dx = -2.6 * s + q3 * 0.85 * s; tops.push(V3(mx + dx * 0.12, yT - 0.2, mz + sd * r0 * 1.2)); feet.push(V3(mx + dx, chY + 0.1, cz)); L2(tops[q3], feet[q3]); }
@@ -91680,7 +91739,7 @@ const ThreeRenderer = (function () {
             /* one mesh per material in the rig */
             if (mWood.length) add(rgp, _hqHullMerge(mWood), mastMat, true);
             if (mDark.length) add(rgp, _hqHullMerge(mDark), darkMat, true);
-            if (mFurl.length) add(rgp, _hqHullMerge(mFurl), phong(null, 0xc8bea6, 0x26221a, 4), true);
+            if (mFurl.length) add(rgp, _hqHullMerge(mFurl), furl ? phong(_hqSailTex(3), 0xb0a084, 0x14120e, 3) : phong(null, 0xc8bea6, 0x26221a, 4), true);
             if (mSail.length) {
                 var sm = new THREE.MeshLambertMaterial({ map: _hqSailTex(Math.round(mx * 7) & 7), color: 0xd6ccb4, side: THREE.DoubleSide, alphaTest: 0.45 });
                 sm.emissive = new THREE.Color(0x24221c); sm.emissiveMap = sm.map;
@@ -91702,8 +91761,24 @@ const ThreeRenderer = (function () {
         var spm = new THREE.MeshLambertMaterial({ map: _hqSailTex(9), color: 0xd6ccb4, side: THREE.DoubleSide, alphaTest: 0.45 }); spm.emissive = new THREE.Color(0x24221c); spm.emissiveMap = spm.map;
         add(hull, spSail, spm);
         if (lines.length) {
-            var lgeo = new THREE.BufferGeometry(); lgeo.setAttribute('position', new THREE.Float32BufferAttribute(lines, 3));
-            var lseg = new THREE.LineSegments(lgeo, new THREE.LineBasicMaterial({ color: 0x2a2118 })); lseg._ew_hqPart = 'underside'; lseg.renderOrder = 1; G.add(lseg);
+            var lgeo = new THREE.BufferGeometry(), lseg;
+            if (PL) {
+                /* THE ROPES AS ROPES: three-sided cords, not card lines (Firefox WebGPU drew a line that runs past the camera as a big dark shard) */
+                var rpP = [], rpI = [], rA = new THREE.Vector3(), rB = new THREE.Vector3(), rD = new THREE.Vector3(), rU = new THREE.Vector3(), rV = new THREE.Vector3(), rR = 0.016 * U;
+                for (var li = 0; li < lines.length; li += 6) {
+                    rA.fromArray(lines, li); rB.fromArray(lines, li + 3); rD.subVectors(rB, rA); if (rD.lengthSq() < 1e-6) continue; rD.normalize();
+                    rU.set(Math.abs(rD.y) > 0.9 ? 1 : 0, Math.abs(rD.y) > 0.9 ? 0 : 1, 0).cross(rD).normalize(); rV.crossVectors(rD, rU);
+                    var rb0 = rpP.length / 3;
+                    [rA, rB].forEach(function (e) { for (var k = 0; k < 3; k++) { var an = k * 2.0944, c = Math.cos(an) * rR, n = Math.sin(an) * rR; rpP.push(e.x + rU.x * c + rV.x * n, e.y + rU.y * c + rV.y * n, e.z + rU.z * c + rV.z * n); } });
+                    for (var k2 = 0; k2 < 3; k2++) { var k3 = (k2 + 1) % 3; rpI.push(rb0 + k2, rb0 + k3, rb0 + 3 + k3, rb0 + k2, rb0 + 3 + k3, rb0 + 3 + k2); }
+                }
+                lgeo.setAttribute('position', new THREE.Float32BufferAttribute(rpP, 3)); lgeo.setIndex(rpI);
+                lseg = new THREE.Mesh(lgeo, new THREE.MeshBasicMaterial({ color: 0x2a2118 })); lseg.name = 'hqGalleonRopes'; lseg._ew_occSkip = true;
+            } else {
+                lgeo.setAttribute('position', new THREE.Float32BufferAttribute(lines, 3));
+                lseg = new THREE.LineSegments(lgeo, new THREE.LineBasicMaterial({ color: 0x2a2118 }));
+            }
+            lseg._ew_hqPart = 'underside'; lseg.renderOrder = 1; G.add(lseg);
         }
         /* ── THE CAPSTAN and THE HELM where their trees stand ── */
         trees.forEach(function (t) {
@@ -91720,6 +91795,7 @@ const ThreeRenderer = (function () {
         });
         /* ── THE STERN LANTERNS on the taffrail (the middle one a real light) ── */
         var tafY = 0; for (var tq = 0; tq < (room.terrain.features || []).length; tq++) { var wf = room.terrain.features[tq]; if (wf && wf.k === 'wall' && Math.abs(wf.x0 - wf.x1) < 0.01 && wf.x0 < xMin + 1 && typeof wf.y === 'number') tafY = Math.max(tafY, wf.y); }
+        if (PL && PL.taffrail) tafY = +PL.taffrail;
         if (!tafY) tafY = rimH(xMin) + 1.1;
         [-0.62, 0, 0.62].forEach(function (f, li) {
             var lz = zc + f * tW, lx = xMin - 0.35, big = li === 1;
@@ -91751,6 +91827,20 @@ const ThreeRenderer = (function () {
         for (var sp = 0; sp < 6; sp++) { var sps = _hzGlowSprite((1.6 + rng() * 1.6) * U, 0xe8f6ff, 0.5, 0.3, 0.2, 3 + rng() * 4); sps.position.set((stemX - 0.6 - rng() * 2.4) * U, Y(seaY + 0.3 + rng() * 0.9), (zc + (rng() - 0.5) * 3.2) * U); sps._ew_occSkip = true; hull.add(sps); }
         _hq.galleonWake = wakeTex;
         if (typeof _motionScroll !== 'undefined') wakeTex.forEach(function (w) { _motionScroll.push({ tex: w.tex, per: w.per, sign: 1 }); });
+        }
+        /* ── THE RAIN (`plan.rain`): the room air's own streaks (_hqAtmosShader), wrapped in a box round her, slanting astern ── */
+        if (PL && PL.rain > 0) {
+            var rn = Math.round(PL.rain * ((typeof window !== 'undefined' && window.EW_PERF_LOW) ? 0.5 : 1)), rHx = (stemX - sternX) / 2 + 16, rHz = hb0 + 24, rH = 26, rb = Y(seaY), rp = new Float32Array(rn * 6), rs = new Float32Array(rn * 6), re = new Float32Array(rn * 2);
+            for (var ri = 0; ri < rn; ri++) {
+                var rx = (rng() * 2 - 1) * rHx * U, rz = (rng() * 2 - 1) * rHz * U, ry2 = rb + rng() * rH * U, r0s = rng() * 6.2832, r2s = 0.8 + rng() * 0.4;
+                for (var re2 = 0; re2 < 2; re2++) { var rk = ri * 2 + re2; rp[rk * 3] = rx; rp[rk * 3 + 1] = ry2; rp[rk * 3 + 2] = rz; rs[rk * 3] = r0s; rs[rk * 3 + 1] = 1; rs[rk * 3 + 2] = r2s; re[rk] = re2; }
+            }
+            var rg3 = new THREE.BufferGeometry(); rg3.setAttribute('position', new THREE.BufferAttribute(rp, 3)); rg3.setAttribute('aSeed', new THREE.BufferAttribute(rs, 3)); rg3.setAttribute('aEnd', new THREE.BufferAttribute(re, 1));
+            var rsh = _hqAtmosShader(true), rm = new THREE.ShaderMaterial({ uniforms: { uTime: _fluidTimeUniform, uColor: { value: new THREE.Color(0xc4dcf4) }, uAlpha: { value: 0.42 }, uAdd: { value: 0 }, uBox: { value: new THREE.Vector4(rHx * U, rHz * U, rb, rH * U) },
+                uMove: { value: new THREE.Vector4(-17 * U, 0, -5 * U, 1.5 * U) }, uSize: { value: 1 }, uTwinkle: { value: 0 }, uFade: { value: 0 }, uWrapXZ: { value: 1 }, uStreak: { value: 0.85 * U } },
+                vertexShader: rsh.vs, fragmentShader: rsh.fs, transparent: true, depthWrite: false, fog: false });
+            var rain = new THREE.LineSegments(rg3, rm); rain.name = 'hqGalleonRain'; rain.frustumCulled = false; rain.renderOrder = 4; rain._ew_occSkip = true; rain._ew_shadowFlagged = true; rain._ew_hqPart = 'underside'; rain._ew_bunOut = true;   // (out of the recording: each piece of a fight's room is replayed on its own, in list order, so WebGPU laid the deck and the sea over the rain)
+            rain.position.set((stemX + sternX) / 2 * U, 0, zc * U); G.add(rain);
         }
         /* ── one mesh per material ── */
         add(hull, _hqHullMerge(hullSkin), hullMat);
@@ -93287,10 +93377,16 @@ const ThreeRenderer = (function () {
             var seaW = (info.halfW - 0.5 + seaExt) * 2 * U, seaD = (info.halfD - 0.5 + seaExt) * 2 * U;
             var isPlane = (typeof THREE.PlaneGeometry === 'function');
             var seaGeo = isPlane ? new THREE.PlaneGeometry(seaW, seaD, 1, 1) : new THREE.BoxGeometry(seaW, 0.01, seaD);   // (the terrain test's stub scene has no plane)
+            if (isPlane && info.sea.hole && typeof THREE.ShapeGeometry === 'function') {   // THE MAELSTROM (2026-12-25): `terrain.sea.hole` { x, z, r } = the sheet is open there, the funnel (`maelstrom`) stands in it
+                var shH = info.sea.hole, shS = new THREE.Shape(), shP = new THREE.Path(); shS.moveTo(-seaW / 2, -seaD / 2); shS.lineTo(seaW / 2, -seaD / 2); shS.lineTo(seaW / 2, seaD / 2); shS.lineTo(-seaW / 2, seaD / 2);
+                shP.absarc(shH.x * U, -shH.z * U, shH.r * U, 0, Math.PI * 2, true); shS.holes.push(shP); seaGeo.dispose(); seaGeo = new THREE.ShapeGeometry(shS, 48);
+                var shA = seaGeo.attributes.position, shU = seaGeo.attributes.uv; for (var shI = 0; shI < shA.count; shI++) shU.setXY(shI, shA.getX(shI) / seaW + 0.5, shA.getY(shI) / seaD + 0.5);
+            }
             _hzTileUV(seaGeo, seaW, seaD, TM);
             var seaMat = fluidMatFor(info.sea.key); seaMat.side = THREE.DoubleSide;
             var seaMesh = new THREE.Mesh(seaGeo, seaMat); if (isPlane) seaMesh.rotation.x = -Math.PI / 2; seaMesh.position.y = info.sea.y * U + 0.4; seaMesh.renderOrder = 2; seaMesh.frustumCulled = false; seaMesh._ew_hqSea = true;
             G.add(seaMesh);
+            if (info.sea.shade && isPlane) { try { var shadeM = _hqSeaShade(info, U, seaGeo, seaMesh); if (shadeM) G.add(shadeM); } catch (e) { console.warn('[HQ] the deep\'s shade failed', e); } }
             if (info.sea.under) { try { _hqSeaRoof(G, info, U, TM, seaMesh); } catch (e) { console.warn('[HQ] the sea from below failed', e); } }
             _hq.seaFx = _hq.seaFx || {}; _hq.seaFx.sheet = seaMesh;
             /* THE COAST (OPEN_WORLD_PLAN Phase 7, 2026-09-27): an ISLAND's sea (the cay, the Dutchman) is its host's surface at one
@@ -95524,6 +95620,7 @@ const ThreeRenderer = (function () {
                     /* THE HOUSE'S OWN SHADE (2026-11-30, the Haunted House): a row with `cast: true` throws the sun's shadow (a walk-in house drawn only by its row: with no shadow
                        of its own the trees' shadows lay on its floors, through the roof and the walls). Its glass, its decals and its clear panes never do. */
                     m.castShadow = !!(row.cast && b.kind !== 'clear' && b.kind !== 'over' && b.kind !== 'glass'); m._ew_hqTexBuilding = true; m._ew_hqArch = row.id || true; m.name = 'hq_arch';
+                    if (row.cast === false) { m.receiveShadow = true; m._ew_shadowFlagged = true; }   // `cast: false` (2026-12-25, the Disaster City PvP map): never a sun shadow of its own (a 175 m tower beside a board laid all of it in the dark)
                     if (b.roof) { m._ew_hqPart = 'ceil'; m._ew_hqRoof = true; }
                     G.add(m); made++;
                     if (b.kind !== 'over' && row.solid !== false) solid.push(m);   // (a cut-out decal lies on its wall; `solid: false` on a row = a look nobody can reach)
@@ -99896,32 +99993,38 @@ const ThreeRenderer = (function () {
            Singularity; with no course the Sun, as the old viewport had it. Self-lit, no fog, nothing moves but a world's slow turn. The world is
            rebuilt only when the course changes. The prop stands at the window, -z = out. */
         ship_space: function (U, p) {   // (`open`: the black, the stars and the sun all round, no half ball: a ship seen from every side, THE SPACESHIP'S PVP MAP)
-            var g = new THREE.Group(), R = 62, i, open = !!(p && p.open);
+            /* `open` with `world: 'THE EARTH'` (or any world the window knows), `at: [x, y, z]`, `size`: that world hangs there in place of the sun; `far` = how far off
+               the black stands, metres; `glow` = its light (0.6), `turn` = which side of it faces us (radians) (2026-12-25, THE MOON'S PVP MAP: a small room with the Earth over its edge, none of the solar system's moving parts) */
+            var g = new THREE.Group(), R = 62, i, open = !!(p && p.open), dark = !!(p && p.dark), farR = (open && +p.far > 0) ? +p.far : 200, fixed = (open && p.world) || '', wAt = (p && p.at) || [0, 60, -150], wK = (p && +p.size) || 1, bare = fixed ? ((p && +p.glow) || 0.6) : 1, turn = (p && +p.turn) || 0;
             var shell = new THREE.Mesh(new THREE.SphereGeometry(R * U, 32, 16, 0, Math.PI), new THREE.MeshBasicMaterial({ color: 0x010208, side: THREE.DoubleSide, fog: false })); shell.rotation.y = Math.PI; if (!open) g.add(shell);   // (its phi 0..180 half is +z: turned to look out over the bow)
             var rng = _mulberry32(0x57a2), pos = [], col = [], pal = [[1, 1, 1], [0.78, 0.86, 1], [1, 0.9, 0.74]];
-            for (i = 0; i < 1100; i++) { var a = Math.PI * rng(), y = rng() * 0.96, c = Math.sqrt(1 - y * y), k = 0.35 + 0.65 * Math.pow(rng(), 2), p = pal[i % 3];
-                pos.push(Math.cos(a) * c * (R - 1) * U, y * (R - 1) * U, -Math.sin(a) * c * (R - 1) * U); col.push(p[0] * k, p[1] * k, p[2] * k); }
+            for (i = 0; i < 1100; i++) { var a = Math.PI * rng(), y = rng() * 0.96, c = Math.sqrt(1 - y * y), k = 0.35 + 0.65 * Math.pow(rng(), 2), pc = pal[i % 3];
+                pos.push(Math.cos(a) * c * (R - 1) * U, y * (R - 1) * U, -Math.sin(a) * c * (R - 1) * U); col.push(pc[0] * k, pc[1] * k, pc[2] * k); }
             var sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); sg.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
             if (!open) g.add(new THREE.Points(sg, new THREE.PointsMaterial({ size: 0.24 * U, sizeAttenuation: true, vertexColors: true, fog: false })));
             /* the black all round the ship, with its own stars: only a fight sees it (the roof cut away, the lens outside the hull) */
-            var far = new THREE.Mesh(new THREE.SphereGeometry(200 * U, 24, 16), new THREE.MeshBasicMaterial({ color: 0x010208, side: THREE.BackSide, fog: false })), fp = [], fc = [];
+            var far = new THREE.Mesh(new THREE.SphereGeometry(farR * U, 24, 16), new THREE.MeshBasicMaterial({ color: 0x010208, side: THREE.BackSide, fog: false })), fp = [], fc = [];
             for (i = 0; i < 900; i++) { var fa = 2 * Math.PI * rng(), fy = rng() * 2 - 1, fr = Math.sqrt(1 - fy * fy), fk = 0.3 + 0.7 * Math.pow(rng(), 2), fq = pal[i % 3];
-                fp.push(Math.cos(fa) * fr * 196 * U, fy * 196 * U, Math.sin(fa) * fr * 196 * U); fc.push(fq[0] * fk, fq[1] * fk, fq[2] * fk); }
+                fp.push(Math.cos(fa) * fr * farR * 0.98 * U, fy * farR * 0.98 * U, Math.sin(fa) * fr * farR * 0.98 * U); fc.push(fq[0] * fk, fq[1] * fk, fq[2] * fk); }
             var fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.Float32BufferAttribute(fp, 3)); fg.setAttribute('color', new THREE.Float32BufferAttribute(fc, 3));
-            var fs = new THREE.Points(fg, new THREE.PointsMaterial({ size: 0.8 * U, sizeAttenuation: true, vertexColors: true, fog: false }));
-            far._ew_occSkip = fs._ew_occSkip = true; far.castShadow = far.receiveShadow = false; g.add(far); g.add(fs);
+            var fs = new THREE.Points(fg, new THREE.PointsMaterial({ size: 0.004 * farR * U, sizeAttenuation: true, vertexColors: true, fog: false }));
+            if (farR > 200) { far.frustumCulled = fs.frustumCulled = false; far.onBeforeRender = function (rr, sc, cam) { var fn = (farR + 120) * U; if (cam && cam.isPerspectiveCamera && cam.far < fn) { cam.far = fn; cam.updateProjectionMatrix(); } }; }   // (a fight's lens ends at 274 m: it reaches past this black)
+            far._ew_occSkip = fs._ew_occSkip = true; far.castShadow = far.receiveShadow = false; g.add(far); if (dark) return g;   // (`dark`: the black alone, no stars and no sun: a hall standing in the dark, THE LODGE'S PVP MAP)
+            g.add(fs);
             var world = null, ball = null, shown = null;
             var orb = function (r, map, color, amb) {   // a lit ball: the day side is written on its vertices, so it needs no lamp
-                var geo = new THREE.SphereGeometry(r * U, 48, 32), n = geo.attributes.normal, cc = [], sun = new THREE.Vector3(0.72, 0.42, 0.55).normalize();
+                var geo = new THREE.SphereGeometry(r * U, 48, 32), n = geo.attributes.normal, cc = [], sun = new THREE.Vector3(0.72, 0.42, 0.55).normalize(); if (fixed) sun.applyEuler(new THREE.Euler(0, -turn, 0)).applyEuler(new THREE.Euler(0, 0, -0.3));   // (`turn` turns the lands, never the light)
                 for (var q = 0; q < n.count; q++) { var l = Math.max(0, n.getX(q) * sun.x + n.getY(q) * sun.y + n.getZ(q) * sun.z), v = Math.min(1, (amb || 0.05) + 1.15 * l); cc.push(v, v, v); }
                 geo.setAttribute('color', new THREE.Float32BufferAttribute(cc, 3));
-                return new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: map || null, color: new THREE.Color(color).multiplyScalar(1.7), vertexColors: true, fog: false }));   // (the glass takes a third of the light)
+                return new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: map || null, color: new THREE.Color(color).multiplyScalar(1.7 * bare), vertexColors: true, fog: false }));   // (the glass takes a third of the light)
             };
             var ring = function (r0, r1, color, add) { var rg = new THREE.RingGeometry(r0 * U, r1 * U, 96, 2); _hzRadialUV(rg, r0 * U, r1 * U);
                 return new THREE.Mesh(rg, new THREE.MeshBasicMaterial({ map: _hzSaturnRingTex(), color: new THREE.Color(color).multiplyScalar(1.5), transparent: true, side: THREE.DoubleSide, depthWrite: false, fog: false, blending: add ? THREE.AdditiveBlending : THREE.NormalBlending })); };
             var show = function (label) {
                 if (world) { g.remove(world); world.traverse(function (o) { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); }
                 world = new THREE.Group(); world.position.set(-9 * U, 15 * U, -44 * U); ball = null;
+                if (fixed) { world.position.set(wAt[0] * U, wAt[1] * U, wAt[2] * U); world.scale.setScalar(wK); }
+                if (p && p.sun) { world.position.set(p.sun[0] * U, p.sun[1] * U, p.sun[2] * U); world.scale.setScalar(p.sun[3] || 1); }   // (`sun`: [x, y, z, scale], metres from the row)
                 var m;
                 if (/^THE MOON/.test(label)) { ball = orb(11, _hqTex('moon', 5, 3), 0xffffff, 0.04); world.add(ball); }
                 else if (/^MARS/.test(label)) { ball = orb(12, _hqTex('mars_2', 5, 3), 0xffffff, 0.05); world.add(ball); }
@@ -99929,12 +100032,17 @@ const ThreeRenderer = (function () {
                 else if (/^THE SINGULARITY/.test(label)) { world.add(new THREE.Mesh(new THREE.SphereGeometry(6.4 * U, 40, 28), new THREE.MeshBasicMaterial({ color: 0x000000, fog: false }))); m = ring(7.4, 20, 0xff9a48, true); m.rotation.set(-1.2, 0.24, 0); world.add(m); m = ring(6.5, 9, 0xffc890, true); world.add(m); }
                 else if (label) { var E = _hqEarthSheets(); ball = orb(12, E.day, 0xffffff, 0.04); world.add(ball); m = orb(12.15, E.cloud, 0xffffff, 0.04); m.material.transparent = true; m.material.depthWrite = false; ball.add(m); }
                 else { world.add(_shipSun(U)); }
-                if (ball) ball.rotation.z = 0.3;
+                if (ball) { ball.rotation.z = 0.3; ball.rotation.y = turn; }
                 g.add(world);
             };
-            var course = function () { if (open) return ''; var d = (typeof hqShipDoor === 'function') ? hqShipDoor() : null; return (d && d._course) || ''; };
+            /* SATURN'S RINGS FROM ITS GROUND (2026-12-25, Saturn's PvP map): `rings` = { R (how deep the planet's middle lies, metres), r0, r1 (the rings' inner and outer edge, metres), lat (how far north of the ring's plane you stand,
+               degrees), az (the compass way to its highest point), tint }. The plane goes through the planet's middle, R under the row, so the ground hides what a planet would hide. */
+            if (p && p.rings) { var q9 = p.rings, la = q9.lat * Math.PI / 180, r0 = +q9.r0 || q9.R * 1.2, r1 = +q9.r1 || q9.R * 2.32, rs = ring(r0, r1, q9.tint != null ? q9.tint : 0xffffff), piv = new THREE.Group();
+                rs.geometry.dispose(); rs.geometry = new THREE.RingGeometry(r0 * U, r1 * U, 240, 2); _hzRadialUV(rs.geometry, r0 * U, r1 * U);
+                rs.rotation.x = -la; piv.rotation.y = -(q9.az || 0) * Math.PI / 180; piv.position.y = -q9.R * U; rs.frustumCulled = false; rs._ew_occSkip = true; rs.renderOrder = 1; piv.add(rs); g.add(piv); }
+            var course = function () { if (fixed) return fixed; if (open) return ''; var d = (typeof hqShipDoor === 'function') ? hqShipDoor() : null; return (d && d._course) || ''; };
             show(shown = course());
-            if (_hq) _hq.tickers.push(function (dt) { var c = course(); if (c !== shown) show(shown = c); if (ball) ball.rotation.y += Math.min(0.1, dt || 0) * 0.012; });
+            if (_hq) _hq.tickers.push(function (dt) { var c = course(); if (c !== shown) show(shown = c); if (ball && !fixed) ball.rotation.y += Math.min(0.1, dt || 0) * 0.012; });
             return g;
         },
         /* THE SHIP'S SCREENS (2026-12-24, THE SPACESHIP, ONE ROOM): the pack's monitors and wall panels have blank glass; this is what they read.
@@ -115245,6 +115353,43 @@ const ThreeRenderer = (function () {
         _hqWhirlTexC = new THREE.CanvasTexture(c); _hqWhirlTexC.wrapS = _hqWhirlTexC.wrapT = THREE.ClampToEdgeWrapping;
         return _hqWhirlTexC;
     }
+    /* THE DEEP'S SHADE (2026-12-25): `terrain.sea.shade` = the sheet goes darker where the bed falls away, so a square you wade and a square
+       that drowns you read apart from any camera. One thin sheet over the sea in the sea's own shape; its picture is the bed's depth, one
+       texel about 0.7 m, soft between; past the room's edge it keeps the edge's shade. */
+    function _hqSeaShade(info, U, seaGeo, seaMesh) {
+        var sh = info.sea.shade, col = new THREE.Color(sh.color != null ? sh.color : 0x0b3c5e), a1 = sh.a != null ? sh.a : 0.62, d0 = sh.from || 0.9, d1 = sh.to || 3.4;
+        var W = 256, hw = info.halfW - 1, hd = info.halfD - 1, c = document.createElement('canvas'); c.width = c.height = W;
+        var x = c.getContext('2d'), im = x.createImageData(W, W), d = im.data, R = Math.round(col.r * 255), Gc = Math.round(col.g * 255), B = Math.round(col.b * 255);
+        for (var j = 0; j < W; j++) for (var i = 0; i < W; i++) {
+            var dep = info.sea.y - hqTerrainHeight(info, ((i + 0.5) / W * 2 - 1) * hw, ((j + 0.5) / W * 2 - 1) * hd), k = Math.max(0, Math.min(1, (dep - d0) / (d1 - d0))), o = (j * W + i) * 4;
+            d[o] = R; d[o + 1] = Gc; d[o + 2] = B; d[o + 3] = Math.round(k * k * (3 - 2 * k) * a1 * 255);
+        }
+        x.putImageData(im, 0, 0);
+        var tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping; tex.generateMipmaps = false; tex.minFilter = THREE.LinearFilter;
+        var g = seaGeo.clone(), p = g.attributes.position, uv = g.attributes.uv; for (var n = 0; n < p.count; n++) uv.setXY(n, p.getX(n) / U / hw / 2 + 0.5, p.getY(n) / U / hd / 2 + 0.5); uv.needsUpdate = true;
+        var m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, side: THREE.DoubleSide }));
+        m.rotation.copy(seaMesh.rotation); m.position.copy(seaMesh.position); m.position.y += 0.6; m.renderOrder = 3; m.frustumCulled = false; m._ew_hqSea = true; m.name = 'hq:sea:shade';
+        return m;
+    }
+    /* THE MAELSTROM's foam: broken arms winding in, the throat dark; made once, kept */
+    var _maelTexC = null;
+    function _maelstromTex() {
+        if (_maelTexC) return _maelTexC;
+        var W = 512, c = document.createElement('canvas'); c.width = c.height = W; var x = c.getContext('2d'), im = x.createImageData(W, W), d = im.data, sd = 7;
+        var ns = []; for (var i = 0; i < 4096; i++) { sd = (sd * 16807) % 2147483647; ns.push(sd / 2147483647); }
+        var nz = function (u, v) { var a = Math.floor(u), b = Math.floor(v), f = u - a, h = v - b, at = function (p, q) { return ns[((q & 63) << 6) | (p & 63)]; }; f = f * f * (3 - 2 * f); h = h * h * (3 - 2 * h); return (at(a, b) * (1 - f) + at(a + 1, b) * f) * (1 - h) + (at(a, b + 1) * (1 - f) + at(a + 1, b + 1) * f) * h; };
+        for (var py = 0; py < W; py++) for (var px = 0; px < W; px++) {
+            var dx = (px + 0.5) / W * 2 - 1, dy = (py + 0.5) / W * 2 - 1, r = Math.hypot(dx, dy), o = (py * W + px) * 4; if (r > 1) continue;
+            var tw = Math.atan2(dy, dx) / (Math.PI * 2) + 1.15 * Math.log(r + 0.05), s8 = ((tw * 8) % 8 + 8) % 8, rough = nz(s8 * 8, r * 14) * 0.6 + nz(s8 * 24, r * 40) * 0.4;   // along an arm / across it (64 squares round = no seam)
+            var arm = 0.5 + 0.5 * Math.cos(s8 * Math.PI * 2), gap = nz(Math.atan2(dy, dx) * 32 / Math.PI / 3 + 40, r * 5 + 9), foam = Math.max(0, arm * 0.6 + rough * 0.8 + (gap - 0.5) * 0.9 - 0.86) * 3.2; foam = Math.min(1, foam) * Math.min(1, (1 - r) * 5) * Math.min(1, r * 7);
+            var dark = Math.max(0.62, Math.min(0.97, 0.5 + 0.62 * Math.pow(1 - r, 0.8))), al = foam + dark * (1 - foam);   // the rim = the deep's shade round it (_hqSeaShade)
+            var dp = Math.min(1, (1 - r) * 1.3); al = Math.min(1, al); if (al <= 0.01) continue;
+            foam = Math.round(foam * 5) / 5; var m = foam / Math.max(foam, al, 0.001);
+            d[o] = (11 - 7 * dp) * (1 - m) + 232 * m; d[o + 1] = (60 - 38 * dp) * (1 - m) + 246 * m; d[o + 2] = (94 - 54 * dp) * (1 - m) + 250 * m; d[o + 3] = al * 255;
+        }
+        x.putImageData(im, 0, 0); _maelTexC = new THREE.CanvasTexture(c); _maelTexC.center.set(0.5, 0.5); _maelTexC.wrapS = _maelTexC.wrapT = THREE.ClampToEdgeWrapping; _maelTexC.magFilter = THREE.NearestFilter;
+        return _maelTexC;
+    }
     /* the kelp's material: ONE per room, a sway in the vertex shader (uv.y² × sin(time + place)); a ticker drives the clock */
     function _hqKelpMat() {
         var H = _hq; if (H && H.seaFx && H.seaFx.kelpMat) return H.seaFx.kelpMat;
@@ -115334,14 +115479,14 @@ const ThreeRenderer = (function () {
             uv[i * 2] = x / tile; uv[i * 2 + 1] = y / tile; }
         g.setAttribute('color', new THREE.BufferAttribute(col, 4)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
         var own = function (rep) { var t = tex.clone(); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); t.needsUpdate = true; return t; };
-        var a = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: tex.image ? own(1) : null, vertexColors: true, side: THREE.DoubleSide, fog: true, transparent: true, depthWrite: false }));
-        var b = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: tex.image ? own(2) : null, vertexColors: true, side: THREE.DoubleSide, fog: true, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false }));
+        var a = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: tex.image ? own(1) : null, vertexColors: true, side: THREE.BackSide, fog: true, transparent: true, depthWrite: false }));
+        var b = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: tex.image ? own(2) : null, vertexColors: true, side: THREE.BackSide, fog: true, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false }));
         [a, b].forEach(function (m, i) { m.rotation.x = -Math.PI / 2; m.position.y = (info.sea.y - 0.1 - i * 0.6) * U; m.frustumCulled = false; m.castShadow = false; m.receiveShadow = false; m.renderOrder = i ? -8 : -9; m._ew_hqSea = true; m._ew_hqWater = true; m.name = 'hq:sea:under' + i; G.add(m); });
         a.onBeforeRender = function (rr, sc, cam) { var t = performance.now() * 0.001, e = cam.matrixWorld.elements, px = Math.round(e[12] / tile) * tile, pz = Math.round(e[14] / tile) * tile;
             a.position.x = b.position.x = px; a.position.z = b.position.z = pz;
             if (!a.material.map) { if (!tex.image) return; a.material.map = own(1); b.material.map = own(2); a.material.needsUpdate = b.material.needsUpdate = true; }   // the sheet landed after the room was built
             a.material.map.offset.set((t * 0.011) % 1, (t * 0.007) % 1); b.material.map.offset.set((-t * 0.017) % 1, (t * 0.013) % 1); };
-        sheet.visible = false;   // the top side is never seen here: the swimmer's cap is under it
+        sheet.visible = false;   // the top side is never seen here: the swimmer's cap is under it, and the two sheets show from below only (BackSide): a fight's camera that climbs over the surface looks straight down on the board
     }
     /* per frame: the camera's depth decides the look; the rays / the snow follow the camera; the bubbles rise */
     function _hqTickSea(dt, now) {
@@ -115781,6 +115926,25 @@ const ThreeRenderer = (function () {
             _hqDecorWear('sea_buoy', U, g, { hide: [fl, can, cage] });   // THE MESHY DECOR (2026-11-03): the lamp keeps its blink
             var seed = (_hqProcSeed++) * 0.7;
             if (_hq) _hq.tickers.push(function (dt, now) { var t = now * 0.001 + seed; g.rotation.z = 0.08 * Math.sin(t * 1.1); g.rotation.x = 0.06 * Math.sin(t * 0.8); lamp.material.color.setHex((Math.floor(t * 1.2) % 2) ? 0xff5a4a : 0x5a1a14); });
+            return g;
+        },
+        /* THE MAELSTROM (2026-12-25, the Bermuda Triangle's PvP map): a funnel `span` m wide, `deep` m down (the row's own words), standing in the sea sheet's
+           hole (`terrain.sea.hole`): the room's own water down its sides, arms of foam winding in over it. It turns on the clock where it is drawn
+           (onBeforeRender), so it turns in a fight too, where no room ticker runs. */
+        maelstrom: function (U, p) {
+            var g = new THREE.Group(), R = ((p && p.span) || 36) / 2, D = (p && p.deep) || 9, N = 26, S = 56, y0 = 0.4 / U;
+            var build = function (lift, tile) {
+                var P = [], T = [], I = [];
+                for (var i = 0; i <= N; i++) { var t = i / N, r = R * (1 - t * 0.985), k = 1 - r / R, y = -D * (0.22 * k * k + 0.78 * Math.pow(k, 5)) + lift * (1 - Math.pow(1 - k, 8));
+                    for (var j = 0; j <= S; j++) { var a = j / S * Math.PI * 2, x = Math.cos(a) * r, z = Math.sin(a) * r; P.push(x * U, y * U + y0 * U, z * U); if (tile) T.push(x / 3.5, z / 3.5); else T.push(0.5 + 0.5 * x / R, 0.5 + 0.5 * z / R); } }
+                for (var q = 0; q < N; q++) for (var w = 0; w < S; w++) { var o = q * (S + 1) + w, n = o + S + 1; I.push(o, o + 1, n, o + 1, n + 1, n); }
+                var G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); G.setAttribute('uv', new THREE.Float32BufferAttribute(T, 2)); G.setIndex(I); G.computeVertexNormals(); return G;
+            };
+            var wm = null; try { wm = _buildFluidTopMat('water'); } catch (e) { wm = null; } if (!wm) wm = new THREE.MeshLambertMaterial({ color: 0x4a9ab8 }); wm.side = THREE.DoubleSide;
+            var body = new THREE.Mesh(build(0, true), wm); body.renderOrder = 2; g.add(body);
+            var tex = _maelstromTex(), fm = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+            var foam = new THREE.Mesh(build(0.06, false), fm); foam.renderOrder = 3; foam.onBeforeRender = function () { tex.rotation = -(_animNow() * 0.00042) % (Math.PI * 2); tex.updateMatrix(); }; g.add(foam);
+            [body, foam].forEach(function (m) { m.castShadow = false; m.receiveShadow = false; m._ew_hqWater = true; }); g._ew_mover = true;
             return g;
         },
         /* KELP: a cross of two tapered fronds on the room's swaying material (uv.y = the height, the sway's weight) */
