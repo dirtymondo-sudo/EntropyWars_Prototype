@@ -67160,7 +67160,6 @@ const DOOR_HQ = {
                 {key:'sink',x:148.2,z:-126.4,face:0,y:11.1,floor:true,mount:0,noLight:true},
                 {key:'psx_toilet_mp_1',x:146.3,z:-126.6,face:0,y:10.5,floor:true,mount:0,noLight:true},
                 {key:'psx_toilet_mp_1',x:149.8,z:-126.6,face:0,y:10.5,floor:true,mount:0,noLight:true},
-                {key:'dumpster',x:168.4,z:-142.5,face:180,y:8.75,floor:true,mount:0,noLight:true},
                 {key:'garbage_bags',x:166.4,z:-142.7,face:30,y:8.75,floor:true,mount:0,noLight:true},
                 {key:'garbage_bags',x:171.4,z:-140.7,face:200,y:8.75,floor:true,mount:0,noLight:true},
                 {key:'metal_trash_can',x:164.6,z:-140.55,face:0,y:8.75,floor:true,mount:0,noLight:true},
