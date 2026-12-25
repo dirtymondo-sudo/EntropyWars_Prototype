@@ -16286,7 +16286,7 @@ walked to from the Bone Gate; a `reach` square is kept clear of every prop):
   Tower: a walk-in hall of black stone drawn 24.5 m tall. ONE FLOOR for now: upper floors are not built.
 This is BASE dressing. The dressing threads (S + G + J; C + K) and the residents / quest thread add to the district files.
 **The ways in.** `hollow_hyperbolea`: a trail, the cleft south of the Nesting Ground (Hollow Earth x 96.25, z 75.25) <-> the Bone
-Gate (north wall); walked both ways in the probe. `colosseum_pit`: a hidden way (a `secret` link: a draught found with the
+Gate (north wall); walked both ways in the probe. `colosseum_pit` (CUT 2026-12-25, mondo): a hidden way (a `secret` link: a draught found with the
 protractor, like `vatican_hell`): the Colosseum's plaza by the east beast wagon <-> the back wall of the Pit's Beast Cages.
 **What the build taught (engine facts, true for any plan-laid room on slope cells):**
 - A feature row with absolute heights needs `absY: true` (`ramp`, `bridge`, `stream`, `deck`): without it `_hqTSlopeFeatures`
@@ -16315,7 +16315,7 @@ the map's; after-v13.js row 12 makes Hyperbolea's plots and the free plots round
 stands behind the ridge, and from the Forest the land south is mountains with the pass in them.
 **The way in.** THE OLD OAK'S TRAIL: a walked seam `ow_h_m25_8` (both ways) from the Forest's Old Oak plot (-25,7) south side to the Bone Gate (north wall,
 x 1.75). The Forest's end = bake-camelot.js OUT row (rerun bake-camelot.js after a change); Hyperbolea's end = the room's own `doors` row (bake-hyperbolea.js
-DOORS). The Hollow Earth cleft (`hollow_hyperbolea`) is gone. The hidden way `colosseum_pit` stays (route `seams`, a tunnel now, not a shaft). Heights do
+DOORS). The Hollow Earth cleft (`hollow_hyperbolea`) is gone. The hidden way `colosseum_pit` was CUT 2026-12-25 (mondo: "it doesnt really make sense to me"); the Bone Gate is the only way in. Heights do
 not match across the seam (the gate is on level 12, 21 m; the Forest's floor about 0): on purpose, the Forest sees a mountain face, Hyperbolea a pass.
 **The D.U.M.B.** Its only way to the underground was already `cave_dumb` into THE CAVERN (Level -6, the blast door; Hollow Earth is past the Cavern). What
 read as a join to Hollow Earth was Hyperbolea's old under-map place, which touched the D.U.M.B.'s west side (plots -5..-1 x 14..17 against 0..6 x 11..17);
@@ -17029,6 +17029,9 @@ where things stand, no rebuild, no new model.
 - INSIDE THE CUBE: the SW platform's standing mandala has a ribbon frame (it was a bare black card).
 - MEASURED (cloud, WebGL2, five landings, old / new): draws 1280/1353, 754/800, 869/941, 758/790, 727/768; model memory 385/387 MB.
   find-softlocks: 0 traps, 0 crevices in both rooms. find-collision at the berth and the Hexagon camp: every spot agrees.
+- THE TWO SIZES (mondo's pick, 12-25: "Both at full size"): the tripod in the Mars dunes is `tripod_big` (22 m, was the 8 m `decor_tripod_machine`; R.js 15,41) and the
+  saucer by the Far Side landing is `saucer_big` (15 m, was `saucer_lg`; F.js 5,7, one square west and south so the landing's front stays clear). Each keeps its 3 x 3 squares free.
+
 ## THE EMPIRE'S ISLANDS, THE PLACEMENT PASS — Katana Island + the Volcano Island (2026-12-25)
 mondo: "now for the areas you said were good, can we start a visual improvement thread for them too? ... even it could use some polish with the specific placement of stuff". Polish of where things stand; no building moved but one door.
 - **Where it lives:** `docs/areas/katana/polish.js`, run by `bake-katana.js` AFTER every district and stair (so no district's dice move and every tree keeps its place). `island(ctx)` = the groups on Katana; `volcano(props, feats, hAt)` = the Volcano Island's rows in the room's metres, after the join. Its helpers stop the bake when a thing stands on a way (unless within 0.95 m of a wall), before a door, in a wall, in a trunk or in the water. New small dressing for either island goes there.
@@ -17103,3 +17106,21 @@ legs at the gate, the giant's hip bone, spine and hand. Kept as they were: the S
 - **Checked:** 1,706 open squares 0 off the plan; soft locks 0 (four narrow slots before, none now); 13 of 13 doors open; one real fight won at the Bone Gate and back. Cloud Firefox WebGPU, old to new, same spots: draws 934 to 915 (Overlook),
   1,407 to 1,418 (Yard), 1,531 to 1,526 (Crag foot); graphics memory 0.72 to 0.79 GB. NOT checked: his PC, online.
 - Pictures, models, plan: `/mnt/project-files/hyperbolea-rebuild/`.
+## CAME A LOT, THE FOUR WOODS, THE PLACEMENT POLISH (2026-12-25, brief section 7 item 26)
+mondo 12-25: "even it could use some polish with the specific placement of stuff". The Pines, the Fairy Forest, the Garden and the Forest walked both ways
+(about 180 pictures before), what stood wrong moved or turned; nothing taken out, no new model, no building moved.
+- **THE LANTERNS** (`bake-camelot.js`, after THE NEW ROAD IS CLEAR; every wood, not the castle's block). `lantern_post`'s lantern hangs 0.234 m off its post along
+  (cos face, sin face) in room x, z: face 0 = east, 90 = south, 180 = west, 270 = north, 1.39 m up. Every one hung ALONG its road. The tool now turns each post
+  to the way it stands on and lays its lit sleeve and (on snow) its pool of light, one a post: `cam:lanterns`. A district file writes no `face`, no pool.
+  Before, a post the design's road took left its pool behind: twelve sandy discs on the Sleigh Road. Other zones use the same model: check their faces.
+- **`hug: true` on a drawn row** (data.js THE HUGGING ROWS) puts every corner on the ground under it. Use it for anything flat or low on a slope: the Pines' puddles (hung 0.3 m
+  up), the runners' tracks (`cam:n:runners`, now round every bend), the Fairy Forest's root steps (hung up to 1 m over the knolls).
+- **A `ry` on a part** turns its x axis to (cos ry, sin ry): x towards +z, the other way from three.js.
+- **`snow_heap`** has a flat rim 0.11 m thick at its own size: the tool sinks each one by it.
+- **`hw_stone*` are GRAVESTONES**: out of the Forest's undergrowth dice (a field stone lies there) and off the road's verge.
+- The Forest: the camp's great oak stood in the middle of the Crown's Road; it stands on the road's south edge, over the way into the camp.
+- Checks (scratch tools, not in the repo): every prop's foot against slope, solid ground, trees and the other props' feet.
+- **THE GARDEN'S HEDGES + ITS WAYS** (`bake-camelot.js` step 7b). The One World move opened 44 hedge squares on the plan, but the hedges are drawn by the home file, so a hedge stood on
+  every one: the garden was FOUR pieces joined only through solid leaves (walked through without a bump). Now `GAPS` names the six squares that are real gaps: (36,23) at the end of the rose arches'
+  walk = the way from the Lawn and the Kingdom's gate to the Court; (24,12) and (8..11,12) on the north walk. The drawn hedge is cut there, what stood on it moved one square along, the other 39
+  squares are hedge again. The tool stops if a gap stands on no hedge or any square is cut off. A new way through a hedge = a row in `GAPS`.

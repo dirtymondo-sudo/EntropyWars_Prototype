@@ -121,7 +121,7 @@ many(3, i => put('fae_mushroom', 91 + (i % 2), 54 + i)); dec('fae_toadstool', 90
   [[55, 1.5], [128, 1.7], [196, 1.4], [265, 1.6], [338, 1.5]].forEach((q, i) => { const a = q[0] * Math.PI / 180; at('woods_glowcap', x + Math.cos(a) * q[1], z + Math.sin(a) * q[1], { face: i * 70, noLight: true }); }); }
 /* ── THE KNOLL, SOUTH (P07-06): the crystal knoll: three rock teeth on the crown, crystal spikes growing out of them ── */
 { const x = gc(91), z = gc(72), H = 4.2, R = 9.5;   // (2026-11-20: a real knoll, was 1.7 m on 4.8)
-  feat({ k: 'hill', x, z, r: R, h: H }); dec('fallen_log', 90, 73); dec('rabbit', 91, 71);
+  feat({ k: 'hill', x, z, r: R, h: H }); dec('fallen_log', 90, 73); Object.assign(props[props.length - 1], { x: r2(x - 6.6), z: r2(z + 2.4), face: 288 }); dec('rabbit', 91, 71);   // (12-25: the log lies round the knoll's west flank: it lay across the root steps)
   taken.add('91:72'); feat({ k: 'wall', x0: r2(x - 1.2), z0: z, x1: r2(x + 1.2), z1: z, t: 2.4, h: 2, ghost: true, rail: false });
   const S = row('knolls', x, z), y0 = H - 0.6;
   S.crag(0.1, y0, 0, 0.95, 0.3, 3.5, 5, 10); S.crag(-0.9, y0, 0.7, 0.7, 0.22, 2.5, 5, 50); S.crag(0.8, y0, -0.8, 0.6, 0.2, 2.0, 5, 80);
@@ -145,7 +145,7 @@ steps([[E + 0.6, gx(62) + 0.2], [E + 1.6, gx(62) - 0.2], [E + 2.5, gx(62) + 0.15
 [[5.9, gx(26) + 0.7], [9.6, gx(35) - 0.9], [12.4, gx(40) - 0.7], [5.8, gx(58) - 0.8], [6.2, gx(66) - 1.1], [1.3, gx(50) + 1.2], [12.7, gx(57) - 0.9]].forEach((q, i) => at('lake_rock', E + q[0], q[1], { face: i * 47, noBlock: true }));
 /* crystals (mondo's Meshy shards) at the rocks' feet. NOT the ocean pack's weed as water plants: it draws black in this room. */
 at('meshy_crystal_shards', gc(93) - 2.3, gx(62) + 3.1, { face: 20 }); at('meshy_crystal_shard', gc(93) - 2.5, gx(62) - 3.0, { face: 140 });
-at('meshy_crystal_shards', gc(91) + 2.4, gc(72) + 1.6, { face: 200 }); at('meshy_crystal_shard', gc(91) - 2.2, gc(72) - 1.5, { face: 300 }); at('meshy_crystal_shard', gc(91) + 1.2, gc(72) + 2.6, { face: 80 });
+at('meshy_crystal_shards', gc(91) + 1.75, gc(72) + 1.1, { face: 200 }); at('meshy_crystal_shard', gc(91) - 2.2, gc(72) - 1.5, { face: 300 }); at('meshy_crystal_shard', gc(91) + 1.2, gc(72) + 2.6, { face: 80 });
 /* glowing caps down the path's east side (every 7 m, in twos and threes): the way through the forest at night */
 for (let z = gx(19), i = 0; z < gx(76); z += 7, i++) { if (Math.abs(z) < 5) continue;   // not on the trail's crossing
     at('woods_glowcap', E + 0.35 + (i % 3) * 0.12, z + 0.4, { face: i * 97, noLight: true }); at('woods_glowcap', E + 0.75, z + 1.0 + (i % 2) * 0.3, { face: i * 31, noLight: true });
@@ -159,7 +159,7 @@ at('anthill', E + 1.4, gx(24) + 0.6, { face: 0 }); at('ant', E + 1.9, gx(24) + 0
     .forEach((q, i) => at(q[0], E + q[1], q[2], { face: i * 71 }));
 [['bumblebee', 2.0, gx(62) - 4.4, 0.5], ['bumblebee', 4.6, gx(62) + 4.9, 0.6], ['bee', 1.6, gx(62) + 3.3, 0.7], ['bee', 7.4, gx(62) - 4.8, 0.5], ['hawk_moth', 4.2, gx(43) - 3.0, 1.2], ['hawk_moth', 9.6, gx(43) + 3.4, 1.4], ['luna_moth', 5.2, gc(22) + 2.0, 1.6], ['blue_morpho', 7.8, gx(55) + 0.2, 1.3], ['monarch', 5.0, gc(72) - 2.6, 1.2], ['swallowtail', 10.6, gx(30.5) + 4.6, 0.9]]
     .forEach((q, i) => at(q[0], E + q[1], q[2], { floor: true, y: q[3], face: i * 43 }));
-at('rabbit', E + 8.9, gx(23) + 0.8, { face: 200 }); at('rabbit', E + 3.8, gx(53) + 0.8, { face: 60 }); at('meshy_frog', PX + 4.9, PZ + 5.6, { face: 250 });
+at('rabbit', E + 7.4, gx(23) + 1.5, { face: 200 }); at('rabbit', E + 3.8, gx(53) + 0.8, { face: 60 }); at('meshy_frog', PX + 4.9, PZ + 5.6, { face: 250 });
 /* PASS 5: two standing stones (mondo's Meshy menhir) flank the Woods trail east of the crossing, glowing caps at their feet */
 put('menhir', 90, 46, { face: 20 }); put('menhir', 90, 49, { face: 200 });
 [[0.9, gx(46) + 0.5], [2.7, gx(46) + 2.9], [0.8, gx(50) - 0.3], [2.8, gx(49) + 0.5]].forEach((q, i) => at('woods_glowcap', E + q[0], q[1], { face: i * 77, noLight: true }));
@@ -189,10 +189,10 @@ at('owl_perched', gc(90) + 0.2, gc(21) + 0.1, { y: 0.55, face: 150, noBlock: tru
 /* THE GIANT FLOWERS (mondo 2026-11-16: "what if we add giant flowers to the mix ... try making variations of the flower with tinting or recoloring
    it"): the heal flower's model tall (3.6 m, `fae_flower*`) and giant (6 m, `fae_bloom*`), in white, pink, violet, blue and gold (data.js catalogue
    `petal`). They block, so each stands on a whole free square; small coloured ones are decor by metres. */
-[['fae_bloom_pink', 92, 26], ['fae_flower_blue', 90, 27], ['fae_flower_gold', 91, 34], ['fae_flower_violet', 92, 33],
+[['fae_bloom_pink', 92, 26], ['fae_flower_blue', 90, 33], ['fae_flower_gold', 91, 34], ['fae_flower_violet', 92, 33],
  ['fae_bloom', 92, 39], ['fae_flower_pink', 91, 39], ['fae_flower_violet', 91, 46],
  ['fae_flower_gold', 90, 51], ['fae_bloom_violet', 93, 54], ['fae_flower_blue', 90, 57], ['fae_flower_pink', 91, 53],
- ['fae_flower', 91, 60], ['fae_flower_pink', 91, 64], ['fae_flower_blue', 91, 65],
+ ['fae_flower', 91, 60], ['fae_flower_pink', 91, 64], ['fae_flower_blue', 91, 59],
  ['fae_flower_violet', 90, 24], ['fae_flower_gold', 91, 20], ['fae_flower_blue', 90, 74], ['fae_bloom_pink', 91, 70]].forEach((q, i) => put(q[0], q[1], q[2], { face: (i * 67) % 360 }));
 [['pink', 3.4, gx(27) + 2.6], ['blue', 1.6, gx(33) + 1.0], ['violet', 2.2, gx(39) + 0.6], ['pink', 13.4, gx(45) + 2.8], ['violet', 2.6, gx(52) + 1.4], ['blue', 9.2, gx(56) + 2.6], ['pink', 6.6, gx(58) + 1.2],
  ['violet', 8.8, gx(60) + 1.2], ['blue', 2.0, gx(64) + 2.4], ['pink', 4.6, gx(70) + 0.8], ['violet', 3.2, gx(74) + 2.2], ['blue', 4.4, gx(21) + 0.4], ['pink', 2.0, gx(23) + 2.8]]
