@@ -41,7 +41,7 @@ function whole(src) {
     const slope = Buffer.alloc(W * W * 8), low = new Uint8Array(W * W), out = new Uint8Array(W * W).fill(3), tall = new Uint8Array(W * W), clear = new Uint8Array(W * W), PAL = ['hz_wall_12', 'desert', 'dirt_2', 'grass_2', 'hz_wall_06'], paint = new Uint8Array(4 * W * W);
     for (let v = 0; v < W; v++) for (let u = 0; u < W; u++) { const x = u - BU, y = v - BU, i = v * W + u, c = at(x, y); let h = [[0, 0], [1, 0], [0, 1], [1, 1]].map(q => hill(x + q[0], y + q[1]));
         const flat = l => { h = [l, l, l, l]; }, tr = TRENCH.find(q => inR(q, x, y));
-        if (pit(x, y)) flat(-L); else if (TERR.some(q => inR(q, x, y))) { flat(L); low[i] = 1; } else if (y >= 5 && y < 8 && x >= 3 && x < 10) { flat(c === 'P' ? 0 : L); low[i] = 1; } else if (tr) flat(Math.min(...[0, 1, 2, 3].map(k => hill(tr[k & 1 ? 2 : 0], tr[k & 2 ? 3 : 1]))) - 1.3); else if (c) flat(0);
+        if (pit(x, y)) flat(-L); else if (TERR.some(q => inR(q, x, y))) { flat(L); low[i] = 1; } else if (y >= 5 && y < 8 && x >= 3 && x < 10) { flat(c === 'P' ? 0 : L); low[i] = 1; } else if (tr) flat(Math.min(...[0, 1, 2, 3].map(k => hill(tr[k & 1 ? 2 : 0], tr[k & 2 ? 3 : 1]))) - 1.3); else if (c) { flat(0); if ((y === 8 && (x === 4 || x === 5)) || (y === 4 && (x === 7 || x === 8))) low[i] = 3; }   // the ring stairs' landings: the stone draws them
         h.forEach((q, k) => slope.writeInt16LE(Math.round(q * 100), i * 8 + k * 2)); if (x > -4 && x < 17 && y > -4 && y < 17) clear[i] = 1; if (c) { out[i] = c === 'P' || c === 'F' ? 3 : 0; tall[i] = c === 'P' ? 16 : c === 'F' ? 8 : 0; } }
     for (let j = 0; j < 2 * W; j++) for (let i = 0; i < 2 * W; i++) { const x = (i + 0.5) / 2 - BU, y = (j + 0.5) / 2 - BU, d = Math.hypot(x - 6.5, y - 6.5), n = Math.sin(x * 0.55 + 2 * Math.sin(y * 0.31)) + Math.cos(y * 0.6 - x * 0.2); let c = 0;
         if (pit(Math.floor(x), Math.floor(y))) c = 1; else if (d > 21 + n * 1.6) c = 3; else if (d > 10.5 + n) c = n > 0.8 ? 1 : n < -0.3 ? 4 : 0; paint[j * 2 * W + i] = c + 1; }
@@ -59,7 +59,7 @@ function whole(src) {
         if (gi === 0) { [[2.12, 2.12], [-1.5, 2.45], [2.45, -1.5], [-2.12, -2.12], [-2.5, 0.2], [0.2, -2.5]].forEach((q, i) => pil(q[0], q[1], 4 + (i % 3) * 0.2)); [-1, 1].forEach(q => pil(q * 1.5, q * 0.5, 6.2, { face: 63 })); P('hearth_fire', cx, cy + s * 0.05, { y: -L, sunk: true, h: 0.8 }); }
         else { [[1.3, 1.3], [-1.3, 1.3], [1.3, -1.3], [-1.3, -1.3]].forEach((q, i) => pil(q[0], q[1], 3.9 + (i % 2) * 0.25));
             const y0 = X(s > 0 ? 4 : 9), dz = s * C;                                                                                                                                         // the way in: a stone threshold, two steps down
-            parts.push({ s: 'box', p: [X(cx), -L, r2(y0 + dz / 2)], size: [6.9, L + 0.05, 3.5], key: STONE, tint: CAP, gain: 2.1, uv: [2.6, 2.6] }); [[0.58, 0.55], [1.16, 1.1]].forEach(q => parts.push({ s: 'box', p: [X(cx), -L, r2(y0 - s * (0.95 - q[1] * 0.42))], size: [6.9, q[0], r2(1.9 - q[1] * 0.84)], key: STONE, tint: PALE, gain: 2, uv: [2.6, 2.6] })); }
+            parts.push({ s: 'box', p: [X(cx), -L, r2(y0 + dz / 2)], size: [7.1, L + 0.05, 3.56], key: STONE, tint: CAP, gain: 2.1, uv: [2.6, 2.6] }); [[0.58, 0.55], [1.16, 1.1]].forEach(q => parts.push({ s: 'box', p: [X(cx), -L, r2(y0 - s * (0.95 - q[1] * 0.42))], size: [6.9, q[0], r2(1.9 - q[1] * 0.84)], key: STONE, tint: PALE, gain: 2, uv: [2.6, 2.6] })); }
         look('ring' + gi + (s > 0 ? 'a' : 'b'), parts);
     }));
     /* ── the crest: the middle zone's round-ended terrace, a pillar in each of its corners ── */
@@ -92,7 +92,7 @@ function whole(src) {
     const g = (d, o) => Object.assign({ nx: W, nz: W, x0: -HX, z0: -HX, C, d: Buffer.from(d).toString('base64') }, o || {}), rc = q => [X(q[0]), X(q[1]), X(q[2]), X(q[3])];
     return { label: 'GÖBEKLI TEPE', sub: 'THE PVP BOARD · THE FOUR ENCLOSURES', kind: 'box', noWalkers: true, of: { room: from, x: AT.x, z: AT.z }, typology: 'grid', shell,
         terrain: { res: 1.75, oddField: true, floor: 'desert', cliff: 'dirt_2', path: 'dirt_2', noise: { amp: 0, scale: 9 }, backdrop: false, edges: { world: true, reach: 440, ways: [{ side: 'e', at: 0 }] },
-            slope: { cells: { res: C, x0: -HX, z0: -HX, nx: W, nz: W, sheer: [rc([-3.2, -1.2, 16.2, 14.2])].concat(TRENCH.map(rc)), low: Buffer.from(low).toString('base64'), d: slope.toString('base64') } },
+            slope: { cells: { res: C, x0: -HX, z0: -HX, nx: W, nz: W, sheer: [rc([-3.2, -1.2, 16.2, 14.2])].concat(TRENCH.map(rc)), deep: -L, low: Buffer.from(low).toString('base64'), d: slope.toString('base64') } },
             keepClear: { res: C, x0: -HX, z0: -HX, nx: W, nz: W, d: Buffer.from(clear).toString('base64') },
             fieldOut: g(out, { top: Buffer.from(tall).toString('base64') }),
             paint: { pal: PAL, t: 'u8', res: C / 2, x0: r2(-HX + C / 4), z0: r2(-HX + C / 4), nx: 2 * W, nz: 2 * W, d: Buffer.from(paint).toString('base64') },
