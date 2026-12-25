@@ -1,12 +1,12 @@
 /* THE PVP MAP OF SATURN (2026-12-25): a landing ground on the golden cloud deck, 13 x 13 with the teams in opposite corners, the rings over the horizon behind
    team 2. Laid whole (`whole`, bake-pvp-map.js), not cut: the story's Saturn is a ball whose net is bent in the draw, and a story fight there plays the whole planet.
-   From above the board IS Saturn: the round mound in the middle is the planet, the two arcs of fallen ring ice are its rings. The ground falls away all round
+   From above the board IS Saturn: the round mound in the middle is the planet, the two arcs of fallen ring rock are its rings. The ground falls away all round
    like a small world's, so no edge of the board or the room is ever seen.
      node bake-pvp-map.js docs/areas/pvp/saturn.js
    Notes: docs/notes/areas-complexes.md "SATURN, THE PVP MAP". */
 'use strict';
 const id = 'pvp_saturn', from = 'site_prebuilt_moon_plots', AT = { x: -113.75, z: 173.25 };   // the Hexagon's landing
-/* . deck  1 2 levels of 1.75 m  I ring ice (solid)  R ring rock (solid); a lower case letter = a deck square with one corner drawn up to the level beside it */
+/* . deck  1 2 levels of 1.75 m  I pale ring rock (solid)  R dark ring rock (solid); a lower case letter = a deck square with one corner drawn up to the level beside it */
 const BOARD = [
     '2221.........',
     '221a.II......',
@@ -43,7 +43,7 @@ function whole(src) {
             /* the drawn-up corners: which way a, b, c, d rise, and a step's own foot (the level under a 2 rises to it the same way) */
             const up = { a: [x < 4 ? 0 : 3], b: [2], c: [1], d: [x < 9 ? 0 : 3] }[c]; if (up) up.forEach(k => { h[k] = L; }); if (c === '1' && ((x + y === 3 && x > 0 && y > 0) || (x + y === 21 && x < 12 && y < 12))) h[x + y === 3 ? 0 : 3] = 2 * L; }
         h.forEach((q, k) => slope.writeInt16LE(Math.round(q * 100), i * 8 + k * 2));
-        if (c === 'I' || c === 'R') { out[i] = 3; tall[i] = 4 * (c === 'I' ? 4 : 3.25); }
+        if (c === 'I' || c === 'R') { out[i] = 3; tall[i] = 4 * 3.25; }
     }
     /* ── the ground's sheets, the story's own: the gold deck, pale and dark cloud belts lying round the world, the slate of the rim ── */
     const PAL = ['cloud_thick', 'mars_2', 'moon_3', 'storm'], n = 2 * W, paint = Buffer.alloc(n * n);
@@ -52,13 +52,13 @@ function whole(src) {
         let c = b > 52 && b < 56 ? 2 : b > 24 && b < 31 ? 2 : 0; if (ledge(x, z) > 0.5) c = 3; paint[j * n + i] = c; }
     /* ── props: a square of the board (its middle), room metres worked out here ── */
     const P = (key, x, y, o) => { const q = sq(x + 0.5, y + 0.5), p = Object.assign({ key, x: q[0], z: q[1], face: 0 }, o || {}); props.push(p); return p; };
-    /* the fallen ring: ice and rock, each filling its square; the arcs run on past the board and close behind the two ledges */
+    /* the fallen ring: pale rock and dark, each filling its square; the arcs run on past the board and close behind the two ledges */
     const foot = (x, y, d) => { const q = sq(x + 0.5, y + 0.5); return r2((x >= 0 && y >= 0 && x < N && y < N ? 0 : ground(q[0], q[1])) - d); };   // (buried this deep: the pieces' flat feet never show)
-    const ice = (x, y, h, o) => P('ant_serac', x, y, Object.assign({ h, sunk: true, y: foot(x, y, 0.36 * h), face: Math.round(hash(x * 9 | 0, y * 7 | 0) * 360) }, o || {}));
+    const pale = (x, y, h, o) => P('wdes_rock_2', x, y, Object.assign({ h, sunk: true, y: foot(x, y, 0.08 * h), face: Math.round(hash(x * 9 | 0, y * 7 | 0) * 360) }, o || {}));
     const rock = (x, y, s, o) => P(hash(x | 0, 5 + y | 0) > 0.5 ? 'asteroid_a' : 'asteroid_b', x, y, Object.assign({ span: s, sunk: true, y: foot(x, y, 0.14 * s), face: Math.round(hash(x * 5 | 0, y * 11 | 0) * 360) }, o || {}));
-    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const c = at(x, y); if (c === 'I') ice(x, y, 6.4); else if (c === 'R') rock(x, y, 3.9); }
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const c = at(x, y); if (c === 'I') pale(x, y, r2(3.3 + 0.9 * hash(Math.min(x, 12 - x), 4))); else if (c === 'R') rock(x, y, 3.9); }
     for (let k = 0; k < 44; k++) { const t = k / 44 * Math.PI * 2, j = hash(k, 3) - 0.5, u = Math.cos(t) * 15.5, v = Math.sin(t) * (5.2 + j * 1.6), x = 6 + (u + v) * Math.SQRT1_2, y = 6 + (u - v) * Math.SQRT1_2; if (x > -1.6 && y > -1.6 && x < 13.6 && y < 13.6) continue;
-        if (hash(k, 8) > 0.45) { const h = r2(4 + 5 * hash(k, 1)); ice(x, y, h); } else rock(x, y, r2(2 + 3.4 * hash(k, 2))); }
+        if (hash(k, 8) > 0.45) { const h = r2(2.2 + 3.6 * hash(k, 1)); pale(x, y, h); } else rock(x, y, r2(2 + 3.4 * hash(k, 2))); }
     /* the landing: the ship down behind team 1, the camp by it, the wreck of an earlier one to the north-west */
     P('spaceship_fly', -7, 19, { face: 40, span: 17, floor: true });
     P('flood_mast', -2.4, 14.5); P('flood_mast', 15.2, -2.2); P('camping_tent', -4.6, 11, { face: 80 }); P('campfire', -2.8, 9.6); P('folding_chair', -3.4, 8.7, { face: 150 }); P('steel_table', -4.8, 8.6, { face: 90 }); P('psx_supply_crate_1_2', -2, 12.6); P('psx_supply_crate_1', -2.2, 13.5); P('cable_drum', 0.4, 14.6);
