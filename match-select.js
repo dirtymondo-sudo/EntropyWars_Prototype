@@ -337,7 +337,7 @@ function SiteFile({ mp, variant, pre, gameModes, multiplayerModes, gmId }) {
       h('h1', null, mp.name),
       sf && h(DoorStamp, { text: sf.status, tone: sf.tone, title: 'Customs status · ' + sf.juris })
     ),
-    h('div', { className: 'ms-tty-sub' }, mp.custom ? '· your battle map · ' + (mp.w || 12) + '×' + (mp.h || 12) + ', built in the editor' : mp.arena ? '· ' + (mp.w || 12) + '×' + (mp.h || 12) + ' cut of the site’s own room' : mp.isDelta ? '· Δ map · hand-authored 8×8 board' : (mp.isPrebuilt ? '· full site · ' + boardSizeLabel : '· procedural')),
+    h('div', { className: 'ms-tty-sub' }, mp.custom && !mp.pvp ? '· your battle map · ' + (mp.w || 12) + '×' + (mp.h || 12) + ', built in the editor' : mp.arena ? '· ' + (mp.w || 12) + '×' + (mp.h || 12) + (mp.pvp ? ' board, a room of its own' : ' cut of the site’s own room') : mp.isDelta ? '· Δ map · hand-authored 8×8 board' : (mp.isPrebuilt ? '· full site · ' + boardSizeLabel : '· procedural')),
     h('div', { className: 'ms-tty-meta' },
       h('span', null, h('em', null, 'SIZE'), boardSizeLabel),
       h('span', null, h('em', null, 'SPAWNS'), (mp.team || 4) + ' per side'),
@@ -415,7 +415,7 @@ function MatchSelect(props) {
     const allow = (pre && Array.isArray(pre.allow)) ? new Set(pre.allow) : null;
     const siteOf0 = (id) => (typeof window.hqSiteId === 'function') ? window.hqSiteId(id) : String(id || '').replace(/_delta$/, '');
     if (demoOn) { const dm = mapList.findIndex(m => m.isDelta && !m.field && !m.area && !m.sizeOf && demoRow(m)); if (dm >= 0) return dm; }   // THE DEMO: open on a demo arena
-    const di = mapList.findIndex(m => m.isDelta && !m.field && !m.area && (!allow || allow.has(siteOf0(m.modeId))));
+    const di = mapList.findIndex(m => m.isDelta && !m.field && !m.area && !(typeof window.hqPvpOut === 'function' && window.hqPvpOut(m.modeId)) && (!allow || allow.has(siteOf0(m.modeId))));
     if (di >= 0) return di;
     const ai = allow ? mapList.findIndex(m => !m.field && allow.has(siteOf0(m.modeId))) : -1;
     return ai >= 0 ? ai : 7;
@@ -548,8 +548,9 @@ function MatchSelect(props) {
       if (!m) return false;
       if (m.field) return false;   // THE FIELD (Phase 9 stage B): an encounter's rasterised window is never filed from the console
       if (m.area) return false;    // THE ARENAS (E8, 2026-09-30, mondo: not an arena for every little room): a complex part's own Δ is never listed
-      if (m.sizeOf) return false;  // THE ARENA SIZES: a 9 / 10 / 11 cut rides its site's card
-      if (squadTeam >= 5 && m.isDelta && !sizesFor(i).length) return false;   // a squad of 5: only the boards with a 5v5 cut
+      if (m.sizeOf) return false;  // THE ARENA SIZES: a 9 / 10 / 11 / 13 board rides its site's card
+      if (typeof window.hqPvpOut === 'function' && window.hqPvpOut(m.modeId)) return false;   // OUT OF PVP (mondo 12-25): data.js HQ_ARENA_RULES.pvpOut (a site's own console never reads this list)
+      if (squadTeam >= 5 && m.isDelta && !sizesFor(i).length && m.team !== 5) return false;   // a squad of 5: only the boards with a 5v5 cut, or a 5v5 room of their own
       /* THE EARNED DOORS (2026-09-20): a console may deal only the sites Otto has built a door to (pre.allow = site ids; since 2026-09-23 the RANGE console passes the earned + visited sites too — only Practice / the classic desk pass none = every site) */
       if (allowSites && !allowSites.has(siteOf(m.modeId))) return false;
       if (demoCut && !demoRow(m)) return false;   // THE DEMO: the demo arenas only

@@ -2381,3 +2381,54 @@ stone is a sheet of the urban or horror pack; keys and rules are unchanged (the 
 - Tried and dropped: ConcreteSidewalk2a on the piazza (read as bathroom tile), Brick_14 on Babel (green smear), Brick_08 on the Estate (glows at night).
 - NOT changed: `calm_rock` / `calm_cavefloor`, the cracked rock on cliffs and cave floors, a different sheet.
 Proof: /mnt/project-files/generic-stone/before_after.jpg.
+
+## THE PVP MAPS' OWN ROOMS (2026-12-25, mondo approved "Yes, groundwork and three pilots")
+
+mondo: "the maps might benefit from either being larger or having the spawn zones at opposite corners", "should still look like and use all the same
+assets from their respective areas", "there are also current PvP maps that can be taken out or replaced, like we dont need the strip and downtown,
+thats all just disaster city". The plan: https://claude.ai/artifact/BzjwZLfySUKKW13k3GJQjS. Until now a site's PvP board was a window baked into its
+OLD room (most of those rooms are retired), so none of the area rebuilds showed in PvP. A remade PvP map is a small room of its own, cut from the
+rebuilt story room.
+
+**THE SIZES.** 5v5 boards are 9, 11 and now 13 a side (data.js `HQ_ARENA_TEAM_BY_SIZE`, `HQ_ARENA_EXTRA_SIZES`, `HQ_BATTLE_MAP_RULES.sizes`; the
+editor's sizes too). server.js reads its pool from data.js. The zones stay 2 x 3, the middle 3 x 3 (columns / rows 5-7 on a 13).
+
+**THE LAYOUT.** `room.battle.layout` = `'edge'` (default: the zones in the middle of two opposite edges) or `'corner'` (team 1 in the south-west
+corner, team 2 in the north-east). `hqBattleMapDefaults(S, layout)` gives the squares; `p1 / p2 / cube1 / cube2 / nexus` on the row still win.
+Steps on an open board, zone to enemy zone / zone to middle: 13 corner 18 / 7, 13 edge 10 / 4, 11 corner 14 / 5, 11 edge 8 / 3.
+
+**A REMADE SITE.** `room.battle.site: 'prebuilt_technoticlan'` = this board is that site's 5v5 map: it registers as `<site>_<S>x<S>_delta`, and the
+site's old 9 x 9 / 11 x 11 leave every 5v5 list and draw (`hqBattleMapTakesSite`). Its 10 / 12 (Clash, Gauntlet, the tutorial) are not touched. Without `site` the
+room is a new map with its own card, `custom_<room id>`.
+
+**OUT OF PVP.** data.js `HQ_ARENA_RULES.pvpOut` (Downtown, The Strip, Cyberpunk City, CERN), asked by `hqPvpOut(mapId)`: map select, the random map,
+the reroll, the online pool. The site ids, rows and boards stay; Disaster City's doors, story fights and old records read them.
+
+**A ROOM CUT FROM ANOTHER**: `room.of = { room, x, z }` (written by the tool). Such a room takes the source's zone look, stones, flora district,
+sky, clock, vistas and world place (`hqLiftOf`, `hqLookId`, `hqLiftOwRoom`), so nothing of the look is copied by hand and a later change to the
+zone's look reaches the PvP map. `room.decals` / `room.shafts` = its own rows of `DOOR_HQ.decals` / `lightShafts`. The room has no doors, walkers
+or natives. The geometry IS a copy: when the story room is rebuilt, run the map file again.
+
+**THE TOOL**, `bake-pvp-map.js`; one file a map in `docs/areas/pvp/<name>.js` (README + a working example there; the head of the tool lists every key):
+- `--find <story room> [--S 13] [--layout corner|edge]` lists the room's best spots. "uneven pairs" matters little (the turning makes it even);
+  look for few zone / middle squares to clear, some solids, and the landmark behind.
+- `<map file> [--dry-run]` cuts the spot with `pad` squares of scenery round it, keeps one `half` and lays its half turn over the other, runs
+  `edit(room, K)`, draws the board as text, checks it, writes data.js between `PVP-MAP-BEGIN / END` marks. NOT WRITTEN when unfair.
+- `--check [ids]` judges what stands in data.js. Fair = levels, solids, water, walls and seats equal under the half turn; both zones + the middle flat, dry,
+  clear; same walk for both teams to the enemy and the middle; no open square shut off; solids at most a third.
+- K (each call lays the twin too, `one` = no twin): `prop, propAt, feature, mark, raise, level, open, clear, paint, at, turn, square`.
+
+**THE VIEW.** A room with `room.of` is drawn whole in a fight: props to 160 m and scenery to 220 m from the board (three-renderer.js
+`_hqHandoverRules(room)`; `room.battle.keepM` / `keepFarM` win), where a window in a big story room stops at 28 / 48 m. So a pyramid, church or mesa
+set behind the board stays. Its far mountains (`HQ_VISTAS`, the source room's rows) are built by the fight itself, since nobody ever walks the room.
+
+**ONLINE.** Both seats build the same room from data.js; the host's friendly map list and the ranked draw read `hqArenaPvpPool`. Checked with two
+browsers on a 13 x 13 corner board: same board, own corner in view on both screens, turns in step, the enemy hidden until seen.
+
+What to know when making one:
+- A room grown by a generator (`terrain.gen`, Leylines, the woods) is rock wherever no `space` row lies: `K.open()` first.
+- In a room with a height sheet (`slope.cells`) a `plateau` row is ignored: `K.raise` edits the sheet and shuts the sides (`sheer`), `K.level` flattens.
+- Features over the turning line stand twice; the tool names them ("look:"), clear or drop them.
+- Whole city rows (`gen.lamps`, streets, traffic, cropBeds) are not carried; the tool lists each.
+- Scattered plants stay off the board (`keepClear`): they are random, so never the same for both sides.
+- Last step: the map's picture, ui-menus-audio.md "THE RETAKE".
