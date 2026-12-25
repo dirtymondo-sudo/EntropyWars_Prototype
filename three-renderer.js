@@ -10361,6 +10361,11 @@ const ThreeRenderer = (function () {
                 var r0 = rnd(), r1 = rnd(), r2 = rnd(), r3 = rnd(), r4 = rnd(), r5 = rnd();
                 if (edge > 0 && r0 < edge * 0.9) continue;
                 var wx = (tx + u) * ts, wz = (ty + v) * ts;
+                if (roomBare && roomBare(tx + u - 0.5, ty + v - 0.5)) continue;   // THE PAINTED GROUND, tuft by tuft (12-25): a path, a road or a chalk bank grows none, past the board too
+                if (fr) {   // the meadow ends in a ragged round edge, never a square one (12-25, mondo: "i just hate how square and boxy it looks")
+                    var ovX = Math.max(-(tx + u), tx + u - W, 0), ovZ = Math.max(-(ty + v), ty + v - H, 0);
+                    if (r3 * 0.98 > (M - Math.hypot(ovX, ovZ)) / Math.max(1, M * 0.4)) continue;
+                }
                 var gy;
                 if (fr) {   // past the board: the room's own field says where grass grows (not on a path, a rock face, water, a wall) and how high the ground is
                     var rx = wx * FT.C / ts + FT.x0, rz = wz * FT.C / ts + FT.z0, gw = 0;
@@ -13400,6 +13405,8 @@ const ThreeRenderer = (function () {
         var _mergeGrass = !(state.fogOfWar && typeof _fogGridWanted === 'function' && _fogGridWanted());
         var _gVerts = [], _gCols = [], _gUvs = [], _gBend = [];
         var _monTiles = _monumentMap();
+        /* a PvP map with its own room (data.js `room.of`) is dressed by hand: no strewn rocks on it (they lay on the wrecks and in the sea) */
+        var _ownRoom = false; try { var _oa = (typeof hqArenaOf === 'function' && typeof activeGameMode !== 'undefined') ? hqArenaOf(activeGameMode) : null, _or = _oa && typeof DOOR_HQ !== 'undefined' && DOOR_HQ.rooms[_oa.room]; _ownRoom = !!(_or && _or.of); } catch (e) {}
 
         for (var dy = 0; dy < _bh; dy++) {
             for (var dx = 0; dx < _bw; dx++) {
@@ -13436,7 +13443,9 @@ const ThreeRenderer = (function () {
 
                 /* Deterministic skip: only ~40% of matching tiles get a decoration for variety */
                 var hash = (dx * 73 + dy * 137 + 7) & 0xFF;
-                if (hash > 102) continue; /* ~40% chance */
+                if (hash > 102 || _ownRoom) continue; /* ~40% chance */
+                /* a square the ROOM closes (a standing stone, a wall, a wagon: no floor of its own) grows no loose rocks: they hung in the air at its top (12-25) */
+                try { var _dfg = (typeof _fieldGround === 'function' && _fieldGroundArmed) ? _fieldGround() : null; if (_dfg && _dfg.yAt) { var _dfy = _dfg.yAt(dx, dy); if (_dfy === null || _dfy === undefined) continue; } } catch (e) {}
 
                 var m = null;
                 if (_ROCK_TERRAIN_SET[terrain])    m = _buildRockCluster3D(dx, dy);
@@ -86544,6 +86553,30 @@ const ThreeRenderer = (function () {
         r.toneMappingExposure = pd.expo || (S.bake ? PT_BAKE_EXPO : 1.05);
         r.render(P.scene, P.cam);
     }
+    /* THE FIGURES (2026-12-25, hud.js FoFigure): the body half length, turned to the right ('r') and to the left ('l'), clear
+       behind: the same photo bake-busts.js takes of every race, for a unit that wears a look of its own */
+    var PT_FIG = 512;
+    function _ptFigures(S) {
+        var P = _pt, r = P.renderer, was = S.model.rotation.y;
+        for (var k in P.subs) { var o = P.subs[k]; if (o.model) o.model.visible = (o === S); }
+        r.setSize(PT_FIG, PT_FIG, false); P.w = 0;   // (the studio's size is set again at its next photo)
+        P.cam.aspect = 1; P.cam.updateProjectionMatrix();
+        r.setClearColor(0x000000, 0);
+        r.toneMappingExposure = (S.def.portrait && S.def.portrait.expo) || (S.bake ? PT_BAKE_EXPO : 1.05);
+        try {
+            ['r', 'l'].forEach(function (d) {
+                S.model.rotation.y = d === 'r' ? 0.45 : -0.45;
+                S.model.updateMatrixWorld(true);
+                var hp = _cvHeadPoint(S), x = hp ? hp.x : 0, y = (hp ? hp.y : S.h * 0.93) - S.h * 0.09, z = hp ? hp.z : 0;
+                P.cam.position.set(x, y, z + S.h * 0.25 / Math.tan((PT_FOV * Math.PI / 180) / 2));
+                P.cam.lookAt(x, y, z);
+                r.render(P.scene, P.cam);
+                var pic = P.canvas.toDataURL('image/webp', 0.88);
+                if (pic && pic.length > 200) _ptUrls[S.key + '#figure' + d] = pic;
+            });
+        } finally { S.model.rotation.y = was; S.model.updateMatrixWorld(true); }
+        S.figure = false;
+    }
     function _ptShoot(S) {
         var P = _pt;
         if (!P || S.dead || !S.model) return;
@@ -86558,6 +86591,7 @@ const ThreeRenderer = (function () {
                 var photo = P.canvas.toDataURL('image/jpeg', 0.86);
                 if (photo && photo.length > 200) _ptUrls[S.key + '#bust'] = photo;
             }
+            if (S.figure) _ptFigures(S);
         } catch (e) { console.warn('[ThreeRenderer] portrait failed', S.key, e); }
         if (!got) _ptFail[S.key] = Date.now();
         if (got && S.live && _ptLiveOn()) { S.shot = true; S.at = 0; if (P.busy === S) P.busy = null; _ptLiveStart(); }   // THE LIVE PORTRAITS: the body stays in the studio
@@ -86839,14 +86873,19 @@ const ThreeRenderer = (function () {
             if (_ptOff()) return null;
             var spec = _ptSpec(u);
             if (!spec) return null;
-            var bust = kind === 'bust', got = _ptUrls[spec.key + (bust ? '#bust' : '')];
+            var bust = kind === 'bust', fig = kind === 'figurer' || kind === 'figurel', got = _ptUrls[spec.key + (bust || fig ? '#' + kind : '')];
             if (got) return got;
             if (_ptFail[spec.key]) { if (Date.now() - _ptFail[spec.key] < 60000) return null; delete _ptFail[spec.key]; }
             var P = _ptEnsure();
             if (!P) return null;
             var S = P.subs[spec.key];
+            if (S && fig) {
+                if (!S.shot) { S.figure = true; return null; }
+                try { _ptFigures(S); } catch (e) { console.warn('[ThreeRenderer] figure failed', S.key, e); }   // THE LIVE PORTRAITS: its body still stands in the studio
+                return _ptUrls[spec.key + '#' + kind] || null;
+            }
             if (S) { if (bust) S.bust = true; return null; }
-            P.subs[spec.key] = S = { key: spec.key, def: spec.def, look: spec.look, bust: bust || !!spec.look,   // (a look's ID photo is taken with its face: one body, both pictures)
+            P.subs[spec.key] = S = { key: spec.key, def: spec.def, look: spec.look, figure: fig, bust: bust || !!spec.look,   // (a look's ID photo is taken with its face: one body, both pictures)
                 model: null, rig: null, mixer: null, sway: null, ownedMats: [], ownedTex: [], h: 1, built: false, ready: false, dead: false, timer: 0 };
             P.queue.push(S);
             _ptPump();
@@ -93287,10 +93326,16 @@ const ThreeRenderer = (function () {
             var seaW = (info.halfW - 0.5 + seaExt) * 2 * U, seaD = (info.halfD - 0.5 + seaExt) * 2 * U;
             var isPlane = (typeof THREE.PlaneGeometry === 'function');
             var seaGeo = isPlane ? new THREE.PlaneGeometry(seaW, seaD, 1, 1) : new THREE.BoxGeometry(seaW, 0.01, seaD);   // (the terrain test's stub scene has no plane)
+            if (isPlane && info.sea.hole && typeof THREE.ShapeGeometry === 'function') {   // THE MAELSTROM (2026-12-25): `terrain.sea.hole` { x, z, r } = the sheet is open there, the funnel (`maelstrom`) stands in it
+                var shH = info.sea.hole, shS = new THREE.Shape(), shP = new THREE.Path(); shS.moveTo(-seaW / 2, -seaD / 2); shS.lineTo(seaW / 2, -seaD / 2); shS.lineTo(seaW / 2, seaD / 2); shS.lineTo(-seaW / 2, seaD / 2);
+                shP.absarc(shH.x * U, -shH.z * U, shH.r * U, 0, Math.PI * 2, true); shS.holes.push(shP); seaGeo.dispose(); seaGeo = new THREE.ShapeGeometry(shS, 48);
+                var shA = seaGeo.attributes.position, shU = seaGeo.attributes.uv; for (var shI = 0; shI < shA.count; shI++) shU.setXY(shI, shA.getX(shI) / seaW + 0.5, shA.getY(shI) / seaD + 0.5);
+            }
             _hzTileUV(seaGeo, seaW, seaD, TM);
             var seaMat = fluidMatFor(info.sea.key); seaMat.side = THREE.DoubleSide;
             var seaMesh = new THREE.Mesh(seaGeo, seaMat); if (isPlane) seaMesh.rotation.x = -Math.PI / 2; seaMesh.position.y = info.sea.y * U + 0.4; seaMesh.renderOrder = 2; seaMesh.frustumCulled = false; seaMesh._ew_hqSea = true;
             G.add(seaMesh);
+            if (info.sea.shade && isPlane) { try { var shadeM = _hqSeaShade(info, U, seaGeo, seaMesh); if (shadeM) G.add(shadeM); } catch (e) { console.warn('[HQ] the deep\'s shade failed', e); } }
             if (info.sea.under) { try { _hqSeaRoof(G, info, U, TM, seaMesh); } catch (e) { console.warn('[HQ] the sea from below failed', e); } }
             _hq.seaFx = _hq.seaFx || {}; _hq.seaFx.sheet = seaMesh;
             /* THE COAST (OPEN_WORLD_PLAN Phase 7, 2026-09-27): an ISLAND's sea (the cay, the Dutchman) is its host's surface at one
@@ -99896,7 +99941,9 @@ const ThreeRenderer = (function () {
            Singularity; with no course the Sun, as the old viewport had it. Self-lit, no fog, nothing moves but a world's slow turn. The world is
            rebuilt only when the course changes. The prop stands at the window, -z = out. */
         ship_space: function (U, p) {   // (`open`: the black, the stars and the sun all round, no half ball: a ship seen from every side, THE SPACESHIP'S PVP MAP)
-            var g = new THREE.Group(), R = 62, i, open = !!(p && p.open);
+            /* `open` with `world: 'THE EARTH'` (or any world the window knows), `at: [x, y, z]`, `size`: that world hangs there in place of the sun; `far` = how far off
+               the black stands, metres; `glow` = its light (0.6), `turn` = which side of it faces us (radians) (2026-12-25, THE MOON'S PVP MAP: a small room with the Earth over its edge, none of the solar system's moving parts) */
+            var g = new THREE.Group(), R = 62, i, open = !!(p && p.open), farR = (open && +p.far > 0) ? +p.far : 200, fixed = (open && p.world) || '', wAt = (p && p.at) || [0, 60, -150], wK = (p && +p.size) || 1, bare = fixed ? ((p && +p.glow) || 0.6) : 1, turn = (p && +p.turn) || 0;
             var shell = new THREE.Mesh(new THREE.SphereGeometry(R * U, 32, 16, 0, Math.PI), new THREE.MeshBasicMaterial({ color: 0x010208, side: THREE.DoubleSide, fog: false })); shell.rotation.y = Math.PI; if (!open) g.add(shell);   // (its phi 0..180 half is +z: turned to look out over the bow)
             var rng = _mulberry32(0x57a2), pos = [], col = [], pal = [[1, 1, 1], [0.78, 0.86, 1], [1, 0.9, 0.74]];
             for (i = 0; i < 1100; i++) { var a = Math.PI * rng(), y = rng() * 0.96, c = Math.sqrt(1 - y * y), k = 0.35 + 0.65 * Math.pow(rng(), 2), p = pal[i % 3];
@@ -99904,24 +99951,25 @@ const ThreeRenderer = (function () {
             var sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); sg.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
             if (!open) g.add(new THREE.Points(sg, new THREE.PointsMaterial({ size: 0.24 * U, sizeAttenuation: true, vertexColors: true, fog: false })));
             /* the black all round the ship, with its own stars: only a fight sees it (the roof cut away, the lens outside the hull) */
-            var far = new THREE.Mesh(new THREE.SphereGeometry(200 * U, 24, 16), new THREE.MeshBasicMaterial({ color: 0x010208, side: THREE.BackSide, fog: false })), fp = [], fc = [];
+            var far = new THREE.Mesh(new THREE.SphereGeometry(farR * U, 24, 16), new THREE.MeshBasicMaterial({ color: 0x010208, side: THREE.BackSide, fog: false })), fp = [], fc = [];
             for (i = 0; i < 900; i++) { var fa = 2 * Math.PI * rng(), fy = rng() * 2 - 1, fr = Math.sqrt(1 - fy * fy), fk = 0.3 + 0.7 * Math.pow(rng(), 2), fq = pal[i % 3];
-                fp.push(Math.cos(fa) * fr * 196 * U, fy * 196 * U, Math.sin(fa) * fr * 196 * U); fc.push(fq[0] * fk, fq[1] * fk, fq[2] * fk); }
+                fp.push(Math.cos(fa) * fr * farR * 0.98 * U, fy * farR * 0.98 * U, Math.sin(fa) * fr * farR * 0.98 * U); fc.push(fq[0] * fk, fq[1] * fk, fq[2] * fk); }
             var fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.Float32BufferAttribute(fp, 3)); fg.setAttribute('color', new THREE.Float32BufferAttribute(fc, 3));
-            var fs = new THREE.Points(fg, new THREE.PointsMaterial({ size: 0.8 * U, sizeAttenuation: true, vertexColors: true, fog: false }));
+            var fs = new THREE.Points(fg, new THREE.PointsMaterial({ size: 0.004 * farR * U, sizeAttenuation: true, vertexColors: true, fog: false }));
             far._ew_occSkip = fs._ew_occSkip = true; far.castShadow = far.receiveShadow = false; g.add(far); g.add(fs);
             var world = null, ball = null, shown = null;
             var orb = function (r, map, color, amb) {   // a lit ball: the day side is written on its vertices, so it needs no lamp
-                var geo = new THREE.SphereGeometry(r * U, 48, 32), n = geo.attributes.normal, cc = [], sun = new THREE.Vector3(0.72, 0.42, 0.55).normalize();
+                var geo = new THREE.SphereGeometry(r * U, 48, 32), n = geo.attributes.normal, cc = [], sun = new THREE.Vector3(0.72, 0.42, 0.55).normalize(); if (fixed) sun.applyEuler(new THREE.Euler(0, -turn, 0)).applyEuler(new THREE.Euler(0, 0, -0.3));   // (`turn` turns the lands, never the light)
                 for (var q = 0; q < n.count; q++) { var l = Math.max(0, n.getX(q) * sun.x + n.getY(q) * sun.y + n.getZ(q) * sun.z), v = Math.min(1, (amb || 0.05) + 1.15 * l); cc.push(v, v, v); }
                 geo.setAttribute('color', new THREE.Float32BufferAttribute(cc, 3));
-                return new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: map || null, color: new THREE.Color(color).multiplyScalar(1.7), vertexColors: true, fog: false }));   // (the glass takes a third of the light)
+                return new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: map || null, color: new THREE.Color(color).multiplyScalar(1.7 * bare), vertexColors: true, fog: false }));   // (the glass takes a third of the light)
             };
             var ring = function (r0, r1, color, add) { var rg = new THREE.RingGeometry(r0 * U, r1 * U, 96, 2); _hzRadialUV(rg, r0 * U, r1 * U);
                 return new THREE.Mesh(rg, new THREE.MeshBasicMaterial({ map: _hzSaturnRingTex(), color: new THREE.Color(color).multiplyScalar(1.5), transparent: true, side: THREE.DoubleSide, depthWrite: false, fog: false, blending: add ? THREE.AdditiveBlending : THREE.NormalBlending })); };
             var show = function (label) {
                 if (world) { g.remove(world); world.traverse(function (o) { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); }
                 world = new THREE.Group(); world.position.set(-9 * U, 15 * U, -44 * U); ball = null;
+                if (fixed) { world.position.set(wAt[0] * U, wAt[1] * U, wAt[2] * U); world.scale.setScalar(wK); }
                 var m;
                 if (/^THE MOON/.test(label)) { ball = orb(11, _hqTex('moon', 5, 3), 0xffffff, 0.04); world.add(ball); }
                 else if (/^MARS/.test(label)) { ball = orb(12, _hqTex('mars_2', 5, 3), 0xffffff, 0.05); world.add(ball); }
@@ -99929,12 +99977,12 @@ const ThreeRenderer = (function () {
                 else if (/^THE SINGULARITY/.test(label)) { world.add(new THREE.Mesh(new THREE.SphereGeometry(6.4 * U, 40, 28), new THREE.MeshBasicMaterial({ color: 0x000000, fog: false }))); m = ring(7.4, 20, 0xff9a48, true); m.rotation.set(-1.2, 0.24, 0); world.add(m); m = ring(6.5, 9, 0xffc890, true); world.add(m); }
                 else if (label) { var E = _hqEarthSheets(); ball = orb(12, E.day, 0xffffff, 0.04); world.add(ball); m = orb(12.15, E.cloud, 0xffffff, 0.04); m.material.transparent = true; m.material.depthWrite = false; ball.add(m); }
                 else { world.add(_shipSun(U)); }
-                if (ball) ball.rotation.z = 0.3;
+                if (ball) { ball.rotation.z = 0.3; ball.rotation.y = turn; }
                 g.add(world);
             };
-            var course = function () { if (open) return ''; var d = (typeof hqShipDoor === 'function') ? hqShipDoor() : null; return (d && d._course) || ''; };
+            var course = function () { if (fixed) return fixed; if (open) return ''; var d = (typeof hqShipDoor === 'function') ? hqShipDoor() : null; return (d && d._course) || ''; };
             show(shown = course());
-            if (_hq) _hq.tickers.push(function (dt) { var c = course(); if (c !== shown) show(shown = c); if (ball) ball.rotation.y += Math.min(0.1, dt || 0) * 0.012; });
+            if (_hq) _hq.tickers.push(function (dt) { var c = course(); if (c !== shown) show(shown = c); if (ball && !fixed) ball.rotation.y += Math.min(0.1, dt || 0) * 0.012; });
             return g;
         },
         /* THE SHIP'S SCREENS (2026-12-24, THE SPACESHIP, ONE ROOM): the pack's monitors and wall panels have blank glass; this is what they read.
@@ -115245,6 +115293,43 @@ const ThreeRenderer = (function () {
         _hqWhirlTexC = new THREE.CanvasTexture(c); _hqWhirlTexC.wrapS = _hqWhirlTexC.wrapT = THREE.ClampToEdgeWrapping;
         return _hqWhirlTexC;
     }
+    /* THE DEEP'S SHADE (2026-12-25): `terrain.sea.shade` = the sheet goes darker where the bed falls away, so a square you wade and a square
+       that drowns you read apart from any camera. One thin sheet over the sea in the sea's own shape; its picture is the bed's depth, one
+       texel about 0.7 m, soft between; past the room's edge it keeps the edge's shade. */
+    function _hqSeaShade(info, U, seaGeo, seaMesh) {
+        var sh = info.sea.shade, col = new THREE.Color(sh.color != null ? sh.color : 0x0b3c5e), a1 = sh.a != null ? sh.a : 0.62, d0 = sh.from || 0.9, d1 = sh.to || 3.4;
+        var W = 256, hw = info.halfW - 1, hd = info.halfD - 1, c = document.createElement('canvas'); c.width = c.height = W;
+        var x = c.getContext('2d'), im = x.createImageData(W, W), d = im.data, R = Math.round(col.r * 255), Gc = Math.round(col.g * 255), B = Math.round(col.b * 255);
+        for (var j = 0; j < W; j++) for (var i = 0; i < W; i++) {
+            var dep = info.sea.y - hqTerrainHeight(info, ((i + 0.5) / W * 2 - 1) * hw, ((j + 0.5) / W * 2 - 1) * hd), k = Math.max(0, Math.min(1, (dep - d0) / (d1 - d0))), o = (j * W + i) * 4;
+            d[o] = R; d[o + 1] = Gc; d[o + 2] = B; d[o + 3] = Math.round(k * k * (3 - 2 * k) * a1 * 255);
+        }
+        x.putImageData(im, 0, 0);
+        var tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping; tex.generateMipmaps = false; tex.minFilter = THREE.LinearFilter;
+        var g = seaGeo.clone(), p = g.attributes.position, uv = g.attributes.uv; for (var n = 0; n < p.count; n++) uv.setXY(n, p.getX(n) / U / hw / 2 + 0.5, p.getY(n) / U / hd / 2 + 0.5); uv.needsUpdate = true;
+        var m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, side: THREE.DoubleSide }));
+        m.rotation.copy(seaMesh.rotation); m.position.copy(seaMesh.position); m.position.y += 0.6; m.renderOrder = 3; m.frustumCulled = false; m._ew_hqSea = true; m.name = 'hq:sea:shade';
+        return m;
+    }
+    /* THE MAELSTROM's foam: broken arms winding in, the throat dark; made once, kept */
+    var _maelTexC = null;
+    function _maelstromTex() {
+        if (_maelTexC) return _maelTexC;
+        var W = 512, c = document.createElement('canvas'); c.width = c.height = W; var x = c.getContext('2d'), im = x.createImageData(W, W), d = im.data, sd = 7;
+        var ns = []; for (var i = 0; i < 4096; i++) { sd = (sd * 16807) % 2147483647; ns.push(sd / 2147483647); }
+        var nz = function (u, v) { var a = Math.floor(u), b = Math.floor(v), f = u - a, h = v - b, at = function (p, q) { return ns[((q & 63) << 6) | (p & 63)]; }; f = f * f * (3 - 2 * f); h = h * h * (3 - 2 * h); return (at(a, b) * (1 - f) + at(a + 1, b) * f) * (1 - h) + (at(a, b + 1) * (1 - f) + at(a + 1, b + 1) * f) * h; };
+        for (var py = 0; py < W; py++) for (var px = 0; px < W; px++) {
+            var dx = (px + 0.5) / W * 2 - 1, dy = (py + 0.5) / W * 2 - 1, r = Math.hypot(dx, dy), o = (py * W + px) * 4; if (r > 1) continue;
+            var tw = Math.atan2(dy, dx) / (Math.PI * 2) + 1.15 * Math.log(r + 0.05), s8 = ((tw * 8) % 8 + 8) % 8, rough = nz(s8 * 8, r * 14) * 0.6 + nz(s8 * 24, r * 40) * 0.4;   // along an arm / across it (64 squares round = no seam)
+            var arm = 0.5 + 0.5 * Math.cos(s8 * Math.PI * 2), gap = nz(Math.atan2(dy, dx) * 32 / Math.PI / 3 + 40, r * 5 + 9), foam = Math.max(0, arm * 0.6 + rough * 0.8 + (gap - 0.5) * 0.9 - 0.86) * 3.2; foam = Math.min(1, foam) * Math.min(1, (1 - r) * 5) * Math.min(1, r * 7);
+            var dark = Math.max(0.62, Math.min(0.97, 0.5 + 0.62 * Math.pow(1 - r, 0.8))), al = foam + dark * (1 - foam);   // the rim = the deep's shade round it (_hqSeaShade)
+            var dp = Math.min(1, (1 - r) * 1.3); al = Math.min(1, al); if (al <= 0.01) continue;
+            foam = Math.round(foam * 5) / 5; var m = foam / Math.max(foam, al, 0.001);
+            d[o] = (11 - 7 * dp) * (1 - m) + 232 * m; d[o + 1] = (60 - 38 * dp) * (1 - m) + 246 * m; d[o + 2] = (94 - 54 * dp) * (1 - m) + 250 * m; d[o + 3] = al * 255;
+        }
+        x.putImageData(im, 0, 0); _maelTexC = new THREE.CanvasTexture(c); _maelTexC.center.set(0.5, 0.5); _maelTexC.wrapS = _maelTexC.wrapT = THREE.ClampToEdgeWrapping; _maelTexC.magFilter = THREE.NearestFilter;
+        return _maelTexC;
+    }
     /* the kelp's material: ONE per room, a sway in the vertex shader (uv.y² × sin(time + place)); a ticker drives the clock */
     function _hqKelpMat() {
         var H = _hq; if (H && H.seaFx && H.seaFx.kelpMat) return H.seaFx.kelpMat;
@@ -115334,14 +115419,14 @@ const ThreeRenderer = (function () {
             uv[i * 2] = x / tile; uv[i * 2 + 1] = y / tile; }
         g.setAttribute('color', new THREE.BufferAttribute(col, 4)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
         var own = function (rep) { var t = tex.clone(); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); t.needsUpdate = true; return t; };
-        var a = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: tex.image ? own(1) : null, vertexColors: true, side: THREE.DoubleSide, fog: true, transparent: true, depthWrite: false }));
-        var b = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: tex.image ? own(2) : null, vertexColors: true, side: THREE.DoubleSide, fog: true, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false }));
+        var a = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: tex.image ? own(1) : null, vertexColors: true, side: THREE.BackSide, fog: true, transparent: true, depthWrite: false }));
+        var b = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: tex.image ? own(2) : null, vertexColors: true, side: THREE.BackSide, fog: true, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false }));
         [a, b].forEach(function (m, i) { m.rotation.x = -Math.PI / 2; m.position.y = (info.sea.y - 0.1 - i * 0.6) * U; m.frustumCulled = false; m.castShadow = false; m.receiveShadow = false; m.renderOrder = i ? -8 : -9; m._ew_hqSea = true; m._ew_hqWater = true; m.name = 'hq:sea:under' + i; G.add(m); });
         a.onBeforeRender = function (rr, sc, cam) { var t = performance.now() * 0.001, e = cam.matrixWorld.elements, px = Math.round(e[12] / tile) * tile, pz = Math.round(e[14] / tile) * tile;
             a.position.x = b.position.x = px; a.position.z = b.position.z = pz;
             if (!a.material.map) { if (!tex.image) return; a.material.map = own(1); b.material.map = own(2); a.material.needsUpdate = b.material.needsUpdate = true; }   // the sheet landed after the room was built
             a.material.map.offset.set((t * 0.011) % 1, (t * 0.007) % 1); b.material.map.offset.set((-t * 0.017) % 1, (t * 0.013) % 1); };
-        sheet.visible = false;   // the top side is never seen here: the swimmer's cap is under it
+        sheet.visible = false;   // the top side is never seen here: the swimmer's cap is under it, and the two sheets show from below only (BackSide): a fight's camera that climbs over the surface looks straight down on the board
     }
     /* per frame: the camera's depth decides the look; the rays / the snow follow the camera; the bubbles rise */
     function _hqTickSea(dt, now) {
@@ -115781,6 +115866,25 @@ const ThreeRenderer = (function () {
             _hqDecorWear('sea_buoy', U, g, { hide: [fl, can, cage] });   // THE MESHY DECOR (2026-11-03): the lamp keeps its blink
             var seed = (_hqProcSeed++) * 0.7;
             if (_hq) _hq.tickers.push(function (dt, now) { var t = now * 0.001 + seed; g.rotation.z = 0.08 * Math.sin(t * 1.1); g.rotation.x = 0.06 * Math.sin(t * 0.8); lamp.material.color.setHex((Math.floor(t * 1.2) % 2) ? 0xff5a4a : 0x5a1a14); });
+            return g;
+        },
+        /* THE MAELSTROM (2026-12-25, the Bermuda Triangle's PvP map): a funnel `span` m wide, `deep` m down (the row's own words), standing in the sea sheet's
+           hole (`terrain.sea.hole`): the room's own water down its sides, arms of foam winding in over it. It turns on the clock where it is drawn
+           (onBeforeRender), so it turns in a fight too, where no room ticker runs. */
+        maelstrom: function (U, p) {
+            var g = new THREE.Group(), R = ((p && p.span) || 36) / 2, D = (p && p.deep) || 9, N = 26, S = 56, y0 = 0.4 / U;
+            var build = function (lift, tile) {
+                var P = [], T = [], I = [];
+                for (var i = 0; i <= N; i++) { var t = i / N, r = R * (1 - t * 0.985), k = 1 - r / R, y = -D * (0.22 * k * k + 0.78 * Math.pow(k, 5)) + lift * (1 - Math.pow(1 - k, 8));
+                    for (var j = 0; j <= S; j++) { var a = j / S * Math.PI * 2, x = Math.cos(a) * r, z = Math.sin(a) * r; P.push(x * U, y * U + y0 * U, z * U); if (tile) T.push(x / 3.5, z / 3.5); else T.push(0.5 + 0.5 * x / R, 0.5 + 0.5 * z / R); } }
+                for (var q = 0; q < N; q++) for (var w = 0; w < S; w++) { var o = q * (S + 1) + w, n = o + S + 1; I.push(o, o + 1, n, o + 1, n + 1, n); }
+                var G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); G.setAttribute('uv', new THREE.Float32BufferAttribute(T, 2)); G.setIndex(I); G.computeVertexNormals(); return G;
+            };
+            var wm = null; try { wm = _buildFluidTopMat('water'); } catch (e) { wm = null; } if (!wm) wm = new THREE.MeshLambertMaterial({ color: 0x4a9ab8 }); wm.side = THREE.DoubleSide;
+            var body = new THREE.Mesh(build(0, true), wm); body.renderOrder = 2; g.add(body);
+            var tex = _maelstromTex(), fm = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+            var foam = new THREE.Mesh(build(0.06, false), fm); foam.renderOrder = 3; foam.onBeforeRender = function () { tex.rotation = -(_animNow() * 0.00042) % (Math.PI * 2); tex.updateMatrix(); }; g.add(foam);
+            [body, foam].forEach(function (m) { m.castShadow = false; m.receiveShadow = false; m._ew_hqWater = true; }); g._ew_mover = true;
             return g;
         },
         /* KELP: a cross of two tapered fronds on the room's swaying material (uv.y = the height, the sway's weight) */
@@ -123903,7 +124007,7 @@ const ThreeRenderer = (function () {
         try {
             if (_cutOff() || (typeof window !== 'undefined' && window.EW_CUT_NO_WEAR) || !H || !H.opts || H.opts.edit) return false;
             var id = H.opts.room, room = (typeof DOOR_HQ !== 'undefined' && DOOR_HQ.rooms) ? DOOR_HQ.rooms[id] : null;
-            if (!room) return false;
+            if (!room || (room.battle && room.battle.cut === false)) return false;
             if (_hqEnclosed(room)) return true;
             if (typeof window !== 'undefined' && window.EW_CUT_WEAR_ONLY_COVERED) return false;   // (dev) a house of floors takes the deck's box cut, worn where it falls, as the city does
             if (!room.terrain || typeof hqTerrainInfo !== 'function' || typeof hqTerrainHeight !== 'function') return false;
@@ -123999,7 +124103,8 @@ const ThreeRenderer = (function () {
         var ch = o.children; for (var j = 0; j < ch.length; j++) _cutProgWalk(C, ch[j], skip);
     }
     /* the fight's room is covered (no open sky): asked when the room is hung round the board */
-    function _cutWanted(R) { try { return !!(R && R.room && _hqEnclosed(R.room)) && !_cutOff(); } catch (e) { return false; } }
+    /* (`room.battle.cut === false`, 2026-12-25, Agartha's PvP map: a cavern whose roof is 80 m up covers nobody; the cut took its city, its Spire and its balconies' own floors) */
+    function _cutWanted(R) { try { return !!(R && R.room && _hqEnclosed(R.room) && !(R.room.battle && R.room.battle.cut === false)) && !_cutOff(); } catch (e) { return false; } }
     /* THE CUT UNDER A DECK (2026-11-27, Disaster City's highway bridges; mondo: "anything that is covering the action"): a room under open sky
        is not cut, but a fight under a drawn deck (a road bridge, a roof crossing: a `bridge` row over a board square, 2 m or more over its ground)
        had the deck's top on screen and the fighters under it. There the cut is a BOX: the same height, only over the board and CUT_BOX_PAD squares
