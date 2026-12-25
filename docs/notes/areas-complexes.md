@@ -17283,3 +17283,17 @@ Entertainment, on Disaster Boulevard west of the cab stand (x 143.5..175, z -140
 - **What bit.** The city shows six placed people; a spot with `fixed` now stands on top of the six (three-renderer.js, the natives' loop), and one with `fixed` + `id` is never swept off by the
   Relationship Web's list (data.js `hqPlacesExpand`). A `plateau` or a flight slopes up to 0.875 m OUT past its edge: keep it that much smaller than the drawn deck. A tree pit's kerb
   (`terrain.beds`) is drawn wherever its row lies, also inside a new building: drop the row. New: stair kind `dark_wood`, and `treadTint` / `sideTint` on a flight.
+
+## WESTERN TOWN, THE PVP MAP (2026-12-25, mondo on the plan + mock-up: "Yes, build it like this")
+
+A new 5v5 map with its own card (`custom_pvp_western_town`, room `pvp_western_town`): the first LANE board, 13 x 13, a team at each end of Main
+Street. File `docs/areas/pvp/western_town.js`, built by `node bake-pvp-map.js docs/areas/pvp/western_town.js` (the groundwork: maps-terrain-battle.md
+"THE PVP MAPS' OWN ROOMS"). Nothing is cut out of the story town: its street is too wide and too bare for a fair lane, so the file lays the town's own
+fronts, props and sheets on the plan (`BOARD`), and `front()` reads each front from the story room again on every bake.
+- THE BOARD: the saloon's balcony against the hotel's (4 x 2 squares, +2, a stair landing at +1 in the alley beside each), the barber's porch against the
+  bank's (3 x 2, +1), two wagons, two troughs, two hay stacks, the well against the crates. 10 steps to the enemy, 4 to the middle, 6 to the near balcony.
+- THE GROUND SQUARES are closed by `terrain.fieldOut` (3 = the ground and a floor inside the house over it). `fieldOut.top` (new, data.js `hqFieldOutTop`) = how
+  tall each stands, quarter metres: without it a square closed that way stood 0 m tall under an open sky, and shots went straight through wagons and houses.
+  Other open rooms with `fieldOut` and no `top` may have the same fault (not checked).
+- A DECK you stand on = a `plateau` with `bld: { skin: false }` + its look as an `arch`, the planks 4 cm over it. Parts marked `roof` vanish in a fight: the flag is taken off.
+- THE LIGHT: the battle view drew the dark timber near black; `shell.openLight` 1.8, the two darkest sheets swapped for the pack's lighter boards, tints up (`LIFT`).
