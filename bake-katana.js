@@ -187,8 +187,11 @@ Object.keys(DIST).forEach(d => DIST[d].build(ctx));
           if (dh / (got * C) > 1.01) { errs.push(w[0] + ': no room for a flight of ' + r2(dh) + ' m at ' + a + ' -> ' + b + ' (' + got + ' of ' + n + ' squares)'); continue; }
           const far = [low[0] + step[0] * (got - 1), low[1] + step[1] * (got - 1)], ew = step[0] !== 0, x0 = Math.min(low[0], far[0]) + (ew ? 0 : lo), x1 = Math.max(low[0], far[0]) + (ew ? 0 : hi), y0 = Math.min(low[1], far[1]) + (ew ? lo : 0), y1 = Math.max(low[1], far[1]) + (ew ? hi : 0);
           const plow = I.plotAt(low[0], low[1]), city = plow.d === 'C' || plow.d === 'B';
-          ctx.stairs('way' + wi + '_' + i, x0, y0, x1, y1, dirOf(-step[0], -step[1]), hLow, hHigh, { m: true, kind: kind[low[1] + OFF][low[0] + OFF] === 's' ? 'g' : kind[low[1] + OFF][low[0] + OFF], paint: city ? 'cobblestone' : 'dirt', model: city ? 'stone' : 'timber' }); made++; } });
+          ctx.stairs('way' + wi + '_' + i, x0, y0, x1, y1, dirOf(-step[0], -step[1]), hLow, hHigh, { m: true, kind: kind[low[1] + OFF][low[0] + OFF] === 's' ? 'g' : kind[low[1] + OFF][low[0] + OFF], paint: 'cobblestone', model: city ? 'stone' : 'timber' }); made++; } });
   count.wayStairs = made; }
+
+/* ── THE PLACEMENT PASS (12-25): the small groups by the walls, after everything stands, so no district's dice move ── */
+const POLISH = require('./docs/areas/katana/polish.js'); POLISH.island(ctx);
 
 /* ── the backdrop: the districts not built yet wear a few trees, so the bay is not seen against bare hills (each is replaced when its district is built) ── */
 { const NOT_BUILT = {}; ['W', 'J', 'L', 'C', 'V'].forEach(d => { if (!DIST[d]) NOT_BUILT[d] = 1; }); let cherry = 0, palm = 0, pine = 0;
@@ -242,6 +245,15 @@ const SP0 = { x: mx(DIST.B.from[0]), z: mz(DIST.B.from[1]) }, names0 = I.PLOTS.m
 const JN = require('./docs/areas/katana/join-volcano.js').join({ W, H, slope, paint, PAL, feats: F.concat(ARCH), props, npc, SP: SP0, names: names0,
     districts: Object.keys(I.DIST).reduce((o, k) => { o[k] = I.DIST[k][0].replace(/\b([A-Z])([A-Z]+)/g, (m, x, y) => x + y.toLowerCase()); return o; }, {}) });
 const SP = JN.SP, names = JN.names;
+/* the squares nothing is planted on: every way, every stair, the castle's yard; the Volcano Island's own trodden track (its `path` sheet) */
+const KEEP = new Uint8Array(JN.W * JN.H), KROW = JN.H - H;
+{ const put = (ix, iy) => { const X = ix + OFF, Y = iy + OFF; if (inr(X, Y)) KEEP[(Y + KROW) * JN.W + X] = 1; };
+  WAYSQ.forEach(q => put(...q.split(':').map(Number))); for (let y = 40; y <= 46; y++) for (let x = 4; x <= 11; x++) put(x, y);
+  for (let y = 0; y < I.H; y++) for (let x = 0; x < I.W; x++) if (kind[y + OFF][x + OFF] === 'q' || kind[y + OFF][x + OFF] === 'p') put(x, y);   // the stone quays: a bush does not grow on them
+  F.forEach(f => { if (f.k !== 'ramp') return; const ew = f.z0 === f.z1; for (let y = 0; y < I.H; y++) for (let x = 0; x < I.W; x++) if (ew ? (mx(x) > Math.min(f.x0, f.x1) && mx(x) < Math.max(f.x0, f.x1) && Math.abs(mz(y) - f.z0) < f.w / 2) : (mz(y) > Math.min(f.z0, f.z1) && mz(y) < Math.max(f.z0, f.z1) && Math.abs(mx(x) - f.x0) < f.w / 2)) put(x, y); });
+  const pi = JN.pal.indexOf(JN.zones[0].path) + 1; if (pi > 0) for (let j = 0; j < 72; j++) for (let i = 12; i < 84; i++) if (JN.paint[j * JN.W + i] === pi && !(i >= 38 && i <= 52 && j >= 38 && j <= 51)) KEEP[j * JN.W + i] = 1;
+  count.keep = KEEP.reduce((a, b) => a + b, 0); }
+count.volcanoPolish = POLISH.volcano(JN.props, JN.feats, (i, j) => { let a = 0; for (let k = 0; k < 4; k++) a += JN.slope.readInt16LE((j * JN.W + i) * 8 + k * 2); return a / 400; });
 Object.assign(count, { joined: JN.count });
 const L = [];
 L.push("        /* KATANA-BEGIN — KATANA ISLAND ON PLOTS (2026-11-20, world polish thread 21): written by `node bake-katana.js` from docs/areas/katana/. Never hand-edit between the markers; edit the tool, the layout or a district file and rerun. All six districts stand (pass 1); the boat from the Harbour lands at the bay's pier. */");
@@ -264,6 +276,8 @@ L.push("                outer: { m: 60 },");
 L.push("                backdrop: false, edges: { world: true, reach: 440 },");
 L.push("                /* THE HEIGHTS ARE THE MAP: one level = 1.75 m; the bay's quays and piers, the plots' levels and the volcano are all this grid */");
 L.push("                slope: { cells: { res: " + C + ", x0: " + r2(-JN.HW) + ", z0: " + r2(-JN.HD) + ", nx: " + JN.W + ", nz: " + JN.H + ", d: '" + JN.slope.toString('base64') + "' } },");
+L.push("                /* THE WAYS STAY CLEAR (12-25): no scattered or composed plant on a way's, a stair's, a stone quay's or the castle yard's square, nor on the Volcano Island's track */");
+L.push("                keepClear: { res: " + C + ", x0: " + r2(-JN.HW) + ", z0: " + r2(-JN.HD) + ", nx: " + JN.W + ", nz: " + JN.H + ", d: '" + Buffer.from(KEEP).toString('base64') + "' },");
 L.push("                paint: { pal: " + J(JN.pal) + ", t: 'u8', res: " + C + ", x0: " + r2(-JN.HW + C / 2) + ", z0: " + r2(-JN.HD + C / 2) + ", nx: " + JN.W + ", nz: " + JN.H + ", d: '" + Buffer.from(JN.paint).toString('base64') + "' },");
 L.push("                zones: " + J(JN.zones) + ",   // the Volcano Island's own painted sheets (three-renderer.js THE GROUND ZONES)");
 L.push("                features: [");
