@@ -166,7 +166,7 @@ run('build');     // landmarks, drawn pieces, pools
 run('dress');     // props
 run('people');    // the people
 
-const STRANGE = !OPEN ? { props: [], feats: [] } : OPEN.lay({ ctx: CTX, props, F, ARCH, taken, cell, errs });
+const STRANGE = !OPEN ? { props: [], feats: [] } : OPEN.lay({ ctx: CTX, npc, props, F, ARCH, taken, cell, errs });
 
 if (strays.length) console.log('pieces a district stood on another district\'s squares (ask that district\'s thread):\n  ' + strays.join('\n  '));
 if (errs.length) throw new Error('misplaced:\n  ' + errs.join('\n  '));

@@ -5,7 +5,7 @@
 const HT = require('./heights.js');
 const MRB = 'marble_light', CRY = 'crystal', WD = 'wood', SIDE = { N: [0, -1, 0], S: [0, 1, 180], W: [-1, 0, 270], E: [1, 0, 90] };   // side the sky is on -> the turn of a face that looks inward
 
-exports.lay = function ({ ctx, props, F, ARCH, taken, cell, errs }) {
+exports.lay = function ({ ctx, npc, props, F, ARCH, taken, cell, errs }) {
     const S = ctx.S, L = ctx.L, M = ctx.N, C = L.C, r2 = L.r2;
     const cull = (c, test) => { for (let i = props.length - 1; i >= 0; i--) { const p = props[i], sx = Math.floor((p.x - c.gx(0)) / C), sy = Math.floor((p.z - c.gx(0)) / C); if (c.distAt(sx, sy) === c.d && test(p.key, p, sx, sy)) { props.splice(i, 1); taken.delete(sx + ':' + sy); } } };
     const drop = id => { for (let i = ARCH.length - 1; i >= 0; i--) if (ARCH[i].id === 'ast:' + id + ':look') ARCH.splice(i, 1); };
@@ -27,10 +27,8 @@ exports.lay = function ({ ctx, props, F, ARCH, taken, cell, errs }) {
         solid(L, 'P00-01', lx, ly, 2, 2, h); });
     [['P01-01', 6, 6, 9], ['P00-01', 6, 6, 14], ['P00-02', 6, 6, 9.5], ['P01-02', 6, 6, 11], ['P00-00', 6, 6, 8]].forEach(([id, lx, ly, h]) => L.at('crystal_chandelier', id, lx, ly, { y: L.base(id) + h, h: 4 }));
     /* THE BLANK BOOK: open in the sky over Not Yet Written, forty metres from board to board, its pages leaving */
-    L.look('book', 'P00-03', -1, 6, 90, a => { const y = 22, pg = [];
-        for (let i = 0; i <= 14; i++) { const u = i / 14; pg.push([r2(u * 20), r2(4.6 * Math.sin(Math.pow(u, 0.55) * Math.PI) * (1 - u * 0.35) + u * 3.2)]); }
-        [1, -1].forEach(sd => { a.P.push({ s: 'sweep', p: [0, y, 0], path: sd > 0 ? [[0, 13, 1, 0], [0, -13, 1, 0]] : [[0, -13, -1, 0], [0, 13, -1, 0]], prof: pg, tint: 0xfff4dc, glow: 0.55, ds: true });
-            a.P.push({ s: 'sweep', p: [0, y - 1.6, 0], path: sd > 0 ? [[0, 14, 1, 0], [0, -14, 1, 0]] : [[0, -14, -1, 0], [0, 14, -1, 0]], prof: pg.map(q => [q[0] * 1.05, q[1] * 0.8]), key: 'carpet', tint: 0x8a2c3a, glow: 0.4, ds: true }); });
+    L.at('astral_book', 'P00-03', -1, 6, { y: L.base('P00-03') + 19, h: 7.2, face: 90 });
+    L.look('book', 'P00-03', -1, 6, 90, a => { const y = 22;
         for (let i = 0; i < 26; i++) { const t = i * 2.4; a.box(Math.cos(t) * (6 + i * 0.8), y + 7 + i * 1.5, Math.sin(t) * (5 + i * 0.5), 1.6, 0.05, 2.2, null, 0xfff4dc, { ry: i * 47, glow: 0.7 }); } });
 
     /* ── THE SEA: shores with cloud for surf, and things as big as a thought ── */
@@ -46,25 +44,18 @@ exports.lay = function ({ ctx, props, F, ARCH, taken, cell, errs }) {
     {
         cull(M, (k, p, sx, sy) => k === 'menhir');
         /* THE BED (P05-03): the island is the mattress. Headboard and pillows along the east, four posts, the curtains */
+        M.at('astral_bed', 'P05-03', 6, 6, { y: M.base('P05-03') - 6.4, h: 34, face: 270 });
         M.look('bigbed', 'P05-03', 6, 6, 0, a => { const X = 17.5, Z = 16.5;
-            a.box(X, -2, 0, 1.4, 17, 2 * Z + 2, WD, 0xa85a44); a.box(X, 15, 0, 2.0, 0.9, 2 * Z + 3, WD, 0x3a1a16); a.roof('barrel', X, 15.9, 0, 1.4, 7, 2 * Z - 6, WD, 0xa85a44, { });
-            for (let i = 0; i < 5; i++) a.cyl(X - 0.8, 1.5, -13 + i * 6.5, 0.3, 13, 'gold', 0xffffff, { seg: 8, glow: 0.4 });
-            [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(([sx, sz]) => { a.cyl(sx * X, -3, sz * Z, 1.0, 31, WD, 0xa85a44, { seg: 10, r2: 0.7 }); a.dome(sx * X, 28, sz * Z, 1.5, 2.2, 'gold', 0xffffff, { glow: 0.5 });
+            [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(([sx, sz]) => {
                 for (let k = 0; k < 16; k++) { const col = k % 2 ? 0xa01a2c : 0x7c1222, hh = 23 - 14 * Math.pow(k / 16, 0.7), y0 = 26 - hh, dd = 0.4 + (k % 2) * 0.35; a.box(sx * (X - 0.9 - k * 0.48), y0, sz * Z, 0.5, hh, dd, 'carpet_2', col, { glow: 0.4, gain: 1.6 }); a.box(sx * X, y0, sz * (Z - 0.9 - k * 0.48), dd, hh, 0.5, 'carpet_2', col, { glow: 0.4, gain: 1.6 }); } });
-            [1, -1].forEach(s => { a.box(0, 26.4, s * Z, 2 * X, 1.0, 1.0, WD, 0x3a1a16); a.box(s * X, 26.4, 0, 1.0, 1.0, 2 * Z, WD, 0x3a1a16); });
             [1, -1].forEach(s => a.P.push({ s: 'dome', p: [12.2, 0, s * 8.6], r: 3.4, rz: 6.0, h: 3.0, seg: 18, rings: 6, key: 'marble', tint: 0xf0e6dc, glow: 0.4, gain: 1.3 })); });
         /* THE MAW (P05-05): a jaw round the lava throat */
-        M.look('jaw', 'P05-05', 8.3, 8.3, 0, a => { const tooth = (t, r, y, h, w, dir, lean) => { const K = 9; for (let k = 0; k < K; k++) { const u = k / K, v = (k + 1) / K, f = q => Math.pow(1 - q, 0.8), ra = w * f(u) + 0.03, rb = w * f(v) + 0.02, off = r - lean * Math.pow(u, 1.8), hh = h / K; a.cyl(Math.cos(t) * off, y + dir * (dir > 0 ? u * h : v * h), Math.sin(t) * off, dir > 0 ? ra : rb, hh + 0.03, 'marble', [0xc8b080, 0xd8c498, 0xe4d4ac, 0xeee2c4, 0xf4ecd6, 0xfaf4e4, 0xffffff, 0xffffff, 0xffffff][k], { r2: dir > 0 ? rb : ra, seg: 9, glow: 0.4, gain: 1.4, cap: false }); } };
-            const P = []; for (let i = 0; i <= 26; i++) { const t = -0.55 * Math.PI + i / 26 * 1.5 * Math.PI; P.push([r2(Math.cos(t) * 9.4), r2(Math.sin(t) * 9.4), r2(Math.cos(t)), r2(Math.sin(t))]); }
-            const G = []; for (let i = 0; i <= 12; i++) { const t = Math.PI - i / 12 * 2 * Math.PI; G.push([r2(Math.cos(t) * 2.0), r2(Math.sin(t) * 1.8 + 0.2)]); }
-            a.P.push({ s: 'sweep', p: [0, 0, 0], path: P, prof: G, key: 'flesh', tint: 0xff8088, gain: 2, glow: 0.4, ds: true });
-            for (let i = 0; i < 13; i++) { const t = -0.5 * Math.PI + i / 12 * 1.4 * Math.PI; tooth(t, 9.2, 1.2, 6.5 + (i % 3) * 2.2, 1.35, 1, 2.0); }
-            /* the upper jaw, over the throat's back */
-            const Q = []; for (let i = 0; i <= 20; i++) { const t = -0.3 * Math.PI + i / 20 * 1.1 * Math.PI; Q.push([r2(Math.cos(t) * 11.5), r2(Math.sin(t) * 11.5), r2(Math.cos(t)), r2(Math.sin(t))]); }
-            a.P.push({ s: 'sweep', p: [0, 21, 0], path: Q, prof: G.map(g => [g[0] * 1.5, g[1] * 1.4]), key: 'flesh', tint: 0xff8088, gain: 2, glow: 0.4, ds: true });
-            for (let i = 0; i < 10; i++) { const t = -0.26 * Math.PI + i / 9 * 1.02 * Math.PI; tooth(t, 11.2, 20.5, 8 + (i % 2) * 2.6, 1.5, -1, 2.2); }
+        M.at('astral_jaw', 'P05-05', 8.3, 8.3, { y: M.base('P05-05') - 1.6, h: 9, face: 225 }); M.at('astral_jaw', 'P05-05', 8.3, 8.3, { flip: true, flipY: r2(M.base('P05-05') + 27), y: 0, h: 10.6, face: 225 });
+        M.look('jaw', 'P05-05', 8.3, 8.3, 0, a => {
             [0.05, 0.45].forEach(q => { const t = q * Math.PI; for (let k = 0; k < 7; k++) a.cyl(Math.cos(t) * (12.5 + Math.sin(k / 6 * Math.PI) * 3), k * 3.1, Math.sin(t) * (12.5 + Math.sin(k / 6 * Math.PI) * 3), 2.2, 3.4, 'flesh', 0xff8088, { seg: 10, glow: 0.35, gain: 1.7 }); }); });
     }
+
+    require('./tiles.js').lay({ ctx, npc, solid, drop });
 
     /* every strange thing belongs to the island it is hung on (`own`): it may hang past that island's plot, and bake-astral.js moves it with it */
     const own = c => new Proxy(c, { get: (t, k) => (k === 'at' || k === 'look' || k === 'feat') ? (...a) => { const n = [props.length, ARCH.length, F.length]; t[k](...a); const id = k === 'look' ? a[1] : k === 'at' ? a[1] : a[1];
@@ -78,7 +69,7 @@ exports.lay = function ({ ctx, props, F, ARCH, taken, cell, errs }) {
 exports.strange = function ({ S, L, M, C, r2 }) {
     const at = (c, key, id, lx, ly, y, o) => c.at(key, id, lx, ly, Object.assign({ y: r2(c.base(id) + y), sunk: true, noBlock: true }, o || {}));
     /* a prop hanging head down from a ceiling `y` metres over the island (`flip`: its y is counted down from the room's ceiling) */
-    const down = (c, key, id, lx, ly, y, o) => c.at(key, id, lx, ly, Object.assign({ flip: true, flipY: r2(c.base(id) + y), y: 0 }, o || {}));
+    const down = (c, key, id, lx, ly, y, o) => c.at(key, id, lx, ly, Object.assign({ flip: true, shut: true, flipY: r2(c.base(id) + y), y: 0 }, o || {}));
     /* a slab of ground hanging upside down: its grass is the underside, its rock stands up out of it */
     const slab = (c, name, id, lx, ly, y, w, d, key, tint, seed) => c.look(name, id, lx, ly, 0, a => { const n = 7; for (let i = 0; i < n; i++) { const t = i / n, k = 1 - t * 0.86, j = ((seed * 37 + i * 53) % 17 - 8) * 0.35 * t; a.box(j, r2(y + (i ? 0.8 + (i - 1) * 3.1 : 0)), -j, r2(w * k), i ? 3.2 : 0.8, r2(d * (1 - t * 0.8)), i ? 'rocks_5' : key, i ? 0x9a86c8 : tint, { ry: i ? (seed * 11 + i * 17) % 24 - 12 : 0, glow: 0.35, gain: 1.3, under: true }); } });
 

@@ -4,14 +4,18 @@
    win() asks for a picture; finish() packs the asked pictures on the sheets and writes each one's crop. The words are the district files' own. */
 'use strict';
 const SIZE = 2048, GAP = 4, WANT = new Map(), LIVE = [];
+/* a picture asked again at another size keeps the sheet's first copy when the shapes are near */
+const fit = (spec, w, h) => { const k = JSON.stringify(spec); for (const e of WANT.values()) if (JSON.stringify(e.spec) === k && Math.abs(e.W / e.H / (w / h) - 1) < 0.22) return [e.W, e.H]; return null; };
 const r2 = v => Math.round(v * 100) / 100;
 /* one window on a sheet `a`: its foot at (x, y, z), w x h metres, facing `ry`; both = the same picture on its back; px = pixels a metre */
 exports.win = (a, spec, x, y, z, w, h, o) => { o = o || {}; const ry = o.ry || 0, t = ry * Math.PI / 180, d = o.d == null ? 0.3 : o.d, px = o.px || 58;
-    const [W, H] = o.tex || [Math.round(w * px * 0.74 / 4) * 4, Math.round(h * px * 0.74 / 4) * 4], key = JSON.stringify([spec, W, H]); if (!WANT.has(key)) WANT.set(key, { spec, W, H });
+    const [W, H] = o.tex || fit(spec, w, h) || [Math.round(w * px * 0.68 / 4) * 4, Math.round(h * px * 0.68 / 4) * 4], key = JSON.stringify([spec, W, H]); if (!WANT.has(key)) WANT.set(key, { spec, W, H });
     if (o.slab !== false) a.box(x, y - 0.08, z, w + 0.16, h + 0.16, d, null, o.tint == null ? 0xd8d2bc : o.tint, { ry, glow: 0.25 });
     const face = (s, r) => { const p = { s: 'quad', p: [r2(x - s * Math.sin(t) * (d / 2 + 0.03)), r2(y), r2(z + s * Math.cos(t) * (d / 2 + 0.03))], size: [r2(w), r2(h)], ry: r, kind: 'wall', uv: 'fit', glow: o.glow == null ? 2.6 : o.glow * 3, tint: 0x606060 };   // mostly its own light: the day never washes a page out
          LIVE.push([p, key]); a.P.push(p); };
     face(1, ry); if (o.both) face(-1, ry + 180); };
+/* the pictures already asked for (a second copy costs nothing) */
+exports.asked = f => [...WANT.values()].find(e => f(e.spec)); exports.all = f => [...WANT.values()].filter(e => f(e.spec));
 /* every flat board still left (words on one colour) becomes a small piece of the same desktop: a balloon tip, a message, a button, a console */
 exports.boards = arches => { arches.forEach(row => (row.parts || []).forEach(p => { if (p.s !== 'quad' || !/^txt:/.test(p.key || '')) return; const k = p.key.split('|'), bg = k[2]; if (!bg || bg === '#0a2a90') return;   // (a file's name under its icon stays a label)
     const px = 100, [w, h] = p.size, W = Math.max(96, Math.min(720, Math.round(w * px / 4) * 4)), H = Math.max(40, Math.round(W * h / w / 4) * 4), dark = /^#(0a0204|1a0608|020602|2a0a3a)$/.test(bg), spec = { t: 'note', w: k[0].slice(4), bg, dark };
