@@ -144,7 +144,10 @@ function obelisk(id, x, z, h, key) { const [mx, mz] = sqMid(x, z); solid(id, x, 
 { [[1, 1, 9], [4, 2, 6], [2, 4, 7.5]].forEach(([dx, dz, h]) => obelisk('SE', P.SE.x + dx, P.SE.z + dz, h, 'dmt_cubes')); }
 { const [mx] = mid('SW'), z = P.SW.z + 4; solid('SW', P.SW.x + 2, z, P.SW.x + 3, z, 9);
   arch('SW', mx, sx(z + 0.5), [{ s: 'box', p: [0, 0, 0], size: [6.6, 0.5, 2.6], key: 'dmt_cubes', glow: 1, uv: 3.3 }, { s: 'cyl', p: [0, 0.5, 0], r: 0.5, h: 1.2, key: 'dmt_glyph', glow: 1, seg: 8 },
-      { s: 'quad', p: [0, 1.7, 0], size: [7, 7], key: 'dmt_tunnel', glow: 1, uv: 'fit', ds: true }]); }
+      { s: 'quad', p: [0, 1.7, 0], size: [7, 7], key: 'dmt_tunnel', glow: 1, uv: 'fit', ds: true },
+      /* its ring of ribbon (12-25: without one the sheet hung there as a bare black card) */
+      { s: 'box', p: [-3.7, 1.3, 0], size: [0.7, 7.8, 0.7], key: 'dmt_ribbon', glow: 1, uv: 2.6 }, { s: 'box', p: [3.7, 1.3, 0], size: [0.7, 7.8, 0.7], key: 'dmt_ribbon', glow: 1, uv: 2.6 },
+      { s: 'box', p: [0, 1.1, 0], size: [8.1, 0.7, 0.8], key: 'dmt_ribbon', glow: 1, uv: 2.6 }, { s: 'box', p: [0, 8.6, 0], size: [8.1, 0.7, 0.8], key: 'dmt_ribbon', glow: 1, uv: 2.6 }]); }
 { const x = P.NW.x + 2, z = P.NW.z + 2; solid('NW', x, z, x + 1, z + 1, 10);
   arch('NW', sx(x + 1), sx(z + 1), [{ s: 'cyl', p: [0, 0, 0], r: 3.1, h: 10, key: 'dmt_eyes', glow: 1, seg: 16 }, { s: 'dome', p: [0, 10, 0], r: 3.4, h: 2.4, key: 'dmt_weave', glow: 1, seg: 16, rings: 5 }, { s: 'cyl', p: [0, 0, 0], r: 3.4, h: 0.4, key: 'dmt_ribbon', glow: 1, seg: 16 }]); }
 

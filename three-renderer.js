@@ -113099,7 +113099,13 @@ const ThreeRenderer = (function () {
                 var CS = 72, CH = p.R + 170, cg = new THREE.Group(); cg.position.set(at.x, at.y + CH * U, at.z);
                 var cube = new THREE.Mesh(new THREE.BoxGeometry(CS * U, CS * U, CS * U), cubeMat); cube.geometry._ew_wuvOwner = true; cube.rotation.set(0.6155, 0, Math.PI / 4); cg.add(cube);   // (standing on a corner)
                 var edges = new THREE.LineSegments(new THREE.EdgesGeometry(cube.geometry), new THREE.LineBasicMaterial({ color: 0x8fd3d8, transparent: true, opacity: 0.55 })); cube.add(edges);
-                var shaftH = CH - p.R - CS * 0.87, shaft = new THREE.Mesh(new THREE.CylinderGeometry(1.2 * U, 5 * U, shaftH * U, 12, 1, true), new THREE.MeshBasicMaterial({ color: 0x8fd3d8, transparent: true, opacity: 0.2, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
+                /* + 4: the Eye's floor lies 3.5 m under the plateau (12-25: without it the light stopped in the air over the hollow, a cut-off grey pillar) */
+                var shaftH = CH - p.R - CS * 0.87 + 4, sg = new THREE.CylinderGeometry(1.2 * U, 5 * U, shaftH * U, 12, 3, true), sp0 = sg.attributes.position, sc = new Float32Array(sp0.count * 3);
+                /* it thins out toward the ground over its last 80 m (12-25: it was one flat grey pillar down to the floor) */
+                for (var qs = 0; qs < sp0.count; qs++) { var row = Math.floor(qs / 13), up = [shaftH, 80, 25, 0][row], ks = [1, 1, 0.45, 0.08][row], rs = (5 - 3.8 * up / shaftH) / (Math.hypot(sp0.getX(qs), sp0.getZ(qs)) / U);
+                    sp0.setXYZ(qs, sp0.getX(qs) * rs, (up - shaftH / 2) * U, sp0.getZ(qs) * rs); sc[qs * 3] = sc[qs * 3 + 1] = sc[qs * 3 + 2] = ks; }
+                sg.setAttribute('color', new THREE.Float32BufferAttribute(sc, 3));
+                var shaft = new THREE.Mesh(sg, new THREE.MeshBasicMaterial({ color: 0x8fd3d8, vertexColors: true, transparent: true, opacity: 0.2, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
                 shaft.position.y = -(CS * 0.87 + shaftH / 2) * U; cg.add(shaft);
                 var cgt = glowTex(0.2, true); if (cgt) { var cgl = glow(cgt, 0x4fa8b0, CS * 4.2, 0.16); cg.add(cgl); }
                 SG.add(cg); rec.cube = cg; rec.cubeBox = cube;
@@ -113982,7 +113988,15 @@ const ThreeRenderer = (function () {
     }
     /* a piece drawn as it stands whatever net it hangs over (the sky's bodies): its materials skip the bend (set before their first draw) */
     function _ewPlKeepFlat(obj) {
-        obj.traverse(function (o) { if (!o.material) return; (Array.isArray(o.material) ? o.material : [o.material]).forEach(function (m) {
+        obj.traverse(function (o) { if (!o.material) return;
+            /* A LOOK SHARED WITH THE GROUND KEEPS ITS BEND (2026-12-25): the gems have one look per colour for the whole game (_gemMatPick,
+               `_ew_shared`), and the gems hung in the sky took the bend off it, so every cluster of that colour standing on a ball was drawn
+               at its flat place: gems in the air over Saturn, their glow left on the ground. The sky's pieces wear a flat twin instead. */
+            var twin = function (m) { if (!m || !m._ew_shared || (m.userData && m.userData.ewFlatTwin)) return m;
+                if (!m._ewFlatTwin) { var t = m.clone(); t.onBeforeCompile = m.onBeforeCompile; t.customProgramCacheKey = m.customProgramCacheKey; t._ew_shared = true; t.userData = Object.assign({}, m.userData || {}, { ewFlatTwin: true }); m._ewFlatTwin = t; }
+                return m._ewFlatTwin; };
+            o.material = Array.isArray(o.material) ? o.material.map(twin) : twin(o.material);
+            (Array.isArray(o.material) ? o.material : [o.material]).forEach(function (m) {
             m.userData = m.userData || {}; if (m.userData.ewNoBend) return; m.userData.ewNoBend = true; m.defines = Object.assign({}, m.defines || {}, { EW_PL_NOBEND: 1 }); m.needsUpdate = true; }); });
     }
     /* THE CUT SEAMS ON A BIG PIECE (the ground, a long wall): a corner on the line between two faces that the flat net does not join
