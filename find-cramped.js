@@ -25,7 +25,7 @@ const info = sb.hqTerrainInfo(ROOM);
 /* a road = within half its width of a street's line */
 const segs = []; (T.gen.streets || []).forEach(s => { for (let i = 0; i + 1 < s.pts.length; i++) segs.push([s.pts[i], s.pts[i + 1], s.w / 2]); });
 const road = (x, z) => { for (const s of segs) { const a = s[0], b = s[1], dx = b[0] - a[0], dz = b[1] - a[1], l2 = dx * dx + dz * dz || 1; let t = ((x - a[0]) * dx + (z - a[1]) * dz) / l2; t = Math.max(0, Math.min(1, t)); if (Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t) <= s[2]) return true; } return false; };
-const R = require('./docs/disaster-city/sidewalk-pass.js')({ props: room.props, features: T.features, lamps: T.gen.lamps, busStops: T.busStops, signals: T.signals, CAT, C: 3.5, REPO: __dirname, fix: false,
+const R = require('./docs/disaster-city/sidewalk-pass.js')({ props: room.props, features: T.features, lamps: T.gen.lamps, busStops: T.busStops, signals: T.signals, CAT, C: 3.5, REPO: __dirname, fix: false, skip: require('./docs/disaster-city/coast-hills-polish.js').atBed,
     feet: (x, z) => { try { return sb.hqTerrainFeet(info, x, z, null); } catch (e) { return null; } }, wet: (x, z) => { try { return !!sb.hqTerrainFluidAt(info, x, z); } catch (e) { return false; } }, road });
 let rows = R.report; const near = opt('--near', null);
 if (near) { const q = near.split(',').map(Number), r = q[2] || 30; rows = rows.filter(w => Math.hypot(w.x - q[0], w.z - q[1]) <= r); }
