@@ -70,7 +70,7 @@ const rails = [
 const looks = [['est:rows26_9:look', 0, 3.5], ['est:rows30_9:look', -7, 3.5]];   // the scarecrow's cut rows lay on the Farm Track: on their own strip south of it
 const add = [
     /* what the bake had dropped for want of room */
-    ['decor_sheep', 32.6, 354.6, 40], ['decor_sheep', 35.6, 355.0, 210], ['kennel', 20.2, 189.0, 90], ['hw_straw', -15.75, 325.5, 0],
+    ['decor_sheep', 32.6, 354.6, 40], ['decor_sheep', 35.6, 355.0, 210], ['kennel', 20.2, 189.0, 270], ['hw_straw', -15.75, 325.5, 0],
     /* THE RIDGE: the fence line along its west edge, two panels down; the bench under the lone tree looks at the Windmill (the approved plan's lookout) */
     ['hw_fence', -48.4, 264.0, 90], ['hw_fence', -48.4, 265.7, 90], ['hw_fence', -48.4, 267.4, 90], ['hw_fence', -48.4, 269.1, 90], ['hw_fence', -48.4, 272.5, 90], ['hw_fence', -48.4, 274.2, 90], ['hw_fence', -48.4, 275.9, 90], ['hw_fence', -48.4, 279.3, 90], ['hw_fence', -48.4, 281.0, 90],
     ['park_bench', -34.6, 272.2, 90], ['psxg_rock_1', -45.3, 281.2, 20], ['psxg_rock_3', -44.0, 282.0, 110], ['crow', -48.4, 270.6, 100], ['cattle_skull', -46.6, 277.6, 60],
