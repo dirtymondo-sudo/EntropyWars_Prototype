@@ -15,6 +15,7 @@ Sides: **owner** = mondo's Claude project (many threads). **second** = the other
 
 | Area / system | Side | Since | State |
 |---|---|---|---|
+| DISASTER CITY'S COAST + THE HILLS, the placement pass (`docs/disaster-city/coast-hills-polish.js`; Bayside, the Shore, the Harbour, the Hollywood Hills) | owner | 12-25 | Built, waits mondo's look. Moves only; the districts' own files are untouched. |
 | THE BUG COLONY'S ZONE (giant tree; `bake-bug-colony.js`, `bake-bug-nest.js`, `bake-bug-hive.py`; rooms `site_prebuilt_fairy_forest_bugs` + `_nest`) | owner | 12-24 | All six steps live: the bugs moved in and the desert's colony is gone. Waits mondo's look. |
 | HYPERBOLEA, THE REBUILD (`bake-hyperbolea.js`, `bake-hyperbolea-land.py`, `docs/areas/hyperbolea/`, room `site_prebuilt_hollow_earth_ug_hyperbolea`) | owner | 12-25 | Rebuilt (story area 17), waits mondo's look. |
 | THE FROZEN SEA + PIRATES' COVE (`docs/areas/beach/frozen.js`, `cove.js`, `bake-cove-kit.py`, rooms `site_prebuilt_bermuda_ow_frozen` + `_ow_cove`) | owner | 12-24 | Rebuilt (story area 11), waits mondo's look. |
