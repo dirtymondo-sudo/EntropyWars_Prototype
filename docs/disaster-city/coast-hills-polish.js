@@ -85,6 +85,9 @@ const BEDS = [-148.75, -138.25, -127.75, -117.25, -106.75].map(z => [280, z - 1.
 const PROM = { x: 274.75, beds: [12.25, 33.25, 92.75, 113.75], scopes: [[285.5, 26.25], [285.5, 47.25], [285.5, 85.75]],
     carts: [['popcorn_cart', 281.75, 56.6, 180], ['hot_dog_stand', 281.75, 69.4, 0]] };
 
+/* THE CLEAR WALK leaves these benches and bins be (sidewalk-pass.js `skip`): the boards are 18 m wide and pass on both sides of a bed */
+const atBed = q => /^city_(bench|bin)$/.test(q.key) && Math.abs(q.x - PROM.x) < 2.8 && PROM.beds.some(z => Math.abs(q.z - z) < 1.8);
+
 function promenade(room, T, c) {
     const P = T.paint, d = Buffer.from(P.d, 'base64'), soil = P.pal.indexOf('desert') + 1, x = PROM.x, put = (key, px, pz, face) => { room.props.push({ key, x: r3(px), z: r3(pz), face }); c.prom++; };
     c.prom = 0; if (!soil) { c.missing.push('the desert sheet'); return; }
@@ -95,6 +98,9 @@ function promenade(room, T, c) {
         put('palm_tree', x, z, i * 80); put('city_bench', x + 2.6, z, 90); put('city_bench', x - 2.6, z, 270); put('city_bin', x + 2.6, z + 1.6, 0);
         put('planter', x, z - 2.6, 0); put('planter', x, z + 2.6, 0);
     });
+    /* the city's hedge for bare planters (place-pass.js) counts by district block, and the two northern beds stand in the gap between two blocks */
+    const low = PROM.beds.filter(z => z < 60).flatMap(z => [z - 2.6, z + 2.6]);
+    T.features.push({ k: 'arch', id: 'arch:prom:hedges', x, z: r3(low[0]), rot: 0, parts: low.map(z => ({ s: 'roof', form: 'barrel', p: [0, 0.46, r3(z - low[0])], size: [1.74, 0.55, 0.78], ry: 0, key: 'leaves_3', tint: 0xffffff, keyEnd: 'leaves_3', tintEnd: 0xffffff, glow: 0.16, gain: 1.5 })) });
     PROM.scopes.forEach(q => put('coin_telescope', q[0], q[1], 90)); PROM.carts.forEach(q => put(...q));
     P.d = d.toString('base64');
 }
@@ -146,4 +152,4 @@ function lay(ctx) {
     if (Array.isArray(ctx.say)) ctx.say.push('THE COAST + HILLS PASS: ' + JSON.stringify(c)); else console.warn('[the coast + hills pass]', JSON.stringify(c));
     return c;
 }
-module.exports = { lay, MOVES, LAMPS, PALMS, BEDS };
+module.exports = { lay, MOVES, LAMPS, PALMS, BEDS, PROM, atBed };
