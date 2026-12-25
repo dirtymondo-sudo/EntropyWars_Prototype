@@ -428,6 +428,9 @@ STAND.forEach(S => {
             gone.push((p.key || 'native:' + p.race) + '@' + (x + ox) + ',' + (y + oy)); return false; };
         for (let pass = 0; pass < 4; pass++) { const keepP = [], keepN = [];
             propsOut = propsOut.filter(p => shift(p, pass) !== false); R.npc.splice(0, R.npc.length, ...R.npc.filter(n => shift(n, pass) !== false)); }
+        /* (12-25) a corn row the plan's new open ground left with no corn behind it goes: it stood across the walk like a curtain, and is walked straight through */
+        { let n = 0; propsOut = propsOut.filter(p => { if (p.key !== 'corn_row') return true; const [x, y] = sqOf(p.x, p.z); if (!openD(x, y)) return true; const ox = p.x - R.gcx(x), oz = p.z - R.gcz(y), dx = Math.abs(ox) > Math.abs(oz) ? Math.sign(ox) : 0, dy = dx ? 0 : Math.sign(oz);
+              if (!openR(x + dx, y + dy)) return true; n++; return false; }); if (n) console.log(S.id + ' THE ROOM DESIGN: ' + n + ' corn row(s) with no corn behind them taken out'); }
         const buried = [], keptDrawn = [], BUILT_IDS = new Set(Object.keys(BUILT).map(k => 'est:' + k + ':look'));
         for (let i = featsOut.length - 1; i >= 0; i--) { const f = featsOut[i]; if (f.x == null || ['scatter', 'pool', 'deck', 'rail', 'dip'].indexOf(f.k) >= 0) continue; const [x, y] = sqOf(f.x, f.z); if (!des(x, y)) continue;
             if (f.k === 'tree') { if (c2[y][x] === 'c' || onWay(x, y)) { gone.push('tree ' + f.kind + '@' + (x + ox) + ',' + (y + oy)); featsOut.splice(i, 1); } continue; }
@@ -553,6 +556,7 @@ const stripDoor = d => { const o = Object.assign({}, d); delete o.plotCol; delet
 const L = [];
 L.push("        /* ESTATE36-BEGIN — THE ESTATE ON PLOTS (2026-11-15) + THE ONE WORLD MOVE (2026-11-17: the Corn Fields and the Lake stand at their One World places as rooms of their own): written by `node bake-estate.js` from docs/areas/estate/layout.json + docs/plans/one-world/plots.json. Never hand-edit between the markers; edit the tool, a district file or the layout and rerun. */");
 ROOMS_OUT.forEach(o => { const { S, R } = o, w = 2 * R.HX, d = 2 * R.HZ; if (S.kit) return;   // (the route kit writes this room: THE JOINING RULE)
+    if (S.part === 'ow_house') { const POL = require('./docs/areas/estate/polish.js'); POL.tidy(o.props, POL.house); }   // THE PLACEMENT POLISH (12-25)
     const atmos = o.air.length ? " atmos: " + J({ kind: 'fireflies', n: Math.round(160 * Math.max(0.4, S.list.length / 36)), zones: o.air.concat([{ x0: -R.HX, z0: -R.HZ, x1: R.HX, z1: R.HZ, kind: 'fireflies', n: Math.round(160 * Math.max(0.4, S.list.length / 36)) }]) }) + "," : "";
     L.push("        " + S.id + ": {");
     L.push("            label: " + J(S.label) + ",");
