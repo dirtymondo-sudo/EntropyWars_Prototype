@@ -118,8 +118,11 @@ module.exports = {
         const pick = a => a[Math.floor(rnd() * a.length)];
         const CROPS = ['hw_crop', 'hw_crop_2', 'hw_crop_3'], PUMP = ['hw_pumpkin', 'hw_pumpkin_2', 'hw_pumpkin_3', 'hw_pumpkin_4'];
         /* THE CUT ROWS: the pack's tilled beds laid in rows over a field, two beds a square, young crops down each bed (the grass field is not on dirt, so they show) */
-        const rows = (x0, y0, x1, y1, ns, skip) => look('rows' + x0 + '_' + y0, gx(x0), gx(y0), 0, a => { for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { if (ctx.cell[y][x] !== 'p' || (skip && skip(x, y))) continue;
-            for (const o of [0.2, 0.5, 0.8]) { const lx = ((ns ? x + o : x + 0.5) - x0) * 3.5, lz = ((ns ? y + 0.5 : y + o) - y0) * 3.5; a.box(lx, -0.12, lz, ns ? 0.86 : 3.56, 0.21 + rnd() * 0.05, ns ? 3.56 : 0.86, 'dirt_3', 0xd8c0a0, { gain: 1.4 }); } } });   // low and wide: at 0.2 m over the ground with a crisp edge they read as timber baulks
+        /* (12-25, the placement polish) A bed is a RIDGE now (two slopes meeting in a line, three side by side across a square), not a flat box: the boxes' upright sides read as
+           planks. `only` = the squares still a field. `from` = the first row of squares that is drawn: a field that runs over its plot's line stands (its whole drawn piece) in the plot its middle square is in */
+        const rows = (x0, y0, x1, y1, ns, skip, from, only) => { const Y0 = from || y0; look('rows' + x0 + '_' + y0, gx(x0), gx(Y0), 0, a => { for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { if (ctx.cell[y][x] !== 'p' || (skip && skip(x, y))) continue;
+            for (const o of [0.17, 0.5, 0.83]) { const lx = ((ns ? x + o : x + 0.5) - x0) * 3.5, lz = ((ns ? y + 0.5 : y + o) - Y0) * 3.5, h = r2(0.2 + rnd() * 0.05); if (y < Y0 || (only && !only(x, y))) continue;
+                a.P.push({ s: 'roof', form: 'gable', p: [r2(lx), -0.05, r2(lz)], size: [3.52, h, 1.12], ry: ns ? 90 : 0, key: 'dirt_4' }); } } }); };
         /* THE LAMP POSTS (the zone kit's, H's shape): every post on the district's level ground is ONE drawn piece (one row, a few draw calls for all of
            them); a post near the district's east or south edge, where the ground grades to the next district, is its own piece so it stands on its ground */
         const badLamp = [], LAMPS = [], lampPartsOld = (a, ox, oz, rot) => { const t = rot * Math.PI / 180, c = Math.cos(t), sn = Math.sin(t), X = lz => r2(ox - lz * sn), Z = lz => r2(oz + lz * c), o = { ry: -rot };
@@ -172,14 +175,14 @@ module.exports = {
         /* ── THE SCARECROW (P02-00): on its pole over the rows it watches ── */
         dec('crow', 28, 6); dec('meshy_burlap_sack', 30, 9);
         P('hw_scarecrow', 30, 6, { face: 180 }); dec('hw_pumpkin', 28, 8); dec('hw_pumpkin_4', 31, 8); dec('hw_pumpkin_3', 30, 9); dec('hw_pumpkin_2', 28, 9);   // THE SCARECROW on its pole, its pumpkin patch
-        rows(26, 9, 28, 12, true); rows(30, 9, 33, 12, true);
+        rows(26, 9, 28, 12, true, null, null, (x, y) => y > 9); rows(30, 9, 33, 12, true, null, null, (x, y) => y > 9 && x === 30);   /* (12-25: the Farm Track runs over the rest) */
         for (let i = 0; i < 16; i++) at(pick(PUMP), 27.3 + rnd() * 4.4, 5.3 + rnd() * 3.4);                                         // the patch, thick
         at('crow', 30.5, 6.5, { y: 2.2 + 1.75 }); at('crow', 29.2, 5.4); at('crow', 31.4, 7.2); at('crow', 27.6, 10.3); at('crow', 31.7, 10.6);
         P('hw_straw', 27, 5); at('hw_straw_2', 27.6, 5.9); at('hw_straw', 31.4, 6.4); at('hw_shovel', 29.4, 8.6); at('wooden_bucket', 31.3, 9.3); at('psxg_jack_o_lantern_1', 30.5, 7.3); at('psxg_jack_o_lantern_2', 29.5, 7.4);
         P('hw_scarecrow_2', 32, 10, { face: 250 }); lampPost(26, 4, 'N'); lampPost(31, 7, 'N'); rail(26, 12, 28, 12); rail(30, 12, 33, 12); rail(33, 9, 33, 12);
 
         /* ── THE TALL CORN (P00-00): one track; a cut field at its end ── */
-        rows(1, 8, 6, 12, false, (x, y) => x === 5 && y === 9);
+        rows(1, 8, 6, 12, false, (x, y) => x === 5 && y === 9, null, (x, y) => y < 10);   /* (12-25: the track runs over the rest) */
         P('hw_scarecrow_2', 3, 10, { face: 90 }); P('hw_straw', 5, 9); at('hw_straw', 5.3, 8.4); at('hw_straw_2', 4.6, 8.3); at('crow', 2.4, 9.3); at('crow', 3.6, 11.4); at('crow', 3.5, 10.5, { y: 2.1 + 1.75 }); at('rabbit', 1.6, 11.5);
         rail(6, 8, 6, 9); rail(6, 11, 6, 12); board('bd_tall', 6.3, 12.4, 90, 'NO WAY THROUGH', 2.4);
         lampPost(8, 6, 'N'); lampPost(16, 6, 'N'); lampPost(6, 10, 'W');
@@ -194,7 +197,7 @@ module.exports = {
         at('crow', 24.5, 16.1, { y: 9.6 + 1.75 }); at('crow', 30.1, 20.4, { y: 9.6 + 1.75 }); at('rabbit', 27.5, 18.5); at('psxg_rock_2', 28.3, 13.6); at('psxg_dead_bush_2', 29.6, 12.4);
 
         /* ── THE ROWS, WEST (P00-02): the cut rows, crows ── */
-        rows(1, 23, 7, 30, false, (x, y) => (x === 6 && (y === 26 || y === 27)) || (x === 3 && y === 26));
+        rows(1, 23, 7, 30, false, (x, y) => (x === 6 && (y === 26 || y === 27)) || (x === 3 && y === 26), 24);
         P('hw_scarecrow', 3, 26, { face: 90 }); for (let i = 0; i < 9; i++) at('crow', 1.4 + rnd() * 5, 23.3 + rnd() * 6.4);
         P('hw_straw', 6, 26); at('hw_straw', 6.3, 27.3); at('hw_straw_2', 6.6, 26.6); at('hw_straw', 5.7, 27.6); at('hw_shovel', 5.4, 25.5); at('wooden_bucket', 6.4, 25.4); at('meshy_burlap_sack', 6.5, 28.4);
         rail(7, 23, 7, 26); rail(7, 28, 7, 30);
