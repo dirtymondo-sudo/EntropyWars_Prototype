@@ -19856,16 +19856,16 @@
             return state.units.filter(u => u.dead && !u._corpseConsumed);
         }
         /* THE LIMB PILES (mondo 2026-12-25: "for the necromancer. only when he is in battle, units can leave behind limb piles ...
-           that he can use that dont despawn"). While a Necromancer is in the fight (either side, standing or down), every unit that
-           falls drops a pile of limbs on its square: a state.remains row, plain data (it rides the host snapshot; reset per match),
-           one a square, the newest. The row outlives the respawn and goes only when it is raised (or when the fresh body it came
-           from is raised / eaten). Raise the Dead alone reads the rows; Cannibalize and Carrion Feast still need the body. */
-        function necromancerInBattle() {
-            return (state.units || []).some(u => u && u.race === 'necromancer');
+           that he can use that dont despawn"; then "yes for cannibalize and carrion feast too, same concept"). While a Necromancer,
+           or a unit carrying Cannibalize / Carrion Feast, is in the fight (either side, standing or down), every unit that falls drops a pile of limbs on its square: a state.remains row, plain data (it rides the host snapshot; reset per match),
+           one a square, the newest. The row outlives the respawn and goes only when it is raised or eaten (or when the fresh body it
+           came from is). Every corpse cast reads the rows. */
+        function limbPileUserInBattle() {
+            return (state.units || []).some(u => u && (u.race === 'necromancer' || (u.spells || []).some(s => s && s.kind === 'cannibalize')));
         }
         /* map.js defeatUnit, the moment the body is down */
         function leaveLimbPile(unit) {
-            if (!unit || unit._isBoss || !necromancerInBattle()) return;
+            if (!unit || unit._isBoss || !limbPileUserInBattle()) return;
             const x = unit._dyingX != null ? unit._dyingX : unit.x, y = unit._dyingY != null ? unit._dyingY : unit.y;
             if (!Number.isFinite(x) || !Number.isFinite(y)) return;
             state._remainsSerial = (state._remainsSerial || 0) + 1;
@@ -19881,10 +19881,10 @@
                 reviveLocked: true, _corpseConsumed: false, _respawnIn: null, statusEffects: [], status: {}
             });
         }
-        /* everything THIS spell can use: the bodies still down, and for Raise the Dead the limb piles no body lies on */
+        /* everything THIS spell can use: the bodies still down, and for a corpse cast the limb piles no body lies on */
         function corpseRemainsFor(spell) {
             const out = corpseRemainsBodies();
-            if (!spell || spell.kind !== 'raiseDead') return out;
+            if (!spellTargetsCorpses(spell)) return out;
             const piles = (state.remains || []).filter(r => !out.some(b => b.x === r.x && b.y === r.y));
             return out.concat(piles.map(_limbPileBody));
         }
@@ -89916,7 +89916,7 @@
                    the remains consumed (no revive, no raising). */
                 const corpse = corpseRemainsAt(unit, spell, x, y);
                 if (!corpse) {
-                    addLog("Target a fallen unit's remains — an enemy's bones or an ally's gravestone.", _clickSeat());
+                    addLog("Target a fallen unit's remains — an enemy's bones, an ally's gravestone or a pile of limbs.", _clickSeat());
                     playErrorSfx();
                     return 0;
                 }
