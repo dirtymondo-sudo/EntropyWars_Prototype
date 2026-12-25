@@ -16891,7 +16891,7 @@ The whole Ley Line of the approved height plan stands now (the pilot's west half
   `size`, `far` (how far off the black stands, m), `glow` (its light), `turn` (which side faces us). A prop with no `face` stands turned half round: `face: 180` or the world hangs behind you.
 - **What bit.** `room.space` builds the whole solar system in a small room: left out. The story Moon's cliff sheet `zl_hz_Stone_12__moon_3` on the sunlit slopes is what makes the terraces read. `far` past
   about 330 m is cut by the camera. Plan, pictures: `/mnt/project-files/pvp-moon/`.
-## THE SINGULARITY, THE PVP MAP (2026-12-25, a STANDARD map of the PvP remake)
+## THE SINGULARITY, THE PVP MAP (2026-12-25, a STANDARD map of the PvP remake; mondo picked "Yes, build it like this" on the mock-up)
 - Room `pvp_singularity` (47 x 47 squares), map id `prebuilt_singularity_13x13_delta`; it takes the site's old 9 x 9 / 11 x 11 out of 5v5. Story fights keep the whole planet. File `docs/areas/pvp/singularity.js`, laid whole
   (`node bake-pvp-map.js docs/areas/pvp/singularity.js`).
 - **THE BOARD**: a torn piece of the Accretion Rim. The outline is the quarter `EDGE` in (s, t) = (to team 2's corner, to the hole), mirrored into `RIM`; its two bites are the free corners, open drops nobody stands in
@@ -17575,6 +17575,22 @@ MAPS' OWN ROOMS"). Nothing is cut: the story runway runs past an empty apron. `t
 - Checked in the cloud: fair, no soft locks, four minutes of computer against computer (it fought down the runway and never climbed a bunker).
 - Online, two browsers: a 5v5 friendly room on it starts with both seats on the 13 x 13 board and the enemy hidden by fog; turns were not played out.
 
+## THE INTERNET, THE PVP MAP (2026-12-25, a NEW map of the PvP remake; mondo picked "Yes, build it" on the plan + mock-up)
+
+A 13 x 13 CORNER map on the 2001 desktop. Room `pvp_internet`, map id `custom_pvp_internet` (its own card, "The Internet"), file `docs/areas/pvp/internet.js`,
+built by `node bake-pvp-map.js docs/areas/pvp/internet.js` (maps-terrain-battle.md "THE PVP MAPS' OWN ROOMS"). Laid whole, nothing cut; the things round
+the board are lifted out of the story Internet on every bake (`lift` / `round` / `icon`), so a rebuilt story piece follows by itself.
+- THE BOARD: a round desk of key tiles (73 m) with a blue rim and a blue tile ribbon in an S (floor only). Middle = a "1,000 hours free" CD, 21 squares, +1.
+  Empty corners = two giant ball mice: shell +1, palm +2 (`LOW` / `TOP` are the drawn eggs; the walked strips stay inside them). Cover = error windows
+  standing on edge, floppies, an hourglass, a full trash can, the mouse wheels, each with its half-turn twin. 18 steps to the enemy, 7 to the middle.
+- TWO NEW SHEETS drawn in code: `NetDisc` (the CD's face) and `NetPlast` (beige pebbled plastic), `node bake-net-art.js <out> disc` draws only those two.
+- THE CAMERA'S SIDES: player 1 looks from the south-east, player 2 from the north-west. Whatever is tall on those two diagonals inside about 90 m stands
+  between the zoomed-out camera and the board: keep it low or put it at the sides (the character-select screen and the start bar were moved for this).
+- A WINDOW SEEN END ON is a thin post: the head bar runs over the slab's top edge so it still reads as a window from above.
+- A MODEL FILE WITH NO NORMALS draws BLACK on WebGPU and fine on WebGL (the Internet icons did, here and in the story Internet): three-renderer.js `_asNormals`
+  now gives every still mesh without them flat normals as its file lands. Look at each map in Firefox, not only in the cloud's WebGL.
+- Checked in the cloud: fair, a computer-against-computer round, Firefox WebGPU from both sides. Not checked: two browsers online, the minimap.
+- Plan + pictures: `/mnt/project-files/pvp-internet/`.
 ## ANTARCTICA, THE PVP MAP (2026-12-25, mondo on the plan + mock-up: "Yes, put it in")
 The dig camp on the ice: STANDARD, 13 x 13, corner starts, in its own room `pvp_antarctica` (map id `prebuilt_antarctica_13x13_delta`; replaces the old
 Antarctica boards). File `docs/areas/pvp/antarctica.js`, built by `node bake-pvp-map.js docs/areas/pvp/antarctica.js` (maps-terrain-battle.md "THE PVP MAPS'
@@ -17679,3 +17695,17 @@ are read out of `site_prebuilt_bermuda_katana` on every bake (`story()`: the out
 - **Checked** in the cloud: the fairness tool, computer against computer (WebGL), a two-browser online 5v5 (same board, both took turns), Firefox WebGPU pictures from both sides, no soft lock on the ground
   (the finder's one trap is the open sea). NOT checked: his PC's frame rate, the minimap.
 - Plan, mock-up, map picture: `/mnt/project-files/pvp-katana/`.
+
+## THE FAIRY FOREST, THE PVP MAP (2026-12-25, 13 x 13 corners)
+
+Replaces the Fairy Forest's 9 x 9 and 11 x 11 5v5 boards (`site: 'prebuilt_fairy_forest'`, room `pvp_fairy_forest`). File `docs/areas/pvp/fairy_forest.js`, built by
+`node bake-pvp-map.js docs/areas/pvp/fairy_forest.js`. Laid whole: the story room (`site_prebuilt_camelot_ow_fairy`) is lanes between giant toadstools, no fair 13 x 13 fits in it.
+- THE BOARD: 16 solid squares, a shallow pond and a flower knoll a team. 18 steps to the enemy, 7 to the middle. THE HOLLOW OAK (`meshy_tree_with_a_hole`, 22 m) behind the north pond.
+- THE COMPOSITION (mondo 12-25: "it doesnt feel cohesive enough, like the placement of the mushrooms and plants and flowers just looks random. Make it a beautiful magic fairy forest"): one figure, a swirl.
+  Two RIBBONS of flowers leave the toadstool ring and curl round it over the knolls, two BELTS run along the board's other side, small caps light the trail; every cover piece stands in one of them
+  with its own family at its foot, the grass between stays empty. Two flower colours only, pink (`hp_violet` is pink, `rf_flower_1`) and blue (`hp_bluebell`), 0.95-1.2 m tall: at their real size they
+  read as nothing from the board's camera, and white ones (`rf_flower_7`) read as litter. The wood's edge goes flowers, ferns, giant flowers, then cherry blossom and blue willows.
+- `ZONE_FLORA.composeRooms.pvp_fairy_forest = 'by_hand'` (an empty row): else the zone's rule drops lone rocks on the open grass. THE FLORA FIELD does not run in a fight, so the flowers are props.
+- mondo 12-25 on the first pictures: "not a fan of the purple grass or whatever that is". So no `purple_grass` here: plain green grass. The story ring still has its purple patch (he was asked).
+- THE KNOLLS are `hill` rows: the fight reads the levels (+1 to +3) off the smooth ground, no steps drawn. THE PONDS: `y: 0, depth: 0.5`; deeper and the whole board reads a level up.
+- THE LIGHT: `shell.openLight` 1.7 (the zone's night mood drew the board near black). Nothing tall stands within four squares of the board; the wood is `gen` trees outside one wandering curve (`edge`).
