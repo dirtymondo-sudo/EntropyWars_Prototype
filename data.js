@@ -8754,12 +8754,12 @@ const RACE_ABILITIES = {
           desc: 'The rot takes hold: a Single Enemy in melee joins the horde for its next 2 activations — yours to move and swing, melee only, with +1 ATK and +1 SPD stage. Applies Infected. Shambling Horde hits Infected targets harder. Bosses cannot be infected.' },
         /* §6.18 Cannibalize (Phase 5 wave B, 2026-09-08): corpse-targeted
            (the raiseDead targeting, `cannibalize` kind) — eat an ENEMY's unconsumed
-           remains within 2 tiles (an ally's too since 2026-11-10, mondo's rule 1 B; never the feeder's own grave): heal 35% max HP, the corpse's respawn
+           remains within 2 tiles (an ally's too since 2026-11-10, mondo's rule 1 B): heal 35% max HP, the corpse's respawn
            timer +2 rounds, the remains are gone (no revive, no raising). */
         { id: 'raceCannibalize', tier: 2, families: ['zombie'], spellType: 'unholy', element: 'poison', name: 'Cannibalize',
           type: 'heal', cost: 25, range: 2, apCost: 1,
           kind: 'cannibalize', healPct: 0.35, corpseDelay: 2,
-          desc: 'Feeds on a fallen unit\'s remains within 2 tiles: an enemy\'s bones or an ally\'s gravestone. Heals 35% of max HP and, while that unit is still down, delays its respawn by 2 rounds. A grave stays where a unit fell after it respawns, and can be fed on too. The remains are consumed.' },
+          desc: 'Feeds on a fallen unit\'s remains within 2 tiles: an enemy\'s bones or an ally\'s gravestone. Heals 35% of max HP and, while that unit is still down, delays its respawn by 2 rounds. The remains are consumed, and are gone once that unit respawns.' },
         _mkCharge({ id: 'raceZombieRush', animClip: { name: 'Weapon_Combo', lib: 8, ts: 1.25, trim: [0.5, 2.2], strikeAt: 1.27, pinXZ: true }, tier: 2, families: ['zombie'], spellType: 'unholy', name: 'Zombie Rush', dmg: 130, desc: 'Deals MEDIUM physical damage to a Single Enemy. The caster charges into melee first.' }),
         { id: 'raceOutbreak', animClip: { name: 'Head_Hold_in_Pain', lib: 9, ts: 1.4, trim: [1.8, 3.7], strikeAt: 3.33 }, upgradesBlock: ['upWiden'], tier: 3, families: ['zombie'], spellType: 'unholy', element: 'poison', name: 'Outbreak',
           type: 'debuff', cost: 55, range: 4, apCost: 1,
@@ -14078,7 +14078,7 @@ const RACE_ABILITIES = {
           type: 'heal', tier: 3, families: ['ghoulish'], cost: 20, range: 2, apCost: 1, cooldownRounds: 2,
           kind: 'cannibalize', healPct: 0.5, corpseDelay: 2,   // THE SPELL AUDIT Batch D: corpse-gated, like Cannibalize
           statStageBoost: { atk: 1 },
-          desc: 'Feeds on a fallen unit\'s remains within 2 tiles: an enemy\'s bones or an ally\'s gravestone. Heals 50% of max HP and raises ATK by 1 stage. The remains are consumed and, while that unit is still down, its respawn is delayed 2 rounds. A grave stays where a unit fell after it respawns, and can be fed on too.' },
+          desc: 'Feeds on a fallen unit\'s remains within 2 tiles: an enemy\'s bones or an ally\'s gravestone. Heals 50% of max HP and raises ATK by 1 stage. The remains are consumed and, while that unit is still down, its respawn is delayed 2 rounds. The remains are gone once that unit respawns.' },
         SHARED_POISON_SWAMP,
     ],
     'gnome': [
@@ -14606,7 +14606,7 @@ const RACE_ABILITIES = {
         { id: 'raceRaiseDead', spellType: 'unholy', name: 'Raise the Dead',
           type: 'utility', tier: 4, families: ['necromancy'], cost: 40, range: 4, apCost: 2,
           kind: 'raiseDead', zombieDmg: 60,
-          desc: 'Reanimate the remains of the fallen — target an ally\'s gravestone or an enemy\'s pile of bones to raise a mindless flesh abomination. At the end of every round it attacks the nearest unit, friend or foe, until destroyed (3 hits). A grave stays where a unit fell even after that unit respawns, and can still be raised while nothing stands on it. The consumed corpse can never be revived.' }
+          desc: 'Reanimate the remains of the fallen — target an ally\'s gravestone or an enemy\'s pile of bones to raise a mindless flesh abomination. At the end of every round it attacks the nearest unit, friend or foe, until destroyed (3 hits). Nothing can be standing on the remains, and they are gone once that unit respawns. The consumed corpse can never be revived.' }
     ],
 
     'occulus': [
