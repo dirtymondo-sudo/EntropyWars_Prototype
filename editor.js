@@ -3328,7 +3328,7 @@
         if (noUp.length) out.push({ bad: false, txt: noUp.length + ' square' + (noUp.length === 1 ? '' : 's') + ' set on the floor above ha' + (noUp.length === 1 ? 's' : 've') + ' no floor over the ground there: ' + (noUp.length === 1 ? 'it plays' : 'they play') + ' on the ground.' });
         return out;
     }
-    var BM_SIZES = [[9, '9 × 9 · 5v5'], [10, '10 × 10 · 4v4'], [11, '11 × 11 · 5v5'], [12, '12 × 12 · 4v4']], BM_SQ = [[3.5, '2 × 2 editor squares (3.5 m, like the game\'s arenas)'], [1.75, '1 editor square (1.75 m)']];
+    var BM_SIZES = [[9, '9 × 9 · 5v5'], [10, '10 × 10 · 4v4'], [11, '11 × 11 · 5v5'], [12, '12 × 12 · 4v4'], [13, '13 × 13 · 5v5']], BM_SQ = [[3.5, '2 × 2 editor squares (3.5 m, like the game\'s arenas)'], [1.75, '1 editor square (1.75 m)']];
     function battleHtml() {
         var r = room(), b = r && r.battle, on = !!(b && b.on), h = '';
         if (!r) return '';
@@ -3340,10 +3340,10 @@
         var st = bmState(), H = st ? st.H : null, sq = W.hqBattleMapSq(b);
         h += '<div class="ed-form" data-scope="bm">' +
             '<label class="ed-f" title="The name in the VS CPU map list"><span>name</span><input type="text" data-bmk="label" value="' + esc(b.label || r.label || ED.roomId) + '"></label>' +
-            '<label class="ed-f" title="The arena sizes: the team follows the size (5v5 on 9 and 11, 4v4 on 10 and 12). A new size starts its spawns, Nexus and Cubes over."><span>board</span><select data-bmk="S">' + BM_SIZES.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === (H ? H.S : 12) ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label>' +
+            '<label class="ed-f" title="The arena sizes: the team follows the size (5v5 on 9, 11 and 13, 4v4 on 10 and 12). A new size starts its spawns, Nexus and Cubes over."><span>board</span><select data-bmk="S">' + BM_SIZES.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === (H ? H.S : 12) ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label>' +
             '<label class="ed-f" title="How big one battle square is. The game\'s arenas play on 2 × 2 editor squares."><span>squares</span><select data-bmk="sq">' + BM_SQ.map(function (o) { return '<option value="' + o[0] + '"' + (Math.abs(o[0] - sq) < 1e-6 ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label></div>';
         h += buildHtml('battle');
-        h += '<div class="ed-acts"><button class="ed-btn" data-bm="frame" title="The camera over the board">LOOK AT THE BOARD</button><button class="ed-btn" data-bm="mirror" title="Team 2\'s spawn zone and Cube become team 1\'s, turned half round the board\'s middle">MIRROR TEAM 1 ONTO TEAM 2</button><button class="ed-btn" data-bm="reset" title="The size\'s own start: the spawn rows, the Nexus in the middle, the Cubes">START OVER</button></div>';
+        h += '<div class="ed-acts"><button class="ed-btn" data-bm="frame" title="The camera over the board">LOOK AT THE BOARD</button><button class="ed-btn" data-bm="mirror" title="Team 2\'s spawn zone and Cube become team 1\'s, turned half round the board\'s middle">MIRROR TEAM 1 ONTO TEAM 2</button><button class="ed-btn" data-bm="reset" title="The size\'s own start: the spawn rows, the Nexus in the middle, the Cubes">START OVER</button>' + (H && H.team === 5 ? '<button class="ed-btn" data-bm="corner" title="The two spawn zones and their Cubes in opposite corners, the Nexus in the middle">SPAWNS IN THE CORNERS</button>' : '') + '</div>';
         h += '<div class="ed-note"><span style="color:#6aa8ff">■</span> team 1 spawn (you, VS CPU) · <span style="color:#ff6a6a">■</span> team 2 spawn · <span style="color:#ffd84a">■</span> Nexus · boxes = the Cubes · <span style="color:#c03030">■</span> nobody can stand there · where a FLOOR is built over the ground, each tool\'s Floor setting picks the ground or the floor above' + (H ? ' · ' + H.team + 'v' + H.team + ', Nexus ' + H.nz + ' × ' + H.nz : '') + '</div>';
         if (st) {
             var ck = bmChecks(st);
@@ -3372,7 +3372,7 @@
         var r = room(), b = bmOf(r); if (!b) return;
         var st = bmState(), bad = st ? bmChecks(st).filter(function (c) { return c.bad; }) : [];
         if (bad.length) toast('PLAYTEST · first: ' + bad[0].txt, 5000);
-        var id = W.hqBattleMapId(ED.roomId);
+        var id = (W.hqBattleMapIdOf || W.hqBattleMapId)(ED.roomId);
         try { W.hqBattleMapsSync(); } catch (e) {}
         saveNow().then(function () {
             close();
@@ -3390,13 +3390,13 @@
             var f = bmFull(b), S = W.hqBattleMapSize(b);
             /* THE FLOORS: a mirrored square keeps its floor */
             if (k === 'mirror') { var mq = function (q) { return q[2] ? [S - 1 - q[0], S - 1 - q[1], q[2]] : [S - 1 - q[0], S - 1 - q[1]]; }; f.p2 = f.p1.map(mq); f.cube2 = mq(f.cube1); f.p1 = f.p1.filter(function (q) { return !f.p2.some(function (z) { return z[0] === q[0] && z[1] === q[1]; }); }); bmPut(f, 'mirror team 1 onto team 2'); return; }
-            if (k === 'reset') { var D = W.hqBattleMapDefaults(S); Object.assign(f, { p1: D.p1, p2: D.p2, cube1: D.cube1, cube2: D.cube2, nexus: D.nexus }); bmPut(f, 'battle map: start over'); return; }
+            if (k === 'reset' || k === 'corner') { if (k === 'corner') f.layout = 'corner'; else delete f.layout; var D = W.hqBattleMapDefaults(S, f.layout); Object.assign(f, { p1: D.p1, p2: D.p2, cube1: D.cube1, cube2: D.cube2, nexus: D.nexus }); bmPut(f, k === 'corner' ? 'battle map: spawns in the corners' : 'battle map: start over'); return; }
         }; });
         L.querySelectorAll('[data-bmk]').forEach(function (el) { el.onchange = function () {
             var k = el.getAttribute('data-bmk'), r = room(), b = r && r.battle; if (!b) return;
             var f = Core.clone(b);
             if (k === 'label') { var v = String(el.value || '').trim(); if (!v || v === b.label) return; f.label = v; bmPut(f, 'battle map name'); return; }
-            if (k === 'S') { var S = +el.value | 0, D = W.hqBattleMapDefaults(S); Object.assign(f, { S: S, p1: D.p1, p2: D.p2, cube1: D.cube1, cube2: D.cube2, nexus: D.nexus }); bmPut(f, 'battle board ' + S + '×' + S); toast(S + ' × ' + S + ' · the spawns, the Nexus and the Cubes start over for this size · CTRL Z undoes', 3500); return; }
+            if (k === 'S') { var S = +el.value | 0, D = W.hqBattleMapDefaults(S, f.layout); Object.assign(f, { S: S, p1: D.p1, p2: D.p2, cube1: D.cube1, cube2: D.cube2, nexus: D.nexus }); bmPut(f, 'battle board ' + S + '×' + S); toast(S + ' × ' + S + ' · the spawns, the Nexus and the Cubes start over for this size · CTRL Z undoes', 3500); return; }
             if (k === 'sq') { f.sq = +el.value; bmPut(f, 'battle squares'); bmFrame(); return; }
         }; });
     }

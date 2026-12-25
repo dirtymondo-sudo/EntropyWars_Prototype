@@ -1110,7 +1110,6 @@ let MAP_POOL = [
     { modeId: 'prebuilt_shasta_delta', w: 12, h: 12, team: 4 },
     { modeId: 'prebuilt_stonehenge_delta', w: 12, h: 12, team: 4 },
     { modeId: 'prebuilt_giza_delta', w: 12, h: 12, team: 4 },
-    { modeId: 'prebuilt_cyberpunk_delta', w: 12, h: 12, team: 4 },
     { modeId: 'prebuilt_camelot_delta', w: 12, h: 12, team: 4 },
     { modeId: 'prebuilt_stadium_delta', w: 12, h: 12, team: 4 },
     { modeId: 'prebuilt_atlantis_delta', w: 12, h: 12, team: 4 },
@@ -1129,7 +1128,6 @@ let MAP_POOL = [
     { modeId: 'prebuilt_bohemian_grove_delta', w: 12, h: 12, team: 4 },
     { modeId: 'prebuilt_gobekli_delta', w: 12, h: 12, team: 4 },
     { modeId: 'prebuilt_dumb_delta', w: 12, h: 12, team: 4 },
-    { modeId: 'prebuilt_cern_delta', w: 12, h: 12, team: 4 },
     { modeId: 'prebuilt_northpole_delta', w: 12, h: 12, team: 4 },
     { modeId: 'prebuilt_derelict_delta', w: 12, h: 12, team: 4 },
     { modeId: 'prebuilt_lookingglass_delta', w: 12, h: 12, team: 4 },
@@ -1137,14 +1135,12 @@ let MAP_POOL = [
     { modeId: 'prebuilt_lodge_delta', w: 12, h: 12, team: 4 },
     { modeId: 'prebuilt_singularity_delta', w: 12, h: 12, team: 4 },
     { modeId: 'prebuilt_saturn_delta', w: 12, h: 12, team: 4 },
-    { modeId: 'prebuilt_strip_delta', w: 12, h: 12, team: 4 },
-    { modeId: 'prebuilt_downtown_delta', w: 12, h: 12, team: 4 },
     { modeId: 'custom_hwing_threshold', w: 12, h: 12, team: 4 },   // the Threshold, Janus's room (2026-12-01)
 ];
 (function derivePvpPoolFromDataJs() {
     if (!_dataJs) return;
     try {
-        /* THE ARENA SIZES (2026-10-17): the pool holds every size (9 / 10 / 11 / 12), each row its board side and team size (5v5 on
+        /* THE ARENA SIZES (2026-10-17): the pool holds every size (9 / 10 / 11 / 12 / 13), each row its board side and team size (5v5 on
            the odd boards) from data.js — pickRandomMap deals a queue only its own team size */
         const rows = require('vm').runInContext('typeof hqArenaPvpPool === "function" ? hqArenaPvpPool().map(function (id) { var e = PREBUILT_MAPS[id] || {}; var w = e.w | 0; return { id: id, w: w, team: (typeof hqArenaTeamFor === "function") ? hqArenaTeamFor(w) : 4 }; }) : null', _dataJs);
         const ids = Array.isArray(rows) ? rows : null;
@@ -1155,7 +1151,7 @@ let MAP_POOL = [
     } catch (e) { console.error('[MM] could not read the arena pool from data.js — the fallback arena list stands:', e.message); }
 })();
 
-// THE ARENA SIZES (2026-10-17): a 4v4 queue deals the 10×10 / 12×12 arenas, a 5v5 queue the 9×9 / 11×11 ones
+// THE ARENA SIZES (2026-10-17): a 4v4 queue deals the 10×10 / 12×12 arenas, a 5v5 queue the 9×9 / 11×11 / 13×13 ones
 function pickRandomMap(teamSize) {
     const own = MAP_POOL.filter(m => (m.team || 4) === (teamSize || 4));
     const pool = own.length ? own : MAP_POOL.filter(m => (m.team || 4) === 4);

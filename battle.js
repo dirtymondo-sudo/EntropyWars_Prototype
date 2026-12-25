@@ -62375,10 +62375,11 @@
             const mpMode = (typeof getActiveMultiplayerMode === 'function') ? getActiveMultiplayerMode() : null;
             if (mpMode && mpMode.isClash) return;
             const cur = (typeof activeGameMode !== 'undefined') ? activeGameMode : '';
-            if (!/^prebuilt_/.test(cur) || cur === 'prebuilt_custommap') return;
+            const _shipped = typeof EW_MAP_META !== 'undefined' && EW_MAP_META.some(m => m.id === cur && m.pvp);   // a shipped PvP room without a site (custom_<room>)
+            if ((!/^prebuilt_/.test(cur) && !_shipped) || cur === 'prebuilt_custommap') return;
             if (typeof EW_MAP_META === 'undefined' || !EW_MAP_META.length) return;
 
-            const wantDelta = /_delta$/.test(cur);
+            const wantDelta = /_delta$/.test(cur) || _shipped;
             const curMeta = EW_MAP_META.find(m => m.id === cur) || null;
             const pool = [];
             for (const m of EW_MAP_META) {
@@ -62386,7 +62387,14 @@
                 if (!m.isDelta && !m.arena) continue;   // the old big site boards left the game 2026-11-11 (mondo): never rerolled onto
                 if (!GAME_MODES[m.id] || m.id === cur) continue;
                 /* THE ARENA SIZES (2026-10-17): a sized cut (9 / 10 / 11) rerolls to another cut of its size, and a 12 never to one */
-                if (curMeta && (m.sizeOf || curMeta.sizeOf) && ((m.w | 0) !== (curMeta.w | 0) || !m.sizeOf !== !curMeta.sizeOf)) continue;
+                if (typeof hqPvpOut === 'function' && hqPvpOut(m.id)) continue;   // OUT OF PVP (2026-12-25): data.js HQ_ARENA_RULES.pvpOut
+                /* THE PVP MAPS' OWN ROOMS (2026-12-25): a fight of five rerolls to any site's biggest 5v5 board (13 or 11): the remade maps and
+                   the old cuts share one draw while the maps are remade one by one */
+                if (curMeta && curMeta.teamSize === 5) {
+                    if (m.teamSize !== 5 || m.custom) continue;
+                    const sizes = (typeof hqArenaSizesOf === 'function') ? hqArenaSizesOf(m.id).filter(z => z.team === 5) : [];
+                    if (sizes.length && sizes[sizes.length - 1].id !== m.id) continue;
+                } else if (curMeta && (m.sizeOf || curMeta.sizeOf) && ((m.w | 0) !== (curMeta.w | 0) || !m.sizeOf !== !curMeta.sizeOf)) continue;
                 pool.push(m.id);
             }
             if (!pool.length) return;

@@ -21536,8 +21536,11 @@ const HQ_ARENA_SIZE = 12;   // the PvP arena a side (mondo 2026-10-06: "make all
    spawn zone each side, the Cube on its back-middle tile, the 5 on the other five, a 3×3 nexus at dead centre); 10 and 12 are 4v4
    on the row of four. A size not named here is 4v4. THE FAIRY FOREST (2026-10-24): 20 is the full site's 6v6 (a row of six,
    HQ_ARENA_RULES.own.prebuilt_fairy_forest) — never an arena size, so the PvP pool never deals it. */
-const HQ_ARENA_EXTRA_SIZES = [9, 10, 11];
-const HQ_ARENA_TEAM_BY_SIZE = { 9: 5, 10: 4, 11: 5, 12: 4, 20: 6 };
+/* THE PVP MAPS' OWN ROOMS (2026-12-25, mondo: "the maps might benefit from either being larger or having the spawn zones at opposite corners"):
+   13 = the remade maps' 5v5 board (STANDARD: the spawn blocks in opposite corners; LANE: on opposite edges). No room is baked at 13: a 13 is a room's
+   own `battle` row (THE CUSTOM BATTLE MAPS, `pvp`, `layout`, `site`). */
+const HQ_ARENA_EXTRA_SIZES = [9, 10, 11, 13];
+const HQ_ARENA_TEAM_BY_SIZE = { 9: 5, 10: 4, 11: 5, 12: 4, 13: 5, 20: 6 };
 const MF_DELTA_BASE_H = 5;
 const MF_DELTA_STRATA = ['lava', 'cave_floor', 'cave_wall', 'dirt_4', 'dirt_3'];
 /* MOVING MAPS (2026-09-12): a Δ may carry its OWN five-layer bed (cfg.strata
@@ -97526,6 +97529,7 @@ const DOOR_HQ = {
             agents: [], npcSpots: [], onlineSpots: [], lines: [],
             spawn: { x: 0, z: 24, face: 0 },
         },
+        /* PVP-MAPS (bake-pvp-map.js: the PvP boards' own rooms stand under this line) */
         hwing_threshold: {
             label: 'THE THRESHOLD',
             kind: 'box', noWalkers: true,
@@ -99804,15 +99808,16 @@ function hqRoomClock(roomId) {
     /* 2026-10-17 (mondo: "any outdoor area should have visible day and night"): an outdoor room is on the clock wherever it stands —
        a site behind a door (no zone since ZONES_PLAN Z0 cut THE LAND) or an open-air part of the building — not only a zone's with
        `clock: true`; an interior part and the rooms in HQ_WORLD_CLOCK.still keep their own sky */
+    const lid = hqLookId(roomId);   // a room cut from another keeps that one's sky
     const F = (typeof hqWorldFrame === 'function') ? hqWorldFrame(roomId) : null;
     if (F && F.interior) return null;
-    if ((HQ_WORLD_CLOCK.still || []).indexOf(roomId) >= 0) return null;
+    if ((HQ_WORLD_CLOCK.still || []).indexOf(lid) >= 0) return null;
     const L = HQ_WORLD_CLOCK.lock || {};
-    const lockH = (S.sky.lock != null && S.sky.lock !== false) ? (typeof S.sky.lock === 'number' ? S.sky.lock : (S.sky.night ? 23 : 13)) : (L[roomId] != null ? L[roomId] : null);
+    const lockH = (S.sky.lock != null && S.sky.lock !== false) ? (typeof S.sky.lock === 'number' ? S.sky.lock : (S.sky.night ? 23 : 13)) : (L[lid] != null ? L[lid] : null);
     /* `sky.hold` (2026-11-25, the drop-off's sunset): the room stands at that hour like a locked one, but LIT by the clock (the low
        sun's warm key, the dusk haze and the Sunset sheet), where `lock` keeps the room's authored light */
     const holdH = (lockH == null && typeof S.sky.hold === 'number') ? hqClockNorm(S.sky.hold) : null;
-    return { zone: F ? F.zone : 'site', rot: F ? (F.rot || 0) : 0, locked: lockH != null, hour: lockH != null ? hqClockNorm(lockH) : null, hold: holdH, dayLook: (HQ_WORLD_CLOCK.dayLook || {})[roomId] || null, noonEl: (HQ_WORLD_CLOCK.lowSun || {})[roomId] || null };
+    return { zone: F ? F.zone : 'site', rot: F ? (F.rot || 0) : 0, locked: lockH != null, hour: lockH != null ? hqClockNorm(lockH) : null, hold: holdH, dayLook: (HQ_WORLD_CLOCK.dayLook || {})[lid] || null, noonEl: (HQ_WORLD_CLOCK.lowSun || {})[lid] || null };
 }
 /* THE PAINTED SKIES (2026-10-24, mondo painted 80s/90s anime watercolour skies): a zone's sky as his paintings on R2
    (Assets/world/sky/<key>_day / _night / _silhouette .webp, a `_low` copy of each for the low-power setting). Day and night are
@@ -99950,7 +99955,17 @@ function hqOwIndex() {
     return (_hqOwIx = ix);
 }
 /* a room's place, or null (not plot-built, off the map, or waiting for its move) */
-function hqOwRoom(roomId) { return hqOwIndex().rooms[roomId] || null; }
+function hqOwRoom(roomId) { return hqOwIndex().rooms[roomId] || hqLiftOwRoom(roomId); }
+/* A ROOM CUT FROM ANOTHER (2026-12-25, THE PVP MAPS' OWN ROOMS, bake-pvp-map.js): `room.of = { room, x, z }` = the story room it was lifted from and the
+   spot of it that is this room's middle. It stands on no plot of its own and is on no map, but it LOOKS like the place it came from: its sky, day, horizon,
+   far mountains, ground sheets, stains and plants read the story room's rows (hqLiftOf), each at the spot's true place in the world. */
+function hqLiftOf(roomId) { const r = (typeof DOOR_HQ !== 'undefined' && DOOR_HQ.rooms) ? DOOR_HQ.rooms[roomId] : null; return (r && r.of && r.of.room && r.of.room !== roomId && DOOR_HQ.rooms[r.of.room]) ? r.of : null; }
+function hqLookId(roomId) { const o = hqLiftOf(roomId); return o ? o.room : roomId; }
+function hqLiftOwRoom(roomId) {
+    const o = hqLiftOf(roomId), R = o && hqOwIndex().rooms[o.room]; if (!R) return null;
+    const S = DOOR_HQ.rooms[roomId].shell, Q = DOOR_HQ.rooms[o.room].shell, P = HQ_OW_PLOT_M;
+    return { room: roomId, hub: R.hub, layer: R.layer, wx: R.wx + (Q.w / 2 + (+o.x || 0) - S.w / 2) / P, wy: R.wy + (Q.d / 2 + (+o.z || 0) - S.d / 2) / P, cols: S.w / P, rows: S.d / P, has: () => false };
+}
 /* the room whose plot stands on world plot (x, y): { room, col, row } or null (scenery, sea, nothing built) */
 function hqOwAt(x, y, layer) {
     const ix = hqOwIndex(), id = ix.at[layer === 'under' ? 'under' : 'surface'][Math.floor(x) + ',' + Math.floor(y)];
@@ -100155,7 +100170,9 @@ function hqRoomVistas(roomId, room) {
     room = room || (typeof DOOR_HQ !== 'undefined' && DOOR_HQ.rooms && DOOR_HQ.rooms[roomId]) || null;
     const own = room && room.shell && room.shell.sky && room.shell.sky.vista;
     if (Array.isArray(own)) return own;
-    if (roomId && HQ_VISTAS.rooms[roomId]) return HQ_VISTAS.rooms[roomId];
+    const lid = roomId && hqLookId(roomId);   // (a room cut from another sees that one's horizon)
+    if (lid && HQ_VISTAS.rooms[lid]) return HQ_VISTAS.rooms[lid];
+    if (lid && lid !== roomId) room = DOOR_HQ.rooms[lid];
     const hub = room && room.world && room.world.layer === 'surface' && room.world.hub;
     return (hub && HQ_VISTAS.hubs[hub]) || null;
 }
@@ -120962,6 +120979,10 @@ const HQ_ARENA_RULES = {
     houseTile: { prebuilt_derelict: 1 },
     featureMax: 12, // …each a FEATURE: a blocked patch of at most this many cells standing free in the room (never its edge or a wall)
     label: 'Arena',
+    /* OUT OF PVP (mondo 2026-12-25: "like we dont need the strip and downtown, thats all just disaster city"): these sites' boards are on no map
+       list, in no random draw and in no online pool (hqPvpOut). Their ids, rows and boards stay: Disaster City's doors, its story fights and old
+       records all read them. */
+    pvpOut: ['prebuilt_downtown', 'prebuilt_strip', 'prebuilt_cyberpunk', 'prebuilt_cern'],
     /* the sites that keep their Δ board whatever fits (mondo 2026-09-30: "keep the looking glass delta map, for that one there needs
        to be a chessboard in the looking glass explorable area" — the garden's own chessboard, THE BOARD below) */
     /* THE ARENA'S PLACE (2026-10-20, mondo: "i want all of those voxel maps remade as new maps"): a site whose map was BUILT for its
@@ -122045,6 +122066,7 @@ var ZONE_FLORA = (function () {
 /* a room's rule ({ c, map, as, districts } of its zone), or null (no rule: nothing changes, nothing grows) */
 var _zfRooms = null;
 function zoneFloraRule(roomId) {
+    roomId = hqLookId(roomId);   // a room cut from another grows that one's plants
     if (!_zfRooms) { _zfRooms = {}; Object.keys(ZONE_FLORA.zones).forEach(z => { const Z = ZONE_FLORA.zones[z]; (Z.rooms || []).forEach(r => { _zfRooms[r] = Z; }); }); }
     if (typeof window !== 'undefined' && window.EW_NO_FLORA) return null;
     let Z = _zfRooms[roomId];
@@ -122066,6 +122088,7 @@ function zoneFloraClimateOf(name) {
 /* the district letter of a spot, where the map lists the room's plots by district (Disaster City) */
 var _zfPlots = {};
 function zoneFloraDistrict(roomId, x, z) {
+    const lo = hqLiftOf(roomId); if (lo) { roomId = lo.room; x += +lo.x || 0; z += +lo.z || 0; }
     let R = _zfPlots[roomId];
     if (R === undefined) {
         R = null;
@@ -123061,6 +123084,12 @@ function zoneLooksApply() {
     if (typeof DOOR_HQ === 'undefined' || !DOOR_HQ || !DOOR_HQ.rooms) return 0;
     let n = 0;
     Object.keys(ZONE_LOOKS.zones).forEach(zid => { const Z = ZONE_LOOKS.zones[zid]; (Z.rooms || []).forEach(rid => { const R = DOOR_HQ.rooms[rid]; if (!R) return; try { n += zoneLookRoom(R, zlLookFor(zid, rid)); R._zlId = rid; R._zlZone = zid; } catch (e) {} }); });
+    /* a room cut from another carries its own marks and light shafts (`room.decals` / `room.shafts`, bake-pvp-map.js); every reader looks in DOOR_HQ's tables */
+    Object.keys(DOOR_HQ.rooms).forEach(rid => { const R = DOOR_HQ.rooms[rid]; if (!R || !R.of) return;
+        if (Array.isArray(R.decals)) (DOOR_HQ.decals || (DOOR_HQ.decals = {}))[rid] = R.decals; if (Array.isArray(R.shafts)) (DOOR_HQ.lightShafts || (DOOR_HQ.lightShafts = {}))[rid] = R.shafts; });
+    /* a room cut from a zone room (`room.of`, hqLiftOf) wears that room's look */
+    Object.keys(DOOR_HQ.rooms).forEach(rid => { const o = hqLiftOf(rid), R = DOOR_HQ.rooms[rid], zid = o && (DOOR_HQ.rooms[o.room]._zlZone); if (!zid || R._zl) return;
+        try { n += zoneLookRoom(R, zlLookFor(zid, o.room)); R._zlId = o.room; R._zlZone = zid; } catch (e) {} });
     return n;
 }
 /* THE STAINS: decal rows for a room (three-renderer.js _hqBuildMarks draws them). Laid where grime gathers: down the face of a wall row or
@@ -123440,6 +123469,8 @@ HQ_ARENA_RULES.own.prebuilt_fairy_forest = {"room":"site_prebuilt_fairy_forest_g
    doing maps that are anything other than 8x8?"): online PvP (Quick Play's server draw and the friendly room's draw) deals ONLY
    these — every site whose `<site>_delta` became its arena, plus the kept sites' own boards (HQ_ARENA_RULES.keep), all HQ_ARENA_RULES.size a side (12×12 since 2026-10-06). Never a
    full launch map, an area part's Δ, a facility, or a site that still wears its old voxel Δ. server.js reads this at boot. */
+/* OUT OF PVP: a map id whose site left PvP (HQ_ARENA_RULES.pvpOut); the map lists, the random draws and the online pool skip it, story does not ask */
+function hqPvpOut(mapId) { return (HQ_ARENA_RULES.pvpOut || []).includes(hqSiteId(mapId)); }
 function hqArenaPvpPool(teamSize) {
     if (typeof EW_MAP_META === 'undefined' || typeof PREBUILT_MAPS === 'undefined') return [];
     const S12 = HQ_ARENA_RULES.size, keep = HQ_ARENA_RULES.keep || [];
@@ -123449,23 +123480,29 @@ function hqArenaPvpPool(teamSize) {
         if (m.look) return false;   // THE CALM GROUND: a test look's board is VS CPU only
         const e = PREBUILT_MAPS[m.id];
         if (!e || (e.w | 0) !== (e.h | 0) || sizes.indexOf(e.w | 0) < 0) return false;
-        if (m.sizeOf ? (e.w | 0) === S12 : (e.w | 0) !== S12) return false;   // THE ARENA SIZES: the 12 is the site's own row, the rest are `sizeOf` rows
+        if (!m.pvp && (m.sizeOf ? (e.w | 0) === S12 : (e.w | 0) !== S12)) return false;   // THE ARENA SIZES: the 12 is the site's own row, the rest are `sizeOf` rows; a room's own PvP board (`pvp`) is any arena size
         if (teamSize && hqArenaTeamFor(e.w) !== (teamSize | 0)) return false;   // a team size deals only its boards (4: the 10s + 12s, 5: the 9s + 11s)
         const site = hqSiteId(m.id);
+        if (hqPvpOut(m.id)) return false;   // OUT OF PVP (2026-12-25): data.js HQ_ARENA_RULES.pvpOut
         if (demoModeOn() && !demoArenaIn(m.id)) return false;   // THE DEMO: the room / the queue deals the demo arenas only
         return !!m.arena || keep.includes(site);
     }).map(m => m.id);
 }
-if (typeof window !== 'undefined') { window.hqArenaPvpPool = hqArenaPvpPool; window.hqArenaSizesOf = hqArenaSizesOf; window.hqArenaSizedId = hqArenaSizedId; window.hqArenaTeamFor = hqArenaTeamFor; }
+if (typeof window !== 'undefined') { window.hqArenaPvpPool = hqArenaPvpPool; window.hqPvpOut = hqPvpOut; window.hqArenaSizesOf = hqArenaSizesOf; window.hqArenaSizedId = hqArenaSizedId; window.hqArenaTeamFor = hqArenaTeamFor; }
 /* ══ THE CUSTOM BATTLE MAPS (2026-10-30, mondo: "Need a way to designate a map im building as a custom battle map to let me add
    spawn zones and nexus zones and the cube and add it to the map selector so i can playtest it") ══════════════════════════════════
    A room whose `battle` key is on (one of his `w_` rooms, or a game room he edits in place) is a board cut from that room, played
    like the arenas (the room drawn round it, every mode's own rules), with HIS house in place of the centred one:
-     room.battle = { on, label (the map selector's name), S (9 | 10 | 11 | 12 — the arena sizes; the team by HQ_ARENA_TEAM_BY_SIZE),
+     room.battle = { on, label (the map selector's name), S (9 | 10 | 11 | 12 | 13 — the arena sizes; the team by HQ_ARENA_TEAM_BY_SIZE),
                      sq (the board's square in metres: 3.5 = the arenas' big squares, 1.75 = one editor square),
                      x, z (the board's middle, metres — the window is found on the room's lattice from it, so a resized room keeps it),
                      p1, p2 ([[bx, by] …] team 1's / team 2's spawn squares; by 0 = the board's north row),
-                     cube1, cube2 ([bx, by]), nexus ([bx, by] its zone's north-west square: 2×2 at 4v4, 3×3 at 5v5) }
+                     cube1, cube2 ([bx, by]), nexus ([bx, by] its zone's north-west square: 2×2 at 4v4, 3×3 at 5v5),
+                     layout ('corner' | 'edge', 5v5 only: where the 2×3 spawn blocks start when p1 / p2 / the Cubes are not given; 'corner' = team 1
+                     in the south-west corner, columns 0-2 of the last two rows, team 2 its half turn; none = 'edge'),
+                     pvp (a shipped board: a real arena, online too),
+                     site (a shipped 5v5 board only: the site whose PvP map this room IS NOW, 'prebuilt_technoticlan'. Its id is then the site's own
+                     `<site>_<S>x<S>_delta`, so the site's card, picture, records and queue find it, and the site's older 5v5 cuts leave) }
    THE FLOORS (2026-10-30, mondo: "a height setting needs to be added to the nexus/spawn/cube placement so i can have multiple floors"):
    any square may carry a third number, its floor — [bx, by, 1] = on the FLOOR over the ground (the raster's deck, THE TWO FLOORS),
    none / 0 = the ground. It only tells on a square that has a floor over its ground; elsewhere the square's one floor is used. map.js
@@ -123473,23 +123510,36 @@ if (typeof window !== 'undefined') { window.hqArenaPvpPool = hqArenaPvpPool; win
    Map id `custom_<roomId>`. The editor's BATTLE MAP tab writes it and calls hqBattleMapsSync; a fresh page reads his saved rooms
    (hqRoomEditsBoot → hqBattleMapsBoot). It lives in his browser, so it is VS CPU only (hqArenaPvpPool never deals it). Nothing on
    `state`, nothing relayed (RULE #2): the match plays the arena's own path. */
-const HQ_BATTLE_MAP_RULES = { prefix: 'custom_', sizes: [9, 10, 11, 12], S: 12, squares: [3.5, 1.75], sq: 3.5, tag: 'CUSTOM' };
+const HQ_BATTLE_MAP_RULES = { prefix: 'custom_', sizes: [9, 10, 11, 12, 13], S: 12, squares: [3.5, 1.75], sq: 3.5, tag: 'CUSTOM' };
 function hqBattleMapId(roomId) { return HQ_BATTLE_MAP_RULES.prefix + String(roomId || ''); }
+/* the site a shipped 5v5 board stands for (`battle.site`), else null; and the board's map id: that site's own sized id, else `custom_<room>` */
+function hqBattleMapSite(roomId) {
+    const b = ((DOOR_HQ.rooms || {})[roomId] || {}).battle;
+    return (b && b.pvp && b.site && !hqWorldDocIsOwn(roomId) && hqArenaTeamFor(hqBattleMapSize(b)) === 5) ? String(b.site) : null;
+}
+function hqBattleMapIdOf(roomId) {
+    const site = hqBattleMapSite(roomId);
+    return site ? hqArenaSizedId(site, hqBattleMapSize(DOOR_HQ.rooms[roomId].battle)) : hqBattleMapId(roomId);
+}
 function hqBattleMapRoomOf(mapId) { const s = String(mapId || ''); return s.indexOf(HQ_BATTLE_MAP_RULES.prefix) === 0 ? s.slice(HQ_BATTLE_MAP_RULES.prefix.length) : null; }
 function hqBattleMapSize(b) { const S = (b && b.S) | 0; return HQ_BATTLE_MAP_RULES.sizes.indexOf(S) >= 0 ? S : HQ_BATTLE_MAP_RULES.S; }
 function hqBattleMapSq(b) { const q = +(b && b.sq); return HQ_BATTLE_MAP_RULES.squares.some(v => Math.abs(v - q) < 1e-6) ? q : HQ_BATTLE_MAP_RULES.sq; }
 /* the house a size starts with: the arenas' own (the spawn rows / 5v5 blocks, the centred nexus); a 4v4 board's Cube on the egress
    row's middle (where the engine seats it on an arena) and its 180° twin */
-function hqBattleMapDefaults(S) {
+function hqBattleMapDefaults(S, layout) {
     S = (S | 0) || HQ_BATTLE_MAP_RULES.S;
     const HT = hqArenaHouseTiles(S), HX = HT.HX, pt = p => [p.x, p.y];
+    if (layout === 'corner' && HX.block) {   // THE CORNERS (2026-12-25): the same block, seats in the same order, slid along its rows into the corner
+        const cor = p => [p.x - HX.x0, p.y], half = q => [S - 1 - q[0], S - 1 - q[1]], c1 = cor(HT.cubes[1]), p1 = HT.zones[1].map(cor);
+        return { p1, p2: p1.map(half), cube1: c1, cube2: half(c1), nexus: [HX.n, HX.n] };
+    }
     const c1 = HT.cubes ? HT.cubes[1] : { x: HX.x0 + 2, y: S - 2 }, c2 = HT.cubes ? HT.cubes[2] : { x: S - 1 - c1.x, y: S - 1 - c1.y };
     return { p1: HT.zones[1].map(pt), p2: HT.zones[2].map(pt), cube1: pt(c1), cube2: pt(c2), nexus: [HX.n, HX.n] };
 }
 /* room.battle → the house hqArenaEntry takes: { S, team, nz, zones: { 1, 2 }, cubes: { 1, 2 }, nexus, cx, cz } (squares on the board,
    doubles dropped, a Cube never on a spawn square) */
 function hqBattleMapHouse(b) {
-    const S = hqBattleMapSize(b), D = hqBattleMapDefaults(S), HX = hqArenaHouse(S), nz = HX.nz;
+    const S = hqBattleMapSize(b), D = hqBattleMapDefaults(S, b && b.layout), HX = hqArenaHouse(S), nz = HX.nz;
     const inB = q => Array.isArray(q) && q.length >= 2 && isFinite(q[0]) && isFinite(q[1]) && q[0] >= 0 && q[1] >= 0 && q[0] < S && q[1] < S;
     const pt = q => (q[2] | 0) > 0 ? { x: q[0] | 0, y: q[1] | 0, f: q[2] | 0 } : { x: q[0] | 0, y: q[1] | 0 };   // THE FLOORS: f = the floor (1 = the FLOOR over the ground; none = the ground)
     const zone = (list, def) => { const seen = {}, out = []; (Array.isArray(list) ? list : def).forEach(q => { if (!inB(q)) return; const k = (q[0] | 0) + ',' + (q[1] | 0); if (seen[k]) return; seen[k] = 1; out.push(pt(q)); }); return out; };
@@ -123525,11 +123575,12 @@ function _hqBattleMapEnv(room) {
 function hqBattleMapBuild(roomId) {
     const room = (DOOR_HQ.rooms || {})[roomId], b = room && room.battle;
     if (!b || !b.on || typeof PREBUILT_MAPS === 'undefined' || typeof EW_MAP_META === 'undefined') return null;
-    const id = hqBattleMapId(roomId), H = hqBattleMapHouse(b), S = H.S, sq = hqBattleMapSq(b);
+    const H = hqBattleMapHouse(b), S = H.S, sq = hqBattleMapSq(b), site = hqBattleMapSite(roomId), id = hqBattleMapIdOf(roomId);
     const tid = (typeof MF_TID !== 'undefined') ? MF_TID : null, known = k => !!(k && (!tid || tid[k]));
     const T = room.terrain || {}, tF = hqRuleKeyOf(T.floor), sF = hqRuleKeyOf(room.shell && room.shell.floor), base = known(tF) ? tF : known(sF) ? sF : 'grass_2';   // THE CALM LOOK: a calm sheet by name plays as its key
     const cells = []; for (let y = 0; y < S; y++) { const row = []; for (let x = 0; x < S; x++) row.push({ key: base, tile: 0 }); cells.push(row); }
-    const label = String(b.label || room.label || roomId).trim() || roomId;
+    const siteRow = site ? EW_MAP_META.find(m => m.id === site) : null;
+    const label = site ? ((siteRow && siteRow.label) || b.label || site) + ' ' + S + '×' + S : String(b.label || room.label || roomId).trim() || roomId;
     _HQ_ARENA_SITE_LAYOUTS[id] = { env: _hqBattleMapEnv(room) };   // hqFieldLayout's source (the arenas keep their Δ's here)
     /* A SHIPPED PVP BOARD (2026-12-01, mondo: "can you make it a PvP map too", the Threshold): a game room in data.js whose `battle` says
        `pvp: true` is a real arena, not his browser's: it rides the online pool (hqArenaPvpPool) and Quick Play like a site's 12 x 12 */
@@ -123537,6 +123588,7 @@ function hqBattleMapBuild(roomId) {
     const meta = { id, label, w: S, h: S, teamSize: H.team, tier: 3, base, biomes: [], isDelta: true, arena: true, custom: !pvp, pvp, room: roomId, arenaSize: S,
                    env: _hqBattleMapEnv(room), desc: pvp ? S + '×' + S + ' board, ' + H.team + 'v' + H.team + ' — cut from ' + (room.label || roomId)
                                                          : S + '×' + S + ' battle map, ' + H.team + 'v' + H.team + ' — your own, built in ' + (room.label || roomId) + ' (the editor)' };
+    if (site) { meta.sizeOf = site + '_delta'; if (siteRow) { meta.tier = siteRow.tier; meta.biomes = (siteRow.biomes || []).slice(); } }   // it rides its site's card, like the baked sizes
     const at = EW_MAP_META.findIndex(m => m.id === id); if (at >= 0) EW_MAP_META[at] = meta; else EW_MAP_META.push(meta);
     const entry = hqArenaEntry(id, { room: roomId, ox: 0, oz: 0, base, open: (room.shell && room.shell.open) ? 1 : 0, sq }, cells, null, S, { house: H });
     if (!entry) return null;
@@ -123548,17 +123600,27 @@ function hqBattleMapBuild(roomId) {
    and take the boards whose room is gone or no longer marked out. Tells map.js (the GAME_MODES row, the map list) by the
    `ew-battle-maps` event. → [{ id, room, label, S, team }] */
 const HQ_BATTLE_MAP_SIGS = {};
+/* THE NEW BOARD TAKES THE SITE'S PLACE (2026-12-25): a site whose PvP map is a room of its own (`battle.site`) keeps no other 5v5 cut: every reader (the
+   SIZE field, the online pool, a story crystal's fight of five) finds the new board alone. The 4v4 cuts (10, 12) stay for Gauntlet and the labs. */
+function hqBattleMapTakesSite(site, id) {
+    hqArenaSizesOf(site).forEach(z => {
+        if (z.team !== 5 || z.id === id) return;
+        delete PREBUILT_MAPS[z.id]; if (typeof MAP_LAYOUT_PRESETS !== 'undefined') delete MAP_LAYOUT_PRESETS[z.id];
+        const i = EW_MAP_META.findIndex(m => m.id === z.id); if (i >= 0) EW_MAP_META.splice(i, 1);
+    });
+}
 function hqBattleMapsSync() {
     if (typeof PREBUILT_MAPS === 'undefined' || typeof EW_MAP_META === 'undefined') return [];
     const R = DOOR_HQ.rooms || {}, live = {}, out = [];
     Object.keys(R).forEach(rid => {
         const r = R[rid]; if (!r || !r.battle || !r.battle.on) return;
-        const id = hqBattleMapId(rid), sig = JSON.stringify(r.battle) + '|' + String(r.label || '');
+        const id = hqBattleMapIdOf(rid), site = hqBattleMapSite(rid), sig = JSON.stringify(r.battle) + '|' + String(r.label || '');
         live[id] = 1;
         try {
             if (HQ_BATTLE_MAP_SIGS[id] !== sig || !PREBUILT_MAPS[id]) { const B = hqBattleMapBuild(rid); if (!B) return; PREBUILT_MAPS[id] = B.entry; HQ_BATTLE_MAP_SIGS[id] = sig; }
             const m = EW_MAP_META.find(x => x.id === id); if (!m) return;
-            out.push({ id, room: rid, label: m.label, S: m.w, team: m.teamSize, pvp: !!m.pvp });
+            if (site) hqBattleMapTakesSite(site, id);
+            out.push({ id, room: rid, label: m.label, S: m.w, team: m.teamSize, pvp: !!m.pvp, sizeOf: m.sizeOf || null, tier: m.tier, biomes: m.biomes });
         } catch (err) { console.warn('[BATTLE MAP] the board could not be built', rid, err); }
     });
     Object.keys(HQ_BATTLE_MAP_SIGS).forEach(id => {
@@ -123588,7 +123650,7 @@ function hqBattleMapsBoot(doc) {
     if (list.length) console.log('[BATTLE MAP] your battle maps: ' + list.map(m => m.label + ' (' + m.id + ')').join(', '));
     return added;
 }
-if (typeof window !== 'undefined') Object.assign(window, { HQ_BATTLE_MAP_RULES, hqBattleMapId, hqBattleMapRoomOf, hqBattleMapSize, hqBattleMapSq, hqBattleMapDefaults, hqBattleMapHouse, hqBattleMapTiles,
+if (typeof window !== 'undefined') Object.assign(window, { HQ_BATTLE_MAP_RULES, hqBattleMapId, hqBattleMapIdOf, hqBattleMapSite, hqBattleMapRoomOf, hqBattleMapSize, hqBattleMapSq, hqBattleMapDefaults, hqBattleMapHouse, hqBattleMapTiles,
     hqBattleMapWindow, hqBattleMapBuild, hqBattleMapsSync, hqBattleMapList, hqBattleMapsBoot });
 /* the shipped PvP boards (`battle.pvp` on a game room) are laid at load, so the server's pool (read headless at boot) and both players' map lists
    have them before any of his saved rooms are read */
