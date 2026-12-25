@@ -243,8 +243,8 @@ const fit = (B, id, cs) => { const a = ctx.sheet(), P = a.P, c = B.at(0, 0), w =
   const NORTH = gx(9), SOUTH = gx(11), RW = gx(47), RE = gx(49);
   /* a lantern post on a verge: the wish list's `lantern_post` (THE MODEL PASS: it was a drawn post + arm + a hung lantern), its pool of light on the snow
      (a part with `glow` is drawn unlit: near the day's snow by day, warm in the dark) */
-  const lantern = (x, z, dx, dz) => { at('lantern_post', x, z, { face: dx > 0 ? 90 : dx < 0 ? 270 : dz > 0 ? 180 : 0 });
-      P.push({ s: 'cyl', p: [r2(x + dx * 0.5), 0.014, r2(z + dz * 0.5)], r: 1.5, h: 0.012, seg: 14, key: SNOW, tint: 0xfff3dc, glow: 0.93 }); };
+  const lantern = (x, z, dx, dz) => { at('lantern_post', x, z, { face: dx > 0 ? 0 : dx < 0 ? 180 : dz > 0 ? 90 : 270 });   // (12-25: the model's arm points along (cos face, sin face): the old faces hung every lantern along the road, not over it; bake-camelot.js THE LANTERNS turns each to its room's own way and lays its pool)
+      P.push({ s: 'cyl', p: [r2(x + dx * 0.5), 0.014, r2(z + dz * 0.5)], r: 1.5, h: 0.012, seg: 14, key: SNOW, tint: 0xfffaf0, glow: 0.93 }); };
   [[1.5, -1], [8.6, 1], [12.5, -1], [15.3, 1]].forEach(q => q[1] < 0 ? lantern(RW - 0.45, gx(q[0]), 1, 0, q[0] === 8.6) : lantern(RE + 0.45, gx(q[0]), -1, 0, q[0] === 8.6));
   [10, 18, 26, 36, 42, 54, 60, 72, 78, 84].forEach((k, i) => i % 2 ? lantern(gc(k), SOUTH + 0.45, 0, -1) : lantern(gc(k), NORTH - 0.45, 0, 1));
   /* drifts and snow-capped rocks on the verges (never where a verge opens on a clearing, a glade or the crossing) */
@@ -252,10 +252,9 @@ const fit = (B, id, cs) => { const a = ctx.sheet(), P = a.P, c = B.at(0, 0), w =
   for (let i = 0; i < 64; i++) { const k = rr(7, 86), n = rn() < 0.5, off = rr(0.7, 2.6); if (cross(k) || (n ? shut(k) : shutS(k))) continue; const x = gx(k), z = n ? NORTH - off : SOUTH + off;
       if (i % 3 === 0) { const r = rr(0.5, 1.1); S.rock(x, -0.15, z, r, r * rr(0.7, 1.0), Math.round(rn() * 180)); S.drift(x + 0.1, r * 0.45, z, r * 0.75, r * 0.45, r * 0.6); } else if (i % 3 === 1) at('snow_heap', x, n ? z - 0.9 : z + 0.9, { face: Math.round(rn() * 360), span: r2(rr(1.7, 2.5)) }); else rn(); }   // (THE MODEL PASS: the bare drawn drifts are the wish list's `snow_heap` now, fewer of them)
   for (let i = 0; i < 18; i++) { const k = rr(0.6, 16.6), w = rn() < 0.5, off = rr(0.7, 2.4); if ((k > 2.6 && k < 11.4)) continue; if (i % 2) at('snow_heap', w ? RW - off - 1.0 : RE + off + 1.0, gx(k), { face: Math.round(rn() * 360), span: r2(rr(1.7, 2.4)) }); }
-  /* the sleigh's two runner tracks down the middle of the road */
-  for (const o of [-0.62, 0.62]) P.push({ s: 'box', p: [o, 0.012, r2((gx(0.3) + gx(16.7)) / 2)], size: [0.1, 0.012, r2(gx(16.7) - gx(0.3))], sides: false, key: SNOW, tint: 0xa9b6c8 });
+  /* (12-25: the sleigh's two runner tracks are N-room.js's: drawn here they were one straight line that cut across the bent road) */
   /* the light the huts' panes throw on the snow: a warm patch under each window (the same trick as the lanterns' pools) */
-  [[WAYHUT, 1], [CABIN, -1]].forEach(q => { const B = q[0], cs = q[1], W2 = B.fw / 2, D2 = B.fd / 2, pool = (lx, lz, r) => { const c = B.at(lx, lz); P.push({ s: 'cyl', p: [c[0], 0.014, c[1]], r, h: 0.012, seg: 12, key: SNOW, tint: 0xfff3dc, glow: 0.93 }); };
+  [[WAYHUT, 1], [CABIN, -1]].forEach(q => { const B = q[0], cs = q[1], W2 = B.fw / 2, D2 = B.fd / 2, pool = (lx, lz, r) => { const c = B.at(lx, lz); P.push({ s: 'cyl', p: [c[0], 0.014, c[1]], r, h: 0.012, seg: 12, key: SNOW, tint: 0xfffaf0, glow: 0.93 }); };
       pool(-cs * (W2 + 1.5), 1.75, 1.4); pool(0, -(D2 + 1.5), 1.4); pool(B.door.lx + (B.door.lx < 0 ? 1 : -1) * (B.door.cw / 2 + 1.5), D2 + 1.4, 1.2); });
   /* THE WOODCUTTER'S YARD */
   at('firewood_stack', gx(5), gx(6) - 0.75, { face: 0 }); at('firewood_stack', gx(4) + 1.2, gx(8) + 0.55, { face: 0 });   // (THE MODEL PASS: the drawn log stacks are `firewood_stack`)
@@ -264,7 +263,7 @@ const fit = (B, id, cs) => { const a = ctx.sheet(), P = a.P, c = B.at(0, 0), w =
     for (const sx of [-0.55, 0.55]) for (const sz of [-0.22, 0.22]) P.push({ s: 'box', p: [r2(x + sx), 0, r2(z + sz)], size: [0.09, 0.74, 0.09], key: PLANK, tint: TIM, gain: 1.5 });
     P.push({ s: 'box', p: [r2(x), 0.66, r2(z)], size: [1.5, 0.09, 0.1], key: PLANK, tint: TIM, gain: 1.5 }, { s: 'box', p: [r2(x), 0.75, r2(z)], size: [1.9, 0.26, 0.26], key: LOG, tint: 0x9a7450, gain: 1.6 });
     at('psx_hand_saw_1', x + 0.2, z, { y: 1.02, face: 80, floor: true }); }
-  put('meshy_stump', 6, 5); put('meshy_stump', 4, 8); put('fallen_log', 8, 7, { face: 90 }); at('stump', gx(8.7), gx(6.4), { face: 40 }); at('rabbit', gx(8.4), gx(8.6), { face: 200 }); at('crow', gx(6.2), gx(5.4), { face: 100 });
+  put('meshy_stump', 6, 5); put('meshy_stump', 4, 8); put('fallen_log', 8, 7, { face: 90 }); at('stump', gx(8.7), gx(6.4), { face: 40 }); at('rabbit', gx(7.5), gx(8.8), { face: 200 }); props.filter(p => p.key === 'snow_heap' && Math.hypot(p.x - gc(8), p.z - gc(8)) < 2).forEach(p => { p.x = r2(p.x + 1.3); });   /* (12-25: both out of the hand cart) */ at('crow', gx(6.2), gx(5.4), { face: 100 });
   /* THE SLEIGH STOP: a covered wagon north of the hut, straw and a bucket for the horse, the sleigh's load, the hut's own stack */
   take(49, 3, 51, 4); at('covered_wagon', gx(50), gc(3), { face: 0 }); put('hay_rack', 52, 7, { face: 20 }); at('hay_bale', gc(52) + 0.2, gc(6) + 1.0, { face: 70 }); at('water_trough', gc(50), gc(7) - 1.1, { face: 0 });
   at('xmas_gift', gc(44) + 0.9, gc(6) + 0.2, { face: 20 }); at('xmas_gift_2', gc(44) + 0.5, gc(6) - 0.5, { face: 70 }); at('xmas_gift_4', gc(44) + 1.1, gc(6) - 0.4, { face: 130 }); at('meshy_burlap_sack', gc(44) + 0.4, gc(5) + 0.8, { face: 10 }); at('meshy_burlap_sack', gc(44) + 1.0, gc(5) + 0.4, { face: 250 });
