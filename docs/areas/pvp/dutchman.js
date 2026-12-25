@@ -37,7 +37,7 @@ const deckAt = s => (SEG.find(q => s < q[1]) || SEG[SEG.length - 1])[2];
 
 /* the timber of the decks below: planks light and dark, cladding, ribs, beams */
 const PL1 = 'urban:WoodFlooring1a', PL2 = 'urban:WoodFlooring1b', CLAD = 'urban:WoodCladding2a', RIB = 'urban:WoodGeneric2a', MASTW = 'urban:WoodGeneric1a', PANEL = 'urban:WoodBeams2a', GLASS = 'urban:GlassWindowTall1a';
-const DECK = 0xffc48c, DECK2 = 0xffd4a4, WALL = 0xffc094, DARKW = 0x9a6c4c, TRIM = 0xc88c5c, GILT = 0xe0a838, GHOST = 0x38e0b0;
+const DECK = 0xffc48c, DECK2 = 0xf2c89e, WALL = 0xffc094, DARKW = 0x9a6c4c, TRIM = 0xc88c5c, GILT = 0xe0a838, GHOST = 0x38e0b0;
 
 function whole(src, sb) {
     const F = [], P = [], props = [], x = s => r2(s * Q), c = (bx, by) => [r2((bx - 6) * Q), r2((by - 6) * Q)];
@@ -55,7 +55,7 @@ function whole(src, sb) {
     const strip = (s0, s1, a, b, y, key, tint, gain) => { const n = Math.max(1, Math.round((s1 - s0) * 2)); for (let i = 0; i < n; i++) { const u = s0 + (s1 - s0) * i / n, v = s0 + (s1 - s0) * (i + 1) / n;
         P.push({ s: 'poly', p: [0, r2(y + 0.012), 0], pts: [[x(u), x(a(u))], [x(v), x(a(v))], [x(v), x(b(v))], [x(u), x(b(u))]], h: 0.01, sides: false, key, tint, uv: 1.75, gain: gain || 1.3 }); } };
     const k = v => () => v, side = s => hb(s) - 0.02;
-    strip(-3.5, 3.5, k(-4.5), k(4.5), 0, PL2, DECK2, 1.7);
+    strip(-3.5, 3.5, k(-4.5), k(4.5), 0, PL2, DECK2, 1.3);
     [[-6.5, -3.5], [3.5, 6.5]].forEach(q => strip(q[0], q[1], s => -side(s), side, LV, PL1, DECK));
     [-1, 1].forEach(d => { [[-3.5, 3.5]].forEach(q => strip(q[0], q[1], s => d < 0 ? -side(s) : 4.5, s => d < 0 ? -4.5 : side(s), LV, PL1, DECK));
         strip(-1.5, 1.5, s => d < 0 ? -side(s) : 5.5, s => d < 0 ? -5.5 : side(s), 2 * LV, PL1, DECK); });
@@ -108,7 +108,7 @@ function whole(src, sb) {
     p('mh_barrel', -2.22, 0.78, 0, 0, { h: 1.3 }); p('mh_barrel', -1.8, 0.82, 0, 50, { h: 1.3 }); p('mh_barrel', -2.18, 1.24, 0, 90, { h: 1.3 }); p('mh_barrel', -1.78, 1.24, 0, 20, { h: 1.3 }); p('mh_sack', -1.62, 1.03, 0, 70, { h: 0.8 });
     F.push({ k: 'tree', x: x(2), z: x(-1), kind: 'capstan', r: 0.8, h: 1.1 });
     /* the great cabin's skylight, the anchor on the foredeck */
-    { const [s, t] = [-4, -3]; box(s, LV, t, 2.9, 0.7, 2.9, CLAD, WALL); box(s, LV + 0.7, t, 3.2, 0.14, 3.2, RIB, GILT); P.push({ s: 'roof', p: [x(s), LV + 0.84, x(t)], size: [2.9, 0.75, 2.9], form: 'gable', key: GLASS, keyEnd: CLAD, tint: 0xffc878, tintEnd: WALL, glow: 0.8, uv: 1.45 }); [-1, 0, 1].forEach(q => box(s + q * 0.4, LV + 0.84, t, 0.12, 0.8, 0.12, RIB, DARKW)); }
+    { const [s, t] = [-4, -3]; box(s, LV, t, 2.9, 0.7, 2.9, CLAD, WALL); box(s, LV + 0.7, t, 3.2, 0.14, 3.2, RIB, GILT); P.push({ s: 'roof', p: [x(s), LV + 0.84, x(t)], size: [2.9, 0.75, 2.9], form: 'gable', keyEnd: CLAD, tint: 0x9a5a20, tintEnd: WALL, glow: 0.45, uv: 1.45 }); [-1, 0, 1].forEach(q => box(s + q * 0.4, LV + 0.84, t, 0.12, 0.8, 0.12, RIB, DARKW)); }
     p('ship_anchor', 4, 3, LV, 25, { h: 2.6 }); p('rope_coils', 3.8, 3.28, LV, 0, { span: 1.4 });
     /* THE MASTS: the main and the fore on the board, the mizzen on the poop, the wheel before it (the hull draws them) */
     F.push({ k: 'tree', x: x(-3), z: 0, kind: 'mast', r: 0.95, h: 31 }, { k: 'tree', x: x(3), z: 0, kind: 'mast', r: 0.95, h: 29 }, { k: 'tree', x: x(-10), z: 0, kind: 'mast', r: 0.75, h: 24 }, { k: 'tree', x: x(-8), z: 0, kind: 'helm', r: 0.8, h: 1.9 });
