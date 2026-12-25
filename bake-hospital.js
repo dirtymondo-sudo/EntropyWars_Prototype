@@ -344,6 +344,7 @@ M.push('        ' + ID + ': {');
  "parti: 'Four hospital floors stacked on 8 x 8 squares over New Haven’s clinic: Emergency, Surgery, Wards, the Night Ward; the lift core on the west side is the only way between floors.',",
  "liftStops: " + J(STOPS) + ",   // THE LIFT (map.js): the panel's buttons, G first; a stop in this room is a hop with no loading",
 ].forEach(l => M.push('            ' + l));
+M.push('            floorsAt: ' + J({ y: LEVELS, x0: -14, z0: -14, x1: 14, z1: 14 }) + ',');   // THE FLOORS APART (three-renderer.js): only the walker's floor draws its furniture
 M.push('            terrain: {'); M.push("                res: 0.4375, floor: '" + LINO + "', cliff: '" + PLASTER + "', path: 'urban:TileGeneric1a',"); M.push("                noise: { amp: 0, scale: 6 }, outer: false,");
 M.push('                features: ['); rows.forEach(f => M.push('                    ' + J(f) + ',')); M.push('                ],'); M.push('            },');
 M.push('            doors: ['); R.doors.forEach(d => M.push('                ' + J(d) + ',')); M.push('            ],');

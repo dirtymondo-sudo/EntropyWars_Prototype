@@ -17007,4 +17007,6 @@ plus two Meshy pieces, `mri_scanner` (`Assets/world/props/meshy/hospital/`) and 
   the sign) + `room()` (floor, light) + `back()` (its back wall) + `d()` rows.
 - **WHAT BIT (any stacked room):** THE DOOR LANES are read in plan, so a door on Floor 1 took the furniture off the same spot on every floor over it (the boxing ring was gone, with no error). A row now says `lane: false` to be left alone; these three tools write it on every row that blocks, because they
   walk every floor themselves. A ground-floor piece near a tall wall also needs `floor: true`, or it is set down on the wall's top.
+- **THE FLOORS APART** (three-renderer.js `_hqFloorsOf`): a room row's `floorsAt` = { y: the levels, x0, z0, x1, z1 } puts each floor's furniture in its own prop chunk, drawn only while the camera or the walker is on that floor (all of them from outside). Cloud, WebGPU, one
+  view: Hospital 1,254 -> 236 draws, Tower 2,042 -> 1,004. Not for a room with an open well (the Mall). Off: `window.EW_HQ_NO_FLOORS_APART`. Graphics memory before -> after: Tower 0.44 -> 0.65 GB, Hospital 0.36 -> 0.52, Mall 0.46 -> 0.69.
 - **Tools' checks:** tower 43/43 stops, hospital 27/27, mall 45/45 and all six doors; find-softlocks 0 traps in the three; find-doors 0 shut doors.
