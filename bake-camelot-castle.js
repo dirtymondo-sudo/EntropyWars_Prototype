@@ -31,61 +31,12 @@ const PREV = (() => { const t = fs.readFileSync(path.join(REPO, 'data.js'), 'utf
     return { n: row('npcSpots'), l: row('lines') }; })();
 const say = (i, race, k) => { if (!OLDN[i]) return undefined; const n = OLDN[i].n.filter(n => n.race === race)[k || 0]; return n ? n.say : undefined; };
 const sayAt = n => { const m = PREV && PREV.n.find(p => p.race === n.race && Math.abs(p.x - n.x) < 0.02 && Math.abs(p.z - n.z) < 0.02 && (p.y || 0) === (n.y || 0)); return m ? m.say : undefined; };
+const KIT = require('./docs/areas/camelot/castle-kit.js')(CAT);
 const U = n => 'urban:' + n, GLS = U('GlassWindowTall1a'), SLATE = U('MetalRoofTiles1a'), WALL = 'castle_wall', PLK = 'wood_planks', WOOD = 'wood';
 
 /* ── THE KIT: one room on its squares ── */
-function mk(NU, NV, pre) {
-    const W = NU * C, Dd = NV * C, X = u => r2(-W / 2 + u * C), Z = v => r2(-Dd / 2 + v * C);
-    const R = { NU, NV, W, D: Dd, X, Z, F: [], P: [], props: [], doors: [], npc: [], inner: [], block: {}, free: {}, must: [] };
-    const sq = (u, v) => Math.floor(u) + ',' + Math.floor(v) + '@' + (R.lvl || 0); R.sq = sq;   // (a square is free or taken a FLOOR: R.lvl is the floor being built)
-    /* a wall on a square line. axis 'u' = it runs west-east on the line v = at; 'v' = north-south on the line u = at; from a to b (squares).
-       o: h (its height), y0 (its foot: an upper floor's wall hangs over the walker below), key / tint, glass, doors [[middle, leaf, double]]
-       (leaf 'none' = the bare doorway), gaps [[from, to]] (a plain opening, whole squares), draw: false (walked only), walk: false (drawn only) */
-    R.walls = [];
-    R.wall = (axis, at, a, b, o) => { o = o || {}; if (o.draw !== false) R.walls.push({ axis, at, a, b, y0: (o.base || 0) + (o.y0 || 0), h: o.h || 3.5, doors: (o.doors || []).map(d => d[0]), gaps: o.gaps || [] }); const h = o.h || 3.5, y0 = o.y0 || 0, base = o.base || 0;
-        const seg = (s0, s1) => { if (s1 - s0 < 0.02) return; const m = (s0 + s1) / 2, L = (s1 - s0) * C, px = axis === 'u' ? X(m) : X(at), pz = axis === 'u' ? Z(at) : Z(m);
-            if (o.draw !== false) { const p = { s: 'box', p: [px, r2(base + y0), pz], size: axis === 'u' ? [r2(L), h, T] : [T, h, r2(L)], uv: [3.5, 1.75] }; if (o.key) p.key = o.key; if (o.tint != null) p.tint = o.tint; if (o.glass) { p.kind = 'glass'; p.uv = 7; } R.P.push(p); }
-            if (o.walk !== false) { const e = Math.min(0.15, L / 2 - 0.01), row = Object.assign({ k: 'wall' }, axis === 'u' ? { x0: r2(X(s0) + e), z0: pz, x1: r2(X(s1) - e), z1: pz } : { x0: px, z0: r2(Z(s0) + e), x1: px, z1: r2(Z(s1) - e) }, { t: T, ghost: true, rail: false });
-                row.h = h; row.y = r2(base + y0 + h); if (y0 > 0) row.y0 = r2(base + y0); R.F.push(row); } };   // `y` = its top, `y0` = an upper floor wall's own foot (absolute: a stair under the line never lifts it)
-        const cuts = (o.doors || []).map(d => ({ a: d[0] - DW / 2 / C, b: d[0] + DW / 2 / C, d })).concat((o.gaps || []).map(g => ({ a: g[0], b: g[1] }))).sort((p, q) => p.a - q.a);
-        let cur = a;
-        cuts.forEach(c => { seg(cur, c.a); cur = c.b; if (!c.d) return;
-            const m = c.d[0], px = axis === 'u' ? X(m) : X(at), pz = axis === 'u' ? Z(at) : Z(m), yb = r2(base + y0), fr = o.frame != null ? o.frame : 0x3a3d42;
-            if (h > DH + 0.05) { const p = { s: 'box', p: [px, r2(yb + DH), pz], size: axis === 'u' ? [DW, r2(h - DH), T] : [T, r2(h - DH), DW], uv: [3.5, 1.75], under: true }; if (o.key) p.key = o.key; if (o.tint != null) p.tint = o.tint; if (o.glass) { p.kind = 'glass'; p.uv = 7; } R.P.push(p); }
-            [-1, 1].forEach(sd => R.P.push({ s: 'box', p: axis === 'u' ? [r2(px + sd * (DW / 2 + 0.06)), yb, pz] : [px, yb, r2(pz + sd * (DW / 2 + 0.06))], size: axis === 'u' ? [0.12, DH + 0.1, T + 0.08] : [T + 0.08, DH + 0.1, 0.12], tint: fr }));
-            R.P.push({ s: 'box', p: [px, r2(yb + DH), pz], size: axis === 'u' ? [DW + 0.24, 0.12, T + 0.08] : [T + 0.08, 0.12, DW + 0.24], tint: fr });
-            if (c.d[1] && c.d[1] !== 'none') { const r = { x: px, z: pz, rot: axis === 'u' ? 0 : 90, w: DW - 0.2, leaf: c.d[1] }; if (c.d[2]) r.double = true; if (yb > 0) r.y = yb; R.inner.push(r); }
-            /* the squares either side of a doorway stay clear of blockers */
-            if (axis === 'u') { R.must.push(sq(m, at - 0.5), sq(m, at + 0.5)); } else { R.must.push(sq(at - 0.5, m), sq(at + 0.5, m)); } });
-        seg(cur, b); };
-    /* a drawn slab (a ceiling, a roof of a low room): squares u0..u1 x v0..v1, its underside at y */
-    R.ceil = (u0, v0, u1, v1, y, key, tint) => { const p = { s: 'box', p: [X((u0 + u1) / 2), y, Z((v0 + v1) / 2)], size: [r2((u1 - u0) * C), 0.14, r2((v1 - v0) * C)], under: true, uv: 3.5 }; if (key) p.key = key; if (tint != null) p.tint = tint; R.P.push(p); };
-    /* an upper floor over walked ground: a slab the walker stands on (a bridge row), whole squares */
-    R.deck = (u0, v0, u1, v1, y, key) => { const ew = (u1 - u0) >= (v1 - v0);
-        R.F.push(ew ? { k: 'bridge', x0: X(u0), z0: Z((v0 + v1) / 2), x1: X(u1), z1: Z((v0 + v1) / 2), w: r2((v1 - v0) * C), y, key, rails: false, plain: true }
-                    : { k: 'bridge', x0: X((u0 + u1) / 2), z0: Z(v0), x1: X((u0 + u1) / 2), z1: Z(v1), w: r2((u1 - u0) * C), y, key, rails: false, plain: true }); };
-    /* a guard rail on an upper floor's edge: posts + two bars, and a low wall nobody on the floor walks through (the walker below passes under) */
-    R.guard = (axis, at, a, b, y, tint) => { const m = (a + b) / 2, L = (b - a) * C, px = axis === 'u' ? X(m) : X(at), pz = axis === 'u' ? Z(at) : Z(m), tn = tint != null ? tint : 0x4a4f56;
-        for (const yy of [0.55, 1.05]) R.P.push({ s: 'box', p: [px, r2(y + yy), pz], size: axis === 'u' ? [r2(L), 0.06, 0.06] : [0.06, 0.06, r2(L)], tint: tn });
-        for (let s = a; s <= b + 0.001; s += 0.5) R.P.push({ s: 'box', p: axis === 'u' ? [X(s), y, pz] : [px, y, Z(s)], size: [0.07, 1.08, 0.07], tint: tn });
-        R.F.push(Object.assign({ k: 'wall' }, axis === 'u' ? { x0: r2(X(a) + 0.15), z0: pz, x1: r2(X(b) - 0.15), z1: pz } : { x0: px, z0: r2(Z(a) + 0.15), x1: px, z1: r2(Z(b) - 0.15) }, { t: T, ghost: true, rail: false, y: r2(y + 1.1), y0: y })); };
-    /* a flight of stairs, whole squares wide: from the middle of edge (u0, v0) up to (u1, v1); the head runs 0.4 m into the floor it meets */
-    R.stair = (u0, v0, u1, v1, w, h0, h1, model) => { const dx = Math.sign(u1 - u0), dz = Math.sign(v1 - v0);
-        R.F.push({ k: 'ramp', x0: X(u0), z0: Z(v0), x1: r2(X(u1) + dx * 0.4), z1: r2(Z(v1) + dz * 0.4), w: r2(w * C), h0, h1, stairs: true, model: model || 'steel', edge: 0.15 });
-        for (let u = Math.min(u0, u1); u < Math.max(u0, u1) || u === u0 && u === u1; u++) { for (let v = Math.min(v0, v1); v < Math.max(v0, v1) || v === v0 && v === v1; v++) { R.block[sq(u, v)] = 'stair'; if (v0 === v1) break; } if (u0 === u1) break; } };
-    /* a model. `B` = it blocks: it stands on the middle of square (u, v) (whole numbers) or fills nu x nv squares from it; decor takes any spot */
-    R.B = (key, u, v, face, x) => { const nu = (x && x.nu) || 1, nv = (x && x.nv) || 1; for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) R.block[sq(u + i, v + j)] = key;
-        const o = Object.assign({ key, x: X(u + nu / 2), z: Z(v + nv / 2) }, face != null ? { face } : {}, x || {}); delete o.nu; delete o.nv; R.props.push(o); return o; };
-    /* (a catalogue WALL piece stands free at its spot: its `y` is its mount height on the wall beside it) */
-    R.dec = (key, u, v, face, x) => { const o = Object.assign({ key, x: X(u), z: Z(v) }, face != null ? { face } : {}, x || {}); if (CAT[key] && CAT[key].wall && o.y != null) { o.mount = o.y; delete o.y; } R.props.push(o); return o; };
-    /* a bulb under a ceiling at y (a real light: three-renderer.js HQ_PROP_LIGHT_MAX = 10 a room, so at most eight of these) */
-    R.bulb = (u, v, y) => R.props.push({ key: 'bare_bulb', x: X(u), z: Z(v), ceil: true, y });
-    R.who = (race, u, v, face, say) => { const n = { x: X(u), z: Z(v), face: face || 0, race }; if (say) n.say = say; R.npc.push(n); R.block[sq(u, v)] = R.block[sq(u, v)] || null; };
-    R.lamp = (u, v, y) => R.P.push({ s: 'box', p: [X(u), r2(y - 0.5), Z(v)], size: [0.04, 0.5, 0.04], tint: 0x2a2c30 }, { s: 'cyl', p: [X(u), r2(y - 0.72), Z(v)], r: 0.42, r2: 0.16, h: 0.22, seg: 10, tint: 0x2a2c30 }, { s: 'cyl', p: [X(u), r2(y - 0.78), Z(v)], r: 0.3, h: 0.06, seg: 10, tint: 0xfff4d8, glow: 1 });
-    R.sign = (words, u, v, y, w, h, ry, fg, bg, font) => R.P.push({ s: 'quad', p: [X(u), y, Z(v)], size: [w, h], ry: ry || 0, key: 'txt:' + words + '|' + (fg || '#f0f0f0') + '|' + (bg || '') + '|' + r2(w / h) + '||' + (font || 'stencil'), uv: 'fit', kind: bg ? 'wall' : 'over' });
-    R.box = (u, v, y, w, h, d, key, tint, x) => { const p = Object.assign({ s: 'box', p: [X(u), y, Z(v)], size: [w, h, d] }, x || {}); if (key) p.key = key; if (tint != null) p.tint = tint; R.P.push(p); return p; };
-    return R;
-}
+/* (2026-12-25) mk(), royalBanner(), sheet() and stoneRail() live in docs/areas/camelot/castle-kit.js: the castle, the kingdom and the Castle in the Sky build with the same pieces */
+const { mk, royalBanner } = KIT;
 const check = (name, R) => { require('./docs/interiors/candles.js').dress(R.props, CAT, {}); R.props.forEach(p => { if (!CAT[p.key]) throw new Error(name + ': not in the catalogue: ' + p.key); }); R.npc.forEach(n => { if (RACES.indexOf(n.race) < 0) throw new Error(name + ': not a unit: ' + n.race); });
     const bad = R.must.filter(k => R.block[k]).map(k => R.block[k] + ' @ ' + k);
     if (process.env.INS_DUMP) { console.log(name); for (let v = 0; v < R.NV; v++) { let l = ''; for (let u = 0; u < R.NU; u++) { const k = u + ',' + v; l += R.block[k] ? (R.must.indexOf(k) >= 0 ? '!' : 'X') : R.must.indexOf(k) >= 0 ? 'o' : '.'; } console.log(l); } }
@@ -97,17 +48,6 @@ const check = (name, R) => { require('./docs/interiors/candles.js').dress(R.prop
    brackets, a crimson cloth with a gold border, cut to a swallowtail at the foot; on it Arthur's arms: the gold crown over the sword in
    the stone (the blade point down in a grey stone). 11-23: the cloth is the kingdom flag's arms now (THE CLOTH below). → parts in a frame where the cloth hangs in the x plane and faces +z * nz.
    (cx, y0, cz) = the middle of its foot, w x h its size. */
-function royalBanner(cx, y0, cz, w, h, nz) {
-    const P = [], r = v => Math.round(v * 1000) / 1000, GO = 0xd8b050, IRON = 0x2a2c30, top = h;
-    /* the rod, its finials, the two brackets back to the wall */
-    P.push({ s: 'box', p: [cx, r(y0 + top), cz], size: [r(w + 0.5), 0.09, 0.09], tint: IRON }); for (const s of [-1, 1]) { P.push({ s: 'box', p: [r(cx + s * (w / 2 + 0.3)), r(y0 + top - 0.04), cz], size: [0.17, 0.17, 0.17], tint: GO }); P.push({ s: 'box', p: [r(cx + s * w * 0.3), r(y0 + top + 0.02), r(cz - nz * 0.14)], size: [0.06, 0.06, 0.3], tint: IRON }); }
-    /* THE CLOTH (2026-11-23, mondo: "camelot still has those red banners that dont match the flag"): ONE sheet with the kingdom's own arms,
-       his pick on the Zone Flags mock-up (the sword behind the shield, crests/cam_sword_shield.png): blue, a gold border, the red shield with the
-       gold chevron, the swallowtail cut out of the picture. The renderer hangs it from the rod and lets it sway (three-renderer.js
-       _hqArchFlagsOut, 'mark:banner:<flag>' = a data.js ZONE_FLAGS flag; THE ZONE FLAGS). */
-    P.push({ s: 'box', p: [cx, r(y0), r(cz + nz * 0.02)], size: [r(w), r(h), 0.03], key: 'mark:banner:camelot', tint: 0xffffff, ds: true });
-    return P;
-}
 
 /* ════ THE CASTLE (30 x 12) ════ */
 const NU = 30, NV = 12, LU = 0, L0 = 7, L1 = 14, L2 = 21, L3 = 28, LB = 35, SH = 6.7, E = 0.14;   // SH: a storey's wall under the next slab; E: half a metre in squares (the slabs' overlap)
@@ -479,11 +419,11 @@ guard('u', 1, 17, 20, LB, 'stone'); guard('u', 2, 17, 20, LB, 'stone'); guard('v
   /* the two blue roofs between the walk and the Spire (drawn; nobody walks them) and the rails that keep you off them */
   R.P.push({ s: 'roof', form: 'hip', p: [X(11.5), L, Z(6)], size: [28, 5.5, 10.5], ry: 90, key: SLATE, tint: BLUE }, { s: 'roof', form: 'hip', p: [X(18.5), L, Z(6)], size: [28, 5.5, 10.5], ry: 90, key: SLATE, tint: BLUE }, { s: 'roof', form: 'hip', p: [X(15), L, Z(9)], size: [14, 3, 7], key: SLATE, tint: BLUE });
   for (const q of [['v', 10, 2, 10], ['v', 20, 2, 10], ['u', 10, 10, 20], ['u', 2, 10, 14], ['u', 2, 16, 20], ['v', 14, 2, 4], ['v', 16, 2, 4]]) guard(q[0], q[1], q[2], q[3], L, 'stone');
-  /* THE SPIRE ROOM in the Spire's foot (the Spire stands on it): the orrery, eight lights, the door to the sky (shut: the sky castle waits) */
+  /* THE SPIRE ROOM in the Spire's foot (the Spire stands on it): the orrery, eight lights, the door to THE CASTLE IN THE SKY (open since 2026-12-25: the way out `sky`; its room = bake-camelot-sky.js) */
   W('u', 4, 13, 17, L, { h: 5, doors: [[15, LEAF]], tint: PALE }); W('u', 8, 13, 17, L, { h: 5, tint: PALE }); W('v', 13, 4, 8, L, { h: 5, tint: PALE }); W('v', 17, 4, 8, L, { h: 5, tint: PALE });
   R.ceil(13, 4, 17, 8, L + 5, WOOD, 0x5a3c26);
   R.P.push({ s: 'cyl', p: [X(15), L + 5, Z(6)], r: 5.5, h: 17, seg: 18, key: WALL, tint: PALE }, { s: 'cyl', p: [X(15), L + 20.2, Z(6)], r: 6.0, h: 1.8, seg: 18, key: WALL, tint: STONE }, { s: 'cyl', p: [X(15), L + 21.75, Z(6)], r: 6.5, h: 0.25, seg: 18, key: WOOD, tint: 0x4a3626 }, { s: 'cyl', p: [X(15), L + 22, Z(6)], r: 6.5, h: 20, r2: 0, seg: 18, key: SLATE, tint: BLUE }, { s: 'cyl', p: [X(15), L + 42, Z(6)], r: 0.09, h: 4.2, seg: 6, tint: 0x403830 }, { s: 'box', p: [X(15) + 1.25, L + 44.6, Z(6)], size: [2.5, 1.4, 0.06], tint: RED, ds: true });
-  B('astronomical_clock', 15, 6, 0, L); dec('brass_telescope', 13.6, 7.4, 225, L); dec('star_chart', 13.25, 6, 90, L, { y: 2.2 }); dec('giant_hourglass', 16.4, 7.4, 0, L); dec('wall_torch', 16.75, 5, 270, L, { y: 2.2 });
+  B('astronomical_clock', 16, 5, 270, L); dec('brass_telescope', 13.6, 7.4, 225, L); dec('star_chart', 13.25, 6, 90, L, { y: 2.2 }); dec('giant_hourglass', 16.4, 7.4, 0, L); dec('wall_torch', 16.75, 7, 270, L, { y: 2.2 });
   R.P.push({ s: 'box', p: [X(15), L, r2(Z(8) - 0.2)], size: [1.9, 3.2, 0.12], key: PLK, tint: 0x3a4a7a }, { s: 'box', p: [X(15), L + 3.2, r2(Z(8) - 0.2)], size: [2.3, 0.25, 0.2], key: WALL, tint: GOLD }, { s: 'box', p: [X(15), L + 1.4, r2(Z(8) - 0.28)], size: [0.5, 0.5, 0.04], tint: GOLD, glow: 0.6 });
   /* the four corner towers' heads (drawn from the walk up: the shaft, the gallery, the cone, the flag); each weighs a short wall */
   for (const q of [[8, 0], [22, 0], [8, 12], [22, 12]]) { const x = X(q[0]), z = Z(q[1]); R.P.push({ s: 'cyl', p: [x, L, z], r: 3.4, h: 6, seg: 16, key: WALL, tint: PALE }, { s: 'cyl', p: [x, L + 4.4, z], r: 3.9, h: 1.6, seg: 16, key: WALL, tint: STONE }, { s: 'cyl', p: [x, L + 5.75, z], r: 4.4, h: 0.25, seg: 16, key: WOOD, tint: 0x4a3626 }, { s: 'cyl', p: [x, L + 6, z], r: 4.4, h: 12, r2: 0, seg: 16, key: SLATE, tint: BLUE }, { s: 'cyl', p: [x, L + 18, z], r: 0.09, h: 4, seg: 6, tint: 0x403830 }, { s: 'box', p: [x + 1.25, L + 20.4, z], size: [2.5, 1.4, 0.06], tint: RED, ds: true });
@@ -500,6 +440,10 @@ R.doors.push(
       desc: 'The kitchen door. It is the door everything in the castle actually comes in by.' },
     { id: 'guard', wall: 'free', x: X(23.5), z: r2(Z(10) - 0.5), face: 0, leaf: LEAF, label: 'CAME A LOT KINGDOM', sub: 'THE GUARD DOOR · OUT TO THE UPPER COURT', action: { room: 'site_prebuilt_camelot_kingdom', at: 'guard' },
       desc: 'The guard room’s own door onto the court. The Knights use it so that nobody sees how late they are.' },
+    { id: 'sky', wall: 'free', x: X(15), z: r2(Z(8) - 0.45), y: LB, onDeck: true, face: 0, leaf: LEAF, label: 'THE CASTLE IN THE SKY', sub: 'THE SPIRE ROOM · UP THROUGH THE CLOUD', action: { room: 'site_prebuilt_camelot_sky', at: 'keep' },
+      desc: 'A blue door on the wrong side of the Spire: past it there should only be air. There is air, and then there is a castle.' },
+    { id: 'flue', wall: 'free', x: X(10.75), z: r2(Z(12) - 0.45), y: L2, onDeck: true, face: 0, secret: true, leaf: null, label: 'A DRAUGHT', sub: 'THE CHIMNEY · THE RUNGS UP THROUGH THE CLOUD', action: { room: 'site_prebuilt_camelot_sky', at: 'chimney' },
+      desc: 'A flue in a room with no fire. There are rungs in it, and the light at the top is the wrong colour for the weather.', draft: true },
     { id: 'postern', wall: 'free', x: X(9.5), z: r2(Z(12) - 0.5), face: 0, leaf: LEAF, label: 'CAME A LOT KINGDOM', sub: 'THE SALLY PORT · OUT AT THE HILL’S FOOT', action: { room: 'site_prebuilt_camelot_kingdom', at: 'postern' },
       desc: 'A low door at the end of the passage. It lets out in the foot of the castle hill, beside the Grand Stair, which the besiegers should have found suspicious.' });
 R.lvl = L0; R.must.push(R.sq(15, 11), R.sq(14, 11), R.sq(6, 9), R.sq(23, 9)); R.lvl = LU; R.must.push(R.sq(9, 11), R.sq(9, 10));
