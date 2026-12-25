@@ -25,6 +25,7 @@ module.exports = {
         if (ctx.free(46, 30)) { const g = ctx.h(46, 30); ctx.solid(46, 30, 46, 30, 5.5);
             ctx.look('gibbet', 46.5, 30.5, 0, a => { a.box(0, 0, 0, 0.35, 5.6, 0.35, TX.wood, TIMBER); a.box(0, 5.25, -1.75, 0.3, 0.3, 4.2, TX.wood, TIMBER); a.box(0, 3.9, -0.9, 0.2, 0.2, 2.1, TX.wood, TIMBER, { rx: 45 }); a.box(0, 4.6, -3.5, 0.06, 0.7, 0.06, TX.dark, 0x2a2420); });
             ctx.at('hb_hanging_cage', 46.5, 29.5, { y: r2(g + 2.3), noBlock: true }); D('skull_pile', 46, 29); D('skull', 45, 30); }
+        ctx.fence(48, 52, 36, 'n'); ctx.fence(55, 58, 36, 'n');   // the Shelf's edges (12-24, in place of the stone kerb)
         P('gallows', 43, 27, { face: 90 }); P('cave_torch', 43, 31); P('cave_torch', 46, 26);
         /* ── up the stair: torches and warnings ── */
         [[42, 32], [47, 34], [39, 35], [43, 38], [37, 41], [43, 43], [47, 44], [48, 41]].forEach(([x, y]) => P('cave_torch', x, y));
