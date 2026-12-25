@@ -44,7 +44,8 @@ module.exports = {
         gen: { flatFoot: { fae_bloom_tree: [2.6, 'tree_52'], fl_jungle_tree: [1.7, 'palm'] }, kind: 'plan', look: 'trees', seed: 31, rim: 0, forceGrow: 0, treeGap: 2.6, treeIn: 0.9, spacing: 3.5, depth: 24.5, maxTrees: 3200, treeH: [6, 11],   /* (mondo 11-20: "let's see the inner sun": a lower jungle, the Sun seen over it from the terraces) */
                kinds: ['fl_jungle_tree', 'palm', 'fl_jungle_tree', 'tree_52', 'fae_bloom_tree', 'palm'],
                /* THE SUN'S CLEARING: the three plots round the Inner Sun (5,0 to 5,2) grow only low palms, so the Sun stands over them in sight */
-               zones: [{ x0: 108, z0: -7, x1: 123, z1: 0, none: true },   // the South Shaft's door: no palm leans over its sign
+               zones: [...PITS.filter(p => p[2] === 'nest').map(p => ({ x0: (p[0] - 35.5) * 3.5 - 8.75, z0: (p[1] - 23.5) * 3.5 - 8.75, x1: (p[0] - 35.5) * 3.5 + 8.75, z1: (p[1] - 23.5) * 3.5 + 8.75, kinds: ['palm'], treeH: [5, 9] })),   // round a nest pit: palms only (a giant flower's mound stood on the nest)
+                       { x0: 108, z0: -7, x1: 123, z1: 0, none: true },   // the South Shaft's door: no palm leans over its sign
                        { x0: 77, z0: -84, x1: 126, z1: 42, kinds: ['palm'], treeH: [3.5, 6] }] },
         plotNames: { '3,0': 'The Landing', '0,0': 'The Crystal Forest', '1,2': 'The Mushroom Shelf', '3,2': 'The Giant\'s Seat', '5,3': 'The Nesting Ground', '5,0': 'The Shore', '5,1': 'The Inner Sun',
             '4,1': 'The Great Fall', '3,1': 'The High Terrace', '2,0': 'The Upper Terrace', '1,0': 'The Fern Walk', '0,1': 'The Spring Steps', '1,1': 'The Old Trees', '2,1': 'The Vine Walk',
@@ -90,7 +91,7 @@ module.exports = {
         const hug = (key, x, y, o, n) => { if (!ctx.open(x, y)) return; const sd = ctx.rockSides(x, y), s = sd[(n || 0) % Math.max(1, sd.length)], off = (o && o.in) || 1.15, j = (rnd() - 0.5) * 1.4, d = { n: [j, -off], s: [j, off], w: [-off, j], e: [off, j] }[s] || [off * 0.8, j], q = Object.assign({ x: r2(ctx.gcx(x) + d[0]), z: r2(ctx.gcz(y) + d[1]) }, o || {}); delete q.in;
             if (key === 'fallen_log') q.face = (s === 'w' || s === 'e') ? 90 : 0; ctx.dec(key, x, y, q); };
         const at = (key, x, y, dx, dz, face, o) => { if (ctx.open(x, y)) ctx.dec(key, x, y, Object.assign({ x: r2(ctx.gcx(x) + dx), z: r2(ctx.gcz(y) + dz), face }, o || {})); };
-        const eggs = (x, y, face) => PUT('bug_egg_pile', x, y, { span: 2.8, face });   // a nest: real eggs on their mound (it was straw bales)
+        const eggs = (x, y, face) => PUT('dino_nest', x, y, { face: face % 360 });   // a nest: speckled eggs in a ring of branches, its own model (it was the Bug Colony's egg pile)
         /* ── THE INNER SUN: a column of rock, and the sun over it (the old Hollow Earth's own, on the plan's landmark square) ── */
         { const [x, y] = SUN, b = ctx.h(x, y); ctx.taken.add(x + ',' + y);
           ctx.feat({ k: 'arch', id: 'ug:hollow:sun', x: ctx.gcx(x), z: ctx.gcz(y), rot: 0, base: b, parts: [
@@ -133,7 +134,7 @@ module.exports = {
         PITS.forEach(([px, py, what]) => { const sq = ctx.squares(px - 1, py - 1, px + 1, py + 1).filter(([x, y]) => ctx.lv(x, y) === ctx.lv(px, py) && !(x === px && y === py)), at = i => sq[i % Math.max(1, sq.length)] || [px, py];
             const h = (key, i, o) => hug(key, ...at(i), o, i);
             if (what === 'fossil') { const f = 20 + (px * 7) % 140; ctx.dec('hb_giant_rib', ...at(0), { h: 2.4, face: f }); ctx.dec('hb_giant_rib', ...at(2), { h: 1.9, face: f }); h('cattle_skull', 1); h('psx_fish_skeleton_mp_1', 2); h('psxg_rock_2', 4, { h: 0.9 }); }   // (no `femur`: half a million triangles each)
-            if (what === 'nest') { eggs(...at(0), px * 40); h('moss_clump', 2); h('fae_toadstool', 3); h('fae_toadstool', 5); }
+            if (what === 'nest') { eggs(...at(0), px * 40); if (sq.length > 1) { const o = i => 1 + i % (sq.length - 1); h('moss_clump', o(1)); h('fae_toadstool', o(0)); h('fae_toadstool', o(3)); } }   // (never on the nest's own square: a toadstool stood in the eggs)
             if (what === 'crystal') { h('meshy_crystal_shards', 0, { h: 1.8, in: 0.9 }); h('crystal_cluster', 1); h('woods_glowcap', 2); }
             if (what === 'camp') { const [x, y] = at(0), g = (key, dx, dz, face, o) => ctx.dec(key, x, y, Object.assign({ x: r2(ctx.gcx(x) + dx), z: r2(ctx.gcz(y) + dz), face }, o || {})); g('sleeping_bag', 0, -0.6, 0); g('ship_lantern', 1.3, -0.9, 0, { noLight: true }); g('psx_flashlight_1', 1.2, -0.2, 70); g('paper_sheet', 0.5, 0.5, 25, { y: r2(ctx.h(x, y) + 0.02) }); g('backpack', -1.3, -0.4, 60); }   // one camp: the bedroll, the lamp and the pages at its head
             if (what === 'cleft') { h('woods_glowcap', 0); h('fae_toadstool', 1); h('mushroom2', 2); h('woods_glowcap', 4); }

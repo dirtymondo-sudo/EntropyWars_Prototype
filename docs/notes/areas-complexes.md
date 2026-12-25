@@ -17136,6 +17136,11 @@ mondo 12-24: "even [Disaster City] could use some polish with the specific place
 - **Stonehenge** (`S.js` PASS 6): one chalk path with one unbroken ley strip from the Stone Path into the ring (the fallen stone on it lies beside it); Room 56's battle crystal left the spawn; signs and ropes beside the path; the Slaughter Stone is a real rock along the Avenue; the barrow's forecourt mirrored; the camp set round its fire.
 - Checks: soft locks 0 in both, collision audit clean, draw calls the same within 1 to 3 %, triangles 0 to 12 % fewer.
 - NOT DONE, waits mondo's OK: real lying sarsens and lintels (the fallen ones are plain blocks), a flat altar stone, a dinosaur nest of its own.
+- **THE FALLEN STONES + THE NEST (12-25, mondo picked "Both" on the card):** three Meshy models, `Assets/world/props/meshy/henge_hollow/` (originals, concepts, `gen.py`, `egg_speckles.py` in project
+  files `polish-hollow-henge/models/`). `henge_sarsen_fallen` (snapped in two, 5 m, length along x) lies along the ring's spoke on each fallen square; `henge_lintel_fallen` (4.6 m) replaces the five
+  drawn boxes of `look('henge:fallen')`; `dino_nest` (3.4 m) replaces `bug_egg_pile` at the six Hollow Earth nests. The eggs' speckles are painted by code: Meshy's own were too faint in the game's light.
+  Round each nest pit `gen.zones` grows palms only, because a `fae_bloom_tree`'s mound stood on a nest.
+
 ## HYPERBOLEA, THE REBUILD (2026-12-25, thread "Rebuild Hyperbolea's visuals"; mondo picked "Build it all" on the plan; area brief item 17)
 **What changed.** The rounded pebble banks are real cliffs: red sandstone layers on the steppe and round the city, pale ones round the giant, black basalt columns on the Skull Crag, mossy banks in the jungle. The Overlook's stone kerb is a bone
 fence you see through, so the city, the skull, the tower and the volcano are seen from it. Red desert round the room on the world map, not green forest. Sandstone city walls, round gate towers with bronze domes. New: two broken bronze
