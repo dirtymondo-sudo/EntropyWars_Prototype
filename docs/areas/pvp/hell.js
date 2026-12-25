@@ -10,7 +10,7 @@ const HELL = require('../afterlife/districts/hell-room.js'), { pack } = require(
 const M = Object.assign({}, HELL.M, { floor: ['hz_brick_12', 0xffd8b8, { gain: 1.5, uv: 3.5 }], floor2: ['obsidian', 0xffffff, { gain: 1.6, uv: 3.5, glow: 0.12 }] });
 
 /* THE BOARD'S SOLID SQUARES (the lava, the banks and the dais are round: their squares follow from the radii below). S = a split stone, F = a fire pit, G = a gibbet */
-const SOLID = [[3, 9, 'S'], [1, 5, 'F'], [7, 11, 'F'], [1, 8, 'G'], [4, 11, 'S']], TALL = { S: 6, F: 1.5, G: 7 };
+const SOLID = [[3, 9, 'S'], [1, 5, 'F'], [7, 11, 'F'], [1, 8, 'G'], [4, 11, 'S']], TALL = { S: 6, F: 2.5, G: 7 };
 
 function whole(src) {
     const C = 3.5, L = 1.75, N = 13, W = 49, HX = W * C / 2, r2 = v => { const q = Math.round(v * 100) / 100; return Object.is(q, -0) ? 0 : q; }, D2R = Math.PI / 180, K = Math.SQRT1_2;
@@ -33,9 +33,9 @@ function whole(src) {
         const A1 = 22.4, A2 = 10, rin = RL + 0.45;
         F.push({ k: 'spiral', x: r2(lx), z: r2(lz), r0: rin, r1: LV1, a0: hd - A1, a1: hd + A1, h0: L, h1: L, edge: 0.05 }, { k: 'spiral', x: r2(lx), z: r2(lz), r0: rin, r1: LV2, a0: hd - A2, a1: hd + A2, h0: 2 * L, h1: 2 * L, edge: 0.05 });
         /* the two steps of the bank: brick faces, a bone lip, the bone floor */
-        [[A1, LV1, 0, L, 'brick'], [A2, LV2, L, 2 * L, 'block']].forEach(([a, r, y0, y1, m]) => { const d = 1.1 / LV1 / D2R; ring(lx, lz, rin - 0.35, r + 0.85, th - a - d, th + a + d, m, y0, y1 - y0 + 0.02, { cap: false }); ring(lx, lz, r + 0.2, r + 0.97, th - a - d, th + a + d, 'bone', y1 - 0.26, 0.31); ring(lx, lz, rin - 0.45, rin + 0.2, th - a - d, th + a + d, 'bone', y1 - 0.26, 0.31);
+        [[A1, LV1, 0, L, 'brick'], [A2, LV2, L, 2 * L, 'block']].forEach(([a, r, y0, y1, m]) => { const d = 1.7 / LV1 / D2R; ring(lx, lz, rin - 0.35, r + 0.85, th - a - d, th + a + d, m, y0, y1 - y0 + 0.02, { cap: false }); ring(lx, lz, r + 0.2, r + 0.97, th - a - d, th + a + d, 'bone', y1 - 0.26, 0.31); ring(lx, lz, rin - 0.45, rin + 0.2, th - a - d, th + a + d, 'bone', y1 - 0.26, 0.31);
             ring(lx, lz, rin, r + 0.4, th - a - d, th + a + d, 'floor', y1 - 0.06, 0.1);
-            [-1, 1].forEach(e => ring(lx, lz, rin - 0.3, r + 0.85, th + e * (a + d) - 1.3, th + e * (a + d) + 1.3, m, y0, y1 - y0 + 0.06)); });
+            [-1, 1].forEach(e => ring(lx, lz, rin - 0.3, r + 0.85, th + e * (a + d) - 2, th + e * (a + d) + 1.3, m, y0, y1 - y0 + 0.06)); });
         /* the lake's quay, clear of the bank */
         ring(lx, lz, RL - 0.25, RL + 1, th + 23.5, th + 104, 'block', -0.8, 0.98); ring(lx, lz, RL - 0.25, RL + 1, th - 104, th - 23.5, 'block', -0.8, 0.98);
         /* the ring of lava round the dais, open to the two banks' sides */
@@ -112,7 +112,7 @@ function whole(src) {
     /* ══ ON THE BOARD ══ */
     SOLID.concat(SOLID.filter(q => q[0] !== 6 || q[1] !== 6).map(q => [12 - q[0], 12 - q[1], q[2], 1])).forEach(([bx, by, c, tw]) => { const [x, z] = sq(bx, by), k = tw ? -1 : 1;
         if (c === 'S') { cyl(x, 0, z, 1.6, 0.5, 'block', { seg: 9 }); cyl(x, 0.5, z, 1.35, 5, 'black', { r2: 0.85, seg: 5, cap: false }); cyl(x, 5.5, z, 0.85, 1.7, 'black', { r2: 0.05, seg: 5 }); for (let i = 0; i < 5; i++) { const a = (i + 0.5) / 5 * 2 * Math.PI; quad(x + Math.cos(a) * 1.16, 1, z + Math.sin(a) * 1.16, 0.24, 3.6, 'lava', { ry: r2(a / D2R - 90) }); } lamp(x, 2, z, 0xff6a20, 1.1, 9); }
-        else if (c === 'F') { cyl(x, 0, z, 1.65, 1.15, 'block', { r2: 1.45, seg: 10 }); cyl(x, 1.1, z, 1.3, 0.12, 'lava', { seg: 10 }); dec('hearth_fire', x, 1.15, z, { w: 1.3, h: 2.6 }); }
+        else if (c === 'F') { cyl(x, 0, z, 1.7, 2.3, 'block', { r2: 1.55, seg: 10 }); cyl(x, 2.25, z, 1.35, 0.12, 'lava', { seg: 10 }); dec('hearth_fire', x, 2.3, z, { w: 1.3, h: 2.6 }); }
         else { cyl(x, 0, z, 1.6, 0.6, 'block', { seg: 9 }); box(x, 0.6, z, 0.45, 6.6, 0.45, 'wood', { ry: 45 }); const [ax, az] = XZ(0, 1).map(v => v * k); box(x + ax * 1.1, 6.6, z + az * 1.1, 0.4, 0.4, 4.4, 'wood', { ry: 45, under: true }); box(x + ax * 2.6, 5.5, z + az * 2.6, 0.09, 1.2, 0.09, 'rust'); dec('hb_hanging_cage', x + ax * 2.6, 3.1, z + az * 2.6, {}); } });
 
     /* ══ ROUND THE BOARD: on the floor, on the terraces ══ */
