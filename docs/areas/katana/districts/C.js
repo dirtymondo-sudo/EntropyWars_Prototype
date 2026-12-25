@@ -28,7 +28,8 @@ module.exports = {
             /* tiers() draws storey 0 as nothing (h0 0) + its roof at y 0: lift the whole stack onto the first storey's wall head */
             sub.P.forEach(q => { q.p = [q.p[0], r2(q.p[1] + 4.2), q.p[2]]; a.P.push(q); }); });
         bld('templehall', [29, 37, 35, 39, 'S'], 4.8, { leafDouble: true }, { wallTint: 0xe8dcc0, roof: { top: 'gable', over: 1.6 } });
-        bld('monks', [29, 40, 31, 42, 'S'], 3.0, {}, { roof: { top: 'hip', over: 0.8 } });
+        /* (12-25, mondo's OK: the monks' house stood before the pagoda and on the bell's square; it stands in the High Town now) */
+        bld('monks', [16, 45, 18, 47, 'N'], 3.0, {}, { roof: { top: 'hip', over: 0.8 } });
         /* ── THE HIGH TOWN (6) ── */
         bld('theatre', [13, 40, 19, 44, 'N'], 5.4, { leafDouble: true }, { storeys: 2, roof: { top: 'gable', over: 1.5 } });
         bld('teahouse', [19, 45, 23, 47, 'N'], 3.2, {}, { roof: { top: 'gable' } });

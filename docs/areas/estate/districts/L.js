@@ -184,8 +184,8 @@ module.exports = {
     },
     water(ctx) { const { W, gx, gc, r2, feat, props, taken, sheet, WD2 } = ctx;
         feat({ k: 'pool', x: gx(LAKE.x), z: gx(LAKE.z), r: LAKE.r, rz: LAKE.rz, y: -0.3, depth: 1.0, key: 'water', bank: 2.4 });
-        feat({ k: 'deck', x0: gx(36), z0: gx(18), x1: gx(49), z1: gx(18), w: 7, y: 0.3 });                                                          // THE DOCK
-        feat({ k: 'deck', x0: gx(49), z0: gx(16), x1: gx(49), z1: gx(20), w: 7, y: 0.3 });                                                          // its head, across the end
+        feat({ k: 'deck', x0: gx(36), z0: gx(18), x1: gx(48), z1: gx(18), w: 7, y: 0.3 });                                                          // THE DOCK
+        feat({ k: 'deck', x0: gx(49), z0: gx(16), x1: gx(49), z1: gx(20), w: 7, y: 0.3, rails: false });                                                          // its head, across the end (12-25: no hand rails on it, they crossed the way in from the dock)
         feat({ k: 'deck', x0: r2(gx(67) - 0.9), z0: gc(7), x1: gx(58), z1: gc(7), w: 3.5, y: 0.3 });                                                          // the Boathouse's slip, out over the water
         feat({ k: 'deck', x0: gx(71), z0: gc(17), x1: gx(65), z1: gc(17), w: 3.5, y: 0.3 });                                                        // the east bank's jetty
         feat({ k: 'pool', x: gx(63.5), z: gx(27), r: 9, rz: 7.5, y: -0.25, depth: 0.6, key: 'water', bank: 1.6 }); feat({ k: 'pool', x: gx(68.5), z: gx(32.5), r: 7.5, y: -0.25, depth: 0.6, key: 'water', bank: 1.4 });

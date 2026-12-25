@@ -190,6 +190,7 @@ mondo 12-25, on the Hospital's green door plates: "really not a fan of these gne
 - The Mall's DEPARTMENT STORE reads BLOOMINGDOOM'S inside (the approved name; the outside in districts/B.js still says DEPARTMENT STORE).
 - The probe's font cache keyed all three Google sheets as one file, so new faces showed as the fallback in cloud pictures; fixed in playtest_city.js.
 - A sign on a side wall: the tools wrote 90 for "faces +x", the renderer turns the other way, so every such sign looked into its wall and was never seen; `dress()` turns them.
+- The ski mountain and the North Pole village: one row a sign in `docs/areas/mountains/signs.js` (areas-complexes.md "THE MOUNTAIN SIGNS").
 - The rest of the game's signs: the thread "Give every sign its own look" builds on this.
 
 ## Still open with mondo
