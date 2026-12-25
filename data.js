@@ -37960,10 +37960,7 @@ const DOOR_HQ = {
           b: { site: 'prebuilt_hollow_earth', part: 'ug_long', wall: 'free', x: -48.4, z: 1.75, y: 8.75, face: 90, passage: { len: 3, deep: -0.5 }, sub: 'THE DUG WAY WEST · THE ANT NEST' },
           why: 'the ants dug east until they broke into somebody else\'s tunnel, and then they put a guard on it', note: 'it smells of mushrooms', draft: true },
         /* HYPERBOLEA-LINKS-BEGIN (bake-hyperbolea.js writes these rows) */
-        { id: 'colosseum_pit', route: 'seams', leaf: 'leaf_cell', secret: true,   // HYPERBOLEA (2026-11-30, mondo's yes on the plan doc): the hidden way, a DRAUGHT at both ends (on the surface since 11-30: a tunnel, not a shaft)
-          a: { site: 'prebuilt_vatican', part: 'plots', wall: 'free', x: 8.75, z: -36.75, face: 0, sub: 'THE BEAST TUNNEL · UNDER THE GATE OF DEATH' },
-          b: { site: 'prebuilt_hollow_earth', part: 'ug_hyperbolea', wall: 'free', x: 1.75, z: 76.4, face: 0, sub: 'THE BEAST TUNNEL · TO THE COLOSSEUM' },
-          why: 'the Colosseum\'s beasts were never shipped in; the cages by the Gate of Death stand over a tunnel, and what comes along it was caught in a land the empire does not put on maps', note: 'it smells of animals', draft: true },
+        /* CUT 2026-12-25 (mondo: "can we also get rid of the door leading from the coliseum to the pit, it doesnt really make sense to me"): link `colosseum_pit`, the hidden way between the Colosseum's plaza and the Pit's Beast Cages. */
         /* HYPERBOLEA-LINKS-END */
         /* THE SOUTH HOLE (2026-12-01, the connected underground, layout A, mondo's OK 12-01): the way down is no longer a draught behind the station's
            east berm. Its Antarctica end is THE LIFT CAGE on the pit's north lip (bake-antarctica.js checks this row); its other end is THE SOUTH SHAFT's
