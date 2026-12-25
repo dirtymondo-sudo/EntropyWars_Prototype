@@ -577,6 +577,9 @@ STAND.forEach(S => {
         run(lost[0], lost[1], best[0], lost[1], 1); run(best[0], lost[1], best[0], best[1], 1); tied++; if (pass === 79) throw new Error(S.id + ': could not tie every pocket'); }
     { const cold = R.order.filter(e => { for (let ly = 0; ly < N; ly++) for (let lx = 0; lx < N; lx++) if (seen[(e.row * N + ly) * Wn + e.col * N + lx]) return false; return true; }).map(e => e.name); if (cold.length) throw new Error(S.id + ': plots not reached: ' + cold.join(', ')); }
     if (process.env.WOODS_DUMP) console.log('\n' + S.id + '\n' + c2.map((r, cy) => r.map((ch, cx) => !R.plotOfSq(cx, cy) ? '.' : stood.has(cx + ':' + cy) && ch !== 't' ? 'o' : openR(cx, cy) && !seen[cy * Wn + cx] ? '!' : ch === 't' ? ' ' : ch).join('')).join('\n'));
+    /* 6b. THE PLACEMENT PASS (2026-12-25): what stands where, corrected by hand in the room's own frame (docs/areas/woods/districts/placement.js). Last, so no dice before it moves */
+    const gndP = R.levels(LEVEL), PLACED = require('./docs/areas/woods/districts/placement.js')(S.part, R, { cell: c2, W: Wn, D: Dn, gx: R.gx, gz: R.gz, cat: CAT, h: (x, z) => { const [cx, cy] = sqOf(x, z); return DES && DES.openD(cx, cy) ? DES.LV[cy][cx] * LEVEL : gndP(x, z); } });
+    if (PLACED.log) console.log('placement: ' + PLACED.log);
     if (process.env.WOODS_JSON) fs.writeFileSync(path.join(process.env.WOODS_JSON, S.part + '.json'), JSON.stringify({ id: S.id, W: Wn, D: Dn, HX: R.HX, HZ: R.HZ, cell: c2.map(r => r.join('')), props: R.props, features: R.features, npc: R.npc, doors: doorsOut, order: R.order.map(e => ({ id: e.id, name: e.name, col: e.col, row: e.row, level: e.level, district: e.district })) }));   // a room as it stands, for a plan's own checks (docs/plans/world-polish/thread6)
     /* 7. the forest's own trees leave a square a path was laid over (THE CUT's rule) */
     const feats = R.features.filter(f => { if (!f.mass) return true; const [x, y] = sqOf(f.x, f.z); for (const [dx, dy] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) if (openR(x + dx, y + dy)) return false; return true; });
@@ -613,7 +616,7 @@ STAND.forEach(S => {
         for (let cy = 0; cy < Dn; cy++) for (let cx = 0; cx < Wn; cx++) { if (c2[cy][cx] !== 't') continue; let h = Math.imul(cx * 73856093 ^ cy * 19349663, 2654435761) >>> 0; h ^= h >>> 15; if ((h % 100) < 34) paint2[cy * Wn + cx] = 3; }
         feats.push({ k: 'scatter', key: 'fallen_log', n: 46, seed: 71, r0: 1.9 }, { k: 'scatter', key: 'stump', n: 60, seed: 72 }, { k: 'scatter', key: 'psxg_dead_bush_1', n: 90, seed: 73 }, { k: 'scatter', key: 'dead_snag', n: 26, seed: 74, r0: 1.9 }); }
     const spM = { x: R.gx(spSq[0]), z: R.gcz(spSq[1]) };
-    ROOMS_OUT.push({ keep: DES ? DES.keep : null, S, R, feats: spaces.concat(feats.map(strip)), doors: doorsOut, ways, slope: slope2, PAL: PAL2, paint: paint2, zonesT, zonesA, spM,
+    ROOMS_OUT.push({ keep: DES ? DES.keep : PLACED.keep, S, R, feats: spaces.concat(feats.map(strip)), doors: doorsOut, ways, slope: slope2, PAL: PAL2, paint: paint2, zonesT, zonesA, spM,
         count: { plots: S.list.length, box: R.cols + 'x' + R.rows, legsBack: reverted, legsKept: kept, legsNew: laid, tied, treesCut: cutTrees, spaces: spaces.length, props: R.props.length, features: feats.length, doors: doorsOut.length, natives: R.npc.length } });
 });
 if (STRAYS.length) console.log('STRAYS (a piece across two plots that no longer stand the same way; each is answered in the notes, "ONE WORLD, THE TEST SLICE"):\n  ' + STRAYS.join('\n  '));
