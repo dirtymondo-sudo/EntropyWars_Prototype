@@ -48,7 +48,7 @@ for (let iy = 0; iy < I.H; iy++) for (let ix = 0; ix < I.W; ix++) { const k = iK
     if (k === 'sand') { kk = 's'; h = 0.4; }
     kind[Y][X] = kk; hgt[o] = h; }
 /* the ways outside the bay: dirt, for now (each district lays its own when it is built) */
-I.WAYS.forEach(w => I.waySquares(w).forEach(q => { const p = I.plotAt(q[0], q[1]); if (p && p.d !== 'B' && iK(q[0], q[1]) !== 'sea') paintKey[q[1] + OFF][q[0] + OFF] = p.d === 'C' ? 'cobblestone' : p.d === 'V' ? 'scorched' : 'dirt'; }));
+I.WAYS.forEach(w => I.waySquares(w).forEach(q => { const p = I.plotAt(q[0], q[1]); if (p && p.d !== 'B' && iK(q[0], q[1]) !== 'sea') paintKey[q[1] + OFF][q[0] + OFF] = p.d === 'C' ? 'calm_ishidatami' : p.d === 'V' ? 'scorched' : 'dirt'; }));
 
 /* ── the lists the room is written from ── */
 const F = [], ARCH = [], props = [], npc = [], taken = new Set(), errs = [], count = {};
@@ -187,7 +187,7 @@ Object.keys(DIST).forEach(d => DIST[d].build(ctx));
           if (dh / (got * C) > 1.01) { errs.push(w[0] + ': no room for a flight of ' + r2(dh) + ' m at ' + a + ' -> ' + b + ' (' + got + ' of ' + n + ' squares)'); continue; }
           const far = [low[0] + step[0] * (got - 1), low[1] + step[1] * (got - 1)], ew = step[0] !== 0, x0 = Math.min(low[0], far[0]) + (ew ? 0 : lo), x1 = Math.max(low[0], far[0]) + (ew ? 0 : hi), y0 = Math.min(low[1], far[1]) + (ew ? lo : 0), y1 = Math.max(low[1], far[1]) + (ew ? hi : 0);
           const plow = I.plotAt(low[0], low[1]), city = plow.d === 'C' || plow.d === 'B';
-          ctx.stairs('way' + wi + '_' + i, x0, y0, x1, y1, dirOf(-step[0], -step[1]), hLow, hHigh, { m: true, kind: kind[low[1] + OFF][low[0] + OFF] === 's' ? 'g' : kind[low[1] + OFF][low[0] + OFF], paint: 'cobblestone', model: city ? 'stone' : 'timber' }); made++; } });
+          ctx.stairs('way' + wi + '_' + i, x0, y0, x1, y1, dirOf(-step[0], -step[1]), hLow, hHigh, { m: true, kind: kind[low[1] + OFF][low[0] + OFF] === 's' ? 'g' : kind[low[1] + OFF][low[0] + OFF], paint: 'calm_ishidatami', model: city ? 'stone' : 'timber' }); made++; } });
   count.wayStairs = made; }
 
 /* ── THE PLACEMENT PASS (12-25): the small groups by the walls, after everything stands, so no district's dice move ── */
@@ -219,11 +219,16 @@ const soft = (x, y) => inr(x, y) && !hard[y * W + x];
 const corner = (cx, cy) => { let s = 0, n = 0; for (const [dx, dy] of [[-1, -1], [0, -1], [-1, 0], [0, 0]]) { const X = cx + dx, Y = cy + dy; if (soft(X, Y)) { s += hgt[Y * W + X]; n++; } } return s / n; };
 const slope = Buffer.alloc(W * H * 8);
 for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const o = (y * W + x) * 8, sf = soft(x, y); [[0, 0], [1, 0], [0, 1], [1, 1]].forEach((q, k) => slope.writeInt16LE(Math.round((sf ? corner(x + q[0], y + q[1]) : hgt[y * W + x]) * 100), o + k * 2)); }
-const KEY = { q: 'cobblestone', p: 'wood_planks', r: 'rocks_5', v: 'obsidian', l: 'lava' }, PAL = [], paint = new Uint8Array(W * H);
+/* THE COURTS (2026-12-25, mondo on the cobbles: "its everywhere in the game"): Katana's streets, quays and stairs are cut granite slabs; the bare earth of the Temple
+   Quarter, the castle and the palace court is raked pale gravel, except a tree's own square, which stays soil. Katana's own two sheets: bake-calm-terrain.py */
+const COURTS = [[24, 36, 35, 47], [0, 36, 11, 47], [3, 18, 9, 23]], treeSq = new Set(F.filter(f => f.k === 'tree').map(f => Math.floor((f.x + HW) / C - OFF) + ':' + Math.floor((f.z + HD) / C - OFF)));
+const isCourt = (x, y) => COURTS.some(q => x >= q[0] && x <= q[2] && y >= q[1] && y <= q[3]);
+const KEY = { q: 'calm_ishidatami', p: 'wood_planks', r: 'rocks_5', v: 'obsidian', l: 'lava' }, PAL = [], paint = new Uint8Array(W * H);
 for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const k = kind[y][x]; let key = paintKey[y][x] || KEY[k] || null;
     if (!key && k === 'g') { const p = I.plotAt(x - OFF, y - OFF); key = !p ? 'grass_2' : (p.d === 'W' || p.d === 'J') ? 'grass_dark_fantasy' : p.d === 'C' ? 'dirt' : 'grass_2'; }
+    if (key === 'dirt' && isCourt(x - OFF, y - OFF) && !treeSq.has((x - OFF) + ':' + (y - OFF))) key = 'calm_rakedgravel';
     if (!key) continue; let i = PAL.indexOf(key); if (i < 0) { PAL.push(key); i = PAL.length - 1; } paint[y * W + x] = i + 1; }
-if (PAL.length > 8) throw new Error('more than 8 paint sheets: ' + PAL.join(' '));
+if (PAL.length > 9) throw new Error('more than 9 paint sheets: ' + PAL.join(' '));
 
 /* ── the checks: nothing on a taken square (the helpers), every place a district names is reached on foot from the pier ── */
 { const from = DIST.B.from, st = [[from[0] + OFF, from[1] + OFF]], seen = new Uint8Array(W * H); seen[st[0][1] * W + st[0][0]] = 1;

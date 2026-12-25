@@ -94716,7 +94716,7 @@ const ThreeRenderer = (function () {
         var A = _smLookOf(q).split('.'), B = _SM_BOARDS[A[0]] || _SM_BOARDS.enamel, FR = _SM_FRAMES[A[1]] || _SM_FRAMES.none, let_ = A[2] || 'paint', wear = Math.max(0, Math.min(5, parseInt(A[3], 10) || 0));
         var bare = !q[2] || q[2] === '-', noBoard = !q[2] || A[0] === 'none', base = (bare || B.paint === false) ? (/^#/.test(q[2]) ? q[2] : B.raw) : q[2], ink = q[1] || B.ink, PI2 = Math.PI * 2, i, x, y, a;
         if (B.paint === false && bare === false) base = q[2];
-        if (!noBoard && _smContrast(ink, base) < 2.4) ink = _smLum(base) > 0.22 ? '#221a12' : '#f4ecd8';
+        if (!noBoard && _smContrast(ink, base) < 3) ink = _smLum(base) > 0.22 ? '#221a12' : '#f4ecd8';
         if (let_ === 'burnt' && _smLum(base) < 0.16) let_ = 'paint'; if (let_ === 'gilt' && !noBoard && _smContrast('#dcb04e', base) < 3) let_ = 'raised';   // (a burn does not read on a dark board, gold not on a light one)
         var rnd = _mulberry32(_smHash(q[0] + '|' + q[8] + q[7])), FB = '"Arial Black", "Helvetica Neue", Arial, sans-serif', seed = _smHash(q[0]);
         var layer = function () { var c = document.createElement('canvas'); c.width = W; c.height = H; return c.getContext('2d'); };
@@ -94765,6 +94765,8 @@ const ThreeRenderer = (function () {
         }
         /* a thin painted line inside the frame on some painted boards: a sign writer's border */
         if (!bare && !FR.bulb && (seed >> 3) % 3 === 0 && /paint|gilt|vinyl/.test(let_)) { L = layer(); L.strokeStyle = ink; L.lineWidth = Math.max(1.5, H * 0.018); var bi = R + H * 0.045; L.strokeRect(bi, bi, W - 2 * bi, H - 2 * bi); erode(L, wear); g.drawImage(L.canvas, 0, 0); }
+        /* THE WORDS STAY READABLE: round each letter the board keeps its paint (a bare board is a shade apart from the ink there), so wear and grain never eat a word */
+        if (wear > 1 || bare) { var hc = bare ? _hqSignRgb(/^#/.test(base) ? base : '#888888', _smLum(ink) > 0.3 ? 0.42 : 1.35) : base; L = layer(); L.lineJoin = 'round'; L.strokeStyle = hc; each(L, function (l, X, Y, p) { L.lineWidth = p * 0.3; L.strokeText(l.s, X, Y); }); g.save(); g.globalAlpha = bare ? 0.6 : 0.8; g.shadowColor = hc; g.shadowBlur = H * 0.08; g.drawImage(L.canvas, 0, 0); g.restore(); }
         if (let_ === 'carved' || let_ === 'burnt') {
             fill(g, E * 1.6, E * 1.9, liteB); fill(g, -E * 0.9, -E, darkB);
             L = layer(); fill(L, 0, 0, let_ === 'burnt' ? '#22140a' : ink); grain(L, S, 0.4, 'source-atop'); if (let_ === 'burnt') { g.save(); g.shadowColor = 'rgba(30,14,4,0.8)'; g.shadowBlur = H * 0.03; g.drawImage(L.canvas, 0, 0); g.restore(); } else { g.globalAlpha = 0.9; g.drawImage(L.canvas, 0, 0); g.globalAlpha = 1; }
