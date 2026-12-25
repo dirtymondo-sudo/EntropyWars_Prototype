@@ -1622,7 +1622,7 @@ if (SPREAD_ON) { const i = block.indexOf('site_prebuilt_downtown_streets: {'), e
             /* THE PLACED STREET (docs/disaster-city/place-pass.js, 2026-12-25) first, on the same finished room: doors clear, pots in pairs, bins at benches, racks where people
                pass, boxes round the back, a hedge in every bare bed; then THE CLEAR WALK over what it moved. DC_NO_PLACE=1 = without it; DC_PLACE_LOG=1 prints every move. */
             const passOpt = { props: sp.room.props, features: T.features, lamps: T.gen.lamps, busStops: T.busStops, signals: T.signals, CAT: require('vm').runInContext('DOOR_HQ.catalogue', sb),
-                C, HALF: -SPREAD.X0, HALFZ: -SPREAD.Z0, REPO, fix: true,
+                C, HALF: -SPREAD.X0, HALFZ: -SPREAD.Z0, REPO, fix: true, beds: T.beds, height: (x, z) => { try { return sb.hqTerrainHeight(info, x, z); } catch (e2) { return null; } },
                 feet: (x, z) => { try { return sb.hqTerrainFeet(info, x, z, null); } catch (e2) { return null; } }, wet: (x, z) => { try { return !!sb.hqTerrainFluidAt(info, x, z); } catch (e2) { return false; } },
                 road: (x, z) => { for (const g of segs) { const a = g[0], b = g[1], dx = b[0] - a[0], dz = b[1] - a[1], l2 = dx * dx + dz * dz || 1; let t = ((x - a[0]) * dx + (z - a[1]) * dz) / l2; t = Math.max(0, Math.min(1, t)); if (Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t) <= g[2]) return true; } return false; } };
             if (!process.env.DC_NO_PLACE) count.placed = require(path.join(REPO, 'docs/disaster-city/place-pass.js'))(Object.assign({ LOG: !!process.env.DC_PLACE_LOG }, passOpt)).tally;

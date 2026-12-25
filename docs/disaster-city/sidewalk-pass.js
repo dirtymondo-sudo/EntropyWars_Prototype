@@ -58,8 +58,8 @@ module.exports = function sidewalkPass(o) {
     /* the doorway of every walk-in building (1.9 m out from the door: nothing is moved into it; exterior-polish.js, data.js hqTexbDoor) */
     o.features.forEach(f => { if (f.k !== 'texbuilding' || !f.hollow || !(f.w > 0) || !(f.d > 0)) return;
         const L = Math.max(2, f.w) - 0.12, cols = Math.max(1, Math.round(L / 1.75)), cw = L / cols, col = (isFinite(+f.door) && +f.door >= 1) ? Math.min(cols - 1, Math.round(+f.door) - 1) : Math.floor((cols - 1) / 2), lx = -L / 2 + (col + 0.5) * cw;
-        const a = (f.rot || 0) * D2R, c = Math.round(Math.cos(a)), sn = Math.round(Math.sin(a)), wx = f.x + lx * c + (f.d / 2) * sn, wz = f.z - lx * sn + (f.d / 2) * c;
-        const P = obb(wx + sn * 0.95, wz + c * 0.95, sn ? 0.95 : 1.0, sn ? 1.0 : 0.95, 0); S.push({ type: 'doorway', id: f.id, poly: P, bb: bbOf(P) }); });
+        const a = (f.rot || 0) * D2R, c = Math.round(Math.cos(a)), sn = Math.round(Math.sin(a)), wx = f.x + lx * c - (f.d / 2) * sn, wz = f.z + lx * sn + (f.d / 2) * c;
+        const P = obb(wx - sn * 0.95, wz + c * 0.95, sn ? 0.95 : 1.0, sn ? 1.0 : 0.95, 0); S.push({ type: 'doorway', id: f.id, poly: P, bb: bbOf(P) }); });
     S.forEach(s => G.add(s));
     const isVeh = q => !!(CAT[q.key] || {}).vehicle;
     /* the props that stand on the outdoor ground */

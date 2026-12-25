@@ -46,8 +46,8 @@ module.exports = function placePass(o) {
         const a = (f.rot || 0) * D2R, cs = Math.round(Math.cos(a)), sn = Math.round(Math.sin(a)), t = sn !== 0, hx = (t ? f.d : f.w) / 2, hz = (t ? f.w : f.d) / 2;
         const b = { id: f.id, x0: f.x - hx, x1: f.x + hx, z0: f.z - hz, z1: f.z + hz, sides: new Set() }; blds.push(b); if (!f.hollow) return;
         /* a point of the plan in the building's own frame (lx along the front, lz out of it) */
-        const at = (lx, lz) => [f.x + lx * cs + lz * sn, f.z - lx * sn + lz * cs];
-        const door = (lx, lz, ux, uz, w, main) => { const p = at(lx, lz), n = [ux * cs + uz * sn, -ux * sn + uz * cs].map(v => Math.round(v)); doors.push({ b, id: f.id, x: p[0], z: p[1], n, w, main }); b.sides.add(n.join()); };
+        const at = (lx, lz) => [f.x + lx * cs - lz * sn, f.z + lx * sn + lz * cs];   // three-renderer.js _hqArchDoorGrid's own frame
+        const door = (lx, lz, ux, uz, w, main) => { const p = at(lx, lz), n = [ux * cs - uz * sn, ux * sn + uz * cs].map(v => Math.round(v)); doors.push({ b, id: f.id, x: p[0], z: p[1], n, w, main }); b.sides.add(n.join()); };
         const L = Math.max(2, f.w) - 0.12, cols = Math.max(1, Math.round(L / 1.75)), cw = L / cols, col = (+f.door >= 1) ? Math.min(cols - 1, Math.round(+f.door) - 1) : Math.floor((cols - 1) / 2);
         door(f.doorLx != null ? f.doorLx : -L / 2 + (col + 0.5) * cw, f.d / 2, 0, 1, f.doorW || (f.leafDouble ? 2.1 : 1.2), true);
         (f.gaps || []).forEach(g => { const u = g.u || 0, w = g.w || 1.2;
@@ -58,6 +58,9 @@ module.exports = function placePass(o) {
     /* ── what stands: the built things, the doors' own ground, the props ── */
     const S = solids({ features, lamps: o.lamps, busStops: o.busStops, signals: o.signals }), G = Grid(14);
     doors.forEach(d => { const hw = d.w / 2 + 0.3, P = obb(d.x + d.n[0] * 1.5, d.z + d.n[1] * 1.5, d.n[0] ? 1.5 : hw, d.n[0] ? hw : 1.5, 0); d.poly = P; S.push({ type: 'doorway', id: d.id, poly: P, bb: bbOf(P) }); });
+    /* a tree's bed in paving and its raised kerb (terrain.beds: a side of the bed + the way into it): nothing is set on the kerb or in the bed */
+    (o.beds || []).forEach(b => { const nx = b[4], nz = b[5], x0 = Math.min(b[0], b[2]) - 0.3, x1 = Math.max(b[0], b[2]) + 0.3, z0 = Math.min(b[1], b[3]) - 0.3, z1 = Math.max(b[1], b[3]) + 0.3, d = 3.2; const X0 = x0 + (nx < 0 ? -d : 0), X1 = x1 + (nx > 0 ? d : 0), Z0 = z0 + (nz < 0 ? -d : 0), Z1 = z1 + (nz > 0 ? d : 0);
+        const P = obb((X0 + X1) / 2, (Z0 + Z1) / 2, (X1 - X0) / 2, (Z1 - Z0) / 2, 0); S.push({ type: 'bed', poly: P, bb: bbOf(P) }); });
     S.forEach(s => G.add(s));
     const PG = Grid(7), rec = new Map(), put = q => { const P = foot(REPO, q, q.x, q.z, 0), r = { poly: P, bb: bbOf(P), q }; rec.set(q, r); PG.add(r); }, lift = q => { const r = rec.get(q); if (r) r.q = null; };
     const outside = q => !(typeof q.y === 'number' && (q.y >= 0.6 || q.y <= -0.5)) && typeof q.wall !== 'string' && !/street_drain|rug|doormat/.test(q.key) && !bldAt(q.x, q.z) && feet(q.x, q.z) != null;
@@ -92,6 +95,7 @@ module.exports = function placePass(o) {
         if (bin) put(bin); if (hit == null) { stay(q, 'before a stair'); return; }
         go(q, q.x + al[0] * hit, q.z + al[1] * hit, null, 'a shelter off the stair'); if (bin) go(bin, bin.x + al[0] * hit, bin.z + al[1] * hit, null, 'its bin'); });
 
+    /* (a globe lamp has a foot, so the game's THE DOOR LANE leaves it out of the room nearer than 0.85 m to the doorway's side: 1.0 m and more) */
     /* ── 1. THE DOOR PAIRS: the urns first (they are the richer thing), then the pots ── */
     const pairAt = (d, a, b, aMin, aMax) => { lift(a); lift(b); let hit = null;
         const y0 = (p => feet(p[0], p[1]))(pt(d, 0, 0.8));
@@ -115,7 +119,7 @@ module.exports = function placePass(o) {
                 const a = near[0], b = near[1]; if (Math.hypot(b.x - d.x, b.z - d.z) > reach) continue;
                 const hit = pairAt(d, a, b, aMin, aMax); if (!hit) continue;
                 go(a, hit[0][0], hit[0][1], a.face, why); go(b, hit[1][0], hit[1][1], b.face, why); kept.add(a); kept.add(b); done.add(d); tally.doorPairs++; } }); };
-    pairUp('globe_lamp', 170, 0.75, 3.2, 'globe lamps at a door'); tally.globes = [...kept].filter(q => q.key === 'globe_lamp').length;
+    pairUp('globe_lamp', 170, 1.0, 3.2, 'globe lamps at a door'); tally.globes = [...kept].filter(q => q.key === 'globe_lamp').length;
     pairUp('stone_urn', 90, 0.6, 2.6, 'urns at a door');
     pairUp(POT, 45, 0.5, 2.6, 'pots at a door');
 
@@ -129,7 +133,7 @@ module.exports = function placePass(o) {
         let h = null;
         if (q.key === 'planter') { lift(q); const horiz = Math.abs(d.n[1]) > 0, C = o.C;   // it fills a square: the next whole square along the wall
             for (const s of [C, -C, 2 * C, -2 * C, 3 * C, -3 * C]) { const x = q.x + (horiz ? s : 0), z = q.z + (horiz ? 0 : s), y0 = feet(x, z); if (y0 != null && !bldAt(x, z) && !clash(q, x, z, q.face || 0, y0)) { h = { p: [x, z], face: q.face }; break; } } put(q); }
-        else h = slideWall(q, d, d.w / 2 + 0.9);
+        else h = slideWall(q, d, d.w / 2 + (BENCH.test(q.key) ? 2.3 : 0.9));   // a bench past the door's pots
         if (h) { go(q, h.p[0], h.p[1], h.face, 'off a door'); tally.doorCleared++; } else stay(q, 'on a door'); });
 
     /* ── 3. THE BACK OF THE HOUSE: boxes, cabinets, fans on a wall with no door ── */
@@ -203,6 +207,9 @@ module.exports = function placePass(o) {
     const beds = {}; all.filter(q => q.key === 'planter' && outside(q) && distOf(q.x, q.z) && !all.some(e => e !== q && Math.hypot(e.x - q.x, e.z - q.z) < 0.8)).forEach(q => { const D = distOf(q.x, q.z), y = feet(q.x, q.z), k = D + Math.floor((q.x + 350) / 42) + '-' + Math.floor((q.z + 252) / 42) + '-' + Math.round(y * 4); (beds[k] = beds[k] || []).push(q); });
     Object.keys(beds).sort().forEach(k => { const L = beds[k], q0 = L[0], h = HEDGE[k[0]] || HEDGE.H; tally.beds = (tally.beds || 0) + L.length;
         features.push({ k: 'arch', id: 'arch:dc:beds:' + k, x: q0.x, z: q0.z, rot: 0, parts: L.map(q => ({ s: 'roof', form: 'barrel', p: [r3(q.x - q0.x), 0.46, r3(q.z - q0.z)], size: h.slice(0, 3), ry: (q.face === 90 || q.face === 270) ? 90 : 0, key: 'leaves_3', tint: h[3], keyEnd: 'leaves_3', tintEnd: h[3], glow: 0.16, gain: 1.5 })) }); });
+    /* ── 9. ON THE GROUND: a prop with no `floor` stands on the highest thing over its spot, and an awning's or a canopy's top counts (the pots at a shop's door stood
+       on its awning: Army Surplus, the Courthouse). Every outdoor street prop of the city that stands on plain ground says so. */
+    if (o.height) all.forEach(q => { if (q.floor || (typeof q.y === 'number' && q.y !== 0) || !outside(q)) return; const h = o.height(q.x, q.z), f = feet(q.x, q.z); if (h != null && f != null && Math.abs(h - f) < 0.03) { q.floor = true; tally.floor = (tally.floor || 0) + 1; } });
     tally.moved = moved.size; return { tally };
 };
 
