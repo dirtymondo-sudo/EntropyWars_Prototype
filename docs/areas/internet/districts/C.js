@@ -17,7 +17,7 @@ const POPS = [
     ['Survey', ['RATE THIS POP-UP', '* * * * *'], ['SUBMIT']],
 ];
 const ADS = [['BUY NOW', '#ffffff', '#e01030'], ['LIMITED TIME ONLY', '#111111', '#ffe23a'], ['SKIP AD IN 5', '#ffffff', '#222222'], ['ONE WEIRD TRICK', '#ffffff', '#20a040'], ['YOU MAY ALSO LIKE', '#ffffff', '#3fa0ff'],
-    ['50% OFF EVERYTHING', '#ffffff', '#b070ff'], ['AS SEEN ON A SCREEN', '#111111', '#7fffd0'], ['FREE*', '#ffffff', '#ff5fb0'], ['ACT NOW', '#111111', '#ff9a20'], ['THIS AD KNOWS YOU', '#ffffff', '#1a1030']];
+    ['50% OFF EVERYTHING', '#1a1030', '#b070ff'], ['AS SEEN ON A SCREEN', '#111111', '#7fffd0'], ['FREE*', '#ffffff', '#ff5fb0'], ['ACT NOW', '#111111', '#ff9a20'], ['THIS AD KNOWS YOU', '#ffffff', '#1a1030']];
 exports.build = c => { const C = c.C;
     /* THE MILLIONTH VISITOR (P05-05): pop-ups standing in the four quarters, turned every way, and three more hanging over the walk */
     [[2.5, 3.5, 20, 0], [3.6, 8.2, 160, 1], [8.4, 3.4, -30, 2], [8.6, 8.4, 200, 3], [1.9, 8.6, 100, 4], [9.4, 3.2, 290, 6]].forEach(([x, y, rot, k], i) => c.look('pop' + i, 'P05-05', x, y, rot, a => K.popupStand(a, 0, 0, 5.4, 3.8, POPS[k][0], POPS[k][1], POPS[k][2])));

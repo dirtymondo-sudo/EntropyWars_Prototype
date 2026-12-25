@@ -27933,6 +27933,7 @@ const ThreeRenderer = (function () {
         _miscTex(_R2_MISC + 'eyeball/textures/Eye_D.jpg', function (src) {
             var img = src && src.image;
             if (!img) return;
+            if (typeof ImageBitmap !== 'undefined' && img instanceof ImageBitmap) t.flipY = false;   // a bitmap was turned over at the decode: turning its copy again put the iris off the eye (2026-12-25)
             try {
                 var c = document.createElement('canvas');
                 c.width = c.height = 512;
