@@ -4708,6 +4708,15 @@ so they work only while the unit is down; their texts say so. battle.js `clearRe
 `_tombRise`) resets `_corpseConsumed` and the corpse-only revive lock, so the NEXT death leaves fresh remains. Raise the Dead
 still needs the grave's square empty.
 
+## THE LIMB PILES (2026-12-25, mondo: "for the necromancer. only when he is in battle, units can leave behind limb piles or a corpse or something that he can use that dont despawn")
+While a unit of race `necromancer` is in `state.units` (either side, standing or down), every unit that falls (bosses aside) drops
+a pile of limbs: map.js defeatUnit -> battle.js `leaveLimbPile` -> a `state.remains` row `{id, unitId, player, x, y, z}` (plain data,
+rides the host snapshot; one a square, the newest; reset per match beside `state.turrets`). It stays through a respawn or a revive
+and goes only when raised, or when the fresh body on that square is raised / eaten (`consumeCorpseRemains`). THE GRAVES GO still
+holds for headstones and bones. `corpseRemainsFor(spell)` = the bodies still down, plus the piles for Raise the Dead ONLY (any
+caster of it); Cannibalize and Carrion Feast still need the body (mondo's call if they should eat piles). CPU: ai.js raiseDead.
+The look: three-renderer.js `_LIMB_PILES`, three heaps of the Halloween pack's body parts, joined to a draw or two a pile.
+
 ### EXECUTED MEANS KILLED (2026-11-07, timing playtest H10, mondo: "Executed means killed")
 Take Aim (15%) and No Mercy (25%) judge their execute on the HP BEFORE the hit. The EXECUTED line used to print only from
 the follow-up (`_applyExecuteRider`), i.e. only when the hit left the target standing, so a hit that killed an armed target

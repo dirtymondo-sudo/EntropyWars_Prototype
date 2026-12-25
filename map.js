@@ -19842,6 +19842,7 @@
             setTimeout(() => {
                 unit._dying = false;
                 unit.dead = true;
+                if (typeof leaveLimbPile === 'function') leaveLimbPile(unit);   // THE LIMB PILES (battle.js): a Necromancer is in the fight
                 unit.skyBuff = null;   // a celestial buff lasts until the unit dies (ui.js claimCelestialBuff)
 
                 shakeBoard(_defShake);
@@ -21732,6 +21733,7 @@
             state.bombs = [];
             state.plantedSeeds = [];
             state.turrets = [];
+            state.remains = [];   // THE LIMB PILES (battle.js): per match
             state.wards = [];
             state.pings = [];
             state._deployedObjects = [];
@@ -23256,6 +23258,7 @@
             state.traps = [];
             state.wards = [];
             state.turrets = [];
+            state.remains = [];   // THE LIMB PILES (battle.js): per match
             state.mirrors = [];
             state.warpRunes = [];
             state.pixieDust = [];

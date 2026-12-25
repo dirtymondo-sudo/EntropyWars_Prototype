@@ -14606,7 +14606,7 @@ const RACE_ABILITIES = {
         { id: 'raceRaiseDead', spellType: 'unholy', name: 'Raise the Dead',
           type: 'utility', tier: 4, families: ['necromancy'], cost: 40, range: 4, apCost: 2,
           kind: 'raiseDead', zombieDmg: 60,
-          desc: 'Reanimate the remains of the fallen — target an ally\'s gravestone or an enemy\'s pile of bones to raise a mindless flesh abomination. At the end of every round it attacks the nearest unit, friend or foe, until destroyed (3 hits). Nothing can be standing on the remains, and they are gone once that unit respawns. The consumed corpse can never be revived.' }
+          desc: 'Reanimate the remains of the fallen — target an ally\'s gravestone, an enemy\'s pile of bones or a pile of limbs to raise a mindless flesh abomination. At the end of every round it attacks the nearest unit, friend or foe, until destroyed (3 hits). While a Necromancer is in the battle, every fallen unit also leaves a pile of limbs that stays after it respawns, until it is raised. Nothing can be standing on the remains. The consumed corpse can never be revived.' }
     ],
 
     'occulus': [

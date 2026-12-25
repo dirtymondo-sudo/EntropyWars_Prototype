@@ -10360,7 +10360,8 @@
 
         if (kind === 'raiseDead') {
             // the cast's own gate (spellCorpseUsable: a covered square can't be raised)
-            const _rdPool = (typeof corpseRemainsBodies === 'function') ? corpseRemainsBodies() : g.state.units;
+            // THE LIMB PILES: the bodies still down + the piles a Necromancer's fight keeps (battle.js corpseRemainsFor)
+            const _rdPool = (typeof corpseRemainsFor === 'function') ? corpseRemainsFor(spell) : g.state.units;
             const _rdOk = (typeof spellCorpseUsable === 'function') ? (d => spellCorpseUsable(unit, spell, d))
                 : (d => d.dead && !d._corpseConsumed);
             const remains = _rdPool.filter(_rdOk)

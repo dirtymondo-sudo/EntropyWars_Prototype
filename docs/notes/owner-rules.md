@@ -105,7 +105,8 @@ then tough shit. The player experience should be the same"): no weak-PC cut may 
   ONE EXCEPTION (11-20): he OK'd Meshy for bamboo, the giant redwood, a jungle tree and a Joshua tree in the Katana + flora
   batch (`docs/plans/meshy-flora-katana/BATCH1.md`). Any other Meshy tree still needs his say-so.
 - **Gore** ("Mortal Kombat"): hits spray blood away from the attacker and stain the floor for the match; crits throw
-  chunks; a kill is a gore burst with a pool and a shake. Four shared death clips. A grave or bone pile goes the moment its unit is alive again (mondo 12-25).
+  chunks; a kill is a gore burst with a pool and a shake. Four shared death clips. A grave or bone pile goes the moment its unit is alive again (mondo 12-25). Only with a
+  Necromancer in the battle do the fallen also leave limb piles that stay until he raises them (mondo 12-25).
 - **VFX** follow the Riot VFX style guide: own side cyan-blue, enemy pink-orange. Never hide the caster, target, hit or
   number. Basic attacks never use the fist sprite. A unit turns to face its target. EXECUTED shows only on a kill.
 - **A SPELL PASS INCLUDES THE COMBOS (mondo 12-02):** "how many times have i asked you to improve the spell vfx and animations and you
