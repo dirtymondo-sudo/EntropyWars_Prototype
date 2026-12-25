@@ -17049,7 +17049,7 @@ Circus, Western Town, Area 51 and Giza: about 110 pieces moved, nothing taken aw
 - **THE BIG TOP'S SCATTER** has `off` (no dead tree or stones inside the tent). Runway 33's lines and lamps stop at the crater's rim. Area 51's fuel mast has its own 2 x 2 square fence (4 more `chain_fence`). Giza: five gravestones used as rubble are `casing_block` now; the wagon and camel came out of Khafre's pyramid.
 - **THE PYRAMIDS STAY CLEAR:** `bake-desert.js` writes `terrain.keepClear` for Giza (every square under a pyramid and its unseen ring), so no wild rock lands there (one stood 4 m up on Menkaure's ring).
 - **`bake-desert-insides.js` STOPS** with "its door yard asks for ward" since Area 51's yard door and storm drain are closed by data.js's list of closed doors (it was so before this pass). Nothing inside changed here, so it was not run; the next thread that edits an inside fixes the tool's door check first.
-- **LEFT AS THEY ARE, asked of mondo:** the circus gate arch stands where no road leaves; Giza's east gate is 3.5 m wide beside the Great Pyramid.
+- **THE CIRCUS ARCH (mondo's yes, 12-25):** it stands over the east road in from Giza now (x 47.25, a tower each side of the road on its own square, at the Hall of Mirrors' west corner); the fence runs on where it stood. A bench went north for it (`bake-desert.js` STAND, the circus E seam's `move`).
 
 
 ## MOUNT OLYMPUS + THE NORTH POLE, REBUILT (2026-12-25, area 18 of the story area brief; mondo tapped "Build all of it")
