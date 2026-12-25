@@ -92514,6 +92514,7 @@ const ThreeRenderer = (function () {
             var t = rnd() * Math.PI * 2, R = 330 + rnd() * 230, c = [Math.cos(t) * R, y0 - 8 + rnd() * 30, Math.sin(t) * R, 40 + rnd() * 38, 1]; far.push(c);
             if (i % 4 === 0) for (k = 0; k < 7; k++) far.push([c[0] + (rnd() - 0.5) * 70, c[1] + 20 + rnd() * 75, c[2] + (rnd() - 0.5) * 70, 28 + rnd() * 26, 1]);
         }
+        if (row.bed === false) { _hqCloudLive(_hqCloudField(near, G, U, 4)); return; }   // (2026-12-25, Mount Olympus) a ring of clouds round a summit: the painted cards only, the land below stays seen
         for (i = 0; i < 320; i++) { var t2 = rnd() * 6.283, d = Math.sqrt(rnd()) * 330; sea.push([Math.cos(t2) * d, y0 + 1 + rnd() * 5, Math.sin(t2) * d, 11 + rnd() * 15, 0.9]); }
         var bed = new THREE.Mesh(new THREE.CircleGeometry(1500 * U, 48), new THREE.MeshBasicMaterial({ map: _hqCloudSeaTex, fog: false })); bed.rotation.x = -Math.PI / 2; bed.position.y = y0 * U; bed.renderOrder = -2; bed.raycast = function () {}; bed.frustumCulled = false; bed.name = 'hq:cloudsea'; bed.material._ew_liquid = true; G.add(bed);
         var fFar = _hqCloudField(far, G, U, -1, true); _hqCloudLay(fFar, 0, 0, 0);
@@ -104138,6 +104139,7 @@ const ThreeRenderer = (function () {
             }
             G.add(grp);
             if (p.pd) { grp._ew_pd = true; grp._ew_noInstance = true; } _hq.props.push({ key: p.key, grp: grp, row: p });
+            if (cat.seenFar) grp._ew_pcNo = true;   // (2026-12-25) a giant that is the landmark of its zone (the Colossus of Olympus, 52 m): never put in a distance chunk, so it stands on the skyline from the other end of the room
             if (cat.vehicle) { grp._ew_noInstance = true; grp._ew_noBatch = true; grp._ew_pd = true; grp._ew_pcNo = true; try { _hqVehicleRegister(p, cat, grp, y, blk); } catch (e) { console.warn('[HQ] vehicle', e); } }   // THE SPACESHIP (2026-11-17): a model vehicle (the flown ship) boards like the proc ones; it moves, so never batched
             try { _hqPolishProp(p, cat, grp, { U: U, y: y, onWall: onWall, onCeil: onCeil, flip: flip, tabletop: tabletop, kick: kick }); } catch (e) {}   // THE PREMIUM POLISH: the contact disc, the sway, the kick, the seat
         };

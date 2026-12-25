@@ -70,6 +70,7 @@ const cella = (a, w, h, d, dr) => { const top = h - 0.36, i = 0.3, t = 0.04, e =
     for (const s of [-1, 1]) for (const z of [-1.75, 1.75]) plinth(a, s * 8.75, z, 1.2, 0.95, true); };
 
 /* the squares: the nub behind the theatre's seats goes back to rock (the seats are cut into it) */
+exports.kit = { flame, plinth, lamp };   // (2026-12-25) what O-room.js, the crown's design, draws with
 exports.tailor = t => { for (const lx of [3, 4, 5]) t.set('P11-02', lx, 11, 'r'); };
 
 exports.apply = ctx => {
