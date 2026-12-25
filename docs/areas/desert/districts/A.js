@@ -217,7 +217,7 @@ exports.buildings = ctx => { bind(ctx);
 
 exports.furnish = ctx => { bind(ctx);
     put(POST, 'tanker_desk', 0, -1.6, { face: 0 }); put(POST, 'crt_terminal', 0, -1.6, { y: 0.76, face: 0 }); put(POST, 'folding_chair', 0, -0.6, { face: 0 });
-    put(POST, 'rifle_rack', 3.5, -1.6, { face: 0 }); put(POST, 'office_locker', -3.5, -1.6, { face: 0 }); put(POST, 'clipboard', 0.5, -1.5, { y: 0.78, face: 20 });
+    put(POST, 'rifle_rack', 3.5, -1.6, { face: 0 }); put(POST, 'office_locker', -3.5, -1.6, { face: 0 }); put(POST, 'clipboard', 0.5, -1.5, { mount: 0, y: 0.78, face: 20 });
     /* ── INTERIORS (11-16). A building's frame: x along its front, +z out of the front; blockers on whole squares, the middle aisle kept clear ── */
     /* BARRACKS A: eight bunks, heads to the wall, a footlocker at each foot; lockers and the rifle rack by the door */
     for (const z of [-8.75, -5.25, -1.75, 1.75]) for (const sx of [-1, 1]) { put(BARR_A, 'dorm_bed', sx * 3.5, z, { face: sx < 0 ? 90 : 270 }); put(BARR_A, 'footlocker', sx * 1.9, z + 0.9, { face: sx < 0 ? 90 : 270 }); }
@@ -256,14 +256,14 @@ exports.furnish = ctx => { bind(ctx);
 
 exports.ground = ctx => { bind(ctx);
     /* RUNWAY 33's paint: the dashes and the threshold bars */
-    for (let x = 13; x < 40; x += 3) line(gx(x), gx(78), gx(x + 1.5), gx(78), 0.5, 0xf0f0f0);   // (from the numbers on)
+    for (let x = 13; x < 36; x += 3) line(gx(x), gx(78), gx(x + 1.5), gx(78), 0.5, 0xf0f0f0);   // (from the numbers on)
     for (let i = 0; i < 6; i++) line(gx(2.6), gx(76.4 + i * 0.6), gx(4.2), gx(76.4 + i * 0.6), 0.9, 0xf0f0f0);
-    P('radiation_sign', 3, 53, { face: 0, y: 1.2 }); P('flood_mast', 3, 55, {}); P('flood_mast', 8, 55, {}); dec('traffic_barrel', 3, 50); dec('traffic_barrel', 0, 52); P('car_cop', 8, 52, { face: 180 }); P('military_jeep', 10, 52, { face: 90 });
-    P('security_camera', 7, 54, { y: 2.4, face: 0 }); P('security_camera', 30, 54, { y: 2.4, face: 0 }); P('flood_mast', 24, 55, {}); P('flood_mast', 44, 55, {}); P('roads_g_sign_005', 3, 48, { face: 180 });
+    Pm('radiation_sign', gx(7), gc(54) - 0.2, { face: 0, mount: 1.5, floor: true });   /* (THE PLACEMENT PASS 12-25: it hung in the air beside the gate; it is on the fence, between two posts) */ P('flood_mast', 3, 55, {}); P('flood_mast', 8, 55, {}); dec('traffic_barrel', 3, 50); dec('traffic_barrel', 0, 52); P('car_cop', 8, 52, { face: 180 }); P('military_jeep', 10, 52, { face: 90 });
+    P('security_camera', 7, 54, { mount: 3.0, face: 0, floor: true }); P('security_camera', 30, 54, { mount: 3.0, face: 0, floor: true });   /* on a fence post's head */ P('flood_mast', 24, 55, {}); P('flood_mast', 44, 55, {}); P('roads_g_sign_005', 3, 48, { face: 180 });
     Pm('dish', gc(9), gc(63), { h: 9 }); P('flood_mast', 7, 67, {});
     /* THE APRON: the old flight line's trucks, the bus, the sandbags, the fire truck */
-    Pm('car_truck', gc(15), gc(64), { face: 90 }); Pm('car_truck', gc(15), gc(67), { face: 90 }); Pm('car_truck', gc(15), gc(70), { face: 90 }); Pm('school_bus', gc(20), gc(72), { face: 0 }); Pm('fire_truck', gc(33), gc(72), { face: 90 });
-    [[19, 64], [19, 68], [23, 64], [23, 68]].forEach(q => Pm('meshy_sandbags', gc(q[0]), gc(q[1]), { h: 1.6 })); P('bus_shelter', 22, 74, { face: 180 }); P('flood_mast', 13, 63, {}); P('flood_mast', 34, 63, {}); P('flood_mast', 13, 74, {}); P('flood_mast', 34, 74, {});
+    Pm('car_truck', gc(15), gc(64), { face: 90 }); Pm('car_truck', gc(15), gc(67), { face: 90 }); Pm('car_truck', gc(15), gc(70), { face: 90 }); Pm('school_bus', gc(20), gc(72), { face: 0 }); Pm('fire_truck', gc(32), gc(72), { face: 90 });
+    [[19, 64], [19, 68], [23, 64], [23, 68]].forEach(q => Pm('meshy_sandbags', gc(q[0]), gc(q[1]), { h: 1.6 })); P('bus_shelter', 22, 72, { face: 270 }); P('flood_mast', 13, 63, {}); P('flood_mast', 34, 63, {}); P('flood_mast', 13, 69, {}); P('flood_mast', 33, 69, {});
     dec('traffic_cone', 25, 70); dec('traffic_cone', 27, 71); dec('cinder_block', 17, 73); P('air_compressor', 32, 65, {});
     /* THE TOWER: the old flight line's own tower rows (the base, the drum, the fire escape, the ladder, the rails, the mast), moved here whole */
     { const dx = gx(29.5) + 11.375, dz = gx(66) + 16.625, sh = f => { const o = JSON.parse(JSON.stringify(f));
@@ -292,7 +292,7 @@ exports.ground = ctx => { bind(ctx);
     Pm('fighter_jet', gx(20), gx(78), { face: 90 }); [6, 14, 26, 34].forEach(x => { P('flood_mast', x, 75, {}); P('flood_mast', x, 81, {}); });
     feat({ k: 'dip', x: gx(40.5), z: gx(78.5), r: 11, h: 2.4 }); Pm('saucer_lg', gx(40.5), gx(78.5), { span: 9, y: -2.2 }); dec('warning_tape', 37, 75, { y: 0.01 }); dec('traffic_cone', 36, 80);
     [[2, 86], [9, 92], [38, 88], [43, 93]].forEach(q => P('flood_mast', q[0], q[1], {}));                                 // THE DRY LAKE: the lights that go round all night
-    P('radiation_sign', 24, 85, { y: 1.4, face: 0 }); P('military_tank', 12, 84, { face: 90 }); P('psx_supply_crate_1', 24, 87, {}); P('psx_supply_crate_1_2', 24, 89, {});
+    Pm('radiation_sign', gx(22.6), gx(86) - 0.15, { mount: 1.7, face: 0, floor: true });   /* on the hangar's front, left of the way in */ P('military_tank', 12, 84, { face: 90 }); P('psx_supply_crate_1', 24, 87, {}); P('psx_supply_crate_1_2', 24, 89, {});
     /* ── EXTERIORS (11-16) ── */
     /* THE GATE: two boom arms standing open over the base road's two lanes, the gate piers, the stop bar, the board everyone photographs */
     { const a = sheet();
@@ -332,19 +332,19 @@ exports.ground = ctx => { bind(ctx);
        the edge lines, the yellow taxi line, the numbers */
     for (let x = 13; x < 35; x++) setPaint(x, 75, SLAB);
     for (let y = 80; y < 86; y++) for (let x = 13; x < 23; x++) setPaint(x, y, SLAB);
-    line(gx(2), gx(76) + 0.4, gx(38), gx(76) + 0.4, 0.3, 0xf0f0f0); line(gx(2), gx(80) - 0.4, gx(38), gx(80) - 0.4, 0.3, 0xf0f0f0);
+    line(gx(2), gx(76) + 0.4, gx(37), gx(76) + 0.4, 0.3, 0xf0f0f0); line(gx(2), gx(80) - 0.4, gx(37), gx(80) - 0.4, 0.3, 0xf0f0f0);   // (12-25: the paint and the lamps stop at the crater's rim, they ran out over the hole)
     line(gx(18), gx(86), gx(18), gx(78), 0.25, 0xe8c020); line(gx(18), gx(78), gx(24), gx(78), 0.25, 0xe8c020); line(gx(24), gx(78), gx(24), gx(70), 0.25, 0xe8c020);
     { const a = sheet(); a.P.push({ s: 'quad', flat: true, p: [0, 0.04, 0], size: [9, 6], ry: 90, key: 'txt:33|#f0f0f0||1.5||stencil', uv: 'fit', kind: 'over' });
       feat({ k: 'arch', id: 'des:a51:rwy33', x: gx(8), z: gx(78), parts: a.P }); }
     /* ── DRESSING (11-16): the base looks used. Blockers (P) on whole squares, decor (dec / Pm) off them; nothing on the base road or the runway's middle ── */
     /* THE RIDGE: where people sit and watch the base from outside the fence (a tent, the camper van, two chairs, a telescope on the base) */
-    P('camping_tent', 24, 50, { face: 180 }); Pm('camper_van', gx(27.5), gc(50), { face: 20 }); dec('folding_chair', 24, 52); dec('folding_chair', 25, 52); Pm('telescope', gc(26) - 0.6, gc(52) + 1.0, { face: 180 });
+    P('camping_tent', 24, 50, { face: 180 }); Pm('camper_van', gx(27.5), gc(50), { face: 20 }); dec('folding_chair', 24, 52); dec('folding_chair', 25, 52); Pm('telescope', gc(26) - 0.6, gc(52) + 0.3, { face: 180 });
     dec('film_camera', 23, 52); dec('cardboard_boxes', 23, 50); dec('retro_radio', 25, 51); dec('item_binoculars', 25, 52, { y: 0.02 });
     /* THE GATE */
-    P('meshy_sandbags', 0, 55, { h: 1.6 }); P('item_police_barricade', 4, 58, {}); dec('traffic_cone', 0, 53); dec('traffic_cone', 3, 52); dec('traffic_barrel', 3, 55); dec('psx_ammo_box_1', 7, 56);
+    P('meshy_sandbags', 0, 55, { h: 1.6 }); P('item_police_barricade', 4, 58, {}); dec('traffic_cone', 0, 53); dec('traffic_cone', 3, 52); dec('traffic_barrel', 3, 55, { x: r2(gc(3) + 1.5), z: r2(gc(55) + 1.4) }); dec('psx_ammo_box_1', 7, 56);
     /* THE CANTONMENT: between the huts, behind the mess, the car park by the fuel dump */
     P('city_bench', 18, 61, { face: 180 }); dec('trash_bin', 17, 61); dec('psx_metal_barrel_mp_1', 17, 57); dec('cardboard_boxes', 18, 58); dec('footlocker', 18, 56); dec('hand_truck', 23, 60);
-    P('dumpster', 26, 55, { face: 0 }); P('wrapped_pallet', 30, 55, {}); dec('psx_metal_barrel_mp_2', 28, 55); dec('psx_wooden_crate_2', 29, 55); P('park_bench', 32, 60, { face: 270 }); P('vending_machine', 24, 60, { face: 180 });
+    P('dumpster', 26, 55, { face: 0 }); P('wrapped_pallet', 30, 55, {}); dec('psx_metal_barrel_mp_2', 28, 55); dec('psx_wooden_crate_2', 29, 55); Pm('park_bench', gx(31) + 0.55, gc(60), { face: 90 }); Pm('vending_machine', gx(25) - 0.4, gc(60), { face: 270 });   /* both backs to the mess hall's walls */
     P('military_jeep', 33, 56, { face: 180 }); P('car_cop', 33, 58, { face: 90 });
     dec('psx_metal_barrel_mp_1', 38, 60); dec('psx_metal_barrel_mp_3', 39, 60); P('gas_cylinder_rack', 41, 60, { face: 0 }); dec('traffic_cone', 42, 60); P('hose_rack', 35, 57, { face: 90 });
     /* THE DISH */
@@ -355,20 +355,22 @@ exports.ground = ctx => { bind(ctx);
     P('rocket_engine', 12, 82, {}); P('psx_supply_crate_1', 23, 83, {}); P('psx_wooden_crate_2', 23, 82, {}); P('forklift', 24, 81, { face: 200 }); dec('psx_metal_barrel_mp_1', 12, 86); dec('pallet_jack', 23, 85);
     /* THE CRATER: lamps and a camera on the thing in the hole, more tape, the pod they pulled out of it */
     P('followspot', 36, 76, { face: 120 }); P('followspot', 44, 80, { face: 290 }); dec('warning_tape', 44, 78, { y: 0.01 }); dec('warning_tape', 40, 83, { y: 0.01 }); dec('warning_tape', 37, 81, { y: 0.01 });
-    dec('traffic_cone', 37, 82); dec('traffic_cone', 43, 83); dec('film_camera', 37, 77); P('radiation_sign', 36, 79, { y: 1.2, face: 270 }); P('escapepod', 43, 75, { face: 30 }); dec('psx_supply_crate_1_empty', 42, 84);
+    dec('traffic_cone', 37, 82); dec('traffic_cone', 43, 83); dec('film_camera', 37, 77); Pm('radiation_sign', gc(36), gc(79), { mount: 1.5, face: 270, floor: true }); P('escapepod', 43, 75, { face: 30 }); dec('psx_supply_crate_1_empty', 42, 84);
     /* THE DRY LAKE, west: the rings where it comes down (scorched into the lake bed), cones round them */
     { const ring = (cx, cz, r, w) => { for (let i = 0; i < 16; i++) { const a0 = i / 16 * Math.PI * 2, a1 = (i + 1) / 16 * Math.PI * 2; line(cx + Math.cos(a0) * r, cz + Math.sin(a0) * r, cx + Math.cos(a1) * r, cz + Math.sin(a1) * r, w, 0x3a2c22); } };
       const cx = gx(6), cz = gx(90); ring(cx, cz, 9.5, 0.7); ring(cx, cz, 6.2, 0.4); ring(cx, cz, 2.4, 1.0);
       for (let i = 0; i < 3; i++) { const a = i / 3 * Math.PI * 2 + 0.5; ring(cx + Math.cos(a) * 4.3, cz + Math.sin(a) * 4.3, 0.7, 0.6); } }
-    dec('traffic_cone', 2, 88); dec('traffic_cone', 9, 87); dec('traffic_cone', 10, 93); dec('traffic_cone', 2, 93); dec('film_camera', 1, 90); dec('warning_tape', 6, 86, { y: 0.01 }); P('radiation_sign', 11, 90, { y: 1.2, face: 90 });
+    dec('traffic_cone', 2, 88); dec('traffic_cone', 9, 87); dec('traffic_cone', 10, 93); dec('traffic_cone', 2, 93); dec('film_camera', 1, 90); dec('warning_tape', 6, 86, { y: 0.01 }); Pm('radiation_sign', gc(11), gc(90), { mount: 1.5, face: 90, floor: true });
+    { const a = sheet(); for (const q of [[36, 79, 0.06], [11, 90, -0.06]]) a.box(gc(q[0]) - gc(11) + q[2], 0, gc(q[1]) - gc(79), 0.09, 2.2, 0.09, null, STEEL);
+      feat({ k: 'arch', id: 'des:a51:signposts', x: gc(11), z: gc(79), y: 0, parts: a.P }); }   // (12-25: the two warnings out on the lake bed hung in the air; each has its post now)
     /* THE DRY LAKE, east: the range (a missile on its cart, sandbags, ammunition) */
     P('missile_cart', 40, 90, { face: 90 }); P('meshy_sandbags', 38, 92, { h: 1.6 }); P('meshy_sandbags', 42, 92, { h: 1.6 }); dec('psx_ammo_box_1', 39, 93); dec('psx_ammo_box_mp_2', 41, 93); dec('psx_supply_crate_1_2', 43, 90); dec('traffic_barrel', 37, 86);
     /* THE YARD of the White Rooms */
     P('metro_bench', 26, 91, { face: 90 }); dec('wheelchair', 31, 90); dec('trash_bin', 30, 87); dec('wet_floor_sign', 27, 88);
     /* ── ATMOSPHERE (11-16): what the base looks like when the light goes. Lit parts only (no lamp of their own: the masts are the real lights) ── */
     { const a = sheet(), L = (x, z, tint, o) => a.box(x, 0, z, 0.15, 0.22, 0.15, null, tint, Object.assign({ glow: 1 }, o || {}));
-      L(0, -0.5, 0xfff6d8, { n: 19, step: [7, 0, 0] }); L(0, 14.5, 0xfff6d8, { n: 19, step: [7, 0, 0] });                                                          // Runway 33's edge lights, both sides
-      L(-0.8, 1.75, 0x40ff70, { n: 4, step: [0, 0, 3.5] }); L(126.8, 1.75, 0xff3020, { n: 4, step: [0, 0, 3.5] });                                                 // green at the threshold, red at the far end
+      L(0, -0.5, 0xfff6d8, { n: 18, step: [7, 0, 0] }); L(0, 14.5, 0xfff6d8, { n: 18, step: [7, 0, 0] });                                                          // Runway 33's edge lights, both sides
+      L(-0.8, 1.75, 0x40ff70, { n: 4, step: [0, 0, 3.5] }); L(122.8, 1.75, 0xff3020, { n: 4, step: [0, 0, 3.5] });                                                 // green at the threshold, red at the far end
       L(38.2, 15.5, 0x3a7cff, { n: 3, step: [0, 0, 7] }); L(73.8, 15.5, 0x3a7cff, { n: 3, step: [0, 0, 7] });                                                      // blue down the hangar's apron
       L(38.2, -4.0, 0x3a7cff, { n: 2, step: [35, 0, 0] }); L(112.3, -4.0, 0x3a7cff, {});                                                                           // blue where the taxiway leaves the apron
       feat({ k: 'arch', id: 'des:a51:lights', x: gx(2), z: gx(76), parts: a.P }); }
@@ -415,17 +417,17 @@ exports.ground = ctx => { bind(ctx);
     /* THE BRADLEYS: one covering the gate from inside the wire, one in the cantonment's car park, one on the range */
     Pm('mil_m3', gc(5), gx(57), { face: 0 }); Pm('mil_m3', gc(35), gx(60.3), { face: 0 }); Pm('mil_m3', gc(35), gx(90.5), { face: 180 });
     /* THE DISH: the search radar on two squares by two, the radio mast in its chain-link square, two small dishes; the weather mast and the windsocks by Runway 33 */
-    Pm('radar_antenna', gx(5), gx(60), { face: 0 }); P('lattice_pylon', 10, 59, {});
-    Pm('chain_fence', gc(10), gx(59), {}); Pm('chain_fence', gc(10), gx(60), {}); Pm('chain_fence', gx(10), gc(59), { face: 90 }); Pm('chain_fence', gx(11), gc(59), { face: 90 });
+    Pm('radar_antenna', gx(5), gx(60), { face: 0 }); Pm('lattice_pylon', gx(10), gx(59), {});
+    for (const i of [9, 10]) { Pm('chain_fence', gc(i), gx(58), {}); Pm('chain_fence', gc(i), gx(60), {}); Pm('chain_fence', gx(9), gc(i + 49), { face: 90 }); Pm('chain_fence', gx(11), gc(i + 49), { face: 90 }); }   // (12-25: the mast's foot is 5 m wide, its one-square fence ran through its legs: two squares by two)
     P('antenna_dish', 3, 62, { face: 135 }); P('antenna_dish', 12, 61, { face: 200 }); P('weather_mast', 1, 74, {});   /* (11-30: three squares west, clear of the gunship pad's rotor) */ P('windsock', 10, 81, {}); P('windsock', 36, 74, { face: 180 });
     /* THE FUEL DUMP's valves; the drums at the crater and by the rings; what the fire left at the crater's rim */
     Pm('valve_wheel', gx(40), gx(58.9), { face: 180 }); Pm('valve_wheel', gx(37.1), gx(57.5), { face: 90 });
-    Pm('radiation_drum', gx(36) + 0.3, gx(81) - 0.4, { face: 200 }); Pm('radiation_drum', gx(36) + 1.05, gx(81) - 0.2, { face: 80 }); Pm('radiation_drum', gx(36) + 0.6, gx(81) + 0.45, { face: 310 }); dec('radiation_drum', 11, 91); dec('radiation_drum', 11, 89);
+    Pm('radiation_drum', gx(36) + 0.3, gx(81) - 0.4, { face: 200 }); Pm('radiation_drum', gx(36) + 1.05, gx(81) - 0.2, { face: 80 }); Pm('radiation_drum', gx(36) + 0.6, gx(81) + 0.8, { face: 310 }); dec('radiation_drum', 11, 91); dec('radiation_drum', 11, 89);
     P('burnt_tree', 41, 81, { face: 40 });
     /* THE CANTONMENT: a table and a grill between the two barracks */
     Pm('picnic_table', gx(18), gc(59), { face: 90 }); Pm('bbq_grill', gc(17) - 0.3, gc(60) + 0.7, { face: 150 });
     /* THE RIDGE: the watchers' coin viewer and a pack; what the desert leaves against a fence (tumbleweeds, yucca, agave, a skull); a vulture and a coyote, off every path */
-    Pm('coin_telescope', gc(27) + 0.4, gc(52) + 0.9, { face: 90 }); dec('backpack', 23, 51);
+    Pm('coin_telescope', gc(27) + 0.4, gc(52) + 0.2, { face: 180 }); dec('backpack', 23, 51);
     [12, 27.6, 38.3].forEach(x => Pm('tumbleweed', gx(x), gc(54) - 1.05, { face: Math.round(x * 37) % 360 })); dec('tumbleweed', 8, 50); dec('tumbleweed', 30, 51); dec('tumbleweed', 41, 50); dec('tumbleweed', 39, 87);
     P('yucca', 7, 49, {}); P('yucca', 34, 50, {}); P('yucca', 44, 52, {}); dec('agave', 12, 52); dec('agave', 37, 49); dec('agave', 9, 53); dec('cattle_skull', 29, 52);
     dec('vulture', 32, 52, { face: 180 }); dec('coyote', 40, 52, { face: 250 });
@@ -440,8 +442,8 @@ exports.ground = ctx => { bind(ctx);
     feat({ k: 'ramp', x0: gx(10), z0: gx(51), x1: gx(14), z1: gx(51), w: 7, h0: 0, h1: 5.25, edge: 0.3, key: 'dirt_2' });
     for (let i = 10; i < 14; i++) { setPaint(i, 50, 'dirt_2'); setPaint(i, 51, 'dirt_2'); }
     for (let j = 50; j <= 52; j++) setPaint(14, j, 'dirt_2'); for (let i = 15; i <= 20; i++) setPaint(i, 52, 'dirt_2');
-    Pm('telescope', gx(17.5), gx(52.7), { face: 180 }); Pm('folding_chair', gx(16.4), gx(52.5), { face: 170 }); Pm('folding_chair', gx(18.6), gx(52.4), { face: 200 }); Pm('item_binoculars', gx(19.4), gx(52.6), {});
-    Pm('retro_radio', gx(15.5), gx(52.4), {}); Pm('backpack', gx(20.4), gx(52.5), { face: 60 }); Pm('film_camera', gx(14.6), gx(52.6), { face: 180 }); Pm('cardboard_boxes', gx(14.5), gx(50.5), {});
+    Pm('telescope', gx(17.5), gx(52.35), { face: 180 }); Pm('folding_chair', gx(16.4), gx(52.3), { face: 170 }); Pm('folding_chair', gx(18.6), gx(52.3), { face: 200 }); Pm('item_binoculars', gx(19.4), gx(52.4), {});
+    Pm('retro_radio', gx(15.5), gx(52.4), {}); Pm('backpack', gx(20.3), gx(52.3), { face: 60 }); Pm('film_camera', gx(14.8), gx(52.3), { face: 180 }); Pm('cardboard_boxes', gx(14.6), gx(50.7), {});
     /* a line of low dunes east of the camp, short of the east road's seam */
     feat({ k: 'ridge', pts: [[gx(30), gx(50.3)], [gx(35), gx(50.9)], [gx(40), gx(50.2)]], h: 2.4, w: 9 });
 };

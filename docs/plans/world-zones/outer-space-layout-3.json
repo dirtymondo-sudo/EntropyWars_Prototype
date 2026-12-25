@@ -381,7 +381,7 @@
     "mars_derelict": {
      "sx": 85,
      "sy": 39,
-     "face": 180,
+     "face": 0,
      "kind": "the ship's collar: the rover bay's hatch"
     },
     "cydonia_mare": {

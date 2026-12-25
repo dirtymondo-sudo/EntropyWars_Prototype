@@ -319,6 +319,7 @@ const check = () => { R.props.forEach(p => { if (!CAT[p.key]) throw new Error('n
     const bad = R.must.filter(k => R.block[k]).map(k => R.block[k] + ' @ ' + k); if (bad.length) throw new Error('a blocker stands in a doorway or the lift hall: ' + bad.join(' · ')); };
 check();
 const STOPS = [{ id: 'G', label: 'THE CLINIC', sub: 'ADMISSIONS · THE WAY OUT', room: CITY, at: CITY_DOOR }].concat(FLOORS.map(F => ({ id: F.n, label: F.name, sub: F.sub, room: ID, at: 'lift_' + F.n })));
+{ const S = require('./docs/interiors/sign-looks.js'); S.dress(R.P, S.LOOKS.hospital); }   // THE SIGN LOOKS (2026-12-25): each sign its own typeface, material and frame
 const rows = R.F.concat([{ k: 'arch', id: 'hospital:in', x: 0, z: 0, y: 0, parts: R.P }]);
 if (R.inner.length) rows.push({ k: 'texbuilding', id: 'hospital:doors', x: 0, z: 0, w: 2, d: 2, rot: 0, storeys: 1, skin: false, doorsOnly: true, leaf: LEAF, inner: R.inner });
 { const VC = [-299.25, 89.25], DOWN = 17.5, cr = JSON.parse(vm.runInContext('JSON.stringify(DOOR_HQ.rooms.' + CITY + '.terrain.features)', D)); let nv = 0, cut = 0;

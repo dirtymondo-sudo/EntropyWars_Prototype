@@ -30,7 +30,7 @@ module.exports = {
            island north of this one; the boat from the East Shore goes there. The Jungle north is plain jungle with a lookout. */
         P('timber_lookout', 66, 15, { face: 180 }); P('cairn', 62, 18); P('campfire', 65, 17);
         /* ── THE EAST SHORE: palms on the sand, canoes pulled up ── */
-        ctx.props.push({ key: 'dugout_canoe', x: ctx.mx(79), z: ctx.mz(29), face: 80 }, { key: 'dugout_canoe', x: ctx.mx(78), z: ctx.mz(31), face: 110 }, { key: 'campfire', x: ctx.mx(77), z: ctx.mz(27) });
+        ctx.props.push({ key: 'dugout_canoe', x: ctx.mx(79), z: ctx.mz(29), face: 80 }, { key: 'dugout_canoe', x: ctx.mx(78.1), z: ctx.mz(31.1), face: 110 }, { key: 'campfire', x: ctx.mx(77), z: ctx.mz(27) });
         /* ── THE JUNGLE RISE: a lookout over the park, a rope bridge's posts at the drop ── */
         P('timber_lookout', 58, 30, { face: 90 }); P('cairn', 50, 26);
         /* ── THE JUNGLE: palms, banana plants and bushes (blockers on whole squares), ferns off the middle; thick, never on a way ── */
@@ -39,7 +39,7 @@ module.exports = {
             if (y === 29 && x >= 78) return;   /* THE EAST LANDING'S LINE STAYS CLEAR (2026-11-22): a jungle tree stood on the way from the boat's mooring inland (nothing is planted in a way's mouth) */
             if (v < 0.4) { if (ctx.tree('palm', x, y, 4.6 + rnd() * 3)) n++; } else if (v < 0.55) { if (ctx.tree('fl_jungle_tree', x, y, 10 + rnd() * 4)) n++; } else if (v < 0.75) ctx.P(rnd() < 0.5 ? 'banana_plant' : 'tropical_bush', x, y, { face: Math.round(rnd() * 360) }); else ctx.dec('fern', x, y); }));
         for (let y = 24; y <= 47; y++) for (let x = 60; x <= 83; x++) if (ctx.kindAt(x, y) === 's' && ctx.free(x, y) && !ctx.onWay(x, y) && rnd() < 0.07) { if (ctx.tree('palm', x, y, 4 + rnd() * 2)) n++; }
-        [['parrot', 62, 38], ['parrot', 57, 28], ['lizard', 65, 41], ['coconuts', 76, 30], ['coconuts', 78, 26]].forEach(q => ctx.dec(q[0], q[1], q[2]));
+        [['parrot', 62, 38], ['parrot', 57, 28], ['lizard', 64, 43], ['coconuts', 74, 33], ['coconuts', 78, 26]].forEach(q => ctx.dec(q[0], q[1], q[2]));
         console.log('the Jungle: ' + n + ' palms');
     },
 };

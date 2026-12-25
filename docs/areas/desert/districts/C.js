@@ -223,17 +223,17 @@ function dress(S) {
     board('show', gx(24) + 0.3, gx(15) + 0.2, 90, 'THE GREATEST SHOW', 5.2, RED, 2.5); board('today', gx(24) + 0.3, gx(20) - 0.2, 90, 'TWICE DAILY', 3.6, BLUE, 2.3);
     posters('a', gc(24), gc(13), 270);
     /* round the big top: stakes and sandbags at the cloth's foot, the back way for the acts (east), crates, a ladder, straw */
-    for (const q of [[24, 13], [35, 13], [24, 22], [35, 22], [29, 12], [30, 23]]) dec('meshy_sandbags', q[0], q[1]);
+    for (const q of [[24, 13], [35, 13], [24, 22], [35, 22], [29, 12, -1.3], [30, 23, 0.6]]) dec('meshy_sandbags', q[0], q[1], q[2] ? { z: r2(gc(q[1]) + q[2]), face: 0, floor: true } : { floor: true });   /* (THE PLACEMENT PASS 12-25: one lay on the top of the cloth's unseen wall, 5 m up) */
     P('covered_wagon', 36, 19, { face: 0 }); P('psx_wooden_crate_2', 36, 16, {}); dec('psx_wooden_crate_3', 36, 15); dec('hw_straw', 35, 20, {}); dec('hw_straw_2', 36, 21); P('library_ladder', 35, 15, { face: 90 }); dec('cable_drum', 37, 14); dec('meshy_rope', 36, 17);
     P('air_compressor', 34, 23, { face: 0 }); P('gas_cylinder_rack', 35, 23, {}); dec('psx_jerrycan_1', 33, 23);
 
     /* THE ANIMALS: straw, feed, tubs, a birds' pen, a tie rail, the keeper's things; a board over the way in */
     board('menagerie', gx(18), gx(4) + 0.3, 0, 'MENAGERIE', 4.6, 0x2c6a3a, 2.6);
-    dec('hw_straw', 14, 2); dec('hw_straw_2', 15, 0); dec('hw_straw', 21, 0); dec('wooden_bucket', 13, 2, { h: 0.45 }); dec('cauldron', 20, 2, { h: 0.7 }); dec('hw_straw', 16, 8); dec('psx_meat_1', 15, 9, { y: 0 }); dec('wooden_bucket', 12, 8, { h: 0.45 });
-    pen(20, 8, 23, 10, [0, 21]); P('flamingo', 21, 9, { face: 200 }); dec('flamingo', 22, 9); dec('flamingo', 21, 8, {}); dec('wooden_bucket', 22, 8, { h: 0.45 });
+    dec('hw_straw', 14, 2); dec('hw_straw_2', 15, 0); dec('hw_straw', 21, 0); dec('wooden_bucket', 13, 2, { h: 0.45 }); dec('cauldron', 20, 2, { x: r2(gc(19) + 0.9), z: r2(gc(2) + 1.0), h: 0.7 }); dec('hw_straw', 16, 8); dec('psx_meat_1', 15, 9, { x: gx(16), z: r2(gx(8) + 0.4), floor: true }); dec('wooden_bucket', 12, 8, { h: 0.45 });
+    pen(20, 8, 23, 10, [0, 21]); P('flamingo', 21, 9, { face: 200 }); dec('flamingo', 22, 9); dec('flamingo', 21, 8, {}); dec('wooden_bucket', 22, 8, { h: 0.45, z: r2(gx(9) + 0.3) });
     P('hitching_rail', 14, 10, { face: 0 }); P('horse_brown', 14, 11, { face: 0 }); P('decor_sheep', 16, 11, { face: 90 }); dec('hw_straw_2', 13, 11);
     dec('meshy_burlap_sack', 19, 4); dec('meshy_burlap_sack', 20, 4); P('hand_truck', 22, 4, { face: 30 }); dec('hw_shovel', 16, 4); dec('psx_wooden_crate_2', 23, 4); P('dog', 19, 7, { face: 250 }); dec('chicken', 22, 7); dec('chicken', 23, 6);
-    P('signpost', 16, 7, { face: 180 }); P('park_bench', 19, 11, { face: 0 }); dec('trash_bin', 20, 11);
+    P('signpost', 17, 7, { face: 180 }); P('park_bench', 19, 11, { face: 0 }); dec('trash_bin', 20, 11);
 
     /* THE WAGONS: the back yard where the company lives: wagons, a truck, the fire, the wash, the dressing corner, the strong man's corner */
     P('covered_wagon', 26, 9, { face: 90 }); P('covered_wagon', 28, 10, { face: 70 }); Pm('car_truck', gx(34), gx(9.5), { face: 180 });
@@ -244,18 +244,19 @@ function dress(S) {
     Pm('clothes_line', gx(27) + 2.1, gx(7.5) + 0.75, { face: 20 }); Pm('clothes_line', gx(27) + 6.2, gx(7.5) + 2.25, { face: 20 });   // the model pass: the wash line model
 
     /* THE WHEEL: the queue, spare cars, the children's corner, the boxing booth */
-    for (const x of [39, 40, 41]) dec('rope_stanchion', x, 4, { face: 0 }); P('park_bench', 44, 4, { face: 0 }); P('park_bench', 46, 2, { face: 270 }); dec('decor_ferris_gondola', 46, 0, { h: 1.8 }); dec('tool_chest', 45, 0); dec('trash_bin', 43, 4);
+    for (const x of [39, 40, 41]) dec('rope_stanchion', x, 4, { x: r2(gc(40) + (x - 40) * 1.7), z: r2(gx(4) + 0.7), face: 0 });   /* (12-25: one straight line before the deck, not thrown about) */ P('park_bench', 44, 4, { face: 0 }); P('park_bench', 46, 2, { face: 270 }); dec('decor_ferris_gondola', 46, 0, { h: 1.8 }); dec('tool_chest', 45, 0); dec('trash_bin', 43, 4);
     P('play_swing', 45, 8, { face: 0 }); P('play_slide', 46, 10, { face: 180 }); P('play_sandbox', 44, 10, {}); dec('beach_ball', 45, 10); P('teacups', 43, 8, { h: 1.5 }); P('park_bench', 46, 6, { face: 270 });
     Pm('boxing_ring', gx(39.5), gx(9.5), {}); setRect(38, 8, 41, 11, 'B'); P('speed_bag', 37, 9, {}); dec('boxing_gloves', 38, 7, { y: 0 }); P('park_bench', 39, 7, { face: 180 }); dec('wooden_bucket', 41, 8, { h: 0.45 });
 
     /* THE HORSES: the carousel's fence line, spare horses on the paint stand, the steam organ, the tea cups */
-    for (const q of [[43, 12], [47, 12]]) dec('rope_stanchion', q[0], q[1]); P('decor_carousel_horse', 46, 18, { face: 200 }); dec('decor_carousel_horse', 47, 19, {}); dec('psx_wooden_crate_2', 47, 18); dec('tool_chest', 46, 19);
+    for (const q of [[43, 12, -1.3], [47, 12, 1.3]]) dec('rope_stanchion', q[0], q[1], { x: r2(gx(45.5) + q[2]), z: r2(gc(12) + 1.2), face: 0 }); P('decor_carousel_horse', 46, 18, { face: 200 }); dec('decor_carousel_horse', 47, 19, {}); dec('psx_wooden_crate_2', 47, 18); dec('tool_chest', 46, 19);
     for (let i = 0; i < 5; i++) Pm('decor_organ_pipe_white', gx(45) + i * 0.42, gc(21), { h: 2.2 + (i % 3) * 0.5 }); P('decor_piano', 45, 22, { face: 0 }); P('taiko_drum', 47, 22, {}); P('park_bench', 43, 20, { face: 90 }); P('park_bench', 43, 23, { face: 90 }); dec('trash_bin', 43, 21);
     P('iron_lamp_post', 43, 18, { noLight: true }); P('iron_lamp_post', 47, 17, { noLight: true });
 
     /* THE TICKET BOOTH: the queue, poster boards on the fence side, the comfort stations, the back gate half shut */
     board('welcome', gx(18), gx(25), 0, 'THIS WAY TO THE BIG TOP', 6.2, RED, 3.0);
-    for (const y of [27, 28, 30, 31]) dec('rope_stanchion', 16, y, { face: 0 }); posters('b', gc(13), gc(26), 90); posters('c', gc(13), gc(33), 90); P('park_bench', 20, 27, { face: 270 }); P('park_bench', 20, 29, { face: 270 }); dec('trash_bin', 19, 26);
+    for (const y of [27, 28, 30, 31]) dec('rope_stanchion', 16, y, { x: r2(gc(15) + (y % 2 ? 1.1 : -1.1)), z: r2(gc(29) + (y < 29 ? 2.7 : 4.9)), face: 90 });   /* (12-25: the queue's lane runs to the booth's window) */
+    posters('b', gc(13), gc(29), 90); posters('c', gc(13), gc(33), 90); P('park_bench', 20, 27, { face: 270 }); P('park_bench', 20, 29, { face: 270 }); dec('trash_bin', 19, 26);
     P('outhouse', 14, 35, { face: 0 }); P('outhouse', 15, 35, { face: 0 }); P('item_police_barricade', 13, 32, { face: 90 }); dec('traffic_cone', 13, 31); P('covered_wagon', 21, 34, { face: 100 }); dec('sea_chest', 20, 33); dec('psx_wooden_crate_3', 22, 33);
     P('signpost', 19, 30, { face: 90 }); P('iron_lamp_post', 14, 30, { noLight: true }); P('iron_lamp_post', 19, 33, { noLight: true }); dec('newspaper_bundles', 15, 27); dec('paper_sheet', 17, 28);
 
@@ -276,8 +277,8 @@ function dress(S) {
     for (const y of [22.2, 23.35]) Pm('string_lights', gx(16.02), gx(y), { face: 90 }); for (const y of [20.6, 21.75, 22.9]) Pm('string_lights', gx(19.98), gx(y), { face: 90 }); Pm('string_lights', gx(25.2), gx(30.9), { face: 0 });
     for (const q of [[19, 12], [16, 20], [40, 29], [14, 28], [44, 9], [36, 23], [46, 35]]) P('balloons', q[0], q[1], {});
     P('cotton_candy_cart', 16, 17, { face: 90 }); P('cotton_candy_cart', 39, 33, { face: 0 }); P('picnic_table', 37, 34, {}); P('picnic_table', 35, 34, { face: 90 }); P('patio_umbrella', 34, 33, {}); P('drinking_fountain', 20, 30, {}); P('market_stall', 43, 11, { face: 0 }); P('hand_cart', 13, 14, { face: 20 });
-    P('camel', 20, 2, { face: 120 }); P('peacock', 23, 7, { face: 250 }); P('hay_rack', 15, 1, { face: 90 }); dec('hay_bale', 16, 9); dec('hay_bale', 13, 9); dec('hay_bale', 19, 3); P('water_trough', 14, 2, { face: 0 }); P('water_trough', 21, 1, { face: 90 }); P('saddle', 13, 10, {}); dec('wheelbarrow', 17, 4); dec('pitchfork', 16, 10);
-    Pm('canvas_tent', gx(31.5), gx(11.3), { face: 180 }); Pm('canvas_tent', gx(24.8), gx(10.6), { face: 90 }); Pm('camper_van', gx(36.8), gx(2), { face: 90 }); P('cheval_mirror', 26, 4, { face: 90 }); dec('unicycle', 27, 7, {}); dec('juggling_pins', 29, 9); dec('wooden_barrel', 35, 10); dec('wooden_barrel', 25, 8);
+    P('camel', 20, 2, { face: 120 }); P('peacock', 23, 7, { face: 250 }); P('hay_rack', 15, 1, { face: 90 }); dec('hay_bale', 16, 9, { x: r2(gx(17) + 0.4) }); dec('hay_bale', 13, 9); dec('hay_bale', 19, 3); P('water_trough', 14, 2, { face: 0 }); P('water_trough', 21, 1, { face: 90 }); P('saddle', 13, 10, {}); dec('wheelbarrow', 17, 4); dec('pitchfork', 16, 10, { x: r2(gx(17) + 0.3), z: gx(10) });
+    Pm('canvas_tent', gx(31.5), gx(11.3), { face: 180 }); Pm('canvas_tent', gx(24.8), gx(10.6), { face: 90 }); Pm('camper_van', gx(36.8), gx(2), { face: 90 }); P('cheval_mirror', 26, 4, { face: 90 }); dec('unicycle', 27, 7, { z: r2(gc(7) - 1.5) }); dec('juggling_pins', 29, 9); dec('wooden_barrel', 35, 10); dec('wooden_barrel', 25, 8);
     Pm('parrot', gc(29), gc(26), { y: 0.9, face: 200 }); dec('hookah', 26, 28); dec('lit_candle', 28, 29, { noLight: true }); for (const q of [[47, 8], [13, 17], [23, 25], [38, 35]]) dec('tumbleweed', q[0], q[1]);
 
     /* THE LIGHT (pass 4): the room has ten prop lights for all four districts, so every lamp here is `noLight` and its lit core is drawn
@@ -394,12 +395,13 @@ exports.furnish = ctx => { bind(ctx);
     /* THE BIG TOP: the ring's tubs and ball, the cannon, the band on its stand, two follow spots by the way in, ropes at the door */
     inn(BIGTOP, 'rug_round', 0, 0, { y: 0.08 }); put(BIGTOP, 'mirror_ball', 0, 0, { y: 11.5 });
     inn(BIGTOP, 'decor_armour_plinth', 2.6, 1.6, {}); inn(BIGTOP, 'decor_armour_plinth', -2.6, 1.6, {}); inn(BIGTOP, 'decor_armour_plinth', 0, -3.1, {}); inn(BIGTOP, 'beach_ball', 2.6, 1.6, { y: 0.68 });
-    inn(BIGTOP, 'ship_cannon', -4.6, -9.4, { face: 150 }); inn(BIGTOP, 'psx_metal_barrel_mp_1', -6.2, -10.2, {}); inn(BIGTOP, 'hw_straw', 5.4, -9.6, { face: 30 }); inn(BIGTOP, 'hw_straw_2', 6.4, -10.6, { face: 100 });
+    /* (THE PLACEMENT PASS 12-25: the cannon, its barrel, the ball cart, the ladder and the straw stood inside the bleachers; they are in the open aisles) */
+    inn(BIGTOP, 'ship_cannon', -1.3, -8.6, { face: 165 }); inn(BIGTOP, 'psx_metal_barrel_mp_1', -1.7, -11.3, {}); inn(BIGTOP, 'hw_straw', 1.9, -10.2, { face: 30 }); inn(BIGTOP, 'hw_straw_2', 2.3, -11.5, { face: 100 });
     inn(BIGTOP, 'drum_kit', 0.2, -14.5, { y: 0.5, face: 180 }); inn(BIGTOP, 'instrument_drum', 2.6, -13.6, { y: 0.5, face: 200 }); inn(BIGTOP, 'decor_piano', -2.6, -14.8, { y: 0.5, face: 180 });
     inn(BIGTOP, 'music_stand', 1.6, -13.4, { y: 0.5, face: 180 }); inn(BIGTOP, 'meshy_trumpet', 3.2, -14.9, { y: 0.55 }); inn(BIGTOP, 'pa_speaker', -4.9, -12.9, { face: 180, noLight: true }); inn(BIGTOP, 'pa_speaker', 4.9, -12.9, { face: 180, noLight: true });
     inn(BIGTOP, 'followspot', 4.6, 14.6, { face: 20, noLight: true }); inn(BIGTOP, 'followspot', -4.6, 14.6, { face: 340, noLight: true });
     for (const z of [14.0, 11.5, 9.0]) for (const x of [-2.6, 2.6]) inn(BIGTOP, 'rope_stanchion', x, z, {});
-    inn(BIGTOP, 'library_ladder', 6.9, -1.6, { face: 90 }); inn(BIGTOP, 'ball_cart', -6.9, 2.0, {});
+    inn(BIGTOP, 'library_ladder', 8.6, -13.4, { face: 90 }); inn(BIGTOP, 'ball_cart', 3.0, -6.4, {});
     /* THE MODEL PASS: eight bleacher stands in two banks (in place of the drawn banks), the trapeze rig over the ring, the acts' things */
     for (const c of [180, 0]) for (const da of [-48.75, -16.25, 16.25, 48.75]) { const t = (c + da) * Math.PI / 180, f = Math.round(Math.atan2(-Math.cos(t), Math.sin(t)) * 180 / Math.PI + 360) % 360; inn(BIGTOP, 'bleacher_stand', Math.cos(t) * 10.5, Math.sin(t) * 10.5, { face: f }); }
     inn(BIGTOP, 'trapeze_rig', 0, 0, {}); inn(BIGTOP, 'ring_of_fire', 3.1, -2.2, { face: 200, noLight: true }); inn(BIGTOP, 'unicycle', -3.2, -2.0, { face: 140 }); inn(BIGTOP, 'juggling_pins', -1.3, 3.2, {}); inn(BIGTOP, 'top_hat', 0, -3.1, { y: 0.68 });
@@ -422,7 +424,7 @@ exports.furnish = ctx => { bind(ctx);
     { const open = new Set(); MAZE_OPEN.forEach(e => { const q = e.split('-'); open.add(q[0] + '>' + q[1]); open.add(q[1] + '>' + q[0]); });
       for (let i = 0; i < 4; i++) for (let j = 0; j < 5; j++) { if (i === 1 && j === 4) continue; const D = [[-1, 0, 90], [1, 0, 270], [0, -1, 180], [0, 1, 0]].filter(v => !open.has(i + ',' + j + '>' + (i + v[0]) + ',' + (j + v[1])));
         const v = D[(i * 3 + j) % D.length]; if (v) inn(MIRRORS, 'funhouse_mirror', sqx(MIRRORS, i) + v[0] * 1.2, sqz(MIRRORS, j) + v[1] * 1.2, { face: v[2] }); }
-      put(MIRRORS, 'funhouse_mirror', -4.6, MIRRORS.fd / 2 + 0.6, { face: 180 }); put(MIRRORS, 'funhouse_mirror', 4.2, MIRRORS.fd / 2 + 0.6, { face: 180 }); inn(MIRRORS, 'cheval_mirror', sqx(MIRRORS, 3) + 1.1, sqz(MIRRORS, 0) - 1.1, { face: 225 }); }
+      put(MIRRORS, 'funhouse_mirror', -4.6, MIRRORS.fd / 2 + 0.6, { face: 180 }); put(MIRRORS, 'funhouse_mirror', 2.9, MIRRORS.fd / 2 + 0.6, { face: 180 }); inn(MIRRORS, 'cheval_mirror', sqx(MIRRORS, 3) + 1.1, sqz(MIRRORS, 0) - 1.1, { face: 225 }); }
     /* THE HALL OF MIRRORS: the last square of the maze */
     at(MIRRORS, 'dream_eye', 3, 0, { noLight: true }); put(MIRRORS, 'mirror_ball', sqx(MIRRORS, 3), sqz(MIRRORS, 0), { y: 3.1 }); inn(MIRRORS, 'lava_lamp_floor', sqx(MIRRORS, 2) + 1.1, sqz(MIRRORS, 2) - 1.1, { noLight: true });
 };
@@ -461,7 +463,7 @@ exports.ground = ctx => { bind(ctx);
     /* THE TICKET BOOTH and THE LADY WHO KNOWS */
     Pm('ticket_booth', gc(15), gc(29), { h: 3.0, face: 180 });
     Pm('fortune_tent', gc(27), gc(27), { h: 5.2, face: 180 }); feat({ k: 'pool', x: gx(33), z: gx(28), r: 3.4, rz: 3.4, y: -0.2, depth: 1.4, key: 'water', bank: 0.8 }); pen(31, 26, 34, 29);
-    P('park_bench', 36, 28, { face: 270 }); dec('trash_bin', 38, 25); P('paper_lantern', 42, 22, { y: 2.2 });
+    P('park_bench', 36, 28, { face: 270 }); dec('trash_bin', 38, 25); Pm('paper_lantern', gc(27) + 1.5, gx(30) + 0.3, { y: 1.72, floor: true });   /* (12-25: it hung on nothing over the open ground; under the lady's board now) */
 
     /* THE GATE (the road in from the highway's Exit 2): two striped towers, the name over the road */
     { const a = sheet(), X = 5.25;
