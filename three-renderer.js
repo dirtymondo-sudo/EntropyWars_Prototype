@@ -99995,7 +99995,7 @@ const ThreeRenderer = (function () {
         ship_space: function (U, p) {   // (`open`: the black, the stars and the sun all round, no half ball: a ship seen from every side, THE SPACESHIP'S PVP MAP)
             /* `open` with `world: 'THE EARTH'` (or any world the window knows), `at: [x, y, z]`, `size`: that world hangs there in place of the sun; `far` = how far off
                the black stands, metres; `glow` = its light (0.6), `turn` = which side of it faces us (radians) (2026-12-25, THE MOON'S PVP MAP: a small room with the Earth over its edge, none of the solar system's moving parts) */
-            var g = new THREE.Group(), R = 62, i, open = !!(p && p.open), farR = (open && +p.far > 0) ? +p.far : 200, fixed = (open && p.world) || '', wAt = (p && p.at) || [0, 60, -150], wK = (p && +p.size) || 1, bare = fixed ? ((p && +p.glow) || 0.6) : 1, turn = (p && +p.turn) || 0;
+            var g = new THREE.Group(), R = 62, i, open = !!(p && p.open), dark = !!(p && p.dark), farR = (open && +p.far > 0) ? +p.far : 200, fixed = (open && p.world) || '', wAt = (p && p.at) || [0, 60, -150], wK = (p && +p.size) || 1, bare = fixed ? ((p && +p.glow) || 0.6) : 1, turn = (p && +p.turn) || 0;
             var shell = new THREE.Mesh(new THREE.SphereGeometry(R * U, 32, 16, 0, Math.PI), new THREE.MeshBasicMaterial({ color: 0x010208, side: THREE.DoubleSide, fog: false })); shell.rotation.y = Math.PI; if (!open) g.add(shell);   // (its phi 0..180 half is +z: turned to look out over the bow)
             var rng = _mulberry32(0x57a2), pos = [], col = [], pal = [[1, 1, 1], [0.78, 0.86, 1], [1, 0.9, 0.74]];
             for (i = 0; i < 1100; i++) { var a = Math.PI * rng(), y = rng() * 0.96, c = Math.sqrt(1 - y * y), k = 0.35 + 0.65 * Math.pow(rng(), 2), p = pal[i % 3];
@@ -100008,7 +100008,8 @@ const ThreeRenderer = (function () {
                 fp.push(Math.cos(fa) * fr * farR * 0.98 * U, fy * farR * 0.98 * U, Math.sin(fa) * fr * farR * 0.98 * U); fc.push(fq[0] * fk, fq[1] * fk, fq[2] * fk); }
             var fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.Float32BufferAttribute(fp, 3)); fg.setAttribute('color', new THREE.Float32BufferAttribute(fc, 3));
             var fs = new THREE.Points(fg, new THREE.PointsMaterial({ size: 0.004 * farR * U, sizeAttenuation: true, vertexColors: true, fog: false }));
-            far._ew_occSkip = fs._ew_occSkip = true; far.castShadow = far.receiveShadow = false; g.add(far); g.add(fs);
+            far._ew_occSkip = fs._ew_occSkip = true; far.castShadow = far.receiveShadow = false; g.add(far); if (dark) return g;   // (`dark`: the black alone, no stars and no sun: a hall standing in the dark, THE LODGE'S PVP MAP)
+            g.add(fs);
             var world = null, ball = null, shown = null;
             var orb = function (r, map, color, amb) {   // a lit ball: the day side is written on its vertices, so it needs no lamp
                 var geo = new THREE.SphereGeometry(r * U, 48, 32), n = geo.attributes.normal, cc = [], sun = new THREE.Vector3(0.72, 0.42, 0.55).normalize(); if (fixed) sun.applyEuler(new THREE.Euler(0, -turn, 0)).applyEuler(new THREE.Euler(0, 0, -0.3));   // (`turn` turns the lands, never the light)
