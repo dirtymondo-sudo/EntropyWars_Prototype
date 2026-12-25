@@ -17,7 +17,8 @@ module.exports = {
         const bld = (id, q, h, o, ho, extra) => { B[id] = ctx.building(id, q, h, o || {}, (a, w, d, door) => { house(a, w, h, d, door, ho || {}); if (extra) extra(a, w, d, door); }); return B[id]; };
         /* ── THE MERCHANTS' TOWN (3) ── */
         bld('bathhouse', [29, 52, 34, 56, 'N'], 4.6, { leafDouble: true }, { roof: { top: 'gable', over: 1.4 } }, (a, w, d) => { a.box(w / 2 - 1.2, 4.6, -d / 2 + 1.2, 0.9, 3.2, 0.9, PLS, 0x77746e, { uv: [1.75, 1.75] }); });   // its chimney
-        bld('teashop', [24, 54, 27, 56, 'N'], 3.4, {}, { roof: { top: 'gable' } });
+        bld('teashop', [24, 54, 27, 56, 'E'], 3.4, {}, { roof: { top: 'gable' } });
+        /* (12-25: the tea shop's door looked north onto the flank of the Harbour Gate stair, 1.3 m over the steps; it opens east onto the street now) */
         bld('brewery', [30, 57, 35, 60, 'N'], 4.4, { leafDouble: true }, { plain: true, roof: { top: 'hip', over: 0.8 } }, (a, w, d) => { a.box(0, 0, 0, w + 0.3, 1.1, d + 0.3, PLS, 0x3c4048, { top: false, uv: [1.75, 1.75], faces: 'blr' }); });
         bld('lanternmaker', [24, 49, 26, 51, 'E'], 3.2, {}, { roof: { top: 'gable', over: 0.9 } });
         bld('noodles', [34, 52, 36, 54, 'N'], 3.2, {}, { roof: { top: 'gable', over: 0.9 } });
@@ -72,16 +73,16 @@ module.exports = {
         ctx.feat({ k: 'pool', x: ctx.gx(8.5), z: ctx.gz(28), r: 5.2, y: -0.2, depth: 0.7 }); for (let y = 26; y <= 29; y++) for (let x = 7; x <= 9; x++) ctx.take(x, y);
         /* ── THE FIRST PROPS ── */
         const P = (key, x, y, o) => { if (!ctx.onWay(x, y) && ctx.free(x, y)) ctx.P(key, x, y, o); };
-        [[25, 52], [29, 51], [35, 51], [25, 47], [29, 43], [35, 43], [29, 47], [19, 42 - 3], [23, 38], [13, 39], [17, 36 - 0 + 3], [6, 47], [3, 47], [7, 40], [11, 40], [6, 52], [3, 52], [10, 57], [1, 33], [9, 33], [6, 26]].forEach(q => P('kt_stone_lantern', q[0], q[1]));
+        [[25, 52], [29, 51], [33, 51], [25, 47], [29, 43], [35, 43], [29, 47], [19, 42 - 3], [23, 38], [13, 39], [17, 36 - 0 + 3], [6, 47], [3, 47], [7, 40], [11, 40], [6, 52], [3, 52], [10, 57], [1, 33], [9, 33], [6, 26]].forEach(q => P('kt_stone_lantern', q[0], q[1]));
         P('market_stall', 29, 50, { face: 180 }); P('market_stall', 31, 48, { face: 180 }); P('market_stall', 25, 53, { face: 0 }); P('hand_cart', 35, 50, { face: 100 }); P('wooden_barrel', 35, 56); P('wooden_barrel', 29, 58);
-        P('kt_temple_bell', 29, 40, { face: 90 }); P('kt_komainu', 30, 44 - 1, { face: 180 }); P('kt_komainu', 34, 43, { face: 180 }); P('kt_offering_box', 32, 39, { face: 180 }); P('kt_stone_buddha', 35, 42, { face: 270 }); P('gong', 29, 43, { face: 0 }); P('brazier', 29, 39); P('brazier', 35, 40); P('prayer_flags', 27, 38 - 1, { face: 0 }); P('taiko_drum', 20, 44); P('taiko_drum', 12, 44);
+        P('kt_temple_bell', 29, 40, { face: 90 }); P('kt_komainu', 30, 44 - 1, { face: 180 }); P('kt_komainu', 34, 43, { face: 180 }); P('kt_offering_box', 32, 39, { face: 180 }); P('kt_stone_buddha', 35, 42, { face: 270 }); P('gong', 29, 43, { face: 0 }); P('brazier', 29, 39); P('brazier', 35, 40); P('prayer_flags', 27, 38 - 1, { face: 0 }); P('taiko_drum', 18, 39); P('taiko_drum', 12, 44);
         P('dojo_weapon_rack', 7, 53, { face: 270 }); P('wing_chun_dummy', 7, 57); P('wing_chun_dummy', 7, 59); P('kt_samurai_armour', 3, 53 - 1, { face: 90 }); P('banner', 6, 43, { face: 90 }); P('banner', 6, 46 - 1, { face: 90 }); P('banner', 11, 39, { face: 0 });
         P('ancient_well', 9, 44 - 4 + 2); P('stepping_stones', 6, 31); P('kt_taiko_bridge', 8, 31, { face: 0 }); ctx.at('fl_lotus', 8.2, 27.6, { y: -0.3 }); ctx.at('fl_lotus', 9.1, 28.6, { y: -0.3 }); ctx.at('fl_lotus', 7.6, 28.9, { y: -0.3 }); ctx.at('kt_koi', 8.6, 28.2, { y: -0.15 }); ctx.at('kt_koi', 8.0, 27.2, { y: -0.15, face: 120 });
         /* trees: cherries and pines on the terraces' free ground (earth, never on a street) */
         [[3, 25], [10, 25], [1, 30], [11, 31], [3, 33], [7, 34], [10, 35], [1, 41], [2, 45], [9, 47 - 1], [35, 36], [24, 37], [35, 45], [24, 46], [22, 43], [20, 43], [14, 45 - 6], [35, 53], [35, 58], [28, 59], [1, 59], [9, 58], [11, 59]].forEach((q, i) => { if (!ctx.onWay(q[0], q[1])) ctx.tree(i % 4 === 3 ? 'tree_56' : ['cherry', 'cherry_2', 'cherry_3'][i % 3], q[0], q[1], 5 + rnd() * 2.5); });
         /* ── a first few things inside ── */
                                                 /* ── people (the Katana Empire of mondo's web holds the castle: shogun, samurai slug, ninja, monk, spy; the town: his Katana Bay list) ── */
-        [['shogun', 8, 41, 90], ['samurai slug', 6, 44, 0], ['samurai slug', 6, 39 + 9, 180], ['ninja', 11, 43, 270], ['monk', 29, 41, 90], ['monk', 30, 39, 180], ['ki fighter', 7, 55, 90], ['swordfighter', 7, 54, 90], ['farmer', 30, 51, 0], ['catgirl', 20, 39, 180], ['vtuber', 16, 39, 0], ['karate frog', 28, 53 + 1, 0]]
+        [['shogun', 8, 41, 90], ['samurai slug', 6, 44, 0], ['samurai slug', 6, 39 + 9, 180], ['ninja', 11, 43, 270], ['monk', 29, 41, 90], ['monk', 30, 39, 180], ['ki fighter', 7, 55, 90], ['swordfighter', 7, 54, 90], ['farmer', 30, 51, 0], ['catgirl', 20, 39, 180], ['vtuber', 15, 39, 0], ['karate frog', 28, 53 + 1, 0]]
             .forEach(q => { if (ctx.onWay(q[1], q[2]) || !ctx.free(q[1], q[2])) return; ctx.take(q[1], q[2]); ctx.npc.push({ x: ctx.mx(q[1]), z: ctx.mz(q[2]), face: q[3], race: q[0] }); });
         void WD; void STONE;
     },

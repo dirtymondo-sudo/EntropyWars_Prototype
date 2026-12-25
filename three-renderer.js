@@ -92519,10 +92519,10 @@ const ThreeRenderer = (function () {
             var t = rnd() * Math.PI * 2, R = 330 + rnd() * 230, c = [Math.cos(t) * R, y0 - 8 + rnd() * 30, Math.sin(t) * R, 40 + rnd() * 38, 1]; far.push(c);
             if (i % 4 === 0) for (k = 0; k < 7; k++) far.push([c[0] + (rnd() - 0.5) * 70, c[1] + 20 + rnd() * 75, c[2] + (rnd() - 0.5) * 70, 28 + rnd() * 26, 1]);
         }
-        for (i = 0; i < (row.bed === false ? 0 : 320); i++) { var t2 = rnd() * 6.283, d = Math.sqrt(rnd()) * 330; sea.push([Math.cos(t2) * d, y0 + 1 + rnd() * 5, Math.sin(t2) * d, 11 + rnd() * 15, 0.9]); }
+        if (row.bed === false) { _hqCloudLive(_hqCloudField(near, G, U, 4)); return; }   // (2026-12-25, Mount Olympus) a ring of clouds round a summit: the painted cards only, the land below stays seen
+        for (i = 0; i < 320; i++) { var t2 = rnd() * 6.283, d = Math.sqrt(rnd()) * 330; sea.push([Math.cos(t2) * d, y0 + 1 + rnd() * 5, Math.sin(t2) * d, 11 + rnd() * 15, 0.9]); }
         var bed = new THREE.Mesh(new THREE.CircleGeometry(1500 * U, 48), new THREE.MeshBasicMaterial({ map: _hqCloudSeaTex, fog: false })); bed.rotation.x = -Math.PI / 2; bed.position.y = y0 * U; bed.renderOrder = -2; bed.raycast = function () {}; bed.frustumCulled = false; bed.name = 'hq:cloudsea'; bed.material._ew_liquid = true; G.add(bed);
         var fFar = _hqCloudField(far, G, U, -1, true); _hqCloudLay(fFar, 0, 0, 0);
-        if (row.bed === false) { G.remove(bed); _hqCloudLive(_hqCloudField(near, G, U, 4)); return; }   // `bed: false`: one cloud alone, no cloud sea (the Internet)
         var fSea = _hqCloudField(sea, G, U, 2), fNear = _hqCloudField(near, G, U, 4); _hqCloudLive(fSea); _hqCloudLive(fNear);
         if (row.tint != null) { bed.material.color.setHex(row.tint); fSea.mesh.material.color.setHex(row.tint); fNear.mesh.material.color.setHex(row.tint).lerp(new THREE.Color(0xffffff), 0.55); }   // `tint`: the sky's own colour on the clouds (the Astral Realm)
     }
@@ -94325,12 +94325,9 @@ const ThreeRenderer = (function () {
         stmono:    { f: '"Share Tech Mono"', w: 400, ls: 0.02 },
         kode:      { f: '"Kode Mono"', w: 700, ls: 0 },
         major:     { f: '"Major Mono Display"', w: 400, ls: 0 },
-        elite:     { f: '"Special Elite"', w: 400, ls: 0.01 },
         caveat:    { f: '"Caveat"', w: 700, ls: 0, tc: true },
-        marker:    { f: '"Permanent Marker"', w: 400, ls: 0.01 },
         rock:      { f: '"Rock Salt"', w: 400, ls: 0 },
         orbit:     { f: '"Orbitron"', w: 900, ls: 0.02 },
-        audio:     { f: '"Audiowide"', w: 400, ls: 0.02 },
         oxan:      { f: '"Oxanium"', w: 700, ls: 0.02 },
         russo:     { f: '"Russo One"', w: 400, ls: 0.02 },
         sync:      { f: '"Syncopate"', w: 700, ls: 0 },
@@ -94343,8 +94340,17 @@ const ThreeRenderer = (function () {
         newrock:   { f: '"New Rocker"', w: 400, ls: 0.02 },
         pirata:    { f: '"Pirata One"', w: 400, ls: 0.02 },
         nosifer:   { f: '"Nosifer"', w: 400, ls: 0 },
-        macondo:   { f: '"Macondo"', w: 400, ls: 0.02, tc: true }
+        macondo:   { f: '"Macondo"', w: 400, ls: 0.02, tc: true },
+        /* THE SIGN LOOKS (2026-12-25): the faces of the shops, wards and floors of the Mall, the Hospital and the Superhero Tower */
+        anton: { f: '"Anton"', w: 400, ls: 0.02 }, fira: { f: '"Fira Sans Condensed"', w: 700, ls: 0 }, elite: { f: '"Special Elite"', w: 400, ls: 0 }, marker: { f: '"Permanent Marker"', w: 400, ls: 0 }, hand: { f: '"Patrick Hand"', w: 400, ls: 0 },
+        blackops: { f: '"Black Ops One"', w: 400, ls: 0.03 }, micro: { f: '"Michroma"', w: 400, ls: 0.04 }, audio: { f: '"Audiowide"', w: 400, ls: 0.02 }, mono: { f: '"Share Tech Mono"', w: 400, ls: 0 }, cdeco: { f: '"Cinzel Decorative"', w: 700, ls: 0.02 },
+        shrik: { f: '"Shrikhand"', w: 400, ls: 0, tc: true }, faster: { f: '"Faster One"', w: 400, ls: 0.02 }, goo: { f: '"Rubik Wet Paint"', w: 400, ls: 0.02 }, capra: { f: '"Caprasimo"', w: 400, ls: 0, tc: true }, titan: { f: '"Titan One"', w: 400, ls: 0.02 },
+        ital: { f: '"Italiana"', w: 400, ls: 0.08 }, paris: { f: '"Parisienne"', w: 400, ls: 0, tc: true }, bigsten: { f: '"Big Shoulders Stencil"', w: 800, ls: 0.03 }, poiret: { f: '"Poiret One"', w: 400, ls: 0.06 }, sketch: { f: '"Cabin Sketch"', w: 700, ls: 0.02 },
+        racing: { f: '"Racing Sans One"', w: 400, ls: 0.02 }, gravitas: { f: '"Gravitas One"', w: 400, ls: 0.01 }, vast: { f: '"Vast Shadow"', w: 400, ls: 0.02 }, lobster: { f: '"Lobster"', w: 400, ls: 0, tc: true }, ultra: { f: '"Ultra"', w: 400, ls: 0.01 },
+        playball: { f: '"Playball"', w: 400, ls: 0, tc: true }, oleo: { f: '"Oleo Script"', w: 700, ls: 0, tc: true }, plaster: { f: '"Plaster"', w: 400, ls: 0.02 }, knewave: { f: '"Knewave"', w: 400, ls: 0.01 }, federo: { f: '"Federo"', w: 400, ls: 0.05 }
     };
+    /* names that tools wrote and no typeface answered to: every such sign stood in the one fallback face (Arial Black) until 2026-12-25 */
+    HQ_SIGN_FONTS.sans = HQ_SIGN_FONTS.way; HQ_SIGN_FONTS.deco = HQ_SIGN_FONTS.righteous; HQ_SIGN_FONTS.serif = HQ_SIGN_FONTS.fell; HQ_SIGN_FONTS.bangers = HQ_SIGN_FONTS.bungee;
     /* THE CITY MARKS (2026-11-15, mondo: "establish Disaster City as a municipality, like have D.C.P.D. and D.C.F.D. and a disaster city
        branding/logo for certain buildings or props or banners"; his OK on the branding sheet): drawn from plain shapes on the sign's own
        canvas, no texture file. A seventh field on the key names the mark that stands left of the words
@@ -94369,7 +94375,22 @@ const ThreeRenderer = (function () {
         wing:   [['M2 36q14-2 26-20-4 14-10 20 6-1 12-6-6 12-20 10z'], ['M27 10a7 7 0 1 0 14 0a7 7 0 1 0-14 0z']],       // Icarus Aerospace
         burger: [['M6 18a16 12 0 0132 0z'], ['M5 21h34v4q-3 0-3 5t-4-5h-8q0 8-4 8t-3-8H5z'], ['M6 33h32v2a5 5 0 01-5 5H11a5 5 0 01-5-5z']],   // Meltdown Burger
         cup:    [['M8 16h22v10a11 11 0 01-22 0z'], ['M30 18h4a5 5 0 010 10h-4v-3h4a2 2 0 000-4h-4z'], ['M6 38h26v3H6z'], ['M12 4h2v10h-2z'], ['M19 4h2v10h-2z'], ['M26 4h2v10h-2z']],   // Jitters Coffee
-        crate:  [['M5 20h34v20H5z'], ['M3 17L20 5l19 9-2 3-17-7L6 20z'], ['M19 20h6v20h-6z', 'bg']]                      // Pandora Shipping & Storage
+        crate:  [['M5 20h34v20H5z'], ['M3 17L20 5l19 9-2 3-17-7L6 20z'], ['M19 20h6v20h-6z', 'bg']],                      // Pandora Shipping & Storage
+        /* THE SIGN LOOKS (2026-12-25): the hospital's and the tower's pictograms, the shops' marks */
+        cross:  [['M16 4h12v12h12v12H28v12H16V28H4V16h12z']],
+        heart:  [['M22 40C6 28 3 20 3 14a9.500 9.500 0 0119-3 9.500 9.500 0 0119 3c0 6-3 14-19 26z'], ['M4 21h10l4-8 6 15 4-7h12v3H30l-6 11-6-15-2 4H4z', 'bg']],
+        clock:  [['M2 22a20 20 0 1 0 40 0a20 20 0 1 0-40 0z'], ['M20 9h4v12l8 6-2.500 3L20 23z', 'bg']],
+        bed:    [['M3 9h4v17h34v11h-4v-6H7v6H3z'], ['M9 19a4 4 0 1 0 8 0a4 4 0 1 0-8 0z'], ['M19 16h16a6 6 0 016 6v2H19z']],
+        drops:  [['M22 3q12 15 12 23a12 12 0 01-24 0q0-8 12-23z'], ['M15 26h3a5 5 0 005 5v3a8 8 0 01-8-8z', 'bg']],
+        knife:  [['M4 38L26 14l5 5L14 36z'], ['M28 12l7-8q6 2 5 8l-7 5z']],
+        pill:   [['M8 22l14-14a10 10 0 0114 14L22 36A10 10 0 018 22z'], ['M14.500 17.500l2-2 12 12-2 2z', 'bg']],
+        ray:    [['M22 2a20 20 0 1 0 .1 0z'], ['M20 7h4v5h7v3h-7v3h9v3h-9v3h9v3h-9v10h-4V27h-9v-3h9v-3h-9v-3h9v-3h-7v-3h7z', 'bg']],
+        book:   [['M3 8q10-3 18 2v28q-8-5-18-2z'], ['M41 8q-10-3-18 2v28q8-5 18-2z']],
+        star:   [['M22 2l6 13 14 2-10 10 2 15-12-7-12 7 2-15L2 17l14-2z']],
+        eye:    [['M1 22Q22 1 43 22 22 43 1 22z'], ['M14 22a8 8 0 1 0 16 0a8 8 0 1 0-16 0z', 'bg'], ['M18 22a4 4 0 1 0 8 0a4 4 0 1 0-8 0z']],
+        flask:  [['M16 3h12v3h-2v11l12 20q1 4-3 4H9q-4 0-3-4l12-20V6h-2z'], ['M14 29h16l4 7H10z', 'bg']],
+        key:    [['M2 22a10 10 0 1 0 20 0a10 10 0 1 0-20 0z'], ['M8 22a4 4 0 1 0 8 0a4 4 0 1 0-8 0z', 'bg'], ['M20 19h22v12h-5v-6h-4v5h-4v-5h-9z']],
+        door:   [['M9 2h26v40H9z'], ['M13 6h18v32H13z', 'bg'], ['M15 6l14 4v30l-14-2z']]
     };
     Object.keys(HQ_CHAIN_MARKS).forEach(function (k) { _HQ_MARK_FONTS[k] = []; });
     function _hqSignMark(g, id, cx, cy, r, bg) {
@@ -94493,6 +94514,166 @@ const ThreeRenderer = (function () {
             mk(_hqCityShieldTex(), B.shieldS, B.shieldS, c - r * B.shieldOff, sx); mk(ttex, B.textW, B.textH, c + r * B.textOff, sx); });
     }
     function _hqSignTitleCase(s) { return String(s).toLowerCase().replace(/(^|[^a-z0-9'’])([a-z])/g, function (m, a, b) { return a + b.toUpperCase(); }); }   // (an apostrophe is inside its word: Mayhem's)
+    /* THE SIGN LOOKS (2026-12-25, mondo on the hospital's door signs: "really not a fan of these gneric signs with generic font, everything looks
+       the same"): what a sign is MADE of. An eighth field on the key names the look, a ninth the typeface of its small lines:
+       'txt:WORDS|fg|bg|aspect||<font>|<mark>|<look>|<font of the small lines>'. ' · ' parts the words into lines; a line that starts with '~'
+       is a small line. The surface is a real sheet of the game (HQ_SIGN_SHEETS: steel, wood, plywood, plaster, cloth), its grain laid over the
+       board's colour; the rest (rust, screws, bulbs, tape, scan lines) is drawn on the sign's own canvas once, nothing runs per frame.
+         boards:    enamel  porcelain on steel, chipped to rust at the edge      wood   planks, the paint worn off the grain
+                    plaque  cast metal (bg = the metal), the words cut in        box    a lit plastic face in an aluminium frame
+                    bulbs   a show board with bulbs round it                     felt   a letter board, white plastic letters
+                    chalk   a blackboard                                         paper  a sheet taped up
+                    ward    a wayfinding panel: a coloured end with the mark     led    a dot matrix
+                    crt     a camera's picture on a monitor (NO SIGNAL = the colour bars)
+         no board:  raised  letters standing off the wall, their sides in shade  leaf   gold leaf with a dark edge
+                    paint   painted straight on the wall, worn
+       data: docs/interiors/sign-looks.js `dress()` gives a room's signs their looks and hangs a real frame behind the boards. */
+    var HQ_SIGN_SHEETS = { steel: 'MetalGeneric1a', wood: 'WoodGeneric1a', ply: 'WoodPlywood1a', plaster: 'PlasterWallPainted1a', cloth: 'CarpetPlain1a' };
+    var HQ_SIGN_LOOKS = { enamel: 'steel', wood: 'wood', plaque: 'steel', box: 'plaster', bulbs: 'steel', felt: 'cloth', chalk: 'plaster', paper: 'plaster', ward: 'plaster', led: null, crt: null, raised: 'steel', leaf: 'steel', paint: 'plaster' };
+    var _hqSignGrains = {};   // sheet id -> { img, dk, lt, wait: [] }: the sheet's own dark and light, apart from its colour
+    function _hqSignGrain(id, cb) {
+        if (!id) { cb(null); return; }
+        var S = _hqSignGrains[id]; if (S) { if (S.wait) S.wait.push(cb); else cb(S); return; }
+        S = _hqSignGrains[id] = { dk: null, lt: null, wait: [cb] };
+        var done = function () { var w = S.wait || []; S.wait = null; w.forEach(function (f) { try { f(S); } catch (e) { console.warn('[HQ] a sign look failed', e); } }); };
+        try {
+            var L = new THREE.ImageLoader(); L.setCrossOrigin('anonymous');
+            L.load(URBAN_TEXTURES[HQ_SIGN_SHEETS[id]], function (img) {
+                try {
+                    var N = 256, mk = function () { var c = document.createElement('canvas'); c.width = N; c.height = N; return c; }, a = mk(), b = mk(), ga = a.getContext('2d'), gb = b.getContext('2d');
+                    ga.drawImage(img, 0, 0, N, N); var D = ga.getImageData(0, 0, N, N), E2 = gb.createImageData(N, N), d = D.data, e = E2.data, sum = 0, dev = 0, i, l;
+                    for (i = 0; i < d.length; i += 4) { l = d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11; d[i] = l; sum += l; } sum /= N * N;
+                    for (i = 0; i < d.length; i += 4) dev += Math.abs(d[i] - sum); dev = Math.max(1, dev / (N * N));
+                    for (i = 0; i < d.length; i += 4) { l = (d[i] - sum) / dev; e[i] = 255; e[i + 1] = 255; e[i + 2] = 255; e[i + 3] = Math.max(0, Math.min(255, l * 70)); d[i] = d[i + 1] = d[i + 2] = 0; d[i + 3] = Math.max(0, Math.min(255, -l * 70)); }
+                    ga.putImageData(D, 0, 0); gb.putImageData(E2, 0, 0); S.dk = a; S.lt = b;
+                } catch (e3) { console.warn('[HQ] a sign sheet could not be read', id, e3); }
+                done();
+            }, undefined, done);
+        } catch (e) { done(); }
+    }
+    function _hqSignRgb(s, f) {   // '#rrggbb' darker (f < 1) or lighter (f > 1)
+        var m = /^#([0-9a-f]{6})$/i.exec(s || ''), v = m ? parseInt(m[1], 16) : 0x888888, k = function (c) { return Math.max(0, Math.min(255, Math.round(f <= 1 ? c * f : c + (255 - c) * (f - 1)))); };
+        return 'rgb(' + k((v >> 16) & 255) + ',' + k((v >> 8) & 255) + ',' + k(v & 255) + ')';
+    }
+    function _hqSignLookPaint(g, W, H, q, F, F2, S) {
+        var look = q[7], fg = q[1] || '#ffffff', bg = q[2] || '', seed = 7; for (var hi = 0; hi < q[0].length; hi++) seed = (seed * 31 + q[0].charCodeAt(hi)) >>> 0; seed = (seed + look.length * 977) >>> 0;
+        var rnd = function () { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }, FB = '"Arial Black", "Helvetica Neue", Arial, sans-serif', PI2 = Math.PI * 2;
+        var fontOf = function (f, px) { return (f ? f.w + ' ' + px + 'px ' + f.f + ', ' : '900 ' + px + 'px ') + FB; };
+        var rr = function (c, x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); };
+        var layer = function () { var c = document.createElement('canvas'); c.width = W; c.height = H; return c.getContext('2d'); };
+        var grain = function (c, amt, scale, op) {   // the sheet over what is drawn (op 'source-atop' = only on it)
+            if (!S || !S.dk) return; var n = Math.max(48, H * (scale || 1.6)); c.save(); c.globalCompositeOperation = op || 'source-atop'; c.globalAlpha = amt;
+            var ox = -((seed % 97) / 97) * n; for (var x = ox; x < W; x += n) for (var y = 0; y < H; y += n) { c.drawImage(S.dk, x, y, n, n); c.drawImage(S.lt, x, y, n, n); } c.restore();
+        };
+        var grime = function (amt) {   // dirt in the corners and under the top edge
+            g.save(); g.globalCompositeOperation = 'source-atop'; var a = g.createLinearGradient(0, 0, 0, H); a.addColorStop(0, 'rgba(24,18,10,' + amt * 0.6 + ')'); a.addColorStop(0.18, 'rgba(24,18,10,0)'); a.addColorStop(0.75, 'rgba(24,18,10,0)'); a.addColorStop(1, 'rgba(24,18,10,' + amt + ')');
+            g.fillStyle = a; g.fillRect(0, 0, W, H); [0, W].forEach(function (x) { var r = g.createRadialGradient(x, H, 0, x, H, H * 1.1); r.addColorStop(0, 'rgba(24,18,10,' + amt + ')'); r.addColorStop(1, 'rgba(24,18,10,0)'); g.fillStyle = r; g.fillRect(0, 0, W, H); }); g.restore();
+        };
+        var screw = function (x, y, r) { var a = g.createRadialGradient(x - r * 0.3, y - r * 0.3, 0, x, y, r); a.addColorStop(0, '#e8e6e0'); a.addColorStop(1, '#6a665e'); g.fillStyle = 'rgba(0,0,0,0.45)'; g.beginPath(); g.arc(x + r * 0.2, y + r * 0.3, r * 1.15, 0, PI2); g.fill(); g.fillStyle = a; g.beginPath(); g.arc(x, y, r, 0, PI2); g.fill();
+            g.strokeStyle = '#3a372f'; g.lineWidth = Math.max(1, r * 0.3); var t = rnd() * 3; g.beginPath(); g.moveTo(x - Math.cos(t) * r * 0.7, y - Math.sin(t) * r * 0.7); g.lineTo(x + Math.cos(t) * r * 0.7, y + Math.sin(t) * r * 0.7); g.stroke(); };
+        var lines = q[0].split(' · ').map(function (s) { var sm = s.charAt(0) === '~', f = sm ? (F2 || F) : F, str = sm ? s.slice(1) : s; return { s: (f && f.tc) ? _hqSignTitleCase(str) : str, f: f, k: sm ? 0.5 : 1 }; });
+        /* the words fitted in a box (never past it: measured on the glyphs), drawn by `ink(c, str, x, y, px)` */
+        var words = function (c, x, y, w, h, ink, al) {
+            var sum = 0, cy = y; lines.forEach(function (l) { sum += l.k; }); var gap = lines.length > 1 ? h * 0.08 : 0, hh = h - gap * (lines.length - 1);
+            lines.forEach(function (l) {
+                var bh = hh * l.k / sum, px = Math.max(8, bh), ls = (l.f && l.f.ls && ('letterSpacing' in c)) ? l.f.ls : 0, set = function (p) { c.font = fontOf(l.f, p); if ('letterSpacing' in c) c.letterSpacing = (p * ls) + 'px'; };
+                c.textAlign = 'center'; c.textBaseline = 'alphabetic'; set(px); var m = c.measureText(l.s), mh = al === 'l' ? c.measureText('Hg') : m, gw = Math.max(m.width - px * ls, (m.actualBoundingBoxLeft || 0) + (m.actualBoundingBoxRight || 0)) || 1, gh = ((mh.actualBoundingBoxAscent || 0) + (mh.actualBoundingBoxDescent || 0)) || px * 0.72;   // (a wayfinding panel: one letter size and one line for all, whatever hangs below it)
+                px = Math.max(6, px * Math.min(w / gw, bh / gh)); set(px); m = c.measureText(l.s); mh = al === 'l' ? c.measureText('Hg') : m; var up = mh.actualBoundingBoxAscent || px * 0.72, dn = mh.actualBoundingBoxDescent || 0, tw = m.width - px * ls;
+                ink(c, l.s, (al === 'l' ? x + tw / 2 : x + w / 2) + px * ls / 2, cy + bh / 2 + (up - dn) / 2, px, l); cy += bh + gap;
+            });
+            if ('letterSpacing' in c) c.letterSpacing = '0px';
+        };
+        var mk = _HQ_MARK_FONTS[q[6]] ? q[6] : '';
+        var put = function (c, x, y, w, h, ink) {   // the mark (if the key names one) left of the words
+            if (!mk) { words(c, x, y, w, h, ink); return; } var r = h * 0.5, r3 = r * 2.35, tw = 0; words(c, x + r3, y, w - r3, h, function (c2, s, X, Y, px) { tw = Math.max(tw, Math.min(w - r3, c2.measureText(s).width)); }); var x1 = x + Math.max(0, (w - r3 - tw) / 2); c.fillStyle = fg; _hqSignMark(c, mk, x1 + r, y + h / 2, r, bg); words(c, x1 + r3, y, tw * 1.01, h, ink);
+        };
+        var flat = function (col) { return function (c, s, x, y) { c.fillStyle = col; c.fillText(s, x, y); }; };
+        var chip = function (c, x, y, r) { c.beginPath(); for (var i = 0; i < 9; i++) { var a = i / 9 * PI2, k = r * (0.55 + rnd() * 0.6); c[i ? 'lineTo' : 'moveTo'](x + Math.cos(a) * k * 1.3, y + Math.sin(a) * k); } c.closePath(); c.fill(); };
+        var worn = function (c, n, r) { c.save(); c.globalCompositeOperation = 'destination-out'; c.fillStyle = '#000'; for (var i = 0; i < n * W / H; i++) chip(c, rnd() * W, rnd() * H, r * H * (0.3 + rnd())); if (S && S.dk) { c.globalAlpha = 0.55; var z = Math.max(48, H * 1.2); for (var x = 0; x < W; x += z) for (var y = 0; y < H; y += z) c.drawImage(S.dk, x, y, z, z); } c.restore(); };
+        g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.clearRect(0, 0, W, H); if ('letterSpacing' in g) g.letterSpacing = '0px';
+        var L, b = H * 0.07, i, x, y, a;
+
+        if (look === 'enamel') {
+            rr(g, 1, 1, W - 2, H - 2, H * 0.12); g.fillStyle = bg; g.fill(); a = g.createLinearGradient(0, 0, W * 0.4, H); a.addColorStop(0, 'rgba(255,255,255,0.22)'); a.addColorStop(0.35, 'rgba(255,255,255,0.02)'); a.addColorStop(1, 'rgba(0,0,0,0.2)'); g.fillStyle = a; g.fill(); grain(g, 0.14, 2.2);
+            g.strokeStyle = fg; g.lineWidth = Math.max(2, H * 0.028); rr(g, b, b, W - 2 * b, H - 2 * b, H * 0.08); g.stroke();
+            L = layer(); put(L, H * 0.24, H * 0.19, W - H * 0.48, H * 0.62, flat(fg)); g.drawImage(L.canvas, 0, 0);
+            for (i = 0; i < 5 + W / H * 1.6; i++) { var s2 = i % 4; x = s2 < 2 ? rnd() * W : (s2 === 2 ? rnd() * H * 0.08 : W - rnd() * H * 0.08); y = s2 === 0 ? rnd() * H * 0.05 : s2 === 1 ? H - rnd() * H * 0.05 : rnd() * H; var rc = H * (0.02 + rnd() * 0.05);
+                g.save(); g.globalCompositeOperation = 'source-atop'; g.fillStyle = '#7a4420'; chip(g, x, y, rc * 1.35); g.fillStyle = '#2a2320'; chip(g, x, y, rc); var rs = g.createLinearGradient(0, y, 0, y + H * 0.35); rs.addColorStop(0, 'rgba(122,62,24,0.4)'); rs.addColorStop(1, 'rgba(122,62,24,0)'); g.fillStyle = rs; g.fillRect(x - rc * 0.6, y, rc * 1.2, H * 0.35); g.restore(); }
+            [[b * 1.9, H / 2], [W - b * 1.9, H / 2]].forEach(function (p) { screw(p[0], p[1], H * 0.035); }); grime(0.16);
+        } else if (look === 'wood') {
+            g.fillStyle = bg; g.fillRect(0, 0, W, H); grain(g, 0.75, 1.5); var np = H > 150 && W / H < 6 ? 3 : 2;
+            for (i = 1; i < np; i++) { y = H * i / np; g.fillStyle = 'rgba(0,0,0,0.5)'; g.fillRect(0, y - 1, W, Math.max(2, H * 0.014)); g.fillStyle = 'rgba(255,255,255,0.12)'; g.fillRect(0, y + H * 0.012, W, 1.5); }
+            L = layer(); L.strokeStyle = fg; L.lineWidth = H * 0.022; rr(L, b * 1.1, b * 1.1, W - 2.2 * b, H - 2.2 * b, H * 0.05); L.stroke();
+            put(L, H * 0.24, H * 0.2, W - H * 0.48, H * 0.6, function (c, s, X, Y, px) { c.fillStyle = 'rgba(0,0,0,0.45)'; c.fillText(s, X + px * 0.045, Y + px * 0.05); c.fillStyle = fg; c.fillText(s, X, Y); });
+            worn(L, 5, 0.02); g.drawImage(L.canvas, 0, 0); grime(0.3);
+        } else if (look === 'plaque') {
+            a = g.createLinearGradient(0, 0, W, H); [[0, 1.35], [0.22, 1.02], [0.4, 0.86], [0.55, 1.28], [0.72, 0.92], [1, 0.74]].forEach(function (p) { a.addColorStop(p[0], _hqSignRgb(bg, p[1])); }); g.fillStyle = a; g.fillRect(0, 0, W, H); grain(g, 0.24, 1.2);
+            g.lineWidth = H * 0.035; g.strokeStyle = _hqSignRgb(bg, 1.55); g.beginPath(); g.moveTo(0, H); g.lineTo(0, 0); g.lineTo(W, 0); g.stroke(); g.strokeStyle = _hqSignRgb(bg, 0.45); g.beginPath(); g.moveTo(W, 0); g.lineTo(W, H); g.lineTo(0, H); g.stroke();
+            g.strokeStyle = _hqSignRgb(bg, 0.5); g.lineWidth = Math.max(1.5, H * 0.014); g.strokeRect(b * 1.3, b * 1.3, W - 2.6 * b, H - 2.6 * b);
+            put(g, H * 0.32, H * 0.22, W - H * 0.64, H * 0.56, function (c, s, X, Y, px) { c.fillStyle = _hqSignRgb(bg, 1.6); c.fillText(s, X + px * 0.022, Y + px * 0.028); c.fillStyle = fg; c.fillText(s, X, Y); });
+            [[b * 2.2, b * 2.2], [W - b * 2.2, b * 2.2], [b * 2.2, H - b * 2.2], [W - b * 2.2, H - b * 2.2]].forEach(function (p) { screw(p[0], p[1], H * 0.03); }); grime(0.2);
+        } else if (look === 'box') {
+            g.fillStyle = bg; g.fillRect(0, 0, W, H); for (i = 0; i < 2; i++) { y = H * (0.3 + i * 0.4); a = g.createLinearGradient(0, y - H * 0.24, 0, y + H * 0.24); a.addColorStop(0, 'rgba(255,255,255,0)'); a.addColorStop(0.5, 'rgba(255,255,255,0.3)'); a.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = a; g.fillRect(0, y - H * 0.24, W, H * 0.48); }
+            [0, 1].forEach(function (e) { a = g.createLinearGradient(e ? W : 0, 0, e ? W - H * 0.8 : H * 0.8, 0); a.addColorStop(0, 'rgba(0,0,0,0.38)'); a.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = a; g.fillRect(0, 0, W, H); });
+            put(g, H * 0.26, H * 0.18, W - H * 0.52, H * 0.64, function (c, s, X, Y, px) { c.fillStyle = 'rgba(0,0,0,0.18)'; c.fillText(s, X + px * 0.02, Y + px * 0.035); c.fillStyle = fg; c.fillText(s, X, Y); }); grain(g, 0.14, 2);
+            for (i = 0; i < W / H * 7; i++) { g.fillStyle = 'rgba(30,24,16,' + (0.2 + rnd() * 0.35) + ')'; g.beginPath(); g.arc(rnd() * W, H - b * 1.1 - rnd() * rnd() * H * 0.12, H * (0.004 + rnd() * 0.008), 0, PI2); g.fill(); }
+            var fr = function (x0, y0, w0, h0, v) { a = v ? g.createLinearGradient(x0, 0, x0 + w0, 0) : g.createLinearGradient(0, y0, 0, y0 + h0); a.addColorStop(0, '#d8dade'); a.addColorStop(0.5, '#9a9ea6'); a.addColorStop(1, '#565a62'); g.fillStyle = a; g.fillRect(x0, y0, w0, h0); };
+            fr(0, 0, b, H, 1); fr(W - b, 0, b, H, 1); fr(0, 0, W, b); fr(0, H - b, W, b);
+        } else if (look === 'bulbs') {
+            g.fillStyle = bg; g.fillRect(0, 0, W, H); grain(g, 0.35, 1.8); var bi = H * 0.09; g.fillStyle = _hqSignRgb(bg, 0.55); g.fillRect(0, 0, W, bi * 2); g.fillRect(0, H - bi * 2, W, bi * 2); g.fillRect(0, 0, bi * 2, H); g.fillRect(W - bi * 2, 0, bi * 2, H);
+            put(g, H * 0.32, H * 0.27, W - H * 0.64, H * 0.46, function (c, s, X, Y, px) { c.fillStyle = 'rgba(0,0,0,0.6)'; for (var k = 1; k < 7; k++) c.fillText(s, X + px * 0.012 * k, Y + px * 0.014 * k); c.fillStyle = fg; c.fillText(s, X, Y); });
+            var bulb = function (X, Y) { var dead = rnd() < 0.06, r = bi * 0.62, z = g.createRadialGradient(X, Y, 0, X, Y, r * 1.9); z.addColorStop(0, 'rgba(255,214,120,0.75)'); z.addColorStop(1, 'rgba(255,170,60,0)'); if (!dead) { g.fillStyle = z; g.fillRect(X - r * 2, Y - r * 2, r * 4, r * 4); } g.fillStyle = dead ? '#5a5040' : '#fff3cc'; g.beginPath(); g.arc(X, Y, r * 0.72, 0, PI2); g.fill(); };
+            var nx = Math.max(2, Math.round((W - 2 * bi) / (bi * 2.5))), ny = Math.max(1, Math.round((H - 2 * bi) / (bi * 2.5))); for (i = 0; i <= nx; i++) { x = bi + (W - 2 * bi) * i / nx; bulb(x, bi); bulb(x, H - bi); } for (i = 1; i < ny; i++) { y = bi + (H - 2 * bi) * i / ny; bulb(bi, y); bulb(W - bi, y); }
+        } else if (look === 'felt') {
+            g.fillStyle = bg || '#1c1a1e'; g.fillRect(0, 0, W, H); grain(g, 0.6, 1); for (y = 0; y < H; y += Math.max(4, H * 0.045)) { g.fillStyle = 'rgba(0,0,0,0.5)'; g.fillRect(0, y, W, Math.max(1, H * 0.012)); }
+            put(g, H * 0.16, H * 0.16, W - H * 0.32, H * 0.68, function (c, s, X, Y, px) { var tw = c.measureText(s).width, X0 = X - tw / 2; c.save(); c.textAlign = 'left'; for (var k = 0; k < s.length; k++) { var w0 = c.measureText(s.slice(0, k)).width, cw = c.measureText(s.charAt(k)).width; c.save(); c.translate(X0 + w0 + cw / 2, Y + (rnd() - 0.5) * px * 0.05); c.rotate((rnd() - 0.5) * 0.06); c.fillStyle = 'rgba(0,0,0,0.7)'; c.fillText(s.charAt(k), -cw / 2 + px * 0.03, px * 0.04); c.fillStyle = fg; c.fillText(s.charAt(k), -cw / 2, 0); c.restore(); } c.restore(); }); grime(0.25);
+        } else if (look === 'chalk') {
+            g.fillStyle = bg || '#26302c'; g.fillRect(0, 0, W, H); for (i = 0; i < 9 + W / H * 3; i++) { g.save(); g.translate(rnd() * W, rnd() * H); g.rotate(rnd() - 0.5); g.scale(4 + rnd() * 5, 1); a = g.createRadialGradient(0, 0, 0, 0, 0, H * 0.16); a.addColorStop(0, 'rgba(235,240,232,0.09)'); a.addColorStop(1, 'rgba(235,240,232,0)'); g.fillStyle = a; g.fillRect(-H, -H, 2 * H, 2 * H); g.restore(); } grain(g, 0.3, 1.4);
+            L = layer(); put(L, H * 0.18, H * 0.16, W - H * 0.36, H * 0.68, flat(fg)); worn(L, 10, 0.012); worn(L, 0, 0); g.drawImage(L.canvas, 0, 0); g.globalAlpha = 0.25; g.drawImage(L.canvas, H * 0.012, H * 0.02); g.globalAlpha = 1;
+        } else if (look === 'paper') {
+            var pm = H * 0.07; g.save(); g.translate(W / 2, H / 2); g.rotate((rnd() - 0.5) * 0.025 * Math.min(1, 4 * H / W)); g.translate(-W / 2, -H / 2); g.fillStyle = bg || '#f2ecdc'; g.fillRect(pm, pm, W - 2 * pm, H - 2 * pm); grain(g, 0.12, 1.4);
+            for (i = 1; i < 4; i++) { x = W * i / 4 + (rnd() - 0.5) * 8; a = g.createLinearGradient(x - H * 0.1, 0, x + H * 0.1, 0); a.addColorStop(0, 'rgba(60,50,30,0)'); a.addColorStop(0.49, 'rgba(60,50,30,0.16)'); a.addColorStop(0.52, 'rgba(255,255,255,0.35)'); a.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = a; g.fillRect(x - H * 0.1, pm, H * 0.2, H - 2 * pm); }
+            put(g, H * 0.2, H * 0.18, W - H * 0.4, H * 0.64, flat(fg)); g.restore();
+            [[pm * 1.4, pm * 1.4, -0.7], [W - pm * 1.4, pm * 1.4, 0.7], [pm * 1.4, H - pm * 1.4, 0.7], [W - pm * 1.4, H - pm * 1.4, -0.7]].forEach(function (p) { g.save(); g.translate(p[0], p[1]); g.rotate(p[2] + (rnd() - 0.5) * 0.3); g.fillStyle = 'rgb(214,200,150)'; g.fillRect(-H * 0.13, -H * 0.045, H * 0.26, H * 0.09); g.fillStyle = 'rgba(255,255,255,0.25)'; g.fillRect(-H * 0.13, -H * 0.045, H * 0.26, H * 0.03); g.restore(); });
+        } else if (look === 'ward') {
+            var bw = H * 1.04; g.fillStyle = '#efeee6'; g.fillRect(0, 0, W, H); g.fillStyle = bg; g.fillRect(0, 0, bw, H); g.fillRect(0, H * 0.93, W, H * 0.07); g.fillStyle = 'rgba(0,0,0,0.25)'; g.fillRect(bw, 0, Math.max(1, H * 0.015), H);
+            g.fillStyle = fg; if (mk) _hqSignMark(g, mk, bw / 2, H * 0.47, H * 0.36, bg); words(g, bw + H * 0.2, H * 0.17, W - bw - H * 0.4, H * 0.64, flat('#1d242b'), 'l');
+            a = g.createLinearGradient(0, 0, W * 0.5, H); a.addColorStop(0, 'rgba(255,255,255,0.18)'); a.addColorStop(0.4, 'rgba(255,255,255,0)'); g.fillStyle = a; g.fillRect(0, 0, W, H); grain(g, 0.05, 2); g.strokeStyle = 'rgba(0,0,0,0.35)'; g.lineWidth = 2; g.strokeRect(1, 1, W - 2, H - 2); grime(0.14);
+        } else if (look === 'led') {
+            g.fillStyle = bg || '#0a0a0c'; g.fillRect(0, 0, W, H); var str = lines.map(function (l) { return l.s; }).join('   ').toUpperCase(), rows = 12, cell = Math.min(H / rows, W / (str.length * 8 + 3)), cols = Math.floor(W / cell), rw = Math.floor(H / cell), sc = document.createElement('canvas'); sc.width = cols; sc.height = rw; var sg = sc.getContext('2d', { willReadFrequently: true });
+            sg.font = '8px "Press Start 2P", monospace'; sg.textAlign = 'left'; sg.textBaseline = 'top'; sg.fillStyle = '#fff'; sg.fillText(str, Math.round((cols - sg.measureText(str).width) / 2), Math.round((rw - 8) / 2)); var P = sg.getImageData(0, 0, cols, rw).data, off = _hqSignRgb(fg, 0.16), ox2 = (W - cols * cell) / 2, oy2 = (H - rw * cell) / 2;
+            for (y = 0; y < rw; y++) for (x = 0; x < cols; x++) { var on = P[(y * cols + x) * 4 + 3] > 110; g.fillStyle = on ? (rnd() < 0.015 ? off : fg) : off; g.beginPath(); g.arc(ox2 + (x + 0.5) * cell, oy2 + (y + 0.5) * cell, cell * 0.4, 0, PI2); g.fill(); }
+        } else if (look === 'crt') {
+            if (/^NO SIGNAL/.test(q[0])) { ['#c8c8c0', '#c8c030', '#30b8c0', '#38b040', '#b838b0', '#c03830', '#3040b8'].forEach(function (c, k) { g.fillStyle = c; g.fillRect(W * k / 7, 0, W / 7 + 1, H * 0.72); }); g.fillStyle = '#101014'; g.fillRect(0, H * 0.72, W, H * 0.28); g.fillStyle = '#e8e8e8'; g.fillRect(W * 0.14, H * 0.72, W * 0.14, H * 0.28); }
+            else {
+                var inside = /LIFT|STAIR|LOBBY|FLOOR|ARCADE|GOO/.test(q[0]); a = g.createLinearGradient(0, 0, 0, H); a.addColorStop(0, _hqSignRgb(bg, inside ? 0.7 : 1.25)); a.addColorStop(0.62, _hqSignRgb(bg, 1.5)); a.addColorStop(1, _hqSignRgb(bg, 0.6)); g.fillStyle = a; g.fillRect(0, 0, W, H);
+                if (inside) { var vx = W * (0.35 + rnd() * 0.3), vy = H * 0.45, fw = W * 0.13, fh = H * 0.15; g.strokeStyle = _hqSignRgb(bg, 1.7); g.lineWidth = 2; g.fillStyle = _hqSignRgb(bg, 0.4); g.fillRect(vx - fw, vy - fh, fw * 2, fh * 2); [[0, 0, -1, -1], [W, 0, 1, -1], [0, H, -1, 1], [W, H, 1, 1]].forEach(function (p) { g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(vx + p[2] * fw, vy + p[3] * fh); g.stroke(); }); for (i = 1; i < 4; i++) { var k2 = i / 4; g.fillStyle = 'rgba(255,255,235,0.4)'; g.fillRect(vx * k2 + W / 2 * (1 - k2) - W * 0.1 * (1 - k2 * 0.6), (vy - fh) * k2, W * 0.2 * (1 - k2 * 0.6), H * 0.025); } }
+                else { [0.75, 0.42].forEach(function (sh, r) { g.fillStyle = _hqSignRgb(bg, sh); for (x = -10; x < W; ) { var w1 = W * (0.05 + rnd() * 0.11), h1 = H * (0.12 + rnd() * (r ? 0.26 : 0.42)); g.fillRect(x, H * 0.68 - h1, w1, h1 + H * (r ? 0.05 : 0)); if (r) { g.save(); g.fillStyle = 'rgba(255,236,170,0.55)'; for (var k3 = 0; k3 < 5; k3++) g.fillRect(x + w1 * rnd() * 0.85, H * 0.68 - h1 * rnd() * 0.9, 2, 3); g.restore(); } x += w1 + rnd() * W * 0.03; } }); g.fillStyle = 'rgba(0,0,0,0.35)'; g.beginPath(); g.moveTo(W * 0.4, H * 0.72); g.lineTo(W * 0.6, H * 0.72); g.lineTo(W * 0.95, H); g.lineTo(W * 0.05, H); g.fill(); }
+            }
+            var VT = '"VT323", monospace', ns = /^NO SIGNAL/.test(q[0]), tp = H * 0.19; g.textBaseline = 'alphabetic'; g.font = '400 ' + tp + 'px ' + VT; var nm = lines[0].s, tw3 = g.measureText(nm).width; if (tw3 > W * 0.88) { tp *= W * 0.88 / tw3; g.font = '400 ' + tp + 'px ' + VT; tw3 = g.measureText(nm).width; }
+            g.textAlign = 'left'; g.fillStyle = 'rgba(0,0,0,0.6)'; x = ns ? (W - tw3) / 2 : W * 0.05; y = ns ? H * 0.46 : H * 0.92; g.fillRect(x - 4, y - tp * 0.72, tw3 + 8, tp * 0.9); g.fillStyle = '#f0f4e8'; g.fillText(nm, x, y);
+            if (!ns) { g.font = '400 ' + H * 0.12 + 'px ' + VT; g.fillText('CAM ' + String(1 + seed % 48).padStart(2, '0'), W * 0.05, H * 0.14); g.fillStyle = '#e83a2a'; g.beginPath(); g.arc(W * 0.92, H * 0.1, H * 0.025, 0, PI2); g.fill(); }
+            for (i = 0; i < W * H / 60; i++) { g.fillStyle = rnd() < 0.5 ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.14)'; g.fillRect(rnd() * W, rnd() * H, 2, 1); } g.fillStyle = 'rgba(0,0,0,0.2)'; for (y = 0; y < H; y += 4) g.fillRect(0, y, W, 1.6);
+            a = g.createRadialGradient(W / 2, H / 2, H * 0.4, W / 2, H / 2, W * 0.75); a.addColorStop(0, 'rgba(0,0,0,0)'); a.addColorStop(1, 'rgba(0,0,0,0.6)'); g.fillStyle = a; g.fillRect(0, 0, W, H);
+        } else if (look === 'raised') {
+            put(g, H * 0.06, H * 0.07, W - H * 0.24, H * 0.76, function (c, s, X, Y, px) { var d = Math.min(px * 0.11, H * 0.11), n = Math.ceil(d); c.fillStyle = bg || _hqSignRgb(fg, 0.38); for (var k = n; k > 0; k--) c.fillText(s, X + k * 0.75, Y + k * 0.9); var z = c.createLinearGradient(0, Y - px * 0.75, 0, Y + px * 0.1); z.addColorStop(0, _hqSignRgb(fg, 1.35)); z.addColorStop(0.55, fg); z.addColorStop(1, _hqSignRgb(fg, 0.78)); c.fillStyle = z; c.fillText(s, X, Y); c.strokeStyle = _hqSignRgb(fg, 1.65); c.lineWidth = Math.max(1, px * 0.014); c.strokeText(s, X, Y); });
+        } else if (look === 'leaf') {
+            put(g, H * 0.1, H * 0.1, W - H * 0.2, H * 0.8, function (c, s, X, Y, px) { c.lineJoin = 'round'; c.strokeStyle = bg || '#1a1408'; c.lineWidth = Math.max(3, px * 0.09); c.strokeText(s, X + px * 0.02, Y + px * 0.025); var z = c.createLinearGradient(0, Y - px * 0.8, px * 0.8, Y + px * 0.15); z.addColorStop(0, _hqSignRgb(fg, 1.6)); z.addColorStop(0.45, fg); z.addColorStop(0.55, _hqSignRgb(fg, 0.62)); z.addColorStop(0.8, _hqSignRgb(fg, 1.25)); z.addColorStop(1, _hqSignRgb(fg, 0.8)); c.fillStyle = z; c.fillText(s, X, Y); }); grain(g, 0.3, 1);
+        } else {   // paint: straight on the wall
+            L = layer(); if (bg) { rr(L, H * 0.05, H * 0.08, W - H * 0.1, H * 0.84, H * 0.05); L.fillStyle = bg; L.fill(); } put(L, H * 0.16, bg ? H * 0.2 : H * 0.1, W - H * 0.32, bg ? H * 0.6 : H * 0.8, flat(fg)); worn(L, 9, 0.016); g.drawImage(L.canvas, 0, 0);
+        }
+    }
+    /* the picture of a sign that has a look: drawn once its typefaces and its sheet are in (the board alone until then) */
+    function _hqSignLookTex(key, q, asp) {
+        var look = q[7], H = look === 'crt' ? 192 : 160, W = Math.max(48, Math.min(2048, Math.round(H * asp))), c = document.createElement('canvas'); if (W / asp < H) H = Math.max(48, Math.round(W / asp)); c.width = W; c.height = H;
+        var g = c.getContext('2d'), t = new THREE.CanvasTexture(c); t.anisotropy = 8; var F = HQ_SIGN_FONTS[q[5]] || HQ_SIGN_FONTS.way, F2 = HQ_SIGN_FONTS[q[8]] || null, S = null;
+        var draw = function () { try { _hqSignLookPaint(g, W, H, q, F, F2, S); } catch (e) { console.warn('[HQ] a sign look failed', key, e); } t.needsUpdate = true; };
+        draw(); _hqSignGrain(HQ_SIGN_LOOKS[look], function (s) { if (s && s.dk) { S = s; draw(); } });
+        var specs = [F, F2].filter(Boolean).map(function (f) { return f.w + ' 96px ' + f.f; }); if (look === 'crt') specs = ['400 40px "VT323"']; if (look === 'led') specs = ['8px "Press Start 2P"'];
+        var ask = function (left) { try { Promise.all(specs.map(function (sp) { return document.fonts.load(sp, q[0]).then(function (ff) { return !!(ff && ff.length); }, function () { return false; }); })).then(function (ok) { if (ok.some(Boolean)) draw(); if (!ok.every(Boolean) && left > 0) setTimeout(function () { ask(left - 1); }, 1500); }); } catch (e) {} };
+        if (document.fonts && document.fonts.load) ask(12);
+        return t;
+    }
     var _hqArchSignCache = {};
     function _hqArchSignTex(key) {
         if (_hqArchSignCache[key]) return _hqArchSignCache[key];
@@ -94506,6 +94687,7 @@ const ThreeRenderer = (function () {
             }));
         }
         var q = String(key).slice(4).split('|'), words = q[0] || '', fg = q[1] || '#ffffff', bg = q[2] || '', asp = Math.max(0.2, Math.min(24, parseFloat(q[3]) || 4));
+        if (HQ_SIGN_LOOKS[q[7]] !== undefined) return (_hqArchSignCache[key] = _hqSignLookTex(key, q, asp));   // THE SIGN LOOKS
         /* THE BANNER (2026-11-15, THE DISTRICT LOOKS): a fifth field 'v' = a hanging street banner. The canvas stands tall (128 wide), a dark
            rod across its top, the cloth in `bg` with a swallow tail cut out of its foot (clear), the words running up it. */
         if (q[4] === 'v') {
@@ -94869,7 +95051,7 @@ const ThreeRenderer = (function () {
                decal stay as they are. window.EW_ARCH_BARE = true: the flat colours back. */
             var surf = (!b.key && !(b.glow > 0) && b.kind !== 'glass' && b.kind !== 'over' && !(typeof window !== 'undefined' && window.EW_ARCH_BARE)) ? _hqArchSurface(b.tint) : null;
             if (surf) { var st = _hzTex(surf.key); if (st) { o.map = st; } else surf = null; }
-            if (sign && /\|h$/.test(String(b.key))) o.alphaTest = 0.5;   // THE HIGHWAY SIGNS: the panel's round corners are cut out of its quad
+            if (sign && String(b.key).split('|')[7] === 'h') o.alphaTest = 0.5;   // THE HIGHWAY SIGNS: the panel's round corners are cut out of its quad
             if (b.kind === 'over') { o.transparent = true; o.alphaTest = 0.35; o.polygonOffset = true; o.polygonOffsetFactor = -1; o.polygonOffsetUnits = -1; }
             /* CLEAR GLASS (2026-11-20, the Bayside Mall: "the view out"): `kind: 'clear'` = a pane you see through (a shop window, a glass roof seen from
                under it); `glass` stays the opaque window sheet the city's walls wear. A sheet on it draws its mullions at the same see-through. */
@@ -96207,7 +96389,9 @@ const ThreeRenderer = (function () {
                 if (!shut) { var dm = (t0 + t1) / 2, dw = HQ_SHOP.doorW / 2; quad(B.door, P, dm - dw, dm + dw, y0 + 0.04, y0 + HQ_SHOP.doorH, out + 0.012, [[0, 0], [1, 0], [1, 1], [0, 1]]); }
                 /* the fascia: a sign per bay, proud of the glass */
                 var name = String(names[(i + ri) % names.length] || 'STORE');
-                var tex = _hzTextTex('hq_shop_' + name.replace(/[^A-Z0-9]+/gi, '_').toLowerCase() + '_' + (shut ? 'x' : 'o'), [name], { w: HQ_SHOP.signW, h: HQ_SHOP.signH, bg: shut ? '#3a3632' : ['#1e3a8a', '#8a1e2a', '#1e6a3a', '#5a2a7a', '#8a5a1e'][(i + ri) % 5], color: shut ? '#8a847a' : '#fff4e0', border: shut ? '#54504a' : '#ffffff', pad: 0.2 });
+                /* (2026-12-25, THE SIGN LOOKS: each unit's own face and board; a shut one's old painted wood) */
+                var LK = (shut || name === 'OUT OF BUSINESS') ? ['#d8cdb4', '#5a4a3a', 'bigsten', 'wood'] : [['#ffe9b0', '#1e3a8a', 'racing', 'box'], ['#fff0d0', '#8a1e2a', 'lobster', 'wood'], ['#17201a', '#c8a04a', 'playfair', 'plaque'], ['#ffd83a', '#3a1a5a', 'bungee', 'bulbs'], ['#fff4e0', '#1e6a5a', 'federo', 'box']][(i + ri) % 5];
+                var tex = _hqArchSignTex('txt:' + name + '|' + LK[0] + '|' + LK[1] + '|' + Math.round(sw / HQ_SHOP.fasciaH * 100) / 100 + '||' + LK[2] + '||' + LK[3]);
                 var Bs = bucket(); quad(Bs, P, t0 + p, t1 - p, gTop, fTop, out + HQ_SHOP.fasciaOut, [[0, 0], [1, 0], [1, 1], [0, 1]]);
                 signMeshes.push({ B: Bs, tex: tex, shut: shut });
                 /* the fascia's underside + top (so the sign is a box, not a card): thin wall-sheet strips */
@@ -104092,7 +104276,9 @@ const ThreeRenderer = (function () {
             /* THE PROP PASS 5.2 (2026-09-21): a kickable is a BODY — it blocks nothing, the walker knocks it along (data.js hqPropKickable) */
             var kick = !onWall && !onCeil && !flip && !(p.y > 0.5) && (typeof hqPropKickable === 'function') && hqPropKickable(p.key, cat);
             /* THE DOOR LANE: nothing that blocks stands in a walk-in doorway's lane (a small piece is left out, a structural one blocks nothing) */
-            if (isBox && !onWall && !onCeil && !flip && !kick && !mount && !p.noBlock && cat.foot > 0 && !(level > 0) && !p.walkIn && (cat.block || !(p.y > 0.5 && p.y < 1))) {
+            /* `lane: false` on a row (2026-12-25, the city insides): the lanes are read in plan, so in a stacked room (the Superhero Tower, the Hospital, the Mall) a door on one floor
+               took the furniture off every other floor. Those rooms' tools check their own ways by floor and say so on the row. */
+            if (isBox && !onWall && !onCeil && !flip && !kick && !mount && !p.noBlock && cat.foot > 0 && !(level > 0) && !p.walkIn && p.lane !== false && (cat.block || !(p.y > 0.5 && p.y < 1))) {
                 var lane = null; try { lane = _hqPropInDoorLane(Hrec, p, cat, fs); } catch (eL) { lane = null; }
                 /* a link door's clear square too (a zone exit, a lift: THE CLEAR DOORWAY's squares, read from the room's door records) */
                 if (!lane && Hrec === _hq && _hq.doors && _hq.doors.length && !(typeof window !== 'undefined' && window.EW_HQ_NO_DOOR_LANE)) { try { lane = _hqInDoorSquare(+p.x || 0, +p.z || 0, null, (cat.rect ? Math.hypot(cat.rect.hw, cat.rect.hd) : (cat.foot || 0)) * (fs || 1) + HQ_DOOR_LANE.body); } catch (eD) { lane = null; } }
@@ -104225,6 +104411,7 @@ const ThreeRenderer = (function () {
             }
             G.add(grp);
             if (p.pd) { grp._ew_pd = true; grp._ew_noInstance = true; } _hq.props.push({ key: p.key, grp: grp, row: p });
+            if (cat.seenFar) grp._ew_pcNo = true;   // (2026-12-25) a giant that is the landmark of its zone (the Colossus of Olympus, 52 m): never put in a distance chunk, so it stands on the skyline from the other end of the room
             if (cat.vehicle) { grp._ew_noInstance = true; grp._ew_noBatch = true; grp._ew_pd = true; grp._ew_pcNo = true; try { _hqVehicleRegister(p, cat, grp, y, blk); } catch (e) { console.warn('[HQ] vehicle', e); } }   // THE SPACESHIP (2026-11-17): a model vehicle (the flown ship) boards like the proc ones; it moves, so never batched
             try { _hqPolishProp(p, cat, grp, { U: U, y: y, onWall: onWall, onCeil: onCeil, flip: flip, tabletop: tabletop, kick: kick }); } catch (e) {}   // THE PREMIUM POLISH: the contact disc, the sway, the kick, the seat
         };
@@ -113184,7 +113371,13 @@ const ThreeRenderer = (function () {
                 var CS = 72, CH = p.R + 170, cg = new THREE.Group(); cg.position.set(at.x, at.y + CH * U, at.z);
                 var cube = new THREE.Mesh(new THREE.BoxGeometry(CS * U, CS * U, CS * U), cubeMat); cube.geometry._ew_wuvOwner = true; cube.rotation.set(0.6155, 0, Math.PI / 4); cg.add(cube);   // (standing on a corner)
                 var edges = new THREE.LineSegments(new THREE.EdgesGeometry(cube.geometry), new THREE.LineBasicMaterial({ color: 0x8fd3d8, transparent: true, opacity: 0.55 })); cube.add(edges);
-                var shaftH = CH - p.R - CS * 0.87, shaft = new THREE.Mesh(new THREE.CylinderGeometry(1.2 * U, 5 * U, shaftH * U, 12, 1, true), new THREE.MeshBasicMaterial({ color: 0x8fd3d8, transparent: true, opacity: 0.2, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
+                /* + 4: the Eye's floor lies 3.5 m under the plateau (12-25: without it the light stopped in the air over the hollow, a cut-off grey pillar) */
+                var shaftH = CH - p.R - CS * 0.87 + 4, sg = new THREE.CylinderGeometry(1.2 * U, 5 * U, shaftH * U, 12, 3, true), sp0 = sg.attributes.position, sc = new Float32Array(sp0.count * 3);
+                /* it thins out toward the ground over its last 80 m (12-25: it was one flat grey pillar down to the floor) */
+                for (var qs = 0; qs < sp0.count; qs++) { var row = Math.floor(qs / 13), up = [shaftH, 80, 25, 0][row], ks = [1, 1, 0.45, 0.08][row], rs = (5 - 3.8 * up / shaftH) / (Math.hypot(sp0.getX(qs), sp0.getZ(qs)) / U);
+                    sp0.setXYZ(qs, sp0.getX(qs) * rs, (up - shaftH / 2) * U, sp0.getZ(qs) * rs); sc[qs * 3] = sc[qs * 3 + 1] = sc[qs * 3 + 2] = ks; }
+                sg.setAttribute('color', new THREE.Float32BufferAttribute(sc, 3));
+                var shaft = new THREE.Mesh(sg, new THREE.MeshBasicMaterial({ color: 0x8fd3d8, vertexColors: true, transparent: true, opacity: 0.2, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
                 shaft.position.y = -(CS * 0.87 + shaftH / 2) * U; cg.add(shaft);
                 var cgt = glowTex(0.2, true); if (cgt) { var cgl = glow(cgt, 0x4fa8b0, CS * 4.2, 0.16); cg.add(cgl); }
                 SG.add(cg); rec.cube = cg; rec.cubeBox = cube;
@@ -114067,7 +114260,15 @@ const ThreeRenderer = (function () {
     }
     /* a piece drawn as it stands whatever net it hangs over (the sky's bodies): its materials skip the bend (set before their first draw) */
     function _ewPlKeepFlat(obj) {
-        obj.traverse(function (o) { if (!o.material) return; (Array.isArray(o.material) ? o.material : [o.material]).forEach(function (m) {
+        obj.traverse(function (o) { if (!o.material) return;
+            /* A LOOK SHARED WITH THE GROUND KEEPS ITS BEND (2026-12-25): the gems have one look per colour for the whole game (_gemMatPick,
+               `_ew_shared`), and the gems hung in the sky took the bend off it, so every cluster of that colour standing on a ball was drawn
+               at its flat place: gems in the air over Saturn, their glow left on the ground. The sky's pieces wear a flat twin instead. */
+            var twin = function (m) { if (!m || !m._ew_shared || (m.userData && m.userData.ewFlatTwin)) return m;
+                if (!m._ewFlatTwin) { var t = m.clone(); t.onBeforeCompile = m.onBeforeCompile; t.customProgramCacheKey = m.customProgramCacheKey; t._ew_shared = true; t.userData = Object.assign({}, m.userData || {}, { ewFlatTwin: true }); m._ewFlatTwin = t; }
+                return m._ewFlatTwin; };
+            o.material = Array.isArray(o.material) ? o.material.map(twin) : twin(o.material);
+            (Array.isArray(o.material) ? o.material : [o.material]).forEach(function (m) {
             m.userData = m.userData || {}; if (m.userData.ewNoBend) return; m.userData.ewNoBend = true; m.defines = Object.assign({}, m.defines || {}, { EW_PL_NOBEND: 1 }); m.needsUpdate = true; }); });
     }
     /* THE CUT SEAMS ON A BIG PIECE (the ground, a long wall): a corner on the line between two faces that the flat net does not join
@@ -119535,7 +119736,7 @@ const ThreeRenderer = (function () {
             I.adds++; LS = I.leftSet = new Set();   // THE LEFT ALONE, BY NAME (_hqInstTick)
         }
         var wp = new THREE.Vector3(), added = 0;
-        var big = _hqChunkBig(H);   // THE CHUNKS: a big room's cells are groups of their own (culled, bundled one by one), its small props a cell apart
+        var big = _hqChunkBig(H) || !!_hqFloorsOf(H);   // THE CHUNKS: a big room's cells are groups of their own (culled, bundled one by one), its small props a cell apart
         I.left = 0;
         Object.keys(sc.byKey).forEach(function (key) {
             var all = sc.byKey[key];
@@ -120871,6 +121072,7 @@ const ThreeRenderer = (function () {
         return Math.max(T.nx, T.nz) * T.res >= _hqChunkRules().minSpan;
     }
     function _hqChunkReg(H, g, far) {
+        var flK = /^(?:b\|)?floor:(\d+)$/.exec(String(g._ew_pcBld || g._ew_instCell || '')); g._ew_ckFl = flK ? +flK[1] : -1;   // THE FLOORS APART: the floor this group stands on
         g._ew_ckFar = far; g._ew_ckOut = false; g._ew_ckN = -1; g._ew_ckAt = 0; g._ew_ckSph = null;
         (H.ckList || (H.ckList = [])).push(g);
         return g;
@@ -120942,6 +121144,11 @@ const ThreeRenderer = (function () {
             _hqCkFr.setFromProjectionMatrix(_hqCkM, cam.coordinateSystem);
         }
         var ce = cam ? cam.matrixWorld.elements : null, S = _hqCkS;
+        var FLT = ce ? _hqFloorsOf(H) : null, flC = -1, flP = -1, flU = _hqUnits();   // THE FLOORS APART: the camera's floor and the walker's
+        if (FLT) {
+            if (!_hqFloorIn(FLT, ce[12] / flU, ce[14] / flU, 0)) FLT = null;
+            else { var flE = H.player && H.player.entry && H.player.entry.group; flC = _hqFloorAt(FLT, ce[13] / flU); flP = flE ? _hqFloorAt(FLT, flE.position.y / flU) : flC; }
+        }
         var mwAll = typeof window !== 'undefined' && !!window.EW_HQ_CHUNK_MW_ALWAYS, addN = _ewAddCount(), addMoved = H._ckAddN !== addN; H._ckAddN = addN;
         var ckT0 = performance.now(), ckAll = typeof window !== 'undefined' && !!window.EW_HQ_CHUNK_MEASURE_ALL;
         for (var i = L.length - 1; i >= 0; i--) {
@@ -120955,8 +121162,8 @@ const ThreeRenderer = (function () {
                same frame (a door chunk's measure is a walk of the door). A count change or a first measure is done at once; the others stop at
                2 ms a frame and are done on the next frames. Off: window.EW_HQ_CHUNK_MEASURE_ALL. */
             if (g._ew_ckN !== g.children.length || ((g._ew_pChunk || !_hqCkOldPoll() ? (g._ew_ckDirty || (!g._ew_fz && g._ew_ckAdd !== addN && now - g._ew_ckAt > 4000) || now - g._ew_ckAt > 60000) : now - g._ew_ckAt > 2000) && (ckAll || performance.now() - ckT0 < 2))) { g._ew_ckN = g.children.length; g._ew_ckAt = now; g._ew_ckAdd = addN; g._ew_ckDirty = false; g._ew_ckSph = _hqChunkSphere(g); }
-            var sp = g._ew_ckSph, out = false;
-            if (sp) {
+            var sp = g._ew_ckSph, out = !!FLT && g._ew_ckFl >= 0 && g._ew_ckFl !== flC && g._ew_ckFl !== flP;
+            if (sp && !out) {
                 var dx = sp.center.x - ce[12], dy = sp.center.y - ce[13], dz = sp.center.z - ce[14];
                 if (Math.sqrt(dx * dx + dy * dy + dz * dz) - sp.radius > g._ew_ckFar) out = true;
                 else { S.center.copy(sp.center); S.radius = sp.radius + pad; out = !_hqCkFr.intersectsSphere(S); }
@@ -121434,7 +121641,19 @@ const ThreeRenderer = (function () {
         var R = (typeof HQ_ENGINE_RULES !== 'undefined' && HQ_ENGINE_RULES) ? HQ_ENGINE_RULES : {};
         return { far: (R.propFarM > 0) ? +R.propFarM : 260, roomFar: (R.roomFarM > 0) ? +R.roomFarM : 40, inset: (R.roomInsetM >= 0) ? +R.roomInsetM : 0.25 };
     }
-    function _hqPropChunkOn(H) { return !(typeof window !== 'undefined' && window.EW_HQ_NO_PROP_CHUNKS) && _hqChunkBig(H) && !!H.propGroup; }
+    function _hqPropChunkOn(H) { return !(typeof window !== 'undefined' && window.EW_HQ_NO_PROP_CHUNKS) && (_hqChunkBig(H) || !!_hqFloorsOf(H)) && !!H.propGroup; }
+    /* THE FLOORS APART (2026-12-25, the city insides): a stacked room whose floors are shut from each other (the Superhero Tower, New Haven Hospital:
+       the room row's `floorsAt` = { y: each floor's level, x0, z0, x1, z1: the plan }) drew the furniture of all its floors from any of them. Each
+       floor's placed props are one prop chunk (`b|floor:<n>`, their batches apart as a building's inside is), drawn only while the camera or the
+       walker is on that floor; from outside the walls every floor is drawn. Never for a room with an open well (the Mall). Off: window.EW_HQ_NO_FLOORS_APART. */
+    function _hqFloorsOf(H) {
+        if (!H || H.field || H.ghost || H !== _hq || !H.partRoot || !H.room || (typeof window !== 'undefined' && window.EW_HQ_NO_FLOORS_APART)) return null;
+        var F = H.room.floorsAt; return (F && F.y && F.y.length > 1) ? F : null;
+    }
+    /* the floor (its number in `floorsAt.y`) a height in metres is on: the highest level at or under it. `tol` = how far under a level still counts as on it:
+       half a metre for the walker and the camera, 0.2 for a placed prop (a ceiling lamp hangs 0.47 m under the next level: it is its own floor's) */
+    function _hqFloorAt(F, ym, tol) { var n = 0, t = (tol == null) ? 0.5 : tol; for (var i = 1; i < F.y.length; i++) if (ym >= F.y[i] - t) n = i; return n; }
+    function _hqFloorIn(F, xm, zm, pad) { return xm > F.x0 - pad && xm < F.x1 + pad && zm > F.z0 - pad && zm < F.z1 + pad; }
     /* the hollow buildings' footprints (metres), once per record */
     function _hqPropChunkRooms(H) {
         if (H._pcRooms) return H._pcRooms;
@@ -121488,7 +121707,7 @@ const ThreeRenderer = (function () {
         var mine = H._pcSet;
         if (!mine || mine.n !== H.props.length) { mine = H._pcSet = new Set(); mine.n = H.props.length; for (var i = 0; i < H.props.length; i++) if (H.props[i] && H.props[i].grp) mine.add(H.props[i].grp); }
         var RU = _hqChunkRules(), PR = _hqPropChunkRules(), U = _hqUnits(), box = _hqPcBox || (_hqPcBox = new THREE.Box3()), sph = _hqPcSph || (_hqPcSph = new THREE.Sphere());
-        var take = [];
+        var take = [], FLA = _hqFloorsOf(H);
         for (var c = 0; c < n; c++) { var o = G.children[c]; if (!o._ew_pChunk && !o._ew_pcNo && mine.has(o)) take.push(o); }
         /* THE SWEEP'S SHARE (2026-11-18, spikes thread: mondo's F3 "tick: prop chunk sweep 96 ms" on one frame, a batch of late props landing
            at once — each measured and moved into its chunk in the same frame): 3 ms a frame at most; what is left goes on the next frame.
@@ -121510,6 +121729,7 @@ const ThreeRenderer = (function () {
             if (box.isEmpty()) { p._ew_pcTry = now; pcWait++; continue; }   // its file has not landed: measured again in 0.5 s
             p._ew_pcTry = 0;
             var xm = p.position.x / U, zm = p.position.z / U, bld = _hqPropChunkRoomAt(H, xm, zm), g;
+            if (!bld && FLA && _hqFloorIn(FLA, xm, zm, 0.3)) bld = 'floor:' + _hqFloorAt(FLA, p.position.y / U, 0.2);   // THE FLOORS APART
             if (bld) g = _hqPropChunkGroup(H, 'b|' + bld, PR.roomFar * U, bld);
             else {
                 var small = box.getBoundingSphere(sph).radius < RU.smallR * U;
