@@ -318,9 +318,9 @@ A.bulb = (x, y) => { props.push({ key: 'bare_bulb', x: gcx(x), z: gcz(y), ceil: 
 /* a name plate on the wall of a square's side: an enamel plate, two lines (drawn sign) */
 A.plate = (x, y, s, t1, t2) => { const VV = { n: [0, -1], s: [0, 1], w: [-1, 0], e: [1, 0] }; s = [s, 'n', 'w', 'e', 's'].find(q => !open(x + VV[q][0], y + VV[q][1])); if (!s) { errs.push('plate ' + t1 + ': no wall beside ' + x + ',' + y); return; } const v = VV[s];
     const yf = hAt(x, y), ns = s === 'n' || s === 's', px = gcx(x) + v[0] * 1.7, pz = gcz(y) + v[1] * 1.7;
-    A.box(px, yf + 1.75, pz, ns ? 2.2 : 0.05, 0.7, ns ? 0.05 : 2.2, null, 0x1d3a5a);
-    const ry = ({ n: 0, s: 180, w: 270, e: 90 })[s], q = (t, yy, h) => DRESS.push({ s: 'quad', p: [r2(px - v[0] * 0.04), r2(yy), r2(pz - v[1] * 0.04)], size: [2.0, h], ry, key: 'txt:' + t + '|#e8e4d8|#1d3a5a|' + r2(2.0 / h) + '||', uv: 'fit', kind: 'wall' });
-    q(t1, yf + 1.92, 0.34); if (t2) q(t2, yf + 1.58, 0.22); };
+    /* (2026-12-25, THE SIGN MAKERS: one board, its name and a small line under it; the maker gives it its own frame and depth, so no flat blue box behind it) */
+    const ry = ({ n: 0, s: 180, w: 270, e: 90 })[s], h = t2 ? 0.76 : 0.5;
+    DRESS.push({ s: 'quad', p: [r2(px - v[0] * 0.02), r2(yf + 1.75), r2(pz - v[1] * 0.02)], size: [2.3, h], ry, key: 'txt:' + t1 + (t2 ? t2.split(' · ').map(l => ' · ~' + l).join('') : '') + '|#e8e4d8|#1d3a5a|' + r2(2.3 / h) + '||', uv: 'fit', kind: 'wall' }); };
 /* the mains: four big pipes across a chamber's vault, on hangers, with a valve gallery under them */
 A.mains = (x0, y0, x1, y1) => { const top = ROOF[y0][x0], xa = gx(x0), xb = gx(x1 + 1), zc = (gz(y0) + gz(y1 + 1)) / 2;
     /* (a square chamber's vault runs west-east: the mains run along it, under its crown, where the vault is highest) */
