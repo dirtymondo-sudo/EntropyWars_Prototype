@@ -17,10 +17,10 @@ exports.plan = c => {
 exports.build = c => { const C = c.C;
     /* THE RIVER'S OWN LOOK, every plot: a lit edge each side, and THE PACKETS: lit cubes hanging over the light at three heights */
     EW.forEach((id, n) => c.look('river_' + id, id, 0, 0, 0, a => { const end = c.plot[id].end, x0 = (end === 'W' ? 2 : 0) * C, x1 = (end === 'E' ? 10 : 12) * C, L = x1 - x0, xm = (x0 + x1) / 2;
-        a.box(xm, 0, 4 * C, L, 0.14, 0.14, null, 0x7fffd0, { glow: 1 }); a.box(xm, 0, 8 * C, L, 0.14, 0.14, null, 0x7fffd0, { glow: 1 });
+        a.box(xm, 0, 4 * C, L, 0.14, 0.14, null, 0xffffff, { glow: 1 }); a.box(xm, 0, 8 * C, L, 0.14, 0.14, null, 0xffffff, { glow: 1 });
         for (let i = 0; i < 7; i++) { const x = x0 + 3 + i * (L - 6) / 6, z = (4.6 + ((i * 5 + n * 3) % 7) * 0.45) * C, s = 0.5 + ((i + n) % 3) * 0.25; a.box(x, 3.4 + ((i * 7 + n) % 5) * 0.9, z, s, s, s, null, PKT[(i + n) % 6], { glow: 1, ry: (i * 31) % 90 }); } }));
     NS.forEach((id, n) => c.look('river_' + id, id, 0, 0, 0, a => { const end = c.plot[id].end, z0 = (end === 'N' ? 2 : 0) * C, z1 = 12 * C, L = z1 - z0, zm = (z0 + z1) / 2;
-        a.box(4 * C, 0, zm, 0.14, 0.14, L, null, 0x7fffd0, { glow: 1 }); a.box(8 * C, 0, zm, 0.14, 0.14, L, null, 0x7fffd0, { glow: 1 });
+        a.box(4 * C, 0, zm, 0.14, 0.14, L, null, 0xffffff, { glow: 1 }); a.box(8 * C, 0, zm, 0.14, 0.14, L, null, 0xffffff, { glow: 1 });
         for (let i = 0; i < 6; i++) { const z = z0 + 3 + i * (L - 6) / 5, x = (4.6 + ((i * 5 + n * 3) % 7) * 0.45) * C, s = 0.5 + ((i + n) % 3) * 0.25; a.box(x, 3.4 + ((i * 7 + n) % 5) * 0.9, z, s, s, s, null, PKT[(i + n + 2) % 6], { glow: 1, ry: (i * 31) % 90 }); } }));
     /* DIAL-UP (P01-04): the modem on its own tile, the size of a bus; the noise it makes, written in the air */
     /* the modem itself = the Meshy model `dialup_modem` (THE INTERNET MODELS, 11-18), stood bus-size, long along x */
@@ -51,7 +51,7 @@ exports.build = c => { const C = c.C;
     /* THE BACKBONE (P04-05): ribs of bone over the light, the spine along their tops */
     c.look('backbone', 'P04-05', 6, 0, 0, a => { for (let i = 0; i < 6; i++) { const z = (1 + i * 2) * C, s = 8.4 - Math.abs(i - 2.5) * 0.4;
             a.box(-s, 0, z, 0.5, 6.5, 0.7, null, 0xe8e4d8, { glow: 0.45 }); a.box(s, 0, z, 0.5, 6.5, 0.7, null, 0xe8e4d8, { glow: 0.45 }); a.box(0, 6.5, z, 2 * s + 0.5, 0.6, 0.7, null, 0xe8e4d8, { glow: 0.45 }); a.box(0, 7.1, z, 2.0, 0.9, 1.5, null, 0xf4f0e4, { glow: 0.5 }); }
-        a.box(0, 7.4, 6 * C, 0.4, 0.4, 12 * C, null, 0x7fffd0, { glow: 1 }); });
+        a.box(0, 7.4, 6 * C, 0.4, 0.4, 12 * C, null, 0xffffff, { glow: 1 }); });
     /* THE DESKTOP (P04-04, the landmark): the round island at the crossing. Four icons the size of monuments on its four quarters (a
        folder, a document, a picture, the bin), each with its name under it; THE POINTER, the arrow, hanging over the middle 14 m up */
     /* the folder, the document, the picture and THE POINTER are the extruded icons (THE INTERNET ICONS, 11-18: mondo "just extrude their flat icons") */

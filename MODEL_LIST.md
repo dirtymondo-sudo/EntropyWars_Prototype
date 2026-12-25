@@ -25,7 +25,7 @@ Where each model STANDS (which map, room, spell) is MODEL_INDEX.md; this file is
 | MakeHuman parts, baked by Claude in Blender | yes (parts) | 20 |
 | mondo's own model | yes | 1 |
 | mondo's own model, texture by Meshy AI (Retexture on his UVs) | yes (mesh) | 2 |
-| Meshy AI | no | 1536 |
+| Meshy AI | no | 1539 |
 | Meshy AI, reworked by Claude | no | 46 |
 | Claude in Blender | no | 105 |
 | Claude in code (three.js, no file) | no | 116 |
@@ -4188,6 +4188,14 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | tn_serpent_head | `Assets/world/landmarks/tenochtitlan/tn_serpent_head.glb` | Meshy AI | Tenochtitlan's carved stones (2026-12-24) |
 | tn_sun_stone | `Assets/world/landmarks/tenochtitlan/tn_sun_stone.glb` | Meshy AI | Tenochtitlan's carved stones (2026-12-24) |
 
+### Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; THE ASTRAL REALM, REBUILT: the bed frame, the open jaw, the blank book; mondo's OK 2026-12-25) — Meshy AI (3)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| astral_bed | `Assets/world/props/meshy/astral/astral_bed.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; THE ASTRAL REALM, REBUILT: the bed frame, the open jaw, the blank book; mondo's OK 2026-12-25) |
+| astral_book | `Assets/world/props/meshy/astral/astral_book.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; THE ASTRAL REALM, REBUILT: the bed frame, the open jaw, the blank book; mondo's OK 2026-12-25) |
+| astral_jaw | `Assets/world/props/meshy/astral/astral_jaw.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; THE ASTRAL REALM, REBUILT: the bed frame, the open jaw, the blank book; mondo's OK 2026-12-25) |
+
 ### Bus stop · Elbolilloduro · CC0 (piece cut out in Blender) — Asset pack (3)
 
 | catalogue key | file (R2 bucket path) | made by | source |
@@ -5416,12 +5424,12 @@ snow mountains drawn in its shader), the sky dome, stars, clouds and the lenticu
 | --- | --- | --- | --- |
 | `castle` | model files | `Assets/misc/Castles_and_Forts.glb` | — |
 | `dome` | model files + three.js shapes | `vatican_dome` (Meshy AI) | Box, Cylinder, Plane, Sphere, glow sprites |
-| `eye` | model files + three.js shapes | `eyeball/eyeball.obj` | Circle, Sphere, glow sprites |
+| `eye` | model files + three.js shapes | `eyeball/eyeball.obj` | Circle, Sphere, custom mesh, glow sprites |
 | `gate` | three.js shapes (code) | — | Box, glow sprites |
-| `skycastle` | model files + three.js shapes | `Assets/misc/Castles_and_Forts.glb` | Sphere |
-| `stairway` | three.js shapes (code) | — | Box, Sphere, glow sprites |
+| `skycastle` | model files + three.js shapes | `Assets/misc/Castles_and_Forts.glb` | custom mesh |
+| `stairway` | three.js shapes (code) | — | Box, custom mesh, glow sprites |
 | `tower` | three.js shapes (code) | — | Box, Cylinder, glow sprites |
-| `waterspout` | three.js shapes (code) | — | Lathe, Sphere, Torus |
+| `waterspout` | three.js shapes (code) | — | Lathe, Torus, custom mesh |
 | `whale` | model files | `Whale` (the ocean pack, mondo's upload, Assets/oceanic/) | — |
 
 ### 8b-E. The board monuments — landmarks a map stands ON or beside its board (`_monBuilders`; column = the builder) (68)

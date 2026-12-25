@@ -17157,6 +17157,29 @@ legs at the gate, the giant's hip bone, spine and hand. Kept as they were: the S
   1,407 to 1,418 (Yard), 1,531 to 1,526 (Crag foot); graphics memory 0.72 to 0.79 GB. NOT checked: his PC, online.
 - Pictures, models, plan: `/mnt/project-files/hyperbolea-rebuild/`.
 
+## THE INTERNET + THE ASTRAL REALM, REBUILT (2026-12-25, area 19 of the story area brief; mondo picked "Build both")
+mondo's words on the way: "i dont like the font used in the internet for all of those signs, too generic and samey looking. and i think the astral realm could be weirder and have more verticality/elevation changes"; "i still dont like these
+glob looking clouds"; "these boards and signs still look really generic to me, like flat and no texture"; "think old school windows OS from like the early 2000s for the internet". Walks, doors, ways, people and the 71 + 45 plots are where they were.
+`EW_OLD_ROOM=1 node bake-internet.js` / `bake-astral.js` still writes the old rooms (to compare).
+**THE INTERNET is a desktop of 2001.** Beige key tiles, title-bar blue ways, a drawn wallpaper of green hills all round, a start bar over the Desktop's gate, monitors and tower cases as big as houses. No night, no neon, no buildings (racks with small lit
+dots read as skyscrapers: he refused that).
+- `docs/areas/internet/os.js` = THE SCREENS. `OS.win(a, spec, x, y, z, w, h, o)` stands a drawn window; `boards()` turns every flat `txt:` board left in the district files into a balloon tip / chat message / button / console; `finish()` packs all of them
+  on 2048 px sheets (`NetOS1-3`) and writes `docs/areas/internet/art/windows.json`. Specs: post, ad, dlg, forum, front, flame, help, rules, folder, login, webcam, search, cookies, eye, taskbar, case, note, counter, select, buddy, captcha, scan, binary, mirror, term, eyes, notfound.
+- **After any change to a window or a board: `node bake-internet.js`, then `node bake-net-art.js textures`** (draws NetOS1-3, NetWall, NetLawn, NetTile1-2 as pages in a browser), then `node sync-zip.js --put` them to `Assets/world/terrain/urban/` and their
+  GPU twins (`bake-sheet-copies.js --keys`). A sheet drawn from an older `windows.json` shows the wrong windows. A new sheet name goes in sprites.js URBAN_TEXTURES.
+- `open-floor.js` = the racks, the Feed's monitor towers, the wallpaper ring, the globe, the cloud. `tiles.js` = one or two big old-computer things on every tile (`big()` finds a free block of whole squares, turns the piece to the tile's middle, scales it if only a
+  smaller block is free, and prints "no room for" what did not fit). `type.js` = the typefaces and the word-processor colours.
+**THE ASTRAL REALM** has heights (`docs/areas/astral/heights.js`), an upside-down town over the Sea, an impossible stair, whales under the islands, soft cloud cards for every blob cloud, a library whose walls are books, and `tiles.js`: a dream keeps its things at the
+wrong size, so mostly the realm's own props stand there as big as houses.
+- Three Meshy models (90 credits): `astral_bed` (the frame round the Bed's island), `astral_jaw` (twice, one upside down, round the Maw), `astral_book` (the blank book over Not Yet Written).
+**TRAPS.** An arch part's `ry` turns clockwise (ry 90 = its front to -x). `_hqOneDensity` retiles every sheet under `Assets/world/terrain/`: a sheet that is a PICTURE is skipped there by name. A white screen under a big light washes out: dark tint + glow over 2. A prop
+hung head down (`flip`) whose model is a walk-in house lays its floor in the void (two soft locks): give it `shut: true`. A hand-written sky landmark stands inside a big room unless its id starts `ow:`. Never save a game script while a probe is loading (CODE MISMATCH).
+An arch quad has no `flat`: ground is a thin box. The wallpaper and the lawn take no fog (`urban:NetWall` / `NetLawn`, three-renderer.js), or the player's fog colour paints the hills teal.
+**CHECKED (12-25, cloud):** 0 traps, 0 crevices in both rooms; the collision audit reads only rim samples; a fight started, won and walked out of in both. Firefox WebGPU, pictures on the graphics card, old -> new: Internet 0.67 -> 0.56 GB, Astral
+Realm 0.44 -> 0.59 GB. The Astral Realm stands on ~4,700 still pieces; THE STATIC BATCH joins them into ~280 meshes. A draw count read before `ThreeRenderer.hq.batch()` says `live` is the unjoined room (10,000 calls in the software probe): wait for it.
+The Sea's cloud cards never stand over a walk (`surf`, `low()`): one hung between the camera and a fight.
+
+
 ## DISASTER CITY, THE NEIGHBOURHOODS PASS (2026-12-25, thread "Polish Disaster City's neighborhoods", story area 22)
 
 mondo: "Disaster City is the most developed, but even it could use some polish with the specific placement of stuff". Southside (R), Industrial (I), Sports + Culture (S), Entertainment (E).

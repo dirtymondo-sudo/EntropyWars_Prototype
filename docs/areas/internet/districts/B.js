@@ -8,15 +8,14 @@
    shelves, the Rules board; the forums' people.
    NOT YET: replies that appear, a board you can read up close, the hammer swinging. */
 'use strict';
+const OS = require('../os.js');   // THE INTERNET'S SCREENS
 const STEEL = 'gunmetal', WOOD = 'wood';
 const solid = (c, id, lx0, ly0, lx1, ly1, h) => { const p = c.plot[id], b = c.base(id), X0 = c.gx(p.sx + lx0), X1 = c.gx(p.sx + lx1 + 1), Z0 = c.gx(p.sy + ly0), Z1 = c.gx(p.sy + ly1 + 1);
     c.claim(id, lx0, ly0, lx1, ly1);
     [[X0, Z0, X1, Z0], [X0, Z1, X1, Z1], [X0, Z0, X0, Z1], [X1, Z0, X1, Z1]].forEach(([x0, z0, x1, z1]) => c.feat({ k: 'wall', absY: true, x0, z0, x1, z1, t: 0.3, h: h || 4, y: b, ghost: true, rail: false })); };
 /* a thread board: two posts, a cork board, the title on a header over it, a few notes pinned (facing +z of its sheet) */
-function board(a, title, col, n) { a.box(-2.1, 0, 0, 0.25, 3.6, 0.25, WOOD, 0x6a4a30); a.box(2.1, 0, 0, 0.25, 3.6, 0.25, WOOD, 0x6a4a30);
-    a.box(0, 0.9, 0, 4.2, 2.3, 0.2, WOOD, 0xb08850, { glow: 0.2 });
-    a.sign(title, 0, 3.25, 0.12, 4.4, 0.55, '#ffffff', col, 'archivo');
-    for (let i = 0; i < n; i++) { const x = -1.5 + (i % 4) * 1.0, y = 1.15 + Math.floor(i / 4) * 0.95; a.box(x, y, 0.11, 0.7, 0.75, 0.02, null, [0xfffbe0, 0xfff0a0, 0xe0f4ff, 0xffe0ec][i % 4], { glow: 0.5, ry: (i * 7) % 11 - 5 }); } }
+function board(a, title, col, n) { a.box(-1.2, 0, 0, 0.5, 0.7, 0.6, null, 0xc8c2ac, { glow: 0.2 }); a.box(1.2, 0, 0, 0.5, 0.7, 0.6, null, 0xc8c2ac, { glow: 0.2 });
+    OS.win(a, { t: 'forum', w: title, col }, 0, 0.7, 0, 4.6, 3.3, { both: true, px: 84 }); }
 const THREADS = [
     ['PINNED: READ BEFORE POSTING', '#c04a10'], ['RE: RE: RE: RE: HELP', '#3a6aa0'], ['NEWBIE QUESTION (PLS BE NICE)', '#3a8a5a'], ['IS THIS A BUG?', '#7a3fa0'], ['[SOLVED] NEVER MIND, FIXED IT', '#20a040'],
     ['[LOCKED] THIS GOT OUT OF HAND', '#555555'], ['BUMP', '#a08a20'], ['WHAT ARE YOU LISTENING TO RIGHT NOW', '#3a6aa0'], ['POST YOUR SETUP', '#c04a10'], ['UNPOPULAR OPINIONS THREAD', '#a03040'],
@@ -30,29 +29,23 @@ exports.build = c => { const C = c.C; let t = 0;
         const sx = Math.floor(lx), sy = Math.floor(ly); if (!c.free(id, sx, sy)) continue;
         c.look('board' + t, id, lx, ly, ry, a => board(a, th[0], th[1], 3 + (t % 6))); c.claim(id, sx, sy, sx, sy); } });
     /* THE FRONT PAGE (P08-05): one board bigger than the rest, the top posts on it */
-    c.look('frontpage', 'P08-05', 8.4, 8.6, 180, a => { a.box(0, 0, 0, 9.4, 0.4, 1.6, STEEL, 0x22262c); a.box(0, 0.4, 0, 9, 6.2, 0.4, WOOD, 0xb08850, { glow: 0.2 });
-        a.sign('THE FRONT PAGE', 0, 6.9, 0.2, 8, 1.1, '#ffffff', '#c04a10', 'archivo');
-        ['1. THE DRESS IS BLUE (11,402 REPLIES)', '2. HOW DO I EXIT THE EDITOR', '3. MY CAT DID A THING', '4. ASK ME ANYTHING (NOT THAT)'].forEach((s, i) => a.sign(s, 0, 5.2 - i * 1.25, 0.22, 8.2, 0.9, '#2a1a10', '#fff8e8', 'dot')); });
+    c.look('frontpage', 'P08-05', 8.4, 8.6, 180, a => { OS.win(a, { t: 'front' }, 0, 0.2, 0, 10, 7.2, { both: true, d: 0.8, px: 64 }); });
     solid(c, 'P08-05', 7, 8, 9, 9, 7);
     /* THE FLAME WAR (P08-07): the plaza is on fire; the thread it started from, charred */
-    c.look('flamewar', 'P08-07', 6, 9.4, 180, a => { a.box(0, 0, 0, 7, 0.3, 1.2, STEEL, 0x1a1a1a); a.box(0, 0.3, 0, 6.6, 3.4, 0.3, WOOD, 0x2a1a10);
-        a.sign('FLAME WAR · DAY 3,041', 0, 4.0, 0.2, 6.6, 0.9, '#ffe23a', '#2a0808', 'archivo'); a.sign('NOBODY REMEMBERS WHAT STARTED IT', 0, 2.0, 0.2, 6.2, 0.6, '#ff9a40', '', 'dot', { kind: 'over' }); });
+    c.look('flamewar', 'P08-07', 6, 9.4, 180, a => { OS.win(a, { t: 'flame' }, 0, 0.2, 0, 7.2, 5, { both: true, d: 0.6, px: 64 }); });
     solid(c, 'P08-07', 5, 9, 7, 9, 5);
     /* THE HELP DESK (P07-07): the desk and its sign */
-    c.look('helpdesk', 'P07-07', 6, 9.2, 180, a => { a.box(0, 0, 0, 8.6, 5.2, 0.3, null, 0x3a6aa0, { glow: 0.4 }); a.sign('HELP DESK', 0, 3.6, 0.2, 6, 1.2, '#ffffff', '', 'archivo', { kind: 'over' });
-        a.sign('HAVE YOU TRIED TURNING IT OFF AND ON AGAIN', 0, 2.2, 0.2, 8.2, 0.7, '#e0f4ff', '', 'dot', { kind: 'over' }); a.sign('TICKET #000001 · OPEN', 0, 1.2, 0.2, 5, 0.5, '#ffe23a', '', 'dot', { kind: 'over' }); });
+    c.look('helpdesk', 'P07-07', 6, 9.2, 180, a => { OS.win(a, { t: 'help' }, 0, 0.2, 0, 8.6, 5.8, { both: true, d: 0.6, px: 64 }); });
     /* THE ARCHIVE (P07-08): the sign over the shelves */
     c.look('archive', 'P07-08', 6, 1.6, 0, a => { a.box(-3.6, 0, 0, 0.3, 5, 0.3, STEEL, 0x30343a); a.box(3.6, 0, 0, 0.3, 5, 0.3, STEEL, 0x30343a);
-        a.sign('THE ARCHIVE', 0, 4.6, 0, 7.4, 1.0, '#e0d0b0', '#3a2a1a', 'fell'); a.sign('LAST REPLY: 11 YEARS AGO', 0, 3.9, 0, 6, 0.6, '#c0b090', '#3a2a1a', 'dot'); });
+        OS.win(a, { t: 'folder' }, 0, 2.4, 0, 7.4, 4.6, { both: true, px: 60 }); });
     /* THE RULES (P08-08): the rules board */
-    c.look('rules', 'P08-08', 3.2, 9.4, 180, a => { a.box(0, 0, 0, 8.4, 0.3, 1.2, STEEL, 0x22262c); a.box(0, 0.3, 0, 8, 6, 0.3, null, 0xf4f0e0, { glow: 0.6 });
-        a.sign('THE RULES', 0, 5.0, 0.2, 6, 1.0, '#a03040', '', 'archivo', { kind: 'over' });
-        ['1. READ THE RULES', '2. NO SPAM', '3. BE NICE', '4. SEE RULE 1'].forEach((s, i) => a.sign(s, 0, 3.8 - i * 0.95, 0.2, 6.6, 0.75, '#2a1a10', '', 'dot', { kind: 'over' })); });
+    c.look('rules', 'P08-08', 3.2, 9.4, 180, a => { OS.win(a, { t: 'rules' }, 0, 0.2, 0, 8.2, 6, { both: true, d: 0.6, px: 56 }); });
     solid(c, 'P08-08', 1, 9, 4, 9, 7);
     /* THE MOD TOWER (P08-08, the landmark): a tower four squares a side, 22 m, MODERATORS round its top, the ban hammer standing on it */
     c.look('modtower', 'P08-08', 3, 7, 0, a => { const S = 5.6, Hh = 20;
         a.box(0, 0, 0, S + 1.2, 1.2, S + 1.2, STEEL, 0x22262c); a.box(0, 1.2, 0, S, Hh, S, 'urban:MetalPanel2a', 0x9aa8c0, { glow: 0.2 });
-        for (let y = 3; y < Hh; y += 3.2) { a.box(0, y, S / 2 + 0.02, S * 0.7, 1.2, 0.05, null, 0x7fffd0, { glow: 0.9 }); a.box(0, y, -S / 2 - 0.02, S * 0.7, 1.2, 0.05, null, 0x7fffd0, { glow: 0.9 }); }
+        for (let y = 3; y < Hh; y += 3.2) { a.box(0, y, S / 2 + 0.02, S * 0.7, 1.2, 0.05, null, 0xffffff, { glow: 0.9 }); a.box(0, y, -S / 2 - 0.02, S * 0.7, 1.2, 0.05, null, 0xffffff, { glow: 0.9 }); }
         a.box(0, Hh + 1.2, 0, S + 1.6, 0.6, S + 1.6, STEEL, 0x30343a);
         [[0, 0], [90, 0], [180, 0], [270, 0]].forEach(([ry]) => { const r = ry * Math.PI / 180; a.sign('MODERATORS', Math.sin(r) * (S / 2 + 0.06), Hh - 1.4, Math.cos(r) * (S / 2 + 0.06), S * 0.9, 1.0, '#ffffff', '#a03040', 'archivo', { ry }); });
         /* the ban hammer: the handle, the head */

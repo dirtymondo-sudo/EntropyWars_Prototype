@@ -27933,6 +27933,7 @@ const ThreeRenderer = (function () {
         _miscTex(_R2_MISC + 'eyeball/textures/Eye_D.jpg', function (src) {
             var img = src && src.image;
             if (!img) return;
+            if (typeof ImageBitmap !== 'undefined' && img instanceof ImageBitmap) t.flipY = false;   // a bitmap was turned over at the decode: turning its copy again put the iris off the eye (2026-12-25)
             try {
                 var c = document.createElement('canvas');
                 c.width = c.height = 512;
@@ -48609,6 +48610,7 @@ const ThreeRenderer = (function () {
     function _hqOpenLR(room) {
         var LRo = Object.assign({}, _hqLightRules().open || {}), k = _hqWhiteDay(room);
         if (k < 1) ['dayHemi', 'daySun'].forEach(function (f) { if (LRo[f] != null) LRo[f] = +LRo[f] * k; });
+        var oL = room && room.shell && room.shell.openLight; if (oL > 0) ['nightHemi', 'nightSun', 'dayHemi', 'daySun'].forEach(function (f) { if (LRo[f] != null) LRo[f] = +LRo[f] * oL; });   // THE ROOM'S OWN SHARE (2026-12-24): `shell.openLight` = how many times the sky light an open room wears (the Astral Realm, the Internet: night skies that must read)
         return LRo;
     }
     /* THE WHITE ROOMS (2026-11-03, the marble maps check: the Vatican basilica's nave went flat white round the spot the camera looks
@@ -90498,7 +90500,9 @@ const ThreeRenderer = (function () {
         var treadMat = new THREE.MeshPhongMaterial({ map: _hzTex(info.path) || null, color: 0xfff8e8, shininess: 14 }); treadMat.emissive = new THREE.Color(0x1c1a14);
         if (treadMat.map && _EMISSIVE_TERRAIN[info.path]) _emissiveTerrainMat(treadMat, info.path, treadMat.map);   // a self-lit path sheet (THE TRIP SHEETS): the floating steps glow like the floor
         var puffGeo = new THREE.SphereGeometry(1, 12, 9);
+        var bank = (room.terrain && room.terrain.cloudCards && !window.EW_NO_CLOUD_CARDS) ? [] : null;   // a room of cloud cards: its bridges wear cards too, its steps nothing
         var puff = function (x, y, z, r, sy, sx, sz) {
+            if (bank) { bank.push([x, y - r * 0.5, z, r * 1.5, 0.9]); return null; }
             var m = new THREE.Mesh(puffGeo, puffMat); m.position.set(x * U, y * U, z * U); m.scale.set(r * (sx || 1) * U, r * (sy || 0.62) * U, r * (sz || 1) * U); m.rotation.y = rng() * Math.PI * 2; m.castShadow = false; G.add(m); return m;
         };
         var voidRock = !!((info.void && !info.void.holesOnly) || (room.terrain && room.terrain.void));   // (a room whose only void is its gaps keeps its clouds)
@@ -90537,12 +90541,13 @@ const ThreeRenderer = (function () {
                     var sMid = (k2 + 0.5) * depth, topY = f.h0 + rise * k2, cx = f.x0 + ux2 * sMid, cz = f.z0 + uz2 * sMid;
                     var slab = new THREE.Mesh(new THREE.BoxGeometry(f.w * U, thick2 * U, tDepth * U), +f.gain > 1 ? bright(+f.gain) : treadMat); _nrBoxUV(slab.geometry, f.w * U, thick2 * U, tDepth * U, TM);
                     slab.position.set(cx * U, (topY - thick2 / 2) * U + 0.34, cz * U); slab.rotation.y = yaw; slab.renderOrder = 1; slab.castShadow = true; G.add(slab);
-                    if (f.puffs === false) continue;   // HEAVEN, THE REBUILD (2026-12-24): the steps alone, the room draws its own clouds (terrain.cloudCards)
+                    if (f.puffs === false || bank) continue;   // HEAVEN, THE REBUILD (2026-12-24): the steps alone, the room draws its own clouds (terrain.cloudCards)
                     var pr2 = 0.45 + rng() * 0.25 + f.w * 0.12;
                     var pm = puff(cx + (rng() - 0.5) * f.w * 0.3, topY - thick2 - pr2 * 0.45, cz + (rng() - 0.5) * depth * 0.2, pr2, 0.55, f.w / (2 * pr2) + 0.3, 1.0); pm.rotation.y = yaw;
                 }
             }
         });
+        if (bank) _hqCloudBank(G, bank, U, room.terrain.cloudCards.tint != null ? 0xd4c8f4 : null);
     }
     /* THE ISLANDS (LEVEL_DESIGN_PLAN §5, 2026-09-30 — the reference: "islands of stepped rock hanging in a starfield, flat tops,
        undersides that taper to a point"): one float plateau's rock. The outline (the ellipse, or the rect's perimeter) at the
@@ -92519,7 +92524,18 @@ const ThreeRenderer = (function () {
         for (i = 0; i < 320; i++) { var t2 = rnd() * 6.283, d = Math.sqrt(rnd()) * 330; sea.push([Math.cos(t2) * d, y0 + 1 + rnd() * 5, Math.sin(t2) * d, 11 + rnd() * 15, 0.9]); }
         var bed = new THREE.Mesh(new THREE.CircleGeometry(1500 * U, 48), new THREE.MeshBasicMaterial({ map: _hqCloudSeaTex, fog: false })); bed.rotation.x = -Math.PI / 2; bed.position.y = y0 * U; bed.renderOrder = -2; bed.raycast = function () {}; bed.frustumCulled = false; bed.name = 'hq:cloudsea'; bed.material._ew_liquid = true; G.add(bed);
         var fFar = _hqCloudField(far, G, U, -1, true); _hqCloudLay(fFar, 0, 0, 0);
-        _hqCloudLive(_hqCloudField(sea, G, U, 2)); _hqCloudLive(_hqCloudField(near, G, U, 4));
+        var fSea = _hqCloudField(sea, G, U, 2), fNear = _hqCloudField(near, G, U, 4); _hqCloudLive(fSea); _hqCloudLive(fNear);
+        if (row.tint != null) { bed.material.color.setHex(row.tint); fSea.mesh.material.color.setHex(row.tint); fNear.mesh.material.color.setHex(row.tint).lerp(new THREE.Color(0xffffff), 0.55); }   // `tint`: the sky's own colour on the clouds (the Astral Realm)
+    }
+    /* THE FAR CLOUDS (2026-12-25, mondo: "i still dont like these glob looking clouds"): the clouds of a far sight or a floating bridge as cloud cards, never
+       squashed spheres. list: rows of [x, y, z, radius, how solid] in metres of `g`'s own frame; one draw. */
+    function _hqCloudBank(g, list, U, tint) {
+        if (!list.length || !_hqCloudPictures()) return null;
+        var F = _hqCloudLive(_hqCloudField(list, g, U, 3)); if (tint != null) F.mesh.material.color.setHex(tint); return F.mesh;
+    }
+    /* one long cloud: a few cards side by side (w wide, h high) */
+    function _hqCloudLong(list, x, y, z, w, h, R) {
+        var n = Math.max(3, Math.round(w / h)); for (var i = 0; i < n; i++) { var t = (i + 0.5) / n - 0.5; list.push([x + t * w, y + (R() - 0.5) * h * 0.3, z + (R() - 0.5) * h * 0.5, h * (0.62 + 0.35 * (1 - Math.abs(t) * 1.6)), 0.95]); }
     }
     function _hqCloudLive(F) { F.x = 1e9; F.r = new THREE.Vector3(9, 9, 9); F.u = new THREE.Vector3(); F.mesh.onBeforeRender = function (rend, scene, cam) { _hqCloudTurn(F, cam); }; return F; }
     /* a field turned to the camera that draws it, read in the field's OWN frame (a fight draws the room under the board's scale) */
@@ -92847,13 +92863,13 @@ const ThreeRenderer = (function () {
        is built: every mesh wearing a TERRAIN sheet (Assets/world/terrain/, by the file it came from) has its UVs scaled, per face
        group, to the field's one sheet per `TS` (the square in world units) — measured on the mesh in world space, so a box, a
        slab, a deck, a cylinder, a scaled piece all land on the same texel size. Left alone: the field itself (triplanar, already
-       the rule), cut-out decals (alphaTest: a manhole is one picture), clamped sheets, instanced / skinned meshes, GLB props (their
+       the rule), cut-out decals (alphaTest: a manhole is one picture), clamped sheets, the Internet's screens (NetOS*, NetWall, NetLawn: pictures, not a tiling), instanced / skinned meshes, GLB props (their
        own textures), the horizon's world-scale pieces (_hqWorldUV's chosen metres). A geometry shared by two meshes is copied.
        Off: window.EW_SHEET_ANY_DENSITY = true before the room builds. */
     var _HQ_OD_RE = /\/Assets\/world\/terrain\//;
     function _hqOdSheet(mat) {   // the material's map when it is a tiling terrain sheet this pass may re-scale, else null
         var t = mat && mat.map;
-        if (!t || !t._ew_src || !_HQ_OD_RE.test(t._ew_src) || mat._ew_triplanar || mat.alphaTest > 0) return null;
+        if (!t || !t._ew_src || !_HQ_OD_RE.test(t._ew_src) || /\/Net(OS\d|Wall|Lawn)\./.test(t._ew_src) || mat._ew_triplanar || mat.alphaTest > 0) return null;
         return (t.wrapS === THREE.RepeatWrapping && t.wrapT === THREE.RepeatWrapping) ? t : null;
     }
     function _hqOneDensity(root, TS) {
@@ -93958,6 +93974,49 @@ const ThreeRenderer = (function () {
        share. along: { path, at: [points] | from / to / step, off } on ANY part = the part once at each of those points, its front turned along the
        point's normal, `off` m out along it (the part's own p[0] = a shift sideways along the line, p[1] its height, p[2] added to `off`).
        One mesh per material per row (a building never joins a city-wide mesh: the plot chunks cull it whole). */
+    /* THE FILLED WALLS (2026-12-24, the Internet + the Astral Realm): two parts that stand for hundreds of small ones, laid out from a seed when the room is
+       built, so a data row stays one line. Both face +z, their back plane on the part's own point; every piece lands in the row's joined mesh.
+         books  size [w, h] · row (a shelf's height, none = 1.05) · gap (0..1: how many books are missing) · seed · board (the shelf boards' tint)
+         leds   size [w, h] · unit (one machine's height, none = 2) · seed · cols (the lights' colours) */
+    var _HQ_BOOK_TINTS = [0x7a2c2c, 0x2c4a6a, 0x3a5a34, 0x8a6a2c, 0x5a2c5a, 0x2f6a66, 0xa8875a, 0x4a3428];
+    function _hqArchFill(parts) {
+        var out = [];
+        parts.forEach(function (P) {
+            if (P.s !== 'books' && P.s !== 'leds') { out.push(P); return; }
+            var s = (((P.seed || 1) * 7919 + 13) % 2147483646) + 1, rnd = function () { return (s = (s * 16807) % 2147483647) / 2147483647; };
+            var W = P.size[0], H = P.size[1], p0 = P.p || [0, 0, 0], ry = P.ry || 0, c = Math.cos(ry * Math.PI / 180), sn = Math.sin(ry * Math.PI / 180);
+            var put = function (x, y, z, w, h, d, tint, o) { out.push(Object.assign({ s: 'box', p: [p0[0] + x * c - z * sn, p0[1] + y, p0[2] + x * sn + z * c], size: [w, h, d], ry: ry, tint: tint }, o)); };
+            if (P.s === 'books') {
+                var R = P.row || 1.05, n = Math.max(1, Math.round(H / R)); R = H / n;
+                for (var r = 0; r < n; r++) {
+                    put(0, r * R, 0.3, W, 0.09, 0.62, P.board || 0x5a3e28, { key: 'wood', gain: 2, glow: 0.2, faces: 'f', under: r > 1, top: r < 3 });
+                    for (var x = -W / 2 + 0.06; x < W / 2 - 0.12;) {
+                        var w = R * (0.1 + rnd() * 0.17), h = (R - 0.1) * (0.68 + rnd() * 0.3), d = 0.34 + rnd() * 0.18; w = Math.min(w, W / 2 - 0.04 - x);
+                        if (rnd() < (P.gap || 0)) { x += w * 2; continue; }
+                        put(x + w / 2, r * R + 0.09, d / 2, w - 0.012, h, d, _HQ_BOOK_TINTS[(rnd() * 8) | 0], { glow: 0.3, gain: 1.5, faces: r < 4 ? 'flr' : 'f', top: r < 3 });
+                        if (rnd() < 0.3) put(x + w / 2, r * R + 0.09 + h * 0.72, d / 2 + 0.006, w - 0.012, h * 0.06, d, 0xd8b050, { glow: 0.5, faces: 'f', top: false });
+                        x += w;
+                    }
+                }
+            } else {
+                /* one machine a unit: a pale drawer standing out of the rack, two handles, and one of four fronts (a fan, drive bays, ports, a screen of bars) */
+                var U = P.unit || 2, m = Math.max(1, Math.round(H / U)), cols = P.cols || [0x30ff70, 0x40e0ff, 0xffb030], pick = function () { return cols[(rnd() * cols.length) | 0]; }; U = H / m;
+                for (var k = 0; k < m; k++) {
+                    var y = k * U + 0.08, uh = U - 0.16, kind = (rnd() * 4) | 0, q, i;
+                    put(0, y, 0.09, W, uh, 0.18, [0x4a5668, 0x5a6678, 0x3c4656][(rnd() * 3) | 0], { key: 'gunmetal', gain: 1.8, glow: 0.25 });
+                    [-1, 1].forEach(function (e) { put(e * (W / 2 - 0.12), y + uh * 0.2, 0.28, 0.09, uh * 0.6, 0.2, 0xd8e0ea, { glow: 0.4 }); });
+                    if (kind === 0) {
+                        for (i = 0; i < 12; i++) { q = i / 12 * Math.PI * 2; put(Math.cos(q) * uh * 0.38 - W * 0.16, y + uh / 2 + Math.sin(q) * uh * 0.38 - 0.09, 0.2, 0.18, 0.18, 0.05, cols[0], { faces: 'f', top: false, glow: 1 }); }
+                        put(-W * 0.16, y + uh * 0.44, 0.2, uh * 0.66, uh * 0.12, 0.06, 0x14181e, { faces: 'f', top: false }); put(-W * 0.16, y + uh * 0.17, 0.2, uh * 0.12, uh * 0.66, 0.06, 0x14181e, { faces: 'f', top: false });
+                        for (i = 0; i < 3; i++) put(W * 0.3, y + uh * (0.25 + i * 0.22), 0.2, 0.4, 0.14, 0.04, pick(), { faces: 'f', top: false, glow: 1 }); }
+                    else if (kind === 1) for (i = 0; i < 6; i++) { put(-W * 0.34 + i * W * 0.136, y + uh * 0.14, 0.2, W * 0.11, uh * 0.72, 0.08, 0x1c222c, { faces: 'flr', glow: 0.2 }); put(-W * 0.34 + i * W * 0.136, y + uh * 0.68, 0.25, W * 0.06, uh * 0.09, 0.04, pick(), { faces: 'f', top: false, glow: 1 }); }
+                    else if (kind === 2) for (i = 0; i < 16; i++) { put(-W * 0.35 + (i % 8) * W * 0.1, y + uh * (i < 8 ? 0.56 : 0.18), 0.19, W * 0.075, uh * 0.26, 0.04, 0x0c1016, { faces: 'f', top: false }); if (rnd() < 0.6) put(-W * 0.35 + (i % 8) * W * 0.1, y + uh * (i < 8 ? 0.84 : 0.46), 0.2, W * 0.05, uh * 0.05, 0.04, pick(), { faces: 'f', top: false, glow: 1 }); }
+                    else { put(0, y + uh * 0.16, 0.19, W * 0.76, uh * 0.68, 0.04, 0x061a1c, { faces: 'f', top: false, glow: 0.6 }); for (i = 0; i < 9; i++) put(-W * 0.32 + i * W * 0.08, y + uh * 0.22, 0.22, W * 0.055, uh * (0.12 + rnd() * 0.44), 0.03, cols[0], { faces: 'f', top: false, glow: 1 }); }
+                }
+            }
+        });
+        return out;
+    }
     function _hqArchGeometry(row, C) {
         var G = {}, D2R = Math.PI / 180;
         var parts = [];
@@ -93987,6 +94046,7 @@ const ThreeRenderer = (function () {
                 for (var k = 0; k < n; k++) parts.push(n > 1 ? Object.assign({}, p1, { p: [q[0] + st[0] * k, q[1] + st[1] * k, q[2] + st[2] * k] }) : p1);
             });
         });
+        if (parts.some(function (q) { return q.s === 'books' || q.s === 'leds'; })) parts = _hqArchFill(parts);   // THE FILLED WALLS
         var rc = Math.cos(-(row.rot || 0) * D2R), rs = Math.sin(-(row.rot || 0) * D2R), base = row.base || 0;
         parts.forEach(function (P) {
             var pp = P.p || [0, 0, 0], pc = Math.cos(-(P.ry || 0) * D2R), ps = Math.sin(-(P.ry || 0) * D2R);
@@ -94121,6 +94181,9 @@ const ThreeRenderer = (function () {
                     var hx0 = Math.max(-qw, P.hole[0] - P.hole[1] / 2), hx1 = Math.min(qw, P.hole[0] + P.hole[1] / 2), hy = Math.min(qh, P.hole[2]);
                     var gq = grp(key), hmu = fit ? 2 * qw : mu, hmv = fit ? qh : mv, pv = function (x, y) { return put(gq, [x, y, 0], [(x + qw) / hmu, y / hmv]); }, rect = function (x0, y0, x1, y1) { if (x1 - x0 < 0.01 || y1 - y0 < 0.01) return; var i0 = pv(x0, y0), i1 = pv(x1, y0), i2 = pv(x1, y1), i3 = pv(x0, y1); gq.idx.push(i0, i1, i2, i0, i2, i3); };
                     rect(-qw, 0, hx0, qh); rect(hx1, 0, qw, qh); rect(hx0, hy, hx1, qh);
+                } else if (P.crop) {   // THE INTERNET'S SCREENS (2026-12-25): `crop` [u0, v0, u1, v1] = one picture out of a sheet of many
+                    var gc = grp(key), cr = P.crop, c0 = put(gc, [-qw, 0, 0], [cr[0], cr[1]]), c1 = put(gc, [qw, 0, 0], [cr[2], cr[1]]), c2 = put(gc, [qw, qh, 0], [cr[2], cr[3]]), c3 = put(gc, [-qw, qh, 0], [cr[0], cr[3]]);
+                    gc.idx.push(c0, c1, c2, c0, c2, c3);
                 } else wq(key, [-qw, 0, 0], [qw, 0, 0], [qw, qh, 0], [-qw, qh, 0], 2 * qw, qh);
             } else if (P.s === 'poly') {
                 var pts = (P.pts || []).slice(), area = 0, phh = +P.h || 1;
@@ -94251,6 +94314,34 @@ const ThreeRenderer = (function () {
         sancreek:  { f: '"Sancreek"', w: 400, ls: 0.02 },              // the Western Town (Nowhere): the saloon, the hotel, the sheriff, the town-limit board
         ewert:     { f: '"Ewert"', w: 400, ls: 0.02 },                 // the Western Town: the bank
         hwy:       { f: '"Overpass"', w: 700, ls: 0.02 },              // THE HIGHWAY SIGNS (2026-11-22): Overpass, the open face drawn after Highway Gothic
+        /* THE INTERNET'S LETTERING (2026-12-25, docs/areas/internet/type.js; mondo: the Internet's signs were "too generic and samey looking"): families index.html already links */
+        vt:        { f: '"VT323"', w: 400, ls: 0.02 },
+        press:     { f: '"Press Start 2P"', w: 400, ls: 0 },
+        silk:      { f: '"Silkscreen"', w: 700, ls: 0 },
+        pixel:     { f: '"Pixelify Sans"', w: 700, ls: 0.01 },
+        jersey:    { f: '"Jersey 10"', w: 400, ls: 0.01 },
+        tiny:      { f: '"Tiny5"', w: 400, ls: 0.02 },
+        bytes:     { f: '"Bytesized"', w: 400, ls: 0.03 },
+        jac:       { f: '"Jacquard 12"', w: 400, ls: 0.01 },
+        stmono:    { f: '"Share Tech Mono"', w: 400, ls: 0.02 },
+        kode:      { f: '"Kode Mono"', w: 700, ls: 0 },
+        major:     { f: '"Major Mono Display"', w: 400, ls: 0 },
+        caveat:    { f: '"Caveat"', w: 700, ls: 0, tc: true },
+        rock:      { f: '"Rock Salt"', w: 400, ls: 0 },
+        orbit:     { f: '"Orbitron"', w: 900, ls: 0.02 },
+        oxan:      { f: '"Oxanium"', w: 700, ls: 0.02 },
+        russo:     { f: '"Russo One"', w: 400, ls: 0.02 },
+        sync:      { f: '"Syncopate"', w: 700, ls: 0 },
+        glitch:    { f: '"Rubik Glitch"', w: 400, ls: 0 },
+        rubikmono: { f: '"Rubik Mono One"', w: 400, ls: 0 },
+        bowlby:    { f: '"Bowlby One SC"', w: 400, ls: 0 },
+        butcher:   { f: '"Butcherman"', w: 400, ls: 0.02 },
+        eater:     { f: '"Eater"', w: 400, ls: 0.02 },
+        metal:     { f: '"Metal Mania"', w: 400, ls: 0.02 },
+        newrock:   { f: '"New Rocker"', w: 400, ls: 0.02 },
+        pirata:    { f: '"Pirata One"', w: 400, ls: 0.02 },
+        nosifer:   { f: '"Nosifer"', w: 400, ls: 0 },
+        macondo:   { f: '"Macondo"', w: 400, ls: 0.02, tc: true },
         /* THE SIGN LOOKS (2026-12-25): the faces of the shops, wards and floors of the Mall, the Hospital and the Superhero Tower */
         anton: { f: '"Anton"', w: 400, ls: 0.02 }, fira: { f: '"Fira Sans Condensed"', w: 700, ls: 0 }, elite: { f: '"Special Elite"', w: 400, ls: 0 }, marker: { f: '"Permanent Marker"', w: 400, ls: 0 }, hand: { f: '"Patrick Hand"', w: 400, ls: 0 },
         blackops: { f: '"Black Ops One"', w: 400, ls: 0.03 }, micro: { f: '"Michroma"', w: 400, ls: 0.04 }, audio: { f: '"Audiowide"', w: 400, ls: 0.02 }, mono: { f: '"Share Tech Mono"', w: 400, ls: 0 }, cdeco: { f: '"Cinzel Decorative"', w: 700, ls: 0.02 },
@@ -95294,6 +95385,7 @@ const ThreeRenderer = (function () {
             m.color = new THREE.Color(b.tint);
             if (tex && !sign) m.color.multiply(new THREE.Color(neon ? HQ_TEXB.tintNeon : HQ_TEXB.tint));   // a sheet wears the city's building tint under its own
             if (surf) { m.color.r /= surf.avg[0]; m.color.g /= surf.avg[1]; m.color.b /= surf.avg[2]; if (surf.shine) { m.shininess = surf.shine; m.specular = new THREE.Color(0x2a2a2a); } }   // the part's own colour, the sheet's grain
+            if (/^urban:Net(Wall|Lawn)$/.test(b.key || '')) m.fog = false;   // THE INTERNET'S SCREENS: the wallpaper and its lawn are a far picture; the height fog painted them teal
             if (b.gain && b.gain !== 1) m.color.multiplyScalar(b.gain);
             if (b.shine > 0) { m.shininess = b.shine; m.specular = new THREE.Color(0x9fb4d0); }   // a polished part (data.js HQ_CITY_LOOKS)
             if (b.glow > 0) { m.emissive = m.color.clone(); if (tex) m.emissiveMap = tex; m.emissiveIntensity = b.glow; }
@@ -98234,15 +98326,8 @@ const ThreeRenderer = (function () {
            over THE OUTER WARD (hqCastleShell landmarks, y 0.3). `s` scales the whole. */
         skycastle: function (U, o, rng) {
             var g = _hqLandmarkBuilders.castle(U, o, rng), s = o.s || 1;
-            var cloud = _hqMat('cloud_2', 3, 2, { color: 0xf0ecff, shininess: 2 });
-            var isle = new THREE.Mesh(new THREE.SphereGeometry(40 * s * U, 16, 10), cloud);
-            isle.scale.set(1, 0.3, 0.82); isle.position.y = -5 * s * U; g.add(isle);
-            var R = rng || Math.random;
-            for (var i = 0; i < 7; i++) {
-                var a = (i / 7) * Math.PI * 2 + R() * 0.4, rr = (30 + R() * 12) * s;
-                var puff = new THREE.Mesh(new THREE.SphereGeometry((7 + R() * 5) * s * U, 10, 7), cloud);
-                puff.scale.set(1, 0.55, 0.8); puff.position.set(Math.cos(a) * rr * U, (-7 - R() * 3) * s * U, Math.sin(a) * rr * 0.82 * U); g.add(puff);
-            }
+            var R = rng || Math.random, bank = []; _hqCloudLong(bank, 0, -5 * s, 0, 84 * s, 20 * s, R); _hqCloudLong(bank, 0, -7 * s, 18 * s, 60 * s, 14 * s, R); _hqCloudLong(bank, 0, -7 * s, -18 * s, 60 * s, 14 * s, R);
+            _hqCloudBank(g, bank, U, 0xf0ecff);
             return g;
         },
         /* THE STAIRWAY IN THE SKY (2026-09-17, THE DIVINE STAIR): what the Vatican's
@@ -98252,15 +98337,14 @@ const ThreeRenderer = (function () {
            shell.sky.landmarks) and a third of the way up the disc. `s` scales it. */
         stairway: function (U, o, rng) {
             var g = new THREE.Group(), s = o.s || 1;
-            var cloud = _hqMat('cloud_thick', 3, 2, { color: 0xf4f0ff, shininess: 2 });
+            var bank = [], R = rng || Math.random;
             var step = _hqMat('marble_light', 2, 1, { color: 0xfff6dc, shininess: 6 });
             var gold = _hqMat(null, 1, 1, { color: 0xffd070, shininess: 60, specular: 0x886622 });
             var isles = [[0, 0, 0, 26], [16, 14, 8, 20], [4, 30, 18, 18], [18, 46, 6, 16], [8, 62, 20, 14]];   // x, y, z, radius (× s)
             var last = null;
             isles.forEach(function (p, i) {
                 var r = p[3] * s;
-                var isle = new THREE.Mesh(new THREE.SphereGeometry(r * U, 14, 9), cloud);
-                isle.scale.set(1, 0.34, 0.8); isle.position.set(p[0] * s * U, p[1] * s * U, p[2] * s * U); g.add(isle);
+                _hqCloudLong(bank, p[0] * s, p[1] * s - r * 0.1, p[2] * s, r * 2, r * 0.62, R);
                 if (last) {
                     /* the flight between: one-tile treads (mondo 2026-11-03), as many as the climb needs to read as a stair */
                     var n = Math.max(9, Math.ceil(Math.hypot(p[0] - last[0], p[1] - last[1], p[2] - last[2]) * s / HQ_TILE_M));
@@ -98272,6 +98356,7 @@ const ThreeRenderer = (function () {
                 }
                 last = p;
             });
+            _hqCloudBank(g, bank, U, 0xf4f0ff);
             /* THE GATE at the top: two posts, a lintel, the light behind it */
             var top = isles[isles.length - 1], gx = top[0] * s, gy = (top[1] + 4) * s, gz = top[2] * s;
             [[-4, 0], [4, 0]].forEach(function (q) { var post = _hqBox(1.2 * s, 12 * s, 1.2 * s, gold); post.position.set((gx + q[0] * s) * U, (gy + 6 * s) * U, gz * U); g.add(post); });
@@ -104491,6 +104576,7 @@ const ThreeRenderer = (function () {
             if (flip) { onCeil = !onCeil; }
             var y = onCeil ? (y0 + ((p.y != null) ? p.y : ceilY)) : (y0 + (pY || 0) + mount);
             if (flip) y = (cat.ceil || p.ceil) ? (y0 + (cat.h || 0.1)) : (y0 + ceilY - mount - (p.y || 0));
+            if (flip && p.flipY != null) y = _hqLevelY(S, level) + (+p.flipY);   // THE ASTRAL REALM'S OTHER SIDE (2026-12-25): `flipY` = the height it hangs head down from, metres over the room's floor (an open room has no ceiling)
             var fitSpan = (cat.span != null && cat.h == null) || (p.span != null);
             var target = ((fitSpan ? (p.span || cat.span) : (p.h || cat.h)) || 1) * U;
             var fs = fitSpan ? ((p.span && cat.span) ? p.span / cat.span : 1) : ((p.h && cat.h) ? p.h / cat.h : 1);   // THE EDITOR (E6): a resized prop's blocker grows / shrinks with it
@@ -115687,8 +115773,8 @@ const ThreeRenderer = (function () {
             var pts = []; for (var i = 0; i <= 18; i++) { var t = i / 18; pts.push(new THREE.Vector2((4 + 26 * t * t + 6 * Math.sin(t * 9)) * s * U, t * 260 * s * U)); }
             var mat = new THREE.MeshPhongMaterial({ color: 0x9fb4c0, emissive: 0x30404a, emissiveIntensity: 0.4, transparent: true, opacity: 0.78, side: THREE.DoubleSide, shininess: 4 });
             var funnel = new THREE.Mesh(new THREE.LatheGeometry(pts, 24), mat); g.add(funnel);
-            var cloud = _hqMat('cloud_thick', 3, 2, { color: 0x6a7684, shininess: 2 });
-            for (var c = 0; c < 6; c++) { var a = c * 1.05 + R() * 0.4, rr = (20 + R() * 30) * s; var puff = new THREE.Mesh(new THREE.SphereGeometry((28 + R() * 16) * s * U, 12, 8), cloud); puff.scale.set(1, 0.5, 0.9); puff.position.set(Math.cos(a) * rr * U, (250 + R() * 14) * s * U, Math.sin(a) * rr * U); g.add(puff); }
+            var bank = []; for (var c = 0; c < 6; c++) { var a = c * 1.05 + R() * 0.4, rr = (20 + R() * 30) * s; _hqCloudLong(bank, Math.cos(a) * rr, (250 + R() * 14) * s, Math.sin(a) * rr, 70 * s, 26 * s, R); }
+            _hqCloudBank(g, bank, U, 0x6a7684);
             var spray = new THREE.Mesh(new THREE.TorusGeometry(14 * s * U, 3.5 * s * U, 8, 20), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.35, fog: false })); spray.rotation.x = Math.PI / 2; spray.position.y = 2 * s * U; g.add(spray);
             if (_hq) _hq.tickers.push(function (dt) { funnel.rotation.y += dt * 0.9; funnel.rotation.z = 0.06 * Math.sin(performance.now() * 0.0003); });
             return g;
@@ -115952,8 +116038,7 @@ const ThreeRenderer = (function () {
         impossible_stair: function (U) {
             var g = new THREE.Group();
             var step = _hqMat('marble_light', 2, 1, { color: 0xfff4e0, shininess: 8 });
-            var cloud = _hqMat('cloud_thick', 3, 2, { color: 0xf0e8ff, shininess: 2 });
-            var puff = new THREE.Mesh(new THREE.SphereGeometry(3.2 * U, 14, 9), cloud); puff.scale.set(1, 0.32, 1); puff.position.y = 0.2 * U; g.add(puff);
+            var bank = [], sd = 5; _hqCloudLong(bank, 0, 0, 0, 5.4, 1.7, function () { return (sd = (sd * 16807) % 2147483647) / 2147483647; }); var puff = _hqCloudBank(g, bank, U, 0xf0e8ff) || new THREE.Object3D();
             var spin = new THREE.Group(); spin.position.y = 0.9 * U; g.add(spin);
             var L = 2.6, N = 7, RISE = 0.2, W = 0.8;   // a flight's run (m), treads per flight, the rise per tread, the tread's width
             var corners = [[-L / 2, -L / 2, 1, 0], [L / 2, -L / 2, 0, 1], [L / 2, L / 2, -1, 0], [-L / 2, L / 2, 0, -1]];
@@ -115969,7 +116054,7 @@ const ThreeRenderer = (function () {
             });
             var post = new THREE.Mesh(new THREE.CylinderGeometry(0.05 * U, 0.05 * U, (4 * N * RISE + 0.3) * U, 8), _hqMat(null, 1, 1, { color: 0xc8b070, shininess: 40 })); post.position.y = ((4 * N * RISE + 0.3) / 2) * U; spin.add(post);
             var glow = _hzGlowSprite(3.5 * U, 0xd8c8ff, 0.18, 0.06, 0.04, 0.4); glow.position.y = 2.2 * U; g.add(glow);
-            if (_hq) _hq.tickers.push(function (dt, now) { spin.rotation.y += dt * 0.12; puff.position.y = (0.2 + 0.08 * Math.sin(now * 0.0009)) * U; });
+            if (_hq) _hq.tickers.push(function (dt, now) { spin.rotation.y += dt * 0.12; puff.position.y = (0.08 * Math.sin(now * 0.0009)) * U; });
             return g;
         },
         /* A NIGHTMARE BLOOM: a flower on a stem whose petals are teeth — eight bone cones on a dark bulb, opening and closing on a
@@ -116826,17 +116911,20 @@ const ThreeRenderer = (function () {
     Object.assign(_hqLandmarkBuilders, {
         eye: function (U, o, rng) {
             var g = new THREE.Group(), s = o.s || 1, R = rng || Math.random;
-            var eye = _hqAstralEye(120 * s * U, 0xa070ff, 0x6a4a7a);
+            var eyeTex = o.lit ? _procEyeTex('astral') : null;   // its own 512 px sheet: the shared one drew black here (_hzEyeballPick)
+            var eye = _hqAstralEye(120 * s * U, 0xa070ff, 0x6a4a7a, eyeTex ? { tex: eyeTex } : null);
             eye.g.position.y = 190 * s * U; g.add(eye.g);
             /* the lids' fold: a ring of dark cloud round it, so it reads as an eye in the sky and not a moon */
-            var cloud = _hqMat('cloud_thick', 3, 2, { color: 0x4a3a6a, shininess: 2 });
-            for (var c = 0; c < 7; c++) { var a = c * 0.9 + R() * 0.4, rr = (120 + R() * 40) * s; var puff = new THREE.Mesh(new THREE.SphereGeometry((60 + R() * 30) * s * U, 12, 8), cloud); puff.scale.set(1, 0.42, 0.9); puff.position.set(Math.cos(a) * rr * U, (190 + (R() - 0.5) * 60) * s * U, Math.sin(a) * rr * 0.4 * U); g.add(puff); }
+            var bank = []; for (var c = 0; c < 7; c++) { var a = c * 0.9 + R() * 0.4, rr = (120 + R() * 40) * s; _hqCloudLong(bank, Math.cos(a) * rr, (190 + (R() - 0.5) * 60) * s, Math.sin(a) * rr * 0.4, (130 + R() * 60) * s, (40 + R() * 16) * s, R); }
+            _hqCloudBank(g, bank, U, o.lit ? 0xb8a4ea : 0x6a5a92);
+            if (o.lit) g.traverse(function (m) { if (m.isMesh && m.material && m.material.emissive) { m.material = m.material.clone(); m.material.emissive.copy(m.material.color); m.material.emissiveIntensity = o.lit; if (m.material.map) m.material.emissiveMap = m.material.map; } });   // THE WATCHER, SEEN (2026-12-25): its lids and cloud carry their own light (`lit`): under a night sky they read as a black hole
             var glow = _hzGlowSprite(420 * s * U, 0xb090ff, 0.16, 0.05, 0.03, 0.2); glow.position.y = 190 * s * U; glow.position.z = 40 * s * U; g.add(glow);
             var t0 = R() * 6.28, blinkT = -1, nextBlink = 6 + R() * 8;
             if (_hq) _hq.tickers.push(function (dt, now) {
                 var t = now * 0.0002 + t0;
                 /* the gaze wanders: a world point out in front of the eye, drifting */
-                var w = new THREE.Vector3(Math.sin(t) * 900 * s * U, (120 + Math.sin(t * 1.7) * 160) * s * U, 600 * s * U); eye.g.localToWorld(w);
+                var w = o.lit ? new THREE.Vector3(Math.sin(t) * 240 * s * U, (-40 + Math.sin(t * 1.7) * 60) * s * U, 600 * s * U)   // lit: it keeps its iris on the realm
+                    : new THREE.Vector3(Math.sin(t) * 900 * s * U, (120 + Math.sin(t * 1.7) * 160) * s * U, 600 * s * U); eye.g.localToWorld(w);
                 eye.track(w.x, w.y, w.z, 0.02);
                 nextBlink -= dt;
                 if (nextBlink <= 0 && blinkT < 0) { blinkT = 0; nextBlink = 7 + R() * 9; }

@@ -54,9 +54,7 @@ exports.build = c => { const C = c.C;
         a.sign('KEEP SCROLLING', 0, 2.0, 0.8, W * 0.6, 0.9, '#ffffff', '#ff2a6a', 'archivo'); });
     solid(c, 'P07-01', 10, 3, 10, 8, 20);
     /* THE INFLUENCER STAGE (P05-00): a low stage, a backdrop, LIVE over it */
-    c.look('stage', 'P05-00', 6, 3.2, 0, a => { a.box(0, 0, 0, 12, 0.6, 5, 'wood', 0x7a5a40); a.box(0, 0.6, -2.3, 12, 5.2, 0.3, null, 0xffc0dc, { glow: 0.5 });
-        a.sign('LIVE', -4.2, 4.4, -2.1, 2.2, 0.9, '#ffffff', '#e01030', 'archivo'); a.sign('3 WATCHING', 3.2, 4.4, -2.1, 4.2, 0.8, '#5a1038', '', 'dot', { kind: 'over' });
-        a.sign('LINK IN BIO', 0, 2.2, -2.1, 7, 1.2, '#5a1038', '', 'bangers', { kind: 'over' }); });
+    c.look('stage', 'P05-00', 6, 3.2, 0, a => { a.box(0, 0, 0, 12, 0.6, 5, 'wood', 0x7a5a40); require('../os.js').win(a, { t: 'webcam' }, 0, 0.7, -2.3, 12, 6.2, { both: true, px: 50 }); });
     solid(c, 'P05-00', 2, 2, 9, 3, 3);
     /* TRENDING (P06-00): the hashtag, eight metres of it */
     c.look('hash', 'P06-00', 6, 3.5, 0, a => { const T = 0xff5fb0; a.box(-1.6, 0, 0, 1.0, 9, 1.0, null, T, { glow: 0.9 }); a.box(1.6, 0, 0, 1.0, 9, 1.0, null, T, { glow: 0.9 });
@@ -72,7 +70,7 @@ exports.build = c => { const C = c.C;
     const SAYS = [['FIRST', '#ffffff', '#3fa0ff'], ['WHO IS HERE IN 2026?', '#111111', '#ffe23a'], ['SOURCE?', '#ffffff', '#6a3fd0'], ['THIS.', '#111111', '#7fffd0'], ['L + RATIO', '#ffffff', '#e01030'],
         ['NOBODY:', '#111111', '#ffffff'], ['TOUCH GRASS', '#ffffff', '#20a040'], ['BOT', '#ffffff', '#555555'], ['I\'M NOT READING ALL THAT', '#111111', '#ffc0dc'], ['EDIT: THANKS FOR THE LIKES', '#ffffff', '#ff6a2a']];
     c.look('comments', 'P05-02', 0, 0, 0, a => { [[2.5, 2.5], [8.5, 2.5], [2.5, 8.8], [8.5, 8.5], [9.5, 5.5], [2.3, 5.5], [4.2, 9.6], [7.6, 9.6], [8.8, 7.0], [3.0, 7.1]].forEach(([x, y], i) => { const [w, fg, bg] = SAYS[i], X = x * C, Z = y * C, H = 2.4 + (i % 4) * 0.8;
-        a.box(X, 0, Z, 0.12, H, 0.12, STEEL, 0x30343a); a.sign(w, X, H, Z, Math.max(2.4, w.length * 0.32), 0.9, fg, bg, 'archivo', { ry: (i * 47) % 360 }); a.sign(w, X, H, Z - 0.02, Math.max(2.4, w.length * 0.32), 0.9, fg, bg, 'archivo', { ry: ((i * 47) % 360) + 180 }); }); });
+        a.box(X, 0, Z, 0.12, H, 0.12, STEEL, 0x30343a); a.sign(w, X, H, Z, Math.max(4, w.length * 0.4), 1.7, fg, bg, 'archivo', { ry: (i * 47) % 360 }); a.sign(w, X, H, Z - 0.02, Math.max(4, w.length * 0.4), 1.7, fg, bg, 'archivo', { ry: ((i * 47) % 360) + 180 }); }); });
     /* SPONSORED (P06-02): ad boards round the plaza */
     const ADS = [['BUY NOW', '#ffffff', '#e01030'], ['LIMITED TIME ONLY', '#111111', '#ffe23a'], ['SKIP AD IN 5', '#ffffff', '#222222'], ['ONE WEIRD TRICK', '#ffffff', '#20a040'], ['YOU MAY ALSO LIKE', '#ffffff', '#3fa0ff']];
     [[2.6, 2.6, 135], [9.4, 2.6, 225], [2.6, 9.0, 45], [9.4, 9.0, 315], [9.6, 5.9, 270]].forEach(([x, y, ry], i) => c.look('ad' + i, 'P06-02', x, y, ry, a => { const [w, fg, bg] = ADS[i];
