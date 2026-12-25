@@ -17614,6 +17614,21 @@ Avengers, the "345" buoys, the lighthouse) but stands them on its own sandbar, b
 - NO STREWN ROCKS on a PvP map with its own room (`room.of`; `rebuildTerrainDecorations`): the board's random boulders lay on the wrecks and in the sea.
 - THE LIGHT: `shell.openLight` 1.22 and the story look's tint down to 0.12; at the story's values the sand read grey-green from a fight's height.
 
+## PIRATES' COVE, THE PVP MAP (2026-12-25, mondo on the plan + mock-up: "Yes, build it like this")
+
+A new 5v5 map with its own card (`custom_pvp_pirates_cove`, room `pvp_pirates_cove`), STANDARD 13 x 13, corner starts: THE PLANK TOWN over the lagoon.
+File `docs/areas/pvp/pirates_cove.js`, built by `node bake-pvp-map.js docs/areas/pvp/pirates_cove.js` (maps-terrain-battle.md "THE PVP MAPS' OWN
+ROOMS"). Laid whole, not cut: the story cove's Plank Town is too thin for a fair board, so only its materials and pieces are used.
+- THE BOARD: a wharf in each start corner (level 0), a round deck in the middle (+1, r 2.6) with two steps up, a hut deck in each of the other corners
+  (+1), crooked walks between them. 18 steps to the enemy, 7 to the middle. Cover: barrel stacks, crates, a mast, a cannon a side.
+- THE WATER is the wall: deep water (`deep_water`, land units start to drown), two shoals a side that can be waded. A deep square with deck all round it
+  is a trap (find-softlocks.js found two): make it shallow (`SHOALS`).
+- THE DECKS are planks laid ONE BY ONE along each round deck and walk (LIT boxes, `urban:WoodFlooring1a`), so the edge is ragged and nothing is square;
+  the ground under them is lettered `wood_planks`, so fire spreads on them and water puts it out (the game's old wood rule).
+- An `arch` part's `ry` is in plus degrees: a box's long side x points to (cos ry, sin ry), the other way round from three's own sign.
+- ROUND IT: the broken galleon (stern on the north beach, bow in the west lagoon), stilt huts, cliffs all round with a mouth to the sea.
+- Checked in the cloud: fair, Firefox WebGPU from both sides, computer against computer for three rounds (it uses the walks and fights at the middle);
+  online, two browsers: a 5v5 friendly room starts with both seats on the 13 x 13 board, played into round 3.
 ## KATANA ISLAND, THE PVP MAP (2026-12-25, a NEW map; mondo picked "Yes, build it like this" on the plan + mock-up)
 
 Room `pvp_katana_island`, map `custom_pvp_katana_island`, its own card, STANDARD 13 x 13 corners. File `docs/areas/pvp/katana_island.js`, laid whole (`whole`), built by
