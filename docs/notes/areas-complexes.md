@@ -16888,6 +16888,17 @@ The whole Ley Line of the approved height plan stands now (the pilot's west half
   fire melts it): `terrain.plays: 'marble_light'` keeps the look and plays it as snow, as the old board did. (3) Curved snow and ice are `sweep` ribbons; an open end of one looks torn, so it runs out in a heap (`dome`).
   (4) A white floor needs `shell.openLight` (1.7 here). Plan, pictures and tools: `/mnt/project-files/pvp-north-pole/`.
 
+## HELL, THE PVP MAP (2026-12-25, a STANDARD map of the PvP remake; mondo picked "Yes, build it like this" on the plan + mock-up)
+Room `pvp_hell`, map `prebuilt_hell_13x13_delta`, file `docs/areas/pvp/hell.js` (laid `whole`; the story pit is only read; `hell-room.js` now exports its sheets `M`). 13 x 13, corner starts, 18 steps apart, 8 to the
+middle. An OVAL pit whose long axis runs corner to corner: two round lava lakes in the empty corners, a curved two-step bank over each, a round star stage in the middle with two curved lava channels.
+Behind player 1's board the horned skull stands in its lake; behind player 2's, the giant's skull under two stone faces. After a change: `node bake-pvp-map.js docs/areas/pvp/hell.js`.
+- NOTHING FOLLOWS THE BOARD'S SQUARE: in the file s runs to the skull, t to team 2's corner. The pools, banks and stage are true circles; the squares follow from their radii (`LAKE, RL, LV1, LV2, DAIS, MOAT`), so rerun the
+  tool and read its board after touching one: a radius a little off closes a square.
+- JUDGE THE LIGHT IN FIREFOX WebGPU: every lamp burns at once there. What looked right in cloud WebGL was burnt white; the lamps stand at 0.28 of that.
+- CLIFF SHEET = WHAT A SOLID SQUARE PLAYS AS: `cliff: 'hz_stone_10'` plays as loose rock and the board grew boulders on top of the pillars; `obsidian` does not.
+- A curved wall over a drawn slope needs 0.85 m of clearance (and 1.7 m at its ends), or black spikes of the ground poke through its foot.
+- A `fall` of lava alone is nearly clear in WebGPU: `pour()` lays a solid glowing curve under it. The zone's floor stains stay off the lava because the paint is 0 there.
+
 ## HEAVEN, THE PVP MAP (2026-12-25, a LANE map; mondo picked "Yes, put it in" on the plan + mock-up)
 - Room `pvp_heaven`, map id `prebuilt_heaven_13x13_delta`, file `docs/areas/pvp/heaven.js` (laid whole, `node bake-pvp-map.js docs/areas/pvp/heaven.js`). It takes Heaven's old 5v5 board's place.
 - THE PLACE: the round court at the top of the stair, in the open sky. North the Gate with its towers and wall, the City and the Tower of Room 777 behind it; south the great stair; the Sun's Dial on its own lawn.
