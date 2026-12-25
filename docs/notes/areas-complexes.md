@@ -17438,6 +17438,22 @@ fronts, props and sheets on the plan (`BOARD`), and `front()` reads each front f
 - A DECK you stand on = a `plateau` with `bld: { skin: false }` + its look as an `arch`, the planks 4 cm over it. Parts marked `roof` vanish in a fight: the flag is taken off.
 - THE LIGHT: the battle view drew the dark timber near black; `shell.openLight` 1.8, the two darkest sheets swapped for the pack's lighter boards, tints up (`LIFT`).
 
+## DISASTER CITY, THE PVP MAP (2026-12-25, mondo on the plan + mock-up: "Yes, build it like this")
+`pvp_disaster_city` (map id `custom_pvp_disaster_city`, a new card), `docs/areas/pvp/disaster_city.js`, baked with
+`node bake-pvp-map.js docs/areas/pvp/disaster_city.js`. Hero Plaza, STANDARD 13 x 13, corner starts, 18 steps zone to zone.
+It takes the place of The Strip + Downtown, which left PvP earlier (`pvpOut`; their ids stay for the story doors).
+- **The surroundings are the story city's own rows**, read out of `site_prebuilt_downtown_streets` round Hero Plaza at bake time
+  (arches, props, trees, lamps, paint) and set down on level ground, 63 x 63 squares: after the city changes there, rerun the tool.
+  Left out: rooms' insides, props inside houses, the collapsed house's rubble. Walk-in prop houses stand as their `_shut` copies and
+  open door holes get shop doors, so no house shows an empty inside.
+- **The board is laid new** in the plaza's own stone: star medallion, marble rings, two curved fountains with the hero statues,
+  hedge beds, lamp planters, a taxi and a cop car, food stands, two round terraces (+1) with a dais (+2), a colonnade
+  behind one corner, a balustrade with the city's flags behind the other. South half = the north half turned half way round.
+- **`cast: false` on an arch row** (three-renderer.js `_hqBuildArchRows`) = it throws no sun shadow. The towers over 16 m wear it here:
+  their shadows laid the whole board in the dark.
+- Roof parts lose `roof: true` here: a part marked so vanishes in battle and the houses stood open from above.
+- Paving swept along a curve needs its own `ud`, else the sheet is streaked.
+
 ## STONEHENGE, THE PVP MAP (2026-12-25, mondo on the plan + mock-up: "Yes, build it like this")
 Map id `prebuilt_stonehenge_13x13_delta`, room `pvp_stonehenge`, file `docs/areas/pvp/stonehenge.js` (a WHOLE room, not a cut; bake with
 `node bake-pvp-map.js docs/areas/pvp/stonehenge.js`). STANDARD, 13 x 13, corners. It replaces the old 5v5 boards; the story Stonehenge is untouched.
