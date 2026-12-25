@@ -17495,3 +17495,24 @@ again, and the tea tent and the throne are read out of `site_prebuilt_camelot_ow
 - **What bit.** A risen square = a `plateau` with `bld: { skin: false }` and its sides drawn as boxes: a plain plateau slopes one lattice step, and a square two levels up then reads as solid rock. A stream's bed slopes
   a lattice step past its bank and the water shows outside it: a strip of `grass_2` along the bank covers it. Grass blades grow through drawn tiles: the squares under them are painted `marble_light`.
 - Mock-up, plan: `/mnt/project-files/pvp-lookingglass/`.
+
+## THE BERMUDA TRIANGLE, THE PVP MAP (2026-12-25, mondo picked "Yes, build it like this" on mock-up 2)
+
+The remake of `prebuilt_bermuda` for 5v5: 13 x 13, corners, room `pvp_bermuda`, file `docs/areas/pvp/bermuda.js` (`node bake-pvp-map.js docs/areas/pvp/bermuda.js`;
+the groundwork: maps-terrain-battle.md "THE PVP MAPS' OWN ROOMS"). A map laid `whole`: it takes the story Triangle's sheets, sky and props (`T.js`: the
+Avengers, the "345" buoys, the lighthouse) but stands them on its own sandbar, because the story's bar gives no fair board.
+- THE BOARD (`BOARD`, only the north half is typed): two dunes (+2), an Avenger at its real size (16.5 m, eight squares: wings five, nose one, tail two) in the shallows
+  before each start, two coral heads and a palm a side. 18 steps to the enemy, 7 to the middle. A letter = the middle of a square; `ground()` draws every
+  shore and dune as a curve between them, and the sand, shoals and islets run on past the board.
+- NO SHIPS ON THE BOARD (mondo, on mock-up 1: "we cant just have a big giant diagonal ship on the map randomly ... the size doewsnt even make sense"). The ghost ship
+  and the tugboat lay across the board at 15 m, turned 90 degrees off their solid squares. The one wreck stands off the board at the maelstrom, 30 m.
+- CHECK EVERY BIG PIECE FROM STRAIGHT ABOVE against the plan before posting it (camera tilt 0, the picture turned 45 degrees, the grid drawn over it): the
+  battle camera shows the board as a diamond, and a piece turned the wrong way passes unseen there.
+- `terrain.slope.cells` corner order is north-west, north-east, south-west, south-east (row by row), never round the square: written round, every dune lands half a square off.
+- THE DEEP'S SHADE: `terrain.sea.shade` ({ from, to, a, color }, three-renderer.js `_hqSeaShade`) = the sea goes darker where the bed falls away, so a square you
+  wade and a square that drowns you read apart. Any room with `terrain.sea` can ask for it.
+- THE MAELSTROM: catalogue row `maelstrom` (a row's `span` + `deep`) stands in `terrain.sea.hole` { x, z, r }, a round hole in the sea sheet. It turns on
+  `onBeforeRender`, because room tickers do not run in a fight.
+- An open sea past the room: `terrain.outer: { keep: 1, lift: -7 }`, or the outer ground climbs back to 0 and rings the horizon with sand.
+- NO STREWN ROCKS on a PvP map with its own room (`room.of`; `rebuildTerrainDecorations`): the board's random boulders lay on the wrecks and in the sea.
+- THE LIGHT: `shell.openLight` 1.22 and the story look's tint down to 0.12; at the story's values the sand read grey-green from a fight's height.
