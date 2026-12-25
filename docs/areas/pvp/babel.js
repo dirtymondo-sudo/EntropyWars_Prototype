@@ -102,7 +102,7 @@ function whole(src) {
     const shell = Object.assign(JSON.parse(JSON.stringify(src.shell)), { w: W * C, d: D * C, floor: 'desert', openLight: 1.15, plate: { x: 0, z: r2(-HZ), y: 5 }, lights: [] });
     if (shell.atmos && shell.atmos.zones) shell.atmos.zones = [{ kind: 'dust', color: 0xe8c898, n: 60, x0: gx(18), z0: gz(18), x1: gx(56), z1: gz(56) }];
     return { label: 'TOWER OF BABEL', sub: 'THE PVP BOARD · THE KILN YARD BEFORE THE GATE', kind: 'box', noWalkers: true, of: { room: from, x: r2(63 - gx(TU)), z: r2(-105 - gz(TV)) }, typology: 'grid', shell,   // 63, -105 = the tower's middle in the story room: the two towers stand on one spot of the world
-        terrain: { res: 1.75, floor: 'desert', cliff: 'hz_wall_04', path: 'hz_wall_12', noise: { amp: 0, scale: 9 }, backdrop: false,
+        terrain: { res: 1.75, floor: 'desert', cliff: 'dirt_2', path: 'hz_wall_12', noise: { amp: 0, scale: 9 }, backdrop: false,
             slope: { cells: { res: C, x0: -HX, z0: -HZ, nx: W, nz: D, sheer: true, low: b64(low), d: slope.toString('base64') } },
             fieldOut: { nx: W, nz: D, x0: -HX, z0: -HZ, C, d: b64(out), top: b64(top) },
             paint: { pal: PAL, t: 'u8', res: C / 2, x0: r2(-HX + C / 4), z0: r2(-HZ + C / 4), nx: 2 * W, nz: 2 * D, d: b64(paint) },
