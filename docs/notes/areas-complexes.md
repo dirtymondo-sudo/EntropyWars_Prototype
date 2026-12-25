@@ -17087,6 +17087,7 @@ Every sign of the ski mountain and the North Pole village is an object of its ow
 - The letters lie on the body: a `txt:` key with no board colour, `kind: 'over'`; the ninth field (`none.none.<letters>.<wear>`) is for the sign thread's letter looks.
 - **Slats need a `plate`** behind thin or script letters (Ski Shop, The Home Run): letters over many colours cannot be read.
 - Thin display faces (Limelight, Ewert, Marcellus) break up on small boards at the game's picture size. Pack sheets average 0.4: a body needs gain about 3.4 and glow 0.22 or it draws black in the shade.
+- A sign on a gable end stands clear of the overhang (`d / 2 + 1.0`): at the wall it hides inside the gable (Bigfoot's Cabin, the Spring Shrine).
 - The chairlifts' boards stand 9.2 m beside the line, on whichever side the ground is level (at 5.5 m the lift's columns hid them).
 
 ## THE CITY INSIDES, REBUILT (2026-12-25, area 20 of the story area brief; mondo picked "Build all three, with 2 Meshy models")
@@ -17102,6 +17103,28 @@ plus two Meshy pieces, `mri_scanner` (`Assets/world/props/meshy/hospital/`) and 
 - **THE FLOORS APART** (three-renderer.js `_hqFloorsOf`): a room row's `floorsAt` = { y: the levels, x0, z0, x1, z1 } puts each floor's furniture in its own prop chunk, drawn only while the camera or the walker is on that floor (all of them from outside). Cloud, WebGPU, one
   view: Hospital 1,254 -> 236 draws, Tower 2,042 -> 1,004. Not for a room with an open well (the Mall). Off: `window.EW_HQ_NO_FLOORS_APART`. Graphics memory before -> after: Tower 0.44 -> 0.65 GB, Hospital 0.36 -> 0.52, Mall 0.46 -> 0.69.
 - **Tools' checks:** tower 43/43 stops, hospital 27/27, mall 45/45 and all six doors; find-softlocks 0 traps in the three; find-doors 0 shut doors.
+
+## DISASTER CITY, THE PLACED STREET (2026-12-25, area 21, thread "Polish Disaster City's middle")
+mondo 12-25: "Disaster City is the most developed, but even it could use some polish with the specific placement of stuff". Polish of where things stand, no rebuild.
+- **`docs/disaster-city/place-pass.js`** runs on the FINISHED room (after the spread and the harbour), just before THE CLEAR WALK, on the districts in its `ON` (`CFUH` = Civic Center, Financial, University,
+  Hero Plaza). **A thread that polishes another district adds its letter to `ON`** and reads what moved with `DC_PLACE_LOG=1 node bake-disaster-city.js`. `DC_NO_PLACE=1` = the room without it. It MOVES
+  props, never drops one. In order: by hand (`HAND`: the school bus off two shop doors), bus shelters off the foot of a stair, globe lamps / urns / pots as PAIRS the same way off on both sides of a door,
+  nothing on a door's own ground, power boxes and fans round the back or onto a wall again (the spread had cut some off from their wall), benches that look at open ground (4.5 m or more), bins and spare
+  pots to a bench's ends, newspaper racks to a shelter or a door, and THE BEDS.
+- **THE BEDS (city-wide):** the catalogue's `planter` is a bare box of soil. Every outdoor one in the city now has a clipped hedge (arch rows `arch:dc:beds:*`, one row a plot; they replace `arch:H:beds*`,
+  which H.js `last` still writes and the pass takes out). Do not add hedges to planters by hand.
+- **THE SIGNS ON THEIR CANOPIES** (`.signs`, ON districts): a name board over its own canopy or awning could not be read from the pavement. Boards hidden by half or more from an eye 7 and 11 m out move, with
+  their backing, onto the canopy's front edge. CITY HALL and COURTHOUSE go up on the stone band over their columns, bigger.
+- **THE SHUT LEDGES** (`.ledges`, city-wide): a cornice, cap, drum or roof wider than the wall under it had no underside, so the sky showed through as a bright slit (the Courthouse's gable). Each gets its
+  underside in its own sheet: no new draw.
+- **WHAT BIT:** `docs/disaster-city/props.js` has its line that collects the doors swallowed by a comment, so the shared wall dressing never knew where a door was. It is NOT repaired there on purpose: repairing
+  it shifts the dressing's dice for the whole city; the pass clears the doors of the districts in `ON` instead.
+- **WHAT BIT 2:** a prop with no `floor: true` stands on the HIGHEST thing over its spot, and a shop's awning counts: pots 0.3 m from a door stood on the awning (seen only in a browser, the offline
+  ground does not know the awnings). The pass now marks every outdoor street prop of the city on plain ground `floor: true`.
+- **WHAT BIT 3:** a texbuilding's front is at `x - sin(rot) * d / 2, z + cos(rot) * d / 2` (three-renderer.js `_hqArchDoorGrid`). sidewalk-pass.js had the sine the other way round, so on every building turned
+  90 or 270 it guarded the back wall and not the door; repaired there too.
+- A globe lamp has a foot, so the game's THE DOOR LANE leaves it out nearer than 0.85 m to a doorway's side; the tree beds' kerbs (`terrain.beds`) are kept clear of benches and pots.
+
 
 ## HOLLOW EARTH + STONEHENGE, THE PLACEMENT POLISH (2026-12-25)
 mondo 12-24: "even [Disaster City] could use some polish with the specific placement of stuff" (the strong areas, brief section 7, #29). Things moved, nothing rebuilt; every spot photographed before and after (24 + 38 views).
@@ -17133,6 +17156,26 @@ legs at the gate, the giant's hip bone, spine and hand. Kept as they were: the S
 - **Checked:** 1,706 open squares 0 off the plan; soft locks 0 (four narrow slots before, none now); 13 of 13 doors open; one real fight won at the Bone Gate and back. Cloud Firefox WebGPU, old to new, same spots: draws 934 to 915 (Overlook),
   1,407 to 1,418 (Yard), 1,531 to 1,526 (Crag foot); graphics memory 0.72 to 0.79 GB. NOT checked: his PC, online.
 - Pictures, models, plan: `/mnt/project-files/hyperbolea-rebuild/`.
+
+## THE WOODS, THE PLACEMENT PASS — what stands where (2026-12-25, mondo: "even it could use some polish with the specific placement of stuff"; section 7 of the area rebuild brief)
+Three rooms: the Clearing + Dead Man's Cave, the Redwood Trail, the Ritual Ground. Nothing added, nothing removed: pieces are moved, turned or hung (seven flat webs became upright ones).
+- **Where it lives:** `docs/areas/woods/districts/placement.js`, the last step of a room in `bake-woods.js` ("6b"). It works in the ROOM's own metres (what F3 prints), after the One World move and the room
+  design, so the districts' dice are untouched. A row = `[key, x, z, X, Z, face?, { lift, drop }?]`; it throws when a piece is not where the row says, stands in trees or water, or the count changes.
+- **THE LOW `y` TRAP (every plot-built room can have it):** a prop's `y` from 1 up is metres over the ROOM's floor, not over the ground under it. A web, doll, moth, crow or icicle written with `y: 1.9` on a plot at
+  8.75 m lay on the ground. A height meant "over the ground here" is `liftY`. The pass turns every low `y` of a hanging piece that ended under the ground into `liftY`; webs and dolls went onto trunks.
+- **The lantern posts (Ritual Ground):** set for one-square paths, 11 stood inside the three-square trails. They stand 0.4 m past the edge now, lamp over the trail. The drawn flame hung 0.4 m beside the lamp: on the
+  file the lamp is at model -X, so at face f it hangs toward (cos f, sin f). A `canvas_tent`'s mouth points the same way.
+- **Loose logs, stumps and standing stones (Redwood Trail):** the scatter threw 23 of them into the trails. Its rows stay in the list (the other rows' dice read their place in it) with an `off` box over the whole room; the same
+  number is laid in groups along the wood's edge, at least 7 m apart. `terrain.keepClear` now covers the trail squares of the Redwood Trail and the Ritual Ground too.
+- **By place:** the Snowline (the yeti's larder in one heap under the west wall, the climbers' gear in the lee of the east rock), the Shelf (a burial ground: a row of stones with their mounds, a row of crosses), the Old Trees, the
+  Meadow (one ring round the fire), the Creek (the boat on the bank, the bench to the water, two totems at the stepping stones), the Stage (the masked chairs in one row), the trail stops (three rests and three
+  camps were one drawing each; every stop differs now), the Campfire (the grill stood inside the van), the Fence Line (sacks hung in the air), the Sewer Mouth (the television faces the sofa).
+- **ON THE BARK:** the drawn trunks were measured in the browser (a `dump` view that cuts the meshes at 1.3 / 2 / 2.6 m). The tree at (-8.75, -12.25) says `r: 1.4` and is drawn 7 m through (`fl_giant_redwood`, its middle about
+  (-9.4, -12.8)): dolls and a ward totem stood inside it. A tree with no `face` is turned by dice, another way on every load, so a tree that carries something gets a fixed `face` (`turned` in the file).
+- **`hw_web*` LIES FLAT** (a disc for a floor). A web on a trunk or a frame is a `psx_cobweb_*`, which stands upright; seven hung ones were swapped.
+- **In front of a tent:** the flora composer had grown a 4 m toadstool before a tent's mouth. `keepClear` now has the three squares before every `canvas_tent` too.
+- **Checked (cloud, WebGL2, 15 same views, before / after):** draws 12,673 / 12,433 in all, no view more than 54 up; find-softlocks 0; find-collision: no moved piece named beyond its own block.
+
 ## CAME A LOT, THE FOUR WOODS, THE PLACEMENT POLISH (2026-12-25, brief section 7 item 26)
 mondo 12-25: "even it could use some polish with the specific placement of stuff". The Pines, the Fairy Forest, the Garden and the Forest walked both ways
 (about 180 pictures before), what stood wrong moved or turned; nothing taken out, no new model, no building moved.
@@ -17156,7 +17199,7 @@ mondo 12-25: "even it could use some polish with the specific placement of stuff
 `docs/disaster-city/coast-hills-polish.js`, called by `florida.js` as its last line, so it works on the FINISHED room in the room's own metres
 (Bayside, the Shore, the Harbour, the Hollywood Hills) and before the sidewalk pass. `DC_NO_COASTPOLISH=1` = without it. It MOVES things (table
 `MOVES`: key, where it stands, where it goes); a row whose thing is gone is named under `missing` in the bake's log and skipped: fix or drop that row.
-Walked first at eye level (150 pictures), then an overlap check over every prop of the four districts: 97 pairs inside one another before, 55 after
+Walked first at eye level (150 pictures), then an overlap check over every prop of the four districts: 97 pairs inside one another before, 53 after
 (what is left is brush growing together and things that belong on one another).
 - **Bayside.** The mall's outside (11-20) had squeezed the west plaza's police cordon from 31 m to 8 m: two lines of barricades and sandbags in one
   another, two police cars in the bandstand, a palm in the ambulance. Two clean lines now, one car by the ambulance, one at the plaza's road side.
@@ -17170,5 +17213,7 @@ Walked first at eye level (150 pictures), then an overlap check over every prop 
   line is stood on top of the rail (the walker's own floor), so keep a prop 0.6 m in from any `rail` row. The boat to the Bermuda Triangle had its
   mooring lying ACROSS the breakwater (a `way: 'boat'` door runs its 7.6 m of planks out behind it, away from `face`): the door stands at the
   breakwater's sea end now (data.js link `beach_triangle`). The quay's anchor, fish boxes and sacks are out of the walking line.
+  THE LANTERNS: `iron_lamp_post`'s glass is painted, not clear, so a light inside it never shows. The light is the four panes: a `cyl`, seg 4,
+  r 0.142, r2 0.262, h 0.37, no cap, its foot 2.68 m over the ground the lamp stands on (harbour, pier, observatory; `pane()` in the pass).
 - **The Hills.** The quarry's truck out of its container, a boulder off the trail, plants of one kind that grew into one another 1 m apart.
 - Not touched: the mall's desk phones and keyboards that stand walled up in its solid outside (for the city insides thread).
