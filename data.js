@@ -79984,7 +79984,7 @@ const DOOR_HQ = {
                 {key:'crow',x:-8.75,z:-8.75,y:5.05,face:186}, {key:'crow',x:-12.25,z:1.75,y:5.05,face:270}, {key:'crow',x:8.75,z:-19.25,y:5.05,face:47}, {key:'crow',x:15.75,z:15.75,y:5.05,face:66},
                 {key:'crow',x:36.02,z:-26.23,face:327}, {key:'crow',x:-29.98,z:-40.92,face:172}, {key:'hw_candles',x:5.5,z:-4.2}, {key:'hw_candles_2',x:8.6,z:-4.3},
                 {key:'candelabra',x:4.4,z:-5.25}, {key:'candelabra',x:9.6,z:-5.25}, {key:'ritual_circle',x:7,z:-1.2,y:0.02}, {key:'item_ward_totem',x:50.75,z:-33.25,face:225},
-                {key:'item_ward_totem',x:47.25,z:-29.75,face:225}, {key:'lantern_post',x:-22.75,z:-54.25,face:90}, {key:'lantern_post',x:-22.75,z:-47.25,face:90}, {key:'tiki_torch',x:26.25,z:-26.25},
+                {key:'item_ward_totem',x:47.25,z:-29.75,face:225}, {key:'lantern_post',x:-22.75,z:-54.25,face:90}, {key:'lantern_post',x:-22.75,z:-47.25,face:270}, {key:'tiki_torch',x:26.25,z:-26.25},
                 {key:'tiki_torch',x:40.25,z:-26.25}, {key:'tiki_torch',x:40.25,z:-40.25}, {key:'tiki_torch',x:54.25,z:-40.25}, {key:'cave_torch',x:1.75,z:-8.75},
                 {key:'cave_torch',x:12.25,z:-8.75}, {key:'cave_torch',x:1.75,z:8.75}, {key:'cave_torch',x:12.25,z:8.75}, {key:'brazier',x:43.75,z:-29.75},
                 {key:'brazier',x:50.75,z:-29.75}, {key:'menhir',x:-19.25,z:-61.25,h:1.3,face:0}, {key:'menhir',x:-19.25,z:-40.25,h:1.3,face:80}, {key:'menhir',x:-12.25,z:-61.25,h:1,face:160},

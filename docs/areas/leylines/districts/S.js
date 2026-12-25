@@ -151,7 +151,7 @@ function dressing(ctx) {
     Pm('owl_perched', cx(84), cz(10), { y: 1.6, face: 120 }); [[-4.5, -2.5], [-5.5, 0.5], [0.5, -5.5], [2.5, 4.5]].forEach(q => Pm('crow', X + q[0] * C, Z + q[1] * C, { y: 5.05, face: Math.round(rnd() * 360) })); dec('crow', 100, 10); dec('crow', 81, 6);
     /* the stones' own: candles at the altar, totems at the Heel Stone, lamps at the barrow's door */
     Pm('hw_candles', X - 1.5, Z - 4.2); Pm('hw_candles_2', X + 1.6, Z - 4.3); Pm('candelabra', X - 2.6, Z - 5.25); Pm('candelabra', X + 2.6, Z - 5.25); Pm('ritual_circle', X, Z - 1.2, { y: 0.02 });
-    P('item_ward_totem', 104, 8, { face: 225 }); P('item_ward_totem', 103, 9, { face: 225 }); P('lantern_post', 83, 2, { face: 90 }); P('lantern_post', 83, 4, { face: 90 });
+    P('item_ward_totem', 104, 8, { face: 225 }); P('item_ward_totem', 103, 9, { face: 225 }); P('lantern_post', 83, 2, { face: 90 }); P('lantern_post', 83, 4, { face: 270 });   // (the lantern hangs along (cos face, sin face): each over the forecourt)
     /* a copse on the west edge */
     [[72, 4], [72, 10], [73, 21], [72, 27], [107, 27]].forEach((q, i) => tree(q[0], q[1], ['tree_52', 'tree_54', 'tree_53', 'tree_55', 'tree_56'][i], 7 + (i % 3)));
 }
