@@ -68968,7 +68968,7 @@ const ThreeRenderer = (function () {
         return el;
     }
     function _mmHide() {
-        if (_mm.el && !_mm.el.classList.contains('off')) _mm.el.classList.add('off');
+        if (_mm.el && !_mm.el.classList.contains('off')) { _mm.el.classList.add('off'); document.documentElement.style.setProperty('--ew-mm-w', '0px'); }
         _mm.sig = '';
     }
     function _mmFloor(x, y) {
@@ -69396,7 +69396,7 @@ const ThreeRenderer = (function () {
         var L = _mmLook();
         var cls = 'ew-mmap auto-' + (L.auto === 'off' || L.auto === 'shots' ? L.auto : 'board') + (L.aim ? ' aim-hide' : '') + (L.shape === 'round' ? ' round' : '');
         if (cls !== _mm.cls) { el.className = cls; _mm.cls = cls; _mm.sig = ''; }
-        else if (el.classList.contains('off')) el.classList.remove('off');
+        else if (el.classList.contains('off')) { el.classList.remove('off'); _mm.boxKey = ''; }
         var now = performance.now();
         if (now < _mm.next) return;
         _mm.next = now + 50;
@@ -69418,6 +69418,7 @@ const ThreeRenderer = (function () {
                 _mm.cv.width = Math.round(_mm.cw * dpr); _mm.cv.height = Math.round(_mm.ch * dpr);
                 _mm.boxKey = boxKey;
             }
+            document.documentElement.style.setProperty('--ew-mm-w', (_mm.cw || 0) + 'px');   // the combat log stands beside it
             _mm.sig = '';
         }
         var cw = _mm.cw, ch = _mm.ch;

@@ -1,10 +1,11 @@
 #!/usr/bin/env node
-/* bake-busts.js — THE BUSTS (repo tooling, 2026-12-25): the big cut-out figures of the battle panel's face-off (hud.js DeckBust).
+/* bake-busts.js — THE BUSTS (repo tooling, 2026-12-25): every unit as a big cut-out picture, both ways round (mondo: "can you still
+   take those 3d pictures in the background"). Kept for later use; no game screen reads them yet (the face-off uses the ID cards).
    Every unit's own 3D model stands on the game's stage (EWCharViewer) in a browser and is photographed from both sides, on black
    and on white; the two give a clean see-through edge. Nothing is drawn by hand: a changed model = shoot its keys again.
      node bake-busts.js --out <dir> [--only "clown:male,golem:male"] [--shard 0/2] [--force] [--restart 40]
      node bake-busts.js --out <dir> --sheet          contact sheets of what is there (<dir>/sheets/*.jpg), to look at
-     node bake-busts.js --out <dir> --pack           writes sprites.js RACE_BUSTS and prints the --put line
+     node bake-busts.js --out <dir> --pack           writes the upload list and prints the --put line
    <out>/<race>_<gender>_<r|l>.webp: r looks to the screen's right (the caster), l to its left (the target).
    Needs npm start (a FRESH checkout) and playwright. Framing that a body needs of its own = FRAMES below.
    Notes: docs/notes/ui-menus-audio.md "THE FACE-OFF". */
@@ -102,11 +103,7 @@ async function sheet() {
 
 function pack() {
   const all = fs.readdirSync(OUT).filter(f => /_l\.webp$/.test(f)).map(f => f.replace('_l.webp', '')).sort();
-  const f = path.join(REPO, 'sprites.js'), src = fs.readFileSync(f, 'utf8');
-  const row = "const RACE_BUSTS = '" + all.join(' ').replace(/([a-z_]+)_(female|male)/g, (m, r, g) => r + (g === 'male' ? '.m' : '.f')) + "';";
-  if (!/const RACE_BUSTS = '[^']*';/.test(src)) throw new Error('sprites.js has no RACE_BUSTS row');
-  fs.writeFileSync(f, src.replace(/const RACE_BUSTS = '[^']*';/, row));
-  console.log(all.length, 'units in sprites.js RACE_BUSTS');
+  console.log(all.length, 'units');
   fs.writeFileSync(path.join(OUT, 'put.txt'), all.flatMap(k => ['r', 'l'].map(s => path.join(OUT, k + '_' + s + '.webp') + ' Assets/characters/busts/' + k + '_' + s + '.webp')).join(' '));
   console.log('upload: node sync-zip.js --put $(cat ' + path.join(OUT, 'put.txt') + ')');
 }

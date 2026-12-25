@@ -37006,7 +37006,7 @@
                 /* THE ONE BATTLE PANEL (hud.js _ewDeckCfg, mondo 2026-11-11): one window along the bottom, so its bays are
                    not side bands; the free part is found from their boxes below (deckBoxes) */
                 const deckBoxes = [];
-                let deckSub = false;
+                let deckSub = false, faceOff = null;
                 for (let ri = 0; ri < rigs.length; ri++) {
                     const rg = rigs[ri];
                     if (rg.classList.contains('ewd')) {
@@ -37015,6 +37015,7 @@
                             if (r) deckBoxes.push(r);
                         });
                         if (rg.classList.contains('ewd-sub')) deckSub = true;
+                        if (rg.classList.contains('ewd-fo')) faceOff = rg;
                         continue;
                     }
                     if (rg.classList.contains('hrlg-peek')) menuEls.push(rg);
@@ -37099,6 +37100,11 @@
                         if (window.EW_NO_PANEL_CENTRE || best.t - y0 < cv.height * PANEL_CENTRE_MIN_BAND)
                             low.forEach(r => { if (r.right > x0 && r.right < x1) tryBox(r.right, x1); if (r.left > x0 && r.left < x1) tryBox(x0, r.left); });
                         x0 = best.x0; x1 = best.x1; y1 = best.t;
+                        /* THE FACE-OFF (2026-12-25, hud.js FoCard / FoMid): two ID cards in the bottom corners; the free part is
+                           the stage between them, down to the number, the same width each side so nothing slides sideways */
+                        const fl = faceOff && faceOff.querySelector('.fo-idc.l'), fm = faceOff && faceOff.querySelector('.fo-mid');
+                        const lr = fl && boxOf(fl), mr = fm && boxOf(fm);
+                        if (lr && mr && mr.top - y0 > cv.height * PANEL_CENTRE_MIN_BAND) { x0 = lr.right; x1 = cv.left + cv.right - lr.right; y1 = mr.top; }
                     }
                     above = true;
                 }
