@@ -58,7 +58,7 @@ const guard = (axis, at, a, b, y) => { if (b - a < 0.05) return; const m = (a + 
 const ceil = (u0, v0, u1, v1, y, tint) => P.push({ s: 'box', p: [r2((X(u0) + X(u1)) / 2), r2(y - 0.2), r2((Z(v0) + Z(v1)) / 2)], size: [r2((u1 - u0) * C), 0.14, r2((v1 - v0) * C)], under: true, uv: 3.5, key: K.plaster, tint: tint != null ? tint : T.CREAM, gain: 2.3, glow: 0.45 });
 const sign = (words, u, y, v, w, h, ry, fg, bg, glow) => P.push(BOX.sign(words, X(u), y, Z(v), w, h, ry, fg, bg, glow));
 const box = (u, y, v, w, h, d, o) => P.push(Object.assign({ s: 'box', p: [r2(X(u)), y, r2(Z(v))], size: [w, h, d] }, o || {}));
-const prop = (key, u, v, face, x) => { const o = Object.assign({ key, x: r2(X(u)), z: r2(Z(v)) }, face != null ? { face } : {}, x || {}); if (CAT[key] && CAT[key].wall && o.y != null) { o.mount = o.y; delete o.y; } props.push(o); return o; };
+const prop = (key, u, v, face, x) => { const o = Object.assign({ key, x: r2(X(u)), z: r2(Z(v)) }, face != null ? { face } : {}, x || {}); if (CAT[key] && CAT[key].wall && o.y != null) { o.mount = o.y; delete o.y; } if ((u > 5.9 && u < 14.3 || u > 15.7) && (o.y || 0) < 4) o.floor = true; props.push(o); return o; };
 const up = (key, u, v, face, x) => prop(key, u, v, face, Object.assign({ y: UP }, x || {}));
 const who = (race, u, v, face, y, say) => { const n = { x: r2(X(u)), z: r2(Z(v)), face: face || 0, race }; if (y) n.y = y; if (say) n.say = say; npc.push(n); };
 const stop = (u, v, y) => stops.push([r2(X(u)), r2(Z(v)), y || 0]);
@@ -71,7 +71,8 @@ function clearPane(axis, px, pz, s0, s1, y0, h) { const L = (s1 - s0) * C; if (L
     [3.3, UP - 0.2].forEach(y => { if (y > y0 + 0.2 && y < y0 + h - 0.2) bar((s0 + s1) / 2, y, 0.1, r2(L)); }); }
 
 /* ── THE FIELD: the solid shop blocks (their tops are the upper floor), the stair's landing ── */
-Object.keys(BOX.BLOCKS).forEach(k => { const b = BOX.BLOCKS[k]; if (b.k === 'solid') b.sq.forEach(q => solid(q[0], q[1], q[2], q[3], UP)); });
+/* (2026-12-25, THE CITY'S INSIDES: the blocks are walked in now, shops under a slab. Still solid: the shuttered unit, and the two store rooms either side of the staff passage) */
+[[13, 7, 14, 9], [17, 0, 18, 4], [19, 0, 20, 4]].forEach(q => solid(q[0], q[1], q[2], q[3], UP));
 solid(4, 0, 6, 1, UP);                                                                 // the wide stair's landing, at the north end of the west cross hall
 F.push({ k: 'ramp', x0: r2(X(5)), z0: r2(Z(4)), x1: r2(X(5)), z1: r2(Z(1) - 0.4), w: 5.25, h0: 0, h1: UP, stairs: true, model: 'glass', edge: 0.15 });   // THE WIDE STAIR (10.5 m for 5.25: 1 in 2)
 F.push({ k: 'rail', x0: r2(X(5)), z0: r2(Z(3.9)), x1: r2(X(5)), z1: r2(Z(1.1)), y0: 0.15, y1: r2(UP - 0.2), model: 'pipe', block: false });
@@ -94,6 +95,9 @@ deck(ESC.ub, 4 - E, 12, 6 + E, UP);                                             
 deck(12, 4 - E, 13, 6 + E, UP); deck(17, 4 - E, 18, 6 + E, UP);                        // THE RING round the atrium: west, east,
 deck(14 - E, 2, 16 + E, 3, UP); deck(14 - E, 7, 16 + E, 8, UP);                        // north, south
 deck(18 - E, 0, 19 + E, 4, UP);                                                        // over the staff passage
+deck(6 - E, 0, 13, 4 + E, UP); deck(13 - E, 0, 14 + E, 3 + E, UP);                      // over the north block's shops,
+deck(6 - E, 6 - E, 13 + E, 11, UP); deck(13, 9 - E, 14 + E, 11, UP);                    // the south block's,
+deck(16 - E, 0, 17 + E, 3 + E, UP); deck(17 - E, 6 - E, 20, 11, UP); deck(16 - E, 7 - E, 17, 11, UP);   // THE LIMITED FORM, and the food court over FORM 365 and OCCAM'S
 
 /* ── THE OUTER WALLS (ground to eaves; glass at the halls' ends; the doorways) ── */
 wall('v', 0, 0, 3, CREAM); wall('v', 0, 3, 7, Object.assign({ doors: [[5, 'none', 2.5]] }, GLS)); wall('v', 0, 7, 11, SAND);                    // west: THE MAIN DOORS
@@ -107,13 +111,119 @@ wall('u', 11, 13, 17, Object.assign({ doors: [[15, 'none', 2.5]] }, GLS)); wall(
 
 /* ── THE UPPER SHOPS: a set-back row of units on each solid block (thin walls: nobody goes in), the galleries in front of them ── */
 [['north', 3], ['south', 7], ['staff', 3]].forEach(([k, vv]) => { const m = BOX.BLOCKS[k].mass, o = Object.assign({ h: EAVE - UP, y0: UP }, CREAM);
-    if (k === 'staff') { wall('u', vv, 18, 19, o); wall('u', vv, 19, 20, o); } else wall('u', vv, m[0], m[2], o);   // (a hung wall hangs only if its foot is over the highest ground under the WHOLE piece: the staff passage runs under this one)
+    /* (their fronts are open shops now: THE OPEN SHOPS below) */ void vv;   // (a hung wall hangs only if its foot is over the highest ground under the WHOLE piece: the staff passage runs under this one)
     if (m[0] > 0.5) wall('v', m[0], m[1], m[3], o); if (m[2] < NU - 0.5) wall('v', m[2], m[1], m[3], o); });
 /* the staff passage's side walls (ground) and the arcade's and the store's piers */
-wall('v', 18, 0, 4, Object.assign({ h: UP, walk: false }, CREAM)); wall('v', 19, 0, 4, Object.assign({ h: UP, walk: false }, CREAM));
+wall('v', 18, 0, 4, Object.assign({ h: UP, walk: false }, CREAM)); wall('v', 19, 0, 4, Object.assign({ h: UP, walk: false }, CREAM)); wall('v', 17, 0, 3, Object.assign({ h: UP, walk: false }, CREAM));
 [[0.15, 4], [3.85, 4], [0.15, 6], [3.85, 6]].forEach(q => box(q[0], 0, q[1], 0.6, UP, 0.6, CORAL));
 box(2, UP - 0.9, 4, 14, 0.9, 0.5, CORAL); box(2, UP - 0.9, 6, 14, 0.9, 0.5, CORAL);
 sign('THE ARCADE', 2, UP - 0.78, 4 + 0.08, 7.5, 0.66, 0, '#ffffff', '', 0.7); sign('DEPARTMENT STORE', 2, UP - 0.78, 6 - 0.08, 9.5, 0.66, 180, '#ffffff', '', 0.7);
+
+/* ── THE OPEN SHOPS (2026-12-25, mondo's OK on the floor plans): every block is walked in: a slab over it, a wall between two shops, glass and an
+   open gate a square wide in front. One shop is shuttered for good (OUT OF BUSINESS, square 13, 7..9) ── */
+{ const HW = 5.0, PL = (tint, key) => ({ h: HW, key: key || K.plaster, tint, gain: 2.3 });
+  wall('v', 6, 1, 4, PL(T.CORAL)); [8, 10].forEach(u => wall('v', u, 0, 4, PL(T.CREAM))); wall('v', 12, 0, 4, PL(T.CREAM)); wall('u', 3, 12, 14, PL(T.CREAM)); wall('v', 13, 3, 4, PL(T.CORAL));
+  /* a front on the line v = at (or u = at): the pane with its plinth, the open gate square, the fascia with the lit name, the gate's drum */
+  const front = (ax, at, a, b, gate, name, bg, out, y0) => { y0 = y0 || 0; const G = (s0, s1, y, h, t, o, d) => { const m = (s0 + s1) / 2, L = r2((s1 - s0) * C); y = r2(y + y0); P.push(Object.assign({ s: 'box', p: ax === 'u' ? [r2(X(m)), y, r2(Z(at) + (d || 0) * out)] : [r2(X(at) + (d || 0) * out), y, r2(Z(m))], size: ax === 'u' ? [L, h, t] : [t, h, L] }, o)); };
+      G(a, b, 3.0, 2.2, 0.36, { key: K.plaster, tint: bg, gain: 1.8 }); G(a, b, 2.92, 0.1, 0.5, { tint: 0xf4f2ec, gain: 1.4 }); G(a, b, 4.5, 0.08, 0.44, { tint: 0xffe6b0, glow: 0.9 });
+      const seg = [[a, gate[0]], [gate[1], b]].filter(q => q[1] - q[0] > 0.05);
+      seg.forEach(q => { G(q[0], q[1], 0, 0.45, 0.4, { key: 'marble_light', tint: 0xe8e2d6 }); G(q[0], q[1], 0.45, 2.5, 0.04, { tint: 0xcfeeff, kind: 'clear', glow: 0.1 }); for (let t = q[0]; t <= q[1] + 0.01; t += (q[1] - q[0]) / Math.max(1, Math.round((q[1] - q[0]) * 2))) G(t - 0.012, t + 0.012, 0.45, 2.5, 0.12, { tint: 0xf4f2ec }); wall(ax, at, q[0], q[1], { h: 3, y0, draw: false }); });
+      gate.forEach(t => G(t - 0.05, t + 0.05, 0, 3.0, 0.42, { key: 'marble_light', tint: 0xf4efe4 }));
+      const m = (a + b) / 2, w = Math.min((b - a) * C - 0.6, 6.0), ry = ax === 'u' ? (out > 0 ? 0 : 180) : (out > 0 ? 90 : 270), n = Math.min(1, w / (0.42 * name.length)); P.push(BOX.sign(name, ax === 'u' ? X(m) : X(at) + 0.2 * out, r2(y0 + 3.3), ax === 'u' ? Z(at) + 0.2 * out : Z(m), w, r2(0.95 * Math.max(0.55, n)), ry, '#ffffff', '', 0.9)); };
+  front('u', 4, 6, 8, [7.0, 7.95], 'DOORS R US', 0x2f6fb8, 1); front('u', 4, 8, 10, [8.05, 9.0], 'KEYS & KEYS', 0x9a2f3a, 1); front('u', 4, 10, 12, [11.0, 11.95], 'TAPE WORLD', 0x4a2f8a, 1); front('v', 14, 0, 3, [1.0, 2.0], 'RECORDS', 0xd87a1e, 1);
+  front('u', 4, 12, 13, [12.05, 12.95], 'PHONES', 0x1f8a5a, 1);
+  /* each its own floor, ceiling and lights */
+  const room = (u0, v0, u1, v1, key, tint, ct, y0) => { y0 = y0 || 0; P.push({ s: 'box', p: [r2(X((u0 + u1) / 2)), r2(y0 + (y0 ? 0.005 : 0)), r2(Z((v0 + v1) / 2))], size: [r2((u1 - u0) * C - 0.3), 0.025, r2((v1 - v0) * C - 0.3)], key, tint, uv: 3.5, gain: 1.5 }, { s: 'box', p: [r2(X((u0 + u1) / 2)), r2(y0 + 3.7), r2(Z((v0 + v1) / 2))], size: [r2((u1 - u0) * C - 0.3), 0.14, r2((v1 - v0) * C - 0.3)], under: true, uv: 3.5, key: 'urban:TileGeneric1a', tint: ct || 0xffffff, gain: 1.8, glow: 0.35 });
+      for (let u = u0 + 0.5; u < u1; u++) for (let v = v0 + 0.5; v < v1; v += 1) if ((Math.floor(u) + Math.floor(v)) % 2 === 0) props.push({ key: 'jsch_ceiling_light', x: r2(X(u)), z: r2(Z(v)), ceil: true, y: r2(y0 + 3.66) }); };
+  room(6, 0, 8, 4, 'urban:CarpetPlain1a', 0x6a8ab0); room(8, 0, 10, 4, 'urban:TileLinoleum1a', 0xe8d8c0); room(10, 0, 12, 4, 'urban:CarpetPattern1a', 0x9a80c8, 0xd8d0f0); room(12, 0, 14, 3, 'urban:WoodFlooring1a', 0xd8b080); room(12, 3, 13, 4, 'urban:TileGeneric1a', 0xffffff);
+  const back = (u0, u1, v, tint, key, y0, sd) => P.push({ s: 'box', p: [r2(X((u0 + u1) / 2)), y0 || 0, r2(Z(v) + 0.19 * (sd || 1))], size: [r2((u1 - u0) * C - 0.3), 3.7, 0.06], key: key || 'urban:WoodCladding2a', tint, gain: 1.7, uv: 1.75 });
+  /* DOORS R US: doors, standing for sale in frames down both walls and in a row on the floor */
+  back(6, 8, 0, 0x86b0e0, 'urban:PlasterWallPainted1a');
+  const DR = ['psx_door_1_loose', 'psx_door_2_loose', 'psx_door_3_loose', 'psx_door_4_loose', 'psx_door_mp_1_loose', 'psx_door_mp_6_loose'];
+  [0.6, 1.0, 1.4, 1.8, 2.2, 2.6, 3.0].forEach((v, i) => { prop(DR[i % 6], 6.1, v, 90); prop(DR[(i + 2) % 6], 7.9, v, 270); }); [6.35, 6.7, 7.05, 7.4, 7.7].forEach((u, i) => prop(DR[(i + 4) % 6], u, 0.12, 180));
+  prop('psx_doorway_door_mp_1', 6.6, 1.6, 180); prop('store_door', 6.6, 2.6, 180); prop('form_counter', 7.45, 0.75, 180); props.push({ floor: true, key: 'cash_register', x: r2(X(7.45)), z: r2(Z(0.75)), y: 1.15, face: 180 }); prop('price_tag', 6.6, 2.62, 180, { y: 1.4 });
+  [[7.3, 1.5], [7.3, 2.3], [6.6, 0.8]].forEach((q, i) => { prop(['psx_doorway_door_mp_1', 'store_door', 'lone_door'][i], q[0], q[1], 180); prop('price_tag', q[0], q[1] + 0.04, 180, { y: 1.4 }); }); prop('sale_banner', 7, 0.1, 180, { y: 2.3 }); prop('potted_plant', 6.2, 3.7, 0); prop('door_stack', 7.75, 3.4, 270);
+  /* KEYS & KEYS: boards of keys, a counter, locks and safes */
+  back(8, 10, 0, 0xc8986a);
+  [8.35, 8.85, 9.35, 9.75].forEach(u => prop('key_rack', u, 0.1, 180, { y: 1.3 })); [0.8, 1.4, 2.0, 2.6].forEach(v => { prop('key_rack', 8.08, v, 90, { y: 1.3 }); prop('tool_pegboard', 9.94, v, 270, { y: 1.1 }); });
+  prop('form_counter', 8.6, 1.0, 180); prop('form_counter', 9.2, 1.0, 180); props.push({ floor: true, key: 'cash_register', x: r2(X(9.2)), z: r2(Z(1.0)), y: 1.15, face: 180 }); prop('floor_safe', 9.7, 3.2, 270); prop('home_metal_gray_safe_box', 9.7, 2.8, 270); prop('deposit_box_wall', 9.3, 3.75, 0); prop('jewelry_case', 9.5, 2.0, 270); prop('jewelry_case', 8.5, 2.0, 90);
+  prop('rug_office', 9, 2.4, 0); prop('museum_vitrine', 9.0, 1.9, 180); prop('home_metal_dark_safe_box', 9.45, 0.3, 180); prop('home_chest_02', 8.2, 3.3, 90); prop('home_chest_04', 8.2, 2.9, 90); prop('tool_chest', 9.8, 0.4, 180); prop('meshy_key', 9.0, 1.9, 0, { y: 1.1 }); prop('home_old_wooden_dark_grandfather_clock', 8.12, 0.35, 90); prop('drill_press', 8.15, 0.75, 90);
+  /* TAPE WORLD: walls of tapes, two aisles, the sets all on */
+  back(10, 12, 0, 0x6a4ab8, 'urban:PlasterWallPainted1a');
+  [0.6, 1.05, 1.5, 1.95, 2.4, 2.85, 3.3].forEach(v => { prop('tape_shelf', 10.08, v, 90); prop('tape_shelf', 11.92, v, 270); }); [10.4, 10.8, 11.2, 11.6].forEach(u => prop('tape_shelf', u, 0.1, 180));
+  [1.3, 2.3].forEach(v => { prop('tape_shelf', 10.72, v, 90); prop('tape_shelf', 10.62, v, 270); prop('tape_shelf', 10.72, v + 0.4, 90); prop('tape_shelf', 10.62, v + 0.4, 270); });
+  [0, 1, 2, 3].forEach(k => { prop('psx_tv_table_1', 10.25 + k * 0.2, 3.78, 0); props.push({ floor: true, key: ['home_tv_01', 'home_tv_05', 'home_tv_03', 'home_tv_07'][k], x: r2(X(10.25 + k * 0.2)), z: r2(Z(3.78)), y: 0.62, face: 0 }); });
+  prop('form_counter', 11.45, 0.8, 180); props.push({ floor: true, key: 'home_video_player_01', x: r2(X(11.35)), z: r2(Z(0.8)), y: 1.15, face: 180 });
+  [0.8, 1.7, 2.6].forEach((v, i) => { prop('tape_shelf', 11.32, v + 0.6, 90); prop('tape_shelf', 11.22, v + 0.6, 270); prop('metro_poster_' + (i + 1), 10.09, v + 0.2, 90, { y: 2.05 }); prop('metro_poster_' + (i + 5), 11.91, v + 0.2, 270, { y: 2.05 }); }); prop('popcorn_cart', 11.75, 3.7, 0); prop('sale_banner', 11, 0.1, 180, { y: 2.3 });
+  /* RECORDS */
+  back(12, 14, 0, 0xe0a050); [12.4, 12.8, 13.2, 13.6].forEach(u => prop('west_bookcase', u, 0.2, 180)); [1.0, 1.6, 2.2].forEach(v => prop('instrument_guitar', 12.12, v, 90)); prop('home_gramophone', 13.5, 2.6, 0); prop('jukebox', 12.5, 2.75, 0); prop('home_speaker', 13.2, 2.8, 0);
+  [[12.9, 1.0], [12.9, 1.7], [13.3, 1.0]].forEach(q => prop('psx_wooden_crate_1', q[0], q[1], 0));
+  [[12.75, 1.4], [13.15, 1.4], [13.55, 1.4], [12.75, 2.0], [13.15, 2.0]].forEach((q, i) => { prop('psx_table_large_3', q[0], q[1], 0); prop(['home_boombox_01', 'home_boombox_02', 'home_boombox_03', 'reel_to_reel', 'home_cassette_player_02'][i], q[0] + 0.1, q[1], 0, { y: 0.78 }); });
+  prop('drum_kit', 13.6, 0.55, 225); prop('guitar_amp', 12.2, 0.6, 90); prop('home_guitar_01', 12.1, 2.45, 90); prop('home_guitar_02', 12.1, 1.3, 90); prop('metro_poster_4', 12.6, 2.93, 0, { y: 1.5 }); prop('metro_poster_8', 13.2, 2.93, 0, { y: 1.5 }); prop('psx_sofa_3', 13.55, 2.7, 0);
+  /* PHONES, one square */
+  ['public_phone', 'rotary_phone', 'home_phone_02'].forEach((k, i) => prop(k, 12.2 + i * 0.3, 3.1, 180, { y: 0.9 })); prop('form_counter', 12.5, 3.25, 180);
+
+  /* ═══ THE SOUTH BLOCK (2026-12-25) ═══ d(key, u, v, face, h): a piece at height h over the floor y0 of the shop being furnished */
+  let Y0 = 0; const d = (key, u, v, face, h, x) => prop(key, u, v, face, Object.assign(Y0 || h ? { y: r2(Y0 + (h || 0)) } : {}, x || {}));
+  const words = (t, u, y, v, w, h, ry, fg, bg) => P.push(BOX.sign(t, X(u), r2(Y0 + y), Z(v), w, h, ry, fg, bg || '', 0.7)), slab = (u, y, v, w, h, dd, o) => box(u, r2(Y0 + y), v, w, h, dd, o);
+  const till = (u, v, f) => { d('form_counter', u, v, f); d('cash_register', u, v, f, 1.15); };
+  const PL2 = tint => PL(tint);
+  wall('v', 6, 6, 9, PL2(T.CORAL)); wall('u', 9, 6, 13, PL2(T.CREAM)); wall('v', 8, 6, 9, PL2(T.CREAM)); wall('v', 10, 6, 9, PL2(T.CREAM)); wall('v', 13, 6, 7, PL2(T.CORAL)); wall('v', 10, 9, 11, PL2(T.CREAM)); wall('v', 13, 7, 9, PL2(T.CREAM)); wall('u', 9, 13, 14, PL2(T.CREAM));
+  front('u', 6, 6, 8, [7.05, 7.95], 'PRETZELS', 0xb8722e, -1); front('u', 6, 8, 10, [8.05, 8.95], 'THE GOO SHOP', 0x2f8f3a, -1); front('u', 6, 10, 13, [11.05, 11.95], 'NOTHING HAPPENED', 0x5a6470, -1);
+  front('v', 6, 9, 11, [10.05, 10.95], 'SHOES', 0x9a2f3a, -1); front('v', 14, 9, 11, [10.05, 10.95], 'GLASSES IN AN HOUR', 0x2a7a9a, 1);
+  room(6, 6, 8, 9, 'urban:TileGeneric1a', 0xf4d8a8); room(8, 6, 10, 9, 'urban:TileLinoleum1a', 0x9ad88a, 0xe4ffd8); room(10, 6, 13, 9, 'marble_light', 0xffffff); room(6, 9, 10, 11, 'urban:CarpetPattern1a', 0xc88a70); room(10, 9, 14, 11, 'urban:TileLinoleum1a', 0xc0e0f0);
+  /* PRETZELS: the oven at the back, the dough table, the counter with the hot ones under glass */
+  back(6, 8, 9, 0xe0a860, null, 0, -1); d('deck_oven', 7.5, 8.75, 0); d('bread_rack', 7.88, 7.9, 270); d('bread_rack', 6.12, 7.9, 90); d('psx_table_large_3', 6.5, 8.4, 0); d('home_wooden_bucket_guts', 6.3, 8.82, 0); ['con_wrap_sack', 'con_blue_paper_sack', 'con_red_paper_sack'].forEach((k, i) => d(k, 6.35 + i * 0.14, 8.4, 90 + i * 9, 0.78));
+  [6.32, 6.6, 6.88].forEach(u => d('gate_cupboard', u + 0.12, 7.3, 180)); d('pastry_case', 6.45, 7.3, 180, 0.95); d('cash_register', 6.95, 7.3, 180, 0.95); d('popcorn_cart', 6.3, 6.4, 180); d('psx_table_large_3', 7.75, 6.7, 90); d('meal_tray', 7.75, 6.7, 90, 0.78); d('mall_bin', 7.82, 6.25, 0);
+  words('HOT PRETZELS  1.50   ·   COLD PRETZELS  1.50   ·   YESTERDAY  1.75', 7, 2.75, 8.92, 6.2, 0.5, 180, '#ffe9b0', '#6a3a18');
+  /* THE GOO SHOP: the tank, jars of it on both walls, it comes up through the floor */
+  slab(8.5, 0, 8.55, 3.2, 0.35, 1.8, { key: 'marble_light', tint: 0xd8e8d8 }); slab(8.5, 0.35, 8.55, 3.0, 1.9, 1.6, { key: 'urban:PlasterWallStucco2a', tint: 0x2f9a34, gain: 1.8, glow: 0.12, uv: 1.2 }); [[-0.25, 0.7, 0.34], [0.1, 1.3, 0.5], [0.28, 0.6, 0.26], [-0.08, 0.5, 0.2], [0.22, 1.75, 0.22]].forEach(q => slab(8.5 + q[0], 0.35 + q[1], 8.32, q[2], q[2], 0.02, { tint: 0x8aff7a, glow: 0.5 })); P.push({ s: 'cyl', p: [r2(X(8.5)), 2.2, r2(Z(8.55))], r: 0.7, h: 0.12, seg: 14, tint: 0x5ade58, glow: 0.3 }); slab(8.5, 0.35, 8.55, 3.1, 2.6, 1.7, { tint: 0xcfeeff, kind: 'clear', glow: 0.1 }); slab(8.5, 2.95, 8.55, 3.2, 0.12, 1.8, { tint: 0x9aa0a6 }); F.push({ k: 'wall', x0: r2(X(8.12)), z0: r2(Z(8.55)), x1: r2(X(8.88)), z1: r2(Z(8.55)), t: 1.8, h: 3, y: 3, ghost: true, rail: false });
+  [6.5, 7.0, 7.5, 8.0].forEach((v, i) => { d(i % 2 ? 'psx_shelf_mp_5' : 'specimen_shelf', 9.88, v, 270); d(i % 2 ? 'specimen_shelf' : 'psx_shelf_mp_5', 8.12, v, 90); for (let j = 0; j < 4; j++) d('item_potion_flask', i % 2 ? 9.88 : 8.12, v - 0.12 + j * 0.08, j * 40, i % 2 ? 0.78 : 1.2); });
+  till(9.5, 7.3, 180); d('lava_lamp_floor', 9.75, 6.3, 0); d('lava_lamp_floor', 9.3, 8.75, 0); d('goo_tendril', 9.65, 8.6, 0); d('lava_lamp', 9.35, 7.3, 0, 1.15); d('wet_floor_sign', 8.6, 7.6, 30); d('mop_bucket', 9.2, 8.4, 0); words('GOO BY THE POUND', 9.0, 3.2, 8.88, 4.4, 0.5, 180, '#dfffd0');
+  /* NOTHING HAPPENED: bare cases, a rope, a till. Nothing is for sale */
+  [[10.6, 7.3], [11.5, 7.9], [12.4, 7.3], [10.6, 8.5], [12.4, 8.5]].forEach(q => d('museum_vitrine', q[0], q[1], 180)); [[11.2, 7.4], [11.8, 7.4], [11.2, 8.4], [11.8, 8.4]].forEach(q => d('rope_stanchion', q[0], q[1], 90)); d('concierge_podium', 12.75, 6.4, 180); d('gallery_ottoman', 11.5, 8.7, 0); ['price_tag'].forEach(() => [[10.6, 7.3], [12.4, 8.5]].forEach(q => d('price_tag', q[0], q[1] - 0.13, 0, 1.25)));
+  words('NOTHING', 11.5, 2.3, 8.92, 3.6, 0.9, 180, '#2a2e34'); d('security_camera', 12.9, 8.85, 225, 3.2); d('exit_sign', 10.12, 7.6, 90, 2.6);
+  /* SHOES: boxes to the ceiling, the try-on bench, one good mirror */
+  back(6, 10, 9, 0xa86a50); [6.35, 6.7, 7.05, 7.4, 7.75, 8.1, 8.45, 8.8, 9.15, 9.5].forEach((u, i) => { d('psx_shelf_mp_5', u, 9.14, 180); [0.78, 1.2].forEach((h, j) => { d((i + j) % 3 ? 'ski_boots' : 'top_hat', u - 0.07, 9.14, 160 + i * 9, h); d((i + j) % 2 ? 'ski_boots' : 'snowshoes', u + 0.07, 9.14, 200 - i * 7, h); }); });
+  [6.4, 6.62, 6.84, 8.1, 8.32, 8.54, 8.76].forEach((u, i) => { for (let j = 0; j < 5; j++) d('psx_cardboard_box_1', u, 10.86, (i + j) % 2 ? 0 : 90, r2(j * 0.37)); }); [[7.2, 10.1], [8.5, 10.1]].forEach(q => d('gallery_ottoman', q[0], q[1], 0)); d('cheval_mirror', 7.5, 10.9, 0); d('ski_boots', 7.2, 9.95, 30); d('snowshoes', 8.3, 9.9, 60); till(9.6, 10.4, 270); d('sale_banner', 8, 10.94, 0, 2.6); d('library_ladder', 9.05, 9.3, 180); d('potted_plant', 6.2, 9.25, 0); d('mall_bin', 9.85, 10.85, 0);
+  /* GLASSES IN AN HOUR: the eye chart, frames on spinners and in cases, the chair */
+  back(10, 13, 9, 0x5aa0b8, 'urban:PlasterWallPainted1a'); words('E', 10.17, 2.35, 10, 0.9, 0.6, 90, '#1c2330', '#ffffff'); words('F P', 10.17, 1.95, 10, 0.9, 0.36, 90, '#1c2330', '#ffffff'); words('T O Z', 10.17, 1.68, 10, 0.9, 0.24, 90, '#1c2330', '#ffffff'); words('SORRY', 10.17, 1.5, 10, 0.9, 0.16, 90, '#1c2330', '#ffffff');
+  d('barber_chair', 10.7, 10.0, 270); d('decor_tripod_machine', 10.95, 9.7, 90); [[11.4, 9.5], [12.3, 9.5], [13.2, 9.5], [11.4, 10.6], [12.6, 10.6]].forEach((q, i) => d('sunglasses_spinner', q[0], q[1], i * 40)); [11.85, 12.75].forEach(u => d('jewelry_case', u, 9.25, 180)); d('jewelry_case', 12.0, 10.3, 0); [11.4, 11.8, 12.2, 12.6].forEach((u, i) => d('home_wall_mirror_0' + (i % 2 ? 2 : 5), u, 9.1, 180, 1.7)); till(13.4, 9.45, 180); d('psx_armchair_2', 10.4, 10.7, 60); d('potted_plant', 13.7, 9.25, 0); d('item_hand_mirror', 12.0, 10.3, 0, 1.07);
+  /* ═══ UNDER THE FOOD COURT + THE STAFF BLOCK ═══ */
+  wall('v', 17, 6, 7, PL2(T.CORAL)); wall('u', 7, 16, 18, PL2(T.CORAL)); wall('v', 18, 7, 11, PL2(T.CREAM)); wall('u', 3, 16, 17, PL2(T.CORAL));
+  front('v', 16, 0, 3, [1.05, 1.95], 'THE LIMITED FORM', 0x6a3a8a, -1); front('v', 16, 7, 11, [9.05, 9.95], 'FORM 365 EXPRESS', 0x1f4f8a, -1); front('u', 6, 17, 20, [18.05, 18.95], 'OCCAM’S', 0x2a2e34, -1);
+  room(16, 0, 17, 3, 'urban:CarpetPattern1a', 0xa88ac0); room(16, 7, 18, 11, 'urban:CarpetPlain1a', 0x6a88b0); room(17, 6, 20, 7, 'urban:WoodFlooring1a', 0xe8d0a8); room(18, 7, 20, 11, 'urban:WoodFlooring1a', 0xe8d0a8);
+  /* THE LIMITED FORM: one form at a time, behind glass */
+  back(16, 17, 0, 0x8a6aa8); d('museum_vitrine', 16.7, 1.5, 270); d('form_sheet', 16.7, 1.5, 90, 0.95); d('jewelry_case', 16.45, 0.35, 180); till(16.45, 2.7, 0); d('home_floor_lamp_01', 16.85, 0.2, 0); d('home_floor_lamp_01', 16.85, 2.85, 0); [0.5, 1.0, 2.0, 2.5].forEach(v => d('painting_portrait', 16.92, v, 270, 1.8)); d('rope_stanchion', 16.4, 1.1, 0); d('rope_stanchion', 16.4, 1.9, 0);
+  /* FORM 365 EXPRESS: forms all year round: copiers, racks of paper, a clerk's counter with a number machine */
+  [16.6, 17.0, 17.4, 17.8].forEach(u => d('photocopier', u, 10.8, 0)); [7.45, 7.9, 8.35, 8.8].forEach(v => { d('ebd_gasstation_metal_shelving', 17.86, v, 270); [0.5, 1.1, 1.7].forEach(h => d('cardboard_box', 17.86, v, v * 60 % 90, h)); }); [16.45, 16.72, 16.99].forEach(u => d('form_counter', u, 8.3, 180)); d('cash_register', 16.72, 8.3, 180, 1.15); d('filing_cabinet', 16.3, 7.3, 180); d('filing_cabinet', 16.6, 7.3, 180); d('home_metal_gray_office_file_cabinet', 16.85, 7.2, 180); d('number_dispenser', 17.1, 9.9, 270); d('now_serving_sign', 17.92, 9.5, 270, 2.5); d('brochure_rack', 17.95, 10.1, 270); d('jsch_notice_1', 17.92, 10.4, 270, 1.6); d('laminator', 17.0, 9.1, 0, 0.78); d('psx_table_large_3', 17.0, 9.1, 0); d('paper_shredder', 17.4, 9.1, 0); words('FORMS · ALL YEAR', 17.9, 3.05, 8.1, 4.6, 0.5, 270, '#ffffff');
+  /* OCCAM'S: one of each, because one is enough */
+  [['wingback_chair', 17.5], ['home_floor_lamp_02', 19.5]].forEach(q => d(q[0], q[1], 6.6, 0));
+  [['home_straw_broom_01', 18.4, 7.8], ['home_teddy_bear', 19.35, 7.8], ['ships_bell', 18.4, 9.0], ['', 19.35, 9.0]].forEach(q => { slab(q[1], 0, q[2], 1.3, 0.8, 1.3, { key: 'marble_light', tint: 0xe8e2d6 }); F.push({ k: 'wall', x0: r2(X(q[1]) - 0.45), z0: r2(Z(q[2])), x1: r2(X(q[1]) + 0.45), z1: r2(Z(q[2])), t: 1.3, h: 0.8, y: 0.8, ghost: true, rail: false }); if (CAT[q[0]]) d(q[0], q[1], q[2], 180, 0.8); });
+  back(18, 20, 11, 0xc8a070, null, 0, -1); d('home_suitcase_pack', 19.35, 9.0, 160, 0.8); [18.35, 18.8, 19.25, 19.7].forEach((u, i) => { d('con_clean_metal_gray_shelving', u, 10.75, 0); d(['home_radio_02', 'home_table_clock_02', 'home_vase_06', 'home_metal_bucket'][i], u, 10.75, 0, 1.12); }); till(18.35, 6.9, 0); d('price_tag', 17.5, 6.9, 0, 1.0); d('hand_truck', 19.8, 10.2, 250); d('cardboard_boxes', 18.3, 10.2, 20); words('ONE OF EACH', 18.17, 2.6, 8.4, 3.6, 0.55, 90, '#ffffff', '#2a2e34');
+  /* ═══ UPSTAIRS ═══ */
+  Y0 = UP; const PU2 = tint => Object.assign(PL(tint), { y0: UP, h: 4.9 });
+  wall('v', 9, 0, 3, PU2(T.CREAM)); wall('v', 9, 7, 11, PU2(T.CREAM)); wall('v', 19, 0, 3, PU2(T.CREAM));
+  front('u', 3, 7, 9, [8.05, 8.95], 'CUBE STOP', 0xc83a2a, 1, UP); front('u', 3, 9, 12, [10.05, 10.95], 'DEPARTMENT STORE', 0x8a4a6a, 1, UP); front('u', 7, 7, 9, [8.05, 8.95], 'SALT & LAMP', 0xd8781e, -1, UP); front('u', 7, 9, 12, [10.05, 10.95], 'HAZARD PAY LOANS', 0x1f6a48, -1, UP); front('u', 3, 18, 19, [18.05, 18.95], 'OFFICE', 0x5a6470, 1, UP); front('u', 3, 19, 20, [19.05, 19.95], 'SECURITY', 0x22304a, 1, UP);
+  room(7, 0, 9, 3, 'urban:TileGeneric1a', 0xd8dce8, null, UP); room(9, 0, 12, 3, 'urban:CarpetPlain1a', 0xc898a8, null, UP); room(7, 7, 9, 11, 'urban:WoodFlooring1a', 0xc89060, 0xffe4c8, UP); room(9, 7, 12, 11, 'marble_light', 0xc8d8cc, null, UP); room(18, 0, 19, 3, 'urban:CarpetPlain1a', 0x7a8a70, null, UP); room(19, 0, 20, 3, 'urban:TileLinoleum1a', 0x9aa4b4, null, UP);
+  /* CUBE STOP: one piece of the real one, and the small ones by the shelf */
+  back(7, 9, 0, 0x4a78c8, 'urban:PlasterWallPainted1a', UP); d('ew_cube_piece', 7.55, 0.55, 0, 3.48); F.push({ k: 'wall', x0: r2(X(7.15)), z0: r2(Z(0.55)), x1: r2(X(7.95)), z1: r2(Z(0.55)), t: 3, h: 3.4, y0: UP, y: r2(UP + 3.4), ghost: true, rail: false }); d('black_cube', 8.55, 1.3, 20, 1.15, { size: 0.95, halo: 0 }); slab(8.55, 0, 1.3, 1.3, 0.5, 1.3, { key: 'marble_light', tint: 0xe8e2d6 });
+  [1.3, 1.75, 2.2, 2.65].forEach((v, i) => { d('psx_shelf_mp_5', 7.12, v, 90); [0.78, 1.2].forEach(h => [-0.1, 0, 0.1].forEach((q, j) => d(['psx_toy_brick_1', 'psx_toy_brick_1_1', 'psx_toy_brick_1_2', 'psx_toy_brick_1_3'][(i + j) % 4], 7.12, v + q, j * 30, h, { h: 0.3 }))); }); till(8.7, 0.4, 180);
+  /* THE DEPARTMENT STORE, its upstairs shop: dresses on dummies, racks, the fitting rooms */
+  back(9, 12, 0, 0xc8809a); [[9.7, 2.6], [11.4, 2.6], [11.75, 2.6], [9.35, 2.55]].forEach((q, i) => d('clothes_dummy', q[0], q[1], 180 + i * 12)); [9.45, 10.0, 10.6].forEach(u => d(u === 10 ? 'scarf_rack' : 'costume_rack', u, 0.35, 180)); d('costume_rack', 9.25, 1.5, 90); [0.4, 1.0, 1.6].forEach(v => { d('home_wooden_folding_screen', 11.6, v + 0.28, 180); d('cheval_mirror', 11.93, v, 270); }); till(10.6, 1.4, 180); d('chesterfield_sofa', 11.1, 1.9, 180); d('rug_round', 10.4, 2.2, 0); d('home_floor_lamp_03', 9.15, 0.3, 0);
+  /* SALT & LAMP: every lamp on, and the salt */
+  back(7, 9, 11, 0xb8603a, null, UP, -1); [['home_floor_lamp_01', 7.2, 7.6], ['home_floor_lamp_02', 7.2, 8.1], ['home_floor_lamp_03', 7.2, 8.6], ['home_floor_lamp_04', 7.2, 9.1], ['lava_lamp_floor', 8.8, 7.6], ['lava_lamp_floor', 8.8, 8.0], ['globe_lamp', 8.8, 8.45], ['mushroom_lamp', 8.8, 8.8]].forEach(q => d(q[0], q[1], q[2], 0));
+  d('psx_table_large_3', 7.6, 9.9, 90); d('psx_table_large_3', 7.35, 9.9, 90); ['home_bedside_lamp_01', 'home_bedside_lamp_03', 'home_bedside_lamp_05', 'banker_lamp', 'lava_lamp'].forEach((k, i) => d(k, i % 2 ? 7.35 : 7.6, 9.7 + i * 0.1, i * 50, 0.78)); d('crystal_cluster', 8.6, 10.5, 0); d('meshy_crystal_shards', 8.7, 9.6, 40); d('meshy_crystal_shards', 8.2, 10.75, 160); d('meshy_crystal_shard', 8.35, 9.9, 0); ['home_ceiling_lamp_01', 'home_ceiling_lamp_03', 'home_ceiling_lamp_05', 'saucer_pendant'].forEach((k, i) => d(k, 7.6 + (i % 2) * 0.8, 8.2 + i * 0.6, 0, 2.9)); till(7.5, 10.6, 0);
+  /* HAZARD PAY LOANS: the wall of boxes, the vault, the teller behind glass */
+  back(9, 12, 11, 0x3a7a5a, null, UP, -1); [9.5, 10.25, 11.0].forEach(u => d('deposit_box_wall', u, 10.8, 0)); d('floor_safe', 11.6, 10.75, 0); d('floor_safe', 11.85, 10.75, 0); [9.22, 9.5, 9.78, 10.06, 10.34, 10.62, 10.9].forEach(u => d('form_counter', u, 9.2, 180)); F.push({ k: 'wall', x0: r2(X(9.08)), z0: r2(Z(9.2)), x1: r2(X(11.0)), z1: r2(Z(9.2)), t: 0.6, h: 1.2, y0: UP, y: r2(UP + 1.2), ghost: true, rail: false });
+  slab(10.06, 1.16, 9.2, 6.7, 1.3, 0.04, { tint: 0xcfeeff, kind: 'clear', glow: 0.1 }); d('money_counter', 9.5, 9.24, 180, 1.15); d('cash_register', 10.34, 9.24, 180, 1.15); d('cash_cart', 11.6, 10.0, 270); d('money_sacks', 11.75, 9.4, 200); d('money_sacks', 9.4, 10.3, 30); [9.7, 10.06, 10.42].forEach(u => d('rope_stanchion', u, 8.4, 0)); d('concierge_podium', 11.6, 7.5, 180); d('chesterfield_sofa', 9.25, 8.0, 90); d('hazmat_suit', 11.85, 8.4, 270); d('radiation_sign', 11.92, 8.0, 270, 1.8); words('DANGER IS COLLATERAL', 10.5, 3.05, 10.92, 5.6, 0.55, 180, '#ffffff');
+  /* THE MALL OFFICE, SECURITY */
+  d('exec_desk', 18.5, 0.75, 180); d('exec_chair', 18.5, 0.3, 180); d('home_phone_02', 18.7, 0.75, 180, 0.8); d('filing_cabinet', 18.2, 1.7, 90); d('filing_cabinet', 18.2, 2.0, 90); d('office_plant', 18.8, 2.6, 0); d('home_pin_board_01', 18.92, 1.6, 270, 1.5); d('psx_armchair_1', 18.75, 1.7, 270); d('home_board_map_01', 18.09, 1.2, 90, 1.5);
+  for (let r = 0; r < 2; r++) for (let k = 0; k < 2; k++) { d('home_tv_08', 19.32 + k * 0.36, 0.16, 180, r2(0.8 + r * 0.94)); words(['THE CANAL', 'THE ARCADE', 'THE GOO', 'NO SIGNAL'][r * 2 + k], 19.32 + k * 0.36, r2(1.0 + r * 0.94), 0.225, 0.86, 0.62, 0, '#c8f4ff', ['#0c4a60', '#3a1c5a', '#1c5030', '#30343c'][r * 2 + k]); } slab(19.5, 0, 0.16, 2.8, 0.78, 0.7, { key: 'urban:MetalPanel1a', tint: 0x8a94a4 }); d('psx_table_large_3', 19.5, 0.75, 0); d('home_pc_keyboard_01', 19.5, 0.8, 0, 0.78); d('coffee_mug', 19.7, 0.75, 0, 0.78); d('computer_chair_blue', 19.5, 1.15, 0); d('office_locker', 19.85, 1.8, 270); d('office_locker', 19.85, 2.1, 270); d('key_rack', 19.09, 1.7, 90, 1.5); d('riot_gear_rack', 19.2, 2.3, 90);
+  Y0 = 0;
+}
+
+[[7.5, 6.6], [8.5, 6.6], [11.5, 6.8], [6.5, 10.5], [8, 10.6], [13.5, 10.4], [11, 10.4], [16.3, 1.5], [16.5, 9.5], [18.5, 6.5], [19, 9.5]].forEach(q => stop(q[0], q[1])); [[8.5, 2.5], [10.5, 2.4], [8.5, 7.6], [10.5, 7.7], [18.5, 2.5], [19.5, 2.7], [18, 8.2]].forEach(q => stop(q[0], q[1], UP));
 
 /* ── THE GUARDS: a glass balustrade on every open edge of the upper floor ── */
 [   /* the north block */ ['u', 4, 6, ESC.ub], ['v', 13, 3, 4], ['u', 3, 13, 14], ['v', 14, 0, 2], ['v', 6, 1, 4],
@@ -146,17 +256,7 @@ F.push({ k: 'scatter', key: 'park_bench', n: 5, seed: 1 }, { k: 'scatter', key: 
 
 /* ── THE SHOPFRONTS (three-renderer.js _hqBuildShopfronts): ground = the solid blocks' faces; upper = the set-back units' fronts ── */
 const S = (u0, v0, u1, v1, nx, nz, y, names, o) => shops.push(Object.assign({ x0: r2(X(u0)), z0: r2(Z(v0)), x1: r2(X(u1)), z1: r2(Z(v1)), nx, nz, y, names }, y ? { wall: true } : { lip: UP }, o || {}));
-S(6, 4, 13, 4, 0, 1, 0, ['DOORS R US', 'KEYS & KEYS', 'TAPE WORLD', 'PHONES']);                 // the north block, onto the long concourse
-S(13, 6, 6, 6, 0, -1, 0, ['PRETZELS', 'THE GOO SHOP', 'NOTHING HAPPENED', 'SALT & LAMP']);      // the south block, facing it
-S(14, 3, 14, 0, 1, 0, 0, ['RECORDS', 'SHOES']);                                                  // the north block's end, onto the east hall
-S(16, 0, 16, 3, -1, 0, 0, ['THE LIMITED FORM', 'CUBE STOP']);                                    // the staff block's
-S(14, 11, 14, 7, 1, 0, 0, ['GLASSES IN AN HOUR', 'OUT OF BUSINESS']);                            // the south block's end, onto the canal hall
-S(16, 7, 16, 11, -1, 0, 0, ['HAZARD PAY LOANS', 'FORM 365 EXPRESS']);                            // under the food court
-S(20, 6, 17, 6, 0, -1, 0, ['OCCAM’S', 'PHONES']);                                                // under the food court, onto the sea hall
-S(6, 6, 6, 11, -1, 0, 0, ['SHOES', 'RECORDS', 'KEYS & KEYS']);                                   // the south block's west end, onto the west hall
-S(7, 3, 12, 3, 0, 1, UP, ['DEPARTMENT STORE', 'GLASSES IN AN HOUR', 'CUBE STOP', 'TAPE WORLD']);   // upstairs, north
-S(12, 7, 7, 7, 0, -1, UP, ['HAZARD PAY LOANS', 'THE GOO SHOP', 'FORM 365 EXPRESS', 'SALT & LAMP']); // upstairs, south
-S(18, 3, 20, 3, 0, 1, UP, ['MALL OFFICE', 'SECURITY']);
+S(14, 9, 14, 7, 1, 0, 0, ['OUT OF BUSINESS']);                                                   // the one unit still shut (the rest are walked in: THE OPEN SHOPS)
 
 /* ── THE SIGNS over the ways out, the directory ── */
 sign('THE PIER  →', 19.82, 3.3, 5, 4.2, 0.6, 270, '#ffffff', '#ff7a66', 0.6); sign('← THE PLAZA', 0.18, 3.3, 5, 4.2, 0.6, 90, '#ffffff', '#ff7a66', 0.6);
@@ -169,17 +269,43 @@ prop('notice_board', 0.2, 6.4, 90, { y: 1.6 }); prop('exit_sign', 0.2, 5, 90, { 
 prop('wet_floor_sign', ATR.u + 0.9, ATR.v + 1.05, 30); prop('lava_lamp_floor', 16.5, 3.5); prop('lava_lamp_floor', 13.5, 6.5); prop('lava_lamp_floor', 16.5, 6.5);
 prop('floor_stain', 15, 1.4); prop('paper_sheet', 1.4, 5.6, 60, { y: 0.01 }); prop('cardboard_boxes', 18.5, 1.2, 20); prop('riser_1', 19.3, 4.6, 0, { rect: false });
 /* THE ARCADE (ground): the cabinets along the back wall, the screens */
-[0.6, 1.2, 1.8, 2.4, 3.0, 3.4].forEach((u, i) => prop(i % 2 ? 'arcade_cabinet' : 'slot_machine', u, 0.35, 180));
-[1.0, 2.0, 3.0].forEach(v => prop('arcade_cabinet', 0.35, v, 90)); prop('space_divider', 1.6, 2.6, 0); prop('space_divider', 2.9, 2.6, 0);
+P.push({ s: 'box', p: [r2(X(1.85)), 0.01, r2(Z(2))], size: [12.6, 0.025, 13.6], key: 'urban:CarpetPattern1a', tint: 0x7a4ac8, uv: 3.5, gain: 1.7 }); [[0, 0.2, 3.2, 13.0, 'u'], [1, 0.2, 1.6, 6.0, 'v']].forEach(q => { const at = q[4] === 'u' ? [X(1.95), Z(0) + 0.19] : [X(0) + 0.19, Z(1.0)]; P.push({ s: 'box', p: [r2(at[0]), 0, r2(at[1])], size: q[4] === 'u' ? [13.2, 4.2, 0.06] : [0.06, 4.2, 6.8], key: 'urban:PlasterWallPainted1a', tint: 0x4a2a8a, gain: 1.8, uv: 1.75 });
+    [[2.35, 0xff4ad0], [2.55, 0x3ae0ff], [2.75, 0xffe04a]].forEach(n => P.push({ s: 'box', p: [r2(at[0] + (q[4] === 'u' ? 0 : 0.06)), n[0], r2(at[1] + (q[4] === 'u' ? 0.06 : 0))], size: q[4] === 'u' ? [13.0, 0.05, 0.05] : [0.05, 0.05, 6.6], tint: n[1], glow: 1 })); });
+[0.35, 0.65, 0.95, 1.25, 1.55, 1.85, 2.15, 2.45, 2.75, 3.05].forEach((u, i) => prop(i % 3 === 2 ? 'slot_machine' : 'arcade_cabinet', u, 0.3, 180)); [0.9, 1.25, 1.6].forEach(v => prop('arcade_cabinet', 0.28, v, 90));   // the back row and the west row
+[[1.35, 1.35, 0], [1.65, 1.35, 0], [1.95, 1.35, 0], [1.35, 1.65, 180], [1.65, 1.65, 180], [1.95, 1.65, 180]].forEach(q => prop('arcade_cabinet', q[0], q[1], q[2]));   // an island, back to back
+prop('air_hockey_table', 2.5, 2.6, 0); prop('jukebox', 0.3, 3.6, 90); prop('mirror_ball', 1.9, 2.1, 0, { y: 3.9 }); prop('psx_vending_machine_1', 3.75, 3.7, 270);
+/* the dance game: the lit floor, the bar behind, the screen */
+[0, 1, 2, 3].forEach(k => P.push({ s: 'box', p: [r2(X(0.95 + (k % 2) * 0.2)), 0.02, r2(Z(3.05 + (k >> 1) * 0.2))], size: [0.62, 0.1, 0.62], tint: [0xff4ad0, 0x3ae0ff, 0xffe04a, 0x5aff6a][k], glow: 0.8 })); prop('home_tv_04', 1.05, 2.75, 180, { y: 1.1 }); prop('retro_console', 1.05, 2.75, 180);
+sign('HIGH SCORES', 1.95, 3.0, 0.07, 6.4, 0.6, 0, '#ffe04a', '', 0.9);
 /* THE DEPARTMENT STORE (ground): racks and a counter */
-prop('costume_rack', 0.8, 7.2, 90); prop('costume_rack', 0.8, 8.6, 90); prop('scarf_rack', 2.2, 9.6, 0); prop('psx_display_cabinet_mp_1', 3.2, 7.4, 270); prop('psx_display_cabinet_mp_2', 3.2, 9.0, 270); prop('cash_register', 2.0, 10.5, 0, { y: 1.0 }); prop('form_counter', 2.0, 10.5, 0);
+const bk = (px, pz, w, d, tint) => P.push({ s: 'box', p: [r2(px), 0, r2(pz)], size: [w, 3.9, d], key: 'urban:WoodCladding2a', tint, gain: 1.7, uv: 1.75 }); bk(X(0) + 0.19, Z(9), 0.06, 13.4, 0xd8a890); bk(X(1.5), Z(11) - 0.19, 10.2, 0.06, 0xd8a890);
+const zone = (u0, v0, u1, v1, key, tint) => P.push({ s: 'box', p: [r2(X((u0 + u1) / 2)), 0.01, r2(Z((v0 + v1) / 2))], size: [r2((u1 - u0) * C), 0.025, r2((v1 - v0) * C)], key, tint, uv: 3.5, gain: 1.5 }); zone(0.1, 7.7, 2.5, 10.95, 'urban:CarpetPlain1a', 0xb87a8a); zone(2.5, 6.9, 3.95, 9.4, 'marble_light', 0xf4ead8);
+[[0.45, 8.05], [0.95, 8.05], [1.45, 8.05], [0.45, 8.6], [0.95, 8.6], [1.45, 8.6]].forEach((q, i) => prop(i % 3 === 1 ? 'scarf_rack' : 'costume_rack', q[0], q[1], i < 3 ? 0 : 180));   // the dresses, two rows
+[[1.9, 8.3, 90], [2.3, 7.75, 180], [2.3, 9.0, 0], [0.4, 7.5, 135], [3.5, 9.7, 30]].forEach(q => prop('clothes_dummy', q[0], q[1], q[2]));
+[9.3, 9.65, 10.0].forEach(v => prop('costume_rack', 0.3, v, 90)); prop('west_dresser', 0.18, 7.15, 90);                                // the suits
+[2.75, 3.2, 3.65].forEach(u => { prop('home_wooden_folding_screen', u, 10.35, 0); prop('cheval_mirror', u + 0.08, 10.93, 0); });          // the fitting rooms
+prop('psx_display_cabinet_mp_1', 3.88, 7.4, 270); prop('psx_display_cabinet_mp_2', 3.88, 8.9, 270); prop('cash_register', 0.65, 6.55, 180, { y: 1.15 }); [0.4, 0.68, 0.96].forEach(u => prop('form_counter', u, 6.55, 180));
+prop('makeup_vanity', 2.9, 7.0, 180); prop('jewelry_case', 2.8, 7.75, 0); ['home_plastic_blue_bottle_cream_01', 'home_white_soap_dispenser_01', 'item_potion_flask', 'home_vase_02'].forEach((k, i) => prop(k, 2.62 + i * 0.12, 7.75, 0, { y: 1.07 }));   // the perfume
+sign('LADIES · GENTLEMEN · EVERYONE ELSE', 0.07, 3.1, 9, 8.5, 0.55, 90, '#fff4e0', '', 0.7); sign('FITTING ROOMS', 3.2, 2.9, 10.93, 3.4, 0.45, 180, '#ffffff', '', 0.7); prop('home_floor_lamp_03', 2.55, 10.8, 0); prop('potted_plant', 0.3, 10.75, 0);
 /* upstairs: THE LOUNGES (the arcade's upper room, the store's), the lookouts on the galleries */
 const lounge = (u, v, c1, c2) => { up('shag_rug', u, v, 0, { r: 2.3, color: c1, color2: c2 }); [[0, -0.55, 180], [0.5, -0.05, 240], [0.5, 0.45, 300], [0, 0.9, 0]].forEach(q => up('curved_sofa', u + q[0], v + q[1], q[2], { r: 2.4, color: c1 })); up('tulip_table', u, v + 0.1, 0, { r: 0.7 }); props.push({ key: 'lava_lamp', x: r2(X(u)), z: r2(Z(v + 0.1)), y: r2(UP + 0.74) }); };
-lounge(1.6, 1.8, 0xe8641e, 0xf0b64a); lounge(1.6, 8.6, 0xc9622c, 0xe9d9a8);
+lounge(1.6, 1.3, 0xe8641e, 0xf0b64a); lounge(1.6, 8.2, 0xc9622c, 0xe9d9a8);
+up('pool_table', 2.5, 2.6, 0); up('pinball_machine', 3.55, 1.45, 270); up('arcade_cabinet', 0.3, 0.35, 135); up('home_tv_03', 3.5, 3.5, 315, { y: r2(UP + 0.74) }); up('psx_tv_table_1', 3.5, 3.5, 315); up('psx_armchair_2', 2.95, 3.3, 135); up('jukebox', 0.3, 2.6, 90); [0.7, 1.2].forEach(u => up('plush_prizes', u, 0.2, 180)); up('dartboard', 0.06, 1.8, 90, { y: r2(UP + 1.6) });
+/* the store's upstairs: a bedroom, a parlour and a study nobody lives in, with their prices on */
+up('psx_bed_4_1', 0.6, 9.55, 90); up('psx_bedside_table_1', 0.2, 9.1, 90); up('home_bedside_lamp_02', 0.2, 9.1, 90, { y: r2(UP + 0.55) }); up('west_hutch', 1.6, 10.9, 0); up('west_table', 1.6, 10.2, 0); [1.35, 1.85].forEach(u => up('west_chair', u, 10.2, u < 1.6 ? 90 : 270)); up('home_floor_lamp_04', 2.2, 10.8, 0); up('costume_rack', 0.4, 7.0, 90); up('clothes_dummy', 2.9, 7.0, 270); up('clothes_dummy', 2.9, 9.4, 250); up('price_tag', 0.95, 9.55, 90, { y: r2(UP + 1.0) }); up('home_old_wooden_dark_grandfather_clock', 2.55, 10.85, 0);
 up('egg_chair', 6.5, 2.2, 90, { color: 0xe0552a }); up('egg_chair', 6.5, 3.2, 90, { color: 0xe0552a }); up('egg_chair', 13.5, 9.2, 270, { color: 0x3d8f80 }); up('egg_chair', 13.5, 10.2, 270, { color: 0x3d8f80 });
 /* THE FOOD COURT, on the solid block's top: counters on the south wall, tulip tables by the glass */
-[[17.6, 7.6], [18.9, 8.3], [17.5, 9.4], [18.9, 10.0]].forEach((q, i) => { up('tulip_table', q[0], q[1]); up('tulip_chair', q[0] + 0.28, q[1], 270); up('tulip_chair', q[0] - 0.28, q[1], 90); });
-props.push({ key: 'solo_cup', x: r2(X(17.6)), z: r2(Z(7.6)), y: r2(UP + 0.45) }, { key: 'papers_a', x: r2(X(18.9)), z: r2(Z(8.3)), y: r2(UP + 0.45) }); up('mall_bin', 16.4, 10.6); up('food_trolley', 17.3, 10.6, 0); up('cash_register', 18.6, 10.7, 0, { y: UP + 1.0 }); up('form_counter', 18.6, 10.7, 0);
+P.push({ s: 'box', p: [r2(X(18.5)), r2(UP + 0.005), r2(Z(8.95))], size: [10.3, 0.025, 13.9], key: 'marble_check', tint: 0xffffff, uv: 3.5, gain: 1.2 });
+[[17.6, 7.6], [19.3, 8.3], [17.5, 9.2], [19.4, 9.35], [18.45, 8.75], [16.5, 8.5]].forEach((q, i) => { up('tulip_table', q[0], q[1]); up('tulip_chair', q[0] + 0.28, q[1], 270); up('tulip_chair', q[0] - 0.28, q[1], 90); if (i % 2) { up('tulip_chair', q[0], q[1] - 0.28, 180); } up(i % 3 ? 'meal_tray' : 'meal_tray_empty', q[0], q[1], i * 40, { y: r2(UP + 0.75) }); });
+/* the five kitchens on the south wall: a tiled back, a counter, an awning with the name, what each one cooks on */
+{ const ST = [['PIZZA', 0xc8302a, ['deck_oven', 'bread_rack'], ['pastry_case', 'solo_cup']], ['NOODLES', 0xd8781e, ['kitchen_range', 'metal_shelving'], ['stock_pots', 'meal_tray']], ['BURGERS', 0x2f6fb8, ['steam_table', null], ['cash_register', 'meal_tray']], ['DONUTS', 0xe0609a, ['bread_rack', 'mini_fridge'], ['pastry_case', 'meal_tray']], ['COFFEE', 0x6a4a34, ['mini_fridge', 'metal_shelving'], ['espresso_machine', 'cash_register']]];
+  ST.forEach((q, k) => { const u0 = 16.05 + k * 0.78, m = u0 + 0.39, w = 0.76 * C, yy = h => r2(UP + h), BX = (h, hh, v, t, o, ww) => P.push(Object.assign({ s: 'box', p: [r2(X(m)), yy(h), r2(Z(v))], size: [r2(ww || w), hh, t] }, o));
+    BX(0, 3.6, 10.9, 0.08, { key: 'urban:TileGeneric1a', tint: 0xffffff, uv: 1.75, gain: 1.7 }); BX(2.55, 0.75, 10.2, 0.18, { key: K.plaster, tint: q[1], gain: 1.8 }); for (let j = 0; j < 6; j++) P.push({ s: 'box', p: [r2(X(m) + (j - 2.5) * w / 6), yy(2.4), r2(Z(10.12))], size: [r2(w / 6), 0.16, 0.5], tint: j % 2 ? 0xffffff : q[1], gain: 1.3 });
+    P.push(BOX.sign(q[0], X(m), yy(2.62), Z(10.2) - 0.12, 2.3, 0.55, 180, '#ffffff', '', 0.9));
+    [-0.19, 0.19].forEach(a => up('gate_cupboard', m + a * 0.98, 10.3, 0, { face: 180 })); up(q[3][0], m - 0.17, 10.3, 180, { y: yy(0.95) }); up(q[3][1], m + 0.2, 10.3, 180, { y: yy(0.95) });
+    if (q[2][1]) { up(q[2][0], m - 0.17, 10.76, 0); up(q[2][1], m + 0.24, 10.8, 0); } else up(q[2][0], m, 10.7, 0); });
+  F.push({ k: 'wall', x0: r2(X(16.1)), z0: r2(Z(10.3)), x1: r2(X(19.95)), z1: r2(Z(10.3)), t: 0.6, h: 1.1, y0: UP, y: r2(UP + 1.1), ghost: true, rail: false }); }
+props.push({ key: 'solo_cup', x: r2(X(17.6) + 0.3), z: r2(Z(7.6)), y: r2(UP + 0.75) }, { key: 'papers_a', x: r2(X(19.3) - 0.3), z: r2(Z(8.3)), y: r2(UP + 0.75) }); up('mall_bin', 16.25, 7.4); up('mall_bin', 19.8, 7.0); [16.6, 19.0].forEach(u => { up('planter', u, 7.2); up('potted_plant', u, 7.2, 0, { y: r2(UP + 0.45) }); });
 /* the lamps: saucers under the solid ceilings, sputniks over the atrium's corners */
 props.push({ key: 'saucer_pendant', x: r2(X(1.5)), z: r2(Z(1.5)), ceil: true, y: EAVE - 0.3 }, { key: 'saucer_pendant', x: r2(X(1.5)), z: r2(Z(9)), ceil: true, y: EAVE - 0.3 }, { key: 'saucer_pendant', x: r2(X(18.5)), z: r2(Z(9)), ceil: true, y: EAVE - 0.3 },
     { key: 'sputnik_lamp', x: r2(X(2)), z: r2(Z(2)), ceil: true, y: UP - 0.35 }, { key: 'sputnik_lamp', x: r2(X(2)), z: r2(Z(8.5)), ceil: true, y: UP - 0.35 });
@@ -188,23 +314,23 @@ props.push({ key: 'saucer_pendant', x: r2(X(1.5)), z: r2(Z(1.5)), ceil: true, y:
    searched first (arcade, shop, store, food, kiosk, mall). Blockers stand centred on whole squares out of the walks, decor against a face, off
    centre (owner-rules.md "Prop placement"). ── */
 /* THE ARCADE, ground: pinball and the claw against the side walls, the change machine by the door; upstairs THE PRIZE COUNTER */
-prop('pinball_machine', 0.5, 1.5, 90); prop('pinball_machine', 0.5, 2.5, 90); prop('claw_machine', 3.5, 1.5, 270); prop('claw_machine', 3.5, 2.5, 270);
-prop('vending_machine', 3.6, 3.65, 270);
-up('form_counter', 3.4, 0.5, 180); up('plush_prizes', 2.6, 0.45, 180); up('balloons', 3.5, 2.3, 0); up('claw_machine', 0.5, 3.5, 90);
-props.push({ key: 'cash_register', x: r2(X(3.4)), z: r2(Z(0.5)), y: r2(UP + 1.0), face: 180 });
+prop('pinball_machine', 0.4, 2.15, 90); prop('pinball_machine', 0.4, 2.6, 90); prop('claw_machine', 3.65, 0.4, 225); prop('claw_machine', 3.7, 1.0, 270);
+prop('vending_machine', 3.7, 3.3, 270); prop('money_counter', 3.55, 1.7, 270, { y: 1.15 }); prop('form_counter', 3.6, 1.7, 270);
+up('form_counter', 3.4, 0.5, 180); up('form_counter', 3.12, 0.5, 180); up('plush_prizes', 2.6, 0.45, 180); up('balloons', 3.5, 2.3, 0); up('claw_machine', 0.5, 3.5, 90);
+props.push({ floor: true, key: 'cash_register', x: r2(X(3.4)), z: r2(Z(0.5)), y: r2(UP + 1.0), face: 180 });
 /* THE DEPARTMENT STORE: shelves down the west wall, the jewellery and the sunglasses by the till, a rope at the door, a trolley; racks upstairs */
-prop('psx_shelf_mp_2', 0.3, 7.5, 90); prop('psx_shelf_mp_5', 0.3, 9.6, 90); prop('jewelry_case', 2.9, 8.4, 0); prop('sunglasses_spinner', 2.1, 7.3, 0);
+prop('jewelry_case', 3.3, 8.4, 0); prop('sunglasses_spinner', 2.1, 7.3, 0);
 prop('rope_stanchion', 3.6, 6.4, 90); prop('rope_stanchion', 3.6, 7.0, 90); prop('shopping_cart', 3.3, 10.4, 200);
-up('costume_rack', 0.6, 6.6, 90); up('costume_rack', 0.6, 10.4, 90); up('scarf_rack', 3.3, 10.5, 0); up('sunglasses_spinner', 3.4, 6.6, 0); up('psx_display_cabinet_mp_2', 2.2, 10.7, 0);
+up('costume_rack', 0.6, 6.6, 90); up('scarf_rack', 3.3, 10.5, 0); up('sunglasses_spinner', 3.4, 6.6, 0); 
 /* THE HALLS: against the shop faces, never across a walk */
-prop('atm', 9.2, 3.82, 180); prop('drinking_fountain', 11.6, 3.85, 180); prop('newspaper_rack', 8.0, 6.15, 0); prop('brochure_rack', 12.3, 6.15, 0);
-prop('public_phone', 13.9, 1.0, 270, { y: 0 }); prop('metro_vending', 16.1, 9.2, 90); prop('vending_machine', 13.9, 9.6, 270);
-[[6.2, 3.85], [6.2, 6.15], [13.2, 3.85], [16.8, 6.15]].forEach(q => { prop('planter', q[0], q[1]); prop('palm_tree', q[0], q[1], 30); });   // palms only in planters on terrazzo
+prop('atm', 9.55, 4.2, 180); prop('drinking_fountain', 10.5, 4.15, 180); prop('newspaper_rack', 6.6, 5.8, 0); prop('brochure_rack', 12.5, 5.9, 0);
+prop('public_phone', 14.12, 2.5, 90, { y: 0 }); prop('metro_vending', 15.8, 7.8, 270); prop('vending_machine', 14.2, 8.75, 90);
+[[6.3, 4.3], [9.5, 5.75], [13.2, 3.85], [16.6, 6.2]].forEach(q => { prop('planter', q[0], q[1]); prop('palm_tree', q[0], q[1], 30); });   // palms only in planters on terrazzo
 /* THE FOOD COURT (on the solid block's top): the counters along the south wall, the sign over them */
-up('popcorn_cart', 17.4, 10.6, 0); up('espresso_machine', 19.5, 10.7, 0, { y: r2(UP + 1.0) }); up('form_counter', 19.5, 10.7, 0); up('cotton_candy_cart', 16.5, 9.4, 90);
-up('now_serving_sign', 18.6, 10.95, 0, { y: r2(UP + 2.4) });
+up('popcorn_cart', 16.3, 9.75, 90); up('cotton_candy_cart', 19.75, 7.6, 270);
+up('now_serving_sign', 18.45, 10.12, 180, { y: r2(UP + 3.3) });
 /* the shop windows: a few things set out in front of the shopfronts, the way a mall spills into its halls */
-prop('sunglasses_spinner', 9.6, 6.2, 0); prop('rope_stanchion', 14.3, 9.8, 0); prop('brochure_rack', 15.75, 2.1, 270);
+prop('sunglasses_spinner', 14.25, 9.3, 0); prop('brochure_rack', 15.85, 2.6, 270);
 /* THE PEOPLE, more of them (owner-rules.md: more in big spaces; a race stands for itself, no new words) */
 who('florida man', 18.8, 7.6, 200, UP); who('skater', 11.0, 5.0, 270, 0); who('lifeguard', 18.6, 5.3, 250, 0); who('zombie', 1.8, 9.4, 120, 0);
 
@@ -276,6 +402,8 @@ const VIEW = { rows: [], props: 0 };
 console.log('THE VIEW OUT', JSON.stringify({ rows: VIEW.rows.length, parts: VIEW.rows.reduce((n, r) => n + (r.parts ? r.parts.length : 0), 0), props: VIEW.props }));
 
 /* ── the room's text ── */
+/* THE DOOR LANES are read in plan by the renderer (a door on Floor 1 emptied the same spot on every floor over it: the boxing ring was gone): this room's ways are walked below, floor by floor */
+props.forEach(q => { const c = CAT[q.key]; if (c && c.foot > 0 && !c.wall && !q.ceil && !q.noBlock) q.lane = false; });
 const SKY = vm.runInContext("JSON.stringify(DOOR_HQ.rooms." + CITY + ".shell.sky)", DATA);
 const rows = F.concat([{ k: 'arch', id: 'mall:in', x: 0, z: 0, y: 0, parts: P }, { k: 'arch', id: 'mall:roof', x: 0, z: 0, y: 0, parts: BOX.roofParts(true) }], VIEW.rows);
 if (inner.length) rows.push({ k: 'texbuilding', id: 'mall:doors', x: 0, z: 0, w: 2, d: 2, rot: 0, storeys: 1, skin: false, doorsOnly: true, leaf: 'leaf_glass', inner });

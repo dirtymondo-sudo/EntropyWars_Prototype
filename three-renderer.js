@@ -104003,7 +104003,9 @@ const ThreeRenderer = (function () {
             /* THE PROP PASS 5.2 (2026-09-21): a kickable is a BODY — it blocks nothing, the walker knocks it along (data.js hqPropKickable) */
             var kick = !onWall && !onCeil && !flip && !(p.y > 0.5) && (typeof hqPropKickable === 'function') && hqPropKickable(p.key, cat);
             /* THE DOOR LANE: nothing that blocks stands in a walk-in doorway's lane (a small piece is left out, a structural one blocks nothing) */
-            if (isBox && !onWall && !onCeil && !flip && !kick && !mount && !p.noBlock && cat.foot > 0 && !(level > 0) && !p.walkIn && (cat.block || !(p.y > 0.5 && p.y < 1))) {
+            /* `lane: false` on a row (2026-12-25, the city insides): the lanes are read in plan, so in a stacked room (the Superhero Tower, the Hospital, the Mall) a door on one floor
+               took the furniture off every other floor. Those rooms' tools check their own ways by floor and say so on the row. */
+            if (isBox && !onWall && !onCeil && !flip && !kick && !mount && !p.noBlock && cat.foot > 0 && !(level > 0) && !p.walkIn && p.lane !== false && (cat.block || !(p.y > 0.5 && p.y < 1))) {
                 var lane = null; try { lane = _hqPropInDoorLane(Hrec, p, cat, fs); } catch (eL) { lane = null; }
                 /* a link door's clear square too (a zone exit, a lift: THE CLEAR DOORWAY's squares, read from the room's door records) */
                 if (!lane && Hrec === _hq && _hq.doors && _hq.doors.length && !(typeof window !== 'undefined' && window.EW_HQ_NO_DOOR_LANE)) { try { lane = _hqInDoorSquare(+p.x || 0, +p.z || 0, null, (cat.rect ? Math.hypot(cat.rect.hw, cat.rect.hd) : (cat.foot || 0)) * (fs || 1) + HQ_DOOR_LANE.body); } catch (eD) { lane = null; } }
