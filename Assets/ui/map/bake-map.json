@@ -14,10 +14,10 @@
   "nx": 72,
   "nz": 48,
   "h0": -78.82,
-  "hs": 0.33,
-  "v": "5cc671396e",
-  "bytes": 1678,
-  "s": "1.0"
+  "hs": 0.49,
+  "v": "7fdb7242da",
+  "bytes": 1343,
+  "s": "0.8"
  },
  "site_prebuilt_camelot_kingdom": {
   "id": "site_prebuilt_camelot_kingdom",
@@ -604,10 +604,10 @@
   "nx": 156,
   "nz": 120,
   "h0": -0.09,
-  "hs": 0.52,
-  "v": "91e2a5aebc",
-  "bytes": 13050,
-  "s": "10.5"
+  "hs": 0.51,
+  "v": "938e0965ab",
+  "bytes": 12102,
+  "s": "8.5"
  },
  "site_ow_r10": {
   "id": "site_ow_r10",
@@ -625,9 +625,9 @@
   "nz": 180,
   "h0": -0.05,
   "hs": 0.25,
-  "v": "6713f5e509",
-  "bytes": 4203,
-  "s": "16.0"
+  "v": "dd6dffc590",
+  "bytes": 4223,
+  "s": "17.3"
  },
  "site_prebuilt_skinwalker_ow_trail": {
   "id": "site_prebuilt_skinwalker_ow_trail",
