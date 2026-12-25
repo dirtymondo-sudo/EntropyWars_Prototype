@@ -16869,6 +16869,27 @@ The whole Ley Line of the approved height plan stands now (the pilot's west half
 - Checked 12-24: every named place reached from the door (23 spots), find-softlocks.js 0 traps and 0 crevices, 3 doors clear, find-doors.js 0 closed, fights with the move squares showing in the ring, at the watch tower, on the Flat and under the West Mouth's gate;
   cloud WebGPU 47.9 FPS (46.0 before), pictures 149 -> 194 MB. NOT checked: his PC, an online guest's view.
 
+## THE MOON, THE PVP MAP (2026-12-25, mondo picked "Yes, build it" on the plan + mock-up)
+- Room `pvp_moon` (73 x 73 squares), map id `prebuilt_moon_13x13_delta`; it takes the site's old 9 x 9 / 11 x 11 out of 5v5. Story fights keep the whole planet. File `docs/areas/pvp/moon.js`, laid whole
+  (`node bake-pvp-map.js docs/areas/pvp/moon.js`); the Habitat, solar rows and flag are read out of the story room (`site_prebuilt_moon_plots`) on every bake.
+- **THE BOARD** is the letter plan at the file's top (`#` boulder, `C` container, `R` rover, `P` probe) + `HEIGHT(u, v)`, the ground as one round formula, so no edge is square: the big worn crater
+  whose two curved terraces come into the free corners (+1, +2), the fresh round crater in the middle with a lip (+1) open toward each team, two small craters one level down. 18 steps to the enemy, 7 to the
+  middle. Change a letter AND its half turn; HEIGHT is even under the half turn inside the board.
+- **ROUND IT**: past 34 m the ground falls off as a ball (`FLAT`, `BALL`), so the Moon's round edge stands against the black. Lander, film set and flag north, Dish west, Habitat south-east, Earth over the north-west rim.
+- **THE EARTH + THE BLACK** = the prop `ship_space` (three-renderer.js, the Spaceship map's), new keys: `world: 'THE EARTH'` (or MARS, SATURN, THE MOON) hangs that world in place of the sun, `at: [x, y, z]` m,
+  `size`, `far` (how far off the black stands, m), `glow` (its light), `turn` (which side faces us). A prop with no `face` stands turned half round: `face: 180` or the world hangs behind you.
+- **What bit.** `room.space` builds the whole solar system in a small room: left out. The story Moon's cliff sheet `zl_hz_Stone_12__moon_3` on the sunlit slopes is what makes the terraces read. `far` past
+  about 330 m is cut by the camera. Plan, pictures: `/mnt/project-files/pvp-moon/`.
+## HOLLOW EARTH, THE PVP MAP (2026-12-25, a STANDARD map of the PvP remake; mondo picked "Yes, build it like this" on the mock-up)
+- Room `pvp_hollow_earth` (57 x 57 squares, `oddField`), map id `prebuilt_hollow_earth_13x13_delta`, written by `node bake-pvp-map.js docs/areas/pvp/hollow_earth.js` (a `whole` map: laid by hand, not a cut).
+- **THE BOARD** is the letter plan at the file's top (`w` river, waded, `1` / `2` levels, `N` nest, `r` rock, `l` log, `b` skeleton): each team starts on a jungle terrace (+1) with a +2 shelf before it, the river
+  runs corner to corner between them, the middle zone is an old nest on an island (+1) with one dry way a side. 18 steps to the enemy, 7 to the middle. Change a letter AND its half turn.
+- **ROUND IT**: north-west the lake, the Inner Sun on its spire and the cliff ring with the Great Fall; south-east the river under the giant's ribs and past the skull; west the stone giant's foot; jungle all round.
+  The story room's own props and sheets (grass, leaves, hz_stone_06 / 08 / 13), no calm sheet.
+- **What bit.** A closed shell (`open: false`) is dark in a fight and cuts the sun, cliffs and trees: `open: true`. A prop's own footprint (`rect`) can cover the next square: the nest ring's logs are `rect: false, foot: 0.3`.
+  **Black boulders on the solid squares**: the board grows loose rock on `rocks_1..5`, and hz_stone_08 plays as `rocks_5`; `terrain.playsRock: 'rock_wall_1'` (new, any room; data.js hqFieldTerrainInfo, beside
+  `terrain.plays`) names what a solid square plays as. The drawn cliff does not change.
+- Plan + pictures: `/mnt/project-files/pvp-hollow-earth/`.
 ## GÖBEKLI TEPE, THE PVP MAP (2026-12-25, a STANDARD map of the PvP remake; mondo picked "Yes, build it" on the mock-up)
 - Room `pvp_gobekli` (61 x 61 squares), map id `prebuilt_gobekli_13x13_delta`; it takes the site's old 9 x 9 / 11 x 11 out of 5v5. The 10 / 12 (Clash, Gauntlet) are untouched.
 - `docs/areas/pvp/gobekli.js`, written by `node bake-pvp-map.js docs/areas/pvp/gobekli.js`; laid WHOLE (`whole(src)`), not cut: the story rings stand 28 m apart, so a raw 13 holds one ring. Sky, clock, vistas and zone sheets come
@@ -17435,6 +17456,38 @@ ROOMS"). Laid whole (`whole`), not cut: the story's main deck is a straight 34 x
   `<site>_13x13_delta`, not `custom_pvp_*`, and a probe must set `_msSelectedTeamSize = 5` or it is dealt the 4v4 board. (5) FIREFOX WEBGPU, look there too: a transparent thing in a room piece (the rain) needs
   `_ew_bunOut = true`, else the deck's and the sea's recordings are laid over it; a rope drawn as a line turned into a big dark shard when it ran past the camera, so with a plan the
   ropes are three-sided cords (the story ship still draws lines); lamps at 1.5 bleached the planks there, 0.45 reads right.
+
+## DISASTER CITY, THE PVP MAP (2026-12-25, mondo on the plan + mock-up: "Yes, build it like this")
+`pvp_disaster_city` (map id `custom_pvp_disaster_city`, a new card), `docs/areas/pvp/disaster_city.js`, baked with
+`node bake-pvp-map.js docs/areas/pvp/disaster_city.js`. Hero Plaza, STANDARD 13 x 13, corner starts, 18 steps zone to zone.
+It takes the place of The Strip + Downtown, which left PvP earlier (`pvpOut`; their ids stay for the story doors).
+- **The surroundings are the story city's own rows**, read out of `site_prebuilt_downtown_streets` round Hero Plaza at bake time
+  (arches, props, trees, lamps, paint) and set down on level ground, 63 x 63 squares: after the city changes there, rerun the tool.
+  Left out: rooms' insides, props inside houses, the collapsed house's rubble. Walk-in prop houses stand as their `_shut` copies and
+  open door holes get shop doors, so no house shows an empty inside.
+- **The board is laid new** in the plaza's own stone: star medallion, marble rings, two curved fountains with the hero statues,
+  hedge beds, lamp planters, a taxi and a cop car, food stands, two round terraces (+1) with a dais (+2), a colonnade
+  behind one corner, a balustrade with the city's flags behind the other. South half = the north half turned half way round.
+- **`cast: false` on an arch row** (three-renderer.js `_hqBuildArchRows`) = it throws no sun shadow. The towers over 16 m wear it here:
+  their shadows laid the whole board in the dark.
+- Roof parts lose `roof: true` here: a part marked so vanishes in battle and the houses stood open from above.
+- Paving swept along a curve needs its own `ud`, else the sheet is streaked.
+
+## STONEHENGE, THE PVP MAP (2026-12-25, mondo on the plan + mock-up: "Yes, build it like this")
+Map id `prebuilt_stonehenge_13x13_delta`, room `pvp_stonehenge`, file `docs/areas/pvp/stonehenge.js` (a WHOLE room, not a cut; bake with
+`node bake-pvp-map.js docs/areas/pvp/stonehenge.js`). STANDARD, 13 x 13, corners. It replaces the old 5v5 boards; the story Stonehenge is untouched.
+- **The board is the monument.** The file's BOARD letters are the plan (change a letter AND its half turn). Four tall trilithons round the 3 x 3 middle, the
+  sarsen ring outside them with open gates, two fallen sarsens, bluestones and station stones as low cover, a two-level grass mound in each free corner. 18 steps
+  zone to zone, 7 to the middle.
+- **The place is round:** a grass bank (35 m) and ditch (43.5 m) as circles in the slope cells, open on the solstice line, where both teams start. The Avenue,
+  the Heel Stone, five barrows, the Long Barrow and the Solstice Camp stand outside the board; trees only far out.
+- **No chalk on the bank** (mondo, of the first mock-up: "the ring of sand looks weird"). Only the solstice path and the worn middle are chalk.
+- **The chalk is the key `sand`**, dressed as `hz:Wall_03` for this room in ZONE_LOOKS leylines `byRoom`. A painted sheet whose KEY is a natural ground gets THE
+  SOFT GROUND EDGE; `marble_light` and other built keys keep the stair-step edge.
+- **Room fights, three fixes in three-renderer.js (every map):** no grass tufts on painted bare ground beside the board, the meadow past the board thins out in a
+  round line instead of a square, no loose rocks on squares the room closes (they floated at the stones' tops).
+- Checked in the cloud: fair board, no soft locks, computer against computer (they meet at the stones in round 2), Firefox WebGPU pictures, a two-browser online
+  match. Not checked: frame rate on mondo's PC, the minimap.
 
 ## THE FOOTBALL STADIUM, THE PVP MAP (2026-12-25; mondo on the first mock-up 1: "this is way too shot to be a football field. yes the playable map should be square but you can still make a long field")
 
