@@ -115340,14 +115340,14 @@ const ThreeRenderer = (function () {
             uv[i * 2] = x / tile; uv[i * 2 + 1] = y / tile; }
         g.setAttribute('color', new THREE.BufferAttribute(col, 4)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
         var own = function (rep) { var t = tex.clone(); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); t.needsUpdate = true; return t; };
-        var a = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: tex.image ? own(1) : null, vertexColors: true, side: THREE.DoubleSide, fog: true, transparent: true, depthWrite: false }));
-        var b = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: tex.image ? own(2) : null, vertexColors: true, side: THREE.DoubleSide, fog: true, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false }));
+        var a = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: tex.image ? own(1) : null, vertexColors: true, side: THREE.BackSide, fog: true, transparent: true, depthWrite: false }));
+        var b = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: tex.image ? own(2) : null, vertexColors: true, side: THREE.BackSide, fog: true, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false }));
         [a, b].forEach(function (m, i) { m.rotation.x = -Math.PI / 2; m.position.y = (info.sea.y - 0.1 - i * 0.6) * U; m.frustumCulled = false; m.castShadow = false; m.receiveShadow = false; m.renderOrder = i ? -8 : -9; m._ew_hqSea = true; m._ew_hqWater = true; m.name = 'hq:sea:under' + i; G.add(m); });
         a.onBeforeRender = function (rr, sc, cam) { var t = performance.now() * 0.001, e = cam.matrixWorld.elements, px = Math.round(e[12] / tile) * tile, pz = Math.round(e[14] / tile) * tile;
             a.position.x = b.position.x = px; a.position.z = b.position.z = pz;
             if (!a.material.map) { if (!tex.image) return; a.material.map = own(1); b.material.map = own(2); a.material.needsUpdate = b.material.needsUpdate = true; }   // the sheet landed after the room was built
             a.material.map.offset.set((t * 0.011) % 1, (t * 0.007) % 1); b.material.map.offset.set((-t * 0.017) % 1, (t * 0.013) % 1); };
-        sheet.visible = false;   // the top side is never seen here: the swimmer's cap is under it
+        sheet.visible = false;   // the top side is never seen here: the swimmer's cap is under it, and the two sheets show from below only (BackSide): a fight's camera that climbs over the surface looks straight down on the board
     }
     /* per frame: the camera's depth decides the look; the rays / the snow follow the camera; the bubbles rise */
     function _hqTickSea(dt, now) {
@@ -123909,7 +123909,7 @@ const ThreeRenderer = (function () {
         try {
             if (_cutOff() || (typeof window !== 'undefined' && window.EW_CUT_NO_WEAR) || !H || !H.opts || H.opts.edit) return false;
             var id = H.opts.room, room = (typeof DOOR_HQ !== 'undefined' && DOOR_HQ.rooms) ? DOOR_HQ.rooms[id] : null;
-            if (!room) return false;
+            if (!room || (room.battle && room.battle.cut === false)) return false;
             if (_hqEnclosed(room)) return true;
             if (typeof window !== 'undefined' && window.EW_CUT_WEAR_ONLY_COVERED) return false;   // (dev) a house of floors takes the deck's box cut, worn where it falls, as the city does
             if (!room.terrain || typeof hqTerrainInfo !== 'function' || typeof hqTerrainHeight !== 'function') return false;
@@ -124005,7 +124005,8 @@ const ThreeRenderer = (function () {
         var ch = o.children; for (var j = 0; j < ch.length; j++) _cutProgWalk(C, ch[j], skip);
     }
     /* the fight's room is covered (no open sky): asked when the room is hung round the board */
-    function _cutWanted(R) { try { return !!(R && R.room && _hqEnclosed(R.room)) && !_cutOff(); } catch (e) { return false; } }
+    /* (`room.battle.cut === false`, 2026-12-25, Agartha's PvP map: a cavern whose roof is 80 m up covers nobody; the cut took its city, its Spire and its balconies' own floors) */
+    function _cutWanted(R) { try { return !!(R && R.room && _hqEnclosed(R.room) && !(R.room.battle && R.room.battle.cut === false)) && !_cutOff(); } catch (e) { return false; } }
     /* THE CUT UNDER A DECK (2026-11-27, Disaster City's highway bridges; mondo: "anything that is covering the action"): a room under open sky
        is not cut, but a fight under a drawn deck (a road bridge, a roof crossing: a `bridge` row over a board square, 2 m or more over its ground)
        had the deck's top on screen and the fighters under it. There the cut is a BOX: the same height, only over the board and CUT_BOX_PAD squares
@@ -130810,18 +130811,23 @@ const ThreeRenderer = (function () {
        changed the picture at the hand-over. The sky shot still thins the air while the camera looks up (keep). */
     var _ewAirSunV = null;
     /* the far fog on a fight's painted silhouettes: the same air (was the fight's own fog) */
+    /* NO AIR IN A FIGHT EITHER (2026-12-25, Heaven's PvP map): a room whose sky says `vacuum` (Heaven, the worlds in space) walked clear and fought in the green haze */
+    function _ewAirFightVac() {
+        var id = _fieldGroundState && _fieldGroundState.bfogRoom, r = (id && typeof DOOR_HQ !== 'undefined' && DOOR_HQ.rooms) ? DOOR_HQ.rooms[id] : null;
+        return !!(r && r.shell && r.shell.sky && r.shell.sky.vacuum);
+    }
     function _ewAirPaintFight() {
         var f = (typeof scene !== 'undefined' && scene) ? scene.fog : null, upm = _fieldGroundState ? _fieldGroundState.s : (CONFIG.tileSize || BASE_TILE) / 1.75;
         if (_ewAirOff() || !f || !f.color) return { f: f, upm: upm, m: 1 };
         var on = _ewSceneFogOn();
-        return { f: { isFogExp2: true, color: f.color, density: _ewAirDen(upm, on, on ? _ewFogShape().m : 0) }, upm: upm, m: 1 };
+        return { f: { isFogExp2: true, color: f.color, density: _ewAirFightVac() ? 0 : _ewAirDen(upm, on, on ? _ewFogShape().m : 0) }, upm: upm, m: 1 };
     }
     function _ewAirFightHold() {
         if (_ewAirOff() || typeof scene === 'undefined' || !scene) return null;
         var st = _fieldGroundState, U = (st && st.s) ? st.s : (CONFIG.tileSize || BASE_TILE) / 1.75;
         var sun = null, dusk = 0, CK = (st && _hq) ? _hq.clock : null;
         if (CK && CK.sunCur && st.bfogM) { sun = (_ewAirSunV || (_ewAirSunV = new THREE.Vector3())).copy(CK.sunCur).transformDirection(st.bfogM); dusk = CK.duskCur || 0; }   // the room's sun in the fight's frame
-        return _ewAirHold(scene.fog, U, { sun: sun, dusk: dusk, keep: 1 - Math.max(0, Math.min(1, (_skyOpen && _skyOpen.live) ? _skyOpen.k : 0)) });
+        return _ewAirHold(scene.fog, U, { sun: sun, dusk: dusk, keep: _ewAirFightVac() ? 0 : 1 - Math.max(0, Math.min(1, (_skyOpen && _skyOpen.live) ? _skyOpen.k : 0)) });
     }
     /* the one writer: `f` = the scene's fog, U = that scene's units a metre; o = { wet, sun (a direction in that scene), dusk, keep } */
     function _ewAirHold(f, U, o) {
