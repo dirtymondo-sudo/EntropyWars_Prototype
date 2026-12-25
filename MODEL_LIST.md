@@ -25,7 +25,7 @@ Where each model STANDS (which map, room, spell) is MODEL_INDEX.md; this file is
 | MakeHuman parts, baked by Claude in Blender | yes (parts) | 20 |
 | mondo's own model | yes | 1 |
 | mondo's own model, texture by Meshy AI (Retexture on his UVs) | yes (mesh) | 2 |
-| Meshy AI | no | 1542 |
+| Meshy AI | no | 1546 |
 | Meshy AI, reworked by Claude | no | 46 |
 | Claude in Blender | no | 105 |
 | Claude in code (three.js, no file) | no | 116 |
@@ -4151,6 +4151,15 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | hollow_dead_tree | `Assets/world/nature/retrotreepack/GLB/dead_tree_rt_1.glb` | Asset pack | Retro Tree Pack · Pizza Doggy · Pizza Doggy licence, NOT CC0 (no AI use of the assets, no redistributing them as standalone files) |
 | hollow_tree | `Assets/world/nature/retrotreepack/GLB/tree_rt_2_1.glb` | Asset pack | Retro Tree Pack · Pizza Doggy · Pizza Doggy licence, NOT CC0 (no AI use of the assets, no redistributing them as standalone files) |
 | pine | `Assets/world/nature/retrotreepack/GLB/tree_rt_1.glb` | Asset pack | Retro Tree Pack · Pizza Doggy · Pizza Doggy licence, NOT CC0 (no AI use of the assets, no redistributing them as standalone files) |
+
+### Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology; Disaster City's freight train (the green box car = the red one recoloured) + open-air movie screen; mondo 2026-12-25; originals in project files dc-neighborhoods-polish/models/) — Meshy AI (4)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| freight_boxcar | `Assets/world/props/meshy/neighborhoods/freight_boxcar.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology; Disaster City's freight train (the green box car = the red one recoloured) + open-air movie screen; mondo 2026-12-25; originals in project files dc-neighborhoods-polish/models/) |
+| freight_boxcar_green | `Assets/world/props/meshy/neighborhoods/freight_boxcar_green.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology; Disaster City's freight train (the green box car = the red one recoloured) + open-air movie screen; mondo 2026-12-25; originals in project files dc-neighborhoods-polish/models/) |
+| freight_loco | `Assets/world/props/meshy/neighborhoods/freight_loco.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology; Disaster City's freight train (the green box car = the red one recoloured) + open-air movie screen; mondo 2026-12-25; originals in project files dc-neighborhoods-polish/models/) |
+| movie_screen | `Assets/world/props/meshy/neighborhoods/movie_screen.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology; Disaster City's freight train (the green box car = the red one recoloured) + open-air movie screen; mondo 2026-12-25; originals in project files dc-neighborhoods-polish/models/) |
 
 ### Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; HELL, THE REBUILD: the skull, the lava spout, the chain link; hell_chains = the link hung 119 times by docs/areas/afterlife/hell-chains.js; mondo 2026-12-24; originals in project files hell-rebuild/meshy/) — Meshy AI (4)
 

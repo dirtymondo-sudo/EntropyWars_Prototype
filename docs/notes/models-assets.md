@@ -3330,3 +3330,7 @@ Raw models, concepts, script: project files `olympus-pole-rebuild/meshy/`.
 ## THE JAZZ CLUB'S THREE INSTRUMENTS (2026-12-25)
 Meshy API (concept picture, then image-to-3d): `grand_piano` (11,315 triangles; keys at +Z, the lid opens to +X), `tenor_sax` (7,220, no stand), `double_bass` (7,874, strings to +Z). `Assets/world/props/meshy/jazz/`,
 KTX2 copies in Assets/opt. Raw models, concepts, script: project files `jazz-lounge/meshy/`. Placed by `docs/disaster-city/jazz-club.js`.
+
+## THE FREIGHT TRAIN + THE MOVIE SCREEN (2026-12-25, Disaster City's neighbourhoods)
+Meshy t2.5 (concept picture, then image-to-3d), about 81 credits: `freight_loco` (14 m), `freight_boxcar` (12.6 m), `freight_boxcar_green` (the red one's sheet recoloured), `movie_screen` (11 m wide, the picture
+faces +Z). `Assets/world/props/meshy/neighborhoods/`, KTX2 copies in Assets/opt. They stand on `rail_section` (span 7.05, rail top 0.42 m). Raw models, concepts, scripts: project files `dc-neighborhoods-polish/models/`.
