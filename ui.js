@@ -4161,8 +4161,8 @@
             return el;
         }
         /* THE LOG STAYS UNDER THE TOP HUD (playtest 2026-11-05 E1: the box grew up under the site name and the weather
-           pill, its top lines cut off behind them). The box keeps its bottom (the UI Maker's place for it) and gives up
-           height at the top: its top never rises past the match info (site name + weather) or the P1 / P2 bars where
+           pill, its top lines cut off behind them). The box hangs from its top since 2026-12-25 (top right, beside the minimap), so it
+           steps DOWN (a top margin): its top never rises past the match info (site name + weather) or the P1 / P2 bars where
            they sit over it, 6 px clear. Measured on screen, so the UI Maker's move / size / scale of any of them is in
            it; folded it is left alone. Rechecked when the log renders, when the window or the match info changes size. */
         let _clogFitRO = null, _clogFitMeta = null, _clogFitRaf = 0;
@@ -4175,14 +4175,13 @@
                 if (!_clogFitRO) { _clogFitRO = new ResizeObserver(_clogFitSoon); _clogFitRO.observe(el); window.addEventListener('resize', _clogFitSoon); }
                 if (meta && meta !== _clogFitMeta) { if (_clogFitMeta) _clogFitRO.unobserve(_clogFitMeta); _clogFitMeta = meta; _clogFitRO.observe(meta); }
             }
-            const set = (mh, mn) => {
-                if (el.style.getPropertyValue('max-height') !== mh) { if (mh) el.style.setProperty('max-height', mh, 'important'); else el.style.removeProperty('max-height'); }
-                if (!_clogIsFolded() && el.style.getPropertyValue('min-height') !== mn) { if (mn) el.style.setProperty('min-height', mn, 'important'); else el.style.removeProperty('min-height'); }
-            };
-            if (_clogIsFolded() || el.classList.contains('off') || !el.getClientRects().length) { set('', ''); return; }
+            const was = parseFloat(el.style.marginTop) || 0;
+            const set = (m) => { if (Math.abs(m - was) >= 1) el.style.marginTop = m ? m + 'px' : ''; };
+            if (_clogIsFolded() || el.classList.contains('off') || !el.getClientRects().length) { set(0); return; }
             const r = el.getBoundingClientRect();
             if (r.height < 4 || !el.offsetHeight) return;
             const k = r.height / el.offsetHeight || 1;   // a UI Maker scale on the box
+            const top0 = r.top - was * k;   // where the box stands unmoved
             let limit = -Infinity;
             const tops = document.querySelectorAll('.ew-matchmeta, .ew-scoreboard .ew-score-side, .ew-scoreboard .ew-score-plate');
             for (let i = 0; i < tops.length; i++) {
@@ -4192,12 +4191,9 @@
                 if (cs.visibility === 'hidden' || cs.display === 'none') continue;
                 const b = t.getBoundingClientRect();
                 if (b.width < 2 || b.height < 2) continue;
-                if (b.left < r.right && b.right > r.left && b.top < r.bottom - 40) limit = Math.max(limit, b.bottom + 6);
+                if (b.left < r.right && b.right > r.left && b.top < top0 + 40) limit = Math.max(limit, b.bottom + 6);
             }
-            if (!isFinite(limit)) { set('', ''); return; }
-            /* a max-height only ever takes height away, so it can stay on while the box is shorter than the room */
-            const cap = Math.max(40, Math.floor((r.bottom - limit) / k));
-            set(cap + 'px', cap < 90 ? cap + 'px' : '');
+            set(isFinite(limit) ? Math.max(0, Math.round((limit - top0) / k)) : 0);
         }
         function _clogFitSoon() { if (!_clogFitRaf) _clogFitRaf = requestAnimationFrame(_clogFit); }
         function _clogLineHtml(html, h, plain, fresh) {

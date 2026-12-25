@@ -3433,6 +3433,28 @@ the mock-ups in `/mnt/project-files/ui-redesign-20261224/`).
 - "Last used <date>" is hidden in this look (`.is-when`); warnings and "Not saved" still show.
 - The weather + zodiac pill beside the scoreboard wore the same box and lost it with the scoreboard.
 
+## THE FACE-OFF (2026-12-25, mondo picked "face-off on loose paper" with the ID cards of mock-up 4, "since we already have pixel art")
+Asked: the battle layout "when previewing a spell done on a unit"; the Fire Emblem Engage forecast "communicates the appropriate
+information". Mock-ups + source: project files `spell-preview-mockups-20261225/` (6 = the one built).
+- **When:** the target lists of an attack / spell / item / finisher / combo, the board aim, and a clicked unit's quick menu (hud.js
+  HorologeMenu `_foOn`). The command menu, the Abilities / Items lists and Move keep LOOSE PAPER's panel.
+- **What:** `FoCard` = an ID card a side (acting unit bottom left with its AP in the band, the target bottom right: blue = your side,
+  red = foe; pixel portrait, statuses on the photo, HP / MP "1120 to 830" with the lost part hatched). `FoMid` = the number (coral
+  hurt, green heal, else the row's word), "Also hits" faces for an area, the paper slip (name, type, MP, ENDS TURN, words that step
+  down in size and are never cut), red Back + green confirm, the target faces. Quick menu: the actions as two columns of rows, the
+  green button does the lit row; "Stats" swaps the target's card for the old stat card; the square's tabs stand over the card.
+- **Numbers:** `_foRead` reads the one forecast (ui.js getPendingDamagePreview; an empty square = battle.js forecastSpellPlan).
+  **Spells never crit** (battle.js `_spellCritRoll`): crit % is shown on basic attacks and on a spell with its own `critChance` only.
+- **Keys:** ← → ↑ ↓ the target, `[` `]` the ability before / after (quick menu: the square's tabs, ← → the other column), Enter, Esc.
+- **Camera:** battle.js `_menuFreeArea` frames in the stage between the cards, above the number. A target list opened by a click now
+  frames its first row (a potion's ally stood off screen).
+- **Minimap + combat log: top right**, side by side (styles-hud.css `.ew-mmap`, `.ew-clog`; the log's right = `--ew-mm-w`, set by
+  three-renderer.js `_mmUpdate`). Their old shipped UI Maker moves are gone. The log hangs from its top now (ui.js `_clogFit` pushes
+  it down with a margin); its title bar shows under the mouse or when folded.
+- Turn clock: docks on the left card's top. Off: `window.EW_NO_FACEOFF = true`, or UI Maker > Battle panel > Look. Viewer-local.
+- `bake-busts.js`: every unit photographed from its 3D model, both ways round (`Assets/characters/busts/<race>_<gender>_<r|l>.webp`),
+  asked for by mondo for later; no screen reads them yet.
+
 ## LOOSE PAPER (2026-12-24, mondo picked blend B of six mock-ups; "keep the type badges", "keep the turn clock the way it was")
 One look for the battle HUD, Select Your Team, the party builder (+ Saved teams + its small windows) and the map select. Words
 stand bare on a soft dark shade; the ONE thing you are on is paper (cream slip, clipped photo, sheet), the go button is a
