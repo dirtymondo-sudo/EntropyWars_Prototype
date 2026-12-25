@@ -65,8 +65,9 @@ function whole(src) {
     /* the snow fort: two courses of cut ice blocks on a bow round the team's corner, snow on top */
     pair((s, t) => look('fort' + t, s * 4.35, s * -4.4, 0, a => { const R = 2.62 * C, dir = g => [Math.cos(g * Math.PI / 180), Math.sin(g * Math.PI / 180)];
         for (let c = 0; c < 2; c++) for (let i = 0; i < 12; i++) { const g = 188 - i * 8.9 - (c % 2) * 4.4, [x, z] = dir(g); a.box(x * R, c * 0.84, z * R, 1.2, 0.8, 1.36, 'calm_ice', [0x9cdcff, 0x7cc8f6, 0xb8e8ff][(i * 2 + c) % 3], { ry: -g, glow: 0.5, gain: 1.5 }); }
-        const line = []; for (let g = 192; g >= 82; g -= 5) { const [x, z] = dir(g); line.push([r2(x * R), r2(z * R), r2(x), r2(z)]); }
+        const line = []; for (let g = 189; g >= 87; g -= 5.1) { const [x, z] = dir(g); line.push([r2(x * R), r2(z * R), r2(x), r2(z)]); }
         a.S.push({ s: 'sweep', path: line, prof: [[-0.78, 1.6], [-0.62, 1.86], [-0.15, 2.02], [0.35, 1.94], [0.74, 1.7], [0.8, 1.56]], jag: 0.07, uv: 3.5, ds: true, ...SNOW }, { s: 'sweep', path: line, prof: [[-1.25, 0], [-0.75, 0.3], [-0.6, 0.34]], jag: 0.06, uv: 3.5, ds: true, ...SNOW }, { s: 'sweep', path: line, prof: [[0.6, 0.34], [0.8, 0.3], [1.3, 0]], jag: 0.06, uv: 3.5, ds: true, ...SNOW });
+        for (const g of [190.5, 83.5]) { const [x, z] = dir(g); a.dome(x * R, 0, z * R, 1.2, 1.15, SNOW.key, SNOW.tint, { seg: 14, glow: SNOW.glow, gain: SNOW.gain }); const [X, Z] = dir(g < 90 ? 86.5 : 188); a.dome(X * R, 1.5, Z * R, 0.86, 0.55, SNOW.key, SNOW.tint, { seg: 12, glow: SNOW.glow, gain: SNOW.gain }); }   // both ends run out in a heap
         for (let i = 0; i < 6; i++) { const [x, z] = dir(182 - i * 18); a.dome(x * R, 1.8, z * R, 0.52, 0.5, SNOW.key, SNOW.tint, { seg: 10, glow: SNOW.glow, gain: SNOW.gain }); } }, t));
     pair((s, t) => { const [u, v] = sq(3, 5); P('xmas_tree', s * u, s * v, { h: 5.6, face: t + 20 }); [[0.33, 0.3], [-0.34, 0.28], [0.3, -0.34]].forEach(([a, b], i) => P(['xmas_gift', 'xmas_gift_2', 'xmas_gift_3'][i], s * (u + a), s * (v + b), { h: 0.55, face: t + i * 50, noBlock: true })); });
     pair((s, t) => { P('sleigh', s * -1.5, s * -4, { face: t + 98, span: 5.6 }); P('meshy_burlap_sack', s * -2.05, s * -3.95, { h: 1.1, y: 1.0, face: t, floor: true, noBlock: true }); });
@@ -109,7 +110,7 @@ function whole(src) {
     const shell = Object.assign(JSON.parse(JSON.stringify(src.shell)), { w: W * C, d: D * C, openLight: 1.7, plate: { x: 0, z: -HZ, y: 5 }, lights: [] }); delete shell.suns;   // the story room's sun lies in the North Hole
     const edges = JSON.parse(JSON.stringify(T.edges)); delete edges.ways; edges.n = { kind: 'snow', bare: true };
     return { label: 'THE NORTH POLE', sub: 'THE PVP BOARD · THE VILLAGE SQUARE', kind: 'box', noWalkers: true, of: { room: from, x: -22.75, z: -22.75 }, typology: 'grid', shell,
-        terrain: { res: 1.75, floor: T.floor, cliff: 'calm_glacier', path: T.path, noise: { amp: 0, scale: 8 }, backdrop: false, edges,
+        terrain: { res: 1.75, floor: T.floor, plays: 'marble_light', cliff: 'calm_glacier', path: T.path, noise: { amp: 0, scale: 8 }, backdrop: false, edges,
             slope: { cells: { res: C, x0: -HX, z0: -HZ, nx: W, nz: D, sheer: [[-HX, -HZ, r2(-HX + 0.1), r2(-HZ + 0.1)]], d: b64(slope) } },
             fieldOut: { nx: W, nz: D, x0: -HX, z0: -HZ, C, d: b64(shut), top: b64(tall) },
             keepClear: { res: C, x0: -HX, z0: -HZ, nx: W, nz: D, d: b64(clear) },
