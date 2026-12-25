@@ -16969,6 +16969,16 @@ Behind player 1's board the horned skull stands in its lake; behind player 2's, 
 - A curved wall over a drawn slope needs 0.85 m of clearance (and 1.7 m at its ends), or black spikes of the ground poke through its foot.
 - A `fall` of lava alone is nearly clear in WebGPU: `pour()` lays a solid glowing curve under it. The zone's floor stains stay off the lava because the paint is 0 there.
 
+## MARS, THE PVP MAP (2026-12-25, a STANDARD map of the PvP remake; mondo picked "Yes, put it live" on the plan + mock-up)
+- Room `pvp_mars` (73 x 73 squares), map id `prebuilt_mars_13x13_delta`, file `docs/areas/pvp/mars.js` (laid whole, `node bake-pvp-map.js docs/areas/pvp/mars.js`). It takes Mars' old 5v5 board's place; story fights keep the whole planet.
+- **THE BOARD** is the letter plan at the file's top (change a letter AND its half turn): flat red dust below the Face, a three-level mesa in each empty corner, two low rises, red boulders, a dead rover a team. 18 steps to the enemy, 7 to the middle.
+- **THE LAND IS ONE HEIGHT SHEET** (`land(x, z)` -> `terrain.hmap`, 0.875 m): the Face (56 x 72 m, brow high and away, so it looks down at the board), the Pyramid's seven tiers, the canyon, craters, table rocks, and
+  the ground curving down on every side as the ball does (steep past 106 m, so the horizon is the planet's edge). The mesas are the board's levels blurred and cut again, so no outline is square and every square's middle still sits on its level.
+- **What bit.** `terrain.slope` with a flat `pts` is there only to switch THE BANKS WEAR THE WALL on: without it a steep face of an hmap wears the ground's sheet and the ledges do not read. The story's teal ABYSS look at
+  night turns red dust to mud on a board: the map has its own `shell.look`, `mood.ambient` 1 and `openLight` 2.35. In a probe `fogOfWar = false` does not lift the dark: set `window.EW_NO_BOARD_FOG = true` too.
+- Sheets: `mars` ground, `mars_2` cliffs, `moon_2` in the craters. Props are Mars' own; the Rover Bay is read out of `site_prebuilt_moon_plots` on every bake.
+- `find-softlocks.js pvp_mars` lists the planet's rim (nobody walks there), nothing on the board. Pictures, plan, probes, the old select picture: `/mnt/project-files/pvp-mars/`.
+
 ## HEAVEN, THE PVP MAP (2026-12-25, a LANE map; mondo picked "Yes, put it in" on the plan + mock-up)
 - Room `pvp_heaven`, map id `prebuilt_heaven_13x13_delta`, file `docs/areas/pvp/heaven.js` (laid whole, `node bake-pvp-map.js docs/areas/pvp/heaven.js`). It takes Heaven's old 5v5 board's place.
 - THE PLACE: the round court at the top of the stair, in the open sky. North the Gate with its towers and wall, the City and the Tower of Room 777 behind it; south the great stair; the Sun's Dial on its own lawn.
@@ -17613,6 +17623,51 @@ Avengers, the "345" buoys, the lighthouse) but stands them on its own sandbar, b
 - An open sea past the room: `terrain.outer: { keep: 1, lift: -7 }`, or the outer ground climbs back to 0 and rings the horizon with sand.
 - NO STREWN ROCKS on a PvP map with its own room (`room.of`; `rebuildTerrainDecorations`): the board's random boulders lay on the wrecks and in the sea.
 - THE LIGHT: `shell.openLight` 1.22 and the story look's tint down to 0.12; at the story's values the sand read grey-green from a fight's height.
+
+## THE SEWERS, THE PVP MAP (2026-12-25, mondo on the plan + mock-up: "Yes, build it")
+
+A new 5v5 map with its own card (`custom_pvp_sewers`, room `pvp_sewers`): THE ROUND CISTERN, 11 x 11, starts in opposite corners. File
+`docs/areas/pvp/sewers.js`, a WHOLE room (not a cut); the story room `site_prebuilt_downtown_underworld` is only read. Bake with
+`node bake-pvp-map.js docs/areas/pvp/sewers.js` (it judges the board; a row with no half turn is refused in the file itself).
+- THE BOARD: a dry round island in the middle, a ring of shallow water round it, one stone causeway to each start. In the two free corners a great pipe
+  pours into the ring between two ledges (+1). Cover: 6 columns, 2 broken ones, 2 fatbergs, 2 valve pipes, all round. 14 steps to the enemy, 5 to the middle.
+- THE PLACE is round, not the board's square: floor courses laid in rings, a moat, a brick drum with pilasters, a dome with an open eye, 8 more pipes in the wall.
+  The squares decide the rules, the rings only the picture; the inner courses stop at the pipes' channels so every water square is seen as water.
+- THE CUT: a room with no open sky is cut 2 m over the fighters' feet in a fight, which sliced the columns and the pipes. `shell.cutAt` 6.5 lifts it over them.
+- THE LIGHT is set for WebGPU (his browser): `GAIN` / `GLOW` per sheet and the lamps' 0.75. Numbers that look right in the cloud's classic WebGL burn the
+  island white there. Judge it with `EW_PROBE_GL=firefox` and fog of war off.
+- THE LAYERS of the floor are 0.025 m apart (dry squares, courses, lips), or they flicker.
+- `find-softlocks.js` lists one TRAP: the moat outside the board. Nobody walks this room, and no fighter can step off the board.
+
+## PIRATES' COVE, THE PVP MAP (2026-12-25, mondo on the plan + mock-up: "Yes, build it like this")
+
+A new 5v5 map with its own card (`custom_pvp_pirates_cove`, room `pvp_pirates_cove`), STANDARD 13 x 13, corner starts: THE PLANK TOWN over the lagoon.
+File `docs/areas/pvp/pirates_cove.js`, built by `node bake-pvp-map.js docs/areas/pvp/pirates_cove.js` (maps-terrain-battle.md "THE PVP MAPS' OWN
+ROOMS"). Laid whole, not cut: the story cove's Plank Town is too thin for a fair board, so only its materials and pieces are used.
+- THE BOARD: a wharf in each start corner (level 0), a round deck in the middle (+1, r 2.6) with two steps up, a hut deck in each of the other corners
+  (+1), crooked walks between them. 18 steps to the enemy, 7 to the middle. Cover: barrel stacks, crates, a mast, a cannon a side.
+- THE WATER is the wall: deep water (`deep_water`, land units start to drown), two shoals a side that can be waded. A deep square with deck all round it
+  is a trap (find-softlocks.js found two): make it shallow (`SHOALS`).
+- THE DECKS are planks laid ONE BY ONE along each round deck and walk (LIT boxes, `urban:WoodFlooring1a`), so the edge is ragged and nothing is square;
+  the ground under them is lettered `wood_planks`, so fire spreads on them and water puts it out (the game's old wood rule).
+- An `arch` part's `ry` is in plus degrees: a box's long side x points to (cos ry, sin ry), the other way round from three's own sign.
+- ROUND IT: the broken galleon (stern on the north beach, bow in the west lagoon), stilt huts, cliffs all round with a mouth to the sea.
+- Checked in the cloud: fair, Firefox WebGPU from both sides, computer against computer for three rounds (it uses the walks and fights at the middle);
+  online, two browsers: a 5v5 friendly room starts with both seats on the 13 x 13 board, played into round 3.
+## KATANA ISLAND, THE PVP MAP (2026-12-25, a NEW map; mondo picked "Yes, build it like this" on the plan + mock-up)
+
+Room `pvp_katana_island`, map `custom_pvp_katana_island`, its own card, STANDARD 13 x 13 corners. File `docs/areas/pvp/katana_island.js`, laid whole (`whole`), built by
+`node bake-pvp-map.js docs/areas/pvp/katana_island.js`. The story's Castle Garden is one plot, too small for a board, so the garden is laid again; the keep, pavilion, pagoda, palace, gate and tea house
+are read out of `site_prebuilt_bermuda_katana` on every bake (`story()`: the outside only, roofs kept in a fight, the door shut).
+- **THE BOARD** = `BOARD` (a change = a letter AND its half turn): a raked gravel court in the middle, a wading stream each side of it with a red bridge and a stone slab (dry), a rock terrace two levels up in
+  each empty corner, boulders / stone lanterns / clipped azaleas as cover. 18 steps to the enemy, 7 to the middle, 18 solid squares.
+- **NOT SQUARE**: the streams are free curves (`round: true`, terrain `res` 0.875), a terrace's steps wear a bank of boulders (THE ROCK BANKS), and the ground past the south-east corner is a round hill (`hill`,
+  its own four corner heights a square) and not a stepped block.
+- **What bit.** (1) `terrain.cliff` on a `rocks_1..5` sheet, or on `calm_rock` (its rule is `rocks_5`): the board's own deco strews dark little boulders on TOP of every solid square; `rock_wall_1` draws the same
+  rock without them. (2) `slope.cells.low` says "a model draws this floor": the ground is drawn sunken. Left out here. (3) A prop with `floor: true` ignores its `y`; `y` + `sunk: true` sets it at a height.
+- **Checked** in the cloud: the fairness tool, computer against computer (WebGL), a two-browser online 5v5 (same board, both took turns), Firefox WebGPU pictures from both sides, no soft lock on the ground
+  (the finder's one trap is the open sea). NOT checked: his PC's frame rate, the minimap.
+- Plan, mock-up, map picture: `/mnt/project-files/pvp-katana/`.
 
 ## THE FAIRY FOREST, THE PVP MAP (2026-12-25, 13 x 13 corners)
 
