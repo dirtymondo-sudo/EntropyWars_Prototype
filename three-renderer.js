@@ -99896,7 +99896,7 @@ const ThreeRenderer = (function () {
            Singularity; with no course the Sun, as the old viewport had it. Self-lit, no fog, nothing moves but a world's slow turn. The world is
            rebuilt only when the course changes. The prop stands at the window, -z = out. */
         ship_space: function (U, p) {   // (`open`: the black, the stars and the sun all round, no half ball: a ship seen from every side, THE SPACESHIP'S PVP MAP)
-            var g = new THREE.Group(), R = 62, i, open = !!(p && p.open);
+            var g = new THREE.Group(), R = 62, i, open = !!(p && p.open), dark = !!(p && p.dark);
             var shell = new THREE.Mesh(new THREE.SphereGeometry(R * U, 32, 16, 0, Math.PI), new THREE.MeshBasicMaterial({ color: 0x010208, side: THREE.DoubleSide, fog: false })); shell.rotation.y = Math.PI; if (!open) g.add(shell);   // (its phi 0..180 half is +z: turned to look out over the bow)
             var rng = _mulberry32(0x57a2), pos = [], col = [], pal = [[1, 1, 1], [0.78, 0.86, 1], [1, 0.9, 0.74]];
             for (i = 0; i < 1100; i++) { var a = Math.PI * rng(), y = rng() * 0.96, c = Math.sqrt(1 - y * y), k = 0.35 + 0.65 * Math.pow(rng(), 2), p = pal[i % 3];
@@ -99909,7 +99909,8 @@ const ThreeRenderer = (function () {
                 fp.push(Math.cos(fa) * fr * 196 * U, fy * 196 * U, Math.sin(fa) * fr * 196 * U); fc.push(fq[0] * fk, fq[1] * fk, fq[2] * fk); }
             var fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.Float32BufferAttribute(fp, 3)); fg.setAttribute('color', new THREE.Float32BufferAttribute(fc, 3));
             var fs = new THREE.Points(fg, new THREE.PointsMaterial({ size: 0.8 * U, sizeAttenuation: true, vertexColors: true, fog: false }));
-            far._ew_occSkip = fs._ew_occSkip = true; far.castShadow = far.receiveShadow = false; g.add(far); g.add(fs);
+            far._ew_occSkip = fs._ew_occSkip = true; far.castShadow = far.receiveShadow = false; g.add(far); if (dark) return g;   // (`dark`: the black alone, no stars and no sun: a hall standing in the dark, THE LODGE'S PVP MAP)
+            g.add(fs);
             var world = null, ball = null, shown = null;
             var orb = function (r, map, color, amb) {   // a lit ball: the day side is written on its vertices, so it needs no lamp
                 var geo = new THREE.SphereGeometry(r * U, 48, 32), n = geo.attributes.normal, cc = [], sun = new THREE.Vector3(0.72, 0.42, 0.55).normalize();
