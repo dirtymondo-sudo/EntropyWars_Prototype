@@ -16810,6 +16810,20 @@ The same room id, `site_prebuilt_hell_plots`; no floor, flight, bridge or way ou
 - **THE HORIZON**: data.js `HQ_VISTAS.weenies` `babel_tower_far` at world plot 33, 30.5, within 1,500 m, `hubs: ['desert', 'ley']` (new word: only these zones see it). It stands at the end of the Ley Line.
 - Residents, finds, doors and links as before; the old square tower, its ziggurat stairs and the old houses' places are gone from T.js.
 
+## AGARTHA, THE PVP MAP (2026-12-25, a STANDARD map; mondo picked "Yes, put it live" on the plan + the pictures)
+- Room `pvp_agartha` (54 x 54 squares), map id `prebuilt_agartha_13x13_delta`; it takes the site's old 9 x 9 / 11 x 11 out of 5v5. The 10 / 12 (Clash, Gauntlet) are untouched.
+- Not a cut: the story city has no level ground of 13 x 13 by its lake. The same tool draws the city, the lake and the cavern again round A ROUND PLAZA IN THE LAKE (radius 10.2 squares, the board inside it). In this order:
+  `node docs/areas/cavern/agartha/pvp-plan.js` (the squares; the board = its letter plan, change a letter AND its half turn), `python3 bake-agartha-city.py <out> --plan pvp-plan` (-> `agartha_pvp_cave.glb` 93 K triangles, 2 draws,
+  `agartha_pvp_city.glb` 148 K, 10 draws, + `pvp-city.json`), `node bake-pvp-map.js docs/areas/pvp/agartha.js` (the room). Without `--plan` the tool writes the story city byte for byte as before.
+- **THE BOARD**: a round mosaic with the middle zone on its star, two balconies (+1, +2) in the free corners that run on into a raised walk along the plaza's rim, six crystals, mushroom gardens, four columns round the star, two pools.
+  Everything on a square is round, inside its square. 18 steps to the enemy, 7 to the middle.
+- **THE STONE**: the city's own Horror sheets (`plaza` = Horror_Floor_12 at a paler tint than the streets' `slab`). No calm sheet.
+- **THE SPIRE** stands WEST of the board, 58 m off. Not north-west: that is the line of player 2's camera (yaw 225), zoomed out it filled the whole picture.
+- **`battle: { cut: false }`** (new, three-renderer.js `_cutWanted` + `_cutWearRoom`): a room with no open sky is cut 2 m over the highest feet in a fight (THE CUT); here the roof is 80 m up and the cut took the Spire, the city
+  and the balconies' own floors. Any PvP room in a tall cavern or hall can set it.
+- Checked in the cloud 12-25: fair board, computer against computer for 19 rounds (fights in the middle and on the balconies, no page errors), pictures from both seats. NOT checked: his PC's frame rate, a two-browser online match on this map.
+  Plan, pictures, probe: `/mnt/project-files/pvp-agartha/`.
+
 ## AGARTHA, THE CRYSTAL CITY (2026-12-24, the Cavern / Agartha / tunnels rebuild, part 1; mondo picked "Yes, build all of it")
 The 11-20 labyrinth is gone: `site_prebuilt_hollow_earth_ug_agartha` (same id, same box, same three doors) is ONE open cavern with a city that steps down to a lake round a 53 m crystal Spire, seen from every way in.
 - **THE FILES**: `docs/areas/cavern/agartha/plan.js` = the square plan (levels, stairs, buildings; it checks itself: every square reached, every flight ends at its floor). `python3 bake-agartha-city.py <out dir>` draws
@@ -16840,6 +16854,29 @@ The whole Ley Line of the approved height plan stands now (the pilot's west half
 - **WALKERS (three-renderer.js):** a person's path search refuses a stop on another piece of the nav grid at once (`_hqNavPieces`) and keeps its lists between searches: it cost 30-57 ms a time in this room (cloud). Every room gets it.
 - Checked 12-24: every named place reached from the door (23 spots), find-softlocks.js 0 traps and 0 crevices, 3 doors clear, find-doors.js 0 closed, fights with the move squares showing in the ring, at the watch tower, on the Flat and under the West Mouth's gate;
   cloud WebGPU 47.9 FPS (46.0 before), pictures 149 -> 194 MB. NOT checked: his PC, an online guest's view.
+
+## GIZA, THE PVP MAP (2026-12-25, STANDARD 13 x 13, corner starts; mondo picked "Yes, build it like this" on the mock-up)
+- Room `pvp_giza` (72 x 72 squares), map id `prebuilt_giza_13x13_delta`; it takes the site's old 9 x 9 / 11 x 11 out of 5v5. `docs/areas/pvp/giza.js`, laid whole
+  (`whole`), written by `node bake-pvp-map.js docs/areas/pvp/giza.js`. The story room `site_prebuilt_area51_ow_giza` is only read (its pyramids' rows, look, sky, vistas).
+- **THE BOARD** is the letter plan at the file's top: the round sun court (middle, flat), four obelisks (`O`), columns, two pharaohs, fallen columns, casing blocks, two stepped terraces of casing
+  stone (`1` / `2`), two dig trenches one level down (`v`). 18 steps to the enemy, 7 to the middle. Change a letter AND its half turn.
+- **ROUND IT**: the Sphinx west of the board looking over the court, the Great Pyramid north-west, Khafre behind the Sphinx, Menkaure + the queens south-west, a granite hall north, the processional way
+  east, the oasis south-east, the dig camp south-west.
+- **THE STONE**: `calm_sandstone` + the desert's sand on the ground. In the desert zone a painted `bricks_1` turns into the grey `calm_flagstone` and `dirt_2` goes near black: do not paint them. An `arch`
+  part keyed `bricks_1` is the pyramids' own block sheet.
+- **What bit.** Parts marked `roof` vanish in a fight: the flag is taken off the copied pyramids or they lose their capstones. `terrain.edges.world` true, and `AT` moved west, or the horizon is green forest.
+  The trenches are the height sheet (`slope.cells`) with limestone-lined walls; `find-softlocks.js` lists them as two traps by the STORY walker's rule; a battle unit climbs out (checked in a match).
+  Plan + pictures: `/mnt/project-files/pvp-giza/`.
+
+## BOHEMIAN GROVE, THE PVP MAP (2026-12-25, a STANDARD map of the PvP remake; mondo picked "Yes, build it" on the mock-up)
+- Room `pvp_bohemian_grove` (49 x 49 squares, `terrain.oddField`), map id `prebuilt_bohemian_grove_13x13_delta`; it takes the site's old 9 x 9 / 11 x 11 out of 5v5. The 12 (Clash, Gauntlet) is untouched.
+- `docs/areas/pvp/bohemian_grove.js`, written by `node bake-pvp-map.js docs/areas/pvp/bohemian_grove.js`; laid whole (`whole()`), like Tenochtitlan. At every bake it copies the places of the reworked Ritual Ground
+  (`site_prebuilt_fairy_forest_ow_ritual`) out of data.js: the Owl's shrine, the Stage, the Stones, the Tents, the Barrow, the Dead Tree, the Camp House. A change there arrives here with the next bake.
+- **THE BOARD** is the letter plan at the file's top: the ritual ring in the middle, two great fires, two rocky mounds (levels 1 and 2), sarsens, hooded statues, stumps, fallen redwoods. 18 steps to the enemy, 7 to the
+  middle. Change a letter AND its half turn. **ROUND IT**: the Owl on a round islet in the north-west lake, straight behind the middle; tents west, Stones north, house east, Barrow south, the Stage's pond south-east.
+- **What bit.** Mounds drawn as drums of stone or turf look like cakes: they are round `plateau` rows with a sloped edge, real ground (a `slope.cells` height sheet switches `plateau` rows off). A pool 0.35 m deep at
+  most, or its bed drops a level and the whole board reads as level 1. A prop's cover footprint goes with `foot: 0`; `noBlock` alone leaves it. Trees keep out of the lake by round `space` rows.
+  In a cloud picture probe the canvas is as tall as its host `.map-center`: size THAT to 1600 x 900 too, or the picture comes out stretched. Plan + pictures: `/mnt/project-files/pvp-bohemian-grove/`.
 
 ## THE NORTH POLE, THE PVP MAP (2026-12-25, mondo picked "Yes, put it live" on the mock-up)
 - Room `pvp_north_pole` (58 x 58 squares), map id `prebuilt_northpole_13x13_delta`; it takes the site's old 9 x 9 / 11 x 11 out of 5v5. Written by `node bake-pvp-map.js docs/areas/pvp/north_pole.js`, laid
