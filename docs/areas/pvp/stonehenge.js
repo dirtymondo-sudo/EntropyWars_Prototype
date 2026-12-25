@@ -96,9 +96,7 @@ function whole(src) {
     /* ── THE GROUND'S SHEETS: turf, chalk (the zone's own pale one), trodden earth ── */
     const PAL = ['sand', 'dirt_2'], M = 2 * N, paint = new Uint8Array(M * M), wob = (x, z) => Math.sin(x * 0.31 + z * 0.17) * 0.55 + Math.sin(z * 0.43 - x * 0.23) * 0.45;
     for (let j = 0; j < M; j++) for (let i = 0; i < M; i++) {
-        const x = -HALF + (i + 0.5) * Q / 2, z = -HALF + (j + 0.5) * Q / 2, d = Math.hypot(x, z), a = (Math.atan2(z, x) * 180 / Math.PI + 360) % 360, w = Math.abs(W(x, z)), k = wob(x, z), m = Math.min(Math.hypot(x - MOUND, z - MOUND), Math.hypot(x + MOUND, z + MOUND)); let c = 0;
-        if (Math.abs(d - BANK - k * 0.7) < 1.75 + 0.5 * Math.sin(a * 0.19 + k * 2) && w > 11) c = 1;                                                      // the bank's chalk crest
-        if (Math.abs(d - 28.2) < 1.1 && Math.abs(((a + 3.2) % (360 / 56)) - 3.2) < 1.3 && w > 9 && m > 12) c = 1;   // the 56 Aubrey holes
+        const x = -HALF + (i + 0.5) * Q / 2, z = -HALF + (j + 0.5) * Q / 2, d = Math.hypot(x, z), w = Math.abs(W(x, z)), k = wob(x, z); let c = 0;   // the bank and the ditch stay grass (mondo 12-25: "the ring of sand looks weird")
         if (w < 3.4 + k * 0.6 && d > 9) c = 1;                                                                   // the solstice line: the Avenue and the chalk path
         if (d < 8.6 + k) c = 1; else if (Math.abs(d - 13.6 - k) < 1.6 && c === 0) c = 2;                       // the worn floor inside the stones
         if (Math.hypot(x - 56, z - 34) < 7.5 + k || (x > -49 && x < -41 && Math.abs(z + 34) < 5)) c = 2;
