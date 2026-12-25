@@ -17010,6 +17010,7 @@ The Cavern's box walls are gone: the rock, floors, cliffs and roof are ONE drawn
 - **THE SEA FROM BELOW** (`_hqSeaRoof`, three-renderer.js; `sea.field: true` on a drowned room): two sliding copies of the water picture overhead that follow the camera by whole tiles and fade out at 90 to 170 m. No light beams (mondo). `sky.light` = a room's own hemisphere light; `rig` = its sun, in a fight too.
 - **Checked:** soft locks 0, collision ~98 % agreement, a fight on the Long Road and back, every way of both rooms, WebGPU pictures. Graphics memory (cloud, WebGPU): Atlantis 0.22 -> 0.31 GB, Sea Floor 0.22 -> 0.26 GB. Frame rate not measured on mondo's PC.
 
+<<<<<<< HEAD
 ## THE DESERT, THE PLACEMENT PASS (2026-12-25, area 24 of the story area brief, section 7; mondo: "polish with the specific placement of stuff")
 Circus, Western Town, Area 51 and Giza: about 110 pieces moved, nothing taken away, no new model, no square, level, door or road changed. Each district file has its own rows; the gate rows are in `bake-desert.js` STAND.
 - **HUNG ONCE (`bake-desert.js`, after the `ground` stage):** a catalogue wall piece (`cat.wall` + `cat.mount`) hangs at `cat.mount + y`, so a row that also gave its height as `y` hung TWICE as high (clocks and extinguishers at the ceiling, 32 pieces). The tool now turns such a row's `y` (1 or more) into its own `mount`. In a new row write `mount: <height from the floor>`, never `y`.
@@ -17020,6 +17021,23 @@ Circus, Western Town, Area 51 and Giza: about 110 pieces moved, nothing taken aw
 - **`bake-desert-insides.js` STOPS** with "its door yard asks for ward" since Area 51's yard door and storm drain are closed by data.js's list of closed doors (it was so before this pass). Nothing inside changed here, so it was not run; the next thread that edits an inside fixes the tool's door check first.
 - **LEFT AS THEY ARE, asked of mondo:** the circus gate arch stands where no road leaves; Giza's east gate is 3.5 m wide beside the Great Pyramid.
 
+=======
+## MOUNT OLYMPUS + THE NORTH POLE, REBUILT (2026-12-25, area 18 of the story area brief; mondo tapped "Build all of it")
+Plan, pictures, measurements, raw models: project files `olympus-pole-rebuild/`.
+- **How it is laid:** `node bake-mountains.js` as before. Two room designs run LAST, over the finished rooms, in each room's own squares: `docs/areas/mountains/districts/O-room.js` (the crown of the ski mountain, room
+  `…_ow_lodge`) and `N-room.js` (the village's surroundings, room `…_northpole_plots`). Shared pieces: `docs/areas/mountains/kit.js` (`sheet`: set / flat / stair / solid / water / put / look; `clouds`). O.js and N.js still
+  make the district's pieces and people; the designs take them up and stand them again on the new ground (`to()` in O-room.js, `shift()` in N-room.js). Change a place there, never in data.js.
+- **OLYMPUS, the squares** (x east, y south): crown level 64, X 123..155 Y 48..71. Temple podium X 130..146 Y 49..65, 28 columns on whole squares, the cella walked into (doorway X 137..139 of row 62, no leaf). The Colossus (52 m,
+  `olympus_colossus`) on the crag X 135..141 Y 39..45, level 74. Twelve marble thrones (`olympus_throne`, a square each) in a half ring open to the west round (124,53). Stadium X 123..129 Y 60..69. Covered walk
+  X 147..152. Three garden terraces (levels 60, 56, 52) with the great stair X 136..140 and four waterfalls. Theatre X 144..155 Y 79..93, a level a ring. Olive grove X 122..135 Y 89..95.
+  The ski runs, the lifts, the Top Station, the Pilgrim Way, the Grand Stair to Heaven, the Lodge's painting (now in the temple) and the bay door (now on the theatre's stage side) all still land: `R2.anchorsO` gives the last two.
+- **THE POLE, the squares:** the Pole 46 m on X 18..20 Y 5..7; the lake (r 20.5 m) round (-92.75, 24.5); the sled hill X 0..35 Y 37..47, eight levels, run X 8..11, the bay door on its top; the runway X 36..40 Y 31..47; the
+  paddock X 42..45 Y 34..39 (its fence must stay off column 46: the mound at 47 and a wall make a crevice). The North Hole, the way to Agartha, the houses, the Workshop: untouched.
+- **The striped cliffs over the village** were the map's ski mountain read by `edges.world`, its rock sheet stretched up 280 m. The Pole's sides are written now (`kind: 'snow', bare: true`, the sea past the north shore).
+- **New for any room:** `terrain.cloudCards.bed: false` = a loose ring of painted clouds with no sea of cloud under it; a catalogue row's `seenFar: true` = a giant that never goes into a distance chunk (props stop at 260 m; the
+  Colossus is seen from the Lodge, 440 m off). `finish()` in the tool reads `R.squareH`, `R.paintOwn`, `R.sheer`, `R.terrainMore`.
+- **Probe trap:** a script that hides the HUD while the loading card is still up leaves the picture black: start it after the room is ready.
+>>>>>>> origin/main
 ## THE CITY INSIDES, REBUILT (2026-12-25, area 20 of the story area brief; mondo picked "Build all three, with 2 Meshy models")
 Plan, floor plans, before pictures: `/mnt/project-files/city-insides-rebuild/`. Same three rooms, same lifts, doors, natives, lines and Night Ward story pieces; the walls, floors and furniture are new. All furniture is from the packs we own
 plus two Meshy pieces, `mri_scanner` (`Assets/world/props/meshy/hospital/`) and `clothes_dummy` (`.../meshy/mall/`).
