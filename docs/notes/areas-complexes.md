@@ -17576,6 +17576,9 @@ the board are lifted out of the story Internet on every bake (`lift` / `round` /
 - THE CAMERA'S SIDES: player 1 looks from the south-east, player 2 from the north-west. Whatever is tall on those two diagonals inside about 90 m stands
   between the zoomed-out camera and the board: keep it low or put it at the sides (the character-select screen and the start bar were moved for this).
 - A WINDOW SEEN END ON is a thin post: the head bar runs over the slab's top edge so it still reads as a window from above.
+- A MODEL FILE WITH NO NORMALS draws BLACK on WebGPU and fine on WebGL (the Internet icons did, here and in the story Internet): three-renderer.js `_asNormals`
+  now gives every still mesh without them flat normals as its file lands. Look at each map in Firefox, not only in the cloud's WebGL.
+- Checked in the cloud: fair, a computer-against-computer round, Firefox WebGPU from both sides. Not checked: two browsers online, the minimap.
 - Plan + pictures: `/mnt/project-files/pvp-internet/`.
 ## ANTARCTICA, THE PVP MAP (2026-12-25, mondo on the plan + mock-up: "Yes, put it in")
 The dig camp on the ice: STANDARD, 13 x 13, corner starts, in its own room `pvp_antarctica` (map id `prebuilt_antarctica_13x13_delta`; replaces the old
