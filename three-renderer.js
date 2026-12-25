@@ -121360,8 +121360,9 @@ const ThreeRenderer = (function () {
         if (!H || H.field || H.ghost || H !== _hq || !H.partRoot || !H.room || (typeof window !== 'undefined' && window.EW_HQ_NO_FLOORS_APART)) return null;
         var F = H.room.floorsAt; return (F && F.y && F.y.length > 1) ? F : null;
     }
-    /* the floor (its number in `floorsAt.y`) a height in metres is on: the highest level at or under it */
-    function _hqFloorAt(F, ym) { var n = 0; for (var i = 1; i < F.y.length; i++) if (ym >= F.y[i] - 0.5) n = i; return n; }
+    /* the floor (its number in `floorsAt.y`) a height in metres is on: the highest level at or under it. `tol` = how far under a level still counts as on it:
+       half a metre for the walker and the camera, 0.2 for a placed prop (a ceiling lamp hangs 0.47 m under the next level: it is its own floor's) */
+    function _hqFloorAt(F, ym, tol) { var n = 0, t = (tol == null) ? 0.5 : tol; for (var i = 1; i < F.y.length; i++) if (ym >= F.y[i] - t) n = i; return n; }
     function _hqFloorIn(F, xm, zm, pad) { return xm > F.x0 - pad && xm < F.x1 + pad && zm > F.z0 - pad && zm < F.z1 + pad; }
     /* the hollow buildings' footprints (metres), once per record */
     function _hqPropChunkRooms(H) {
@@ -121438,7 +121439,7 @@ const ThreeRenderer = (function () {
             if (box.isEmpty()) { p._ew_pcTry = now; pcWait++; continue; }   // its file has not landed: measured again in 0.5 s
             p._ew_pcTry = 0;
             var xm = p.position.x / U, zm = p.position.z / U, bld = _hqPropChunkRoomAt(H, xm, zm), g;
-            if (!bld && FLA && _hqFloorIn(FLA, xm, zm, 0.3)) bld = 'floor:' + _hqFloorAt(FLA, p.position.y / U);   // THE FLOORS APART
+            if (!bld && FLA && _hqFloorIn(FLA, xm, zm, 0.3)) bld = 'floor:' + _hqFloorAt(FLA, p.position.y / U, 0.2);   // THE FLOORS APART
             if (bld) g = _hqPropChunkGroup(H, 'b|' + bld, PR.roomFar * U, bld);
             else {
                 var small = box.getBoundingSphere(sph).radius < RU.smallR * U;
