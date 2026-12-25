@@ -3452,7 +3452,13 @@ information". Mock-ups + source: project files `spell-preview-mockups-20261225/`
   green button does the lit row; "Stats" swaps the target's card for the old stat card; the square's tabs stand over the card.
 - **Numbers:** `_foRead` reads the one forecast (ui.js getPendingDamagePreview; an empty square = battle.js forecastSpellPlan).
   **Spells never crit** (battle.js `_spellCritRoll`): crit % is shown on basic attacks and on a spell with its own `critChance` only.
-- **Keys:** ← → ↑ ↓ the target, `[` `]` the ability before / after (quick menu: the square's tabs, ← → the other column), Enter, Esc.
+- **Keys:** ← → ↑ ↓ the target, **Q / E the action on the middle card** (mondo 12-25: attack, then every usable ability, round and
+  round; the usable items on the item card; the quick menu's rows), `[` `]` the square's tabs / Stats in the quick menu only, Enter, Esc.
+- **THE 3D CHARACTERS (12-25, mondo: "make an option for what you originally had in this image", mock-up 2):** pause menu > Settings >
+  Display > Battle Preview = ID Cards (default) / 3D Characters (localStorage `ew_faceoffLook`, viewer-local, `_ewSetFoLook`). hud.js
+  THE FIGURES (`FoFigure`, `_foFigure`): the unit's cut-out from bake-busts.js instead of the card, name + bars under it, one line
+  "Next target, 1 of 2" instead of the faces. A unit with a look of its own (creator) is shot live by the portrait studio
+  (three-renderer.js `_ptFigures`, 512 px). `FO_WHOLE` in hud.js mirrors the tool's `full` list (whole bodies stand lower and wider).
 - **Camera:** battle.js `_menuFreeArea` frames in the stage between the cards, above the number. A target list opened by a click now
   frames its first row (a potion's ally stood off screen). The area-spell view keeps 7 % of the screen's height over a head (battle.js
   `_castHeadPx`, 90 px at most): a fixed 90 px stood a small window's view twice as far out.
@@ -3461,7 +3467,7 @@ information". Mock-ups + source: project files `spell-preview-mockups-20261225/`
   it down with a margin); its title bar shows under the mouse or when folded.
 - Turn clock: docks on the left card's top. Off: `window.EW_NO_FACEOFF = true`, or UI Maker > Battle panel > Look. Viewer-local.
 - `bake-busts.js`: every unit photographed from its 3D model, both ways round (`Assets/characters/busts/<race>_<gender>_<r|l>.webp`),
-  asked for by mondo for later; no screen reads them yet. All 281 units are on R2 (720 px, see-through) since 12-25; copies + contact
+  read by THE 3D CHARACTERS above: a NEW unit or a changed model needs its picture in the same PR. All 281 units are on R2 (720 px, see-through) since 12-25; copies + contact
   sheets in project files `unit-3d-pictures-20261225/`. Big or odd bodies = the tool's `FRAMES` (`full` = the whole body); a new unit = `--only <race>`.
 
 ## LOOSE PAPER (2026-12-24, mondo picked blend B of six mock-ups; "keep the type badges", "keep the turn clock the way it was")

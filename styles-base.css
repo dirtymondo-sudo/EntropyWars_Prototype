@@ -8835,6 +8835,28 @@ html.ew-paper:not(#ewo):not(#ewo):not(#ewo):not(#ewo):not(#ewo):not(#ewo) .hrlg-
     & .fo-diff.gain { background: repeating-linear-gradient(115deg, #1d8a4c 0 4px, #8fe0ae 4px 8px); }
     & .fo-shield { background: rgba(255,255,255,0.55); border-right: 2px solid var(--lp-ink); }
 
+    /* THE FIGURES (Settings > Display > Battle Preview): no card, the unit itself in the corner, its words and bars over it */
+    & > .fo-idc.fig { bottom: 24px; width: 560px; height: 440px; border-radius: 0 !important; overflow: visible; background: none !important; box-shadow: none !important; color: var(--lp-cream); text-shadow: var(--lp-halo); --fo-hp: linear-gradient(#4fd06c, #23954a); pointer-events: none; display: flex; flex-direction: column; justify-content: flex-end; }
+    & > .fo-idc.fig.l { left: 34px; } & > .fo-idc.fig.r { right: 34px; } & > .fo-idc.fig.foe { --fo-hp: linear-gradient(#ff6a6f, #c9323f); }
+    & .fig .fo-fig { position: absolute; left: -90px; bottom: -78px; width: 610px; height: 610px; max-width: none; object-fit: contain; filter: drop-shadow(0 0 1px #000) drop-shadow(0 6px 16px rgba(0,0,0,0.5)); }
+    & .fig.r .fo-fig { left: auto; right: -90px; }
+    & .fig .fo-fig.whole { width: 440px; height: 440px; left: 0; bottom: 118px; } & .fig.r .fo-fig.whole { left: auto; right: 0; }
+    & .fig .fo-fig.art { width: 330px; height: 330px; left: 0; bottom: 100px; background: center bottom / contain no-repeat; } & .fig.r .fo-fig.art { left: auto; right: 0; } & .fig .fo-fig.px { image-rendering: pixelated; }
+    & .fig .fo-shade { position: absolute; left: -34px; right: -60px; bottom: -24px; height: 230px; background: linear-gradient(transparent, rgba(8,6,4,0.88) 78%); -webkit-mask: linear-gradient(90deg, #000 62%, transparent); mask: linear-gradient(90deg, #000 62%, transparent); }
+    & .fig.r .fo-shade { left: -60px; right: -34px; -webkit-mask: linear-gradient(270deg, #000 62%, transparent); mask: linear-gradient(270deg, #000 62%, transparent); }
+    & .fig .fo-over, & .fig .fo-head { position: relative; display: flex; align-items: center; gap: 14px; } & .fig.r :is(.fo-over, .fo-head) { flex-direction: row-reverse; }
+    & .fig .fo-ap { position: static; height: 32px; flex: none; pointer-events: auto; } & .fig .fo-st { position: static; pointer-events: auto; } & .fig .fo-st .hrlg-schip { text-shadow: none; } & .fig.r .fo-st { justify-content: flex-end; }
+    & .fig .fo-nm { height: 48px; margin: 2px 0 0; flex: 0 1 auto; min-width: 0; text-align: left; } & .fig .fo-name { font-size: 40px; line-height: 48px; } & .fig.foe .fo-name { color: #ffb3ac; }
+    & .fig .fo-types { flex: none; margin: 6px 0 0; } & .fig .fo-types * { text-shadow: none; }
+    & .fig .fo-row { position: relative; display: flex; align-items: center; gap: 12px; margin: 4px 0 0; } & .fig.r .fo-row { flex-direction: row-reverse; }
+    & .fig .fo-rt { display: contents; } & .fig .fo-rt > span:first-child { order: 1; flex: none; width: 28px; font-size: 17px; font-weight: 500; color: var(--lp-dim); } & .fig.r .fo-rt > span:first-child { text-align: right; }
+    & .fig .fo-bar { order: 2; flex: none; width: 342px; height: 15px; border: 0; background: rgba(0,0,0,0.72); } & .fig .mp .fo-bar { height: 10px; }
+    & .fig .fo-num { order: 3; font-size: 23px; line-height: 27px; white-space: nowrap; } & .fig .fo-max { display: none; }
+    & .fig .fo-num .loss { color: #ff9a8a; } & .fig .fo-num .gain { color: #74e08f; } & .fig .mp .fo-num :is(.loss, .gain) { color: #8fc4ff; }
+    & .fig .mp .fo-fill { background: linear-gradient(#6db9ff, #2f77cf); } & .fig .fo-shield { border-right-color: #fff; }
+    & .fig .fo-diff.loss { background: repeating-linear-gradient(115deg, #fff 0 5px, #ffc9c0 5px 10px); } & .fig .mp .fo-diff.loss { background: repeating-linear-gradient(115deg, #fff 0 5px, #bcdcff 5px 10px); }
+    &.figs > .fo-top { bottom: 216px; } & .fo-tgts.words { font-size: 18px; font-weight: 600; }
+
     /* the middle, from the bottom up */
     & > .fo-mid { left: 50%; bottom: 24px; width: 600px; margin-left: -300px !important; display: flex; flex-direction: column; gap: 14px; }
     & > .fo-mid::before { content: ''; position: absolute; z-index: -1; left: 50px; right: 50px; top: -40px; height: 170px; pointer-events: none; background: radial-gradient(closest-side, rgba(8,6,4,0.62), transparent); }
