@@ -207,7 +207,7 @@ function club() {
   prop('grand_piano', 156.0, S, -123.75, 180); prop('bar_stool', 156.0, S, -122.3, 0, { h: 0.5 }); prop('drum_kit', 156.2, S, -120.4, 90);
   prop('double_bass', 158.0, S, -122.7, 90); cyl(157.82, S, -122.7, 0.02, 0.95, { seg: 6, tint: C.black }); for (const s of [-1, 1]) box(157.95, S + 0.28, -122.7 + s * 0.3, 0.3, 0.05, 0.04, { tint: C.black }); box(157.84, S + 0.28, -122.7, 0.04, 0.05, 0.64, { tint: C.black }); box(157.86, S, -122.7, 0.4, 0.04, 0.5, { tint: C.black });      // on its stand
   prop('tenor_sax', 159.3, S + 0.12, -120.7, 100); cyl(159.3, S, -120.7, 0.03, 0.34, { seg: 6, tint: C.black }); for (let i = 0; i < 3; i++) box(159.3 + Math.sin(i * 2.094) * 0.14, S, -120.7 + Math.cos(i * 2.094) * 0.14, 0.06, 0.05, 0.06, { tint: C.black }); cyl(159.3, S, -120.7, 0.17, 0.03, { seg: 12, tint: C.black });
-  prop('stream_mic', 160.3, S, -122.5, 90, { h: 1.5 }); prop('music_stand', 159.0, S, -119.75, 270); prop('music_stand', 158.9, S, -124.2, 270); prop('bar_stool', 158.2, S, -119.8, 0, { h: 0.5 }); prop('meshy_trumpet', 158.2, S + 0.5, -119.8, 60);
+  cyl(160.3, S, -122.3, 0.17, 0.03, { seg: 14, tint: C.black }); cyl(160.3, S + 0.03, -122.3, 0.014, 1.04, { seg: 6, tint: C.brass }); cyl(160.29, S + 1.06, -122.3, 0.035, 0.09, { seg: 8, r2: 0.05, tint: C.black }); cyl(160.29, S + 1.15, -122.3, 0.055, 0.11, { seg: 10, r2: 0.04, tint: 0xb8b8bc }); prop('music_stand', 159.0, S, -119.75, 270); prop('music_stand', 158.9, S, -124.2, 270); prop('bar_stool', 158.2, S, -119.8, 0, { h: 0.5 }); prop('meshy_trumpet', 158.2, S + 0.5, -119.8, 60);
   prop('pa_speaker', 160.4, S, -119.6, 90, { h: 1.1 }); prop('pa_speaker', 160.4, S, -125.0, 90, { h: 1.1 });
   prop('home_old_wooden_coat_rack', 174.2, L, -116.4, 0); prop('home_old_wooden_coat_rack', 173.3, L, -116.2, 0); box(172.6, L, -117.1, 0.6, 1.05, 2.2, { key: K.plank, tint: 0x4d3022 }); box(172.6, L + 1.05, -117.1, 0.75, 0.07, 2.35, { key: K.marble, tint: 0x3a3432 });
   prop('rope_stanchion', 167.5, L, -116.6); prop('rope_stanchion', 167.5, L, -118.0);
@@ -267,9 +267,11 @@ function club() {
   seat('z', X0 + 0.12, 1, -118.95, -115.7, L, 1.55); seat('x', ZS - 0.12, -1, 155.3, 164.6, L, 1.3);         // the window booth
   box(148.8, 8.6, ZM + 0.5, 10.4, 1.9, 1.0, { key: K.conc, tint: 0x6a6a6c }); box(148.8, 10.5, ZM + 0.5, 10.5, 0.1, 1.06, { key: K.conc, tint: 0x86868a });       // the plinth
   /* ---------- THE STAIRS, their rails ---------- */
-  const flight = (x0, z0, x1, z1, w, h0, h1) => feat.push({ k: 'ramp', id: 'dc:E-jazz:stair' + feat.length, absY: true, x0, z0, x1, z1, w, h0, h1, stairs: true, model: 'dark_wood', edge: 0.01, rails: false, noShade: true });
+  const flight = (x0, z0, x1, z1, w, h0, h1) => feat.push({ k: 'ramp', id: 'dc:E-jazz:stair' + feat.length, absY: true, x0, z0, x1, z1, w, h0, h1, stairs: true, model: 'dark_wood', treadTint: 0x7a4e36, sideTint: 0x4d3022, edge: 0.01, rails: false, noShade: true });
   flight(173.25, -122.5, 173.25, -126, 3.5, L, T); flight(157.5, -127.75, X0, -127.75, 3.5, T, U); flight(159.4, -117.7, 159.4, -119, 1.6, L, L + 0.9);
   box(173.25, T + 0.04, -124.25, 1.7, 0.02, 3.5, { key: 'urban:CarpetPattern1a', tint: 0xa02436, shear: [L - T, 3.5], sides: false });
+  /* the stair's open side in two walnut steps: the ground under a flight slopes 0.875 m out past its edge */
+  box(171.28, T - 1.77, -124.25, 0.44, 1.75, 3.5, { key: K.plank, tint: 0x4d3022, shear: [L - T, 3.5] }); box(170.84, T - 1.9, -124.25, 0.44, 1.04, 3.5, { key: K.plank, tint: 0x3a221a, shear: [(L - T) / 2, 3.5] });
   box(171.56, T + 0.95, -124.25, 0.1, 0.09, 3.5, { key: K.plank, tint: C.walnut, shear: [L - T, 3.5] }); for (let i = 0; i <= 9; i++) cyl(171.56, T - (i / 9) * 1.75, -126 + i * 3.5 / 9, 0.03, 0.96, { seg: 6, tint: C.brass }); ghost(171.56, -125.9, 171.56, -122.6, L, T + 1, 0.16);
   /* ---------- WHAT IS WALKED: the stage, the inner walls, the counters ---------- */
   feat.push({ k: 'plateau', id: 'dc:E-jazz:stage', absY: true, x: 157.5, z: -122.5, w: 6.8, d: 6.9, h: L + 0.88, edge: 0.05 });

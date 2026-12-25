@@ -17269,3 +17269,6 @@ Entertainment, on Disaster Boulevard west of the cab stand (x 143.5..175, z -140
 - **The people.** The Siren sings; the Music Producer and the Actor sit in the hall. The city's Gangster deals in the backroom by night and its Chef cooks here in the evening: resident places `spot:jazz_dealer`,
   `spot:jazz_chef` (`spot:<id>` = an npcSpot of the room by its `id`; before, only by race).
 - **Lamps** are `light_glow` rows (an unseen light prop), steady, none breathes.
+- **What bit.** The city shows six placed people; a spot with `fixed` now stands on top of the six (three-renderer.js, the natives' loop), and one with `fixed` + `id` is never swept off by the
+  Relationship Web's list (data.js `hqPlacesExpand`). A `plateau` or a flight slopes up to 0.875 m OUT past its edge: keep it that much smaller than the drawn deck. A tree pit's kerb
+  (`terrain.beds`) is drawn wherever its row lies, also inside a new building: drop the row. New: stair kind `dark_wood`, and `treadTint` / `sideTint` on a flight.

@@ -90287,7 +90287,8 @@ const ThreeRenderer = (function () {
                     var L = Math.hypot(x1 - x0, z1 - z0) || 1, ux = (x1 - x0) / L, uz = (z1 - z0) / L;
                     var fit = _spFlightFit(soup, spec, f.w, R, L), fr = _spFrameFns(x0, z0, ux, uz, lo, fit);
                     var tread = f.key || kd.tread || info.path, sdl = _hqSideLook(f, kd.side, info), side = sdl.key, tint = (S.floorColor != null && !f.key) ? S.floorColor : null;
-                    var pathT = (!f.key && !kd.tread) ? _hqSheetLook(info).path : null;   // THE SHEET LOOKS: a tread in the room's path sheet wears its tint
+                    var pathT = (f.treadTint != null) ? _hqTintOf(f.treadTint) : (!f.key && !kd.tread) ? _hqSheetLook(info).path : null;   // `treadTint` (2026-12-25, the jazz club): a flight's own stain
+                     // THE SHEET LOOKS: a tread in the room's path sheet wears its tint
                     var sTint = (S.floorColor != null && !(f.side || kd.side)) ? S.floorColor : null;   // THE GROUND TINT (2026-11-03): the flanks in the room's cliff sheet wear its floorColor, like the field's own cliffs
                     var ns = f.noShade ? '|ns' : '';   // THE STAIR INDOORS (2026-11-30, the Haunted House): a flight with `noShade: true` never takes the sun's shadow map (a house's upper floors are not in the map from below: the trees' shadows lay on its treads)
                     var gn = +f.gain > 0 ? +f.gain : 1, gs = gn !== 1 ? '|g' + gn : '', lift = function (m, e) { if (gn !== 1) { m.color.multiplyScalar(gn); m.emissive.setScalar(e); m.emissiveMap = m.map; } };   // `gain` on a flight (2026-12-24, Heaven): a mid-grey sheet lifted to white, as an arch part's
