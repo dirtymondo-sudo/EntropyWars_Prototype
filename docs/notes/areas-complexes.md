@@ -16841,6 +16841,19 @@ The whole Ley Line of the approved height plan stands now (the pilot's west half
 - Checked 12-24: every named place reached from the door (23 spots), find-softlocks.js 0 traps and 0 crevices, 3 doors clear, find-doors.js 0 closed, fights with the move squares showing in the ring, at the watch tower, on the Flat and under the West Mouth's gate;
   cloud WebGPU 47.9 FPS (46.0 before), pictures 149 -> 194 MB. NOT checked: his PC, an online guest's view.
 
+## GIZA, THE PVP MAP (2026-12-25, STANDARD 13 x 13, corner starts; mondo picked "Yes, build it like this" on the mock-up)
+- Room `pvp_giza` (72 x 72 squares), map id `prebuilt_giza_13x13_delta`; it takes the site's old 9 x 9 / 11 x 11 out of 5v5. `docs/areas/pvp/giza.js`, laid whole
+  (`whole`), written by `node bake-pvp-map.js docs/areas/pvp/giza.js`. The story room `site_prebuilt_area51_ow_giza` is only read (its pyramids' rows, look, sky, vistas).
+- **THE BOARD** is the letter plan at the file's top: the round sun court (middle, flat), four obelisks (`O`), columns, two pharaohs, fallen columns, casing blocks, two stepped terraces of casing
+  stone (`1` / `2`), two dig trenches one level down (`v`). 18 steps to the enemy, 7 to the middle. Change a letter AND its half turn.
+- **ROUND IT**: the Sphinx west of the board looking over the court, the Great Pyramid north-west, Khafre behind the Sphinx, Menkaure + the queens south-west, a granite hall north, the processional way
+  east, the oasis south-east, the dig camp south-west.
+- **THE STONE**: `calm_sandstone` + the desert's sand on the ground. In the desert zone a painted `bricks_1` turns into the grey `calm_flagstone` and `dirt_2` goes near black: do not paint them. An `arch`
+  part keyed `bricks_1` is the pyramids' own block sheet.
+- **What bit.** Parts marked `roof` vanish in a fight: the flag is taken off the copied pyramids or they lose their capstones. `terrain.edges.world` true, and `AT` moved west, or the horizon is green forest.
+  The trenches are the height sheet (`slope.cells`) with limestone-lined walls; `find-softlocks.js` lists them as two traps by the STORY walker's rule; a battle unit climbs out (checked in a match).
+  Plan + pictures: `/mnt/project-files/pvp-giza/`.
+
 ## TENOCHTITLAN, THE PVP MAP (2026-12-25, the first STANDARD map of the PvP remake; mondo picked "Yes, build it" on the mock-up)
 - Room `pvp_tenochtitlan` (48 x 58 squares), map id `prebuilt_technoticlan_13x13_delta`; it takes the site's old 9 x 9 / 11 x 11 out of 5v5. The 10 / 12 (Clash, Gauntlet) are untouched.
 - `docs/areas/pvp/tenochtitlan.js`, written by `node bake-pvp-map.js docs/areas/pvp/tenochtitlan.js`. It is not a cut (a raw 13 lands on the temple stairs): the map file lays the WHOLE room
