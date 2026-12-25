@@ -17419,6 +17419,34 @@ Map id `prebuilt_stonehenge_13x13_delta`, room `pvp_stonehenge`, file `docs/area
 - Checked in the cloud: fair board, no soft locks, computer against computer (they meet at the stones in round 2), Firefox WebGPU pictures, a two-browser online
   match. Not checked: frame rate on mondo's PC, the minimap.
 
+## THE FOOTBALL STADIUM, THE PVP MAP (2026-12-25; mondo on the first mock-up 1: "this is way too shot to be a football field. yes the playable map should be square but you can still make a long field")
+
+The 5v5 board of `prebuilt_stadium` (room `pvp_stadium`, a LANE, 13 x 13, a team at each end). File `docs/areas/pvp/stadium.js`, built by
+`node bake-pvp-map.js docs/areas/pvp/stadium.js` (the groundwork: maps-terrain-battle.md "THE PVP MAPS' OWN ROOMS"). Laid whole, not cut.
+- THE FIELD is 22 squares by nine, the city field's own length (100 yards in 18 squares, an end zone of two at each end); THE BOARD is its middle 13
+  squares, dugouts to dugouts. The board's edge is not drawn: the field, the end zones and the goal posts run on past it. mondo's rule for any place
+  with a known shape: the board is square, THE PLACE KEEPS ITS OWN SHAPE.
+- THE HIGH GROUND: a dugout roof (+1, 3 squares) and a TV camera deck (+2, its step +1, 3 squares each) on each sideline, turned half round. THE COVER:
+  tackling sleds, kit, the band's drums and speakers, each inside its own closed square (`TALL` = how high it stops a shot). 10 steps to the enemy, 4 to the middle.
+- THE STANDS: the city stand's rows (`hqStandBowl`) as one closed oval with a tunnel under each end; `ring()` / `band()` lay the limestone wall, columns, cornice,
+  pennants and rail round it. The city's own towers stand behind, read from the story room on every bake (`arch:` ids; a renamed plot stops the bake with its name).
+- Traps: a deck's planks and a plateau's own top at one height flicker (planks 5 cm over it); benches set as props under a roof stand ON the roof (they are part
+  of the dugout's arch); `shell.openLight` 1.35 (none = the concrete near black, 1.6 = washed out).
+- LIVE after mock-up 2 ("Yes, put it in"). Checked: the fairness tool, find-softlocks.js, Firefox WebGPU, three rounds of computer against computer 5v5 (nobody climbed a deck in them). Not checked: a two-browser online match, his PC's frame rate.
+
+## SKINWALKER RANCH, THE PVP MAP (2026-12-25)
+
+The ranch's old 9 x 9 / 11 x 11 boards (cut from a retired room) are replaced by one 13 x 13 corner board, card `prebuilt_skinwalker`, room
+`pvp_skinwalker_ranch`. File `docs/areas/pvp/skinwalker_ranch.js`, built by `node bake-pvp-map.js docs/areas/pvp/skinwalker_ranch.js`. Laid whole on the
+plan (`BOARD`) with the reworked Estate's own barn, farmhouse, corn, props and dirt sheets; no stone paving in it.
+- THE BOARD: a round pen (two curved fences) about the middle zone, a windmill hill and its half turn (the silo hill) in the two empty corners, corn in the
+  side squares, tractor / hay cart, hay stacks, log pile / well. 18 steps to the enemy, 7 to the middle.
+- THE HILLS are round: `hill()` is a ridge line with a soft foot, and the bake THROWS when a square's level differs from the plan. A fight reads level 1 from
+  1.2 m and level 2 from 2.95 m, sampled along one diagonal of the square, so a slope near those heights comes out different on its twin: keep a margin,
+  ground noise 0.
+- LEARNT, for any own-room map: `terrain.rail` rows are NOT drawn in a fight (the pen is arch parts here); the crop fields behind a corn line are not planted
+  in a fight (the rows are laid by hand, four deep); a solid square under `cliff: 'rocks_5'` grows loose black rocks (use `dirt_2`).
+
 ## MOUNT OLYMPUS, THE PVP MAP (2026-12-25, mondo picked "Yes, build it" on the plan + mock-up)
 - Room `pvp_olympus` (72 x 72 squares), map id `prebuilt_olympus_13x13_delta`, STANDARD 13 x 13, corner starts; it takes the site's old 9 x 9 / 11 x 11 out of 5v5. `docs/areas/pvp/olympus.js`, written by
   `node bake-pvp-map.js docs/areas/pvp/olympus.js`. Laid whole (`whole`), not a cut: the story crown is not fair as it stands.
@@ -17445,6 +17473,19 @@ MAPS' OWN ROOMS"). Nothing is cut: the story runway runs past an empty apron. `t
 - Checked in the cloud: fair, no soft locks, four minutes of computer against computer (it fought down the runway and never climbed a bunker).
 - Online, two browsers: a 5v5 friendly room on it starts with both seats on the 13 x 13 board and the enemy hidden by fog; turns were not played out.
 
+## ANTARCTICA, THE PVP MAP (2026-12-25, mondo on the plan + mock-up: "Yes, put it in")
+The dig camp on the ice: STANDARD, 13 x 13, corner starts, in its own room `pvp_antarctica` (map id `prebuilt_antarctica_13x13_delta`; replaces the old
+Antarctica boards). File `docs/areas/pvp/antarctica.js`, built by `node bake-pvp-map.js docs/areas/pvp/antarctica.js` (maps-terrain-battle.md "THE PVP MAPS'
+OWN ROOMS"). Laid whole (`whole`), nothing cut: a raw cut of the story's camp is not fair. The plan is `BOARD`, one letter a square, the same turned half round.
+- THE BOARD: a trench one step down runs corner to corner between the two starts, the buried ship's round hatch in its middle (the zone), an ice bank of two
+  steps in the other two corners, an ice tower, tents, crates, a generator and two ice blocks for cover. 18 steps to the enemy, 7 to the middle, no pits.
+- NOTHING SQUARE: the trench's lips are jagged ice slabs; the trench runs on past the board to the `ant_spaceship` in the west and a ramp in the east; the
+  Ice Wall curves behind. ICE LIPS ARE CONVEX QUADS ONLY: the renderer fans a `poly` top, so a bent outline leaves dark slits.
+- THE SNOW IS THE STORY'S OWN `ice` SHEET. `calm_snow` burnt flat white in Firefox WebGPU while cloud WebGL looked fine; the floodlights are at 0.4 for
+  the same reason. Look at any white room in Firefox (`EW_PROBE_GL=firefox`) before showing it.
+- Checked: fairness, soft locks, computer against computer for two rounds, stills in Chromium and Firefox WebGPU. Not checked: a two-browser online match,
+  the minimap, the frame rate on his PC, `find-collision.js`.
+
 ## THE HAUNTED HOUSE, THE PVP MAP (2026-12-25, mondo picked "Yes, build it like this" on the plan + mock-up)
 - Room `pvp_haunted_house` (53 x 53 squares, `oddField`), map id `prebuilt_haunted_13x13_delta`, STANDARD 13 x 13, corner starts; it takes the site's old 9 x 9 / 11 x 11 boards out of 5v5.
   `docs/areas/pvp/haunted_house.js`, written by `node bake-pvp-map.js docs/areas/pvp/haunted_house.js`. Laid whole (`whole`), not a cut.
@@ -17456,3 +17497,38 @@ MAPS' OWN ROOMS"). Nothing is cut: the story runway runs past an empty apron. `t
 - **What bit.** An arch at `rot` faces south at 0, west at 90, east at 270: the house facing south-east is `rot: 315`. `terrain.edges.reach` over about 120 stood huge bare green hills behind the house. A heap whose
   squares are listed in `slope.cells.sheer` is a box; left out, the earth leans. The room is dark: `shell.openLight` 1.5, and judge it with fog of war off.
 - find-softlocks lists one trap, the open grave: a unit climbs one level out of it, and nobody walks a PvP room. Plan, pictures: `/mnt/project-files/pvp-haunted-house/`.
+
+## THE LOOKING-GLASS, THE PVP MAP (2026-12-25; mondo on the first mock-up: "not a fan of the black and white tiles extending past the chessboard, just let the chessboard be a chessboard")
+
+Room `pvp_lookingglass`, site `prebuilt_lookingglass` (it takes that site's old 9 x 9 / 11 x 11 out of 5v5), STANDARD 13 x 13 corners. File `docs/areas/pvp/lookingglass.js`, laid whole
+(`whole`), built by `node bake-pvp-map.js docs/areas/pvp/lookingglass.js`. The story garden's own chessboard is 8 squares and flat, so nothing is cut: the garden's sheets, hedges, pieces and props are laid
+again, and the tea tent and the throne are read out of `site_prebuilt_camelot_ow_garden` at every bake (`take()`: a box of the story room, set down turned by quarter turns).
+- **THE BOARD** = the letter plan `BOARD` at the file's top (the file refuses a letter with no half turn): 14 giant chess pieces (white on team 1's half, black on team 2's), two curved hedges, the middle one
+  level up with four squares beside it, an isle of risen squares in each free corner with a wading brook round it. 18 steps to the enemy, 7 to the middle.
+- **THE TILES STOP AT THE BOARD**: a marble border with gilt lines, open only where the brook runs through; plain lawn round it. Never let the chequer run on past it (his word above).
+- **ROUND IT**: three rings of clipped hedges with rose arches and topiary, the standing looking-glass (`cheval_mirror`, 24 m) over the north-west isle where the brook begins, a giant teapot and cups south-east,
+  the throne and card soldiers north, the tea party east, fountain and flamingos south, caterpillar and mushrooms west, the wood behind.
+- **What bit.** A risen square = a `plateau` with `bld: { skin: false }` and its sides drawn as boxes: a plain plateau slopes one lattice step, and a square two levels up then reads as solid rock. A stream's bed slopes
+  a lattice step past its bank and the water shows outside it: a strip of `grass_2` along the bank covers it. Grass blades grow through drawn tiles: the squares under them are painted `marble_light`.
+- Mock-up, plan: `/mnt/project-files/pvp-lookingglass/`.
+
+## THE BERMUDA TRIANGLE, THE PVP MAP (2026-12-25, mondo picked "Yes, build it like this" on mock-up 2)
+
+The remake of `prebuilt_bermuda` for 5v5: 13 x 13, corners, room `pvp_bermuda`, file `docs/areas/pvp/bermuda.js` (`node bake-pvp-map.js docs/areas/pvp/bermuda.js`;
+the groundwork: maps-terrain-battle.md "THE PVP MAPS' OWN ROOMS"). A map laid `whole`: it takes the story Triangle's sheets, sky and props (`T.js`: the
+Avengers, the "345" buoys, the lighthouse) but stands them on its own sandbar, because the story's bar gives no fair board.
+- THE BOARD (`BOARD`, only the north half is typed): two dunes (+2), an Avenger at its real size (16.5 m, eight squares: wings five, nose one, tail two) in the shallows
+  before each start, two coral heads and a palm a side. 18 steps to the enemy, 7 to the middle. A letter = the middle of a square; `ground()` draws every
+  shore and dune as a curve between them, and the sand, shoals and islets run on past the board.
+- NO SHIPS ON THE BOARD (mondo, on mock-up 1: "we cant just have a big giant diagonal ship on the map randomly ... the size doewsnt even make sense"). The ghost ship
+  and the tugboat lay across the board at 15 m, turned 90 degrees off their solid squares. The one wreck stands off the board at the maelstrom, 30 m.
+- CHECK EVERY BIG PIECE FROM STRAIGHT ABOVE against the plan before posting it (camera tilt 0, the picture turned 45 degrees, the grid drawn over it): the
+  battle camera shows the board as a diamond, and a piece turned the wrong way passes unseen there.
+- `terrain.slope.cells` corner order is north-west, north-east, south-west, south-east (row by row), never round the square: written round, every dune lands half a square off.
+- THE DEEP'S SHADE: `terrain.sea.shade` ({ from, to, a, color }, three-renderer.js `_hqSeaShade`) = the sea goes darker where the bed falls away, so a square you
+  wade and a square that drowns you read apart. Any room with `terrain.sea` can ask for it.
+- THE MAELSTROM: catalogue row `maelstrom` (a row's `span` + `deep`) stands in `terrain.sea.hole` { x, z, r }, a round hole in the sea sheet. It turns on
+  `onBeforeRender`, because room tickers do not run in a fight.
+- An open sea past the room: `terrain.outer: { keep: 1, lift: -7 }`, or the outer ground climbs back to 0 and rings the horizon with sand.
+- NO STREWN ROCKS on a PvP map with its own room (`room.of`; `rebuildTerrainDecorations`): the board's random boulders lay on the wrecks and in the sea.
+- THE LIGHT: `shell.openLight` 1.22 and the story look's tint down to 0.12; at the story's values the sand read grey-green from a fight's height.
