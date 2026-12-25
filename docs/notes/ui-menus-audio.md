@@ -3454,7 +3454,8 @@ information". Mock-ups + source: project files `spell-preview-mockups-20261225/`
   it down with a margin); its title bar shows under the mouse or when folded.
 - Turn clock: docks on the left card's top. Off: `window.EW_NO_FACEOFF = true`, or UI Maker > Battle panel > Look. Viewer-local.
 - `bake-busts.js`: every unit photographed from its 3D model, both ways round (`Assets/characters/busts/<race>_<gender>_<r|l>.webp`),
-  asked for by mondo for later; no screen reads them yet.
+  asked for by mondo for later; no screen reads them yet. All 281 units are on R2 (720 px, see-through) since 12-25; copies + contact
+  sheets in project files `unit-3d-pictures-20261225/`. Big or odd bodies = the tool's `FRAMES` (`full` = the whole body); a new unit = `--only <race>`.
 
 ## LOOSE PAPER (2026-12-24, mondo picked blend B of six mock-ups; "keep the type badges", "keep the turn clock the way it was")
 One look for the battle HUD, Select Your Team, the party builder (+ Saved teams + its small windows) and the map select. Words
