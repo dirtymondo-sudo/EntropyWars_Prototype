@@ -60,17 +60,17 @@ function whole(src) {
 
     /* ── THE FLOOR: laid round, a course at a time ── */
     look('floor', a => {
-        const flat = { sides: false, seg: 72, uv: C }, sect = (ri, r, n, off, key, t, y, q) => { for (let i = 0; i < n; i++) a.cyl(0, y || 0.015, 0, r, 0.02, key, t[(i * 7 + (i >> 1)) % t.length], Object.assign({}, flat, { ri: r2(ri), a0: r2(off + 360 * i / n + 0.25), arc: r2(360 / n - 0.5), seg: 4 }, q)); };
+        const flat = { sides: false, seg: 72, uv: C }, sect = (ri, r, n, off, key, t, y, q) => { for (let i = 0; i < n; i++) a.cyl(0, y || 0.03, 0, r, 0.02, key, t[(i * 7 + (i >> 1)) % t.length], Object.assign({}, flat, { ri: r2(ri), a0: r2(off + 360 * i / n + 0.25), arc: r2(360 / n - 0.5), seg: 4 }, q)); };
         const S3 = [0xe2d6ba, 0xcfc4aa, 0xd8ccb0, 0xc4baa0];
-        sect(0.02, 1.4 * C, 8, 0, STONE, S3); sect(1.42 * C, RI - 0.55, 16, 11, STONE, S3); a.cyl(0, 0.02, 0, 1.42 * C, 0.02, STEEL, 0x7a5a40, Object.assign({}, flat, { ri: r2(1.36 * C) }));
+        sect(0.02, 1.4 * C, 8, 0, STONE, S3); sect(1.42 * C, RI - 0.55, 16, 11, STONE, S3); a.cyl(0, 0.045, 0, 1.42 * C, 0.02, STEEL, 0x7a5a40, Object.assign({}, flat, { ri: r2(1.36 * C) }));
         /* the ring's two banks: a stone lip each, green to the water line; the outer one opens at the causeways and the pipes' channels */
         a.ring(RI, [[-0.55, 0.05], [0.02, 0.05], [0.02, -0.75]], STONE, PALE); a.ring(RI, [[0.05, -0.02], [0.05, -0.75]], SLIME, 0x5c7048);
         [[-22, 22], [68, 112], [158, 202], [248, 292]].forEach(([p, q]) => { a.ring(RO, [[0.55, 0.05], [-0.02, 0.05], [-0.02, -0.75]], STONE, PALE, { flip: true }, p, q); a.ring(RO, [[-0.05, -0.02], [-0.05, -0.75]], SLIME, 0x5c7048, { flip: true }, p, q); });
-        for (let q = 0; q < 4; q++) { const o = q * 90; for (let i = 0; i < 5; i++) { a.cyl(0, 0.015, 0, 4.7 * C, 0.02, BRICK2, 0xd8c0b0, Object.assign({}, flat, { ri: r2(RO + 0.55), a0: o - 22, arc: 44, seg: 12 })); break; } }
+        for (let q = 0; q < 4; q++) { const o = q * 90; for (let i = 0; i < 5; i++) { a.cyl(0, 0.03, 0, 4.7 * C, 0.02, BRICK2, 0xd8c0b0, Object.assign({}, flat, { ri: r2(RO + 0.55), a0: o - 22, arc: 44, seg: 12 })); break; } }
         /* the two inner courses stop at the pipes' channels, so every water square is seen as water */
-        const open = (ri, r, n, g) => [45, 225].forEach(m => { const from = m + g, len = 180 - 2 * g; for (let i = 0; i < n; i++) a.cyl(0, 0.012, 0, r, 0.02, STONE, S3[(i * 7 + (i >> 1)) % 4], Object.assign({}, flat, { ri: r2(ri), a0: r2(from + len * i / n + 0.25), arc: r2(len / n - 0.5), seg: 4 })); });
-        for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const q = Math.hypot(x - 5, y - 5); if (ch(x, y) === '.' && q > 2.7 && q < 5.2) a.box((x - 5) * C, -0.012, (y - 5) * C, C, 0.02, C, STONE, S3[(x + y) % 4]); }   // the dry squares between the round courses
-        open(4.72 * C, 5.9 * C, 12, 17); open(5.92 * C, 7.1 * C, 16, 11); sect(7.12 * C, RF - 0.7, 44, 2, STONE, S3, 0.012);
+        const open = (ri, r, n, g) => [45, 225].forEach(m => { const from = m + g, len = 180 - 2 * g; for (let i = 0; i < n; i++) a.cyl(0, 0.03, 0, r, 0.02, STONE, S3[(i * 7 + (i >> 1)) % 4], Object.assign({}, flat, { ri: r2(ri), a0: r2(from + len * i / n + 0.25), arc: r2(len / n - 0.5), seg: 4 })); });
+        for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const q = Math.hypot(x - 5, y - 5); if (ch(x, y) === '.' && q > 2.7 && q < 5.2) a.box((x - 5) * C, 0.005, (y - 5) * C, C, 0.02, C, STONE, S3[(x + y) % 4]); }   // the dry squares between the round courses
+        open(4.72 * C, 5.9 * C, 12, 17); open(5.92 * C, 7.1 * C, 16, 11); sect(7.12 * C, RF - 0.7, 44, 2, STONE, S3, 0.03);
         a.ring(RF, [[-0.7, 0.06], [0.05, 0.06], [0.05, -0.5]], STONE, PALE); a.ring(RF, [[0, -0.5], [0, -2.4]], BRICK, 0xffffff); a.ring(RF, [[0.04, -0.75], [0.04, -2.4]], SLIME, 0x5c7048);
         /* the two causeways: long slabs laid across the ring, corner to corner */
         [1, -1].forEach(s => { for (let i = 0; i < 5; i++) { const t = (2.3 + i * 0.52) * C, k = Math.SQRT1_2; a.add({ s: 'poly', p: [0, -0.7, 0], pts: [[t, -1.12 * C], [t + 0.5 * C, -1.12 * C], [t + 0.5 * C, 1.12 * C], [t, 1.12 * C]].map(([m, n]) => [r2(s * (m + n) * k), r2(s * (-m + n) * k)]), h: r2(0.76 + (i % 2) * 0.015), key: STONE, tint: S3[i % 4], uv: C }); } });

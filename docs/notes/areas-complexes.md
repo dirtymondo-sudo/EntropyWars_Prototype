@@ -17567,3 +17567,18 @@ Avengers, the "345" buoys, the lighthouse) but stands them on its own sandbar, b
 - An open sea past the room: `terrain.outer: { keep: 1, lift: -7 }`, or the outer ground climbs back to 0 and rings the horizon with sand.
 - NO STREWN ROCKS on a PvP map with its own room (`room.of`; `rebuildTerrainDecorations`): the board's random boulders lay on the wrecks and in the sea.
 - THE LIGHT: `shell.openLight` 1.22 and the story look's tint down to 0.12; at the story's values the sand read grey-green from a fight's height.
+
+## THE SEWERS, THE PVP MAP (2026-12-25, mondo on the plan + mock-up: "Yes, build it")
+
+A new 5v5 map with its own card (`custom_pvp_sewers`, room `pvp_sewers`): THE ROUND CISTERN, 11 x 11, starts in opposite corners. File
+`docs/areas/pvp/sewers.js`, a WHOLE room (not a cut); the story room `site_prebuilt_downtown_underworld` is only read. Bake with
+`node bake-pvp-map.js docs/areas/pvp/sewers.js` (it judges the board; a row with no half turn is refused in the file itself).
+- THE BOARD: a dry round island in the middle, a ring of shallow water round it, one stone causeway to each start. In the two free corners a great pipe
+  pours into the ring between two ledges (+1). Cover: 6 columns, 2 broken ones, 2 fatbergs, 2 valve pipes, all round. 14 steps to the enemy, 5 to the middle.
+- THE PLACE is round, not the board's square: floor courses laid in rings, a moat, a brick drum with pilasters, a dome with an open eye, 8 more pipes in the wall.
+  The squares decide the rules, the rings only the picture; the inner courses stop at the pipes' channels so every water square is seen as water.
+- THE CUT: a room with no open sky is cut 2 m over the fighters' feet in a fight, which sliced the columns and the pipes. `shell.cutAt` 6.5 lifts it over them.
+- THE LIGHT is set for WebGPU (his browser): `GAIN` / `GLOW` per sheet and the lamps' 0.75. Numbers that look right in the cloud's classic WebGL burn the
+  island white there. Judge it with `EW_PROBE_GL=firefox` and fog of war off.
+- THE LAYERS of the floor are 0.025 m apart (dry squares, courses, lips), or they flicker.
+- `find-softlocks.js` lists one TRAP: the moat outside the board. Nobody walks this room, and no fighter can step off the board.
