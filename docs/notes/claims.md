@@ -17,6 +17,7 @@ Sides: **owner** = mondo's Claude project (many threads). **second** = the other
 |---|---|---|---|
 | AGARTHA, the PvP map (`docs/areas/pvp/agartha.js`, `docs/areas/cavern/agartha/pvp-plan.js`, room `pvp_agartha`; the story city is only read) | owner | 12-25 | Built, waits mondo's look. |
 | ANTARCTICA, the PvP map (`docs/areas/pvp/antarctica.js`, room `pvp_antarctica`; the story room is only read) | owner | 12-25 | Built, waits mondo's look. |
+| THE SEWERS, the PvP map (`docs/areas/pvp/sewers.js`, room `pvp_sewers`; the story sewers are only read) | owner | 12-25 | Built, waits mondo's look. |
 | PIRATES' COVE, the PvP map (`docs/areas/pvp/pirates_cove.js`, room `pvp_pirates_cove`; the story cove is only read) | owner | 12-25 | Built, waits mondo's look. |
 | WESTERN TOWN, the PvP map (`docs/areas/pvp/western_town.js`, room `pvp_western_town`; the story town is only read) | owner | 12-25 | Built, waits mondo's look. |
 | THE LOOKING-GLASS, the PvP map (`docs/areas/pvp/lookingglass.js`, room `pvp_lookingglass`; the story garden is only read) | owner | 12-25 | Built, waits mondo's look. |
