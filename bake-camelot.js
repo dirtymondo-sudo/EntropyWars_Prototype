@@ -544,6 +544,22 @@ ROOMS_OUT.forEach(o => { const Dz = DESIGNS[o.S.id]; if (!Dz) return; const R = 
       R.features.forEach(f => { if (f.k !== 'arch' || !Array.isArray(f.parts) || f.rot) return; const n = f.parts.length; f.parts = f.parts.filter(q => !q.p || q.p[1] > 2.2 || !on(f.x + q.p[0], f.z + q.p[2])); gone += n - f.parts.length; });
       R.features = R.features.filter(f => !(f.k === 'arch' && Array.isArray(f.parts) && !f.parts.length));
       o.cleared = gone; } });
+/* THE LANTERNS (2026-12-25, the placement polish): the model's lantern hangs 0.234 m off its post along (cos face, sin face), 1.39 m up. In each wood (not the
+   castle's block: T.js turns its own) a post is turned so that the lantern hangs over the way it stands on; the lit sleeve and, on the snow, the pool of light
+   are laid HERE, one a post, so a post the design's road took leaves no pool behind and a turned post keeps its light. */
+ROOMS_OUT.forEach(o => { if (o.S.block) return; const R = o.R, all = R.props.concat(o.extraP), posts = all.filter(p => p.key === 'lantern_post'), snow = o.S.id === R_PINES, P = []; let pools = 0, left = 0;
+    const isPool = q => q.s === 'cyl' && q.r === 1.5 && q.glow === 0.93, isLit = q => q.s === 'cyl' && q.tint === 0xffd890 && q.r === 0.1;
+    R.features.forEach(f => { if (f.k !== 'arch' || !Array.isArray(f.parts) || f.rot) return; const n = f.parts.length; f.parts = f.parts.filter(q => !isPool(q) && !isLit(q)); left += n - f.parts.length; });
+    R.features = R.features.filter(f => !(f.k === 'arch' && Array.isArray(f.parts) && !f.parts.length));
+    posts.forEach(p => { let best = null; const near = f => { const c = Math.round(Math.cos(f * Math.PI / 180)), s = Math.round(Math.sin(f * Math.PI / 180)); let sc = 0;   // how much way lies within 3 m on that side
+            for (let d = 0.6; d <= 3; d += 0.6) { const [x, y] = o.sqOf(p.x + c * d, p.z + s * d), ch = o.inR(x, y) ? o.c2[y][x] : null; sc += !o.openR(x, y) ? 0 : ch === 'g' || ch === 's' ? 0.4 : 1; } return [sc, c, s]; };
+        [0, 90, 180, 270].forEach(f => { const q = near(f), sc = q[0] - 0.5 * near((f + 180) % 360)[0] + (f === p.face && q[0] > 1 ? 2 : 0); if (!best || sc > best[0]) best = [sc, f, q[1], q[2]]; });   // a district file's own `face` holds where a way still lies there
+        p.face = best[1]; const x = p.x + best[2] * 0.234, z = p.z + best[3] * 0.234;
+        P.push({ s: 'cyl', p: [r2(x), 1.39, r2(z)], r: 0.1, h: 0.16, seg: 8, tint: 0xffd890, glow: 1 });
+        if (snow) { pools++; P.push({ s: 'cyl', p: [r2(p.x + best[2] * 0.7), 0.014, r2(p.z + best[3] * 0.7)], r: 1.4, h: 0.012, seg: 14, key: 'calm_snow', tint: 0xfffaf0, glow: 0.93 }); } });
+    if (snow) all.forEach(p => { if (p.key === 'snow_heap' && p.y == null) p.y = -r2(0.045 * (p.h ? p.h / 0.276 : p.span || 2.5)); });   // the heap's model has a flat rim, 0.11 m thick at its own size: under the snow, not standing on it like a dish
+    if (P.length) o.extraF.push({ k: 'arch', id: 'cam:lanterns', x: 0, z: 0, rot: 0, y: 0, hug: true, parts: P });
+    console.log('  lanterns ' + o.S.id + ': ' + posts.length + ' posts turned to their way, ' + pools + ' pools (' + left + ' old pools and caps out)'); });
 /* 1. inside each room: two plots that touch now and did not touch that way at home get one crossing */
 ROOMS_OUT.forEach(o => { if (o.S.block || o.design) return; const R = o.R;
     R.order.forEach(A => ['E', 'S'].forEach(sd => { const B = R.at[(A.col + SIDE4[sd][0]) + ',' + (A.row + SIDE4[sd][1])]; if (!B) return;
@@ -645,6 +661,33 @@ ROOMS_OUT.forEach(o => { const R = o.R, Wn = R.W, Dn = R.D, wet = (x, y) => o.c2
     o.tied = tied;
     if (process.env.CAM_DUMP) console.log('\n' + o.S.id + '\n' + o.c2.map((r, cy) => r.map((ch, cx) => !R.plotOfSq(cx, cy) ? '.' : o.stood.has(cx + ':' + cy) && !SOLIDC(ch) ? 'o' : o.openR(cx, cy) && !wet(cx, cy) && !seen[cy * Wn + cx] ? '!' : SOLIDC(ch) ? ' ' : ch).join('')).join('\n')); });
 if (STRAYS.length) console.log('STRAYS (each is answered in the notes, "CAME A LOT KINGDOM, THE ONE WORLD MOVE"):\n  ' + STRAYS.join('\n  '));
+
+/* 7b. THE GARDEN'S HEDGES + ITS WAYS AGREE (2026-12-25, the placement polish). The joints, legs and ties above open hedge squares on the plan, but the hedges are drawn by
+   the home file (L.js), so 44 open squares had a hedge standing on them: the garden was four pieces and the way between them ran through solid leaves. Here only the squares
+   of GAPS stay open (a real gap is cut in the drawn hedge, what stood on its top or in its face moves one hedge square along: `dz`); every other covered square is hedge again. */
+{ const o = roomOf(R_GARDEN), R = o.R, GAPS = { '36,23': -1, '24,12': 1, '8,12': 1, '9,12': 1, '10,12': 1, '11,12': 1 }, rows = R.features.filter(f => /^cam:hedge:/.test(f.id || ''));
+  const sqs = (f, q) => { const a = o.sqOf(f.x + q.p[0] - q.size[0] / 2 + C / 2, f.z + q.p[2] - q.size[2] / 2 + C / 2), out = []; for (let y = 0; y < Math.round(q.size[2] / C); y++) for (let x = 0; x < Math.round(q.size[0] / C); x++) out.push([a[0] + x, a[1] + y]); return out; };
+  let shut = 0; const cut = new Set();
+  rows.forEach(f => { const P = []; f.parts.forEach(q => { const S2 = sqs(f, q);
+      S2.forEach(([x, y]) => { const k = x + ',' + y; if (GAPS[k]) { if (SOLIDC(o.c2[y][x])) { o.c2[y][x] = 'm'; o.pnt[y * R.W + x] = 5; } cut.add(k); } else if (!SOLIDC(o.c2[y][x])) { o.c2[y][x] = 'h'; o.pnt[y * R.W + x] = 7; shut++; } });
+      if (!S2.some(s => GAPS[s.join(',')])) { P.push(q); return; }
+      const lip = q.size[0] - Math.round(q.size[0] / C) * C, left = new Set(S2.filter(s => !GAPS[s.join(',')]).map(s => s.join(',')));   // the kerb is 7 cm wider than the leaves on each side
+      S2.forEach(([x, y]) => { if (!left.has(x + ',' + y)) return; let w = 1, h = 1; while (left.has((x + w) + ',' + y)) w++; for (;; h++) { let all = true; for (let i = 0; i < w; i++) if (!left.has((x + i) + ',' + (y + h))) all = false; if (!all) break; }
+          for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) left.delete((x + i) + ',' + (y + j));
+          P.push(Object.assign({}, q, { p: [r2(R.gx(x) + w * C / 2 - f.x), q.p[1], r2(R.gz(y) + h * C / 2 - f.z)], size: [r2(w * C + lip), q.size[1], r2(h * C + lip)] })); }); }); f.parts = P; });
+  if (cut.size !== Object.keys(GAPS).length) throw new Error('the garden: a gap stands on no hedge (' + [...cut].join(' ') + ')');
+  const on = (x, z) => Object.keys(GAPS).find(k => { const [a, b] = k.split(',').map(Number); return x > R.gx(a) - 0.1 && x < R.gx(a + 1) + 0.1 && z > R.gz(b) - 0.1 && z < R.gz(b + 1) + 0.1; });
+  let moved = 0; R.features.forEach(f => { if (!/^cam:l:garden/.test(f.id || '')) return; f.parts.forEach(q => { const green = q.key === 'leaves_3' && !q.size || q.r === 0.085 || (q.s === 'cyl' && q.p[1] >= 2.5); if (!q.p || !green) return;
+      const k = on(f.x + q.p[0], f.z + q.p[2]); if (k) { q.p = [q.p[0], q.p[1], r2(q.p[2] + GAPS[k] * C)]; moved++; } }); });
+  /* what stood at a hedge's foot in the mouth of a gap goes along the same hedge */
+  [['iron_lamp_post', 7.96, 12.5, 7.96, 14.72], ['rose_bed', 25.13, 12.15, 25.13, 15.36], ['wild_flowers', 25.13, 12.68, 25.13, 14.82], ['rose_bed', 37.13, 23.07, 37.13, 17.72]].forEach(q => {
+      const p = R.props.find(e => e.key === q[0] && Math.hypot(e.x - (R.gx(0) + q[1] * C), e.z - (R.gz(0) + q[2] * C)) < 0.2); if (!p) throw new Error('the garden: no ' + q[0] + ' at ' + q[1] + ',' + q[2]); p.x = r2(R.gx(0) + q[3] * C); p.z = r2(R.gz(0) + q[4] * C); });
+  const seen = new Set([o.spSq.join(',')]), st = [o.spSq]; while (st.length) { const [x, y] = st.pop(); [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([i, j]) => { const k = (x + i) + ',' + (y + j); if (!seen.has(k) && o.inR(x + i, y + j) && o.openR(x + i, y + j)) { seen.add(k); st.push([x + i, y + j]); } }); }
+  const lost = []; for (let y = 0; y < R.D; y++) for (let x = 0; x < R.W; x++) if (o.openR(x, y) && o.c2[y][x] !== 'w' && !seen.has(x + ',' + y)) lost.push(x + ',' + y); if (lost.length) throw new Error('the garden: cut off by its hedges: ' + lost.join(' '));
+  console.log('  the garden: ' + cut.size + ' squares of gap cut in the hedges, ' + shut + ' covered squares are hedge again, ' + moved + ' topiary / rose parts moved along'); }
+
+/* 7c. the Snowy Pines have no bare dirt: six squares the ways above opened by the frozen pond were laid as a dirt path (2026-12-25) */
+{ const o = roomOf(R_PINES); for (let i = 0; i < o.pnt.length; i++) if (o.pnt[i] === 3) o.pnt[i] = 1; }
 
 /* 8. the rooms, written: each plot's pieces where the mover stood them, the tree mass and the air cut to the plots, the land past the lines read off the map */
 const clip = (z, o) => { const out = []; o.R.order.forEach(e => { if (!e.home) return; const hx0 = -HHALF + e.home.x * PL, hz0 = -HHALF + e.home.y * PL, x0 = Math.max(z.x0, hx0), x1 = Math.min(z.x1, hx0 + PL), z0 = Math.max(z.z0, hz0), z1 = Math.min(z.z1, hz0 + PL);

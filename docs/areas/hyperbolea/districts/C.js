@@ -4,7 +4,7 @@
    y 22..23, between the wall's two towers) · THE BAZAAR (x 25..34, y 24..35): the Counting House (x 33..34, y 24..26, door west), the
    Tavern (x 33..34, y 30..32, door west); its middle (x 25..32, y 24..31) is a fight's ground and stays clear · THE THIEVES' QUARTER
    (x 13..23, y 37..46): the Fence's House, the Watch House, the Den, the Smoke House · THE PIT (x 25..33, y 36..43, sunk two levels): the
-   Beast Cages (x 27..32, y 44..45, door north) hold the hidden way to the Colosseum's beast cages (the bake's link `colosseum_pit`).
+   Beast Cages (x 27..32, y 44..45, door north) are only the Pit's cages since 2026-12-25 (their hidden way to the Colosseum was cut, mondo).
    Every house is walked into: a hollow building with a swinging door.
    THE DRESSING (2026-11-30, the thread "Dress the Wicked City and the Skull Crag"): the Brass Gate's banners, a farrier and a hay cart in the
    yard, pennant lines high over the Bazaar (its middle stays clear), a soothsayer's tent and the Master's Box over the Pit on the north stands,

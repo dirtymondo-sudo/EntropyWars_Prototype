@@ -32,10 +32,11 @@ function room(k) {
     const mx = v => gx(v), mz = v => gz(v);
     const A = (key, fx, fy, o) => k.at(key, r2(mx(fx)), r2(mz(fy)), o);
     const P = (key, sx, sy, o) => k.at(key, gcx(sx), gcz(sy), o);
-    /* root steps: logs of root across a climb, from (x0, y0) to (x1, y1) in squares, the ground's own height under each (h0 at the foot, h1 at the head) */
+    /* root steps: logs of root across a climb, from (x0, y0) to (x1, y1) in squares, each on the ground under it (the row HUGS the ground, data.js THE HUGGING
+       ROWS) and square across the climb. (12-25: they hung up to a metre over the slope, and the north knoll's lay along the climb, not across it) */
     const ROOTS = [];
-    const roots = (x0, y0, x1, y1, h0, h1, wide, ry) => { const n = Math.max(3, Math.round(Math.hypot(x1 - x0, y1 - y0) * 3.5 / 0.9)); for (let i = 0; i <= n; i++) { const t = i / n, s = t * t * (3 - 2 * t);
-        ROOTS.push({ s: 'box', p: [r2(mx(x0 + (x1 - x0) * t)), r2(h0 + (h1 - h0) * s - 0.1), r2(mz(y0 + (y1 - y0) * t))], size: [wide, 0.24, 0.3], ry: ry + (i % 2 ? 7 : -6), key: 'wood', tint: 0x4a3a2c, gain: 1.5 }); } };   // (a `cyl` part stands upright: a lying root is a box)
+    const roots = (x0, y0, x1, y1, wide) => { const ry = r2(Math.atan2(x1 - x0, -(y1 - y0)) * 180 / Math.PI), n = Math.max(3, Math.round(Math.hypot(x1 - x0, y1 - y0) * 3.5 / 0.9)); for (let i = 0; i <= n; i++) { const t = i / n;
+        ROOTS.push({ s: 'box', p: [r2(mx(x0 + (x1 - x0) * t)), -0.07, r2(mz(y0 + (y1 - y0) * t))], size: [wide, 0.24, 0.3], ry: ry + (i % 2 ? 7 : -6), key: 'wood', tint: 0x4a3a2c, gain: 1.5 }); } };   // (a `cyl` part stands upright: a lying root is a box)
 
     /* the old strips that led nowhere (the east road's own line, cut into two by the move): back to the wood */
     k.close(12, 23, 16, 24); k.close(18, 23, 24, 24); k.close(24, 12, 28, 13); k.close(30, 12, 36, 13);
@@ -56,11 +57,11 @@ function room(k) {
     /* THE ROOT STAIR: a knoll 5 m, the stair up its north face from the walk, a ring of toadstools on its crown */
     k.feat({ k: 'hill', id: 'cam:f:rootknoll', x: mx(18.5), z: mz(39.5), r: 11.5, h: 5 });
     trail([[17, 32], [17, 36]], 3); glade(17, 37, 19, 41);
-    roots(18.5, 35.4, 18.5, 38.6, 0.9, 4.7, 3.4, 0);
+    roots(18.5, 36.3, 18.5, 38.7, 3.4);
 
     /* ── the knolls' root steps (F.js raised them: the north knoll 4.5 m at square 7,10; the crystal knoll 4.2 m at 19,24) ── */
-    roots(5.2, 13.6, 6.4, 11.4, 0.5, 3.6, 2.6, 60); roots(18.2, 27.6, 18.6, 25.6, 0.4, 3.4, 2.6, 0);
-    k.feat({ k: 'arch', id: 'cam:f:roots', x: 0, z: 0, rot: 0, y: 0, parts: ROOTS });
+    roots(5.75, 12.75, 6.7, 11.15, 2.6); roots(18.3, 26.95, 18.7, 25.5, 2.6);
+    k.feat({ k: 'arch', id: 'cam:f:roots', x: 0, z: 0, rot: 0, y: 0, hug: true, parts: ROOTS });
 
     /* ── THE DRESSING ── */
     /* the hollow: glow caps and toadstools round its floor, moths, fireflies */
@@ -81,7 +82,7 @@ function room(k) {
     P('stone_lantern', 38, 37); P('stone_lantern', 45, 37); P('stone_lantern', 38, 44); P('stone_lantern', 45, 44); A('fae_flower_small_pink', 41, 38.4); A('fae_flower_small_blue', 43.6, 43.4); A('stump', 44.5, 40.5); A('fern', 39.4, 42.6); A('firefly', 42, 40.6, { y: 1.3 }); A('firefly', 40.4, 39, { y: 1.6 });
     /* the moth glade and the mossy stair: moths over the walk's west turn, stepping stones and caps on its east turn */
     A('luna_moth', 4, 26.6, { floor: true, y: 1.5 }); A('hawk_moth', 8.4, 29.4, { floor: true, y: 1.2 }); A('moth_frames', 6.4, 31.6, { floor: true, y: 1.3 }); A('fern', 6.6, 27.4); A('fae_toadstool', 9.6, 27.5, { noLight: true });
-    A('psxg_stepping_stone_1', 39.4, 26.4); A('psxg_stepping_stone_2', 40.6, 27.4); A('psxg_stepping_stone_1', 39.6, 30.4); A('woods_glowcap', 42.6, 29.4, { noLight: true }); A('fern', 37.6, 31.6); A('fae_toadstool', 42.4, 25.6, { noLight: true });
+    A('psxg_stepping_stone_1', 41.9, 31.7, { face: 20 }); A('psxg_stepping_stone_2', 42.15, 32.2, { face: 110 }); A('psxg_stepping_stone_1', 41.85, 32.7, { face: 200 });   /* (12-25: a line of three down to the Lantern Glade; they lay one by one about the walk) */ A('woods_glowcap', 42.6, 29.4, { noLight: true }); A('fern', 37.6, 31.6); A('fae_toadstool', 42.4, 25.6, { noLight: true });
 
     /* ── THE FLOWER MEADOW (2026-11-25, mondo: "how is there not like a flowery garden or field or something in the fairy forest?"; flora.md G10) ──
        A clearing of 72 squares cut from the mass between the walk's west turn, the Wishing Pool and the south loop: open from all three, a soft

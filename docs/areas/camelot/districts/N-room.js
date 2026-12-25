@@ -117,17 +117,17 @@ function room(k) {
 
     /* ── THE DRESSING (models from the list; a prop stands on the ground under it) ── */
     /* the road: lantern posts on alternate verges, a milestone and a signpost at every branch */
-    [[8.6, 75], [13.4, 67.6], [18, 72.4], [27.4, 61], [22.6, 53], [27.6, 48.4], [27.6, 39], [32.4, 35.6], [33.6, 25], [38.4, 15], [32.6, 6]].forEach(q => A('lantern_post', q[0], q[1], { face: 90 }));
+    [[8.6, 75], [13.4, 67.6], [18, 72.4], [27.4, 61], [22.6, 53], [27.6, 48.4], [27.6, 39], [32.4, 35.6], [33.6, 25], [38.4, 15], [32.6, 6]].forEach(q => A('lantern_post', q[0], q[1]));   // (which way each hangs + its pool of light: the tool's THE LANTERNS)
     A('signpost', 8.5, 78.5); A('signpost', 8.5, 71.5); A('signpost', 27.5, 67.6); A('signpost', 22.5, 43.5); A('signpost', 32.5, 43.5); A('signpost', 38.5, 23.5); A('milestone', 26.6, 78.5); A('milestone', 20.5, 43.6);
     /* the lookout: a cairn, the chest, a fire ring; the ridge trail's cairns */
-    P('sea_chest', 3, 74, { face: 180 }); P('cairn', 6, 73); A('campfire', 5, 76.3); A('fallen_log', 6.2, 76.8, { face: 70 }); A('snowshoes', 3.6, 76.4);
+    A('sea_chest', 4.5, 77, { face: 0 }); A('cairn', 5, 73.4); A('campfire', 4.75, 75.6); A('fallen_log', 3.85, 75.6, { face: 90 }); A('snowshoes', 4.3, 76.35);   // (12-25: on the crest's own line, x 4.5: they stood on its two flanks, half buried)
     [[2.6, 68], [7.4, 61], [3.4, 55]].forEach(q => A('cairn', q[0], q[1])); A('raven_perch', 7.5, 66); A('owl_perched', 2.6, 60, { y: 0 }); A('eagle', 5, 71, { y: 9 });
     /* the ridge foot: the woodcutters' landing */
-    P('firewood_stack', 7, 51); P('firewood_stack', 9, 51, { face: 90 }); P('axe_chopping_block', 8, 53); A('meshy_stump', 9.5, 54.5); A('hand_cart', 7.6, 54.6, { face: 40 }); A('fallen_log', 9.5, 55.6, { face: 10 });
+    P('firewood_stack', 7, 51); P('firewood_stack', 9, 51, { face: 90 }); A('axe_chopping_block', 9.1, 52.8); A('meshy_stump', 9.8, 52.5); A('hand_cart', 9.45, 53.8, { face: 40 }); A('fallen_log', 9.55, 55.1, { face: 0 });   // (12-25: off the ridge's flank, on the level ground beside the stacks)
     /* the wolf run: the pack, bones, a dead tree */
     A('wolf', 4, 39, { face: 120 }); A('wolf', 7.5, 38.4, { face: 200 }); A('wolf', 5.6, 42, { face: 30 }); A('wolf', 8.4, 41.4, { face: 300 }); P('skull_pile', 2, 37); A('femur', 3.4, 43.5); A('skull', 8.6, 37.6); A('psxg_dead_tree_1', 2.5, 43.6); A('meshy_fallen_log', 6.4, 40.2, { face: 35 }); A('psxg_rock_1', 3.6, 40.6);
     /* the gully: ice blocks and an ice axe on the floor, drift heaps on the banks, the bridge's two posts with lanterns */
-    A('ice_axe', 31.4, 61.5); A('snow_heap', 26.4, 64.4); A('snow_heap', 33.5, 67.6); A('fallen_log', 31.6, 59.4, { face: 100 });
+    A('ice_axe', 31.4, 61.5); A('snow_heap', 27.3, 62.9); A('snow_heap', 34.4, 66.2); A('fallen_log', 34.2, 58.5, { face: 90 });   // (12-25: the heaps stood over the bridge's two lanterns, the log stuck out of the gully's wall)
     A('lantern_post', 26.5, 64.7, { face: 0 }); A('lantern_post', 33.3, 67.3, { face: 180 });
     /* the gully head: the yeti's ground (bones, a fire), log seats at the edge */
     P('skull_pile', 34, 49); A('femur', 32.6, 50.4); A('campfire', 33.2, 55.4); A('fallen_log', 28.6, 49.6, { face: 0 }); A('meshy_stump', 34.4, 53.5); A('psxg_rock_1', 30.4, 52.6); A('psxg_dead_tree_2', 28.5, 54.5); A('psxg_rock_2', 32.5, 51.4);
@@ -135,7 +135,7 @@ function room(k) {
     A('deer', 16, 16, { face: 140 }); A('deer', 19.4, 19.6, { face: 250 }); A('fox', 20.5, 15, { face: 20 }); A('rabbit', 15, 20.5); A('xmas_snowman', 21.4, 21.4, { face: 200 }); A('snow_sled', 20.4, 31, { face: 60 }); A('snow_sled', 12.6, 30.2, { face: 300 });
     [[14.5, 26], [19.6, 28.5], [13.4, 35.5], [20.4, 38.4], [14.4, 14.4], [21.6, 14.5]].forEach(q => A('snow_heap', q[0], q[1]));
     /* the high pines: the beacon on the knoll, firewood for it */
-    P('brazier', 16, 5); P('firewood_stack', 18, 4, { face: 90 }); A('cairn', 15.4, 6.6); A('mountain_goat', 17.5, 6.5, { face: 160 }); A('crow', 19.5, 9.4);
+    P('brazier', 16, 5); A('firewood_stack', 16.4, 4.25, { face: 0 }); A('cairn', 15.7, 6.2); A('mountain_goat', 17.5, 6.5, { face: 160 }); A('crow', 20.6, 8.2);
     /* ── THE SCENIC PASS (2026-11-25, zone group 2, flora.md 00b S9: "every 20-40 m of path, a small composed scene that tells something") ──
        A vignette = an anchor (a log, a stump, a rock, a dead tree) + its supporting layer on a loose triangle, mixed sizes, on a way's verge where the
        walker sees it, never on the trodden middle. The flora field and the zone's compose row (data.js ZONE_FLORA.zones.<zone>.compose) do the rest. */
@@ -156,7 +156,7 @@ function room(k) {
     P('canvas_tent', 40, 18, { face: 180 }); A('campfire', 41.5, 20.4); A('kettle', 42.2, 20.6); P('wooden_barrel', 44, 18); A('snow_sled', 43.4, 21.2, { face: 20 }); A('ice_fishing_hole', 41.5, 24.4); A('fishing_rod', 42, 24.2); A('snowshoes', 40.2, 19.5);
     A('ice_block', 38.4, 30.5); A('xmas_snowman_2', 45, 32.6, { face: 250 });
     /* the hermit's hollow: an altar with candles, a chest behind it, a fur by the fire */
-    P('stone_altar', 43, 3, { face: 180 }); A('hw_candles', 43.5, 3.5, { y: 0.9 }); P('votive_stand', 45, 3); P('sea_chest', 40, 3, { face: 180 }); A('campfire', 41.5, 6.6); A('fur_rug', 43.6, 6.7, { face: 20 }); A('owl_perched', 45.6, 7.4);
+    P('stone_altar', 43, 3, { face: 180 }); A('hw_candles', 43.5, 3.5, { y: 0.9 }); P('votive_stand', 45, 3); P('sea_chest', 40, 3, { face: 180 }); A('campfire', 43.5, 6.0); A('fur_rug', 42.9, 5.35, { face: 20 }); A('owl_perched', 45.6, 7.4);
     /* the east branch: a cairn at the bend, a hitch of firewood */
     A('cairn', 42.4, 44.4); A('firewood_stack', 38.5, 47.6); A('psxg_dead_tree_2', 43, 46.5);
 
@@ -165,8 +165,16 @@ function room(k) {
     [[2.3, 40.5], [9.7, 39.4], [4.4, 37.3], [14.3, 17.5], [21.7, 18.6], [17.5, 21.7], [27.3, 52.5], [34.7, 51.4], [30.4, 49.3], [31.5, 56.7]].forEach((q, i) => A(i % 3 === 0 ? 'meshy_stump' : i % 3 === 1 ? 'snow_heap' : 'psxg_dead_bush_1', q[0], q[1], { face: i * 67 % 360 }));
     /* the drift field: dark brush and rock in the white (cover on a board), frozen puddles on all three */
     A('psxg_dead_bush_2', 16.4, 15.6); A('psxg_dead_bush_1', 19.6, 17.4); A('psxg_rock_1', 15.5, 19.4); A('meshy_fallen_log', 19.3, 20.4, { face: 110 }); A('psxg_rock_2', 20.5, 16.4); A('psxg_dead_tree_1', 14.6, 21.4);
-    k.feat({ k: 'arch', id: 'cam:n:puddles', x: 0, z: 0, rot: 0, y: 0, parts: [[17.6, 17.2, 3.4, 2.2, 20], [20.2, 19.4, 2.2, 1.5, 100], [6.4, 39.2, 2.6, 1.8, 60], [30.2, 54.4, 2.8, 1.9, 140]].map(q => ({ s: 'dome', p: [r2(mx(q[0])), 0.42, r2(mz(q[1]))], r: q[2], h: 0.06, rz: q[3], seg: 14, rings: 2, ry: q[4], key: 'calm_ice', tint: 0x86c8f2, glow: 0.35 })) });
+    k.feat({ k: 'arch', id: 'cam:n:puddles', x: 0, z: 0, rot: 0, y: 0, hug: true, parts: [[17.6, 17.2, 3.4, 2.2, 20], [20.2, 19.4, 2.2, 1.5, 100], [6.4, 39.2, 2.6, 1.8, 60], [30.2, 54.4, 2.8, 1.9, 140]].map(q => ({ s: 'dome', p: [r2(mx(q[0])), 0.012, r2(mz(q[1]))], r: q[2], h: 0.05, rz: q[3], seg: 14, rings: 2, ry: q[4], key: 'calm_ice', tint: 0x86c8f2, glow: 0.35 })) });
     road();                                          // the packed road over every trail it crosses
+    /* THE SLEIGH'S RUNNERS (12-25): two tracks down the packed middle, round every bend, from the south gate to the Pass (they were one straight line of N.js's, cut by the bends) */
+    { let q = [[14.5, 84], [14.5, 82.4], [11, 81.4], [11, 70], [24.9, 70], [25, 46], [30, 46], [30, 31.6], [34, 27.6], [36, 23.6], [36, 13.4], [35, 9.6], [34.9, 5.4], [30.2, 2.2], [30, 0]].map(p => [mx(p[0]), mz(p[1])]);
+      for (let r = 0; r < 3; r++) { const n = [q[0]]; for (let i = 0; i + 1 < q.length; i++) { const a = q[i], b = q[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]), t = Math.min(0.25, 3.5 / L); n.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], [b[0] - (b[0] - a[0]) * t, b[1] - (b[1] - a[1]) * t]); } n.push(q[q.length - 1]); q = n; }   // the corners rounded
+      const P2 = [], nrm = (a, b) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [-(b[1] - a[1]) / L, (b[0] - a[0]) / L]; };
+      for (const s of [-0.62, 0.62]) { const line = q.map((p, i) => { const n = nrm(q[Math.max(0, i - 1)], q[Math.min(q.length - 1, i + 1)]); return [p[0] + n[0] * s, p[1] + n[1] * s]; });
+          for (let i = 0; i + 1 < line.length; i++) { const a = line[i], b = line[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 0.05) continue;
+              P2.push({ s: 'box', p: [r2((a[0] + b[0]) / 2), 0.012, r2((a[1] + b[1]) / 2)], size: [0.11, 0.012, r2(L + 0.05)], ry: r2(Math.atan2(-(b[0] - a[0]), b[1] - a[1]) * 180 / Math.PI), sides: false, key: 'calm_snow', tint: 0xb4c0d0 }); } }
+      k.feat({ k: 'arch', id: 'cam:n:runners', x: 0, z: 0, rot: 0, y: 0, hug: true, parts: P2 }); }
 
     /* ── WHO LIVES HERE (races; no invented lines) ── */
     k.native('wendigo', gcx(6), gcz(40), 90);
