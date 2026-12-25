@@ -152,7 +152,7 @@ const ThreeRenderer = (function () {
         }
     })();
     /* THE BUILD LINE (the perf lens): bump the stamp in every PR that changes this file's walk / fight drawing */
-    var _EW_TR_STAMP = '12-24 the soft ground edge';
+    var _EW_TR_STAMP = '12-25 whose body';
     function _ewBuildTok() {
         var sc = document.querySelectorAll('script[src*="three-renderer.js"]'), t = '';
         for (var i = 0; i < sc.length; i++) { var m = /[?&]v=([^&#]+)/.exec(sc[i].src || ''); if (m) { t = m[1]; break; } }
@@ -61978,7 +61978,15 @@ const ThreeRenderer = (function () {
         }
         if (B && B.createRenderPipeline) {
             var crp = B.createRenderPipeline;
-            B.createRenderPipeline = function () { _ewKeep.pipes++; return crp.apply(this, arguments); };
+            B.createRenderPipeline = function (ro) { _ewKeep.pipes++; _pBook.of = _pbOwner(ro); try { return crp.apply(this, arguments); } finally { _pBook.of = ''; } };
+        }
+        if (typeof window !== 'undefined' && window._PB_GATHER && P && P.getForRender) {   // the gathering tool: a look two bodies share is both's (three hands the second one its kept pipeline)
+            var pgf = P.getForRender, seen = new WeakSet();
+            P.getForRender = function (ro) {
+                var pl = pgf.apply(this, arguments);
+                if (ro && !seen.has(ro)) { try { var gp = B.get(pl).pipeline, gk = gp && _pBook.keyOf && _pBook.keyOf(gp), ge = gk && _pBook.book[gk]; if (ge && ge.o) { seen.add(ro); _pBook.of = _pbOwner(ro); _pbOwn(ge.o); _pBook.of = ''; } } catch (eG) {} }
+                return pl;
+            };
         }
         if (off) return;
         /* (4) THE SHARED INSTANCING: the render-object class is not exported, so its prototype is patched at the first one */
@@ -66114,9 +66122,21 @@ const ThreeRenderer = (function () {
         } catch (e) {}
         return { m: '', u: null };
     }
+    /* WHOSE BODY (2026-12-24): a look drawn on a unit's own body (its skin, its shell, its aim ghost: one a bone count and clothes) is that
+       unit's, whoever's turn it is. '' = nobody's (ground, effects). */
+    function _pbOwner(ro) {
+        try {
+            for (var o = ro && ro.object, i = 0; o && i < 40; o = o.parent, i++) if (o._ew_unitId != null) {
+                var u = (typeof unitFromId === 'function' && unitFromId(o._ew_unitId)) || null; return (u && u.race) || '';
+            }
+        } catch (e) {}
+        return '';
+    }
+    function _pbOwn(e) { var r = _pBook.of; if (r) { if (!e.b) e.b = []; if (e.b.indexOf(r) < 0) { e.b.push(r); return true; } } return false; }
     /* the tags of a used pipeline: up to twelve maps (more = every map), and the units that were there EVERY time (none left = everyone's);
        n = on how many visits it was used (a second match of the same visit adds its tags, not a visit) */
     function _pbTag(e, w, now, again) {
+        _pbOwn(e);
         if (w.m && e.m !== '*') { if (!e.m) e.m = []; if (e.m.indexOf(w.m) < 0) e.m.push(w.m); if (e.m.length > 12) e.m = '*'; }
         if (w.m && w.m.charAt(0) === 'b') e.u = e.u ? e.u.filter(function (r) { return w.u.indexOf(r) >= 0; }) : w.u.slice();
         if (window._PB_UNIT) { if (!e.s) e.s = []; if (e.s.indexOf(window._PB_UNIT) < 0) e.s.push(window._PB_UNIT); }   // the gathering tool: everybody whose turn asked for it
@@ -66125,7 +66145,7 @@ const ThreeRenderer = (function () {
     function _pbUsed(key, desc) {
         _pBook.asked++;
         var w = _pbWhere(), s = w.m + '|' + (w.u || []).join(), was = _pBook.used[key];
-        if (was === s) return;
+        if (was === s) { if (_pBook.of && _pBook.book[key] && _pbOwn(_pBook.book[key].o)) { _pBook.dirty[key] = 1; _pbArm(4000); } return; }
         _pBook.used[key] = s;
         var e = _pBook.book[key]; if (!e) e = _pBook.book[key] = { d: desc };
         _pbTag(e.o || (e.o = { n: 0 }), w, Date.now(), was !== undefined);   // (.o = what THIS browser saw; e.m, e.u, e.n = the shipped list's word)
@@ -66195,6 +66215,7 @@ const ThreeRenderer = (function () {
             if (B.fly[k]) return B.fly[k];
             return B.fly[k] = cra.call(dev, o).then(function (p) { delete B.fly[k]; if (!B.pipes[k]) B.pipes[k] = p; return p; }, function (e) { delete B.fly[k]; throw e; });
         };
+        B.keyOf = function (p) { for (var k in B.pipes) if (B.pipes[k] === p) return k; return ''; };
         dev.createRenderPipelineAsync = function (o) {
             var d = plain(o); if (!d) return cra.apply(dev, arguments);
             var j = JSON.stringify(d), k = _pbHash(j), p = B.pipes[k];
@@ -66211,10 +66232,10 @@ const ThreeRenderer = (function () {
         var B = _pBook; if (B.loaded) return B.loaded;
         /* the shipped word and this browser's own are kept apart (joined, a map's look met once by ten units counted as the map's for good).
            An own row from before the split (no .s) has the two mixed: one visit is all it can vouch for */
-        var ship1 = function (k, e) { var h = B.book[k] || (B.book[k] = { d: e.d }); h.m = e.m; h.u = e.u; h.n = e.n | 0; h.s = e.s; };
+        var ship1 = function (k, e) { var h = B.book[k] || (B.book[k] = { d: e.d }); h.m = e.m; h.u = e.u; h.n = e.n | 0; h.s = e.s; h.b = e.b; };
         var own1 = function (k, e) {
-            var h = B.book[k] || (B.book[k] = { d: e.d }), a = h.o, o = { m: e.m, u: e.u, n: e.s ? e.n | 0 : 1, t: e.t || 0 };
-            if (a) { o.n += a.n; o.t = a.t; o.m = a.m === '*' || o.m === '*' ? '*' : (o.m || []).concat((a.m || []).filter(function (x) { return (o.m || []).indexOf(x) < 0; })); o.u = o.u && a.u ? o.u.filter(function (r) { return a.u.indexOf(r) >= 0; }) : o.u || a.u; }   // used already, before the list was read
+            var h = B.book[k] || (B.book[k] = { d: e.d }), a = h.o, o = { m: e.m, u: e.u, n: e.s ? e.n | 0 : 1, t: e.t || 0, b: e.b };
+            if (a) { if (a.b) o.b = (o.b || []).concat(a.b.filter(function (x) { return !o.b || o.b.indexOf(x) < 0; })); o.n += a.n; o.t = a.t; o.m = a.m === '*' || o.m === '*' ? '*' : (o.m || []).concat((a.m || []).filter(function (x) { return (o.m || []).indexOf(x) < 0; })); o.u = o.u && a.u ? o.u.filter(function (r) { return a.u.indexOf(r) >= 0; }) : o.u || a.u; }   // used already, before the list was read
             h.o = o;
         };
         var ship = fetch(_PB_URL + (typeof window._ewPbVer === 'string' ? window._ewPbVer : ''), { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (J) {
@@ -66255,7 +66276,7 @@ const ThreeRenderer = (function () {
         try {
             var tx = B.db.transaction(['code', 'pipe'], 'readwrite'), cs = tx.objectStore('code'), ps = tx.objectStore('pipe');
             var kc = function (h) { if (h && !B.codeKept[h] && B.codes[h] !== undefined) { B.codeKept[h] = 1; cs.put(B.codes[h], h); } };
-            for (var k in D) { var e = B.book[k], o = e && e.o; if (!o) continue; kc(e.d.v.module); if (e.d.f) kc(e.d.f.module); ps.put({ d: e.d, m: o.m, u: o.u, n: o.n, t: o.t, s: 1 }, k); }
+            for (var k in D) { var e = B.book[k], o = e && e.o; if (!o) continue; kc(e.d.v.module); if (e.d.f) kc(e.d.f.module); ps.put({ d: e.d, m: o.m, u: o.u, n: o.n, t: o.t, s: 1, b: o.b }, k); }
         } catch (e) {}
     }
     function _pbArm(ms) { if (_pBook.timer) return; _pBook.timer = setTimeout(function () { _pBook.timer = 0; _pbSave(); }, ms); }
@@ -66269,11 +66290,15 @@ const ThreeRenderer = (function () {
          no unit in common shared that much); more often, some one unit's: only when that unit is here;
        · else on how many of the shipped list's matches, or of this browser's visits, it was used; a third of that when this browser has
          fought on this map before and never met it here (a map's fog and light make its own version of every effect).
+       · WHOSE BODY (.b, the units on whose own body it was drawn; replaces the units met with, and the turn's owner, where known): one of
+         them here .9; else only how often it is met at all;
        w null (the title, nobody chosen yet): this browser's own first, by how often, then the shipped ones by how often. */
     function _pbOdds(e, w, N) {
         var o = e.o, p = 0, sh = N.ship ? (e.n | 0) / N.ship : 0, own = o && N.own ? o.n / N.own : 0;
         if (!w) return o ? .5 + own / 2 : sh / 2;
+        var of = e.b || (o && o.b);
         var met = function (x) { return !!x.m && x.m !== '*' && x.m.indexOf(w.m) >= 0; };
+        if (of && of.length && w.u) return Math.max(of.some(function (r) { return (e.b && e.b.indexOf(r) >= 0 || o && o.b && o.b.indexOf(r) >= 0) && w.u.indexOf(r) >= 0; }) ? (met(e) || (o && met(o)) ? .9 : .5) : 0, met(e) || !N.map ? sh : sh * .35, o && o.n > 1 && (met(o) || o.m === '*') ? own : 0);
         var here = function (x) { return x.u.filter(function (r) { return w.u.indexOf(r) >= 0; }).length / x.u.length; };
         var theirs = function (x) { return !!(w.u && x.u && x.u.length); };   // some units' own (a walked room has no units: its map alone tells)
         if (e.n && e.s) p = Math.max(met(e) || !N.map ? sh : sh * .35, (e.s.some(function (r) { return w.u && w.u.indexOf(r) >= 0; }) ? .9 : e.s.length > 2 ? .4 : 0) * (met(e) || !N.map ? 1 : .5));
@@ -66326,7 +66351,7 @@ const ThreeRenderer = (function () {
         var B = _pBook;
         if (cmd === 'export') {
             var J = { v: 1, codes: {}, pipes: {} };
-            for (var k in B.used) { var e = B.book[k], o = e.o || {}; J.pipes[k] = { d: e.d, m: o.m, u: o.u, s: o.s, n: 1 }; J.codes[e.d.v.module] = B.codes[e.d.v.module]; if (e.d.f) J.codes[e.d.f.module] = B.codes[e.d.f.module]; }
+            for (var k in B.used) { var e = B.book[k], o = e.o || {}; J.pipes[k] = { d: e.d, m: o.m, u: o.u, s: o.s, b: o.b, n: 1 }; J.codes[e.d.v.module] = B.codes[e.d.v.module]; if (e.d.f) J.codes[e.d.f.module] = B.codes[e.d.f.module]; }
             return J;
         }
         return { on: B.on, book: Object.keys(B.book).length, shipped: B.shipped, learned: B.learned, made: Object.keys(B.pipes).length, asked: B.asked, handedOver: B.hit, warmed: B.warmed, failed: B.bad,
