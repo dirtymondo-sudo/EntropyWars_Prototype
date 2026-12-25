@@ -4770,7 +4770,7 @@ function ewPaperOn() { return document.documentElement.classList.contains('ew-pa
 function _ewDeckCfg() {
   const c = (typeof window !== 'undefined' && window._ewDeck) || {};
   return { on: !(typeof window !== 'undefined' && window.EW_CLASSIC_PANEL) && c.on !== false,
-    focusSelf: c.focusSelf !== false, apIn: c.apIn !== false, cone: !!c.cone };
+    focusSelf: c.focusSelf !== false, apIn: c.apIn !== false, cone: !!c.cone, faceoff: c.faceoff !== false };
 }
 /* its size: the full layout from 1728 × 904 up (scaled with the window and the pause menu's HUD Size); a smaller or
    shorter window gets the COMPACT layout (narrower bays, smaller words) sized for 1300 × 548, never the full one shrunk */
@@ -4875,9 +4875,8 @@ function DeckUnitCard({ ukey, actor, terrain, btns }) {
    a notice the engine queued (battleDialogueQueue: "MOVE — Rooted") always wins. Both bars stay the game's own (battle.js
    _renderDialogueBox, hud.js _renderSpellDescBar): the footer mirrors whichever speaks and the two hide while the panel
    is up (html.ew-deck-on). The keys on the right are the ones that work right now. */
-function DeckFoot({ keys }) {
-  const [say, setSay] = useState({ kind: '', html: '' });
-  const ref = useRef(null);
+function _useDeckSay() {
+  const [say, setSay] = useState({ kind: '', html: '', note: false });
   useEffect(() => {
     const de = document.documentElement;
     de.classList.add('ew-deck-on');
@@ -4887,10 +4886,11 @@ function DeckFoot({ keys }) {
       const desc = document.getElementById('ew-spell-descbar');
       const subOn = !!(bar && sub && bar.classList.contains('visible') && sub.innerHTML);
       let kind = '', html = '';
-      if (q.length && subOn) { kind = 'say'; html = sub.innerHTML; }
+      const note = !!(q.length && subOn);   // a notice the engine queued, not the standing prompt
+      if (note) { kind = 'say'; html = sub.innerHTML; }
       else if (desc && desc.classList.contains('show') && desc.innerHTML) { kind = 'desc'; html = desc.innerHTML; }
       else if (subOn) { kind = 'say'; html = sub.innerHTML; }
-      setSay(p => (p.kind === kind && p.html === html) ? p : { kind, html });
+      setSay(p => (p.kind === kind && p.html === html && p.note === note) ? p : { kind, html, note });
     };
     pick();
     const mo = new MutationObserver(pick);
@@ -4905,6 +4905,11 @@ function DeckFoot({ keys }) {
     const t = setInterval(() => { watch(); pick(); }, 250);   // a bar made later, a queued notice that came or went
     return () => { mo.disconnect(); clearInterval(t); de.classList.remove('ew-deck-on'); };
   }, []);
+  return say;
+}
+function DeckFoot({ keys }) {
+  const say = _useDeckSay();
+  const ref = useRef(null);
   /* a long description steps its words down (never under the floor) before the footer grows: the panel holds still */
   React.useLayoutEffect(() => {
     const el = ref.current; if (!el) return;
@@ -4918,6 +4923,169 @@ function DeckFoot({ keys }) {
   return h('div', { className: 'ewd-foot' },
     h('div', { ref, className: 'ewd-say ' + (say.kind || 'none'), dangerouslySetInnerHTML: { __html: say.html || '' } }),
     h('div', { className: 'ewd-keys' }, keys));
+}
+
+/* ══ THE FACE-OFF (2026-12-25, mondo picked mock-up 2 "Face-off on loose paper" of five; he likes the Fire Emblem forecast) ══
+   While an attack, a spell or an item is aimed at a unit (the target lists, the board aim, a clicked unit's quick menu) the
+   one battle panel lays itself out as two figures facing each other: the acting unit bottom left, the unit it is aimed at
+   bottom right, each with its name, types, HP and MP before and after; between them the number the hit takes or mends, what
+   the action is (the one slip of paper), BACK in red and the confirm in green. The same rows, handlers, forecast and keys as
+   the deck (HorologeMenu); only the drawing is its own. UI Maker > Battle panel > Look off, or window.EW_NO_FACEOFF = true,
+   gives the plain deck back. Viewer-local: nothing here is relayed or stored on a unit.
+   THE FIGURES: pictures of the units' own 3D models, both ways round (bake-busts.js; sprites.js RACE_BUSTS lists them). A
+   unit in a look of its own (the creator, a story character) is photographed on the spot by three-renderer.js THE PORTRAIT
+   STUDIO (kinds 'cutr' / 'cutl'); until a picture is in, or with none, its portrait stands there. */
+const _FO_BASE = 'https://cdn.entropywars.net/Assets/characters/busts/';
+let _foHave = null;
+function _foBustSrc(u, side) {
+  let lk = u;
+  try { if (typeof window.ewDrawnUnit === 'function') lk = window.ewDrawnUnit(u) || u; } catch (e) { lk = u; }
+  const P = window.EWPortraits;
+  if (P && P.has && P.has(lk)) { const own = P.url(lk, side === 'r' ? 'cutr' : 'cutl'); if (own) return { url: own }; }
+  else if (typeof RACE_BUSTS === 'string') {
+    if (!_foHave) _foHave = new Set(RACE_BUSTS.split(' '));
+    const r = String(lk.race || '').replace(/ /g, '_'), g = lk.gender === 'female' ? 'female' : 'male';
+    const k = [g, g === 'male' ? 'female' : 'male'].find(x => _foHave.has(r + '.' + x[0]));
+    if (k) return { url: _FO_BASE + r + '_' + k + '_' + side + '.webp?b=' + (typeof RACE_BUSTS_V !== 'undefined' ? RACE_BUSTS_V : 1) };
+  }
+  const pd = _hrlgPortraitData(u, null);
+  return pd ? { url: pd.url, flat: true, face: pd.isFace } : null;
+}
+/* the match's figures are fetched once, before the first face-off, so none pops in late */
+let _foWarmKey = '';
+function _foWarm(caster) {
+  const L = ((typeof state !== 'undefined' && state && state.units) || []).filter(u => !u.dead && (!caster || sidesAllied(u.player, caster.player) || typeof _shouldCameraFollowUnit !== 'function' || _shouldCameraFollowUnit(u)));
+  const k = L.map(u => u.race + (u.gender || '')).sort().join();
+  if (k === _foWarmKey) return;
+  _foWarmKey = k;
+  L.forEach(u => ['r', 'l'].forEach(sd => { const b = _foBustSrc(u, sd); if (b && /^http/.test(b.url)) { const im = new Image(); im.decoding = 'async'; im.src = b.url; } }));
+}
+function FoBust({ unit, side }) {
+  const b = _foBustSrc(unit, side === 'l' ? 'r' : 'l');   // the one on the left looks right
+  const [bad, setBad] = useState(null);
+  if (!b) return null;
+  const pd = bad === b.url ? _hrlgPortraitData(unit, null) : null;
+  const src = bad === b.url ? (pd && pd.url) : b.url, flat = b.flat || bad === b.url;
+  if (!src) return null;
+  return h('div', { className: 'fo-bust ' + side + (flat ? ' flat' : '') },
+    h('img', { key: unit.id, src, alt: '', draggable: false, decoding: 'async', onError: () => setBad(b.url) }));
+}
+/* one side's words: name, types, HP / MP now and after, statuses; the left one its AP */
+function FoSide({ unit, side, foe, fc, spend, children, top }) {
+  const ref = useRef(null);
+  const fit = () => { const el = ref.current && ref.current.querySelector('.fo-nm'); if (el) ewFitLine(el, el.querySelector('.fo-name'), 20); };
+  React.useLayoutEffect(fit);
+  useEffect(() => { ewFitLineOnFonts(fit); return () => { if (window._ewFitFns) window._ewFitFns.delete(fit); }; }, []);
+  const hp = Math.max(0, Math.round(unit.hp || 0)), mp = Math.max(0, Math.round(unit.mp || 0));
+  const after = fc && fc.dmg > 0 ? Math.max(0, hp - Math.round(fc.dmg)) : fc && fc.heal > 0 ? Math.min(unit.maxHp, hp + Math.round(fc.heal)) : hp;
+  const mf = (typeof window._ewManaPreviewFor === 'function') ? window._ewManaPreviewFor(unit.id) : null;
+  const mpA = Math.max(0, Math.min(unit.maxMp || 0, Math.round(mp - Math.max(mf ? mf.loss || 0 : 0, spend || 0) + (mf ? mf.gain || 0 : 0))));
+  const pc = (v, m) => (m > 0 ? Math.max(0, Math.min(100, v / m * 100)) : 0) + '%';
+  const bar = (cls, now, aft, max, fill, trail) => h('span', { className: 'fo-bar ' + cls },
+    h('i', { className: 'fo-fill', style: { width: pc(Math.min(now, aft), max), background: fill } }),
+    trail ? h('span', { className: 'ew-hp-trail', 'data-hp-trail': String(unit.id) }) : null,
+    aft !== now ? h('i', { className: 'fo-diff ' + (aft < now ? 'loss' : 'gain'), style: { left: pc(Math.min(now, aft), max), width: pc(Math.abs(now - aft), max) } }) : null,
+    (trail && unit.shield > 0) ? h('i', { className: 'fo-shield', style: { width: pc(unit.shield, max) } }) : null);
+  const num = (now, aft, cls) => h('span', { className: 'fo-num ' + cls }, now, aft !== now ? h('b', null, ' to ' + aft) : null);
+  const chips = _hrlgStatusChips(unit);
+  return h('div', { ref, className: 'ewd-bay fo-side ' + side + (foe ? ' foe' : ''), 'data-uid': String(unit.id) },
+    top || null,
+    h('div', { className: 'fo-nm' }, h('span', { className: 'fo-name' }, _ewdUnitName(unit))),
+    h('div', { className: 'fo-types' },
+      (unit.types || []).slice(0, 2).map(t => h(TypeChip, { key: t, name: t })), h(ElemTypeChip, { key: 'el', race: unit.race }), _mlChipEl(unit),
+      chips.map(c => h('span', { key: c.key, className: 'hrlg-schip' + (c.kind ? ' ' + c.kind : ''), style: c.bg ? { background: c.bg } : undefined, title: c.title || undefined }, c.label))),
+    h('div', { className: 'fo-row' }, h('span', { className: 'fo-l' }, 'HP'), bar('hp', hp, after, unit.maxHp, foe ? HP_ENEMY_FILL : HP_ALLY_FILL, true), num(hp, after, after < hp ? 'loss' : 'gain')),
+    unit.maxMp > 0 ? h('div', { className: 'fo-row' }, h('span', { className: 'fo-l' }, 'MP'), bar('mp', mp, mpA, unit.maxMp, MP_FILL), num(mp, mpA, 'mp')) : null,
+    children || null);
+}
+/* what the aimed action does, for the middle: { spell, atk, main: {unit, dmg, heal, lethal}, others: [...] } — the same
+   forecast the bars and the numbers over the units read (ui.js getPendingDamagePreview); an area aimed at an empty square
+   reads the engine's own plan for that square */
+let _foPlanKey = '', _foPlanVal = null;
+function _foRead(caster, target, spell, blade, pick) {
+  const S = state, un = id => (S.units || []).find(u => u.id === id && !u.dead);
+  let all = [];
+  const fc = (typeof getPendingDamagePreview === 'function') ? getPendingDamagePreview() : null;
+  if (fc) all = (fc.all && fc.all.length ? fc.all : [fc]).map(e => ({ unit: un(e.unitId), dmg: e.dmg || 0, heal: e.heal || 0, lethal: !!e.lethal }));
+  else if (spell && pick && typeof forecastSpellPlan === 'function') {
+    const key = [caster.id, caster.x, caster.y, caster.z, spell.name, pick.x, pick.y, pick.z].join() + '|' + (S.units || []).map(u => [u.x, u.y, u.hp, u.shield || 0].join()).join(';');
+    if (key !== _foPlanKey) {
+      _foPlanKey = key;
+      try { _foPlanVal = forecastSpellPlan(caster, spell, pick.x, pick.y, pick.z).hits.map(e => ({ unit: e.unit, dmg: e.dmg || 0, heal: e.heal || 0, lethal: !!e.lethal })); } catch (e) { _foPlanVal = []; }
+    }
+    all = _foPlanVal || [];
+  }
+  all = all.filter(e => e.unit && !e.unit.dead && (e.dmg > 0 || e.heal > 0));
+  let t = target;
+  if (!t || (!all.some(e => e.unit.id === t.id) && t.id === caster.id && all.length)) {
+    const foe = all.filter(e => isEnemyUnit(caster, e.unit)).sort((a, b) => b.dmg - a.dmg)[0];
+    t = (foe || all.find(e => e.unit.id !== caster.id) || all[0] || { unit: target }).unit || null;
+  }
+  let main = t ? all.find(e => e.unit.id === t.id) || null : null;
+  if (!main && t && blade && blade.camTarget && String(blade.camTarget.uid) === String(t.id) && (blade.previewDmg > 0 || blade.previewHeal > 0))
+    main = { unit: t, dmg: blade.previewDmg || 0, heal: blade.previewDmg > 0 ? 0 : blade.previewHeal, lethal: blade.previewDmg >= t.hp };
+  return { target: t, main, others: all.filter(e => !t || e.unit.id !== t.id) };
+}
+/* the number between the two, with its arrow; words when nothing is taken (IMMUNE, PROTECTED) */
+function FoNumber({ main, word, side, ask }) {
+  const heal = !!(main && !(main.dmg > 0) && main.heal > 0), n = main ? (main.dmg > 0 ? main.dmg : main.heal) : 0;
+  const txt = n > 0 ? (heal ? '+' : '') + Math.round(n) : word;
+  if (!txt) return h('div', { className: 'fo-hit ask' }, ask ? h('span', { className: 'fo-ask', dangerouslySetInnerHTML: { __html: ask } }) : null);
+  return h('div', { className: 'fo-hit' + (heal ? ' heal' : '') + (n > 0 ? '' : ' word') },
+    h('svg', { className: 'fo-arrow', viewBox: '0 0 190 34', width: 190, height: 34, 'aria-hidden': true },
+      h('defs', null, h('linearGradient', { id: 'foArr' }, h('stop', { offset: '0', stopColor: 'currentColor', stopOpacity: 0 }), h('stop', { offset: '0.45', stopColor: 'currentColor' }))),
+      h('path', { d: 'M0 15H166V19H0z', fill: 'url(#foArr)' }), h('path', { d: 'M160 2L190 17L160 32L168 17z', fill: 'currentColor' })),
+    h('span', { className: 'fo-n' }, txt),
+    side && side.length ? h('span', { className: 'fo-more' }, side) : null);
+}
+/* everyone else the action reaches: a face and its number each */
+function FoOthers({ list, caster }) {
+  if (!list.length) return null;
+  const cut = list.length > 6 ? list.slice(0, 5) : list;
+  return h('div', { className: 'fo-others' },
+    h('span', { className: 'fo-olbl' }, 'Also hits'),
+    cut.map(e => { const pd = _hrlgPortraitData(e.unit, caster), ally = !isEnemyUnit(caster, e.unit);
+      return h('span', { key: e.unit.id, className: 'fo-o' + (ally ? ' ally' : ''), title: _ewdUnitName(e.unit) },
+        h('i', { style: pd ? { backgroundImage: 'url("' + pd.url + '")' } : undefined }),
+        h('b', { className: e.dmg > 0 ? 'loss' : 'gain' }, (e.dmg > 0 ? '' : '+') + Math.round(e.dmg > 0 ? e.dmg : e.heal), e.lethal ? ' KO' : '')); }),
+    list.length > cut.length ? h('span', { className: 'fo-olbl' }, 'and ' + (list.length - cut.length) + ' more') : null);
+}
+/* the middle: the number, who else is hit, the slip, then what the menu puts under it (targets, BACK + confirm, the rows) */
+function FoMid({ caster, spell, blade, title, main, more, word, foe, step, none, others, children }) {
+  const say = _useDeckSay();
+  return h('div', { className: 'ewd-bay fo-mid' + (foe ? '' : ' own') },
+    h(FoNumber, { main, word, side: more, ask: none || (say.kind === 'say' && !say.note ? say.html : null) }),
+    h(FoOthers, { list: others, caster }),
+    h(FoSlip, { caster, spell, blade, title, step, note: say.note ? say.html : null }),
+    children);
+}
+/* THE SLIP: the action's name, type, cost and words, on paper; its words step down in size before they would ever be cut */
+function FoSlip({ caster, spell, blade, title, step, note }) {
+  const ref = useRef(null);
+  React.useLayoutEffect(() => {
+    const el = ref.current; if (!el) return;
+    el.style.removeProperty('font-size');
+    let px = parseFloat(getComputedStyle(el).fontSize) || 19;
+    for (let i = 0; i < 9 && el.scrollHeight > el.clientHeight + 1 && px > 12; i++) { px -= 1; el.style.fontSize = px + 'px'; }
+  });
+  const look = spell ? (() => { try { return _hrlgSpellLook(spell); } catch (e) { return null; } })() : null;
+  const mp = spell ? ((typeof getSpellMpCostFor === 'function') ? getSpellMpCostFor(caster, spell) : (spell.cost || 0)) : ((blade && blade.mp) || 0);
+  const ends = spell ? !!(_TQ() && typeof _TQ().spellEndsTurn === 'function' && _TQ().spellEndsTurn(spell)) : !!(blade && ((blade.apUse && blade.apUse.ends) || blade.endsTurn));
+  const kind = spell && hudSpellShowsDamage(spell) ? spellDamageKind(spell) : null;
+  const fx = ((spell && spell.statusEffects) || []).map(s => { const d = (typeof STATUS_DEFS !== 'undefined') && STATUS_DEFS[s.id]; return ((d && d.label) || String(s.id || '').replace(/_/g, ' ')) + (s.duration ? ' ' + s.duration + 't' : ''); });
+  const line = spell ? [kind === 'phys' ? 'Physical' : kind === 'magic' ? 'Magic' : null, spell.range > 0 ? 'Range ' + spell.range : null].concat(fx).filter(Boolean).join(', ') : '';
+  return h('div', { className: 'fo-slip' },
+    h('div', { className: 'fo-shead' },
+      step ? h('span', { className: 'fo-k btn', title: 'The ability before', onClick: () => step(-1) }, '[') : null,
+      h('b', { className: 'fo-sname' }, title),
+      look && look.badges.length ? h('span', { className: 'hrlg-badges' }, look.badges.map(_hrlgBadgeEl)) : null,
+      look && look.shape ? _hrlgShapeTiles(look.shape) : null,
+      step ? h('span', { className: 'fo-k btn', title: 'The next ability', onClick: () => step(1) }, ']') : null,
+      h('span', { className: 'fo-cost' }, mp > 0 ? h('span', { className: 'fo-mp' }, mp + ' MP') : null, ends ? h('span', { className: 'hrlg-endsturn' }, 'ENDS TURN') : null)),
+    h('div', { className: 'fo-desc', ref },
+      note ? h('span', { dangerouslySetInnerHTML: { __html: note } })
+        : spell ? [h('span', { key: 'd', dangerouslySetInnerHTML: { __html: spell.desc || '' } }), line ? h('i', { key: 'l' }, line) : null]
+        : (blade && (blade.sub || blade.note)) || ''));
 }
 
 function HorologeMenu({ view, panels, fc, roman, unitName, subLine, unitTypes, portraitUrl, portraitIsFace, onPortraitClick, infoOpen, onInfo, unitKey, apUnit, burning, poisoned, statusChips, ap, maxAP, hp, maxHp, mp, maxMp, xp, mats, buildCharge, modeLabel, am, pushers, build, items, confirm, onItem, onAction, onEndTurn, onCancel }) {
@@ -4943,6 +5111,7 @@ function HorologeMenu({ view, panels, fc, roman, unitName, subLine, unitTypes, p
   useEffect(() => () => { if (_ewdLive) { _ewdLive = false; window.dispatchEvent(new Event('ew-state-change')); } }, []);
   // the UI Maker's hero split (the watch outside the panel) changes the column's markup: re-render on its word
   const [, setHeroTick] = useState(0);
+  const [foCard, setFoCard] = useState(false);   // THE FACE-OFF: the target's stat card in place of its figure
   useEffect(() => {
     const f = () => setHeroTick(n => n + 1);
     window.addEventListener('ew-uim-hero', f);
@@ -5223,13 +5392,35 @@ function HorologeMenu({ view, panels, fc, roman, unitName, subLine, unitTypes, p
     return () => { window._hrlgArrowsOwned = false; };
   }, [_arrowsOwned]);
   const fireSelRef = useRef(null);
+  const viewKeyRef = useRef(viewKey); viewKeyRef.current = viewKey;
   /* THE TILE INFO PANEL's tabs: [ / ] (and the pad's D-pad ← / →, window._hrlgPad.tab) step them */
   const tabStepRef = useRef(null);
   const _actCard = activePanel ? activePanel.card : null;
   /* THE ONE BATTLE PANEL's right bay: what it shows (its tabs step with [ / ] too, your own square's included) */
   const _deckF = deckCfg.on ? _ewdFocusOf(activePanel, viewKey, selBlade, apUnit, deckCfg.focusSelf) : null;
   const _tabView = _actCard || (_deckF && _deckF.view) || null;
-  tabStepRef.current = (d) => _hrlgStepTileTab(_tabView, d);
+  /* THE FACE-OFF: on for anything aimed at a unit; [ / ] then step through the abilities, ← / → through the targets */
+  const _foQuick = /^(enemy|ally)\|/.test(viewKey);
+  const _foOn = !!(deckCfg.on && deckCfg.faceoff && apUnit && ewPaperOn() && !window.EW_NO_FACEOFF
+    && (_foQuick || /^(atkTargets|spTargets|itemTargets|finTargets|combo\|target)/.test(viewKey)
+      || (/^(aim|orient)\|/.test(viewKey) && (am === 'spell' || am === 'attack' || am === 'item'))));
+  const _foSpells = (_foOn && am === 'spell') ? ((_panels.find(p => p.key === 'spells') || {}).blades || []).filter(b => b && b.spell && b.available) : [];
+  const foSpellStep = (_foSpells.length > 1 && typeof state !== 'undefined') ? (d) => {
+    const i = _foSpells.findIndex(b => b.spell.name === state.selectedTool);
+    fireBlade(_foSpells[((i < 0 ? 0 : i + d) + _foSpells.length) % _foSpells.length]);
+    return true;
+  } : null;
+  const _foTgts = (_foOn && !_foQuick) ? blades.map((b, i) => (b && b.camTarget && b.available) ? { b, i } : null).filter(Boolean) : [];
+  const foTgtStep = (d) => {
+    if (_foTgts.length < 2) return;
+    let i = _foTgts.findIndex(t => t.b.check); if (i < 0) i = _foTgts.findIndex(t => t.i === selIdx);
+    fireBlade(_foTgts[((i < 0 ? 0 : i + d) + _foTgts.length) % _foTgts.length].b);
+  };
+  const foSideRef = useRef(null);
+  foSideRef.current = !_foOn ? null : _foQuick ? (d) => { const n = Math.ceil(blades.length / 2), t = selIdx + d * n; if (blades[t]) cycleRef.current(d * n); } : foTgtStep;
+  useEffect(() => { if (deckCfg.on && deckCfg.faceoff && ewPaperOn() && apUnit) _foWarm(apUnit); }, [unitKey]);
+  useEffect(() => { setFoCard(false); }, [unitKey, viewKey]);
+  tabStepRef.current = foSpellStep || ((d) => _hrlgStepTileTab(_tabView, d));
   /* a new tab puts the cursor on its first button (the description bar then reads that tab's words); a tab with no
      buttons hands the cursor back to the list's default row */
   const _tabNow = _actCard ? _actCard.active : null;
@@ -5249,7 +5440,11 @@ function HorologeMenu({ view, panels, fc, roman, unitName, subLine, unitTypes, p
       if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
         if (!window._hrlgArrowsOwned) return;   // aiming → arrows steer the board
         e.preventDefault();
-        cycleRef.current(e.key === 'ArrowDown' ? 1 : -1);
+        const _st = e.key === 'ArrowDown' ? 1 : -1;
+        if (foSideRef.current && !/^(enemy|ally)\|/.test(viewKeyRef.current)) foSideRef.current(_st); else cycleRef.current(_st);
+      } else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && foSideRef.current && window._hrlgArrowsOwned) {
+        e.preventDefault();
+        foSideRef.current(e.key === 'ArrowRight' ? 1 : -1);
       } else if (e.key === 'Enter') {
         if (fireSelRef.current) fireSelRef.current();
       } else if ((e.key === '[' || e.key === ']') && !e.ctrlKey && !e.metaKey && !e.altKey) {
@@ -5655,6 +5850,79 @@ function HorologeMenu({ view, panels, fc, roman, unitName, subLine, unitTypes, p
         if (backable) key(kbd('ESC', true), 'BACK');
       }
       key(kbd('SPACE', true), 'END TURN');
+    }
+
+    if (_foOn) {
+      const S = state, w = window.innerWidth || 1280, hh = window.innerHeight || 720;
+      const pref = typeof window._getUIScalePref === 'function' ? window._getUIScalePref() : 1;
+      const fs = Math.max(0.5, Math.min(1.5, Math.min(w / 1820, hh / 925) * pref));
+      const C = _deckF && _deckF.view;
+      const now = !_foQuick && typeof window._ewAimNow === 'function' ? window._ewAimNow() : null;
+      const pick = now && now.x != null ? now : null;
+      const spell = _foQuick ? ((selBlade && selBlade.spell) || null)
+        : am === 'spell' ? [...(apUnit.spells || []), ...(apUnit._raceAbilities || [])].find(q => q && q.name === S.selectedTool) || null : null;
+      const aimed = _foQuick ? _ewdUnitById(viewKey.slice(viewKey.indexOf('|') + 1))
+        : (_deckF && _deckF.kind === 'unit') ? _deckF.unit : (pick && pick.selfCast) ? apUnit : null;
+      const R = _foRead(apUnit, aimed, spell, selBlade, _foQuick ? null : pick);
+      const T = _foQuick ? aimed : R.target, foe = !!T && isEnemyUnit(apUnit, T);
+      /* the row that speaks for this target: the cursor's in a quick menu, the target's own in a list */
+      const tb = _foQuick ? selBlade : ((_foTgts.find(t => T && String(t.b.camTarget.uid) === String(T.id)) || _foTgts.find(t => t.b.check) || {}).b || null);
+      const main = (_foQuick && selBlade && !selBlade.available) ? null : R.main;
+      const pv = (tb && tb.available && tb.power && tb.power.v != null) ? String(tb.power.v).replace(/[~≈]/g, '') : null;
+      const isAtk = _foQuick ? !!(selBlade && selBlade.id && /^ea:attack:/.test(selBlade.id)) : am === 'attack';
+      const more = [];
+      if (main && main.lethal) more.push(h('span', { key: 'ko', className: 'fo-ko' }, 'KO'));
+      if (tb && tb.superEff) more.push(h('span', { key: 'se', className: 'fo-press' }, h('span', { className: 'hrlg-supereff' + (tb.superEff === 'half' ? ' half' : '') }, '!'), tb.superEff === 'half' ? '+1 AP back' : '+2 AP back'));
+      if (tb && tb.immWarn) more.push(h('span', { key: 'iw' }, tb.immWarn === 'absorb' ? 'Absorbs it' : 'Immune to part'));
+      if (isAtk && tb && tb.acc) more.push(h('span', { key: 'ac' }, tb.acc + ' to hit'));
+      const crit = isAtk && foe && typeof getCritChance === 'function' ? Math.round(getCritChance(apUnit) * 100) : (spell && spell.critChance > 0) ? Math.round(spell.critChance * 100) : 0;
+      if (crit > 0 && main) more.push(h('span', { key: 'cr' }, crit + '% crit'));
+      const other = _foQuick ? blades.map((b, i) => ({ b, i })) : blades.map((b, i) => ({ b, i })).filter(r => r.b && !r.b.camTarget && r.b.id !== 'cancel' && r.b.id !== 'none' && !(r.b.id === 'quickAoeCancel' && S._quickAoeStage !== 'confirm'));
+      const placing = other.some(r => r.b.id === 'quickAoeCancel');
+      const itRule = am === 'item' && typeof ITEM_RULES !== 'undefined' ? ITEM_RULES[S.selectedTool] : null;
+      const title = _foQuick ? (selBlade ? selBlade.label : '') : spell ? spell.name : itRule ? (itRule.name || S.selectedTool) : am === 'attack' ? 'Attack' : /^finTargets/.test(viewKey) ? 'Finisher' : 'Combo';
+      const row = (r) => {
+        const b = r.b, dead = !b.available && !b.forceLive, on = r.i === selIdx && _selLit;
+        return h('div', { key: b.id, 'data-bid': b.id, className: 'hrlg-blade fo-row' + (on ? ' sel' : '') + (dead ? ' dead' : '') + (b.selected || b.check ? ' on' : '') + (b.id === 'quickAoeCancel' ? ' back' : ''),
+          onClick: () => fireBlade(b), onMouseEnter: (e) => hoverBlade(b, true, e), onMouseLeave: (e) => hoverBlade(b, false, e) },
+          h('span', { className: 'fo-rn' }, b.id === 'quickAoeCancel' ? 'Back' : b.label),
+          b.superEff ? h('span', { className: 'hrlg-supereff' + (b.superEff === 'half' ? ' half' : '') }, '!') : null,
+          b.immWarn ? h('span', { className: 'hrlg-immwarn' }, '!') : null,
+          h('span', { className: 'fo-rr' }, dead ? (b.sub || '') : [b.note ? h('i', { key: 'n' }, b.note) : null, b.power ? h('b', { key: 'p', className: /^#57d9|^#8fd0/.test(b.power.color || '') ? 'heal' : '' }, String(b.power.v).replace(/[~≈]/g, '')) : null, b.mp ? h('span', { key: 'm', className: 'fo-mp' }, b.mp) : null]));
+      };
+      let go = null;
+      if (confirm) {
+        const L = String(confirm.label || ''), m = /^(.+)→CAST · (.*)$/.exec(L), cap = t => t.charAt(0) + t.slice(1).toLowerCase();
+        const on = am === 'item' ? 'Use on ' : am === 'attack' ? 'Attack ' : am === 'combo' ? 'Combo on ' : 'Cast on ';
+        go = L === 'SELF' ? (am === 'item' ? 'Use' : 'Cast') : m ? cap(m[1]) + ', then cast on ' + m[2] : on + L;
+      }
+      const tabs = _foQuick && C && C.tabs && C.tabs.length > 1 ? h('div', { key: 'tabs', className: 'ewd-tabs' }, h(TileTabs, { view: C }), h('span', { className: 'ewd-tabkeys' }, isPad ? h(PadBtn, { text: '◀▶', kind: 'dpad' }) : [h('span', { key: 1, className: 'ewd-kbd' }, '['), h('span', { key: 2, className: 'ewd-kbd' }, ']')])) : null;
+      const card = _foQuick && focusEl && (foCard || (C && C.active !== 'unit'));
+      const stats = _foQuick ? h('span', { className: 'fo-statbtn' + (card ? ' on' : ''), title: 'Stats and elements', onClick: () => setFoCard(v => !v) }, card ? 'Hide stats' : 'Stats') : null;
+      return h('div', {
+        ref: rigRef, className: 'hrlg-rig ewd ewd-sub ewd-fo' + (_foQuick ? ' quick' : ''),
+        style: { '--hfc': fc, '--hfc-soft': fc + '55', '--hfc-faint': fc + '1a', '--ewd-s': fs.toFixed(3) },
+        onMouseDown: (e) => { if (e.button === 2) _hrlgRightPress(e, () => { if (backable) pressBack(); }); },
+        onContextMenu: (e) => { e.preventDefault(); e.stopPropagation(); if (_hrlgRc || performance.now() - _hrlgRcEndT < 600) return; if (backable) pressBack(); },
+      },
+        h(FoBust, { key: 'bl', unit: apUnit, side: 'l' }),
+        T && T.id !== apUnit.id && !card ? h(FoBust, { key: 'br' + T.id, unit: T, side: 'r' }) : null,
+        h(FoSide, { key: 'sl', unit: apUnit, side: 'l', fc: T && T.id === apUnit.id ? main : (R.others.find(o => o.unit.id === apUnit.id) || null), spend: (tb && tb.available && tb.mp) || 0 },
+          h('div', { className: 'fo-row ap' }, h('span', { className: 'fo-l' }, 'AP'), h(ApPress, { st: S, docked: true }))),
+        h(FoMid, { key: 'mid', caster: apUnit, spell, blade: _foQuick ? selBlade : itRule ? { sub: itRule.desc || '' } : tb, title, main, more, word: main ? null : pv, foe, step: foSpellStep,
+          none: (blades.find(b => b && b.id === 'none') || {}).label || null, others: _foQuick && !(spell && main) ? [] : R.others.filter(o => o.unit.id !== apUnit.id) },
+          _foTgts.length > 1 ? h('div', { key: 'tg', className: 'fo-tgts' },
+            _arrowsOwned && !isPad ? h('span', { className: 'fo-k btn', onClick: () => foTgtStep(-1) }, '←') : null,
+            _foTgts.map(t => h('span', { key: t.b.id, 'data-bid': t.b.id, className: 'fo-t' + (t.b.check ? ' on' : '') + (t.i === selIdx ? ' sel' : ''), title: t.b.label + (t.b.note ? ', ' + t.b.note : ''),
+              style: t.b.portrait ? { backgroundImage: 'url("' + t.b.portrait.url + '")' } : undefined,
+              onClick: () => fireBlade(t.b), onMouseEnter: (e) => hoverBlade(t.b, true, e), onMouseLeave: (e) => hoverBlade(t.b, false, e) }, t.b.portrait ? null : t.b.label)),
+            _arrowsOwned && !isPad ? h('span', { className: 'fo-k btn', onClick: () => foTgtStep(1) }, '→') : null) : null,
+          h('div', { key: 'bt', className: 'fo-btns' },
+            h('div', { className: 'fo-back' + (placing ? ' place' : ''), onClick: (e) => { e.stopPropagation(); pressBack(); } }, placing ? 'Move it' : 'Back', isPad ? padB('cancel') : h('span', { className: 'fo-k' }, 'Esc')),
+            go ? h('div', { className: 'fo-go', onClick: () => { if (typeof playSfx === 'function') playSfx('uiConfirm'); confirm.fire(); } }, h('span', null, go), isPad ? padB('confirm') : h('span', { className: 'fo-k' }, 'Enter')) : null),
+          other.length ? h('div', { key: 'gr', ref: listRef, className: 'fo-grid', style: { gridTemplateRows: 'repeat(' + Math.ceil(other.length / 2) + ', auto)' } }, other.map(row)) : null),
+        card ? h('div', { key: 'card', className: 'fo-card' }, stats, focusEl)
+          : T && T.id !== apUnit.id ? h(FoSide, { key: 'sr', unit: T, side: 'r', foe, fc: main, top: (tabs || stats) ? h('div', { className: 'fo-top' }, tabs, stats) : null }) : null);
     }
 
     return h('div', {
@@ -19617,10 +19885,10 @@ const UIM_PIECES = [
   { id: 'subtitle', group: 'Battle', label: 'Combat text box', sel: '#battleSubtitleText', origin: '50% 100%', keepCodes: true, def: { cx: 0, b: 86, w: 640, h: 40 } },
   /* THE COMBAT LOG (2026-10-18, ui.js renderFloatCombatLog): the whole match's combat lines on the right; its own options
      are the l* keys (clogForm); keepCodes like the text box, so an All text colour leaves the colour-coded words alone */
-  { id: 'clog', group: 'Battle', label: 'Combat log', sel: '#ewCombatLog', origin: '100% 100%', keepCodes: true, noScroll: true, clog: true, def: { r: 12, b: 120, w: 340, h: 340 } },
+  { id: 'clog', group: 'Battle', label: 'Combat log', sel: '#ewCombatLog', origin: '100% 0', keepCodes: true, noScroll: true, clog: true, def: { r: 206, t: 96, w: 340, h: 180 } },
   /* THE MINIMAP (2026-10-26, three-renderer.js; the Mystery Dungeon's SCANNER is #battleMinimap): its own options are the
      g* keys (mmapForm) */
-  { id: 'mini', group: 'Battle', label: 'Minimap', sel: '#ewMinimap, #battleMinimap', origin: '100% 0', noScroll: true, mmap: true, def: { r: 12, t: 64, w: 180, h: 180 } },
+  { id: 'mini', group: 'Battle', label: 'Minimap', sel: '#ewMinimap, #battleMinimap', origin: '100% 0', noScroll: true, mmap: true, def: { r: 16, t: 96, w: 180, h: 180 } },
   { id: 'banner', group: 'Battle', label: 'Centre banner', sel: '#announcementBanner', def: { cx: 0, cy: -60, w: 620, h: 120 } },
 ];
 /* ── EVERY SCREEN IN LAYOUT (2026-10-18, mondo: "i can only use the layout feature in the ui editor with the battle and
