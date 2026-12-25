@@ -15,6 +15,7 @@ Sides: **owner** = mondo's Claude project (many threads). **second** = the other
 
 | Area / system | Side | Since | State |
 |---|---|---|---|
+| A MINOR CATASTROPHE, the jazz club in Entertainment (`docs/disaster-city/jazz-club.js`, a pass of the city bake; the bakery's new lot south of the boulevard, the yard west of the cab stand) | owner | 12-25 | Built, waits mondo's look. |
 | DISASTER CITY, THE NEIGHBOURHOODS POLISH (story area 22: districts R, I, S, E, what stands where; `docs/disaster-city/neighborhoods-pass.js`) | owner | 12-25 | The placement pass is live, waits mondo's look. |
 | DISASTER CITY'S COAST + THE HILLS, the placement pass (`docs/disaster-city/coast-hills-polish.js`; Bayside, the Shore, the Harbour, the Hollywood Hills) | owner | 12-25 | Built, waits mondo's look. Moves only; the districts' own files are untouched. |
 | THE BUG COLONY'S ZONE (giant tree; `bake-bug-colony.js`, `bake-bug-nest.js`, `bake-bug-hive.py`; rooms `site_prebuilt_fairy_forest_bugs` + `_nest`) | owner | 12-24 | All six steps live: the bugs moved in and the desert's colony is gone. Waits mondo's look. |

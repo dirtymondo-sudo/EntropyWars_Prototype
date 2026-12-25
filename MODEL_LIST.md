@@ -25,7 +25,7 @@ Where each model STANDS (which map, room, spell) is MODEL_INDEX.md; this file is
 | MakeHuman parts, baked by Claude in Blender | yes (parts) | 20 |
 | mondo's own model | yes | 1 |
 | mondo's own model, texture by Meshy AI (Retexture on his UVs) | yes (mesh) | 2 |
-| Meshy AI | no | 1539 |
+| Meshy AI | no | 1546 |
 | Meshy AI, reworked by Claude | no | 46 |
 | Claude in Blender | no | 105 |
 | Claude in code (three.js, no file) | no | 116 |
@@ -4152,6 +4152,15 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | hollow_tree | `Assets/world/nature/retrotreepack/GLB/tree_rt_2_1.glb` | Asset pack | Retro Tree Pack · Pizza Doggy · Pizza Doggy licence, NOT CC0 (no AI use of the assets, no redistributing them as standalone files) |
 | pine | `Assets/world/nature/retrotreepack/GLB/tree_rt_1.glb` | Asset pack | Retro Tree Pack · Pizza Doggy · Pizza Doggy licence, NOT CC0 (no AI use of the assets, no redistributing them as standalone files) |
 
+### Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology; Disaster City's freight train (the green box car = the red one recoloured) + open-air movie screen; mondo 2026-12-25; originals in project files dc-neighborhoods-polish/models/) — Meshy AI (4)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| freight_boxcar | `Assets/world/props/meshy/neighborhoods/freight_boxcar.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology; Disaster City's freight train (the green box car = the red one recoloured) + open-air movie screen; mondo 2026-12-25; originals in project files dc-neighborhoods-polish/models/) |
+| freight_boxcar_green | `Assets/world/props/meshy/neighborhoods/freight_boxcar_green.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology; Disaster City's freight train (the green box car = the red one recoloured) + open-air movie screen; mondo 2026-12-25; originals in project files dc-neighborhoods-polish/models/) |
+| freight_loco | `Assets/world/props/meshy/neighborhoods/freight_loco.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology; Disaster City's freight train (the green box car = the red one recoloured) + open-air movie screen; mondo 2026-12-25; originals in project files dc-neighborhoods-polish/models/) |
+| movie_screen | `Assets/world/props/meshy/neighborhoods/movie_screen.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology; Disaster City's freight train (the green box car = the red one recoloured) + open-air movie screen; mondo 2026-12-25; originals in project files dc-neighborhoods-polish/models/) |
+
 ### Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; HELL, THE REBUILD: the skull, the lava spout, the chain link; hell_chains = the link hung 119 times by docs/areas/afterlife/hell-chains.js; mondo 2026-12-24; originals in project files hell-rebuild/meshy/) — Meshy AI (4)
 
 | catalogue key | file (R2 bucket path) | made by | source |
@@ -4219,6 +4228,14 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | dino_nest | `Assets/world/props/meshy/henge_hollow/dino_nest.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology; Stonehenge's fallen sarsen + lintel, Hollow Earth's dinosaur nest; mondo 2026-12-25; originals + gen.py in project files polish-hollow-henge/models/) |
 | henge_lintel_fallen | `Assets/world/props/meshy/henge_hollow/henge_lintel_fallen.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology; Stonehenge's fallen sarsen + lintel, Hollow Earth's dinosaur nest; mondo 2026-12-25; originals + gen.py in project files polish-hollow-henge/models/) |
 | henge_sarsen_fallen | `Assets/world/props/meshy/henge_hollow/henge_sarsen_fallen.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology; Stonehenge's fallen sarsen + lintel, Hollow Earth's dinosaur nest; mondo 2026-12-25; originals + gen.py in project files polish-hollow-henge/models/) |
+
+### Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; A MINOR CATASTROPHE, Disaster City's jazz club: the grand piano, the tenor saxophone, the double bass; mondo's OK 2026-12-25; originals in project files jazz-lounge/meshy/) — Meshy AI (3)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| double_bass | `Assets/world/props/meshy/jazz/double_bass.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; A MINOR CATASTROPHE, Disaster City's jazz club: the grand piano, the tenor saxophone, the double bass; mondo's OK 2026-12-25; originals in project files jazz-lounge/meshy/) |
+| grand_piano | `Assets/world/props/meshy/jazz/grand_piano.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; A MINOR CATASTROPHE, Disaster City's jazz club: the grand piano, the tenor saxophone, the double bass; mondo's OK 2026-12-25; originals in project files jazz-lounge/meshy/) |
+| tenor_sax | `Assets/world/props/meshy/jazz/saxophone.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; A MINOR CATASTROPHE, Disaster City's jazz club: the grand piano, the tenor saxophone, the double bass; mondo's OK 2026-12-25; originals in project files jazz-lounge/meshy/) |
 
 ### Tacos · Elbolilloduro · CC0 (piece cut out in Blender) — Asset pack (3)
 

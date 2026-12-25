@@ -6685,3 +6685,7 @@ one LOADING at a time.
 **Result (replay of three recorded matches, 191 looks needed in play, budget 129):** missed 97 -> 31 with two matches remembered, 113 -> 27 on a first
 visit. The list: 759 rows, 8.4 MB. NOT measured on his PC: read `bk` ([6th] made in play, 72-93 before).
 One match in cloud Firefox, a new browser, old list against new: ready when asked 100 of 150 -> 146 of 153, made in play 6 -> 1, 0 failed.
+
+## THE CITY'S COMPILE, HALVED (2026-12-25)
+`hqTerrainInfo` of Disaster City took 308 s of a cloud core (296 s on the 12-24 data, two running side by side): `_hqTReturnJump` asked all 475 bridges of the room at every step whether a cell had a node there. The nodes are
+listed per cell once now: 160 s, heights and mask byte for byte the same (sha1). Every bake of the city and THE SURVEY worker gain; the load on his PC was not measured. Next in the profile: `_hqTEllipse`, `hBefore`, `hqFluidGridDin`.
