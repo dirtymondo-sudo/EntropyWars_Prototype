@@ -180,7 +180,7 @@ function insides(ctx, hall, list) {
         if (kind === 4) { H.coat(WALL, STONE3, top, { gain: 1.45, glow: 0.12 }); H.coat(WOODK, 0x8a6a48, 1.3, { gain: 1.4, glow: 0.15 }, 0.336); }
         else if (kind === 5) H.coat(WOODK, 0xb08a5c, top, { gain: 1.5, glow: 0.2 });
         else H.coat(STUCCO, HTINT[i % 6], top, { gain: 1.5, glow: 0.14 });
-        H.ceiling(WOODK, 0xb89468, 0.6, 0x4a3626, []);
+        H.ceiling(WOODK, 0xb89468, 0.6, 0x4a3626, []); H.floor(kind === 5 ? 'cobblestone' : 'urban:WoodFlooring1a', kind === 5 ? 0xd8c8b0 : 0xd0986a);
         /* the hearth at the end of the door's column, on the back wall (the cottage's stands at its chimney's foot, the wall's middle) */
         const hx = kind === 3 ? 0 : H.sq(di, 0)[0], hz = -D2 + 0.33, HK = kind === 4 ? WALL : (kind === 3 ? WALL : 'bricks_2'), HT = HK === WALL ? STONE2 : BRICK;
         for (const s of [-1, 1]) a.box(hx + s * 0.85, 0, hz + 0.4, 0.4, 1.5, 0.8, HK, HT, { gain: 1.3 });

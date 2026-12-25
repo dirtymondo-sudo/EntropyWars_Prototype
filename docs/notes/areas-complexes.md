@@ -16968,6 +16968,19 @@ The castle outside, every room of the palace, the village and the town wall. The
 - **NUMBERS** (cloud Firefox WebGPU, same spots, before -> after; main moved on in between, so not all of the drop is this change): kingdom 2,939 / 3,052 / 3,253 -> 1,767 / 1,664 / 1,849 draws, about 0.70 -> 0.62 GB; palace 500 / 648 -> 351 / 433 draws, 0.49 -> 0.52 GB.
 - **CHECKS:** palace 52 of 52 stops, all five doors, 0 traps; kingdom 0 traps and the same 5 narrow slots as before; one real fight won in the field.
 - The cottages, Stables and Armoury already stood on whole squares: nothing was moved.
+## THE CASTLE IN THE SKY, REBUILT (2026-12-25; mondo: "arent there still like 2 doors to other areas in the castle that are old rooms? i want those updated too")
+One old room was left behind two doors of the castle (the Spire Room on the battlements, painted shut until now, and the secret chimney in the King's chamber): `site_prebuilt_camelot_sky`. It is built again by
+`node bake-camelot-sky.js` (its own tool; CAMELOT-SKY-BEGIN / END in data.js). It stays its own room (his word 11-15). People, their words, the find, the tape and the bridge to Heaven's stair are kept.
+- **THE PLAN**: 21 x 24 squares, mirrored; four solid levels 3.5 m apart: the cloud deck, the lower court (fountain), the bailey (two gardens), the keep (one walked-in hall, the dragon's). The tool walks the room and writes
+  nothing when a stop is not reached (21 of 21).
+- **THE KIT**: `docs/areas/camelot/castle-kit.js` (`mk`, `royalBanner`, `sheet`, `stoneRail`) is shared by the three Camelot tools, moved word for word out of the other two.
+- **THE DOORS** (`bake-camelot-castle.js`): `sky` (y 35) <-> `keep`; `flue` (y 21, secret) <-> `chimney`. All four landings checked in the game.
+- **A ROOM AN ODD NUMBER OF SQUARES WIDE**: the fight's lattice is centred on an even count, so its squares stood half a square off the room's. `terrain.oddField: true` (data.js `hqFieldGridOffset`) puts them on the room's.
+- **THE FALSE "SEALED IN"** (data.js `hqTerrainEscapes`): a wall wholly under the feet counted as a wall beside them, so arriving in the Spire Room, 35 m over the cellar's portal, dropped the walker into the cellar. Fixed for every room.
+- **THE HALLS OF THE KINGDOM**: `K.js` `insides(ctx, hall)` furnishes the Stables and the Armoury (the plinth's lid is off: it buried the horses' legs 1 m); `T.js` brighter plaster + ceilings, floors (`H.floor`), the
+  chapel's bays, ribs and marble; `T-houses.js` floors in every house.
+- `shell.skyRow` (data.js `hqCastleShell`) lets the sky castle keep Heaven's cloud cards; `ZONE_LOOKS` camelot `byRoom` keeps its stone pale.
+- **NUMBERS** (cloud Firefox WebGPU, after only): 86 and 27 draws at two spots, about 0.33 GB. **CHECKS**: 0 traps, one real fight won in the room.
 ## THE DUG CAVES (2026-12-24, the Cavern / Agartha / tunnels rebuild, part 2; mondo picked "Yes, build all of it")
 The Cavern's box walls are gone: the rock, floors, cliffs and roof are ONE drawn model a room, dug round the approved plan's squares. Every square, level, ladder, door, link, person and find stays
 (but the Crossroads, opened to 22 x 12 squares under a 40 m roof, and one 2-square pool alcove behind its pool, now rock).
@@ -16997,8 +17010,92 @@ The Cavern's box walls are gone: the rock, floors, cliffs and roof are ONE drawn
 - **THE SEA FROM BELOW** (`_hqSeaRoof`, three-renderer.js; `sea.field: true` on a drowned room): two sliding copies of the water picture overhead that follow the camera by whole tiles and fade out at 90 to 170 m. No light beams (mondo). `sky.light` = a room's own hemisphere light; `rig` = its sun, in a fight too.
 - **Checked:** soft locks 0, collision ~98 % agreement, a fight on the Long Road and back, every way of both rooms, WebGPU pictures. Graphics memory (cloud, WebGPU): Atlantis 0.22 -> 0.31 GB, Sea Floor 0.22 -> 0.26 GB. Frame rate not measured on mondo's PC.
 
+## OUTER SPACE + THE BLACK CUBE, THE PLACEMENT POLISH (2026-12-25)
+mondo 12-24: "can we start a visual improvement thread for them too? ... it could use some polish with the specific placement of stuff". A pass over
+where things stand, no rebuild, no new model.
+- THE FLOATING GEMS: a gem's look is one material per colour for the whole game (`_gemMatPick`, `_ew_shared`). `_ewPlKeepFlat` marks the sky's
+  pieces "not bent", and gems hang in the sky too, so the clusters standing on Saturn, Mars and the Singularity lost their bend and were drawn at
+  their flat place (in the air, their glow on the ground). A shared look now gets a flat twin for the sky (`m._ewFlatTwin`); the ground keeps its own.
+  Rule: never mark a material `_ew_shared` in place; give the piece its own twin.
+- THE CARRY (bake-space.js toBall `SEAT`): what a district stands ON a piece (`c.on`, a terminal on a table) lands on that piece's square of the
+  ball. Before, it was pushed to the next free square and hung there at table height.
+- THE ROVER BAY'S COLLAR faces north (draw-space.js `mars_derelict` face 0): it opened 3.5 m from the bay's blank back wall and set you down inside it.
+- THE LANDINGS: each of the ten collars + the berth has a group 4-6 squares off its door, its front clear, a different one each: the berth (a spent
+  engine, the docking ring, tanks), the Terrace (the crater survey), the Saucer (being looked at), Cydonia, the Canyon Mouth and the Hatch's yard
+  (red outcrops `wdes_rock_*_red`, stores, a dish), the Docking Shelf, the Hexagon (the camp in one place on the level floor), the west rim (one ship's
+  wreck strung along the rim), the last shelf (a dish and a console). The dunes and the open south of Mars have outcrops in threes.
+  Pirate treasure chests in three camps became supply crates.
+- THE CUBE'S LIGHT over the Eye reaches the Eye's floor and thins out over its last 80 m (was a flat grey pillar cut off in the air).
+- INSIDE THE CUBE: the SW platform's standing mandala has a ribbon frame (it was a bare black card).
+- MEASURED (cloud, WebGL2, five landings, old / new): draws 1280/1353, 754/800, 869/941, 758/790, 727/768; model memory 385/387 MB.
+  find-softlocks: 0 traps, 0 crevices in both rooms. find-collision at the berth and the Hexagon camp: every spot agrees.
+## THE EMPIRE'S ISLANDS, THE PLACEMENT PASS — Katana Island + the Volcano Island (2026-12-25)
+mondo: "now for the areas you said were good, can we start a visual improvement thread for them too? ... even it could use some polish with the specific placement of stuff". Polish of where things stand; no building moved but one door.
+- **Where it lives:** `docs/areas/katana/polish.js`, run by `bake-katana.js` AFTER every district and stair (so no district's dice move and every tree keeps its place). `island(ctx)` = the groups on Katana; `volcano(props, feats, hAt)` = the Volcano Island's rows in the room's metres, after the join. Its helpers stop the bake when a thing stands on a way (unless within 0.95 m of a wall), before a door, in a wall, in a trunk or in the water. New small dressing for either island goes there.
+- **Faults fixed:** the healing cross stood on the pier's head and hid the Great Gate (hand row `beach` in data.js `HQ_HEAL_ZONE.rooms`: the gap between the Harbour Office and the Fish Market); the three zone flags stood 42 m off, one in the sea (HQ_ZONE_FLAGS rows measured again); 29 plants grew on roads and stairs (`terrain.keepClear`: every way, stair, stone quay, the castle yard, the Volcano Island's track); the tea shop's door opened 1.3 m over the gate stair (it faces east now); a stall, a drum, a lantern and a person stood before doors; ropes, traps, oars, a net and a lantern post stood in the quays' walking lines; the rim's torii hung over the crater; the cone's boulders floated and were pale grey (sunk by the ground's own fall, `sunk` + `tint`); a canoe, a seal, coconuts and a rice clump stood in trunks.
+- **Bare stretches filled** with models the game had: market goods, sake and crates by their shops, a boat on the slip, fish racks in a row, small buddhas along the temple court, straw targets behind the dojo, a stable corner in the castle yard, feed + a wallow in the dinosaur paddock, a palm rest on the south lawn. Use a `palm_tree` PROP, not a `tree` row, where roots must not land: a `palm` row may be swapped for a jungle tree.
+- **node checks of flora need `atob` in the sandbox** (`D.atob = atob` before `hqTerrainInfo`), else `keepClear` is silently skipped.
+- **Cost:** 49 views, about 940 -> 990 draw calls on average. Soft locks, doors: as before (0 traps, 44 walk-ins open).
+- **Waits mondo's OK:** the monks' house stands in front of the pagoda and on the temple bell's square (the bell is not placed because of it); mock-up = the house on the High Town between the townhouse and the tea house (`bld('monks', [16, 45, 18, 47, 'N'])`), `/mnt/project-files/katana-polish/mockup_monks_house.jpg`.
+
+## THE DESERT, THE PLACEMENT PASS (2026-12-25, area 24 of the story area brief, section 7; mondo: "polish with the specific placement of stuff")
+Circus, Western Town, Area 51 and Giza: about 110 pieces moved, nothing taken away, no new model, no square, level, door or road changed. Each district file has its own rows; the gate rows are in `bake-desert.js` STAND.
+- **HUNG ONCE (`bake-desert.js`, after the `ground` stage):** a catalogue wall piece (`cat.wall` + `cat.mount`) hangs at `cat.mount + y`, so a row that also gave its height as `y` hung TWICE as high (clocks and extinguishers at the ceiling, 32 pieces). The tool now turns such a row's `y` (1 or more) into its own `mount`. In a new row write `mount: <height from the floor>`, never `y`.
+- **ON A RAIL:** a prop beside a ghost wall or fence stands on its TOP unless the row says `floor: true` (coffin lids, sandbags, meat, stanchions stood in the air that way).
+- **`dec(key, sx, sy, {x, z})`** moves one thrown prop without shifting the dice of the ones after it.
+- **THE BIG TOP'S SCATTER** has `off` (no dead tree or stones inside the tent). Runway 33's lines and lamps stop at the crater's rim. Area 51's fuel mast has its own 2 x 2 square fence (4 more `chain_fence`). Giza: five gravestones used as rubble are `casing_block` now; the wagon and camel came out of Khafre's pyramid.
+- **THE PYRAMIDS STAY CLEAR:** `bake-desert.js` writes `terrain.keepClear` for Giza (every square under a pyramid and its unseen ring), so no wild rock lands there (one stood 4 m up on Menkaure's ring).
+- **`bake-desert-insides.js` STOPS** with "its door yard asks for ward" since Area 51's yard door and storm drain are closed by data.js's list of closed doors (it was so before this pass). Nothing inside changed here, so it was not run; the next thread that edits an inside fixes the tool's door check first.
+- **LEFT AS THEY ARE, asked of mondo:** the circus gate arch stands where no road leaves; Giza's east gate is 3.5 m wide beside the Great Pyramid.
+
+
+## MOUNT OLYMPUS + THE NORTH POLE, REBUILT (2026-12-25, area 18 of the story area brief; mondo tapped "Build all of it")
+Plan, pictures, measurements, raw models: project files `olympus-pole-rebuild/`.
+- **How it is laid:** `node bake-mountains.js` as before. Two room designs run LAST, over the finished rooms, in each room's own squares: `docs/areas/mountains/districts/O-room.js` (the crown of the ski mountain, room
+  `…_ow_lodge`) and `N-room.js` (the village's surroundings, room `…_northpole_plots`). Shared pieces: `docs/areas/mountains/kit.js` (`sheet`: set / flat / stair / solid / water / put / look; `clouds`). O.js and N.js still
+  make the district's pieces and people; the designs take them up and stand them again on the new ground (`to()` in O-room.js, `shift()` in N-room.js). Change a place there, never in data.js.
+- **OLYMPUS, the squares** (x east, y south): crown level 64, X 123..155 Y 48..71. Temple podium X 130..146 Y 49..65, 28 columns on whole squares, the cella walked into (doorway X 137..139 of row 62, no leaf). The Colossus (52 m,
+  `olympus_colossus`) on the crag X 135..141 Y 39..45, level 74. Twelve marble thrones (`olympus_throne`, a square each) in a half ring open to the west round (124,53). Stadium X 123..129 Y 60..69. Covered walk
+  X 147..152. Three garden terraces (levels 60, 56, 52) with the great stair X 136..140 and four waterfalls. Theatre X 144..155 Y 79..93, a level a ring. Olive grove X 122..135 Y 89..95.
+  The ski runs, the lifts, the Top Station, the Pilgrim Way, the Grand Stair to Heaven, the Lodge's painting (now in the temple) and the bay door (now on the theatre's stage side) all still land: `R2.anchorsO` gives the last two.
+- **THE POLE, the squares:** the Pole 46 m on X 18..20 Y 5..7; the lake (r 20.5 m) round (-92.75, 24.5); the sled hill X 0..35 Y 37..47, eight levels, run X 8..11, the bay door on its top; the runway X 36..40 Y 31..47; the
+  paddock X 42..45 Y 34..39 (its fence must stay off column 46: the mound at 47 and a wall make a crevice). The North Hole, the way to Agartha, the houses, the Workshop: untouched.
+- **The striped cliffs over the village** were the map's ski mountain read by `edges.world`, its rock sheet stretched up 280 m. The Pole's sides are written now (`kind: 'snow', bare: true`, the sea past the north shore).
+- **New for any room:** `terrain.cloudCards.bed: false` = a loose ring of painted clouds with no sea of cloud under it; a catalogue row's `seenFar: true` = a giant that never goes into a distance chunk (props stop at 260 m; the
+  Colossus is seen from the Lodge, 440 m off). `finish()` in the tool reads `R.squareH`, `R.paintOwn`, `R.sheer`, `R.terrainMore`.
+- **Probe trap:** a script that hides the HUD while the loading card is still up leaves the picture black: start it after the room is ready.
+## THE CITY INSIDES, REBUILT (2026-12-25, area 20 of the story area brief; mondo picked "Build all three, with 2 Meshy models")
+Plan, floor plans, before pictures: `/mnt/project-files/city-insides-rebuild/`. Same three rooms, same lifts, doors, natives, lines and Night Ward story pieces; the walls, floors and furniture are new. All furniture is from the packs we own
+plus two Meshy pieces, `mri_scanner` (`Assets/world/props/meshy/hospital/`) and `clothes_dummy` (`.../meshy/mall/`).
+- **SUPERHERO TOWER** (`bake-hero-tower.js`): each floor is its own place: 1 lobby + security arches, 2 fan mail, 3 wardrobe (costume cases, the sewing room), 4 the training floor round the boxing ring, 5 the lab, 6 the trophies, 7 the board room + the
+  bar, the roof. **`docs/disaster-city/tower-view-heights.json`** = the ground under the 18 skyline rows that name no height, so the bake takes seconds; after a change to the city's streets near the tower run `TOWER_FULL=1 node bake-hero-tower.js` (works them out again, minutes).
+- **HOSPITAL** (`bake-hospital.js`): plaster over a painted dado, ceilings, curtained bays (`bay()`), counters, the reception; Floor 2 has the new IMAGING room, the scanner behind glass at the hall's end. Two of the skyline rows reached into the floors (a near-black block) and are left out.
+- **BAYSIDE MALL** (`bake-mall.js`): no solid blocks left: 14 shops to walk into on the ground, 4 upstairs + the OFFICE and SECURITY, the arcade, the department store, two lounges, five counters in the food court. One unit is shuttered (OUT OF BUSINESS). A shop = `front()` (the glass, the gate,
+  the sign) + `room()` (floor, light) + `back()` (its back wall) + `d()` rows.
+- **WHAT BIT (any stacked room):** THE DOOR LANES are read in plan, so a door on Floor 1 took the furniture off the same spot on every floor over it (the boxing ring was gone, with no error). A row now says `lane: false` to be left alone; these three tools write it on every row that blocks, because they
+  walk every floor themselves. A ground-floor piece near a tall wall also needs `floor: true`, or it is set down on the wall's top.
+- **THE FLOORS APART** (three-renderer.js `_hqFloorsOf`): a room row's `floorsAt` = { y: the levels, x0, z0, x1, z1 } puts each floor's furniture in its own prop chunk, drawn only while the camera or the walker is on that floor (all of them from outside). Cloud, WebGPU, one
+  view: Hospital 1,254 -> 236 draws, Tower 2,042 -> 1,004. Not for a room with an open well (the Mall). Off: `window.EW_HQ_NO_FLOORS_APART`. Graphics memory before -> after: Tower 0.44 -> 0.65 GB, Hospital 0.36 -> 0.52, Mall 0.46 -> 0.69.
+- **Tools' checks:** tower 43/43 stops, hospital 27/27, mall 45/45 and all six doors; find-softlocks 0 traps in the three; find-doors 0 shut doors.
+
+## HYPERBOLEA, THE REBUILD (2026-12-25, thread "Rebuild Hyperbolea's visuals"; mondo picked "Build it all" on the plan; area brief item 17)
+**What changed.** The rounded pebble banks are real cliffs: red sandstone layers on the steppe and round the city, pale ones round the giant, black basalt columns on the Skull Crag, mossy banks in the jungle. The Overlook's stone kerb is a bone
+fence you see through, so the city, the skull, the tower and the volcano are seen from it. Red desert round the room on the world map, not green forest. Sandstone city walls, round gate towers with bronze domes. New: two broken bronze
+legs at the gate, the giant's hip bone, spine and hand. Kept as they were: the Skull Temple, the jungle, the hide tents, the Black Tower. No path, stair, door or level moved.
+- **HOW TO REBAKE:** `node bake-hyperbolea.js` (writes the room + `docs/areas/hyperbolea/land.json`, each square's kind and height), then, only when the ground plan or the rock changed,
+  `python3 -I bake-hyperbolea-land.py <dir with red.png + pale.png> <out.glb>` (40 s; the two sheets = `/mnt/project-files/hyperbolea-rebuild/trial/`), `sync-zip.js --put` it to `Assets/world/kits/hyperbolea/hyp_land.glb`,
+  `find-unoptimized.js --fix --redo --gpu --keys` that key. The model's box is pinned (226 x 52 x 184 m) so its height row never changes. A rock square's top = `topAt`, half levels.
+- **THE ROCK IS WHOLE SQUARES:** `slope.cells.sheer` + `low`: a rock square stands straight up on its lines for the walker and the camera (its unseen top `walkTop`, 2.2 m or more over the ground beside it, so nobody drops onto it) and its own
+  ground is drawn low, so only the cliff model is seen. The room's outermost squares are NOT low (the land outside starts at their height; low there = a dark sheet in the sky). `block` ghost walls keep a fight off the rock.
+- **TRAPS:** a prop over a rock square needs `sunk: true` + its height from the room's floor, else it stands on the unseen top (the skull hung in the sky); the tool does it for every prop. A round-ended wall row leaves one-spot traps at
+  square corners: use `block: true`. A whole-room model needs `face: 180`.
+- **`ctx.fence(x0, x1, y, side)`** = the bone fence, two panels a square, with an unseen rail. Giant's bones and legs = `ctx.solid` over whole squares (legs 2 x 2, hip bone 3 x 3, a spine bone 1 x 2, the hand 2 x 3).
+- **Checked:** 1,706 open squares 0 off the plan; soft locks 0 (four narrow slots before, none now); 13 of 13 doors open; one real fight won at the Bone Gate and back. Cloud Firefox WebGPU, old to new, same spots: draws 934 to 915 (Overlook),
+  1,407 to 1,418 (Yard), 1,531 to 1,526 (Crag foot); graphics memory 0.72 to 0.79 GB. NOT checked: his PC, online.
+- Pictures, models, plan: `/mnt/project-files/hyperbolea-rebuild/`.
+
 ## THE WOODS, THE PLACEMENT PASS — what stands where (2026-12-25, mondo: "even it could use some polish with the specific placement of stuff"; section 7 of the area rebuild brief)
-Three rooms: the Clearing + Dead Man's Cave, the Redwood Trail, the Ritual Ground. Nothing added, nothing removed: pieces are moved, turned or hung.
+Three rooms: the Clearing + Dead Man's Cave, the Redwood Trail, the Ritual Ground. Nothing added, nothing removed: pieces are moved, turned or hung (seven flat webs became upright ones).
 - **Where it lives:** `docs/areas/woods/districts/placement.js`, the last step of a room in `bake-woods.js` ("6b"). It works in the ROOM's own metres (what F3 prints), after the One World move and the room
   design, so the districts' dice are untouched. A row = `[key, x, z, X, Z, face?, { lift, drop }?]`; it throws when a piece is not where the row says, stands in trees or water, or the count changes.
 - **THE LOW `y` TRAP (every plot-built room can have it):** a prop's `y` from 1 up is metres over the ROOM's floor, not over the ground under it. A web, doll, moth, crow or icicle written with `y: 1.9` on a plot at
@@ -17010,3 +17107,6 @@ Three rooms: the Clearing + Dead Man's Cave, the Redwood Trail, the Ritual Groun
 - **By place:** the Snowline (the yeti's larder in one heap under the west wall, the climbers' gear in the lee of the east rock), the Shelf (a burial ground: a row of stones with their mounds, a row of crosses), the Old Trees, the
   Meadow (one ring round the fire), the Creek (the boat on the bank, the bench to the water, two totems at the stepping stones), the Stage (the masked chairs in one row), the trail stops (three rests and three
   camps were one drawing each; every stop differs now), the Campfire (the grill stood inside the van), the Fence Line (sacks hung in the air), the Sewer Mouth (the television faces the sofa).
+- **ON THE BARK:** the drawn trunks were measured in the browser (a `dump` view that cuts the meshes at 1.3 / 2 / 2.6 m). The tree at (-8.75, -12.25) says `r: 1.4` and is drawn 7 m through (`fl_giant_redwood`, its middle about
+  (-9.4, -12.8)): dolls and a ward totem stood inside it. A tree with no `face` is turned by dice, another way on every load, so a tree that carries something gets a fixed `face` (`turned` in the file).
+- **`hw_web*` LIES FLAT** (a disc for a floor). A web on a trunk or a frame is a `psx_cobweb_*`, which stands upright; seven hung ones were swapped.

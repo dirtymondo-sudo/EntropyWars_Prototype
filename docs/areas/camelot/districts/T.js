@@ -85,7 +85,8 @@ const SMITHY = kb('smithy', WALKIN.smithy, 5.25, { leafDouble: false, leaf: 'lea
 });
 /* THE INN — two storeys, plaster over a stone ground floor, a jettied upper floor on timber, the sign */
 const INN = kb('inn', WALKIN.inn, 7, { keyIn: STUCCO, floorIn: 'wood_planks' }, (a, w, d, door) => {
-    a.shell(w, 3.5, d, WALL, STONE3, door); a.box(0, 3.5, 0, w + 0.9, 3.5, d + 0.9, STUCCO, 0xe6dcc4, { top: false, under: true, gain: 1.6 });
+    a.shell(w, 3.5, d, WALL, STONE3, door); a.box(0, 3.5, 0, w + 0.9, 3.5, d + 0.9, STUCCO, 0xe6dcc4, { top: false, gain: 1.6 });
+    for (const s of [-1, 1]) { a.box(0, 3.5, s * (d / 2 + 0.2), w + 0.9, 0.04, 0.5, STUCCO, 0xe6dcc4, { under: true, gain: 1.6 }); a.box(s * (w / 2 + 0.2), 3.5, 0, 0.5, 0.04, d + 0.9, STUCCO, 0xe6dcc4, { under: true, gain: 1.6 }); }   // (2026-12-25) the jetty's underside is its overhang only: whole, it was a black lid over the taproom
     /* the timber frame: posts every bay and two plates on all four sides (each side wall was ONE timber sheet: a black slab on screen) */
     for (const s of [-1, 1]) { for (const y of [3.5, 6.7]) { a.box(0, y, s * (d / 2 + 0.4), w + 1.0, 0.3, 0.25, WOODD, TIMBER); a.box(s * (w / 2 + 0.4), y, 0, 0.25, 0.3, d + 1.0, WOODD, TIMBER); }
         for (let x = -w / 2 - 0.38; x <= w / 2 + 0.39; x += (w + 0.76) / Math.round(w / 3.5)) a.box(x, 3.5, s * (d / 2 + 0.4), 0.25, 3.5, 0.25, WOODD, TIMBER);
@@ -124,10 +125,12 @@ const hall = (B, id, o) => {
         /* what the walker and a fight cannot cross: a ghost wall from (x0, z0) to (x1, z1), `t` thick, `h` high */
         block: (x0, z0, x1, z1, t, h) => { const p = B.at(x0, z0), q = B.at(x1, z1); ctx.feat({ k: 'wall', x0: p[0], z0: p[1], x1: q[0], z1: q[1], t: t || 0.9, h: h || 1.1, ghost: true, rail: false }); },
         /* the lining: a coat on the four walls to the ceiling (the front one cut at the doorway), a dado to `dh`, the lit ceiling deck, beams */
-        coat: (key, tint, h, x2, e) => { e = e || E; quad(0, 0, -D2 + e, w - 2 * e, h, 0, key, tint, x2); quad(0, 0, D2 - e, w - 2 * e, h, 180, key, tint, Object.assign({ hole: [r3(-lx), r3(dw), Math.min(2.25, h)] }, x2 || {}));
+        /* (2026-12-25, mondo: "what about the other interiors ... i want those updated too") every hall is lit like the palace: brighter coats, a light of their own */
+        coat: (key, tint, h, x2, e) => { e = e || E; x2 = Object.assign({}, x2 || {}); x2.gain = r3(Math.min(3, (x2.gain || 1) * 1.7)); x2.glow = r3((x2.glow || 0) + 0.16); quad(0, 0, -D2 + e, w - 2 * e, h, 0, key, tint, x2); quad(0, 0, D2 - e, w - 2 * e, h, 180, key, tint, Object.assign({ hole: [r3(-lx), r3(dw), Math.min(2.25, h)] }, x2 || {}));
             quad(-W2 + e, 0, 0, d - 2 * e, h, 270, key, tint, x2); quad(W2 - e, 0, 0, d - 2 * e, h, 90, key, tint, x2); },
+        floor: (key, tint, gain, uv) => a.box(0, 0.032, 0, w - 2 * E, 0.012, d - 2 * E, key, tint, { gain: gain || 1.8, glow: 0.16, uv: uv || 3.5, sides: false }),
         ceiling: (key, tint, glow, beamTint, girders) => { const y = o.top;
-            a.box(0, y, 0, w - 2 * E, 0.06, d - 2 * E, key, tint, { sides: false, top: false, under: true, glow });
+            a.box(0, y, 0, w - 2 * E, 0.06, d - 2 * E, key, tint, { sides: false, top: false, under: true, glow, gain: 1.7 });
             for (let x = -W2 + 3.5; x < W2 - 0.1; x += 3.5) a.box(x, y - 0.3, 0, 0.3, 0.3, d - 2 * E, WOODD, beamTint, { glow: 0.3, gain: 1.4 });
             for (const z of girders || []) a.box(0, y - 0.55, z, w - 2 * E, 0.28, 0.34, WOODD, beamTint, { glow: 0.3, gain: 1.4 }); },
         /* a lit window seen from inside: flat on wall 'b' | 'f' | 'l' | 'r', its foot `y` up, in a frame of `fk` */
@@ -150,7 +153,7 @@ const hall = (B, id, o) => {
 /* THE INN: the bar across the back (the kegs and the bottle shelves behind it), the hearth on the right wall under the chimney, two long
    trestle tables, two wagon-wheel lights. Six squares by five; the door's column (i = 2) and the row before the bar are the walkways. */
 { const H = hall(INN, 'inn', { top: 4.4 }), a = H.a, W2 = H.W2, D2 = H.D2, TT = 0.86;
-    H.coat(STUCCO, 0xe6dcc4, 4.4, { gain: 1.5, glow: 0.12 }); H.coat(WOODK, 0x8a6a48, 1.2, { glow: 0.16, gain: 1.4 }, 0.336); H.ceiling(WOODK, 0xb89468, 0.65, 0x5a4230, [-5.25, 1.75]);
+    H.coat(STUCCO, 0xe6dcc4, 4.4, { gain: 1.5, glow: 0.12 }); H.coat(WOODK, 0x8a6a48, 1.2, { glow: 0.16, gain: 1.4 }, 0.336); H.ceiling(WOODK, 0xb89468, 0.65, 0x5a4230, [-5.25, 1.75]); H.floor(U('WoodFlooring1a'), 0xd0986a);
     for (const x of [-8.75, -5.25, 5.25, 8.75]) H.light('f', x, 1.4, 1.0, 1.2, 0xf0d890, 0.9, WOODD, TIMBER);
     /* the bar on squares (1..3, 1) */
     a.box(-1.75, 0, -3.5, 10.5, 1.05, 0.8, WOODK, 0x8a5e3a, { gain: 1.4, glow: 0.12 }); a.box(-1.75, 1.05, -3.5, 10.7, 0.08, 1.0, WOODK, 0xb88c58, { gain: 1.5, glow: 0.15 }); a.box(-1.75, 0.18, -3.05, 10.5, 0.06, 0.08, null, 0x8a6a30); H.block(-7, -3.5, 3.5, -3.5, 0.9, 1.1);
@@ -195,7 +198,10 @@ const hall = (B, id, o) => {
 /* THE CHAPEL: the nave (twelve pews either side of the aisle), the chancel on a marble step (the altar, the gilt cross, the east window, two
    angels), the pulpit, the lancets seen from inside. Five squares by six; the aisle is the door's column (i = 2). */
 { const H = hall(CHAPEL, 'chapel', { top: 6.45 }), a = H.a, W2 = H.W2, D2 = H.D2, d = H.d, ROSE = 0xd8a8e0;
-    H.coat(WALL, STONE3, 6.45, { gain: 1.45, glow: 0.1 }); H.ceiling(WOODK, 0xa88458, 0.6, 0x4a3626, [-7, 0, 7]);
+    H.coat(WALL, STONE3, 6.45, { gain: 1.45, glow: 0.1 }); H.ceiling(WOODK, 0xa88458, 0.6, 0x4a3626, [-7, 0, 7]); H.floor(U('TileMarble1a'), 0xfff4e0, 1.6);
+    const bay = (x, y, z, ry, w, h) => a.P.push({ s: 'archw', p: [r3(x), y, r3(z)], size: [w + 1.0, h + 0.7, 0.3], hole: [w, r3(h * 0.6), 0], rise: r3(h * 0.38), seg: 6, ry, faces: 'f', rim: [0.18, 0.1], tintRim: 0xfff6e4, key: WALL, tint: 0xfff6e4, gain: 2.5, uv: 2.8, glow: 0.2 });   // the castle's own pointed stone bay round each window
+    for (let k = 0; k < 3; k++) for (const s of [-1, 1]) bay(s * (W2 - 0.5), 2.0, -D2 + 4.1 + k * (d - 4.4) / 3, s < 0 ? 270 : 90, 1.1, 3.7); bay(0, 2.3, -D2 + 0.5, 0, 2.4, 3.6);
+    for (const z of [-7, 0, 7]) for (const s of [-1, 1]) { a.box(s * (W2 - 0.55), 0, z, 0.5, 5.6, 0.7, WALL, 0xfff6e4, { gain: 2.4, glow: 0.18, uv: 2.8 }); a.box(s * (W2 - 0.6), 0, z, 0.7, 0.6, 0.95, WALL, STONE2, { gain: 2.4, glow: 0.12, uv: 2.8 }); }
     a.box(0, 3.3, -D2 + 0.4, 2 * W2 - 0.7, 0.18, 0.16, WALL, STONE2); for (const s of [-1, 1]) a.box(s * (W2 - 0.4), 5.7, 0, 0.16, 0.18, d - 0.7, WALL, STONE2);
     for (let k = 0; k < 3; k++) for (const wl of ['l', 'r']) H.light(wl, -D2 + 4.1 + k * (d - 4.4) / 3, 2.2, 1.1, 3.4, ROSE, 1.0, WALL, STONE2);
     H.light('b', 0, 2.5, 2.4, 3.5, ROSE, 1.0, WALL, STONE2); a.box(0, 2.5, -D2 + 0.38, 0.1, 3.5, 0.06, WALL, STONE2); a.box(0, 4.6, -D2 + 0.38, 2.4, 0.1, 0.06, WALL, STONE2);
@@ -213,12 +219,12 @@ const hall = (B, id, o) => {
     /* THE MEDIEVAL HUT PACK: tallow candles at the angels' feet, a clay jug either end of the chancel step */
     for (const s of [-1, 1]) { H.put('mh_candle_l', s * 6.15, -7.75, 0); H.put('mh_candle_m', s * 6.4, -7.5, 0); H.put('mh_candle_l', s * 7.7, -7.6, 0); H.put('mh_pottery', s * 4.7, -7.3, s * 60 + 90); }
     H.put('stone_urn', 3.3, 9.0, 0); H.put('hw_candles', -3.2, 9.4, 0); H.put('hw_candles', -1.2, -7.4, 0); H.put('hw_candles', 1.2, -7.4, 0);
-    H.light('f', 0, 3.6, 1.6, 2.4, ROSE, 1.0, WALL, STONE2);
+    H.light('f', 0, 3.6, 1.6, 2.4, ROSE, 1.0, WALL, STONE2); bay(0, 3.4, D2 - 0.5, 180, 1.6, 2.6);
 }
 /* THE SMITHY: the forge in the back left corner under the chimney (stone hearth, a bed of coals, the hood), the quench trough, the bench
    along the right wall, the block that waits for its anvil (NEEDS A MODEL: no anvil on R2), armour and weapon racks. Five squares by five. */
 { const H = hall(SMITHY, 'smithy', { top: 4.7 }), a = H.a, W2 = H.W2, D2 = H.D2;
-    H.coat(WOODK, 0xb08a5c, 4.7, { gain: 1.5, glow: 0.2 }); H.ceiling(WOODK, 0x9a7650, 0.55, 0x4a3626, [0]);
+    H.coat(WOODK, 0xb08a5c, 4.7, { gain: 1.5, glow: 0.2 }); H.ceiling(WOODK, 0x9a7650, 0.55, 0x4a3626, [0]); H.coat(WALL, STONE3, 1.2, { gain: 1.5, glow: 0.08, uv: 2.8 }, 0.336); H.floor('cobblestone', 0xd8c8b0);
     /* the forge on square (0, 0) */
     H.put('forge', -7, -7, 0);   // THE MODEL PASS: the wish list's coal forge (was a drawn brick hearth and hood)
     H.put('bellows', -4.9, -7.3, 180); H.on('hearth_fire', -6.5, -7, 0.9, 0, { noLight: true });
@@ -245,6 +251,7 @@ const hall = (B, id, o) => {
     H.put('horse_black', 3.5, 3.5, 100); H.put('hw_straw', 0.6, 6.9, 20); H.put('hw_straw', 6.9, 7.6, 80); H.put('wooden_bucket', 2.2, 4.6, 0);
     H.torch('r', 3.4, 2.2); H.torch('l', 4.5, 2.2); H.torch('l', -3.4, 2.2); H.torch('f', 5.25, 2.6);
 }
+require('./K.js').insides(ctx, hall);   // the castle's own two halls in the lower court: the Stables, the Armoury (K.js)
 HOUSES_FILE.insides(ctx, hall, HOUSE_LIST);   // the 43 houses, furnished by kind (T-houses.js)
 flushArch();
 
