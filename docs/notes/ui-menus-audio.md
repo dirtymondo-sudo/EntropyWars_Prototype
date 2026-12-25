@@ -3447,7 +3447,8 @@ information". Mock-ups + source: project files `spell-preview-mockups-20261225/`
   **Spells never crit** (battle.js `_spellCritRoll`): crit % is shown on basic attacks and on a spell with its own `critChance` only.
 - **Keys:** ← → ↑ ↓ the target, `[` `]` the ability before / after (quick menu: the square's tabs, ← → the other column), Enter, Esc.
 - **Camera:** battle.js `_menuFreeArea` frames in the stage between the cards, above the number. A target list opened by a click now
-  frames its first row (a potion's ally stood off screen).
+  frames its first row (a potion's ally stood off screen). The area-spell view keeps 7 % of the screen's height over a head (battle.js
+  `_castHeadPx`, 90 px at most): a fixed 90 px stood a small window's view twice as far out.
 - **Minimap + combat log: top right**, side by side (styles-hud.css `.ew-mmap`, `.ew-clog`; the log's right = `--ew-mm-w`, set by
   three-renderer.js `_mmUpdate`). Their old shipped UI Maker moves are gone. The log hangs from its top now (ui.js `_clogFit` pushes
   it down with a margin); its title bar shows under the mouse or when folded.
