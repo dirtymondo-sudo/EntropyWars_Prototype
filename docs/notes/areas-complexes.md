@@ -16879,6 +16879,20 @@ The whole Ley Line of the approved height plan stands now (the pilot's west half
   **Black boulders on the solid squares**: the board grows loose rock on `rocks_1..5`, and hz_stone_08 plays as `rocks_5`; `terrain.playsRock: 'rock_wall_1'` (new, any room; data.js hqFieldTerrainInfo, beside
   `terrain.plays`) names what a solid square plays as. The drawn cliff does not change.
 - Plan + pictures: `/mnt/project-files/pvp-hollow-earth/`.
+## GÖBEKLI TEPE, THE PVP MAP (2026-12-25, a STANDARD map of the PvP remake; mondo picked "Yes, build it" on the mock-up)
+- Room `pvp_gobekli` (61 x 61 squares), map id `prebuilt_gobekli_13x13_delta`; it takes the site's old 9 x 9 / 11 x 11 out of 5v5. The 10 / 12 (Clash, Gauntlet) are untouched.
+- `docs/areas/pvp/gobekli.js`, written by `node bake-pvp-map.js docs/areas/pvp/gobekli.js`; laid WHOLE (`whole(src)`), not cut: the story rings stand 28 m apart, so a raw 13 holds one ring. Sky, clock, vistas and zone sheets come
+  from the Ley Line room through `room.of`.
+- **THE BOARD** is the letter plan at the file's top (`v` ring floor one level down, `P` T-pillar, `F` fallen pillar, `1` one level up): four round sunk enclosures (two wide, two small with a stair from the crest), a round-ended
+  crest one level up in the middle with a sun disc, a terrace at each side. 18 steps to the enemy, 7 to the middle. Change a letter AND its half turn.
+- **ROUND IT**: the tell climbs north-west to a 9 m pillar with half-dug pillar heads, the dig's trenches and camp south-east, the Ley Line's gate and bed of light leaving east toward Babel.
+- **What bit.** In an arch part or a paint list a horror sheet's key is `hz_brick_09`; `hz:Brick_09` draws plain white. `terrain.cliff: 'rocks_5'` strews black rocks on the fight squares round a solid; `dirt_2` does not.
+- **THE FLORA KEEPS CLEAR (data.js `zoneFloraProps`, every room)**: the zone's scattered accents (barrel cacti) ignored `terrain.keepClear` and stood on fight squares and trails; they now skip its squares.
+- **A PIT SQUARE BETWEEN TWO HIGHER ONES** has one middle node, so its ground leaned instead of standing up at both sides (streaked sand by the ring stairs). `slope.cells.low` value 3 + `cells.deep`: the ground under a
+  square the stone draws goes down to the pit's floor. Fights read the true height.
+- `find-softlocks.js` lists the sunk rings as traps: that is the story walker's rule (nobody walks this room). In a fight a unit climbs a level.
+- Plan, pictures and the probe: `/mnt/project-files/pvp-gobekli/`.
+
 ## VATICAN CITY, THE PVP MAP (2026-12-25, a LANE map of the PvP remake: a team at each end of the Basilica's nave)
 - Room `pvp_vatican` (49 x 65 squares, `oddField`), map id `prebuilt_vatican_13x13_delta`; it takes the site's old 9 x 9 / 11 x 11 out of 5v5. The 10 / 12 (Clash, Gauntlet) are untouched.
 - `docs/areas/pvp/vatican.js`, written by `node bake-pvp-map.js docs/areas/pvp/vatican.js`. Laid whole (`whole`), not cut: the story Basilica is closed and an even number of squares wide. It is built with the
@@ -17505,3 +17519,24 @@ again, and the tea tent and the throne are read out of `site_prebuilt_camelot_ow
 - **What bit.** A risen square = a `plateau` with `bld: { skin: false }` and its sides drawn as boxes: a plain plateau slopes one lattice step, and a square two levels up then reads as solid rock. A stream's bed slopes
   a lattice step past its bank and the water shows outside it: a strip of `grass_2` along the bank covers it. Grass blades grow through drawn tiles: the squares under them are painted `marble_light`.
 - Mock-up, plan: `/mnt/project-files/pvp-lookingglass/`.
+
+## THE BERMUDA TRIANGLE, THE PVP MAP (2026-12-25, mondo picked "Yes, build it like this" on mock-up 2)
+
+The remake of `prebuilt_bermuda` for 5v5: 13 x 13, corners, room `pvp_bermuda`, file `docs/areas/pvp/bermuda.js` (`node bake-pvp-map.js docs/areas/pvp/bermuda.js`;
+the groundwork: maps-terrain-battle.md "THE PVP MAPS' OWN ROOMS"). A map laid `whole`: it takes the story Triangle's sheets, sky and props (`T.js`: the
+Avengers, the "345" buoys, the lighthouse) but stands them on its own sandbar, because the story's bar gives no fair board.
+- THE BOARD (`BOARD`, only the north half is typed): two dunes (+2), an Avenger at its real size (16.5 m, eight squares: wings five, nose one, tail two) in the shallows
+  before each start, two coral heads and a palm a side. 18 steps to the enemy, 7 to the middle. A letter = the middle of a square; `ground()` draws every
+  shore and dune as a curve between them, and the sand, shoals and islets run on past the board.
+- NO SHIPS ON THE BOARD (mondo, on mock-up 1: "we cant just have a big giant diagonal ship on the map randomly ... the size doewsnt even make sense"). The ghost ship
+  and the tugboat lay across the board at 15 m, turned 90 degrees off their solid squares. The one wreck stands off the board at the maelstrom, 30 m.
+- CHECK EVERY BIG PIECE FROM STRAIGHT ABOVE against the plan before posting it (camera tilt 0, the picture turned 45 degrees, the grid drawn over it): the
+  battle camera shows the board as a diamond, and a piece turned the wrong way passes unseen there.
+- `terrain.slope.cells` corner order is north-west, north-east, south-west, south-east (row by row), never round the square: written round, every dune lands half a square off.
+- THE DEEP'S SHADE: `terrain.sea.shade` ({ from, to, a, color }, three-renderer.js `_hqSeaShade`) = the sea goes darker where the bed falls away, so a square you
+  wade and a square that drowns you read apart. Any room with `terrain.sea` can ask for it.
+- THE MAELSTROM: catalogue row `maelstrom` (a row's `span` + `deep`) stands in `terrain.sea.hole` { x, z, r }, a round hole in the sea sheet. It turns on
+  `onBeforeRender`, because room tickers do not run in a fight.
+- An open sea past the room: `terrain.outer: { keep: 1, lift: -7 }`, or the outer ground climbs back to 0 and rings the horizon with sand.
+- NO STREWN ROCKS on a PvP map with its own room (`room.of`; `rebuildTerrainDecorations`): the board's random boulders lay on the wrecks and in the sea.
+- THE LIGHT: `shell.openLight` 1.22 and the story look's tint down to 0.12; at the story's values the sand read grey-green from a fight's height.
