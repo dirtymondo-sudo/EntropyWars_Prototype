@@ -120,7 +120,7 @@ native('fairy', 9, 69, 300, sayOf(OG, 'fairy')); native('catgirl', 5, 69, 60, sa
 /* ── THE HEDGES, NORTH (P00-01): the roses are being painted. A white rose tree half red, the ladder, the pots, what was spilt. ── */
 { const x = gc(8) + 0.9, z = gc(22) - 0.6; sq(8, 22); at('rose_bed', gc(8) + 0.6, gx(22) + 0.66, { face: 0, noBlock: true }); at('rose_bed', gc(5) - 1.1, gc(23) + 0.2, { face: 90, noBlock: true }); at('rose_bed', gc(9) + 1.1, gc(25) + 0.4, { face: 90, noBlock: true });
   at('wooden_ladder', gc(8) - 1.25, gx(22) + 0.14, { face: 0, noBlock: true });   // THE MODEL PASS: the bed of red and white roses IS the roses being painted; the plain ladder; three card soldiers at the pots
-  at('card_soldier', gc(8) - 0.5, gc(22) + 0.5, { face: 20, noBlock: true }); at('card_soldier', gc(8) + 1.1, gc(22) + 1.1, { face: 300, noBlock: true }); at('card_soldier', gc(8) - 1.2, gc(22) + 1.4, { face: 60, noBlock: true }); at('wooden_bucket', x - 0.2, z + 1.3, { face: 20 }); at('wooden_bucket', x - 1.5, z + 1.5, { face: 200 });
+  at('card_soldier', gc(8) - 0.5, gc(22) + 0.5, { face: 20, noBlock: true }); at('card_soldier', gc(8) + 1.1, gc(22) + 1.1, { face: 300, noBlock: true }); at('card_soldier', gc(8) - 1.2, gc(22) + 1.4, { face: 60, noBlock: true }); at('wooden_bucket', x - 0.2, z + 1.3, { face: 20 }); at('wooden_bucket', x - 2.05, z + 0.95, { face: 200 });
   for (const q of [[-0.6, 1.5, 0.2], [0.5, 1.6, 0.17]]) { P.push({ s: 'cyl', p: [r2(x + q[0]), 0, r2(z + q[1])], r: q[2], h: 0.34, seg: 10, key: TIMB, tint: 0xb89468, gain: 1.4, keyTop: MARB, tintTop: RED }); }
   P.push({ s: 'cyl', p: [r2(x - 0.1), 0.012, r2(z + 2.0)], r: 0.55, h: 0.012, seg: 9, key: MARB, tint: RED }, { s: 'cyl', p: [r2(x + 0.7), 0.012, r2(z + 2.3)], r: 0.22, h: 0.012, seg: 7, key: MARB, tint: RED }); }
 
@@ -136,7 +136,7 @@ native('fairy', 9, 69, 300, sayOf(OG, 'fairy')); native('catgirl', 5, 69, 60, sa
   tree('chess_pawn', kh('chess_pawn'), 11, 31); tree('chess_bishop', kh('chess_bishop'), 11, 36);
   /* the south strip: the small board on a table (the old garden's game: "Which move?" "The first one. E4."), the telescope */
   sq(3, 38); at('tulip_table', gc(3), gc(38)); at('chess_set_game', gc(3), gc(38), { floor: true, y: 0.74 }); at('teal_chair', gc(3) - 1.1, gc(38), { face: 90 }); at('teal_chair', gc(3) + 1.1, gc(38), { face: 270 });
-  put('brass_telescope', 5, 39, { face: 0, floor: true }); roseTree(gc(1) - 0.9, gc(39) + 0.9, 'bush'); roseTree(gc(1) - 0.9, gc(28) - 0.9, 'bush'); roseTree(gc(11) + 0.9, gc(28) - 0.9, 'bush'); }
+  put('brass_telescope', 5, 39, { face: 0, floor: true }); roseTree(gc(1) - 0.9, gc(39) + 0.9, 'bush'); roseTree(gc(1) - 1.25, gc(28) - 1.25, 'bush'); roseTree(gc(11) + 0.9, gc(28) - 0.9, 'bush'); }
 
 /* ── THE COURT (P00-03): the throne under a striped canopy, a carpet up to it, the guard ── */
 { const x = gc(8), z = gc(43), H = 3.3;
@@ -157,7 +157,7 @@ native('fairy', 9, 69, 300, sayOf(OG, 'fairy')); native('catgirl', 5, 69, 60, sa
   P.push({ s: 'roof', form: 'barrel', p: [x, Hc + 0.18, z], size: [0.4, 1.5, 2 * IW + 0.6], ry: 90, ends: false, ds: true, seg: 12, key: GOLDK, tint: GOLD });
   for (let i = 1; i < 12; i++) { const a = Math.PI * i / 12; P.push({ s: 'dome', p: [r2(x + Math.cos(a) * (IW + 0.32)), r2(Hc + 0.2 + Math.sin(a) * 1.5), z], r: i === 6 ? 0.3 : 0.13, h: i === 6 ? 0.3 : 0.13, seg: 8, rings: 2, key: GOLDK, tint: GOLD }); }
   put('gclock', 10, 54, { face: 270, floor: true }); put('giant_hourglass', 10, 56, { face: 270, floor: true }); put('psx_door_1_loose', 4, 55, { face: 90, floor: true }); put('psx_door_2_loose', 8, 58, { face: 0, floor: true }); put('psx_door_4_loose', 8, 52, { face: 180, floor: true });
-  at('pocket_watch', gc(5) + 1.5, gc(53) + 1.3, { face: 40 }); at('mushroom2', gc(8) + 0.2, gc(57) + 0.9, { face: 70 }); at('mushroom2', gc(9) + 1.3, gc(56) + 0.4, { face: 200 });
+  at('pocket_watch', gc(5) + 2.3, gc(53) + 1.9, { face: 40 }); at('mushroom2', gc(8) + 0.2, gc(57) + 0.9, { face: 70 }); at('mushroom2', gc(9) + 1.3, gc(56) + 0.4, { face: 200 });
   at('chimney_smoke', gc(9) - 0.5, gc(57), { y: 4.3, rise: 3 });   // the caterpillar's smoke
   put('cheval_mirror', 4, 56, { face: 90, floor: true }); put('cheval_mirror', 10, 55, { face: 270, floor: true }); put('cheval_mirror', 8, 54, { face: 200, floor: true });   // THE MODEL PASS: three standing looking-glasses, the caterpillar's hookah
   at('hookah', gc(9) + 0.85, gc(57) + 0.5, { y: 3.3, noBlock: true }); }
@@ -260,11 +260,11 @@ at('bird_cage', gc(4) + 1.3, gc(74) - 1.2, { face: 30 }); at('stone_urn', gc(5) 
   const E = 0.62;   // a bed's middle line off the hedge's foot (the model is 1.1 m deep)
   flowerBed(gx(1) + 0.3, gx(28) + E, gx(6) - 0.3, gx(28) + E, 0); flowerBed(gx(8) + 0.3, gx(28) + E, gx(12) - 0.3, gx(28) + E, 1);   // the lawn's north edge
   flowerBed(gx(1) + 0.3, gx(40) - E, gx(6) - 0.3, gx(40) - E, 2);                                                                     // its south edge, west of the walk
-  flowerBed(gx(1) + E, gx(29) + 0.6, gx(1) + E, gx(39) - 0.6, 3);                                                                     // its west edge
+  flowerBed(gx(1) + 0.45, gx(29) + 0.6, gx(1) + 0.45, gx(39) - 0.6, 3);                                                                     // its west edge
   flowerBed(gx(11) - E, gx(66) + 0.3, gx(11) - E, gx(70) - 0.3, 4); flowerBed(gx(4) + E, gx(67) + 0.2, gx(4) + E, gx(69) - 0.2, 1);   // the tea party's two nooks
   flowerBed(gx(8) + 0.3, gx(26) - E, gx(10) - 0.3, gx(26) - E, 2); flowerBed(gx(10) - E, gx(23) + 0.2, gx(10) - E, gx(25) + 0.2, 0);   // the painters' nook
   /* stepping stones from the walk to the Glasshouse's door */
-  [[8.15, 38.35, 20], [8.5, 38.75, 70], [8.85, 38.4, 130], [8.3, 39.3, 200], [8.75, 39.55, 300]].forEach((q, i) => at(i % 2 ? 'psxg_stepping_stone_2' : 'psxg_stepping_stone_1', gx(q[0]), gx(q[1]), { face: q[2] }));
+  [[8.1, 38.95, 20], [8.29, 38.62, 70], [8.48, 38.88, 130], [8.67, 38.62, 200], [8.86, 38.78, 300]].forEach((q, i) => at(i % 2 ? 'psxg_stepping_stone_2' : 'psxg_stepping_stone_1', gx(q[0]), gx(q[1]), { face: q[2] }));
   /* what flies and crawls at the roses */
   [['butterfly', 8.6, 22.6, 1.5], ['bumblebee', 8.9, 21.8, 1.9], ['swallowtail', 2.4, 28.5, 1.0], ['blue_morpho', 10.2, 28.6, 1.3], ['monarch', 6.3, 41.6, 1.9],
    ['blue_morpho', 5.4, 54.8, 1.7], ['luna_moth', 9.6, 56.4, 2.4], ['butterfly', 10.4, 67.2, 1.3], ['swallowtail', 4.6, 67.6, 1.2], ['monarch', 6.6, 74.4, 1.5]]   // (pass 5: ten, were sixteen: every prop is a draw call)
@@ -272,7 +272,7 @@ at('bird_cage', gc(4) + 1.3, gc(74) - 1.2, { face: 30 }); at('stone_urn', gc(5) 
   at('ladybug', gx(8.92), gx(22.33), { y: 2.75, face: 10 }); at('caterpillar_bug', gc(8) + 0.2, gc(57) + 0.9, { y: 1.72, face: 40 }); at('chrysalis', gc(9) + 1.3, gc(56) + 0.4, { y: 1.3, face: 0 });
   [[6, 17], [8, 40], [4, 46], [8, 59], [6, 71], [4, 75]].forEach((q, i) => at('crow', gx(q[0]) + (q[0] % 2 ? 0.33 : -0.33), gc(q[1]), { y: 3.86, face: i * 80 + 30 }));   // on the piers' balls
   /* the painters left their cards by the pots (the game's own cards) */
-  at('tarot', gc(8) + 1.4, gc(22) + 1.3, { y: 0.02, face: 30 }); at('tarot2', gc(8) + 0.3, gc(22) + 1.5, { y: 0.02, face: 110 }); at('tarotDeck', gc(8) - 0.3, gc(22) + 0.5, { y: 0.02, face: 200 });
+  at('tarot', gc(8) + 0.5, gc(22) + 0.6, { y: 0.02, face: 30 }); at('tarot2', gc(8) + 0.3, gc(22) + 1.5, { y: 0.02, face: 110 }); at('tarotDeck', gc(8) + 0.1, gc(22) + 1.0, { y: 0.02, face: 200 });
   /* THE COURT: candelabra at the canopy's front posts, urns in the corners, a sword and a shield by the guard */
   at('candelabra', gc(8) - 2.0, gc(43) - 1.25, { face: 0 }); at('candelabra', gc(8) - 2.0, gc(43) + 1.25, { face: 0 }); at('stone_urn', gc(9) + 1.1, gc(44) + 1.1); at('stone_urn', gc(4) - 1.1, gc(44) + 1.15); at('stone_urn', gc(8) + 1.1, gc(42) - 1.15);
   at('sword', gc(9) + 0.9, gc(44) - 0.5, { face: 200 }); at('spell_shield', gc(8) - 0.9, gc(44) + 1.0, { face: 250 });

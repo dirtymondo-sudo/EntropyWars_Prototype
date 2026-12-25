@@ -17093,3 +17093,21 @@ legs at the gate, the giant's hip bone, spine and hand. Kept as they were: the S
 - **Checked:** 1,706 open squares 0 off the plan; soft locks 0 (four narrow slots before, none now); 13 of 13 doors open; one real fight won at the Bone Gate and back. Cloud Firefox WebGPU, old to new, same spots: draws 934 to 915 (Overlook),
   1,407 to 1,418 (Yard), 1,531 to 1,526 (Crag foot); graphics memory 0.72 to 0.79 GB. NOT checked: his PC, online.
 - Pictures, models, plan: `/mnt/project-files/hyperbolea-rebuild/`.
+## CAME A LOT, THE FOUR WOODS, THE PLACEMENT POLISH (2026-12-25, brief section 7 item 26)
+mondo 12-25: "even it could use some polish with the specific placement of stuff". The Pines, the Fairy Forest, the Garden and the Forest walked both ways
+(about 180 pictures before), what stood wrong moved or turned; nothing taken out, no new model, no building moved.
+- **THE LANTERNS** (`bake-camelot.js`, after THE NEW ROAD IS CLEAR; every wood, not the castle's block). `lantern_post`'s lantern hangs 0.234 m off its post along
+  (cos face, sin face) in room x, z: face 0 = east, 90 = south, 180 = west, 270 = north, 1.39 m up. Every one hung ALONG its road. The tool now turns each post
+  to the way it stands on and lays its lit sleeve and (on snow) its pool of light, one a post: `cam:lanterns`. A district file writes no `face`, no pool.
+  Before, a post the design's road took left its pool behind: twelve sandy discs on the Sleigh Road. Other zones use the same model: check their faces.
+- **`hug: true` on a drawn row** (data.js THE HUGGING ROWS) puts every corner on the ground under it. Use it for anything flat or low on a slope: the Pines' puddles (hung 0.3 m
+  up), the runners' tracks (`cam:n:runners`, now round every bend), the Fairy Forest's root steps (hung up to 1 m over the knolls).
+- **A `ry` on a part** turns its x axis to (cos ry, sin ry): x towards +z, the other way from three.js.
+- **`snow_heap`** has a flat rim 0.11 m thick at its own size: the tool sinks each one by it.
+- **`hw_stone*` are GRAVESTONES**: out of the Forest's undergrowth dice (a field stone lies there) and off the road's verge.
+- The Forest: the camp's great oak stood in the middle of the Crown's Road; it stands on the road's south edge, over the way into the camp.
+- Checks (scratch tools, not in the repo): every prop's foot against slope, solid ground, trees and the other props' feet.
+- **THE GARDEN'S HEDGES + ITS WAYS** (`bake-camelot.js` step 7b). The One World move opened 44 hedge squares on the plan, but the hedges are drawn by the home file, so a hedge stood on
+  every one: the garden was FOUR pieces joined only through solid leaves (walked through without a bump). Now `GAPS` names the six squares that are real gaps: (36,23) at the end of the rose arches'
+  walk = the way from the Lawn and the Kingdom's gate to the Court; (24,12) and (8..11,12) on the north walk. The drawn hedge is cut there, what stood on it moved one square along, the other 39
+  squares are hedge again. The tool stops if a gap stands on no hedge or any square is cut off. A new way through a hedge = a row in `GAPS`.
