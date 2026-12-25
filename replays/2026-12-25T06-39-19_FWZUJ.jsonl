@@ -23,3 +23,11 @@
 {"t":1798180928454,"e":"action","from":"guest","data":{"type":"clickTile","x":12,"y":0,"_ctx":{"selectedUnitId":"2-1","actionMode":"move","selectedTool":null,"pendingTarget":null,"comboPartner":null,"buildTool":null},"activationId":9,"matchId":"3e23912c-df85-4981-ae04-ae0b74df3dad"}}
 {"t":1798180928454,"e":"action","from":"guest","data":{"type":"triggerEndTurn","_selectedUnitId":"2-1","timeout":false,"activationId":9,"matchId":"3e23912c-df85-4981-ae04-ae0b74df3dad"}}
 {"t":1798180929075,"e":"action","from":"guest","data":{"type":"selectUnit","id":"2-0","activationId":10,"matchId":"3e23912c-df85-4981-ae04-ae0b74df3dad"}}
+{"t":1798180929077,"e":"action","from":"guest","data":{"type":"triggerEndTurn","_selectedUnitId":"2-0","timeout":false,"activationId":10,"matchId":"3e23912c-df85-4981-ae04-ae0b74df3dad"}}
+{"t":1798180932344,"e":"action","from":"guest","data":{"type":"selectUnit","id":"2-0","activationId":10,"matchId":"3e23912c-df85-4981-ae04-ae0b74df3dad"}}
+{"t":1798180932347,"e":"action","from":"guest","data":{"type":"triggerEndTurn","_selectedUnitId":"2-0","timeout":false,"activationId":10,"matchId":"3e23912c-df85-4981-ae04-ae0b74df3dad"}}
+{"t":1798180933987,"e":"action","from":"guest","data":{"type":"selectUnit","id":"2-0","activationId":10,"matchId":"3e23912c-df85-4981-ae04-ae0b74df3dad"}}
+{"t":1798180933988,"e":"action","from":"guest","data":{"type":"triggerEndTurn","_selectedUnitId":"2-0","timeout":false,"activationId":10,"matchId":"3e23912c-df85-4981-ae04-ae0b74df3dad"}}
+{"t":1798180934609,"e":"disconnect","role":"host"}
+{"t":1798180934609,"e":"disconnect","role":"guest"}
+{"t":1798181024610,"e":"end","reason":"forfeit","forfeitPlayer":1}
