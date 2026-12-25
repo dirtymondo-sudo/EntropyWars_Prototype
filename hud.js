@@ -6109,7 +6109,7 @@ function spellTargetChip(sp) {
     return { label: '🦴 REMAINS', color: '#b8a2d8', title: "Select a fallen unit's remains — an enemy's bones or an ally's gravestone" };
   }
   if (k === 'raiseDead') {
-    return { label: '🪦 REMAINS', color: '#b8a2d8', title: "Select a fallen unit's remains — ally gravestone or enemy bones" };
+    return { label: '🪦 REMAINS', color: '#b8a2d8', title: "Select a fallen unit's remains — ally gravestone, enemy bones or a pile of limbs" };
   }
   // Two-click casts (CHAMP_REWORK Phase 5 wave B): the label follows the pick.
   if (k === 'link' || k === 'transfer') {
