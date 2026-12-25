@@ -107,10 +107,10 @@ const slant = (a, b, y0, y1, w, key, tint, x, h) => { const L = Math.hypot(b[0] 
     runs.forEach((q, n) => { const [a, z] = q, long = n === 1 || n === 2;
         sw(b, a, z, [[0.3, UP - 0.75], [0, UP - 0.75], [0, UP - 0.14]], PL, T.CORAL, { gain: 1.9, glow: 0.12 }); sw(b, a, z, [[0, UP - 0.14], [-0.14, UP - 0.14], [-0.14, UP + 0.13], [0.55, UP + 0.13]], null, WHITE, { glow: 0.15 }); sw(b, a, z, [[-0.17, UP - 0.08], [-0.17, UP]], null, neon, { glow: 1 });
         sw(b, a, z, [[0.55, UP + 0.125], [1.0, UP + 0.125]], MB, k > 0 ? T.CORAL : AQ, IN); if (long) sw(b, a, z, [[1.2, UP + 0.125], [1.3, UP + 0.125]], MB, T.TERRA, IN);
-        if (long) { sw(b, a, z, [[0.04, 0], [0.04, 0.4], [0.7, 0.4]], MB, 0xf0c8b8, { gain: 1.3 }); sw(b, a, z, [[0.7, 0.4], [0.7, UP - 0.75]], PL, k > 0 ? 0xffd8d0 : 0xa8ecd6, { gain: 1.9, glow: 0.45 }); sw(b, a, z, [[0.7, UP - 0.76], [0.1, UP - 0.76]], null, 0xfff4e0, { glow: 0.95 }); sw(b, a, z, [[0.08, 0.4], [0.08, UP - 0.75]], null, 0xcfeeff, { kind: 'clear', glow: 0.1 });
+        { sw(b, a, z, [[0.04, 0], [0.04, 0.4], [0.7, 0.4]], MB, 0xf0c8b8, { gain: 1.3 }); sw(b, a, z, [[0.7, 0.4], [0.7, UP - 0.75]], PL, k > 0 ? 0xffd8d0 : 0xa8ecd6, { gain: 1.9, glow: 0.45 }); sw(b, a, z, [[0.7, UP - 0.76], [0.1, UP - 0.76]], null, 0xfff4e0, { glow: 0.95 }); sw(b, a, z, [[0.08, 0.4], [0.08, UP - 0.75]], null, 0xcfeeff, { kind: 'clear', glow: 0.1 });
             for (let i = a; i <= z; i += 7) { const p = at(BP, i, 0.06); P.push({ s: 'box', p: [r2(p[0] * k), 0.4, r2(p[1] * k)], size: [0.09, UP - 1.15, 0.09], ry: r2(-Math.atan2(p[2] * k, p[3] * k) * 180 / Math.PI), tint: WHITE }); }
-            [0.2, 0.5, 0.8].forEach((g, j) => { const p = at(BP, a + (z - a) * g, 0.4); put('clothes_dummy', p[0] * k, p[1] * k, 0.4, face(-p[2] * k, -p[3] * k)); });
-        } else sw(b, a, z, [[0, 0], [0, UP - 0.75]], ST, T.CREAM, GN);
+            (long ? [0.2, 0.5, 0.8] : [0.3, 0.7]).forEach((g, j) => { const p = at(BP, a + (z - a) * g, 0.4); put('clothes_dummy', p[0] * k, p[1] * k, 0.4, face(-p[2] * k, -p[3] * k)); });
+        }
         guard(b, BP, k, a, z, 0.05); });
     /* its floor, laid from the front to the shops behind it */
     { const st = i => { const q = BP[i], s = sOf(q); if (Math.abs(s) < HW + 0.05) return W2(s, (5 - 13) * C * R2); if (i >= e1 && i <= e2) return [X(3.5), q[1]]; if (i >= d2 && i <= d1) return [q[0], X(3.5)]; return [q[0] + q[2] * 0.5, q[1] + q[3] * 0.5]; }, wl = q => W2(sOf(q), -(f(sOf(q)) + 0.3)), mix = (a, z, m) => [r2((a[0] + (z[0] - a[0]) * m) * k), r2((a[1] + (z[1] - a[1]) * m) * k)];
