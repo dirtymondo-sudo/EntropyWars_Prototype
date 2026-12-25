@@ -356,7 +356,7 @@ exports.furnish = ctx => { bind(ctx);
     inn(JAIL, 'footlocker', -4.2, sz(JAIL, 2) + 1.0, { face: 90 }); inn(JAIL, 'key_rack', -4.83, sz(JAIL, 1) - 1.0, { y: 1.5, face: 90 }); inn(JAIL, 'rocking_chair', 3.9, sz(JAIL, 2) + 1.0, { face: 200 });
     /* THE CHURCH (3 x 5): pews on the two side columns of rows 1..3, the aisle (column 1) clear from the door to the table */
     for (const j of [1, 2, 3]) for (const i of [0, 2]) at(CHURCH, 'church_pew', i, j, { face: 0 });
-    at(CHURCH, 'stone_altar', 1, 0, { y: 0.3 }); inn(CHURCH, 'wooden_cross', 0, -8.02, { y: 2.2, face: 0, h: 2.4 }); at(CHURCH, 'lectern', 2, 0, { y: 0.3, face: 180 }); inn(CHURCH, 'meshy_bible', 0, sz(CHURCH, 0), { y: 1.26 });
+    at(CHURCH, 'stone_altar', 1, 0, { y: 0.3 }); inn(CHURCH, 'wooden_cross', 0, -8.02, { mount: 1.5, face: 0, h: 2.0 }); at(CHURCH, 'lectern', 2, 0, { y: 0.3, face: 180 }); inn(CHURCH, 'meshy_bible', 0, sz(CHURCH, 0), { y: 1.26 });
     inn(CHURCH, 'cnd_floor_brass', -3.9, sz(CHURCH, 0) - 0.9, { y: 0.3, noLight: true }); inn(CHURCH, 'hw_candles', -0.7, sz(CHURCH, 0), { y: 1.26 }); inn(CHURCH, 'hw_candles_2', 0.7, sz(CHURCH, 0), { y: 1.26 }); inn(CHURCH, 'decor_piano', -3.9, sz(CHURCH, 0) + 0.7, { y: 0.3, face: 90 }); 
     /* THE GENERAL STORE (4 x 4): the door square (1, 3) and the way round the counter (column 3) stay clear */
     inn(STORE, 'cash_register', -3.0, sz(STORE, 1), { y: 1.1, face: 180 }); for (let i = 0; i < 4; i++) inn(STORE, 'psx_canned_food_mp_' + (1 + i), -0.6 + i * 0.3, sz(STORE, 1), { y: 1.1 }); inn(STORE, 'platform_scale', 1.6, sz(STORE, 1) - 1.2, {});
@@ -392,7 +392,7 @@ exports.furnish = ctx => { bind(ctx);
     for (let i = 0; i < 3; i++) inn(JAIL, 'psx_padlock_1', sx(JAIL, i) + 0.5, sz(JAIL, 0) + 1.82, { y: 1.15 }); inn(JAIL, 'psx_cobweb_1', -4.5, -4.5, { y: 3.0 });
     for (const q of [[2, 2], [2, 4], [1, 3]]) { inn(SALOON, 'psx_cash_' + (1 + q[0]), sx(SALOON, q[0]) + 0.2, sz(SALOON, q[1]) - 0.15, { y: 0.87 }); inn(SALOON, 'psx_coin_mp_1', sx(SALOON, q[0]) - 0.2, sz(SALOON, q[1]) + 0.1, { y: 0.87 }); inn(SALOON, 'psx_ashtray_1', sx(SALOON, q[0]) - 0.1, sz(SALOON, q[1]) - 0.25, { y: 0.87 }); }
     inn(SALOON, 'revolver', sx(SALOON, 3) + 0.2, sz(SALOON, 4) + 0.1, { y: 0.87 }); inn(SALOON, 'shotgun', sx(SALOON, 0) - 0.9, sz(SALOON, 1), { y: 0.6, face: 90 }); inn(SALOON, 'psx_plate_mp_1', sx(SALOON, 0), sz(SALOON, 2) + 0.9, { y: 1.1 }); inn(SALOON, 'cat', 5.9, sz(SALOON, 0) + 0.9, { y: 0.5 });
-    at(CHURCH, 'confessional_booth', 0, 4, { face: 90 }); inn(CHURCH, 'stained_glass', 0, -8.0, { y: 3.4, face: 0, h: 1.9 }); inn(CHURCH, 'psx_open_book_mp_1', sx(CHURCH, 2), sz(CHURCH, 0), { y: 1.47 });
+    at(CHURCH, 'confessional_booth', 0, 4, { face: 90 }); inn(CHURCH, 'stained_glass', 0, -8.0, { mount: 3.6, face: 0, h: 1.9 }); inn(CHURCH, 'psx_open_book_mp_1', sx(CHURCH, 2), sz(CHURCH, 0), { y: 1.47 });
     inn(STORE, 'psx_meat_1', 1.4, sz(STORE, 1), { y: 1.1 }); inn(STORE, 'psx_butcher_knife_mp_1', 1.9, sz(STORE, 1), { y: 1.1 }); inn(STORE, 'psx_ammo_box_1', -4.6, sz(STORE, 1), { y: 1.1 }); inn(STORE, 'meshy_rope', 6.3, sz(STORE, 2), { y: 1.5 }); inn(STORE, 'cauldron', -5.8, 6.0, {});
     for (const j of [0, 2]) { inn(HOTEL, 'psx_photo_frame_mp_1', -6.0, sz(HOTEL, j) + 1.4, { y: 0.64 }); inn(HOTEL, 'psx_painting_1', -6.33, sz(HOTEL, j + 1), { y: 1.7, face: 90 }); }
     inn(STABLES, 'meshy_rope', sx(STABLES, 1) + 1.75, sz(STABLES, 1) - 0.2, { y: 1.5 }); inn(STABLES, 'psx_cobweb_1', -7.9, -7.9, { y: 4.6 }); inn(STABLES, 'psx_cobweb_2', 7.9, 7.9, { y: 4.6 }); inn(STABLES, 'cat', 7.4, 6.4, { y: 1.08 });
@@ -491,7 +491,7 @@ exports.ground = ctx => { bind(ctx);
         feat({ k: 'arch', id: 'des:w:boothill', x: gc(53), z: gc(6), rot: 0, parts: a.P }); }
     [[51, 1], [53, 1], [55, 1], [50, 3], [52, 3], [54, 3], [56, 3], [51, 5], [55, 5]].forEach((q, i) => { const k = i % 3;
         Pm(k === 0 ? 'psx_cross_mp_2' : k === 1 ? 'cross' : 'psxg_tombstone_' + (1 + i % 3), gc(q[0]), gc(q[1]) - 0.9, k === 2 ? { face: 180 } : { face: 180, h: 1.5 }); Pm('psxg_dirt_grave', gc(q[0]), gc(q[1]) + 0.5, { face: 0 }); });
-    P('psxg_dead_tree_1', 57, 2, {}); dec('skull', 55, 4); dec('trap_coffin_lid', 49, 2); dec('hw_shovel', 52, 4);
+    P('psxg_dead_tree_1', 56, 1, {}); dec('skull', 55, 4);   /* (THE PLACEMENT PASS 12-25: the tree and a coffin stood on top of the hill's rail) */ dec('trap_coffin_lid', 49, 2); dec('hw_shovel', 52, 4);
     Pm('decor_windpump_tower', gc(77), gc(3), { h: 11 }); Pm('decor_windpump_wheel', gc(77), gc(3) + 0.9, { y: 10.2, span: 4.2 }); P('ancient_well', 79, 4, {}); dec('wooden_bucket', 78, 5); P('cow', 81, 3, { face: 240 });
     /* THE MINE: a timbered adit in the rock's south face (three sets, plank lagging, the dark behind), a narrow track out of it across the back
        street to the ore dump. Drawn; the rock stops the walker at the face. */
@@ -540,8 +540,8 @@ exports.ground = ctx => { bind(ctx);
     feat({ k: 'plateau', x: gc(84), z: gc(40), w: 3.5, d: 3.5, h: 5.25, edge: 0.5 });
     for (let j = 41; j <= 47; j++) setPaint(80, j, 'dirt_2'); for (let i = 80; i <= 84; i++) setPaint(i, 41, 'dirt_2'); setPaint(84, 40, 'dirt_2'); for (let j = 38; j <= 40; j++) setPaint(85, j, 'dirt_2'); setPaint(86, 38, 'dirt_2');
     for (let i = 76; i < 80; i++) { setPaint(i, 44, 'dirt_2'); setPaint(i, 45, 'dirt_2'); }
-    Pm('money_sacks', gx(86.5), gx(38.6), {}); Pm('psx_wooden_crate_2', gx(85.4), gx(38.4), { face: 20 }); Pm('saddle', gx(85.5), gx(39.6), { face: 110 }); Pm('wanted_poster', gx(86.3), gx(38.25), { face: 200 });
-    Pm('cattle_skull', gx(82.5), gx(41.5), { face: 40 }); Pm('hawk', gx(80.5), gx(42.4), { face: 300 }); Pm('firewood_stack', gx(85.6), gx(40.5), {});
+    Pm('money_sacks', gx(86.0), gx(38.75), {}); Pm('psx_wooden_crate_2', gx(86.7), gx(38.82), { face: 0 }); Pm('saddle', gx(85.6), gx(39.7), { face: 110 }); Pm('wanted_poster', gx(86.7) - 0.58, gx(38.82), { y: 0.3, face: 270 });   /* (12-25: the crate and the bill hung off the shelf's edge) */
+    Pm('cattle_skull', gx(82.5), gx(41.7), { face: 40 }); Pm('hawk', gx(80.5), gx(42.4), { face: 300 }); Pm('firewood_stack', gx(85.6), gx(40.5), {});
     westPack();
     desertPack(ctx);
     native('sheriff', 52, 25, 0); native('cowboy', 64, 22, 180, sayOf(O_LINE, 'cowboy')); native('cowboy', 60, 24, 90); native('skeleton', 54, 2, 180);
@@ -553,7 +553,7 @@ exports.ground = ctx => { bind(ctx);
 function dress() {
     const sack = 'meshy_burlap_sack', crate = 'psx_wooden_crate_2', keg = 'wooden_barrel', LIT = sheet(), OX = gc(72), OZ = gc(24), lamp = (x, z, y) => { Pm('meshy_hanging_lantern', x, z, { y: y || 2.45, noLight: true }); LIT.box(x - OX, (y || 2.45) + 0.1, z - OZ, 0.15, 0.2, 0.15, GLS, 0xffc060, { glow: 1, uv: 'fit' }); };
     /* MAIN STREET, the north porches (row 21; the door squares stay clear) */
-    Pm('hw_straw', gc(49) + 0.2, gc(21), { face: 90 }); Pm('hw_straw_2', gc(49) + 0.3, gc(21) - 1.0, { face: 0 }); dec('wooden_bucket', 53, 21); dec('chicken', 55, 23); dec('chicken', 50, 22); dec('chicken', 54, 20);
+    Pm('hw_straw', gc(49) + 0.2, gc(21), { face: 90 }); Pm('hw_straw_2', gc(49) + 0.3, gc(21) - 1.0, { face: 0 }); dec('wooden_bucket', 53, 21, { x: r2(gc(53) - 1.35) }); dec('chicken', 55, 23); dec('chicken', 50, 22); dec('chicken', 54, 20);
     dec(keg, 58, 21); dec('wooden_barrel', 56, 21); Pm('rocking_chair', gc(61), gc(21) - 0.4, { face: 180 }); Pm('rocking_chair', gc(64) + 0.6, gc(21) - 0.4, { face: 200 }); dec('psx_glass_bottle_1', 64, 21); dec('psx_glass_bottle_2', 61, 21);
     Pm('iron_garden_bench', gc(66), gc(21) - 0.9, { face: 180 }); dec('psx_potted_cactus_mp_1', 68, 21, { h: 0.6 }); dec(crate, 79, 21); dec(sack, 77, 21); Pm('iron_garden_bench', gc(82) + 0.9, gc(21) - 0.9, { face: 180 });
     Pm('rocking_chair', gc(85), gc(21) - 0.4, { face: 180 }); Pm('luggage_cart', gc(88) + 0.8, gc(21) - 0.2, { face: 20 }); dec('potted_plant', 89, 21);
@@ -568,9 +568,10 @@ function dress() {
     /* the back yards */
     P('outhouse', 66, 14, { face: 180 }); P('outhouse', 91, 16, { face: 270 }); P('outhouse', 79, 33, { face: 0 }); P('fallen_log', 62, 15, { face: 0 }); P('axe_chopping_block', 64, 15, {}); dec('psx_hand_saw_1', 63, 14); P('fallen_log', 75, 32, { face: 90 }); Pm('axe_chopping_block', gc(76) + 0.4, gc(33) - 0.3, {});
     dec(keg, 60, 19); dec(crate, 60, 17); dec(crate, 83, 16); dec(keg, 90, 20); dec('psxg_dead_bush_1', 58, 15); dec('psxg_dead_bush_2', 71, 15); dec('psxg_dead_bush_1', 82, 15); dec('psxg_dead_bush_2', 60, 31); dec('psxg_dead_bush_1', 70, 33);
-    dec('crow', 53, 6, { y: 3.56 }); dec('crow', 57, 3); dec('crow', 66, 24, { y: 1.15 }); dec('crow', 84, 28, { y: 1.25 });
+    dec('crow', 53, 6, { y: 3.56, z: gc(6) }); dec('crow', 57, 3); dec('crow', 66, 24, { y: 1.15 }); dec('crow', 84, 28, { x: r2(gc(84) + 0.9), z: gc(28), y: 1.06, floor: true });
     /* THE CHURCH YARD + THE WINDMILL'S PATCH */
-    for (const x of [62, 63, 68, 69]) Pm('hw_fence', gc(x), gx(6) - 0.2, { face: 0 }); dec('psxg_dead_bush_2', 62, 3); P('psxg_dead_tree_2', 69, 2, {}); Pm('iron_garden_bench', gc(63), gc(5), { face: 180 });
+    for (const x of [62, 63, 67, 68]) Pm('hw_fence', gc(x), gx(5) - 0.2, { face: 0 });   /* (12-25: from the church's own front corners; the four lengths stood loose on the sand) */
+    dec('psxg_dead_bush_2', 62, 3); P('psxg_dead_tree_2', 69, 2, {}); Pm('iron_garden_bench', gc(63), gc(5), { face: 180 });
     for (const q of [[80, 6], [81, 6], [82, 6], [80, 7], [81, 7], [82, 7]]) Pm((q[0] + q[1]) % 2 ? 'hw_crop' : 'hw_crop_2', gc(q[0]), gc(q[1] + 2), { face: 0 }); P('hw_scarecrow', 83, 9, { face: 200 }); dec('hw_shovel', 79, 9); dec('hw_pumpkin_3', 82, 10); dec('chicken', 79, 6);
     /* THE MINE'S YARD */
     dec('spell_dynamite', 92, 7, { h: 0.5 }); dec('psxg_rock_1', 89, 9); dec('psxg_rock_2', 91, 9); dec('psxg_rock_3', 90, 10); dec('psxg_rock_2', 88, 10); dec(sack, 93, 8); dec(keg, 91, 5); lamp(gx(90) + 1.2, gx(5) + 3.0, 2.3);
@@ -600,13 +601,13 @@ function dress() {
     /* THE MODEL LIST PASS (2026-11-16, mondo: "look at the model list right now to see what else they could add"): pieces MODEL_LIST.md has
        that the first passes missed. Halloween pack: coffins, lids, a body, headstones, a hand out of a grave. Animals: dog, cat, wolf
        (the range's coyotes), eagle, rabbit, sheep, bats at the mine. Bones (femur, ulna), cobwebs, a cauldron on the camp's fire. */
-    P('hw_stone_3', 52, 2, { face: 180 }); P('hw_stone', 56, 2, { face: 180 }); P('hw_stone_1', 50, 5, { face: 180 }); P('hw_body_rising', 54, 4, { face: 160 }); Pm('hw_coffin', gc(57) - 0.4, gc(4), { face: 70 }); Pm('hw_coffin_lid', gc(57) + 0.9, gc(4) + 0.6, { face: 40 });
+    P('hw_stone_3', 52, 2, { face: 180 }); P('hw_stone', 56, 2, { face: 180 }); P('hw_stone_1', 50, 5, { face: 180 }); P('hw_body_rising', 54, 4, { face: 160 }); Pm('hw_coffin', gc(56), gc(4) + 0.4, { face: 70, floor: true }); Pm('hw_coffin_lid', gc(56) + 1.5, gc(4) + 1.1, { face: 40, floor: true });
     dec('femur', 53, 4); dec('ulna', 51, 4); Pm('hw_coffin_2', gc(57) + 0.2, gx(27) - 0.9, { face: 90 }); Pm('hw_coffin_lid_2', gc(58) + 0.3, gx(27) - 0.5, { face: 100 });
     dec('dog', 61, 22); dec('cat', 74, 26, { y: 0.2 }); dec('dog', 67, 45); dec('rabbit', 59, 41); dec('rabbit', 72, 44);
     Pm('coyote', gc(82), gc(38), { face: 250 }); Pm('coyote', gc(83) + 0.6, gc(40) - 0.4, { face: 290 }); Pm('eagle', gc(88), gc(44), { y: 9.5 }); Pm('eagle', gc(53), gc(2), { y: 6 });
     P('decor_sheep', 74, 41, { face: 100 }); P('decor_sheep', 76, 42, { face: 40 }); dec('femur', 77, 39); dec('ulna', 80, 40); dec('cattle_skull', 78, 38); dec('femur', 90, 38); dec('ulna', 91, 41);
     Pm('bat_black', gx(90) - 0.6, gx(5) + 1.2, { y: 2.3 }); Pm('bat_brown', gx(90) + 0.5, gx(5) + 0.6, { y: 2.4 }); Pm('bat_grey', gx(90) + 0.1, gx(5) + 2.0, { y: 2.5 }); Pm('psx_cobweb_1', gx(90) - 1.3, gx(5) + 2.7, { y: 1.9, face: 0 }); Pm('psx_cobweb_2', gx(90) + 1.3, gx(5) + 2.7, { y: 1.9, face: 0 });
-    P('cauldron', 67, 43, {}); Pm('meshy_rope', gc(84) + 0.2, gc(31), { y: 1.1 }); Pm('meshy_rope', gc(86) + 1.6, gc(28), { y: 1.1 });
+    P('cauldron', 67, 43, {}); Pm('meshy_rope', gc(84) + 0.2, gc(31), { y: 1.0, floor: true }); Pm('meshy_rope', gc(86) + 1.6, gc(28), { y: 1.0, floor: true });
     /* THE MODEL PASS, outside (2026-11-16, mondo's wish-list models). What the NEEDS A MODEL list asked for, and what else on the list suits
        a frontier town. Stand-ins taken out in the same pass: the drawn privies, the drawn pole and buffer, the nylon tents, the wolves that
        stood for coyotes, the human skulls that stood for cattle skulls, the stumps that stood for a chopping block. */
@@ -654,10 +655,10 @@ function westPack() {
     side(gc(92) + 0.9, gc(34) + 0.4, 'west_tonic_green', 'west_cigarettes_open'); Pm('west_meat_can', gc(93) + 0.9, gc(34) - 0.8, {}); Pm('west_meat_can', gc(93) + 1.15, gc(34) - 0.6, {}); Pm('west_dish_beans', gc(93) - 0.2, gc(34) + 1.0, {}); Pm('west_beer_bottle', gc(94) - 0.2, gc(35) - 0.4, {});   // (moved with the camp, 11-30)
     /* THE MINE: the prospector's dinner at his tent, THE OUTLOOK's last bottle */
     Pm('west_stool', gc(93) - 1.1, gc(11) + 1.6, {}); Pm('west_dish_beans', gc(93) - 1.1, gc(11) + 1.6, { y: 0.56 }); Pm('west_meat_can', gc(93) - 0.5, gc(11) + 1.9, {}); Pm('west_beer_bottle', gc(92) + 0.4, gc(11) + 1.3, {});
-    Pm('west_beer_bottle', gx(86.2), gx(39.3), {}); Pm('west_cigarettes', gx(85.9), gx(39.0), { face: 70 });
+    Pm('west_beer_bottle', gx(85.95), gx(39.1), {}); Pm('west_cigarettes', gx(85.9), gx(39.0), { face: 70 });
     /* THE MEDIEVAL HUT PACK, outside (2026-11-30, mondo's word): freight on the store's porch, a trough in the Corral, an oil lamp at each camp, ore sacks at the mine */
-    Pm('mh_crate', gc(76) + 1.0, S, { face: 12 }); Pm('mh_sack', gc(73) - 0.2, S + 0.05, { face: 40 }); Pm('mh_barrel', gc(77) + 0.6, S + 0.05, {});
-    Pm('mh_tub_water', gc(87) + 0.9, gc(33) + 0.6, {}); Pm('mh_kerosene_lantern_lit', gc(65) - 0.4, gc(45) + 0.9, {}); Pm('mh_kerosene_lantern_lit', gc(93) + 0.6, gc(11) + 0.9, {}); Pm('mh_kerosene_lantern', gc(89) + 0.2, gc(43) - 0.6, {});
+    Pm('mh_crate', gc(76) + 1.0, S, { face: 12 }); Pm('mh_sack', gc(73) - 0.2, S + 0.05, { face: 40 }); Pm('mh_barrel', gc(77) - 0.75, S + 0.05, {});
+    Pm('mh_tub_water', gc(87) + 1.75, gc(33) - 1.3, {}); Pm('mh_kerosene_lantern_lit', gc(65) - 0.4, gc(45) + 0.9, {}); Pm('mh_kerosene_lantern_lit', gc(93) + 0.6, gc(11) + 0.9, {}); Pm('mh_kerosene_lantern', gc(89) + 0.2, gc(43) - 0.6, {});
     Pm('mh_sack', gc(92) - 0.7, gc(6) + 1.2, { face: 20 }); Pm('mh_sack_laying', gc(92) + 0.2, gc(6) + 1.5, { face: 110 });
 }
 
@@ -700,7 +701,7 @@ function desertPack(ctx) {
     /* THE CANYON'S NORTH MOUTH: fallen boulders at the foot of the rock either side of the road (never on it), tufts along the walls inside */
     Pm('wdes_rock_2', gc(87), gc(36) + 0.6, { face: 40, h: 3.4 }); Pm('wdes_rock_1', gc(86) - 0.8, gc(37), { face: 200, h: 1.6 }); Pm('wdes_rock_2_red', gc(95) - 0.4, gc(37) - 0.3, { face: 130, h: 3.0 }); Pm('wdes_rock_3', gc(94) - 0.6, gc(36) + 0.9, { face: 70, h: 1.0 });
     Pm('wdes_cactus_2', gc(88), gc(35) - 0.4, { face: 20, h: 1.9 }); Pm('wdes_bush_3', gc(89) + 0.9, gc(37) + 1.2, { face: 10, h: 0.8 }); Pm('wdes_bison_skull', gc(92) + 1.2, gc(36) - 0.2, { face: 210, h: 0.5 });
-    for (const q of [[90, 39, -1], [91, 41, 1], [90, 43, -1], [91, 45, 1], [90, 46, -1]]) Pm('wdes_' + (q[1] % 2 ? 'bush_3' : 'bush_1'), gc(q[0]) + q[2] * 1.45, gc(q[1]) + q[2] * 0.6, { face: q[1] * 37 % 360, h: 0.6 });
+    for (const q of [[90, 40.4, -1], [91, 41, 1], [90, 43, -1], [91, 45, 1], [90, 46, -1]]) Pm('wdes_' + (q[1] % 2 ? 'bush_3' : 'bush_1'), gc(q[0]) + q[2] * 1.25, gc(q[1]) + q[2] * 0.6, { face: q[1] * 37 % 360, h: 0.6 });
     count.wdes = (count.wdes || 0) + 12;
 }
 
