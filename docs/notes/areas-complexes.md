@@ -17428,3 +17428,15 @@ MAPS' OWN ROOMS"). Nothing is cut: the story runway runs past an empty apron. `t
   black, so the open ground is the desert sheet with `dirt_2` shoulders. `shell.openLight` 1.7.
 - Checked in the cloud: fair, no soft locks, four minutes of computer against computer (it fought down the runway and never climbed a bunker).
 - Online, two browsers: a 5v5 friendly room on it starts with both seats on the 13 x 13 board and the enemy hidden by fog; turns were not played out.
+
+## THE HAUNTED HOUSE, THE PVP MAP (2026-12-25, mondo picked "Yes, build it like this" on the plan + mock-up)
+- Room `pvp_haunted_house` (53 x 53 squares, `oddField`), map id `prebuilt_haunted_13x13_delta`, STANDARD 13 x 13, corner starts; it takes the site's old 9 x 9 / 11 x 11 boards out of 5v5.
+  `docs/areas/pvp/haunted_house.js`, written by `node bake-pvp-map.js docs/areas/pvp/haunted_house.js`. Laid whole (`whole`), not a cut.
+- **THE BOARD** is the letter plan at the file's top: `p` the open grave (one level down, the middle), the two spoil heaps beside it, a stepped family terrace (`1` / `2`) in each free corner, and closed squares
+  `G` stones, `T` tomb, `S` sarcophagus, `A` angel, `O` obelisk (heights in `TALL`). 18 steps to the enemy, 7 to the middle. Change a letter AND its half turn.
+- **NO TREE STANDS OVER THE BOARD** (the old map hid the units under pines): bare trees only on the flanks, pines past the corn.
+- **ROUND IT**: a rounded iron fence (never the board's square outline), two lych gates, curved dirt paths; the reworked house (`est:house:look`, read from the story room on every bake, lightened, `roof` marks taken off so
+  its roof stays in a fight) on a 5.25 m rise north-west, the top of the screen for player 1; the crypt opposite, the gazebo, the hearse, the corn. No calm_cobble / calm_paving.
+- **What bit.** An arch at `rot` faces south at 0, west at 90, east at 270: the house facing south-east is `rot: 315`. `terrain.edges.reach` over about 120 stood huge bare green hills behind the house. A heap whose
+  squares are listed in `slope.cells.sheer` is a box; left out, the earth leans. The room is dark: `shell.openLight` 1.5, and judge it with fog of war off.
+- find-softlocks lists one trap, the open grave: a unit climbs one level out of it, and nobody walks a PvP room. Plan, pictures: `/mnt/project-files/pvp-haunted-house/`.
