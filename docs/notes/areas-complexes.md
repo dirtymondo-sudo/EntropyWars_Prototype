@@ -16869,6 +16869,30 @@ The whole Ley Line of the approved height plan stands now (the pilot's west half
 - Checked 12-24: every named place reached from the door (23 spots), find-softlocks.js 0 traps and 0 crevices, 3 doors clear, find-doors.js 0 closed, fights with the move squares showing in the ring, at the watch tower, on the Flat and under the West Mouth's gate;
   cloud WebGPU 47.9 FPS (46.0 before), pictures 149 -> 194 MB. NOT checked: his PC, an online guest's view.
 
+## HOLLOW EARTH, THE PVP MAP (2026-12-25, a STANDARD map of the PvP remake; mondo picked "Yes, build it like this" on the mock-up)
+- Room `pvp_hollow_earth` (57 x 57 squares, `oddField`), map id `prebuilt_hollow_earth_13x13_delta`, written by `node bake-pvp-map.js docs/areas/pvp/hollow_earth.js` (a `whole` map: laid by hand, not a cut).
+- **THE BOARD** is the letter plan at the file's top (`w` river, waded, `1` / `2` levels, `N` nest, `r` rock, `l` log, `b` skeleton): each team starts on a jungle terrace (+1) with a +2 shelf before it, the river
+  runs corner to corner between them, the middle zone is an old nest on an island (+1) with one dry way a side. 18 steps to the enemy, 7 to the middle. Change a letter AND its half turn.
+- **ROUND IT**: north-west the lake, the Inner Sun on its spire and the cliff ring with the Great Fall; south-east the river under the giant's ribs and past the skull; west the stone giant's foot; jungle all round.
+  The story room's own props and sheets (grass, leaves, hz_stone_06 / 08 / 13), no calm sheet.
+- **What bit.** A closed shell (`open: false`) is dark in a fight and cuts the sun, cliffs and trees: `open: true`. A prop's own footprint (`rect`) can cover the next square: the nest ring's logs are `rect: false, foot: 0.3`.
+  **Black boulders on the solid squares**: the board grows loose rock on `rocks_1..5`, and hz_stone_08 plays as `rocks_5`; `terrain.playsRock: 'rock_wall_1'` (new, any room; data.js hqFieldTerrainInfo, beside
+  `terrain.plays`) names what a solid square plays as. The drawn cliff does not change.
+- Plan + pictures: `/mnt/project-files/pvp-hollow-earth/`.
+## GÖBEKLI TEPE, THE PVP MAP (2026-12-25, a STANDARD map of the PvP remake; mondo picked "Yes, build it" on the mock-up)
+- Room `pvp_gobekli` (61 x 61 squares), map id `prebuilt_gobekli_13x13_delta`; it takes the site's old 9 x 9 / 11 x 11 out of 5v5. The 10 / 12 (Clash, Gauntlet) are untouched.
+- `docs/areas/pvp/gobekli.js`, written by `node bake-pvp-map.js docs/areas/pvp/gobekli.js`; laid WHOLE (`whole(src)`), not cut: the story rings stand 28 m apart, so a raw 13 holds one ring. Sky, clock, vistas and zone sheets come
+  from the Ley Line room through `room.of`.
+- **THE BOARD** is the letter plan at the file's top (`v` ring floor one level down, `P` T-pillar, `F` fallen pillar, `1` one level up): four round sunk enclosures (two wide, two small with a stair from the crest), a round-ended
+  crest one level up in the middle with a sun disc, a terrace at each side. 18 steps to the enemy, 7 to the middle. Change a letter AND its half turn.
+- **ROUND IT**: the tell climbs north-west to a 9 m pillar with half-dug pillar heads, the dig's trenches and camp south-east, the Ley Line's gate and bed of light leaving east toward Babel.
+- **What bit.** In an arch part or a paint list a horror sheet's key is `hz_brick_09`; `hz:Brick_09` draws plain white. `terrain.cliff: 'rocks_5'` strews black rocks on the fight squares round a solid; `dirt_2` does not.
+- **THE FLORA KEEPS CLEAR (data.js `zoneFloraProps`, every room)**: the zone's scattered accents (barrel cacti) ignored `terrain.keepClear` and stood on fight squares and trails; they now skip its squares.
+- **A PIT SQUARE BETWEEN TWO HIGHER ONES** has one middle node, so its ground leaned instead of standing up at both sides (streaked sand by the ring stairs). `slope.cells.low` value 3 + `cells.deep`: the ground under a
+  square the stone draws goes down to the pit's floor. Fights read the true height.
+- `find-softlocks.js` lists the sunk rings as traps: that is the story walker's rule (nobody walks this room). In a fight a unit climbs a level.
+- Plan, pictures and the probe: `/mnt/project-files/pvp-gobekli/`.
+
 ## VATICAN CITY, THE PVP MAP (2026-12-25, a LANE map of the PvP remake: a team at each end of the Basilica's nave)
 - Room `pvp_vatican` (49 x 65 squares, `oddField`), map id `prebuilt_vatican_13x13_delta`; it takes the site's old 9 x 9 / 11 x 11 out of 5v5. The 10 / 12 (Clash, Gauntlet) are untouched.
 - `docs/areas/pvp/vatican.js`, written by `node bake-pvp-map.js docs/areas/pvp/vatican.js`. Laid whole (`whole`), not cut: the story Basilica is closed and an even number of squares wide. It is built with the
