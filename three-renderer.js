@@ -152,7 +152,7 @@ const ThreeRenderer = (function () {
         }
     })();
     /* THE BUILD LINE (the perf lens): bump the stamp in every PR that changes this file's walk / fight drawing */
-    var _EW_TR_STAMP = '12-24 the soft ground edge';
+    var _EW_TR_STAMP = '12-25 whose body';
     function _ewBuildTok() {
         var sc = document.querySelectorAll('script[src*="three-renderer.js"]'), t = '';
         for (var i = 0; i < sc.length; i++) { var m = /[?&]v=([^&#]+)/.exec(sc[i].src || ''); if (m) { t = m[1]; break; } }
@@ -66292,13 +66292,12 @@ const ThreeRenderer = (function () {
          fought on this map before and never met it here (a map's fog and light make its own version of every effect).
        · WHOSE BODY (.b, the units on whose own body it was drawn; replaces the units met with, and the turn's owner, where known): one of
          them here .9; else only how often it is met at all;
-       · N.free(e): its colours read no light and no fog of the room (flat glows, shells, ghosts), so the map says nothing: every map is "met".
        w null (the title, nobody chosen yet): this browser's own first, by how often, then the shipped ones by how often. */
     function _pbOdds(e, w, N) {
         var o = e.o, p = 0, sh = N.ship ? (e.n | 0) / N.ship : 0, own = o && N.own ? o.n / N.own : 0;
         if (!w) return o ? .5 + own / 2 : sh / 2;
-        var free = !!(N.free && N.free(e)), of = e.b || (o && o.b);
-        var met = function (x) { return free || (!!x.m && x.m !== '*' && x.m.indexOf(w.m) >= 0); };
+        var of = e.b || (o && o.b);
+        var met = function (x) { return !!x.m && x.m !== '*' && x.m.indexOf(w.m) >= 0; };
         if (of && of.length && w.u) return Math.max(of.some(function (r) { return (e.b && e.b.indexOf(r) >= 0 || o && o.b && o.b.indexOf(r) >= 0) && w.u.indexOf(r) >= 0; }) ? (met(e) || (o && met(o)) ? .9 : .5) : 0, met(e) || !N.map ? sh : sh * .35, o && o.n > 1 && (met(o) || o.m === '*') ? own : 0);
         var here = function (x) { return x.u.filter(function (r) { return w.u.indexOf(r) >= 0; }).length / x.u.length; };
         var theirs = function (x) { return !!(w.u && x.u && x.u.length); };   // some units' own (a walked room has no units: its map alone tells)
@@ -66307,13 +66306,9 @@ const ThreeRenderer = (function () {
         if (o) p = Math.max(p, theirs(o) ? Math.max(here(o), met(o) && o.u.length > 5 ? .45 : 0) : met(o) ? .9 : 0, o.n > 1 && (met(o) || o.m === '*') ? own : 0);
         return p;
     }
-    function _pbFree(e) {   // no light, no fog of the room in its colours (read once)
-        if (e.a === undefined) { var c = e.d.f && _pBook.codes[e.d.f.module]; if (c === undefined) return false; e.a = !c || !/struct renderStruct \{[^}]*nodeUniform/.test(c); }
-        return e.a;
-    }
     /* line up what is not made yet, the likeliest first. -> what the card waits for (_PB_WAIT and up; the rest comes after, nothing waits) */
     function _pbQueue(w) {
-        var B = _pBook, L = [], F = {}, N = { ship: 0, own: 0, here: 0, map: 0, free: _pbFree }, k, e;
+        var B = _pBook, L = [], F = {}, N = { ship: 0, own: 0, here: 0, map: 0 }, k, e;
         for (k in B.book) { e = B.book[k]; N.ship = Math.max(N.ship, e.n | 0); if (w && e.s && e.m && e.m.indexOf(w.m) >= 0) N.map = 1; if (e.o) { N.own = Math.max(N.own, e.o.n); if (w && e.o.m && e.o.m.indexOf(w.m) >= 0) N.here = 1; } }
         for (k in B.book) {
             e = B.book[k];

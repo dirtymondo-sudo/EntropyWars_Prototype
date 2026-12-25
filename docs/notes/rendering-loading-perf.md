@@ -6670,3 +6670,18 @@ one name; only then is it in the key now. Off: `window.EW_CT_EVERY_TURN`.
   `calm_sandstone`) keep their straight line. Every outdoor room, no data: three-renderer.js `_hqSoftKey` / `_HQ_SOFT_RE` / `_HQ_HARD_RE` say which sheet is which, `_hqSoftShares` spreads the shares over the ground's own
   corners once, at the build; GLSL in `_hqTerrainMat`, TSL in `_ewNodeTerrain`. No new mesh, picture or draw. Fights, walking and the paint data are untouched. Off: `EW_NO_SOFT_EDGE = true` before entering.
 - A new natural sheet whose name is not in `_HQ_SOFT_RE` keeps a hard line: add its word there.
+
+## WHOSE BODY (2026-12-24, master plan job 03, THE PIPELINE BOOK's third list)
+**What was still made in play.** Replayed against three recorded matches, the live list (THE SUREST FIRST) still missed 97 of the 191 looks needed
+(card budget 129, two matches remembered). Most were looks drawn on a unit's own body (its shell, its tint, its ghost: each bone count and
+set of clothes makes its own), filed under the ten units that stood there or under whose turn it was.
+**The rule** (three-renderer.js `_pbOwner`, `_pbOwn`, `_pbOdds`): a look asked for by an object under a unit's group carries that unit (`.b`, in the
+shipped list and in the browser's own): one of them here = .9, nobody here = only how often it is met at all. (Tried and
+dropped: no "other map" discount for looks that read no light or fog of the room; 35 missed instead of 31.)
+**The list** is gathered with `_PB_GATHER` on, which also notes the second, third... owner of a shared look (three hands them the kept pipeline).
+**Traps of the gather:** the CDN hands its models only to `localhost:3000`: a whole gather from port 3001 had no 3D body in it and looked
+fine (210 rows, 0 skinned); the tool now stops by unit 5 when it has met none. A match page with bodies takes ~5 GB while it loads: two at a time, and only
+one LOADING at a time.
+**Result (replay of three recorded matches, 191 looks needed in play, budget 129):** missed 97 -> 31 with two matches remembered, 113 -> 27 on a first
+visit. The list: 759 rows, 8.4 MB. NOT measured on his PC: read `bk` ([6th] made in play, 72-93 before).
+RUNLINE
