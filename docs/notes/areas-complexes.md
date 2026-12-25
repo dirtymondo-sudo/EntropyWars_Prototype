@@ -16996,3 +16996,23 @@ The Cavern's box walls are gone: the rock, floors, cliffs and roof are ONE drawn
 - **The Sea Floor:** the Station on legs, 20 m kelp with walkable lanes, the Spire, coral heads on the reef.
 - **THE SEA FROM BELOW** (`_hqSeaRoof`, three-renderer.js; `sea.field: true` on a drowned room): two sliding copies of the water picture overhead that follow the camera by whole tiles and fade out at 90 to 170 m. No light beams (mondo). `sky.light` = a room's own hemisphere light; `rig` = its sun, in a fight too.
 - **Checked:** soft locks 0, collision ~98 % agreement, a fight on the Long Road and back, every way of both rooms, WebGPU pictures. Graphics memory (cloud, WebGPU): Atlantis 0.22 -> 0.31 GB, Sea Floor 0.22 -> 0.26 GB. Frame rate not measured on mondo's PC.
+
+## OUTER SPACE + THE BLACK CUBE, THE PLACEMENT POLISH (2026-12-25)
+mondo 12-24: "can we start a visual improvement thread for them too? ... it could use some polish with the specific placement of stuff". A pass over
+where things stand, no rebuild, no new model.
+- THE FLOATING GEMS: a gem's look is one material per colour for the whole game (`_gemMatPick`, `_ew_shared`). `_ewPlKeepFlat` marks the sky's
+  pieces "not bent", and gems hang in the sky too, so the clusters standing on Saturn, Mars and the Singularity lost their bend and were drawn at
+  their flat place (in the air, their glow on the ground). A shared look now gets a flat twin for the sky (`m._ewFlatTwin`); the ground keeps its own.
+  Rule: never mark a material `_ew_shared` in place; give the piece its own twin.
+- THE CARRY (bake-space.js toBall `SEAT`): what a district stands ON a piece (`c.on`, a terminal on a table) lands on that piece's square of the
+  ball. Before, it was pushed to the next free square and hung there at table height.
+- THE ROVER BAY'S COLLAR faces north (draw-space.js `mars_derelict` face 0): it opened 3.5 m from the bay's blank back wall and set you down inside it.
+- THE LANDINGS: each of the ten collars + the berth has a group 4-6 squares off its door, its front clear, a different one each: the berth (a spent
+  engine, the docking ring, tanks), the Terrace (the crater survey), the Saucer (being looked at), Cydonia, the Canyon Mouth and the Hatch's yard
+  (red outcrops `wdes_rock_*_red`, stores, a dish), the Docking Shelf, the Hexagon (the camp in one place on the level floor), the west rim (one ship's
+  wreck strung along the rim), the last shelf (a dish and a console). The dunes and the open south of Mars have outcrops in threes.
+  Pirate treasure chests in three camps became supply crates.
+- THE CUBE'S LIGHT over the Eye reaches the Eye's floor and thins out over its last 80 m (was a flat grey pillar cut off in the air).
+- INSIDE THE CUBE: the SW platform's standing mandala has a ribbon frame (it was a bare black card).
+- MEASURED (cloud, WebGL2, five landings, old / new): draws 1280/1353, 754/800, 869/941, 758/790, 727/768; model memory 385/387 MB.
+  find-softlocks: 0 traps, 0 crevices in both rooms. find-collision at the berth and the Hexagon camp: every spot agrees.
