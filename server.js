@@ -1107,7 +1107,6 @@ const queues = {};
 // (HQ_ARENA_RULES.keep). The full launch maps (16×16 and up) and the sites still on their old voxel Δ are OUT. At boot the
 // pool is read from data.js hqArenaPvpPool(); this literal is the boot-failure fallback — keep it synced by hand.
 let MAP_POOL = [
-    { modeId: 'prebuilt_shasta_delta', w: 12, h: 12, team: 4 },
     { modeId: 'prebuilt_stonehenge_delta', w: 12, h: 12, team: 4 },
     { modeId: 'prebuilt_giza_delta', w: 12, h: 12, team: 4 },
     { modeId: 'prebuilt_camelot_delta', w: 12, h: 12, team: 4 },
