@@ -17696,6 +17696,22 @@ are read out of `site_prebuilt_bermuda_katana` on every bake (`story()`: the out
   (the finder's one trap is the open sea). NOT checked: his PC's frame rate, the minimap.
 - Plan, mock-up, map picture: `/mnt/project-files/pvp-katana/`.
 
+## HYPERBOLEA, THE PVP MAP (2026-12-25, a NEW map)
+
+Room `pvp_hyperbolea`, map `custom_pvp_hyperbolea`, its own card, STANDARD 13 x 13 corners. File `docs/areas/pvp/hyperbolea.js`, laid whole (`whole`), built by `node bake-pvp-map.js docs/areas/pvp/hyperbolea.js`.
+- **THE BOARD** = `BOARD` (a change = a letter AND its half turn): the Proving Ring, a ROUND fighting pit one level down in the middle, a round mound one level up with standing stones and an altar in each empty
+  corner; giant bones, red rocks and totem poles are the cover. 18 steps to the enemy, 7 to the middle, 30 solid squares.
+- **ROUND, NOT STEPPED**: the pit's wall, the two mounds and the cliffs are one model, `hyp_land_pvp`, cut from `docs/areas/pvp/hyperbolea-land.json` (the bake writes it): `python3 -I bake-hyperbolea-land.py
+  <kit dir> <out.glb> --land docs/areas/pvp/hyperbolea-land.json`. The json's `rounds` (a circle in place of its squares), `flat` and `box` are for this map; the story bake has none of them. Move a mound, the pit
+  or a mesa = both bakes, then `--put` the GLB and `node find-unoptimized.js --fix --redo --gpu --keys Assets/world/kits/hyperbolea/hyp_land_pvp.glb`.
+- **ROUND IT**: the Fallen Giant (skull, ribs, pelvis, hand) under the cliff to the north-west, the Hide Camp and the bronze colossus' legs to the south-east, bone fences and war drums at each team's back.
+- **What bit.** (1) `calm_redgrass` plays as `grass_2`, so the board grew bright green tufts ending on its own square: `shell.grassField: false`. (2) `edges.world: true` gave it green woods and sea all round (its spot
+  on the world map): written `mesa` edges instead. (3) `terrain.cliff` smears its sheet on the ground beside a sheer step: it is the steppe's own sheet here. (4) dirt sheets read green under this room's amber
+  look: the trodden ways are `calm_sand`.
+- **Checked** in the cloud: the fairness tool, computer against computer for four rounds (the fight goes to the pit), a two-browser online 5v5 into round 2 (same board; the only differences were enemies
+  the guest cannot see), Firefox WebGPU from both sides. NOT checked: his PC's frame rate, the minimap.
+- Plan, mock-up, map picture: `/mnt/project-files/pvp-hyperbolea/`.
+
 ## THE FAIRY FOREST, THE PVP MAP (2026-12-25, 13 x 13 corners)
 
 Replaces the Fairy Forest's 9 x 9 and 11 x 11 5v5 boards (`site: 'prebuilt_fairy_forest'`, room `pvp_fairy_forest`). File `docs/areas/pvp/fairy_forest.js`, built by
