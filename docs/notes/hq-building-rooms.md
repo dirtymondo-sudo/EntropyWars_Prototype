@@ -1972,7 +1972,8 @@ Area queue #15 (AREA_REBUILD_BRIEF.md section 6). DOOR HQ is handmade: no room o
   (shelves to the ceiling, claims counter), Lockers (double row down the middle), Bathroom (screens), Lecture Hall (stage, twice the seats, book corners),
   Cubicles (sofa circle), Barbershop. Your Office: only its racks' loads; scene F's desk corner (x under -1) is untouched.
 - **Lobby**: four round lounges, `mushroom_column` under the gallery, the lit map (`lobby_world_map`) over the tape machines. In the rotunda a prop's `r` is its
-  POLAR radius: `curved_sofa` / `shag_rug` take their own size from `arcR`.
+  POLAR radius: `curved_sofa` / `shag_rug` take their own size from `arcR`,
+  `tulip_table` from `topR` (it read the polar 12.6 m as its own top: drawn small, solid across the whole hall; the walk check caught it).
 - **Clock Room / Records / Foyer / the Gantry**: the hourglass in its ring of seats; aisles of full shelves; the waiting circle (the healing ring at
   -4.4, 2.2 stays clear); four glass laboratories, 3 x 3 squares, their outer face just inside the doors' clear squares (15.75 m).
 - **The Foyer sign** = teak slats at five depths in a chrome frame, his lockup cut out 8 cm thick (`door_logo_wall`); **the flag** = cream cloth, three sixties
@@ -1984,3 +1985,6 @@ Area queue #15 (AREA_REBUILD_BRIEF.md section 6). DOOR HQ is handmade: no room o
   `square_cubicle` `color`; `chalkboard` is never instanced (three boards drew one slate).
 - **Two Meshy models** (`Assets/world/props/meshy/doorhq/`): `ring_wall_lamp` (the globe lit by its own emissive map), `lobby_world_map` (drawn from the public-domain Natural
   Earth coastlines, then image-to-3d; emissive at half). Originals + scripts: project files `door-hq-polish/meshy/`.
+- **A flat piece on a round wall** (a GLB with `wall: true` in the rotunda or a bay) now stands off by the curve's depth: the map's two ends were inside the wall.
+- **Checked by a flood of the walker's own feet** (`hq.dev.why(x, z, y).all` in half-metre steps from the landing spot): every door of the Lobby, the Ring, the
+  Gantry, the Garage and the back rooms is reached. From inside the Lobby the Ring behind the Foyer (158 to 224 degrees) has no floor yet: it is laid once you stand in the Ring (old, not this pass).

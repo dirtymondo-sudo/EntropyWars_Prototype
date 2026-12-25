@@ -86936,6 +86936,43 @@ const ThreeRenderer = (function () {
         opts = opts || {};
         return new THREE.MeshBasicMaterial({ color: color, transparent: !!opts.transparent, opacity: (opts.opacity != null) ? opts.opacity : 1, side: opts.side || THREE.FrontSide, fog: opts.fog !== false, depthWrite: opts.depthWrite !== false });
     }
+    /* ONE DRAW A MATERIAL (2026-12-25, the DOOR HQ polish): a builder's many small boxes joined into one mesh for each material they
+       share (a box with six materials was six draws, a glass wall seventy). The same triangles in the same places, so THE REAL COLLISION
+       reads the same shape. See-through and instanced pieces stay as they are. */
+    function _hqJoinParts(g) {
+        g.updateMatrixWorld(true);
+        var inv = new THREE.Matrix4().copy(g.matrixWorld).invert(), M = new THREE.Matrix4(), NM = new THREE.Matrix3(), v = new THREE.Vector3(), by = new Map(), gone = [];
+        g.traverse(function (o) {
+            if (o === g || !o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || o.children.length) return;
+            var mats = [].concat(o.material), geo = o.geometry, at = geo && geo.attributes;
+            if (!at || !at.position || !at.normal || !at.uv || mats.some(function (m) { return !m || m.transparent; })) return;
+            M.multiplyMatrices(inv, o.matrixWorld); NM.getNormalMatrix(M);
+            if (M.determinant() < 0) return;
+            var ix = geo.index, n = ix ? ix.count : at.position.count, gr = (mats.length > 1) ? geo.groups : [{ start: 0, count: n, materialIndex: 0 }];
+            gr.forEach(function (q) {
+                var mat = mats[q.materialIndex] || mats[0], B = by.get(mat); if (!B) by.set(mat, B = { p: [], n: [], u: [], i: [] });
+                var seen = new Map(), end = Math.min(n, q.start + q.count);
+                for (var k = q.start; k < end; k++) {
+                    var a = ix ? ix.getX(k) : k, to = seen.get(a);
+                    if (to === undefined) {
+                        to = B.p.length / 3; seen.set(a, to);
+                        v.fromBufferAttribute(at.position, a).applyMatrix4(M); B.p.push(v.x, v.y, v.z);
+                        v.fromBufferAttribute(at.normal, a).applyMatrix3(NM).normalize(); B.n.push(v.x, v.y, v.z);
+                        B.u.push(at.uv.getX(a), at.uv.getY(a));
+                    }
+                    B.i.push(to);
+                }
+            });
+            gone.push(o);
+        });
+        gone.forEach(function (o) { o.parent.remove(o); o.geometry.dispose(); });
+        by.forEach(function (B, mat) {
+            var geo = new THREE.BufferGeometry();
+            geo.setAttribute('position', new THREE.Float32BufferAttribute(B.p, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(B.n, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(B.u, 2)); geo.setIndex(B.i);
+            g.add(new THREE.Mesh(geo, mat));
+        });
+        return g;
+    }
     /* THE ROUND FLOOR'S OWN WEAVE (2026-12-24): a ring of floor whose sheet runs round it at its real size (`tile` metres a
        repeat). _hqSectorMesh lays the sheet flat across the whole circle, so an uneven repeat (26 x 2) smeared the Lobby's
        gallery and its marble band into long streaks. */
@@ -104754,6 +104791,9 @@ const ThreeRenderer = (function () {
                     var quarter = Math.abs(Math.round(turned / (Math.PI / 2))) % 2 === 1;
                     if (onWall) {
                         var depth = (quarter ? (bb.max.x - bb.min.x) : (bb.max.z - bb.min.z)) * s / U;
+                        /* A FLAT PIECE ON A ROUND WALL (2026-12-25, the Lobby's world map): seen from inside the circle the wall curves over a wide
+                           flat piece's two ends and hid them (0.2 m at 6.6 m wide), so the piece stands off by the curve's own depth */
+                        if (!isBox && !box && !inward && Rw > 0) { var wideM = (quarter ? (bb.max.z - bb.min.z) : (bb.max.x - bb.min.x)) * s / U; depth += 2 * (wideM * wideM) / (8 * Rw); }
                         place(depth);
                     }
                     /* ceiling-hung: the loader sits models on y = 0, so drop by the model's height */
@@ -116430,6 +116470,9 @@ const ThreeRenderer = (function () {
                 slab.position.y = 0.0075 * U; g.add(slab);
                 return g;
             }
+            /* one material a sheet + colour; a panel's repeat goes into its own corners (uv), so every panel of the wall joins (_hqJoinParts) */
+            var wm = {};
+            var W1 = function (tex, col, w, h) { var k = (tex || '') + '|' + col, m = wm[k] || (wm[k] = _hqMat(tex || null, 1, 1, { color: (col != null) ? col : 0xffffff, shininess: 14, specular: 0x202020 })); return { m: m, u: Math.max(0.25, w / TILE), v: Math.max(0.25, h / TILE) }; };
             var H = +p.wallH || 3.5, dH = (p.dadoH != null) ? +p.dadoH : 1.2, F = p.front || {}, B = p.back || {};
             var holes = (p.holes || []).map(function (h) { return { x0: Math.max(-L / 2, +h.x0), x1: Math.min(L / 2, +h.x1), y0: Math.max(0, +h.y0 || 0), y1: Math.min(H, +h.y1), sill: !!h.sill, glass: (h.glass != null && h.glass !== false) ? (h.glass === true ? 0x141618 : +h.glass) : null }; }).filter(function (h) { return h.x1 > h.x0 && h.y1 > h.y0; });
             var xs = [-L / 2, L / 2];
@@ -116455,11 +116498,13 @@ const ThreeRenderer = (function () {
                     cuts.push(sg[1]);
                     for (var c = 0; c + 1 < cuts.length; c++) {
                         var y0 = cuts[c], y1 = cuts[c + 1], w = b - a, hh = y1 - y0, low = y1 <= dH + 0.001;
-                        var fr = low ? M(F.dado || F.wall, low ? F.dadoColor : F.wallColor, w, hh) : M(F.wall, F.wallColor, w, hh);
-                        var bk = low ? M(B.dado || B.wall, B.dadoColor, w, hh) : M(B.wall, B.wallColor, w, hh);
-                        var ed = M(null, (p.edgeColor != null) ? p.edgeColor : 0xd8d2c4, 1, 1);
-                        var en = (p.edgeColor == null && y1 > dH && F.wall === B.wall) ? M(F.wall, F.wallColor, T, hh) : (low && F.dado && F.dado === B.dado) ? M(F.dado, F.dadoColor, T, hh) : ed;   // (12-25) a wall's end wears its own sheets, not a plain strip
-                        var m = new THREE.Mesh(new THREE.BoxGeometry(w * U, hh * U, T * U), [en, en, ed, ed, fr, bk]);
+                        var fr = low ? W1(F.dado || F.wall, low ? F.dadoColor : F.wallColor, w, hh) : W1(F.wall, F.wallColor, w, hh);
+                        var bk = low ? W1(B.dado || B.wall, B.dadoColor, w, hh) : W1(B.wall, B.wallColor, w, hh);
+                        var ed = W1(null, (p.edgeColor != null) ? p.edgeColor : 0xd8d2c4, 1, 1);
+                        var en = (p.edgeColor == null && y1 > dH && F.wall === B.wall) ? W1(F.wall, F.wallColor, T, hh) : (low && F.dado && F.dado === B.dado) ? W1(F.dado, F.dadoColor, T, hh) : ed;   // (12-25) a wall's end wears its own sheets, not a plain strip
+                        var six = [en, en, ed, ed, fr, bk], bg = new THREE.BoxGeometry(w * U, hh * U, T * U), buv = bg.attributes.uv;
+                        for (var f = 0; f < 6; f++) for (var q = f * 4; q < f * 4 + 4; q++) buv.setXY(q, buv.getX(q) * six[f].u, buv.getY(q) * six[f].v);
+                        var m = new THREE.Mesh(bg, six.map(function (e) { return e.m; }));
                         m.position.set(mid * U, ((y0 + y1) / 2) * U, 0); g.add(m);
                     }
                 });
@@ -116486,7 +116531,7 @@ const ThreeRenderer = (function () {
                 var hd = _hqBox(w + 0.16, 0.08, 0.04, brass); hd.position.set(((h.x0 + h.x1) / 2) * U, (h.y1 + 0.04) * U, (T / 2 + 0.02) * U); g.add(hd);
                 [h.x0 - 0.04, h.x1 + 0.04].forEach(function (jx) { var jb = _hqBox(0.08, h.y1 - h.y0, 0.04, brass); jb.position.set(jx * U, ((h.y0 + h.y1) / 2) * U, (T / 2 + 0.02) * U); g.add(jb); });
             });
-            return g;
+            return _hqJoinParts(g);
         },
         /* THE ARC WALL (DOOR HQ 2.0 wave 3, 2026-11-26, the Works' factory): a curved partition inside a box room, the round building's
            drum and its rings. Row at the circle's centre (x, z; face 180): `arcR` (m, the wall's middle; never `r`, a box prop's `r` moves it), `a0` / `a1` (compass degrees:
@@ -116743,7 +116788,7 @@ const ThreeRenderer = (function () {
         /* THE TULIP TABLE: one stem, a white disc — `p.r` the top's radius */
         tulip_table: function (U, p) {
             var g = new THREE.Group();
-            var r = (p && p.r) ? p.r : 0.55, white = _hqMat(null, 1, 1, { color: 0xf6f4ee, shininess: 80, specular: 0x777777 });
+            var r = (p && (p.topR || (p.deg == null && p.r))) || 0.55, white = _hqMat(null, 1, 1, { color: 0xf6f4ee, shininess: 80, specular: 0x777777 });
             var pts = [[0.001, 0], [0.3, 0], [0.24, 0.04], [0.07, 0.12], [0.045, 0.45], [0.06, 0.68], [0.12, 0.7]].map(function (v) { return new THREE.Vector2(v[0] * U, v[1] * U); });
             var stem = new THREE.Mesh(new THREE.LatheGeometry(pts, 24), white); g.add(stem);
             var top = new THREE.Mesh(new THREE.CylinderGeometry(r * U, (r - 0.03) * U, 0.035 * U, 32), _hqMat('marble_light', 2, 2, { color: 0xf8f6f0, shininess: 90, specular: 0x777777 })); top.position.y = 0.705 * U; g.add(top);
@@ -116760,7 +116805,7 @@ const ThreeRenderer = (function () {
             inner.add(_hqArcBox(R, -half, half, 0.66, 0.16, 0.46, 8, velour, U));         // the cushion
             inner.add(_hqArcBox(R + 0.24, -half, half, 0.2, 0.46, 0.88, 8, velour, U));   // the back, on the outside
             g.add(inner);
-            return g;
+            return _hqJoinParts(g);
         },
         /* THE PORTHOLE: an oval (or round) pane onto a sky that drifts, in a chrome rim; wall, front +Z */
         porthole: function (U, p) {
