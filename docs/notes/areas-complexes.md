@@ -17698,3 +17698,16 @@ Replaces the Fairy Forest's 9 x 9 and 11 x 11 5v5 boards (`site: 'prebuilt_fairy
 - mondo 12-25 on the first pictures: "not a fan of the purple grass or whatever that is". So no `purple_grass` here: plain green grass. The story ring still has its purple patch (he was asked).
 - THE KNOLLS are `hill` rows: the fight reads the levels (+1 to +3) off the smooth ground, no steps drawn. THE PONDS: `y: 0, depth: 0.5`; deeper and the whole board reads a level up.
 - THE LIGHT: `shell.openLight` 1.7 (the zone's night mood drew the board near black). Nothing tall stands within four squares of the board; the wood is `gen` trees outside one wandering curve (`edge`).
+
+## THE BAYSIDE MALL, THE PVP MAP (2026-12-25, a NEW map; mondo picked "Yes, build it like this" on the plan + mock-up)
+File `docs/areas/pvp/bayside_mall.js`, built by `node bake-pvp-map.js docs/areas/pvp/bayside_mall.js` (maps-terrain-battle.md "THE PVP MAPS' OWN
+ROOMS"). Map `custom_pvp_bayside_mall`, room `pvp_bayside_mall`, 13 x 13, corner starts, 18 steps zone to zone, 7 to the middle. Drawn as its own
+`room` (nothing is cut from the story mall, whose room is only read). Pictures: project files `pvp-bayside-mall/`.
+- THE SHAPE: a wavy atrium (`WL`) with two storeys of shops; in each empty corner a balcony two levels up with a curved nose (`BP`), a grand stair
+  and two stepped escalators. Middle = the sun disc between two long round-ended fountains (shallow water); cover = kiosks, palm planters, two raffle cars.
+- THE SIGNS go through sign-looks `SIGNS.dress`: every shop its own typeface and board. `at:` picks another look for the same words.
+- LEARNT: `sweep` `from` / `to` must be whole numbers (a half drops the whole model); a sweep is one-sided (seen from the right of its path); a
+  terrain ramp over one level a square, or `escalator: true` in a stair, shuts the stair's squares; `keep: true` on a stream leaves no wet squares;
+  `urban:TileMarble1a` + `TileGeneric1a` are black and white checkerboards, use `marble_light` / `urban:TileSubway1a`.
+- CHECKED (cloud): the board tool FAIR, find-softlocks clean, four rounds computer against computer (both sides used the stairs), Firefox WebGPU
+  pictures from both sides. NOT checked: a two-browser online match on this map, the minimap, his PC's frame rate.
