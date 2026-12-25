@@ -16863,6 +16863,18 @@ The whole Ley Line of the approved height plan stands now (the pilot's west half
 - **What bit.** A white floor sheet (`terrain.floor: 'marble_light'`) wears three quarters of the daylight (`whiteDay`): the floor is `desert` and the marble is painted. A pool's water must stop 0.3 m short of its
   squares or it wets the next one and the board reads uneven. Judge the colours with fog of war off. Plan + pictures: `/mnt/project-files/pvp-tenochtitlan/`.
 
+## THE TOWER OF BABEL, THE PVP MAP (2026-12-25, a STANDARD map of the PvP remake; mondo picked "Yes, put it live" on the mock-up)
+- Room `pvp_babel` (60 x 60 squares), map id `prebuilt_babel_13x13_delta`; it takes the site's old 9 x 9 / 11 x 11 out of 5v5. The other team sizes keep their old boards.
+- `docs/areas/pvp/babel.js`, written by `node bake-pvp-map.js docs/areas/pvp/babel.js`: a map laid WHOLE (`whole`, as Tenochtitlan's), no cut. The board is the letter plan at the file's top; change a letter AND its half turn.
+- **THE BOARD**: the kiln yard before the tower's gate, laid CORNERWISE. The tower is turned 45 degrees, so the gold Line leaves its gate and crosses the board corner to corner over a round dais (one level up, the middle).
+  Two small kilns, each with a loading deck (levels 1 and 2), brick stacks for cover, four winged bulls, two fire piers, two round clay pits one level down. 18 steps to the enemy, 7 to the middle.
+- **ROUND IT**: the walked tower itself (not its far copy), two big kilns, brick stacks, a crane, the workers' houses, the market, palms.
+- **What bit.** `room.of` puts the board at its true world spot, so the hazy far copy (`HQ_VISTAS.weenies`, `babel_tower_far`) stood in the real tower and turned its terraces teal: a PvP room that lays a weenie's near model goes in that row's `rooms`.
+  `dirt_2`, `bricks_1` and `cobblestone` draw near black on arch parts: the yard wears the tower's own `hz_*` sheets. A square pit reads as a hole in a grid: draw clay floor, walls and round corner drums into it and give the room a dark `cliff` sheet, else light slivers show at the corners.
+- `prebuilt_babel_delta` in a probe is the OLD small board; ask for `prebuilt_babel_13x13`.
+- Checked 12-25: the tool (FAIR), units climb out of the pits and onto both decks, two rounds of computer against computer, pictures in WebGL and in Firefox WebGPU (cloud). find-softlocks.js names the two clay pits: nobody walks this room and a fight jumps out of them.
+  NOT checked: a two-browser online match on this map, his PC's frame rate, the minimap, find-collision.js. Plan + pictures: `/mnt/project-files/pvp-babel/`.
+
 ## TENOCHTITLAN, THE PAINTED CITY (2026-12-24, the Ley Line / Babel / Tenochtitlan rebuild, step 2; mondo picked "Yes, build Tenochtitlan")
 - His word on the look: "techoticlan is a typo, not meant to be techno": the real Aztec city. Paint (red, turquoise, ochre, cream), fire the only light; never neon, a screen, a gear or a machine. Ids keep the
   old spelling. Mock-up, plan and the Meshy scripts: `/mnt/project-files/leyline-babel-rebuild/`. Step 3 (the Line) waits his look at this one.
