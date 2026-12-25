@@ -694,10 +694,10 @@
   "nx": 60,
   "nz": 48,
   "h0": 1.75,
-  "hs": 0.25,
-  "v": "11f6d0d33e",
-  "bytes": 2032,
-  "s": "2.3"
+  "hs": 0.38,
+  "v": "e8257c7485",
+  "bytes": 1862,
+  "s": "0.7"
  },
  "site_prebuilt_hollow_earth_ug_shaft": {
   "id": "site_prebuilt_hollow_earth_ug_shaft",

@@ -81,7 +81,7 @@ for k, z in enumerate(zs):
     h = np.clip(((z - foot) / STEP).round().astype(int), 0, len(PROF) - 1); ins = np.array(PROF)[h] + noise(4.5, 11, z) * .38 + noise(1.6, 12, z * 3) * .1
     f = np.minimum(dr - .12 - ins, (topS - z - STEP * .5) * 2)
     om = openm & (top >= z + STEP - .3); fo = sd(om) + .16 + np.maximum(0, noise(2.2, 21, z * 2)) * .3; near = nd.binary_dilation(openm & (top < z + .3), iterations=int(1.2 / q))
-    fo = np.where(ramp, np.minimum(fo, -.05), fo)
+    fo = np.where(nd.binary_dilation(ramp & ~om, iterations=max(1, int(.5 / q))), np.minimum(fo, -.05), fo)             # never across a stair's or ramp's own slope; its flank wears the rock
     F = np.maximum(f, fo)
     for m, mk in mats.items():
         msk = nd.distance_transform_edt(mk) * q - nd.distance_transform_edt(~mk) * q

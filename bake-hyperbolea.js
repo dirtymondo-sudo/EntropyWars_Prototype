@@ -141,7 +141,7 @@ const hOf = (x, y) => isRock(x, y) ? r2(topAt(x, y)) : r2(hgt[y * W + x]);      
 const soft = (x, y) => inG(x, y) && !hard[y * W + x];
 const WALKTOP = new Map(), walkTop = (x, y) => { const k = x + ',' + y; if (WALKTOP.has(k)) return WALKTOP.get(k); let t = isRock(x, y) ? topAt(x, y) : hgt[y * W + x];
     for (const [dx, dy] of D8) { const X = x + dx, Y = y + dy; if (inG(X, Y) && !isRock(X, Y)) t = Math.max(t, hgt[Y * W + X] + 2.2); } WALKTOP.set(k, t); return t; };
-const LOWSQ = Buffer.alloc(W * H); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (isRock(x, y)) LOWSQ[y * W + x] = 1;
+const LOWSQ = Buffer.alloc(W * H); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (isRock(x, y) && edgeDist(x, y) > 0) LOWSQ[y * W + x] = 1;   // (the room's own edge squares are drawn at their height: the land outside starts there)
 const CORN = new Map(), slope = Buffer.alloc(W * H * 8);
 for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const o = (y * W + x) * 8, rp = open(x, y) ? rampOf(x, y) : null, sf = soft(x, y);
     [[0, 0], [1, 0], [0, 1], [1, 1]].forEach((q, k) => { let h = sf ? walkTop(x, y) : hgt[y * W + x];
@@ -331,6 +331,10 @@ Object.keys(DIST).forEach(d => DIST[d].build(ctx));
       if (v < 0.28) { put(ROCKS[Math.floor(hash(x, y + 5) * 3)], x, y); n.rocks++; } }
   count.edge = n; }
 
+/* a prop over a rock square stands at its own height (`sunk`), never on the square's unseen top: the Skull Crag's face, the Bone Gate's ribs, the furniture at the Black Tower's east wall */
+props.forEach(p => { const x = Math.floor((p.x - gx(0)) / C), y = Math.floor((p.z - gz(0)) / C); if (p.sunk || !isRock(x, y)) return; const inTower = x === 59 && y >= 37 && y <= 40;
+    p.y = p.key === 'hb_skull_cliff' ? 25.45 : inTower ? (p.y >= 1 ? p.y : 16 * LV + (p.y || 0)) : p.y >= 1 ? Math.max(p.y, r2(topAt(x, y) - 0.3)) : r2(topAt(x, y) - 0.3 + (p.y || 0)); p.sunk = true; p.noSeat = true; });
+
 /* ── THE CLIFFS' UNSEEN WALLS (2026-12-24): what is drawn as rock is solid rock. Every rock square within one square of walked ground stands behind an unseen block over
    whole squares, up to its own table's top : the walker and the camera stop at its face and a fight never offers its square ── */
 { const need2 = (x, y) => isRock(x, y) && !SOLIDSQ.has(x + ',' + y) && D8.some(q => { const X = x + q[0], Y = y + q[1]; return inG(X, Y) && !isRock(X, Y); }), used = new Set(); let n = 0;
@@ -403,7 +407,7 @@ Lr.push("            parti: 'The land the Flood never reached, behind the mounta
 Lr.push("            typology: 'grid',");
 Lr.push('            plots: { cell: ' + C + ', plot: ' + (N * C) + ', nx: ' + (W / N) + ', nz: ' + (H / N) + ', districts: ' + J(districts) + ', names: ' + J(names) + ' },');
 Lr.push('            terrain: {');
-Lr.push('                res: 0.875, floor: ' + J(TX.steppe) + ', cliff: ' + J(TX.sand) + ', path: ' + J(TX.road) + ", stairs: 'stone',");
+Lr.push('                res: 0.875, floor: ' + J(TX.steppe) + ', cliff: ' + J('hz_stone_07') + ', path: ' + J(TX.road) + ", stairs: 'stone',");
 Lr.push('                noise: { amp: 0, scale: 5 }, crag: false, stalactites: false,');
 Lr.push("                /* THE HORIZON READS THE MAP: the land past every line is the world's own ground (bare rock round the room: mountains), the trail north opens the pass */");
 Lr.push('                backdrop: false, edges: { world: true, reach: 440, ways: [{ side: \'n\', at: ' + mx(DN[0]) + ' }] },');
