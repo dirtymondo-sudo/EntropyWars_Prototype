@@ -6684,4 +6684,4 @@ fine (210 rows, 0 skinned); the tool now stops by unit 5 when it has met none. A
 one LOADING at a time.
 **Result (replay of three recorded matches, 191 looks needed in play, budget 129):** missed 97 -> 31 with two matches remembered, 113 -> 27 on a first
 visit. The list: 759 rows, 8.4 MB. NOT measured on his PC: read `bk` ([6th] made in play, 72-93 before).
-RUNLINE
+One match in cloud Firefox, a new browser, old list against new: ready when asked 100 of 150 -> 146 of 153, made in play 6 -> 1, 0 failed.

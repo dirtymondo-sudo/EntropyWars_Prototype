@@ -402,3 +402,8 @@ Notes: rendering-loading-perf.md "THE SUREST FIRST". Next: the shipped list gath
 it is disposed; effects are only taken out of the scene. three-renderer.js now lets go of a fight's records whose object left the scene 20 s ago, a few
 a frame. Cloud, one page, off then on: records of things in no scene 184 -> 1, 5.0 MB back. NOT measured on his PC. READ `ro` = [records, let go, laps,
 slots in use] over a long match: it should stay level, and the silent gaps should stop growing. Notes: "WHAT LEFT THE SCENE LEAVES THE LIST".
+
+**Batch 11 (12-25): WHOSE BODY.** The looks still made in play were mostly drawn on one unit's own body but filed under whoever stood there. The pipeline
+list now carries the owner (`.b`), all 219 units recorded again with it. Replay of three recorded matches: 97 of 191 looks missed -> 31. NOT measured on his PC:
+read `bk`. Next in his rows (556-566): 'fight: name plates' 5-9 ms a picture in busy moments (`_pmPaint`, ~3 ms a plate; a time budget instead of
+a plate count is the idea). Notes: "WHOSE BODY".
