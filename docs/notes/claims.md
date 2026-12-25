@@ -16,6 +16,7 @@ Sides: **owner** = mondo's Claude project (many threads). **second** = the other
 | Area / system | Side | Since | State |
 |---|---|---|---|
 | THE BUG COLONY'S ZONE (giant tree; `bake-bug-colony.js`, `bake-bug-nest.js`, `bake-bug-hive.py`; rooms `site_prebuilt_fairy_forest_bugs` + `_nest`) | owner | 12-24 | All six steps live: the bugs moved in and the desert's colony is gone. Waits mondo's look. |
+| HYPERBOLEA, THE REBUILD (`bake-hyperbolea.js`, `bake-hyperbolea-land.py`, `docs/areas/hyperbolea/`, room `site_prebuilt_hollow_earth_ug_hyperbolea`) | owner | 12-25 | Rebuilt (story area 17), waits mondo's look. |
 | THE FROZEN SEA + PIRATES' COVE (`docs/areas/beach/frozen.js`, `cove.js`, `bake-cove-kit.py`, rooms `site_prebuilt_bermuda_ow_frozen` + `_ow_cove`) | owner | 12-24 | Rebuilt (story area 11), waits mondo's look. |
 | THE FLYING DUTCHMAN, BELOW DECK (`bake-dutchman.js`, `bake-dutchman-kit.py`, room `site_prebuilt_revenge_below`, the main deck's cargo) | owner | 12-24 | Built, waits mondo's look. |
 | HYPERBOLEA'S SET PIECES (the eight Meshy props `hb_*`: giant skull, giant rib, bronze hand, skull cliff, hide hut, hanging cage, serpent arch, trophy rack): R2 `Assets/world/props/meshy/hyperbolea/`, data.js `HQ_CATALOGUE_ALL` `hb_*` rows, project files `hyperbolea-set-pieces/` | owner | 2026-11-30 | HELD by the thread "Make Hyperbolea's set pieces" (plan https://claude.ai/artifact/NTGDv3f8SQnu2qLTYnRvrU, thread 2). Makes and catalogues the props; PLACING them is the Hyperbolea room's and its dressing threads'. |

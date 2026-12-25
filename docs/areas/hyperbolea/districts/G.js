@@ -54,12 +54,12 @@ module.exports = {
         /* ── the Skull Temple's yard: skulls on poles either side of the maw, dead trees in its corners ── */
         [[52.6, 6.3], [52.6, 7.6], [56.4, 6.3], [56.4, 7.6], [48.1, 3.1], [50.9, 3.1], [58.8, 4.2]].forEach(([fx, fy]) => pole(fx, fy, 3.0));
         { let q = near(48, 9, 1); if (q) ctx.P('burnt_tree', q[0], q[1], { h: 6.5, face: 30 }); q = near(58, 9, 1); if (q) ctx.P('burnt_tree', q[0], q[1], { h: 5.5, face: 200 }); }
-        /* ── THE GIANT'S SPINE: vertebrae as big as huts, half sunk in the ash at the foot of the battlefield's cliff ── */
-        [[39, 12, 0], [41, 12, 14], [44, 12, -10], [46, 13, 20]].forEach(([x, y, tw], i) => { if (!ctx.free(x, y)) return; ctx.solid(x, y, x, y, 2.4);
-            ctx.look('vert' + i, x + 0.5, y + 0.5, 90 + tw, a => { const k = 1 - i * 0.06;
-                a.dome(0, -0.2, 0, 1.35 * k, 1.0 * k, TX.bone, BONE); a.cyl(0, 0, 0, 0.62 * k, 1.05 * k, TX.bone, 0xc8c0a8, { seg: 10, ri: 0.4 * k, cap: false });     // the body, sunk in the ash; the hole the cord ran through
-                a.cyl(0, 0.5 * k, -0.55, 0.42 * k, 2.3 * k, TX.bone, 0xdcd4bc, { seg: 7, r2: 0.1 });                                                 // the spine on its back
-                for (const s of [-1, 1]) a.cyl(s * 1.35 * k, 0.15, 0.1, 0.3 * k, 1.2 * k, TX.bone, 0xd8d0b8, { seg: 6, r2: 0.08 }); }); });
+        /* ── THE GIANT, ONE BODY (12-24): the hip bone, the spine along the foot of the battlefield's cliff and up over the rock toward the skull, a hand dug into the ground
+           by the bronze one. Every bone fills whole squares: the hip 3 x 3, a spine bone 1 x 2, the hand 2 x 3 ── */
+        ctx.solid(38, 13, 40, 15, 6); ctx.at('hb_giant_pelvis', 39.5, 14.5, { face: 90, y: r2(g(39, 14) - 0.5), sunk: true, noSeat: true, noBlock: true });
+        [[42, 0], [44, 8], [46, -6]].forEach(([x, tw]) => { ctx.solid(x, 12, x, 13, 5); ctx.at('hb_giant_vertebra', x + 0.5, 13, { face: (90 + tw + 360) % 360, y: r2(g(x, 13) - 0.45), sunk: true, noSeat: true, noBlock: true }); });
+        [[48.5, 13.5, 100], [50, 11.5, 60]].forEach(([fx, fy, f]) => ctx.at('hb_giant_vertebra', fx, fy, { face: f, y: r2(ctx.top(Math.floor(fx), Math.floor(fy)) - 0.4), sunk: true, noSeat: true, noBlock: true }));
+        ctx.solid(55, 20, 56, 22, 2.6); ctx.at('hb_giant_hand', 56, 21.5, { face: 0, y: r2(g(55, 21) - 0.25), sunk: true, noSeat: true, noBlock: true });
         /* ── THE RIB CAGE: the necromancers' second sigil under the ribs, the dead's weapons ── */
         ctx.at('ritual_circle', 45.5, 14.5, { noBlock: true, face: 40 }); D('skull', 45, 15); D('mel_bonesaw', 39, 15); D('sword', 40, 19); D('arrow', 43, 19); D('mel_axe', 46, 20);
         /* ── THE BRONZE HAND: what pilgrims leave at its wrist ── */
