@@ -16968,6 +16968,19 @@ The castle outside, every room of the palace, the village and the town wall. The
 - **NUMBERS** (cloud Firefox WebGPU, same spots, before -> after; main moved on in between, so not all of the drop is this change): kingdom 2,939 / 3,052 / 3,253 -> 1,767 / 1,664 / 1,849 draws, about 0.70 -> 0.62 GB; palace 500 / 648 -> 351 / 433 draws, 0.49 -> 0.52 GB.
 - **CHECKS:** palace 52 of 52 stops, all five doors, 0 traps; kingdom 0 traps and the same 5 narrow slots as before; one real fight won in the field.
 - The cottages, Stables and Armoury already stood on whole squares: nothing was moved.
+## THE CASTLE IN THE SKY, REBUILT (2026-12-25; mondo: "arent there still like 2 doors to other areas in the castle that are old rooms? i want those updated too")
+One old room was left behind two doors of the castle (the Spire Room on the battlements, painted shut until now, and the secret chimney in the King's chamber): `site_prebuilt_camelot_sky`. It is built again by
+`node bake-camelot-sky.js` (its own tool; CAMELOT-SKY-BEGIN / END in data.js). It stays its own room (his word 11-15). People, their words, the find, the tape and the bridge to Heaven's stair are kept.
+- **THE PLAN**: 21 x 24 squares, mirrored; four solid levels 3.5 m apart: the cloud deck, the lower court (fountain), the bailey (two gardens), the keep (one walked-in hall, the dragon's). The tool walks the room and writes
+  nothing when a stop is not reached (21 of 21).
+- **THE KIT**: `docs/areas/camelot/castle-kit.js` (`mk`, `royalBanner`, `sheet`, `stoneRail`) is shared by the three Camelot tools, moved word for word out of the other two.
+- **THE DOORS** (`bake-camelot-castle.js`): `sky` (y 35) <-> `keep`; `flue` (y 21, secret) <-> `chimney`. All four landings checked in the game.
+- **A ROOM AN ODD NUMBER OF SQUARES WIDE**: the fight's lattice is centred on an even count, so its squares stood half a square off the room's. `terrain.oddField: true` (data.js `hqFieldGridOffset`) puts them on the room's.
+- **THE FALSE "SEALED IN"** (data.js `hqTerrainEscapes`): a wall wholly under the feet counted as a wall beside them, so arriving in the Spire Room, 35 m over the cellar's portal, dropped the walker into the cellar. Fixed for every room.
+- **THE HALLS OF THE KINGDOM**: `K.js` `insides(ctx, hall)` furnishes the Stables and the Armoury (the plinth's lid is off: it buried the horses' legs 1 m); `T.js` brighter plaster + ceilings, floors (`H.floor`), the
+  chapel's bays, ribs and marble; `T-houses.js` floors in every house.
+- `shell.skyRow` (data.js `hqCastleShell`) lets the sky castle keep Heaven's cloud cards; `ZONE_LOOKS` camelot `byRoom` keeps its stone pale.
+- **NUMBERS** (cloud Firefox WebGPU, after only): 86 and 27 draws at two spots, about 0.33 GB. **CHECKS**: 0 traps, one real fight won in the room.
 ## THE DUG CAVES (2026-12-24, the Cavern / Agartha / tunnels rebuild, part 2; mondo picked "Yes, build all of it")
 The Cavern's box walls are gone: the rock, floors, cliffs and roof are ONE drawn model a room, dug round the approved plan's squares. Every square, level, ladder, door, link, person and find stays
 (but the Crossroads, opened to 22 x 12 squares under a 40 m roof, and one 2-square pool alcove behind its pool, now rock).
