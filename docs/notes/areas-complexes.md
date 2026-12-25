@@ -17117,7 +17117,6 @@ legs at the gate, the giant's hip bone, spine and hand. Kept as they were: the S
 - **Checked:** 1,706 open squares 0 off the plan; soft locks 0 (four narrow slots before, none now); 13 of 13 doors open; one real fight won at the Bone Gate and back. Cloud Firefox WebGPU, old to new, same spots: draws 934 to 915 (Overlook),
   1,407 to 1,418 (Yard), 1,531 to 1,526 (Crag foot); graphics memory 0.72 to 0.79 GB. NOT checked: his PC, online.
 - Pictures, models, plan: `/mnt/project-files/hyperbolea-rebuild/`.
-<<<<<<< HEAD
 
 ## DISASTER CITY, THE NEIGHBOURHOODS PASS (2026-12-25, thread "Polish Disaster City's neighborhoods", story area 22)
 
@@ -17129,7 +17128,6 @@ mondo: "Disaster City is the most developed, but even it could use some polish w
   E: a road case, a wheeled bin) and half the barrels / crates between them change; E's second drinks machine on a front is a phone, a news rack or the other machine.
 - **THE YARD LAMPS:** the generator set a lamp a quarter of the way into each yard (one stood in a fountain, one behind the goal posts, twelve in lawns). Each goes to the edge of the nearest walk, its arm over the walk (`nx, nz` point AWAY from the arm).
 - **THE ROADS:** Stadium Drive (z 315) runs on to the avenue (it stopped at a pavement 14 m short); the coast road turns its corner whole (the rail yard's water tower stood on an island in it: now in the yard by the rails, `districts/I.js`); no asphalt stub behind the taxi rank's kerb.
-=======
 ## CAME A LOT, THE FOUR WOODS, THE PLACEMENT POLISH (2026-12-25, brief section 7 item 26)
 mondo 12-25: "even it could use some polish with the specific placement of stuff". The Pines, the Fairy Forest, the Garden and the Forest walked both ways
 (about 180 pictures before), what stood wrong moved or turned; nothing taken out, no new model, no building moved.
@@ -17148,4 +17146,3 @@ mondo 12-25: "even it could use some polish with the specific placement of stuff
   every one: the garden was FOUR pieces joined only through solid leaves (walked through without a bump). Now `GAPS` names the six squares that are real gaps: (36,23) at the end of the rose arches'
   walk = the way from the Lawn and the Kingdom's gate to the Court; (24,12) and (8..11,12) on the north walk. The drawn hedge is cut there, what stood on it moved one square along, the other 39
   squares are hedge again. The tool stops if a gap stands on no hedge or any square is cut off. A new way through a hedge = a row in `GAPS`.
->>>>>>> origin/main
