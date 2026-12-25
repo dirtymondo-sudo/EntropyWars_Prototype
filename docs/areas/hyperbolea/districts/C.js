@@ -21,12 +21,12 @@ module.exports = {
         const P = (k, x, y, o) => ctx.free(x, y) ? (ctx.P(k, x, y, o), true) : false, D = (k, x, y, o) => { if (ctx.open(x, y)) ctx.dec(k, x, y, o); };
         /* a mud-brick house: plain walls, a flat roof behind a parapet, beam ends under it, a bronze-bound door frame, a cloth awning on two posts */
         const mud = (a, w, h, d, door, o) => { o = o || {}; const tint = o.tint != null ? o.tint : MUD, t2 = o.tint2 != null ? o.tint2 : MUD2;
-            a.shell(w, h, d, TX.plaster, tint, door, [1.75, 1.75], 1.5); a.frame(door, d, TX.bronze, BRONZE);
-            a.box(0, h, 0, w + 0.3, 0.3, d + 0.3, TX.brick, t2, { roof: true, uv: [1.75, 1.75] });
-            for (const s of [-1, 1]) { a.box(0, h + 0.3, s * (d / 2), w + 0.3, 0.6, 0.3, TX.brick, t2, { roof: true, uv: [1.75, 1.75] }); a.box(s * (w / 2), h + 0.3, 0, 0.3, 0.6, d + 0.3, TX.brick, t2, { roof: true, uv: [1.75, 1.75] }); }
+            a.shell(w, h, d, TX.plaster, tint, door, [1.75, 1.75], 2.1); a.frame(door, d, TX.bronze, BRONZE);
+            a.box(0, h, 0, w + 0.3, 0.3, d + 0.3, TX.brick, t2, { roof: true, uv: [1.75, 1.75], gain: 1.6 });
+            for (const s of [-1, 1]) { a.box(0, h + 0.3, s * (d / 2), w + 0.3, 0.6, 0.3, TX.brick, t2, { roof: true, uv: [1.75, 1.75], gain: 1.6 }); a.box(s * (w / 2), h + 0.3, 0, 0.3, 0.6, d + 0.3, TX.brick, t2, { roof: true, uv: [1.75, 1.75], gain: 1.6 }); }
             const n = Math.max(2, Math.round(w / 1.75)); for (let i = 0; i < n; i++) a.box(-w / 2 + (i + 0.5) * (w / n), h - 0.6, d / 2 + 0.18, 0.22, 0.22, 0.4, TX.wood, TIMBER);
             if (o.awning) { a.roof('shed', door.lx, 2.55, d / 2 + 0.85, 3.2, 0.45, 1.7, TX.thatch, o.awning, { ry: 180, gain: 1.5 }); for (const s of [-1, 1]) a.cyl(door.lx + s * 1.45, 0, d / 2 + 1.55, 0.08, 2.6, TX.wood, TIMBER, { seg: 6 }); }
-            if (o.upper) { a.box(0, h + 0.3, -d * 0.18, w * 0.6, o.upper, d * 0.5, TX.plaster, tint, { roof: true, uv: [1.75, 1.75] }); a.box(0, h + 0.3 + o.upper, -d * 0.18, w * 0.6 + 0.3, 0.25, d * 0.5 + 0.3, TX.brick, t2, { roof: true }); }
+            if (o.upper) { a.box(0, h + 0.3, -d * 0.18, w * 0.6, o.upper, d * 0.5, TX.plaster, tint, { roof: true, uv: [1.75, 1.75], gain: 1.6 }); a.box(0, h + 0.3 + o.upper, -d * 0.18, w * 0.6 + 0.3, 0.25, d * 0.5 + 0.3, TX.brick, t2, { roof: true }); }
             if (o.dome) a.dome(0, h + 0.3, 0, Math.min(w, d) * 0.3, Math.min(w, d) * 0.26, TX.bronze, BRONZE, { roof: true }); };
         const IN = { keyIn: TX.plaster, floorIn: TX.boards };
         /* ── THE CARAVAN YARD ── */
@@ -34,12 +34,14 @@ module.exports = {
         for (const [lx, lz, f] of [[-3.6, -5.4, 0], [0, -5.4, 0], [3.6, -5.4, 0]]) ctx.put(inn, 'mh_bed', lx, lz, { face: f });
         ctx.put(inn, 'mh_carpet_3_woven', 0, 0, { noBlock: true }); ctx.put(inn, 'mh_table', -3.4, 1.5); ctx.put(inn, 'mh_stool', -3.4, 2.9, { noBlock: true }); ctx.put(inn, 'mh_barrel', 4.2, 5.6); ctx.put(inn, 'mh_sack', 4.0, 3.2, { noBlock: true }); ctx.put(inn, 'mh_lantern_lit', -3.4, 1.5, { y: r2(inn.g + 0.8), noBlock: true });
         ctx.put(inn, 'hay_bale', 4.2, -0.2, { noBlock: true }); ctx.put(inn, 'mh_tub_water', 3.4, 1.6, { noBlock: true }); ctx.put(inn, 'woven_baskets', -4.2, 4.2, { noBlock: true }); ctx.put(inn, 'mh_chest', -1.8, -5.6, { face: 0 });
+        /* THE BROKEN COLOSSUS (12-24, mondo's yes on the plan): the two bronze legs of a statue nobody finished pulling down, two squares by two each, 16 m, the Tribute Road between them (its hand lies in the giant's ground) */
+        ctx.solid(27, 20, 28, 21, 14); ctx.solid(34, 20, 35, 21, 14); ctx.at('hb_colossus_leg_r', 28, 21, { face: 0, y: ctx.h(28, 21), sunk: true, noSeat: true, noBlock: true }); ctx.at('hb_colossus_leg_l', 35, 21, { face: 0, y: ctx.h(34, 21), sunk: true, noSeat: true, noBlock: true });
         P('covered_wagon', 26, 20, { face: 90 }); P('cage_wagon', 34, 22, { face: 90 }); D('water_trough', 25, 19); D('hay_bale', 25, 21); D('hay_bale', 26, 21); P('wooden_barrel', 33, 18); D('mh_sack', 35, 18); P('tiki_torch', 28, 22); P('tiki_torch', 35, 22);
         /* ── THE BRASS GATE: a bronze lintel between the towers, its two leaves swung open against them ── */
         ctx.look('brassgate', 31.5, 23, 0, a => { for (const s of [-1, 1]) { a.box(s * 4.95, 0, 0.9, 0.3, 5.2, 3.4, TX.bronze, BRONZE, { uv: [1.2, 1.2] }); for (let i = 0; i < 3; i++) a.box(s * 4.76, 0.9 + i * 1.6, 0.9, 0.1, 0.25, 3.5, TX.dark, 0x4a3a2a); }
-            a.box(0, 5.2, 0, 10.5, 1.5, 2.4, TX.brick, MUD2, { uv: [1.75, 1.75] }); a.box(0, 4.9, 0, 10.6, 0.35, 2.6, TX.bronze, BRONZE); a.box(0, 6.7, 0, 3.2, 1.4, 0.5, TX.bronze, BRONZE);
+            a.box(0, 5.2, 0, 10.5, 1.5, 2.4, TX.brick, MUD2, { uv: [1.75, 1.75], gain: 1.6 }); a.box(0, 4.9, 0, 10.6, 0.35, 2.6, TX.bronze, BRONZE); a.box(0, 6.7, 0, 3.2, 1.4, 0.5, TX.bronze, BRONZE);
             /* the city's banners down the two towers' north faces (to the yard): red cloth, a bronze disc, a bronze rod at the top */
-            for (const s of [-1, 1]) { a.box(s * 7, 5.0, -3.6, 1.6, 5.0, 0.06, TX.thatch, RED, { uv: [1.75, 1.75] }); a.box(s * 7, 9.95, -3.62, 2.0, 0.14, 0.14, TX.bronze, BRONZE); a.cyl(s * 7, 7.6, -3.66, 0.5, 0.06, TX.bronze, BRONZE, { seg: 12, rx: 90 }); a.box(s * 7, 5.0, -3.64, 1.6, 0.3, 0.04, TX.bronze, BRONZE); } }, 3 * ctx.LV + 0.35);
+            for (const s of [-1, 1]) { a.box(s * 7, 5.0, -3.6, 1.6, 5.0, 0.06, TX.thatch, RED, { uv: [1.75, 1.75], gain: 1.6 }); a.box(s * 7, 9.95, -3.62, 2.0, 0.14, 0.14, TX.bronze, BRONZE); a.cyl(s * 7, 7.6, -3.66, 0.5, 0.06, TX.bronze, BRONZE, { seg: 12, rx: 90 }); a.box(s * 7, 5.0, -3.64, 1.6, 0.3, 0.04, TX.bronze, BRONZE); } }, 3 * ctx.LV + 0.35);
         /* ── THE BAZAAR ── */
         const bank = ctx.building('counting', [33, 24, 35, 27, 'W'], 4.2, IN, (a, w, d, door) => mud(a, w, 4.2, d, door, { tint: SAND, dome: true }));
         ctx.put(bank, 'mh_table', 0, -1.2); ctx.put(bank, 'mh_chest', -3.6, -2.4, { face: 0 }); ctx.put(bank, 'mh_chest', 3.6, -2.4, { face: 0 }); ctx.put(bank, 'psx_gold_bar_pcs_1', 0, -1.2, { y: r2(bank.g + 0.8), noBlock: true }); ctx.put(bank, 'mh_stool', 0, -2.5, { noBlock: true }); ctx.put(bank, 'mh_carpet_3_woven', 0, 1.2, { noBlock: true });
@@ -72,7 +74,7 @@ module.exports = {
         P('hb_hanging_cage', 25, 43); P('hb_trophy_rack', 25, 41, { face: 90 }); P('tiki_torch', 24, 43); P('tiki_torch', 34, 43); D('skull_pile', 34, 42); D('skull', 29, 39); D('sword', 31, 41);
         /* ── THE DRESSING (2026-11-30) ── */
         /* the yard: a farrier at his forge, a hay cart, baskets and rope for the caravans */
-        P('forge', 32, 19); P('anvil', 33, 20); P('hay_cart', 27, 19, { face: 90 }); D('woven_baskets', 29, 21); D('rope_coils', 32, 21); D('mh_sack', 30, 19); D('cattle_skull', 35, 20); D('mh_crate', 25, 20);
+        P('forge', 32, 19); P('anvil', 33, 20); P('hay_cart', 27, 19, { face: 90 }); D('woven_baskets', 29, 21); D('rope_coils', 32, 21); D('mh_sack', 30, 19); D('cattle_skull', 35, 19); D('mh_crate', 25, 20);
         /* the Bazaar: lines of pennants high over the square from the west wall to the east houses' roofs (nothing stands in its middle) */
         { const y0 = r2(ctx.h(28, 28) + 6.3), cols = [RED, OCHRE, BLUE, 0xd8d0b0, 0x6a8a3a];
           [25.6, 28.2, 30.8].forEach((fy, li) => ctx.look('pennants' + li, 29, fy, 0, a => { const L = 8.5 * ctx.C; a.box(0, 0, 0, L, 0.04, 0.04, TX.wood, TIMBER);
