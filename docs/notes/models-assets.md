@@ -3326,3 +3326,7 @@ The room prop `kelp` is the ocean pack's `SeaWeed.fbx`, nearly black: the tall k
 ## OLYMPUS' TWO MODELS (2026-12-25, the Olympus + North Pole rebuild)
 Meshy API (concept picture, then image-to-3d), 78 credits: `olympus_colossus` (23 x 52 x 13 m, 14,000 triangles) and `olympus_throne` (3.4 x 6.2 x 3.35 m, 3,500). `Assets/world/props/meshy/olympus/`, KTX2 copies in Assets/opt.
 Raw models, concepts, script: project files `olympus-pole-rebuild/meshy/`.
+
+## THE FREIGHT TRAIN + THE MOVIE SCREEN (2026-12-25, Disaster City's neighbourhoods)
+Meshy t2.5 (concept picture, then image-to-3d), about 81 credits: `freight_loco` (14 m), `freight_boxcar` (12.6 m), `freight_boxcar_green` (the red one's sheet recoloured), `movie_screen` (11 m wide, the picture
+faces +Z). `Assets/world/props/meshy/neighborhoods/`, KTX2 copies in Assets/opt. They stand on `rail_section` (span 7.05, rail top 0.42 m). Raw models, concepts, scripts: project files `dc-neighborhoods-polish/models/`.

@@ -31,7 +31,11 @@ const MOVES = [
     ['con_wooden_light_ladder', 187.85, 294.25, 181.6, 287.55, 180],                                        // a ladder that leaned on nothing
     ['psx_metal_barrel_mp_0', 264.75, 307.1, 269.6, 306.2],                                                 // (its square is road now)
     ['psx_wooden_crate_1', 155.75, -152.25, 154.7, -153.5], ['psx_wooden_crate_1', 152.25, -89.25, 153.4, -86.8], ['psx_wooden_crate_1', 236.25, -193.5, 237.4, -195.6],
-    ['power_pole', 252, 311.85, 251, 313.2]
+    ['power_pole', 252, 311.85, 251, 313.2],
+    /* the rail yard's freight train (TRAIN below): the subway car on its own siding, the barrels by the shop's wall */
+    ['subway_cart', 267.75, 330.75, 268, 328.55, 90], ['psx_metal_barrel_mp_2', 256.05, 333.85, 256.3, 327.5], ['psx_metal_barrel_mp_0', 256.05, 334.7, 256.35, 328.45],
+    /* the Bus stop court: the shelter at the kerb of the turning place (THE BUS LOOP below) */
+    ['bus_shelter', -347.8, 261.5, -351, 266.4, 270]
 ];
 /* a drive under a parked car: the squares [x0, z0, x1, z1) painted from the lawn to the slab */
 const DRIVES = [
@@ -43,10 +47,13 @@ const ADDS = [
     /* Southside: the hot dog stand on the bare forecourt gets somewhere to eat; the corner by the highway its trees */
     { key: 'picnic_table', x: -187.25, z: 226.2, face: 78 }, { key: 'picnic_table', x: -184.1, z: 230.4, face: 8 }, { key: 'metal_trash_can', x: -189.6, z: 228.6 },
     /* Entertainment, the Backstage yard: a crew at work beside its truck */
-    { key: 'car_truck', x: 198.6, z: -202.6, face: 0 }, { key: 'con_wooden_dark_large_box', x: 203, z: -207.6, face: 96 }, { key: 'con_wooden_dark_large_box', x: 204.9, z: -206.6, face: 12 },
-    { key: 'costume_rack', x: 208.4, z: -207.4, face: 176 }, { key: 'costume_rack', x: 210.7, z: -207, face: 190 }, { key: 'studio_light', x: 210.4, z: -201.4, face: 225 },
+    { key: 'car_truck', x: 198.6, z: -202.6, face: 0 }, { key: 'con_wooden_dark_large_box', x: 202.6, z: -208.6, face: 96 }, { key: 'con_wooden_dark_large_box', x: 204.4, z: -208.4, face: 12 },
+    { key: 'costume_rack', x: 206.4, z: -208.5, face: 176 }, { key: 'costume_rack', x: 208.4, z: -208.4, face: 190 }, { key: 'studio_light', x: 211.2, z: -201.8, face: 225 },
     { key: 'film_camera', x: 206.8, z: -196.2, face: 20 }, { key: 'directors_chair', x: 209, z: -195.4, face: 340 }, { key: 'directors_chair', x: 210.3, z: -195.8, face: 325 },
-    { key: 'pa_speaker', x: 202.1, z: -203.2, face: 90 }, { key: 'pa_speaker', x: 202.2, z: -202.4, face: 98 },
+    { key: 'pa_speaker', x: 201.3, z: -205.2, face: 172 }, { key: 'pa_speaker', x: 210.6, z: -205.2, face: 188 },
+    /* the open-air movie screen on the yard's back wall, the projector, two rows of chairs (mondo 12-25, "All three") */
+    { key: 'movie_screen', x: 206, z: -207.6, face: 180, floor: true }, { key: 'film_projector', x: 204.3, z: -195.9, face: 0 },
+    ...[203.1, 204.5, 205.9, 207.3, 208.7].flatMap((x, i) => [{ key: 'folding_chair', x, z: -200.9 + [0, 0.06, -0.05, 0.08, -0.03][i], face: [2, 356, 4, 0, 353][i] }].concat(i === 3 ? [] : [{ key: 'folding_chair', x: x + 0.1, z: -199.3 + [0.05, -0.06, 0.02, 0, 0.07][i], face: [358, 6, 0, 0, 3][i] }])),
     /* its loading corner by the studio */
     { key: 'car_pack_8', x: 223.4, z: -178.9, face: 0 }, { key: 'wrapped_pallet', x: 227.6, z: -181.9, face: 6 }, { key: 'wrapped_pallet', x: 229.2, z: -181.6, face: 352 }, { key: 'cable_drum', x: 235.9, z: -175.2, face: 30 },
     { key: 'con_wooden_dark_large_box', x: 236.3, z: -181.4, face: 88 }, { key: 'cardboard_boxes', x: 226.9, z: -178.7, face: 40 },
@@ -60,6 +67,12 @@ const ADDS = [
 ];
 const TREES = [[-187.25, 331.25, 'tree_2', 4.3], [-183.75, 327.75, 'tree', 3.9], [-187.25, 205.25, 'tree_3', 3.8],
     [64.75, 297.5, 'tree_2', 4.4], [61.25, 301, 'tree_3', 3.7], [68.25, 301, 'tree', 4]];
+
+/* THE FREIGHT TRAIN (mondo 12-25): engine + two box cars on one track at the yard's sea side, the subway car's short track beside it. The rails are the wish list's own `rail_section` */
+const TRAIN = [...[0, 1, 2, 3, 4, 5].map(i => ({ key: 'rail_section', x: 250.3 + 7.05 * i, z: 332.9, face: 0, span: 7.05, noBlock: true })), ...[0, 1].map(i => ({ key: 'rail_section', x: 264.5 + 7.05 * i, z: 328.55, face: 0, span: 7.05, noBlock: true })),
+    { key: 'freight_loco', x: 281.9, z: 332.9, y: 0.42, face: 90 }, { key: 'freight_boxcar', x: 268.55, z: 332.9, y: 0.42, face: 90 }, { key: 'freight_boxcar_green', x: 255.9, z: 332.9, y: 0.42, face: 270 }];
+/* THE BUS LOOP (mondo 12-25): the west road had no way into the Bus stop court 22 m beside it; the bus turns in, stops at the court's kerb and turns out again */
+const BUS = [{ key: 'transit_bus', x: -355.1, z: 268.4, face: 0 }, { key: 'bus_stop_sign', x: -352.8, z: 262.6, face: 270 }];
 
 module.exports = function (o) {
     const { room, LOG } = o, props = room.props, T = room.terrain, say = [], tally = {}, n = k => { tally[k] = (tally[k] || 0) + 1; };
@@ -89,7 +102,9 @@ module.exports = function (o) {
     { const L = props.filter(q => q.key === 'vending_machine' && dOf(q) === 'E' && !q.y); L.forEach((q, i) => { if (q.key !== 'vending_machine') return; const t = L.find((p, j) => j > i && p.key === 'vending_machine' && Math.abs((p.face || 0) - (q.face || 0)) < 1 && Math.hypot(p.x - q.x, p.z - q.z) < 17); if (t) { t.key = TWIN[ti++ % TWIN.length]; delete t.y; n('machines'); } }); }
     [['popcorn_cart', 140.75, -172.75, 'hot_dog_stand', 270], ['popcorn_cart', 214.75, -97.2, 'hot_dog_stand', 0], ['popcorn_cart', 125.1, -141.75, 'newspaper_rack', 90]].forEach(s => { const q = at(s[0], s[1], s[2], 3); if (!q) { say.push('no ' + s[0] + ' at ' + s[1] + ', ' + s[2]); return; } q.key = s[3]; q.face = s[4]; n('carts'); });
 
-    ADDS.forEach(a => { props.push(Object.assign({}, a)); n('added'); });
+    { const c = at('subway_cart', 268, 328.55); if (c) c.y = 0.42; const d = at('cable_drum', 289.35, 330.25); if (d) { d.x = 283.2; d.z = 324; } else say.push('no cable_drum in the rail yard'); }
+    { const r = T.features.find(f => f.k === 'rail' && f.model === 'pipe' && f.x0 === 280 && f.z0 === 325.5 && f.z1 === 336); if (r) r.z1 = 329; else say.push('no pipe rail across the rail yard'); }   // the engine stands where it crossed the track; it closes the siding now
+    ADDS.concat(TRAIN, BUS).forEach(a => { props.push(Object.assign({}, a)); n('added'); });
     TREES.forEach(t => { if (sheet(t[0], t[1]) !== SOIL) { say.push('a tree off the soil at ' + t[0] + ', ' + t[1]); return; } T.features.push({ k: 'tree', x: t[0], z: t[1], kind: t[2], h: t[3] }); n('trees'); });
 
     /* THE ROADS. Stadium Drive (z 315) stopped at a pavement 14 m short of the avenue; the coast road's corner had strips of
@@ -99,6 +114,8 @@ module.exports = function (o) {
     { const s = end(259, 315); if (s) { s.pts.push([276.5, 315]); paint(255.5, 304.5, 266, 308, ROAD, PAVE); paint(252, 311.5, 262.5, 318.5, ROAD, PAVE); paint(252, 318.5, 255.5, 322, ROAD, PAVE);
         const a = lampAt(255.5, 311.85); if (a) Object.assign(a, { x: 251.65, z: 318.5, nx: -1, nz: 0 }); else say.push('no lamp in the coast road'); n('roads'); } else say.push('the coast road does not end at 259, 315'); }
     paint(122.5, -112, 126, -98, PAVE, ROAD);
+    paint(-374.5, 259, -353.5, 266, ROAD, SOIL); paint(-374.5, 276.5, -353.5, 283.5, ROAD, SOIL); paint(-360.5, 266, -353.5, 276.5, ROAD, SOIL); ST.push({ pts: [[-378, 262.5], [-357, 262.5], [-357, 280], [-378, 280]], w: 7 }); n('roads');
+    [[-358.436, 264.444, -367.4, 270.4], [-369.607, 278.237, -371.4, 273.1]].forEach(m => { const t = T.features.find(f => f.k === 'tree' && Math.hypot(f.x - m[0], f.z - m[1]) < 0.6); if (t) { t.x = m[2]; t.z = m[3]; } else say.push('no tree at ' + m[0] + ', ' + m[1]); });
 
     /* THE YARD LAMPS: a lamp in the middle of a lawn or a yard (the generator's spot: a quarter of the way in) goes to the nearest edge of a walk */
     const near = (x, z) => props.some(q => !q.y && Math.hypot(q.x - x, q.z - z) < 1.7) || T.features.some(f => f.k === 'tree' && Math.hypot(f.x - x, f.z - z) < 1.6);
