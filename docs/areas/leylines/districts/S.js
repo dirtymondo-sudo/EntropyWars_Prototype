@@ -60,8 +60,6 @@ exports.build = ctx => {
     A.barrows.concat(MORE).forEach(b => { const pts = []; for (let a = 0; a <= 360; a += 20) pts.push([ctx.r2(ctx.cx(b[0]) + 12.5 * Math.cos(a * Math.PI / 180)), ctx.r2(ctx.cz(b[1]) + 12.5 * Math.sin(a * Math.PI / 180))]); feat({ k: 'ridge', pts, w: 3.5, h: -0.45 }); });
     /* THE LEY STRIP down the middle of the chalk path, unbroken: a slab a square, each on its own ground (it was the tool's fork 'h', drawn only where the ground was level) */
     { const x = h.x, lv = y => ctx.heightAt(x, y); look('henge:ley', X, Z, 0, a => { for (let y = h.y + 1; y < 36; y++) a.box(0, ctx.r2(Math.max(lv(y), lv(y + 1)) + 0.02), (y + 0.5 - h.y) * C, 1.0, 0.04, C + 0.3, 'gold', 0xffd870, { glow: 1.1, sides: false }); }, 0); }
-    /* the fallen quarter's lintels, lying where they dropped (drawn; knee-high, walked over) */
-    look('henge:fallen', X, Z, 0, a => { [[-13.5, 21.5, 25], [-21, 13, 100], [-17.5, 18.5, 60], [-9, 23.5, 170], [-24, 8.5, 80]].forEach(q => a.box(q[0], 0, q[1], 4.6, 0.7, 1.1, 'rock_wall_1', 0xc4c4bc, { ry: q[2] })); });
     /* THE LINTELS: one stone across each pair of standing neighbours (drawn; the sarsens under it are the blockers) */
     look('henge:lintels', X, Z, 0, a => { for (let i = 0; i < RING.length; i++) { const p = RING[i], q = RING[(i + 1) % RING.length]; if (FALLEN(p) || FALLEN(q)) continue;
         const dx = (q[0] - p[0]) * C, dz = (q[1] - p[1]) * C, len = Math.hypot(dx, dz); if (len > 6) continue;
@@ -97,8 +95,10 @@ exports.dress = ctx => {
     const { A, C, P, Pm, dec, tree, gx, gz, cx, cz, taken, rnd } = ctx, h = A.henge, X = gx(h.x), Z = gz(h.y), sq = (dx, dy) => [h.x + dx - 0.5, h.y + dy - 0.5];
     /* THE SARSEN CIRCLE (the fallen stone on the chalk path's own square lies beside the path, 12-25: the way into the ring is open) */
     RING.forEach(q => { const s = q[0] === -0.5 && q[1] === 5.5 ? [90, 25] : sq(q[0], q[1]), face = Math.round(90 - Math.atan2(-q[1], q[0]) * 180 / Math.PI);
-        if (FALLEN(q)) { P(rnd() < 0.5 ? 'psxg_rock_2' : 'psxg_rock_4', s[0], s[1], { h: 1.4, face: Math.round(rnd() * 360) }); /* (the `hw_stone*` keys are gravestones) */ dec('cave_stone', s[0], s[1]); }
+        if (FALLEN(q)) { const k = rnd() < 0.5 ? 0 : 180, j = Math.round((rnd() - 0.5) * 36); P('henge_sarsen_fallen', s[0], s[1], { span: 5, face: (Math.round(Math.atan2(-q[1], q[0]) * 180 / Math.PI) + k + j + 720) % 360 }); /* it fell outward or inward: its length runs along the ring's spoke */ dec('cave_stone', s[0], s[1]); }
         else P('sarsen', s[0], s[1], { face, h: 4.4 }); });
+    /* the fallen quarter's lintels, lying where they dropped (real broken stones since 12-25; they were drawn boxes) */
+    [[-13.5, 21.5, 25], [-21, 13, 100], [-17.5, 18.5, 60], [-9, 23.5, 170], [-24, 8.5, 80]].forEach(q => Pm('henge_lintel_fallen', X + q[0], Z + q[1], { face: q[2] }));
     /* THE TRILITHONS: a horseshoe open to the south, the great one at the back (each fills two squares) */
     [[-8.75, -7, 90], [8.75, -7, 90], [-8.75, 7, 90], [8.75, 7, 90]].forEach(q => { Pm('trilithon', X + q[0], Z + q[1], { face: q[2] }); [-1.75, 1.75].forEach(o => taken.add(Math.floor(h.x + q[0] / C) + ':' + Math.floor(h.y + (q[1] + o) / C))); });
     Pm('trilithon', X, Z - 12.25, { face: 0, h: 7.4 }); taken.add((h.x - 1) + ':' + (h.y - 4)); taken.add(h.x + ':' + (h.y - 4));
