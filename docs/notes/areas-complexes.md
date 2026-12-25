@@ -17309,3 +17309,17 @@ fronts, props and sheets on the plan (`BOARD`), and `front()` reads each front f
   Other open rooms with `fieldOut` and no `top` may have the same fault (not checked).
 - A DECK you stand on = a `plateau` with `bld: { skin: false }` + its look as an `arch`, the planks 4 cm over it. Parts marked `roof` vanish in a fight: the flag is taken off.
 - THE LIGHT: the battle view drew the dark timber near black; `shell.openLight` 1.8, the two darkest sheets swapped for the pack's lighter boards, tints up (`LIFT`).
+
+## AREA 51, THE PVP MAP (2026-12-25, mondo on the plan + mock-up: "Yes, put it live")
+
+The 13 x 13 LANE map of Area 51, a team at each threshold of Runway 33. Room `pvp_area51`, map id `prebuilt_area51_13x13_delta`; it takes the site's old
+9 x 9 / 11 x 11 5v5 boards. File `docs/areas/pvp/area51.js`, built by `node bake-pvp-map.js docs/areas/pvp/area51.js` (maps-terrain-battle.md "THE PVP
+MAPS' OWN ROOMS"). Nothing is cut: the story runway runs past an empty apron. `take()` reads the base's own buildings out of the story room on every bake.
+- THE BOARD: five runway squares down the middle; two ammunition bunkers (round earth banks, +1 / +2, sandbags on the rim), an F-22 against an F-15, a
+  jeep, crates and drums for each side. 10 steps to the enemy, 4 to the middle, 6 to the near bunker's top.
+- ROUND IT: Hangar 18's door west, the tower north, the saucer's crater south-east, aircraft and tanks on the hardstands, the fence, the desert's own mesas.
+- A ROUND HILL ON WHOLE SQUARES = two `plateau` rows with `r`: r 6.95 / edge 1.35 covers a 4 x 4 without its corners, r 4.35 / edge 0.95 its 2 x 2 top.
+- THE GROUND: `urban:ConcreteSlab2a` turns to blotches under the battle view's ink, so the apron here is `urban:ConcretePrecast1a`; `dirt_4` drew near
+  black, so the open ground is the desert sheet with `dirt_2` shoulders. `shell.openLight` 1.7.
+- Checked in the cloud: fair, no soft locks, four minutes of computer against computer (it fought down the runway and never climbed a bunker).
+- Online, two browsers: a 5v5 friendly room on it starts with both seats on the 13 x 13 board and the enemy hidden by fog; turns were not played out.
