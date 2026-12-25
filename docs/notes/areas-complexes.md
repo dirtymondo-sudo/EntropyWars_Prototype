@@ -17050,7 +17050,8 @@ mondo: "now for the areas you said were good, can we start a visual improvement 
 - **Bare stretches filled** with models the game had: market goods, sake and crates by their shops, a boat on the slip, fish racks in a row, small buddhas along the temple court, straw targets behind the dojo, a stable corner in the castle yard, feed + a wallow in the dinosaur paddock, a palm rest on the south lawn. Use a `palm_tree` PROP, not a `tree` row, where roots must not land: a `palm` row may be swapped for a jungle tree.
 - **node checks of flora need `atob` in the sandbox** (`D.atob = atob` before `hqTerrainInfo`), else `keepClear` is silently skipped.
 - **Cost:** 49 views, about 940 -> 990 draw calls on average. Soft locks, doors: as before (0 traps, 44 walk-ins open).
-- **Waits mondo's OK:** the monks' house stands in front of the pagoda and on the temple bell's square (the bell is not placed because of it); mock-up = the house on the High Town between the townhouse and the tea house (`bld('monks', [16, 45, 18, 47, 'N'])`), `/mnt/project-files/katana-polish/mockup_monks_house.jpg`.
+- **THE MONKS' HOUSE + THE BELL (12-25, mondo's OK):** the monks' house stands in the High Town between the townhouse and the tea house (`bld('monks', [16, 45, 18, 47, 'N'])`), so the pagoda is clear and the temple bell stands on (29,40).
+- **KATANA'S OWN PAVING (12-25, mondo on the cobbles, `calm_cobble`: "not really a fan of this generic stone, its everywhere in the game"):** two new sheets, bake-calm-terrain.py `bake_ishidatami` (key `calm_ishidatami`, sawn granite slabs of mixed sizes: every street, quay and way stair) and `bake_rakedgravel` (key `calm_rakedgravel`, raked pale gravel: the Temple Quarter, the castle and the palace court; `COURTS` in bake-katana.js; a tree's own square stays soil). Both play as `cobblestone`. The other zones' cobbles are another thread's. Not changed: the retaining walls still wear `calm_rock` (the room's one cliff sheet).
 
 ## THE DESERT, THE PLACEMENT PASS (2026-12-25, area 24 of the story area brief, section 7; mondo: "polish with the specific placement of stuff")
 Circus, Western Town, Area 51 and Giza: about 110 pieces moved, nothing taken away, no new model, no square, level, door or road changed. Each district file has its own rows; the gate rows are in `bake-desert.js` STAND.
@@ -17078,6 +17079,16 @@ Plan, pictures, measurements, raw models: project files `olympus-pole-rebuild/`.
 - **New for any room:** `terrain.cloudCards.bed: false` = a loose ring of painted clouds with no sea of cloud under it; a catalogue row's `seenFar: true` = a giant that never goes into a distance chunk (props stop at 260 m; the
   Colossus is seen from the Lodge, 440 m off). `finish()` in the tool reads `R.squareH`, `R.paintOwn`, `R.sheer`, `R.terrainMore`.
 - **Probe trap:** a script that hides the HUD while the loading card is still up leaves the picture black: start it after the room is ready.
+
+## THE MOUNTAIN SIGNS (2026-12-25, mondo: "Everything has the same font and plain flat boring look")
+Every sign of the ski mountain and the North Pole village is an object of its own, never one green board with one face again.
+- **`docs/areas/mountains/signs.js`**: `LOOKS` has ONE ROW A SIGN (its words -> body, typeface, ink, tints). Bodies are real parts: carved logs, enamel with hood lamps, driftwood, rusted tin, stone, snowboards (`slats`),
+  toy blocks, a neon, a race banner. `put(a, words, x, y, z, w, h, o)` stands one, `mark()` hangs a run's grade over it. A sign with no row stops the bake: give a new sign its row in the same PR.
+- The letters lie on the body: a `txt:` key with no board colour, `kind: 'over'`; the ninth field (`none.none.<letters>.<wear>`) is for the sign thread's letter looks.
+- **Slats need a `plate`** behind thin or script letters (Ski Shop, The Home Run): letters over many colours cannot be read.
+- Thin display faces (Limelight, Ewert, Marcellus) break up on small boards at the game's picture size. Pack sheets average 0.4: a body needs gain about 3.4 and glow 0.22 or it draws black in the shade.
+- The chairlifts' boards stand 9.2 m beside the line, on whichever side the ground is level (at 5.5 m the lift's columns hid them).
+
 ## THE CITY INSIDES, REBUILT (2026-12-25, area 20 of the story area brief; mondo picked "Build all three, with 2 Meshy models")
 Plan, floor plans, before pictures: `/mnt/project-files/city-insides-rebuild/`. Same three rooms, same lifts, doors, natives, lines and Night Ward story pieces; the walls, floors and furniture are new. All furniture is from the packs we own
 plus two Meshy pieces, `mri_scanner` (`Assets/world/props/meshy/hospital/`) and `clothes_dummy` (`.../meshy/mall/`).
@@ -17129,6 +17140,25 @@ mondo: "Disaster City is the most developed, but even it could use some polish w
 - **THE YARD LAMPS:** the generator set a lamp a quarter of the way into each yard (one stood in a fountain, one behind the goal posts, twelve in lawns). Each goes to the edge of the nearest walk, its arm over the walk (`nx, nz` point AWAY from the arm).
 - **THE ROADS:** Stadium Drive (z 315) runs on to the avenue (it stopped at a pavement 14 m short); the coast road turns its corner whole (strips of pavement, a lamp and a pole stood in it); no asphalt stub behind the taxi rank's kerb.
 - **SOUTHSIDE'S SCRUB** (`districts/R.js` weeds): a leafy and a dead bush a clump; it was two dark boxes of the leaf sheet. The foliage kit's `rf_plant_7 / 8 / 9` read WHITE in the city's daylight: not on a lawn.
+## THE WOODS, THE PLACEMENT PASS — what stands where (2026-12-25, mondo: "even it could use some polish with the specific placement of stuff"; section 7 of the area rebuild brief)
+Three rooms: the Clearing + Dead Man's Cave, the Redwood Trail, the Ritual Ground. Nothing added, nothing removed: pieces are moved, turned or hung (seven flat webs became upright ones).
+- **Where it lives:** `docs/areas/woods/districts/placement.js`, the last step of a room in `bake-woods.js` ("6b"). It works in the ROOM's own metres (what F3 prints), after the One World move and the room
+  design, so the districts' dice are untouched. A row = `[key, x, z, X, Z, face?, { lift, drop }?]`; it throws when a piece is not where the row says, stands in trees or water, or the count changes.
+- **THE LOW `y` TRAP (every plot-built room can have it):** a prop's `y` from 1 up is metres over the ROOM's floor, not over the ground under it. A web, doll, moth, crow or icicle written with `y: 1.9` on a plot at
+  8.75 m lay on the ground. A height meant "over the ground here" is `liftY`. The pass turns every low `y` of a hanging piece that ended under the ground into `liftY`; webs and dolls went onto trunks.
+- **The lantern posts (Ritual Ground):** set for one-square paths, 11 stood inside the three-square trails. They stand 0.4 m past the edge now, lamp over the trail. The drawn flame hung 0.4 m beside the lamp: on the
+  file the lamp is at model -X, so at face f it hangs toward (cos f, sin f). A `canvas_tent`'s mouth points the same way.
+- **Loose logs, stumps and standing stones (Redwood Trail):** the scatter threw 23 of them into the trails. Its rows stay in the list (the other rows' dice read their place in it) with an `off` box over the whole room; the same
+  number is laid in groups along the wood's edge, at least 7 m apart. `terrain.keepClear` now covers the trail squares of the Redwood Trail and the Ritual Ground too.
+- **By place:** the Snowline (the yeti's larder in one heap under the west wall, the climbers' gear in the lee of the east rock), the Shelf (a burial ground: a row of stones with their mounds, a row of crosses), the Old Trees, the
+  Meadow (one ring round the fire), the Creek (the boat on the bank, the bench to the water, two totems at the stepping stones), the Stage (the masked chairs in one row), the trail stops (three rests and three
+  camps were one drawing each; every stop differs now), the Campfire (the grill stood inside the van), the Fence Line (sacks hung in the air), the Sewer Mouth (the television faces the sofa).
+- **ON THE BARK:** the drawn trunks were measured in the browser (a `dump` view that cuts the meshes at 1.3 / 2 / 2.6 m). The tree at (-8.75, -12.25) says `r: 1.4` and is drawn 7 m through (`fl_giant_redwood`, its middle about
+  (-9.4, -12.8)): dolls and a ward totem stood inside it. A tree with no `face` is turned by dice, another way on every load, so a tree that carries something gets a fixed `face` (`turned` in the file).
+- **`hw_web*` LIES FLAT** (a disc for a floor). A web on a trunk or a frame is a `psx_cobweb_*`, which stands upright; seven hung ones were swapped.
+- **In front of a tent:** the flora composer had grown a 4 m toadstool before a tent's mouth. `keepClear` now has the three squares before every `canvas_tent` too.
+- **Checked (cloud, WebGL2, 15 same views, before / after):** draws 12,673 / 12,433 in all, no view more than 54 up; find-softlocks 0; find-collision: no moved piece named beyond its own block.
+
 ## CAME A LOT, THE FOUR WOODS, THE PLACEMENT POLISH (2026-12-25, brief section 7 item 26)
 mondo 12-25: "even it could use some polish with the specific placement of stuff". The Pines, the Fairy Forest, the Garden and the Forest walked both ways
 (about 180 pictures before), what stood wrong moved or turned; nothing taken out, no new model, no building moved.
@@ -17147,3 +17177,24 @@ mondo 12-25: "even it could use some polish with the specific placement of stuff
   every one: the garden was FOUR pieces joined only through solid leaves (walked through without a bump). Now `GAPS` names the six squares that are real gaps: (36,23) at the end of the rose arches'
   walk = the way from the Lawn and the Kingdom's gate to the Court; (24,12) and (8..11,12) on the north walk. The drawn hedge is cut there, what stood on it moved one square along, the other 39
   squares are hedge again. The tool stops if a gap stands on no hedge or any square is cut off. A new way through a hedge = a row in `GAPS`.
+
+## THE COAST + THE HILLS, THE PLACEMENT PASS (2026-12-25, area 23 of the area rebuild brief; mondo: "even it could use some polish with the specific placement of stuff")
+`docs/disaster-city/coast-hills-polish.js`, called by `florida.js` as its last line, so it works on the FINISHED room in the room's own metres
+(Bayside, the Shore, the Harbour, the Hollywood Hills) and before the sidewalk pass. `DC_NO_COASTPOLISH=1` = without it. It MOVES things (table
+`MOVES`: key, where it stands, where it goes); a row whose thing is gone is named under `missing` in the bake's log and skipped: fix or drop that row.
+Walked first at eye level (150 pictures), then an overlap check over every prop of the four districts: 97 pairs inside one another before, 55 after
+(what is left is brush growing together and things that belong on one another).
+- **Bayside.** The mall's outside (11-20) had squeezed the west plaza's police cordon from 31 m to 8 m: two lines of barricades and sandbags in one
+  another, two police cars in the bandstand, a palm in the ambulance. Two clean lines now, one car by the ambulance, one at the plaza's road side.
+  The Juice Bar's till, rack, drinks machine and counter walls had stayed outdoors when the bar moved 21 m north. The furniture of a house that is gone
+  (`in104`) stood in the open north of the mall: it furnishes `in103` next door; its loose rug + ceiling lamps are out. The promenade: a cone beside
+  every lamp, pots alone in the walk and drinks machines with their backs to nothing are now cones behind the four police cars, pots at the benches'
+  ends, two machines side by side at the bin. Lobster traps off the hydrants, by the pier and its bait shop.
+- **The Shore.** Five boardwalk beds had lost their palm and kerb (the short `palm_tree`, hard against the buildings); a sunbathing set lay inside the
+  lifeguard's tower; nine loungers lay metres off their umbrella (THE SHADE rule at the end of `lay`).
+- **The Harbour.** Seven lamps stood ON the wharf's rail and the quay's parapet, a metre up, their light left halfway down the post: a prop on a rail's
+  line is stood on top of the rail (the walker's own floor), so keep a prop 0.6 m in from any `rail` row. The boat to the Bermuda Triangle had its
+  mooring lying ACROSS the breakwater (a `way: 'boat'` door runs its 7.6 m of planks out behind it, away from `face`): the door stands at the
+  breakwater's sea end now (data.js link `beach_triangle`). The quay's anchor, fish boxes and sacks are out of the walking line.
+- **The Hills.** The quarry's truck out of its container, a boulder off the trail, plants of one kind that grew into one another 1 m apart.
+- Not touched: the mall's desk phones and keyboards that stand walled up in its solid outside (for the city insides thread).
