@@ -32,13 +32,13 @@ exports.build = ctx => {
 
     /* ── THE POLE: 46 m, red and white, a gold ball; its foot fills 3 x 3 squares, its plaza of ice is walked ── */
     K.solid(18, 5, 3, 3, 44, U);
-    K.look('pole', mx(19), U, mz(6), a => { a.cyl(0, 0.02, 0, 12.2, 0.05, 'calm_glacier', 0xbfe2ff, { seg: 40, glow: 0.35 }); a.cyl(0, 0.05, 0, 8.6, 0.05, 'ice_1', WHT, { seg: 36, glow: 0.4 }); a.cyl(0, 0, 0, 5, 0.9, MB, WHT, wh({ seg: 28 })); a.cyl(0, 0.9, 0, 3.9, 0.8, PL, RED, { seg: 28, glow: 0.35 }); a.cyl(0, 1.7, 0, 2.9, 0.8, MB, WHT, wh({ seg: 28 }));
+    K.look('pole', mx(19), U, mz(6), a => { a.cyl(0, 0.02, 0, 12.2, 0.05, 'calm_ice', 0xa8e0ff, { seg: 40, glow: 0.55 }); a.cyl(0, 0.05, 0, 8.6, 0.05, 'ice_1', WHT, { seg: 36, glow: 0.4 }); a.cyl(0, 0, 0, 5, 0.9, MB, WHT, wh({ seg: 28 })); a.cyl(0, 0.9, 0, 3.9, 0.8, PL, RED, { seg: 28, glow: 0.35 }); a.cyl(0, 1.7, 0, 2.9, 0.8, MB, WHT, wh({ seg: 28 }));
         for (let i = 0; i < 15; i++) a.cyl(0, 2.5 + i * 2.8, 0, 1.65, 2.8, PL, i % 2 ? CRM : RED, { seg: 20, glow: 0.42, cap: false }); a.cyl(0, 44.5, 0, 2.4, 0.7, GD, null, gd({ seg: 20 })); a.cyl(0, 45.2, 0, 1.6, 2.95, GD, null, gd({ r2: 3.2, seg: 24, glow: 0.7 })); a.dome(0, 48.1, 0, 3.2, 3.2, GD, null, gd({ seg: 24, glow: 0.7 })); });
     /* eight little striped posts round the plaza, one a square */
     [[16, 5], [16, 7], [22, 5], [22, 7], [18, 3], [20, 3], [18, 9], [20, 9]].forEach(([x, y], i) => { K.busy.add(x + ':' + y); K.look('post' + i, mx(x), U, mz(y), a => { for (let j = 0; j < 4; j++) a.cyl(0, j * 0.8, 0, 0.2, 0.8, PL, (i + j) % 2 ? CRM : RED, { seg: 8, glow: 0.4, cap: false }); a.dome(0, 3.2, 0, 0.42, 0.42, PL, 0xffd890, { glow: 1, seg: 10 }); }); });
 
     /* ── THE LAKE: a round sheet of clear blue ice over whole squares, darker where it is deep; snow swept to its rim ── */
-    K.look('lake', LX, 0.02, LZ, a => { a.cyl(0, 0, 0, LR + 1.2, 0.04, 'ice_1', 0xf4faff, { seg: 48, glow: 0.4 }); a.cyl(0, 0.02, 0, LR, 0.04, 'calm_ice', 0x7cc4f0, { seg: 48, glow: 0.38 }); a.cyl(0, 0.04, 0, LR * 0.66, 0.04, 'calm_ice', 0x4c98d8, { seg: 40, glow: 0.34 }); }, 0, { solid: false });
+    K.look('lake', LX, 0.02, LZ, a => { a.cyl(0, 0, 0, LR + 1.2, 0.04, 'ice_1', 0xf4faff, { seg: 48, glow: 0.4 }); a.cyl(0, 0.02, 0, LR, 0.04, 'calm_ice', 0x9adcff, { seg: 48, glow: 0.6 }); a.cyl(0, 0.04, 0, LR * 0.66, 0.04, 'calm_ice', 0x62b4f4, { seg: 40, glow: 0.55 }); }, 0, { solid: false });
     for (const [x, y, f] of [[3, 26, 40], [15, 26, 320], [16, 34, 230], [2, 33, 130]]) K.put('snow_heap', x, y, { face: f });
     K.put('park_bench', 13, 24, { face: 0 }); K.put('lantern_post', 11, 24, { face: 0 }); K.put('lantern_post', 7, 24, { face: 0 });
 
@@ -48,7 +48,7 @@ exports.build = ctx => {
     K.put('snow_sled', 9, 35, { face: 200 }, 0.4, 0.6);
 
     /* ── THE SLEIGH RUNWAY: seventeen squares of swept ice, lights every second square, the big sleigh and its eight at the south end ── */
-    K.look('runway', mx(38), 0.02, (gz(31) + gz(48)) / 2, a => { a.box(0, 0, 0, 5 * C, 0.04, 17 * C, 'calm_ice', 0xe6f4ff, { glow: 0.35, sides: false }); for (let i = 0; i < 7; i++) a.box(0, 0.03, -26 + i * 8.5, 0.5, 0.04, 4.2, PL, RED, { glow: 0.6, sides: false }); }, 0, { solid: false });
+    K.look('runway', mx(38), 0.02, (gz(31) + gz(48)) / 2, a => { a.box(0, 0, 0, 5 * C, 0.04, 17 * C, 'calm_ice', 0xc0e8ff, { glow: 0.5, sides: false }); for (let i = 0; i < 7; i++) a.box(0, 0.03, -26 + i * 8.5, 0.5, 0.04, 4.2, PL, RED, { glow: 0.6, sides: false }); }, 0, { solid: false });
     for (let y = 31; y < 48; y += 2) for (const x of [35, 41]) { const X = mx(x) + (x === 35 ? 1.2 : -1.2), Z = mz(y); K.look('rl' + x + y, X, K.h(X, Z), Z, a => { a.cyl(0, 0, 0, 0.3, 0.35, PL, 0xf0f0f0, { seg: 10, glow: 0.3 }); a.dome(0, 0.35, 0, 0.3, 0.3, PL, (y >> 1) % 2 ? 0xff4a3a : 0x58e070, { glow: 1.4, seg: 10 }); }); }
     { const X = mx(39); K.raw('sleigh', X, mz(45), { face: 0, span: 5.4 }); for (let i = 0; i < 4; i++) for (const e of [39, 40]) K.raw('reindeer', mx(e), mz(43 - i), { face: 180 }); K.busy.add('39:45'); }
     /* ── THE REINDEER PADDOCK: a rail fence on the square lines, its gate open to the west ── */

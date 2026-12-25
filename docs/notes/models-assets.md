@@ -3322,3 +3322,7 @@ stand: areas-complexes.md "THE D.U.M.B. REBUILT".
 Made through the Meshy API (concept picture, then image-to-3d), 144 credits in all. Files `Assets/world/props/meshy/deep/`, KTX2 copies in Assets/opt: `deep_statue` (25 m, the nameless king),
 `deep_whale_bones`, `deep_chimney` (the Trench's vent), `deep_reef_dome` + `deep_reef_shelf` (coral heads), `deep_station_pod`. Placed by `docs/areas/deep/open-floor.js`.
 The room prop `kelp` is the ocean pack's `SeaWeed.fbx`, nearly black: the tall kelp wears a row `tint: [6, 2.7, 2.2]` (a gain), the file is untouched.
+
+## OLYMPUS' TWO MODELS (2026-12-25, the Olympus + North Pole rebuild)
+Meshy API (concept picture, then image-to-3d), 78 credits: `olympus_colossus` (23 x 52 x 13 m, 14,000 triangles) and `olympus_throne` (3.4 x 6.2 x 3.35 m, 3,500). `Assets/world/props/meshy/olympus/`, KTX2 copies in Assets/opt.
+Raw models, concepts, script: project files `olympus-pole-rebuild/meshy/`.
