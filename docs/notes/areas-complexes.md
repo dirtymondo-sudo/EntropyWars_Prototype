@@ -17091,6 +17091,16 @@ plus two Meshy pieces, `mri_scanner` (`Assets/world/props/meshy/hospital/`) and 
   view: Hospital 1,254 -> 236 draws, Tower 2,042 -> 1,004. Not for a room with an open well (the Mall). Off: `window.EW_HQ_NO_FLOORS_APART`. Graphics memory before -> after: Tower 0.44 -> 0.65 GB, Hospital 0.36 -> 0.52, Mall 0.46 -> 0.69.
 - **Tools' checks:** tower 43/43 stops, hospital 27/27, mall 45/45 and all six doors; find-softlocks 0 traps in the three; find-doors 0 shut doors.
 
+## HOLLOW EARTH + STONEHENGE, THE PLACEMENT POLISH (2026-12-25)
+mondo 12-24: "even [Disaster City] could use some polish with the specific placement of stuff" (the strong areas, brief section 7, #29). Things moved, nothing rebuilt; every spot photographed before and after (24 + 38 views).
+- **THE POOLS IN THE SKY (Hollow Earth):** bake-ug.js wrote its sump `stream` rows with the water's true height but without `absY: true`, so the engine added the ground a second time: six of the seven pools hung 4 to 130 m over their beds.
+  Fixed in the tool; any `stream` / `pool` row whose `y` is a height from the room's floor needs `absY: true`.
+- **THE FLAT FOOT** (data.js `_hqTPlanFinish`): `gen.flatFoot = { kind: [radius, stand-in] }`: a tree on a wide foot (the giant flower's mound, the jungle tree's roots) grows only where the ground is level that far round it, else the stand-in grows. The dice do not move; a room without the row is unchanged.
+- **Hollow Earth** (`H-room.js`): `hug()` puts a trail's small things against the rock and lays logs along it; the crystals are solid groves in the corners, the ways in open; nests are `bug_egg_pile` (were straw bales); fossil pits hold ribs and skulls (no `femur`: half a million triangles each);
+  the skeleton's museum plinth is under the ground (`sunk: true`: `y` is then the true height, whatever ground is there; a plain `y` can only lift a prop); black sea rocks swapped for pale ones; the South Shaft's sign has no palm in front of it.
+- **Stonehenge** (`S.js` PASS 6): one chalk path with one unbroken ley strip from the Stone Path into the ring (the fallen stone on it lies beside it); Room 56's battle crystal left the spawn; signs and ropes beside the path; the Slaughter Stone is a real rock along the Avenue; the barrow's forecourt mirrored; the camp set round its fire.
+- Checks: soft locks 0 in both, collision audit clean, draw calls the same within 1 to 3 %, triangles 0 to 12 % fewer.
+- NOT DONE, waits mondo's OK: real lying sarsens and lintels (the fallen ones are plain blocks), a flat altar stone, a dinosaur nest of its own.
 ## HYPERBOLEA, THE REBUILD (2026-12-25, thread "Rebuild Hyperbolea's visuals"; mondo picked "Build it all" on the plan; area brief item 17)
 **What changed.** The rounded pebble banks are real cliffs: red sandstone layers on the steppe and round the city, pale ones round the giant, black basalt columns on the Skull Crag, mossy banks in the jungle. The Overlook's stone kerb is a bone
 fence you see through, so the city, the skull, the tower and the volcano are seen from it. Red desert round the room on the world map, not green forest. Sandstone city walls, round gate towers with bronze domes. New: two broken bronze
