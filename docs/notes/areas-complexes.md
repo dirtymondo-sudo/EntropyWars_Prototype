@@ -16996,3 +16996,17 @@ The Cavern's box walls are gone: the rock, floors, cliffs and roof are ONE drawn
 - **The Sea Floor:** the Station on legs, 20 m kelp with walkable lanes, the Spire, coral heads on the reef.
 - **THE SEA FROM BELOW** (`_hqSeaRoof`, three-renderer.js; `sea.field: true` on a drowned room): two sliding copies of the water picture overhead that follow the camera by whole tiles and fade out at 90 to 170 m. No light beams (mondo). `sky.light` = a room's own hemisphere light; `rig` = its sun, in a fight too.
 - **Checked:** soft locks 0, collision ~98 % agreement, a fight on the Long Road and back, every way of both rooms, WebGPU pictures. Graphics memory (cloud, WebGPU): Atlantis 0.22 -> 0.31 GB, Sea Floor 0.22 -> 0.26 GB. Frame rate not measured on mondo's PC.
+
+## THE WOODS, THE PLACEMENT PASS — what stands where (2026-12-25, mondo: "even it could use some polish with the specific placement of stuff"; section 7 of the area rebuild brief)
+Three rooms: the Clearing + Dead Man's Cave, the Redwood Trail, the Ritual Ground. Nothing added, nothing removed: pieces are moved, turned or hung.
+- **Where it lives:** `docs/areas/woods/districts/placement.js`, the last step of a room in `bake-woods.js` ("6b"). It works in the ROOM's own metres (what F3 prints), after the One World move and the room
+  design, so the districts' dice are untouched. A row = `[key, x, z, X, Z, face?, { lift, drop }?]`; it throws when a piece is not where the row says, stands in trees or water, or the count changes.
+- **THE LOW `y` TRAP (every plot-built room can have it):** a prop's `y` from 1 up is metres over the ROOM's floor, not over the ground under it. A web, doll, moth, crow or icicle written with `y: 1.9` on a plot at
+  8.75 m lay on the ground. A height meant "over the ground here" is `liftY`. The pass turns every low `y` of a hanging piece that ended under the ground into `liftY`; webs and dolls went onto trunks.
+- **The lantern posts (Ritual Ground):** set for one-square paths, 11 stood inside the three-square trails. They stand 0.4 m past the edge now, lamp over the trail. The drawn flame hung 0.4 m beside the lamp: on the
+  file the lamp is at model -X, so at face f it hangs toward (cos f, sin f). A `canvas_tent`'s mouth points the same way.
+- **Loose logs, stumps and standing stones (Redwood Trail):** the scatter threw 23 of them into the trails. Its rows stay in the list (the other rows' dice read their place in it) with an `off` box over the whole room; the same
+  number is laid in groups along the wood's edge, at least 7 m apart. `terrain.keepClear` now covers the trail squares of the Redwood Trail and the Ritual Ground too.
+- **By place:** the Snowline (the yeti's larder in one heap under the west wall, the climbers' gear in the lee of the east rock), the Shelf (a burial ground: a row of stones with their mounds, a row of crosses), the Old Trees, the
+  Meadow (one ring round the fire), the Creek (the boat on the bank, the bench to the water, two totems at the stepping stones), the Stage (the masked chairs in one row), the trail stops (three rests and three
+  camps were one drawing each; every stop differs now), the Campfire (the grill stood inside the van), the Fence Line (sacks hung in the air), the Sewer Mouth (the television faces the sofa).
