@@ -16855,6 +16855,16 @@ The whole Ley Line of the approved height plan stands now (the pilot's west half
 - Checked 12-24: every named place reached from the door (23 spots), find-softlocks.js 0 traps and 0 crevices, 3 doors clear, find-doors.js 0 closed, fights with the move squares showing in the ring, at the watch tower, on the Flat and under the West Mouth's gate;
   cloud WebGPU 47.9 FPS (46.0 before), pictures 149 -> 194 MB. NOT checked: his PC, an online guest's view.
 
+## BOHEMIAN GROVE, THE PVP MAP (2026-12-25, a STANDARD map of the PvP remake; mondo picked "Yes, build it" on the mock-up)
+- Room `pvp_bohemian_grove` (49 x 49 squares, `terrain.oddField`), map id `prebuilt_bohemian_grove_13x13_delta`; it takes the site's old 9 x 9 / 11 x 11 out of 5v5. The 12 (Clash, Gauntlet) is untouched.
+- `docs/areas/pvp/bohemian_grove.js`, written by `node bake-pvp-map.js docs/areas/pvp/bohemian_grove.js`; laid whole (`whole()`), like Tenochtitlan. At every bake it copies the places of the reworked Ritual Ground
+  (`site_prebuilt_fairy_forest_ow_ritual`) out of data.js: the Owl's shrine, the Stage, the Stones, the Tents, the Barrow, the Dead Tree, the Camp House. A change there arrives here with the next bake.
+- **THE BOARD** is the letter plan at the file's top: the ritual ring in the middle, two great fires, two rocky mounds (levels 1 and 2), sarsens, hooded statues, stumps, fallen redwoods. 18 steps to the enemy, 7 to the
+  middle. Change a letter AND its half turn. **ROUND IT**: the Owl on a round islet in the north-west lake, straight behind the middle; tents west, Stones north, house east, Barrow south, the Stage's pond south-east.
+- **What bit.** Mounds drawn as drums of stone or turf look like cakes: they are round `plateau` rows with a sloped edge, real ground (a `slope.cells` height sheet switches `plateau` rows off). A pool 0.35 m deep at
+  most, or its bed drops a level and the whole board reads as level 1. A prop's cover footprint goes with `foot: 0`; `noBlock` alone leaves it. Trees keep out of the lake by round `space` rows.
+  In a cloud picture probe the canvas is as tall as its host `.map-center`: size THAT to 1600 x 900 too, or the picture comes out stretched. Plan + pictures: `/mnt/project-files/pvp-bohemian-grove/`.
+
 ## THE NORTH POLE, THE PVP MAP (2026-12-25, mondo picked "Yes, put it live" on the mock-up)
 - Room `pvp_north_pole` (58 x 58 squares), map id `prebuilt_northpole_13x13_delta`; it takes the site's old 9 x 9 / 11 x 11 out of 5v5. Written by `node bake-pvp-map.js docs/areas/pvp/north_pole.js`, laid
   whole (`whole`), not cut: the story square is 9 squares wide between its houses, too tight for corner starts.
