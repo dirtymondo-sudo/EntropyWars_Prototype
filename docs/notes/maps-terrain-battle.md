@@ -2480,6 +2480,19 @@ site `prebuilt_derelict`: it replaces that site's 9 x 9 and 11 x 11 boards in 5v
 - What closes a square: a `wall` row with `ghost: true` taller than the tier rule. A drawn curve needs the ground under it to stay behind it: the balconies' level runs on
   under the rim, a console's square is LOW ground inside its wall (the round pool cuts its corner), `res` 0.4375.
 
+## THE CIRCUS'S PVP MAP (2026-12-25, STANDARD 13 x 13, corners)
+
+THE BIG TOP, a new card (no old site behind it): `docs/areas/pvp/circus.js` (`node bake-pvp-map.js docs/areas/pvp/circus.js`), room `pvp_circus`, map `custom_pvp_circus`. A finished
+`room` (the Spaceship's way). The story tent is 35 m across and the board 45.5 m, so the tent is drawn again 71 m across from the same striped cloth, king poles and Meshy circus props;
+everything is measured from the show ring's middle.
+- THE BOARD: the round show ring (one level up) is the middle; an empty corner is a seating stand in two curved steps (levels 1 and 2); four elephant tubs stand one level up. Solid: two king
+  poles, two cage wagons, two stacks of crates, two cannons. 18 steps to the enemy, 7 to the middle. Team 1 comes in by the public's way in, team 2 through the performers' curtain.
+- SEEN THROUGH FROM OUTSIDE: canvas wall, cone, valance and bulbs are one-sided (`sweep` / `quad` facing in), so the fight's camera looks through the near side. A pole or a box up there is not:
+  it hangs in front of the board, so there are none.
+- THE CROWD: ribbons of the game's own units on the benches, the Colosseum's six sheets (data.js DOOR_HQ.textures `crowd_*`): the front ribbon seen from the ring, the flipped back one from behind.
+- A DRAWN TOP OVER A PLATEAU needs 0.05 m of air: at 0.005 the ground's own sheet came through from close by (from far off it looked right).
+- LIGHT: night outside; `openLight` 2.9 + ambient 1.4, set in Firefox WebGPU with fog of war off. The dark pack crates and the cannons wear a `tint` list over 1.
+
 ## THE D.U.M.B.'S PVP MAP (2026-12-25, SMALL 11 x 11, corners)
 
 The war room, drawn round the round table and not along the board's square. `docs/areas/pvp/dumb.js` (`node bake-pvp-map.js docs/areas/pvp/dumb.js`),
