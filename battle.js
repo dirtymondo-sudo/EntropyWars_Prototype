@@ -35670,7 +35670,8 @@
            than the two-shot he picked the spell from. His own zoom is remembered (_aimWide) and comes back when the aim ends: the
            cast's return, a cancel, the next spell. A wheel zoom (any other move) forgets it, his hand's zoom then stands. Viewer-local
            camera, nothing relayed. Kill switch: window.EW_NO_CAST_IN_VIEW. */
-        const CAST_VIEW_HEAD_PX = 90;   // room over a head for its portrait card / plate once the view stands back
+        const CAST_VIEW_HEAD_PX = 90;   // room over a head for its portrait card / plate once the view stands back,
+        const _castHeadPx = () => Math.min(CAST_VIEW_HEAD_PX, Math.round((window.innerHeight || 1080) * 0.07));   // less on a short screen (90 px of a 650 px one stood the view 2x too far out)
         let _aimWide = null;   // { home: the player's own zoom, z: the widened one }
         function _aimWideHome() {
             if (!_aimWide) return 0;
@@ -35681,10 +35682,10 @@
             if (window.EW_NO_CAST_IN_VIEW || !opts || !opts.cast || !opts.cast.length) return null;
             const top = opts.shotZoom > 0 ? Math.min(keepZ, opts.shotZoom) : keepZ;
             if (top >= keepZ) {
-                const at = _tilePickFrame(unit, opts.cast, null, { minHalf: 0, at: focus, headPx: CAST_VIEW_HEAD_PX });
+                const at = _tilePickFrame(unit, opts.cast, null, { minHalf: 0, at: focus, headPx: _castHeadPx() });
                 if (!at || at.zoom >= keepZ) return null;   // the kept view already shows the whole cast
             }
-            const fr = _tilePickFrame(unit, opts.cast, null, { minHalf: opts.minHalf, maxZoom: top, headPx: CAST_VIEW_HEAD_PX });
+            const fr = _tilePickFrame(unit, opts.cast, null, { minHalf: opts.minHalf, maxZoom: top, headPx: _castHeadPx() });
             if (fr) fr.home = keepZ;
             return fr;
         }
