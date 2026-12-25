@@ -16,9 +16,9 @@ const move = [
     ['caterpillar', -71.75, -355.25, -76.4, -356.6, null, { span: 0.3 }],   // it was two metres long
     ['hw_straw', -67, -337.4, -69.1, -337.4],                         // off the middle of County Lane
     /* ── THE SCARECROW'S RISE: the scarecrow stands on top (the approved plan's landmark), the verge's bench and fence are the lookout ── */
-    ['hw_scarecrow', -40.25, -313.25, -40.25, -327.25, 0],
-    ['crow', -40.25, -313.25, -40.25, -327.25, null, { y: 5.25 + 2.2 }],
-    ['hw_pumpkin', -40.06, -313.33, -38.9, -326.2], ['hw_pumpkin_4', -36.21, -314.16, -41.5, -325.9], ['hw_pumpkin_2', -45.85, -316.64, -47.6, -313.4], ['hw_straw', -37.1, -313.6, -36.1, -308.9],
+    ['hw_scarecrow', -40.25, -313.25, -40.25, -316.4, 0],
+    ['crow', -40.25, -313.25, -40.25, -316.4, null, { y: 5.25 + 2.2 }],
+    ['hw_pumpkin', -40.06, -313.33, -38.5, -316.0], ['hw_pumpkin_4', -36.21, -314.16, -42.2, -315.9], ['hw_pumpkin_2', -45.85, -316.64, -47.6, -313.4], ['hw_straw', -37.1, -313.6, -36.1, -308.9],
     ['city_bench', -57.75, -323.75, -43.9, -329.6, 0],
     ['hw_fence', -43.75, -330.75, -44.6, -331.9, 0], ['hw_fence', -57.75, -327.25, -42.95, -331.9, 0], ['hw_fence', -57.75, -327.25, -41.3, -331.9, 0],
     ['lantern_post', -54.25, -322, -54.25, -324.9],                   // it stood in the middle of the Farm Track
@@ -34,7 +34,7 @@ const move = [
     /* ── THE ROWS: the bench looks at the lane; the tractor ploughs the south strip, the plough behind it ── */
     ['city_bench', -68.25, -201.25, -69.0, -201.25, 90], ['hw_pumpkin', -68.6, -200.55, -69.3, -199.6], ['hw_candles', -67.9, -193.9, -67.2, -192.8],
     ['hw_straw_2', -46.9, -190.7, -46.2, -192.0, 90], ['hw_straw', -47, -190.75, -47.7, -190.0, 10], ['hw_pumpkin_2', -46.9, -191.1, -48.4, -191.5],
-    ['tractor', -89.2, -194.25, -88.6, -190.75, 0], ['plough', -96.25, -197.4, -92.4, -190.75, 0], ['crow', -90.1, -190.7, -95.2, -191.3], ['hw_pumpkin', -89.8, -189.5, -83.6, -190.2],
+    ['tractor', -89.2, -194.25, -88.6, -190.75, 0], ['plough', -96.25, -197.4, -92.4, -190.75, 0], ['crow', -90.1, -190.7, -95.2, -191.3], ['hw_pumpkin', -89.8, -189.5, -83.2, -187.4],
     ['hw_straw_2', -81.9, -200.9, -84.0, -199.9],
     /* ── THE SILO YARD ── */
     ['outhouse', -29.75, -197.75, -26.9, -187.2, 270],               // it stood inside the silo
@@ -70,7 +70,7 @@ const rails = [
 const looks = [['est:rows26_9:look', 0, 3.5], ['est:rows30_9:look', -7, 3.5]];   // the scarecrow's cut rows lay on the Farm Track: on their own strip south of it
 const add = [
     /* what the bake had dropped for want of room */
-    ['decor_sheep', 32.6, 354.6, 40], ['decor_sheep', 35.6, 355.0, 210], ['kennel', 20.2, 189.0, 180], ['hw_straw', -15.75, 325.5, 0],
+    ['decor_sheep', 32.6, 354.6, 40], ['decor_sheep', 35.6, 355.0, 210], ['kennel', 20.2, 189.0, 90], ['hw_straw', -15.75, 325.5, 0],
     /* THE RIDGE: the fence line along its west edge, two panels down; the bench under the lone tree looks at the Windmill (the approved plan's lookout) */
     ['hw_fence', -48.4, 264.0, 90], ['hw_fence', -48.4, 265.7, 90], ['hw_fence', -48.4, 267.4, 90], ['hw_fence', -48.4, 269.1, 90], ['hw_fence', -48.4, 272.5, 90], ['hw_fence', -48.4, 274.2, 90], ['hw_fence', -48.4, 275.9, 90], ['hw_fence', -48.4, 279.3, 90], ['hw_fence', -48.4, 281.0, 90],
     ['park_bench', -34.6, 272.2, 90], ['psxg_rock_1', -45.3, 281.2, 20], ['psxg_rock_3', -44.0, 282.0, 110], ['crow', -48.4, 270.6, 100], ['cattle_skull', -46.6, 277.6, 60],
