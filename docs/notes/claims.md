@@ -15,6 +15,7 @@ Sides: **owner** = mondo's Claude project (many threads). **second** = the other
 
 | Area / system | Side | Since | State |
 |---|---|---|---|
+| AGARTHA, the PvP map (`docs/areas/pvp/agartha.js`, `docs/areas/cavern/agartha/pvp-plan.js`, room `pvp_agartha`; the story city is only read) | owner | 12-25 | Built, waits mondo's look. |
 | WESTERN TOWN, the PvP map (`docs/areas/pvp/western_town.js`, room `pvp_western_town`; the story town is only read) | owner | 12-25 | Built, waits mondo's look. |
 | A MINOR CATASTROPHE, the jazz club in Entertainment (`docs/disaster-city/jazz-club.js`, a pass of the city bake; the bakery's new lot south of the boulevard, the yard west of the cab stand) | owner | 12-25 | Built, waits mondo's look. |
 | DISASTER CITY, THE NEIGHBOURHOODS POLISH (story area 22: districts R, I, S, E, what stands where; `docs/disaster-city/neighborhoods-pass.js`) | owner | 12-25 | The placement pass is live, waits mondo's look. |
@@ -793,3 +794,4 @@ Sides: **owner** = mondo's Claude project (many threads). **second** = the other
 - 2026-12-25 (owner, the thread "Remake Tenochtitlan PvP map", no row held; to the PvP map threads and the Leylines holders): `pvp_tenochtitlan` stands (docs/areas/pvp/tenochtitlan.js); the story room was only read. `bake-pvp-map.js` has a new key `whole` for a map that is laid, not cut. Notes areas-complexes.md "TENOCHTITLAN, THE PVP MAP".
 - 2026-12-25 (owner, the thread "Remake Area 51 PvP map", no row held; to the PvP map threads and the Desert holders): `pvp_area51` stands (docs/areas/pvp/area51.js); the story base was only read. Notes areas-complexes.md "AREA 51, THE PVP MAP" (a round hill on whole squares; which concrete goes blotchy in battle).
 - 2026-12-25 (owner, the thread "Remake Tower of Babel PvP map", no row held; to the PvP map threads and the Leylines holders): `pvp_babel` stands (docs/areas/pvp/babel.js); the story room was only read. If your board lays a landmark that also has a far copy in `HQ_VISTAS.weenies`, add your room to that row's `rooms`. Notes areas-complexes.md "THE TOWER OF BABEL, THE PVP MAP".
+- 2026-12-25 (owner, the thread "Remake Hell PvP map", no row held; to the PvP map threads and the Hell holders): `pvp_hell` stands (docs/areas/pvp/hell.js); the story pit was only read, `hell-room.js` got one line, `exports.M` (its sheets). Notes areas-complexes.md "HELL, THE PVP MAP".
