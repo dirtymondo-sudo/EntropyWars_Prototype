@@ -93134,7 +93134,8 @@ const ThreeRenderer = (function () {
            stands on it (_hqTerrainGround reads _hq.outer). Built in the field's own material. */
         if (room.terrain && Array.isArray(room.terrain.moored)) room.terrain.moored.forEach(function (ms) { try { _hqBuildMoored(room, info, G, TM, rng, ms); } catch (e) { console.warn('[HQ] the moored ship failed', e); } });   // THE MOORED SHIP (2026-11-15): another room's ship drawn at its berth (the Dutchman at the Beach's Long Pier)
         var floatG = _hqFieldFloats(roomId, room);   // THE EDITOR (E3): a FLOATING ground (terrain.float, or a zone part with float) — no outer ground, a rock underside
-        if (floatG && floatG.hull && floatG.hull.kind === 'galleon') { try { _hqBuildGalleon(room, info, G, TM, rng, floatG.hull); } catch (e) { console.warn('[HQ] the galleon failed', e); } }   // THE GALLEON (2026-10-20): a sailing ship round the plate (the Flying Dutchman)
+        if (floatG && floatG.bare) { /* nothing hung under it: the room draws its own hull (THE SPACESHIP'S PVP MAP, 2026-12-25) */ }
+        else if (floatG && floatG.hull && floatG.hull.kind === 'galleon') { try { _hqBuildGalleon(room, info, G, TM, rng, floatG.hull); } catch (e) { console.warn('[HQ] the galleon failed', e); } }   // THE GALLEON (2026-10-20): a sailing ship round the plate (the Flying Dutchman)
         else if (floatG && floatG.hull && floatG.hull.kind === 'starship') { try { _hqBuildStarship(room, info, G, TM, rng, floatG.hull); } catch (e) { console.warn('[HQ] the starship failed', e); } }   // THE STARSHIP (2026-10-28): the ship under its own outline (the Spaceship's deck)
         else if (floatG && floatG.hull) { try { _hqBuildHull(room, info, G, TM, rng, floatG.hull); } catch (e) { console.warn('[HQ] the hull failed', e); } }   // THE HULL (2026-10-05): a starship under the plate
         else if (floatG && floatG.roof) { try { _hqBuildRooftop(room, info, G, TM, rng, floatG.roof); } catch (e) { console.warn('[HQ] the roof failed', e); } }   // THE ROOF OVER THE CITY (2026-10-05): the Vatican and the city under the terrace
@@ -99782,14 +99783,14 @@ const ThreeRenderer = (function () {
            course is laid in for (data.js hqShipApplyCourse writes the collar door's `_course`): the Moon, Mars, Saturn, the ice (the Earth), the
            Singularity; with no course the Sun, as the old viewport had it. Self-lit, no fog, nothing moves but a world's slow turn. The world is
            rebuilt only when the course changes. The prop stands at the window, -z = out. */
-        ship_space: function (U) {
-            var g = new THREE.Group(), R = 62, i;
-            var shell = new THREE.Mesh(new THREE.SphereGeometry(R * U, 32, 16, 0, Math.PI), new THREE.MeshBasicMaterial({ color: 0x010208, side: THREE.DoubleSide, fog: false })); shell.rotation.y = Math.PI; g.add(shell);   // (its phi 0..180 half is +z: turned to look out over the bow)
+        ship_space: function (U, p) {   // (`open`: the black, the stars and the sun all round, no half ball: a ship seen from every side, THE SPACESHIP'S PVP MAP)
+            var g = new THREE.Group(), R = 62, i, open = !!(p && p.open);
+            var shell = new THREE.Mesh(new THREE.SphereGeometry(R * U, 32, 16, 0, Math.PI), new THREE.MeshBasicMaterial({ color: 0x010208, side: THREE.DoubleSide, fog: false })); shell.rotation.y = Math.PI; if (!open) g.add(shell);   // (its phi 0..180 half is +z: turned to look out over the bow)
             var rng = _mulberry32(0x57a2), pos = [], col = [], pal = [[1, 1, 1], [0.78, 0.86, 1], [1, 0.9, 0.74]];
             for (i = 0; i < 1100; i++) { var a = Math.PI * rng(), y = rng() * 0.96, c = Math.sqrt(1 - y * y), k = 0.35 + 0.65 * Math.pow(rng(), 2), p = pal[i % 3];
                 pos.push(Math.cos(a) * c * (R - 1) * U, y * (R - 1) * U, -Math.sin(a) * c * (R - 1) * U); col.push(p[0] * k, p[1] * k, p[2] * k); }
             var sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); sg.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-            g.add(new THREE.Points(sg, new THREE.PointsMaterial({ size: 0.24 * U, sizeAttenuation: true, vertexColors: true, fog: false })));
+            if (!open) g.add(new THREE.Points(sg, new THREE.PointsMaterial({ size: 0.24 * U, sizeAttenuation: true, vertexColors: true, fog: false })));
             /* the black all round the ship, with its own stars: only a fight sees it (the roof cut away, the lens outside the hull) */
             var far = new THREE.Mesh(new THREE.SphereGeometry(200 * U, 24, 16), new THREE.MeshBasicMaterial({ color: 0x010208, side: THREE.BackSide, fog: false })), fp = [], fc = [];
             for (i = 0; i < 900; i++) { var fa = 2 * Math.PI * rng(), fy = rng() * 2 - 1, fr = Math.sqrt(1 - fy * fy), fk = 0.3 + 0.7 * Math.pow(rng(), 2), fq = pal[i % 3];
@@ -99819,7 +99820,7 @@ const ThreeRenderer = (function () {
                 if (ball) ball.rotation.z = 0.3;
                 g.add(world);
             };
-            var course = function () { var d = (typeof hqShipDoor === 'function') ? hqShipDoor() : null; return (d && d._course) || ''; };
+            var course = function () { if (open) return ''; var d = (typeof hqShipDoor === 'function') ? hqShipDoor() : null; return (d && d._course) || ''; };
             show(shown = course());
             if (_hq) _hq.tickers.push(function (dt) { var c = course(); if (c !== shown) show(shown = c); if (ball) ball.rotation.y += Math.min(0.1, dt || 0) * 0.012; });
             return g;

@@ -2433,3 +2433,23 @@ What to know when making one:
 - Whole city rows (`gen.lamps`, streets, traffic, cropBeds) are not carried; the tool lists each.
 - Scattered plants stay off the board (`keepClear`): they are random, so never the same for both sides.
 - Last step: the map's picture, ui-menus-audio.md "THE RETAKE".
+
+## THE SPACESHIP'S PVP MAP (2026-12-25, the 11 x 11 corner pilot, mondo approved "Yes, build this one")
+
+mondo on the first drawing (a bridge that followed the board's own square): "i just hate how square and boxy it looks". So: never draw a PvP place
+along the board's outline. The approved one is `docs/areas/pvp/spaceship.js` (`node bake-pvp-map.js docs/areas/pvp/spaceship.js`), room `pvp_spaceship`,
+site `prebuilt_derelict`: it replaces that site's 9 x 9 and 11 x 11 boards in 5v5. The Cruiser deck stays in the story and keeps the other modes.
+- THE SHIP lies corner to corner: the axis (`W3(s, t)`, s to the bow, t to starboard, in squares) is the board's diagonal, the glass bow behind team 2,
+  the engines behind team 1. In the default camera (yaw 45) it fills the wide screen lengthwise. The outline is one closed line (`OUT` / `N4`); the inner wall,
+  the rim, the hull, the lit windows, the glass and the dash are `sweep`s along it.
+- THE BOARD: a round well one level down (the middle), two balconies one level up, 14 round covers, three hull squares at each empty corner. Same turned half round,
+  14 steps to the enemy, 5 to the middle, 101 squares to walk.
+- `spec.room` in bake-pvp-map.js: a map file may hand over a finished room (`room`) in place of a cut; the tool only judges and writes it. A string
+  `'@@NAME@@'` in it is written as the data.js constant NAME.
+- `terrain.float: { bare: true }` = a floating room with nothing hung under it (it draws its own hull).
+- LOOK AT A WHITE ROOM IN FIREFOX WEBGPU: the seven `ship_lamp`s at their own 1.3 were fine in cloud WebGL and burnt every white panel, floor line and spawn
+  zone out in WebGPU; they stand at 0.16 here. The cloud Chromium WebGPU probe draws every fight black (the Moon too): use `EW_PROBE_GL=firefox`.
+- `ship_space` with `open: true` = the black, the stars and the sun with no half ball, for a ship seen from every side; always the sun, never the story's course.
+- What closes a square: a `wall` row with `ghost: true` taller than the tier rule. A drawn curve needs the ground under it to stay behind it: the balconies' level runs on
+  under the rim, a console's square is LOW ground inside its wall (the round pool cuts its corner), `res` 0.4375.
+
