@@ -16891,6 +16891,17 @@ The whole Ley Line of the approved height plan stands now (the pilot's west half
   `size`, `far` (how far off the black stands, m), `glow` (its light), `turn` (which side faces us). A prop with no `face` stands turned half round: `face: 180` or the world hangs behind you.
 - **What bit.** `room.space` builds the whole solar system in a small room: left out. The story Moon's cliff sheet `zl_hz_Stone_12__moon_3` on the sunlit slopes is what makes the terraces read. `far` past
   about 330 m is cut by the camera. Plan, pictures: `/mnt/project-files/pvp-moon/`.
+## THE SINGULARITY, THE PVP MAP (2026-12-25, a STANDARD map of the PvP remake; mondo picked "Yes, build it like this" on the mock-up)
+- Room `pvp_singularity` (47 x 47 squares), map id `prebuilt_singularity_13x13_delta`; it takes the site's old 9 x 9 / 11 x 11 out of 5v5. Story fights keep the whole planet. File `docs/areas/pvp/singularity.js`, laid whole
+  (`node bake-pvp-map.js docs/areas/pvp/singularity.js`).
+- **THE BOARD**: a torn piece of the Accretion Rim. The outline is the quarter `EDGE` in (s, t) = (to team 2's corner, to the hole), mirrored into `RIM`; its two bites are the free corners, open drops nobody stands in
+  (`terrain.void`, 26 squares). The ridges are the two arms of one spiral in `HEIGHT` (+1), so the board is the same turned half round; `SOLID` = half the rocks (`#`) and crystals (`C`), the twins lay themselves. 18 steps to the
+  enemy, 7 to the middle. An edge point that runs through a square's middle makes that square ground on one side and void on the other: the bake says NOT FAIR; move the point.
+- **ROUND IT**: the camp and its dish behind team 1, the wreck of one ship behind team 2, topaz + citrine crystals along the edge, rocks winding down into the hole. Sheets: moon_3 dust, obsidian ridges, crystal edge (districts D + A).
+- **THE HOLE** = `ship_space` with `world: 'THE SINGULARITY'` + `at`: since this map it wears the story's burning disc and bent ring of light (three-renderer.js `_spHoleDiscPaint` / `_spHoleLensPaint`, shared with `_hqBuildSpace`);
+  `tilt` leans the disc. It hangs under the ground's north-west side, so the disc burns in both drops. The Spaceship's window keeps the small one.
+- **What bit.** `outer: false` on a void room closes the field with a grey slab at the void's floor: `outer: { none: true, m: 2 }, float: { bare: true }` (Heaven's). Ground that swells at the edge pokes over the drawn rim: the swell dies
+  1.6 m before it. Pale lanes painted on dark ground show the 0.9 m paint squares: keep neighbours close in value. Plan, pictures: `/mnt/project-files/pvp-singularity/`.
 ## HOLLOW EARTH, THE PVP MAP (2026-12-25, a STANDARD map of the PvP remake; mondo picked "Yes, build it like this" on the mock-up)
 - Room `pvp_hollow_earth` (57 x 57 squares, `oddField`), map id `prebuilt_hollow_earth_13x13_delta`, written by `node bake-pvp-map.js docs/areas/pvp/hollow_earth.js` (a `whole` map: laid by hand, not a cut).
 - **THE BOARD** is the letter plan at the file's top (`w` river, waded, `1` / `2` levels, `N` nest, `r` rock, `l` log, `b` skeleton): each team starts on a jungle terrace (+1) with a +2 shelf before it, the river
@@ -17714,3 +17725,16 @@ Replaces the Fairy Forest's 9 x 9 and 11 x 11 5v5 boards (`site: 'prebuilt_fairy
 - mondo 12-25 on the first pictures: "not a fan of the purple grass or whatever that is". So no `purple_grass` here: plain green grass. The story ring still has its purple patch (he was asked).
 - THE KNOLLS are `hill` rows: the fight reads the levels (+1 to +3) off the smooth ground, no steps drawn. THE PONDS: `y: 0, depth: 0.5`; deeper and the whole board reads a level up.
 - THE LIGHT: `shell.openLight` 1.7 (the zone's night mood drew the board near black). Nothing tall stands within four squares of the board; the wood is `gen` trees outside one wandering curve (`edge`).
+
+## THE BAYSIDE MALL, THE PVP MAP (2026-12-25, a NEW map; mondo picked "Yes, build it like this" on the plan + mock-up)
+File `docs/areas/pvp/bayside_mall.js`, built by `node bake-pvp-map.js docs/areas/pvp/bayside_mall.js` (maps-terrain-battle.md "THE PVP MAPS' OWN
+ROOMS"). Map `custom_pvp_bayside_mall`, room `pvp_bayside_mall`, 13 x 13, corner starts, 18 steps zone to zone, 7 to the middle. Drawn as its own
+`room` (nothing is cut from the story mall, whose room is only read). Pictures: project files `pvp-bayside-mall/`.
+- THE SHAPE: a wavy atrium (`WL`) with two storeys of shops; in each empty corner a balcony two levels up with a curved nose (`BP`), a grand stair
+  and two stepped escalators. Middle = the sun disc between two long round-ended fountains (shallow water); cover = kiosks, palm planters, two raffle cars.
+- THE SIGNS go through sign-looks `SIGNS.dress`: every shop its own typeface and board. `at:` picks another look for the same words.
+- LEARNT: `sweep` `from` / `to` must be whole numbers (a half drops the whole model); a sweep is one-sided (seen from the right of its path); a
+  terrain ramp over one level a square, or `escalator: true` in a stair, shuts the stair's squares; `keep: true` on a stream leaves no wet squares;
+  `urban:TileMarble1a` + `TileGeneric1a` are black and white checkerboards, use `marble_light` / `urban:TileSubway1a`.
+- CHECKED (cloud): the board tool FAIR, find-softlocks clean, four rounds computer against computer (both sides used the stairs), Firefox WebGPU
+  pictures from both sides. NOT checked: a two-browser online match on this map, the minimap, his PC's frame rate.
