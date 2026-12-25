@@ -17449,6 +17449,25 @@ fronts, props and sheets on the plan (`BOARD`), and `front()` reads each front f
 - A DECK you stand on = a `plateau` with `bld: { skin: false }` + its look as an `arch`, the planks 4 cm over it. Parts marked `roof` vanish in a fight: the flag is taken off.
 - THE LIGHT: the battle view drew the dark timber near black; `shell.openLight` 1.8, the two darkest sheets swapped for the pack's lighter boards, tints up (`LIFT`).
 
+## THE FLYING DUTCHMAN, THE PVP MAP (2026-12-25, mondo on the plan + mock-up: "Yes, build it like this")
+
+A LANE board, 13 x 13, a team at each end of the ship: room `pvp_dutchman`, map id `prebuilt_revenge_13x13_delta`, in place of the site's old 5v5 boards (9 and 11; the
+10 and 12 stay for the 4v4 modes). File `docs/areas/pvp/dutchman.js`, built by `node bake-pvp-map.js docs/areas/pvp/dutchman.js` (maps-terrain-battle.md "THE PVP MAPS' OWN
+ROOMS"). Laid whole (`whole`), not cut: the story's main deck is a straight 34 x 14 plate, which gives a boxy board.
+- THE SHIP runs along x, stern west (seat 1), bow east (seat 2): the voyage's own line, so the sea still streams past her. `BEAM0` = her half-beam along her length, in squares; the
+  hull, the bulwarks, the planking and the rail are all drawn off that one curve, so a new shape is one table.
+- THE BOARD: the waist at 0, the two castles and the gangways down each side at +1, a gun platform over the middle of each gangway at +2; the main hatch is the middle zone. Cover: two masts,
+  two stacks of lashed cargo, two boats, barrels and capstan, skylight and anchor, four guns. 12 steps to the enemy (the masts stand before the zones), 4 to the middle. The corners past her
+  curve are closed (`fieldOut`, 0.5 m, shots go over).
+- THE TIMBER is the rebuilt decks' below (`urban:WoodFlooring1a/1b`, cladding, beams); the hull, masts and rigging are the story ship's own builder.
+- THE BUILDER, three-renderer.js `_hqBuildGalleon`, takes `hull.plan` (all optional; the story ship has none and draws as before): `beam`, `sheer`, `x0/x1` = her lines; `beak` = the foredeck runs
+  on into the prow at that height; `furl` = the sails rolled on the yards in folds, so none hangs over the fight; `rain: n` = streaks round her on the sea's clock.
+- What bit: (1) a room's `shell.atmos` is the walk's alone, no ticker runs in a fight, so a storm map needs `plan.rain`. (2) The sea is `deep_water`: `water` is a pale tropical blue even by
+  night. (3) A corner square whose neighbour outside the hull is the sea's bed (-9) is judged solid at one end only: lay a scrap of deck past it on both ends. (4) A map with a `site` has the id
+  `<site>_13x13_delta`, not `custom_pvp_*`, and a probe must set `_msSelectedTeamSize = 5` or it is dealt the 4v4 board. (5) FIREFOX WEBGPU, look there too: a transparent thing in a room piece (the rain) needs
+  `_ew_bunOut = true`, else the deck's and the sea's recordings are laid over it; a rope drawn as a line turned into a big dark shard when it ran past the camera, so with a plan the
+  ropes are three-sided cords (the story ship still draws lines); lamps at 1.5 bleached the planks there, 0.45 reads right.
+
 ## DISASTER CITY, THE PVP MAP (2026-12-25, mondo on the plan + mock-up: "Yes, build it like this")
 `pvp_disaster_city` (map id `custom_pvp_disaster_city`, a new card), `docs/areas/pvp/disaster_city.js`, baked with
 `node bake-pvp-map.js docs/areas/pvp/disaster_city.js`. Hero Plaza, STANDARD 13 x 13, corner starts, 18 steps zone to zone.

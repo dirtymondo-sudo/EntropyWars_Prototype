@@ -91483,17 +91483,24 @@ const ThreeRenderer = (function () {
         var Y = function (m) { return m * U + 0.3; };
         var V3 = function (x, y, z) { return new THREE.Vector3(x, y, z); };
         var place = function (g, x, y, z, rx, ry, rz) { g.applyMatrix4(new THREE.Matrix4().compose(V3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx || 0, ry || 0, rz || 0)), V3(1, 1, 1))); return g; };
+        /* HER OWN LINES (2026-12-25, the Dutchman's PvP map): `hull.plan = { x0, x1, beam: [[x, half-beam], …], sheer: [[x, y], …], furl, hatch, gallery, taffrail, beak, rain, sheet, deck }`
+           draws a ship narrower or shorter than the room's field, curved in plan: the hull runs x0..x1 (then the beakhead) on those half-beams, her rail on that sheer.
+           `furl: true` = the big masts carry their sails rolled on the yards. `beak` = the prow's deck stands at that height: the foredeck runs on into it, no bulkhead between.
+           `rain: n` = n streaks of rain over her, on the sea's own clock, so it falls in a fight as on the walk (a room's `atmos` is the walk's alone). Left out = the field's own rim, as the story's deck */
+        var PL = hl.plan || null, along = function (T, x) { var n = T.length; if (x <= T[0][0]) return T[0][1]; for (var q = 1; q < n; q++) if (x <= T[q][0]) { var A = T[q - 1], B = T[q]; return A[1] + (B[1] - A[1]) * (x - A[0]) / Math.max(1e-6, B[0] - A[0]); } return T[n - 1][1]; };
         var xMin = x0, xMax = x0 + (nx - 1) * res, zMax = z0 + (nz - 1) * res, zc = (z0 + zMax) / 2, hd = (zMax - z0) / 2;
+        if (PL) { xMin = +PL.x0; xMax = +PL.x1; hd = PL.beam.reduce(function (m, q) { return Math.max(m, q[1]); }, 0); }
         var hAt = function (x, z) { var i = Math.max(0, Math.min(nx - 1, Math.round((x - x0) / res))), j = Math.max(0, Math.min(nz - 1, Math.round((z - z0) / res))); return H[j * nx + i]; };
-        var rimH = function (x) { return Math.max(hAt(x, z0), hAt(x, zMax)); };
+        var rimH = function (x) { if (PL) return along(PL.sheer, x); return Math.max(hAt(x, z0), hAt(x, zMax)); };
         var sea = room.terrain && room.terrain.sea, seaY = (sea && typeof sea.y === 'number') ? sea.y : -4.2, wl = seaY + 0.25;
         var draft = Math.max(1.5, +hl.draft || 3.8), yKeel = seaY - draft;
         var bowL = Math.max(2, (hl.bow != null) ? +hl.bow : 9.5), sternX = xMin - ((hl.stern != null) ? +hl.stern : 0.05), stemX = xMax + bowL;
-        var hb0 = hd + 0.08, TUM = 1.07, beakY = 0.75, beakRail = 1.6;
+        var hb0 = hd + 0.08, hbB = PL ? along(PL.beam, xMax) : hb0, TUM = 1.07, beakY = 0.75, beakRail = 1.6, fullBow = !!(PL && PL.beak != null);
+        if (fullBow) { beakY = +PL.beak; beakRail = along(PL.sheer, xMax) - 0.02; }
         /* THE MATERIALS: Phong with a self-lit lift (the ship sails at night: a plain side face reads black), one mesh per material */
         var phong = function (map, col, emi, shin, o) { var m = new THREE.MeshPhongMaterial({ map: map || null, color: col, shininess: shin || 8, side: THREE.DoubleSide }); m.emissive = new THREE.Color(emi); if (o) Object.assign(m, o); return m; };
-        var hullMat = phong(_hzTex('wood'), 0xa07850, 0x2a1c10, 6), bottomMat = phong(_hzTex('wood'), 0x3c3430, 0x0e0c0a, 4);
-        var darkMat = phong(_hzTex('wood'), 0x5a3e28, 0x1c120a, 6), deckMat = phong(_hzTex('wood_planks'), 0xb9885a, 0x2a1e12, 4);
+        var hullMat = phong(_hzTex((PL && PL.sheet) || 'wood'), 0xa07850, 0x2a1c10, 6), bottomMat = phong(_hzTex('wood'), 0x3c3430, 0x0e0c0a, 4);
+        var darkMat = phong(_hzTex('wood'), 0x5a3e28, 0x1c120a, 6), deckMat = phong(_hzTex((PL && PL.deck) || 'wood_planks'), PL ? 0xffd09c : 0xb9885a, PL ? 0x1c140c : 0x2a1e12, 4);
         var mastMat = phong(_hzTex('wood'), 0x7a5a3c, 0x22180e, 8), ironMat = phong(null, 0x3a3a3e, 0x121214, 30);
         var glowMat = function (col, op, amp, spd, map) {
             var m = new THREE.MeshBasicMaterial({ map: map || null, color: col, transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, side: THREE.DoubleSide });
@@ -91510,8 +91517,8 @@ const ThreeRenderer = (function () {
             var v = (x - xMax) / bowL; return beakRail + 0.9 * Math.pow(v, 2.5);
         };
         var hbT = function (x) {
-            if (x <= xMax) return hb0;
-            var v = Math.min(1, (x - xMax) / bowL); return hb0 * Math.pow(Math.max(0, Math.cos(v * Math.PI / 2)), 0.72);
+            if (x <= xMax) return PL ? along(PL.beam, x) : hb0;
+            var v = Math.min(1, (x - xMax) / bowL); if (fullBow) return hbB * Math.pow(1 - v, 0.75); return hbB * Math.pow(Math.max(0, Math.cos(v * Math.PI / 2)), 0.72);
         };
         var keelY = function (x) {
             var xf = xMax - 6;
@@ -91537,7 +91544,7 @@ const ThreeRenderer = (function () {
         };
         /* the stations: every grid node along the plate (the sheer follows the castles' steps exactly), the bow drawn out on a cosine */
         var xs = [sternX], st = Math.max(1, Math.round(0.5 / res));
-        for (var ii = 0; ii < nx; ii += st) xs.push(x0 + ii * res);
+        if (PL) { for (var px0 = xMin; px0 < xMax; px0 += 0.5) xs.push(px0); } else for (var ii = 0; ii < nx; ii += st) xs.push(x0 + ii * res);
         if (xs[xs.length - 1] < xMax - 1e-6) xs.push(xMax);
         for (var bi = 1; bi <= 14; bi++) xs.push(xMax + bowL * (0.5 - 0.5 * Math.cos(bi / 14 * Math.PI)) * (bi === 14 ? 0.999 : 1));
         var secs = xs.map(sideAt);
@@ -91582,7 +91589,7 @@ const ThreeRenderer = (function () {
             });
         }
         /* THE STERN GALLERY: the great cabin's windows across the transom, the balcony under them, her name below */
-        var tW = s0[0].z, galY = 0.35, win = [];
+        var tW = s0[0].z, galY = (PL && PL.gallery != null) ? +PL.gallery : 0.35, win = [];
         for (var wz = -tW * 0.72; wz <= tW * 0.72 + 0.01; wz += tW * 0.72 / 2.5) {
             win.push(place(new THREE.PlaneGeometry(1.3 * U, 1.25 * U), (sternX - 0.04) * U, Y(galY + 0.75), (zc + wz) * U, 0, -Math.PI / 2, 0));
             dark.push(place(new THREE.BoxGeometry(0.1 * U, 1.5 * U, 0.12 * U), (sternX - 0.06) * U, Y(galY + 0.75), (zc + wz - 0.72) * U));
@@ -91601,7 +91608,7 @@ const ThreeRenderer = (function () {
         for (k0 = 0; k0 < bp.count; k0++) { var bxx = bp.getX(k0), bzz = bp.getY(k0); bp.setXYZ(k0, bxx * U, Y(beakY), (zc + bzz) * U); buv.setXY(k0, bxx * U / TM, bzz * U / TM); }
         bg2.computeVertexNormals(); deck.push(bg2);
         var fcTop = rimH(xMax);
-        if (fcTop > beakY + 0.1) { var bh = new THREE.BoxGeometry(0.14 * U, (fcTop - beakY) * U, hb0 * 2 * U); _nrBoxUV(bh, 0.14 * U, (fcTop - beakY) * U, hb0 * 2 * U, TM); hullSkin.push(place(bh, (xMax + 0.07) * U, Y((fcTop + beakY) / 2), zc * U)); }
+        if (!fullBow && fcTop > beakY + 0.1) { var bh = new THREE.BoxGeometry(0.14 * U, (fcTop - beakY) * U, hbB * 2 * U); _nrBoxUV(bh, 0.14 * U, (fcTop - beakY) * U, hbB * 2 * U, TM); hullSkin.push(place(bh, (xMax + 0.07) * U, Y((fcTop + beakY) / 2), zc * U)); }
         /* ── THE MAIN HATCH (the plaza: the nexus) and the castles' hatches: a grating of slats over the dark hold ── */
         var grate = function (cx, cz, w) {
             var y = hAt(cx, cz) + 0.03, n = Math.round(w / 0.42);
@@ -91613,7 +91620,7 @@ const ThreeRenderer = (function () {
             }
         };
         var plaza = (room.counters || []).find(function (c) { return c && c.id === 'battle'; });
-        grate(plaza ? plaza.x : 0, plaza ? plaza.z : 0, 3.2);
+        if (!PL || PL.hatch !== false) grate(plaza ? plaza.x : 0, plaza ? plaza.z : 0, 3.2);
         /* ── THE BOWSPRIT and the jib boom, rising off the forecastle over the beakhead; the spritsail under it ── */
         var spA = 0.42, spBase = V3(xMax - 1.2, fcTop + 0.5, zc), spL = bowL + 9, spDir = V3(Math.cos(spA), Math.sin(spA), 0);
         var spTip = spBase.clone().addScaledVector(spDir, spL);
@@ -91632,7 +91639,19 @@ const ThreeRenderer = (function () {
         var trees = (info.trees || []).filter(function (t) { return t && _HQ_SHIP_TREES[t.kind]; });
         var masts = trees.filter(function (t) { return t.kind === 'mast'; }).sort(function (a, b) { return a.x - b.x; });
         var mainM = masts.slice().sort(function (a, b) { return (b.h || 0) - (a.h || 0); })[0];
-        var chOut = hb0 + 0.38;
+        var chOut = hb0 + 0.38, furl = !!(PL && PL.furl);
+        /* a sail rolled on its yard: canvas in folds, pinched in by its ropes every metre and a half */
+        var rolled = function (rad, len, x, y, z, wood, cloth) {
+            var bays = Math.max(3, Math.round(len / 1.5)), g = new THREE.CylinderGeometry(rad, rad, len, 10, bays * 6), P = g.getAttribute('position'), uv = g.getAttribute('uv');
+            for (var i = 0; i < P.count; i++) {
+                var t = (P.getY(i) / len + 0.5) * bays, f = Math.abs(Math.sin(t * Math.PI)), a = Math.atan2(P.getZ(i), P.getX(i));
+                var k = (0.62 + 0.38 * Math.sqrt(f)) * (1 + 0.09 * Math.sin(a * 3 + t * 2.1) + 0.05 * Math.sin(a * 5 - t * 4.3)) * (t < 0.5 || t > bays - 0.5 ? 0.72 : 1);
+                P.setX(i, P.getX(i) * k - Math.sqrt(f) * rad * 0.12); P.setZ(i, P.getZ(i) * k);   // the belly hangs a little under the yard
+                uv.setXY(i, t / 5.33, 0.62 + 0.3 * uv.getX(i));
+            }
+            g.computeVertexNormals(); g.rotateX(Math.PI / 2); g.rotateZ(Math.PI / 2); g.scale(U, U, U); cloth.push(place(g, x * U, Y(y), z * U));
+            for (var b = 0; b <= bays; b++) { var tg = new THREE.TorusGeometry(rad * 0.66, 0.045, 4, 9); tg.scale(U, U, U); wood.push(place(tg, x * U, Y(y + 0.03), (z - len / 2 + b * len / bays) * U)); }
+        };
         var sailGeo = function (mx, yTop, yBot, wTop, wBot, depth, foot) {   // a square sail across the beam, bellied forward (+x)
             var g = new THREE.PlaneGeometry(1, 1, 8, 6), p = g.getAttribute('position'), uvA = g.getAttribute('uv');
             for (var i = 0; i < p.count; i++) {
@@ -91644,7 +91663,7 @@ const ThreeRenderer = (function () {
         };
         masts.forEach(function (t) {
             var mx = t.x, mz = zc + (t.z - zc), y0 = hAt(t.x, t.z), h = Math.max(8, t.h || 24), s = Math.max(0.5, (t.r || 0.9) / 0.9), r0 = Math.max(0.24, (t.r || 0.9) * 0.48);
-            var isMain = t === mainM, isMizzen = masts.length > 2 && t === masts[0];
+            var isMain = t === mainM || furl, chX = PL ? hbT(t.x) + 0.38 : chOut, isMizzen = masts.length > 2 && t === masts[0];
             var rgp = new THREE.Group(); rgp.name = 'hqGalleonMast'; rgp._ew_hqPart = 'underside'; rgp._ew_occEye = true;
             var mWood = [], mDark = [], mSail = [], mFurl = [];
             var yT = y0 + h * 0.5, yHead = y0 + h * 0.84, yC = y0 + h * 0.46, yTs = y0 + h * 0.76, yTg = y0 + h * 0.95;
@@ -91681,17 +91700,18 @@ const ThreeRenderer = (function () {
                 yard(yTs, Lc * 0.5); sail(yTs, yT + 0.9, Lc * 0.5, Lc * 0.62);
             } else {
                 yard(yC, Lc); yard(yTs, Lc * 0.68); yard(yTg, Lc * 0.42);
-                if (isMain) { var fu = new THREE.CylinderGeometry(0.42 * U, 0.42 * U, Lc * 0.86 * U, 8); fu.rotateX(Math.PI / 2); mFurl.push(place(fu, (mx + 0.5) * U, Y(yC - 0.42), mz * U)); }   // the main course FURLED over the waist (the fights are under it)
+                if (furl) rolled(0.46, Lc * 0.88, mx + 0.45, yC - 0.4, mz, mDark, mFurl);
+                else if (isMain) { var fu = new THREE.CylinderGeometry(0.42 * U, 0.42 * U, Lc * 0.86 * U, 8); fu.rotateX(Math.PI / 2); mFurl.push(place(fu, (mx + 0.5) * U, Y(yC - 0.42), mz * U)); }   // the main course FURLED over the waist (the fights are under it)
                 else sail(yC, y0 + h * 0.15, Lc, Lc * 1.04);
-                sail(yTs, yC + 0.35, Lc * 0.68, Lc * 0.94);
-                sail(yTg, yTs + 0.3, Lc * 0.42, Lc * 0.66);
+                if (furl) { rolled(0.38, Lc * 0.6, mx + 0.45, yTs - 0.34, mz, mDark, mFurl); rolled(0.3, Lc * 0.37, mx + 0.45, yTg - 0.27, mz, mDark, mFurl); }
+                else { sail(yTs, yC + 0.35, Lc * 0.68, Lc * 0.94); sail(yTg, yTs + 0.3, Lc * 0.42, Lc * 0.66); }
                 /* the lifts, from the heads to the yards' arms */
                 [-1, 1].forEach(function (sd) { L2(V3(mx, yHead + 0.3, mz), V3(mx + 0.45, yTs, mz + sd * Lc * 0.34)); L2(V3(mx, yT + 1.0, mz), V3(mx + 0.45, yC, mz + sd * Lc * 0.5)); L2(V3(mx, y0 + h * 0.97, mz), V3(mx + 0.45, yTg, mz + sd * Lc * 0.21)); });
             }
             /* THE CHANNELS (the shrouds' ledges outside the hull) and THE SHROUDS with their ratlines; the topmast shrouds to the top's rim */
             var chY = rimH(mx) - 0.35;
             [-1, 1].forEach(function (sd) {
-                var cz = zc + sd * chOut, chG = new THREE.BoxGeometry(5.0 * s * U, 0.14 * U, 0.6 * U);
+                var cz = zc + sd * chX, chG = new THREE.BoxGeometry(5.0 * s * U, 0.14 * U, 0.6 * U);
                 _nrBoxUV(chG, 5.0 * s * U, 0.14 * U, 0.6 * U, TM); mDark.push(place(chG, (mx - 0.9) * U, Y(chY), (cz - sd * 0.1) * U));
                 var tops = [], feet = [];
                 for (var q3 = 0; q3 < 6; q3++) { var dx = -2.6 * s + q3 * 0.85 * s; tops.push(V3(mx + dx * 0.12, yT - 0.2, mz + sd * r0 * 1.2)); feet.push(V3(mx + dx, chY + 0.1, cz)); L2(tops[q3], feet[q3]); }
@@ -91719,7 +91739,7 @@ const ThreeRenderer = (function () {
             /* one mesh per material in the rig */
             if (mWood.length) add(rgp, _hqHullMerge(mWood), mastMat, true);
             if (mDark.length) add(rgp, _hqHullMerge(mDark), darkMat, true);
-            if (mFurl.length) add(rgp, _hqHullMerge(mFurl), phong(null, 0xc8bea6, 0x26221a, 4), true);
+            if (mFurl.length) add(rgp, _hqHullMerge(mFurl), furl ? phong(_hqSailTex(3), 0xb0a084, 0x14120e, 3) : phong(null, 0xc8bea6, 0x26221a, 4), true);
             if (mSail.length) {
                 var sm = new THREE.MeshLambertMaterial({ map: _hqSailTex(Math.round(mx * 7) & 7), color: 0xd6ccb4, side: THREE.DoubleSide, alphaTest: 0.45 });
                 sm.emissive = new THREE.Color(0x24221c); sm.emissiveMap = sm.map;
@@ -91741,8 +91761,24 @@ const ThreeRenderer = (function () {
         var spm = new THREE.MeshLambertMaterial({ map: _hqSailTex(9), color: 0xd6ccb4, side: THREE.DoubleSide, alphaTest: 0.45 }); spm.emissive = new THREE.Color(0x24221c); spm.emissiveMap = spm.map;
         add(hull, spSail, spm);
         if (lines.length) {
-            var lgeo = new THREE.BufferGeometry(); lgeo.setAttribute('position', new THREE.Float32BufferAttribute(lines, 3));
-            var lseg = new THREE.LineSegments(lgeo, new THREE.LineBasicMaterial({ color: 0x2a2118 })); lseg._ew_hqPart = 'underside'; lseg.renderOrder = 1; G.add(lseg);
+            var lgeo = new THREE.BufferGeometry(), lseg;
+            if (PL) {
+                /* THE ROPES AS ROPES: three-sided cords, not card lines (Firefox WebGPU drew a line that runs past the camera as a big dark shard) */
+                var rpP = [], rpI = [], rA = new THREE.Vector3(), rB = new THREE.Vector3(), rD = new THREE.Vector3(), rU = new THREE.Vector3(), rV = new THREE.Vector3(), rR = 0.016 * U;
+                for (var li = 0; li < lines.length; li += 6) {
+                    rA.fromArray(lines, li); rB.fromArray(lines, li + 3); rD.subVectors(rB, rA); if (rD.lengthSq() < 1e-6) continue; rD.normalize();
+                    rU.set(Math.abs(rD.y) > 0.9 ? 1 : 0, Math.abs(rD.y) > 0.9 ? 0 : 1, 0).cross(rD).normalize(); rV.crossVectors(rD, rU);
+                    var rb0 = rpP.length / 3;
+                    [rA, rB].forEach(function (e) { for (var k = 0; k < 3; k++) { var an = k * 2.0944, c = Math.cos(an) * rR, n = Math.sin(an) * rR; rpP.push(e.x + rU.x * c + rV.x * n, e.y + rU.y * c + rV.y * n, e.z + rU.z * c + rV.z * n); } });
+                    for (var k2 = 0; k2 < 3; k2++) { var k3 = (k2 + 1) % 3; rpI.push(rb0 + k2, rb0 + k3, rb0 + 3 + k3, rb0 + k2, rb0 + 3 + k3, rb0 + 3 + k2); }
+                }
+                lgeo.setAttribute('position', new THREE.Float32BufferAttribute(rpP, 3)); lgeo.setIndex(rpI);
+                lseg = new THREE.Mesh(lgeo, new THREE.MeshBasicMaterial({ color: 0x2a2118 })); lseg.name = 'hqGalleonRopes'; lseg._ew_occSkip = true;
+            } else {
+                lgeo.setAttribute('position', new THREE.Float32BufferAttribute(lines, 3));
+                lseg = new THREE.LineSegments(lgeo, new THREE.LineBasicMaterial({ color: 0x2a2118 }));
+            }
+            lseg._ew_hqPart = 'underside'; lseg.renderOrder = 1; G.add(lseg);
         }
         /* ── THE CAPSTAN and THE HELM where their trees stand ── */
         trees.forEach(function (t) {
@@ -91759,6 +91795,7 @@ const ThreeRenderer = (function () {
         });
         /* ── THE STERN LANTERNS on the taffrail (the middle one a real light) ── */
         var tafY = 0; for (var tq = 0; tq < (room.terrain.features || []).length; tq++) { var wf = room.terrain.features[tq]; if (wf && wf.k === 'wall' && Math.abs(wf.x0 - wf.x1) < 0.01 && wf.x0 < xMin + 1 && typeof wf.y === 'number') tafY = Math.max(tafY, wf.y); }
+        if (PL && PL.taffrail) tafY = +PL.taffrail;
         if (!tafY) tafY = rimH(xMin) + 1.1;
         [-0.62, 0, 0.62].forEach(function (f, li) {
             var lz = zc + f * tW, lx = xMin - 0.35, big = li === 1;
@@ -91790,6 +91827,20 @@ const ThreeRenderer = (function () {
         for (var sp = 0; sp < 6; sp++) { var sps = _hzGlowSprite((1.6 + rng() * 1.6) * U, 0xe8f6ff, 0.5, 0.3, 0.2, 3 + rng() * 4); sps.position.set((stemX - 0.6 - rng() * 2.4) * U, Y(seaY + 0.3 + rng() * 0.9), (zc + (rng() - 0.5) * 3.2) * U); sps._ew_occSkip = true; hull.add(sps); }
         _hq.galleonWake = wakeTex;
         if (typeof _motionScroll !== 'undefined') wakeTex.forEach(function (w) { _motionScroll.push({ tex: w.tex, per: w.per, sign: 1 }); });
+        }
+        /* ── THE RAIN (`plan.rain`): the room air's own streaks (_hqAtmosShader), wrapped in a box round her, slanting astern ── */
+        if (PL && PL.rain > 0) {
+            var rn = Math.round(PL.rain * ((typeof window !== 'undefined' && window.EW_PERF_LOW) ? 0.5 : 1)), rHx = (stemX - sternX) / 2 + 16, rHz = hb0 + 24, rH = 26, rb = Y(seaY), rp = new Float32Array(rn * 6), rs = new Float32Array(rn * 6), re = new Float32Array(rn * 2);
+            for (var ri = 0; ri < rn; ri++) {
+                var rx = (rng() * 2 - 1) * rHx * U, rz = (rng() * 2 - 1) * rHz * U, ry2 = rb + rng() * rH * U, r0s = rng() * 6.2832, r2s = 0.8 + rng() * 0.4;
+                for (var re2 = 0; re2 < 2; re2++) { var rk = ri * 2 + re2; rp[rk * 3] = rx; rp[rk * 3 + 1] = ry2; rp[rk * 3 + 2] = rz; rs[rk * 3] = r0s; rs[rk * 3 + 1] = 1; rs[rk * 3 + 2] = r2s; re[rk] = re2; }
+            }
+            var rg3 = new THREE.BufferGeometry(); rg3.setAttribute('position', new THREE.BufferAttribute(rp, 3)); rg3.setAttribute('aSeed', new THREE.BufferAttribute(rs, 3)); rg3.setAttribute('aEnd', new THREE.BufferAttribute(re, 1));
+            var rsh = _hqAtmosShader(true), rm = new THREE.ShaderMaterial({ uniforms: { uTime: _fluidTimeUniform, uColor: { value: new THREE.Color(0xc4dcf4) }, uAlpha: { value: 0.42 }, uAdd: { value: 0 }, uBox: { value: new THREE.Vector4(rHx * U, rHz * U, rb, rH * U) },
+                uMove: { value: new THREE.Vector4(-17 * U, 0, -5 * U, 1.5 * U) }, uSize: { value: 1 }, uTwinkle: { value: 0 }, uFade: { value: 0 }, uWrapXZ: { value: 1 }, uStreak: { value: 0.85 * U } },
+                vertexShader: rsh.vs, fragmentShader: rsh.fs, transparent: true, depthWrite: false, fog: false });
+            var rain = new THREE.LineSegments(rg3, rm); rain.name = 'hqGalleonRain'; rain.frustumCulled = false; rain.renderOrder = 4; rain._ew_occSkip = true; rain._ew_shadowFlagged = true; rain._ew_hqPart = 'underside'; rain._ew_bunOut = true;   // (out of the recording: each piece of a fight's room is replayed on its own, in list order, so WebGPU laid the deck and the sea over the rain)
+            rain.position.set((stemX + sternX) / 2 * U, 0, zc * U); G.add(rain);
         }
         /* ── one mesh per material ── */
         add(hull, _hqHullMerge(hullSkin), hullMat);
