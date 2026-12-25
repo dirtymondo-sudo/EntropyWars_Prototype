@@ -92514,6 +92514,7 @@ const ThreeRenderer = (function () {
             var t = rnd() * Math.PI * 2, R = 330 + rnd() * 230, c = [Math.cos(t) * R, y0 - 8 + rnd() * 30, Math.sin(t) * R, 40 + rnd() * 38, 1]; far.push(c);
             if (i % 4 === 0) for (k = 0; k < 7; k++) far.push([c[0] + (rnd() - 0.5) * 70, c[1] + 20 + rnd() * 75, c[2] + (rnd() - 0.5) * 70, 28 + rnd() * 26, 1]);
         }
+        if (row.bed === false) { _hqCloudLive(_hqCloudField(near, G, U, 4)); return; }   // (2026-12-25, Mount Olympus) a ring of clouds round a summit: the painted cards only, the land below stays seen
         for (i = 0; i < 320; i++) { var t2 = rnd() * 6.283, d = Math.sqrt(rnd()) * 330; sea.push([Math.cos(t2) * d, y0 + 1 + rnd() * 5, Math.sin(t2) * d, 11 + rnd() * 15, 0.9]); }
         var bed = new THREE.Mesh(new THREE.CircleGeometry(1500 * U, 48), new THREE.MeshBasicMaterial({ map: _hqCloudSeaTex, fog: false })); bed.rotation.x = -Math.PI / 2; bed.position.y = y0 * U; bed.renderOrder = -2; bed.raycast = function () {}; bed.frustumCulled = false; bed.name = 'hq:cloudsea'; bed.material._ew_liquid = true; G.add(bed);
         var fFar = _hqCloudField(far, G, U, -1, true); _hqCloudLay(fFar, 0, 0, 0);
@@ -104138,6 +104139,7 @@ const ThreeRenderer = (function () {
             }
             G.add(grp);
             if (p.pd) { grp._ew_pd = true; grp._ew_noInstance = true; } _hq.props.push({ key: p.key, grp: grp, row: p });
+            if (cat.seenFar) grp._ew_pcNo = true;   // (2026-12-25) a giant that is the landmark of its zone (the Colossus of Olympus, 52 m): never put in a distance chunk, so it stands on the skyline from the other end of the room
             if (cat.vehicle) { grp._ew_noInstance = true; grp._ew_noBatch = true; grp._ew_pd = true; grp._ew_pcNo = true; try { _hqVehicleRegister(p, cat, grp, y, blk); } catch (e) { console.warn('[HQ] vehicle', e); } }   // THE SPACESHIP (2026-11-17): a model vehicle (the flown ship) boards like the proc ones; it moves, so never batched
             try { _hqPolishProp(p, cat, grp, { U: U, y: y, onWall: onWall, onCeil: onCeil, flip: flip, tabletop: tabletop, kick: kick }); } catch (e) {}   // THE PREMIUM POLISH: the contact disc, the sway, the kick, the seat
         };
@@ -113097,7 +113099,13 @@ const ThreeRenderer = (function () {
                 var CS = 72, CH = p.R + 170, cg = new THREE.Group(); cg.position.set(at.x, at.y + CH * U, at.z);
                 var cube = new THREE.Mesh(new THREE.BoxGeometry(CS * U, CS * U, CS * U), cubeMat); cube.geometry._ew_wuvOwner = true; cube.rotation.set(0.6155, 0, Math.PI / 4); cg.add(cube);   // (standing on a corner)
                 var edges = new THREE.LineSegments(new THREE.EdgesGeometry(cube.geometry), new THREE.LineBasicMaterial({ color: 0x8fd3d8, transparent: true, opacity: 0.55 })); cube.add(edges);
-                var shaftH = CH - p.R - CS * 0.87, shaft = new THREE.Mesh(new THREE.CylinderGeometry(1.2 * U, 5 * U, shaftH * U, 12, 1, true), new THREE.MeshBasicMaterial({ color: 0x8fd3d8, transparent: true, opacity: 0.2, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
+                /* + 4: the Eye's floor lies 3.5 m under the plateau (12-25: without it the light stopped in the air over the hollow, a cut-off grey pillar) */
+                var shaftH = CH - p.R - CS * 0.87 + 4, sg = new THREE.CylinderGeometry(1.2 * U, 5 * U, shaftH * U, 12, 3, true), sp0 = sg.attributes.position, sc = new Float32Array(sp0.count * 3);
+                /* it thins out toward the ground over its last 80 m (12-25: it was one flat grey pillar down to the floor) */
+                for (var qs = 0; qs < sp0.count; qs++) { var row = Math.floor(qs / 13), up = [shaftH, 80, 25, 0][row], ks = [1, 1, 0.45, 0.08][row], rs = (5 - 3.8 * up / shaftH) / (Math.hypot(sp0.getX(qs), sp0.getZ(qs)) / U);
+                    sp0.setXYZ(qs, sp0.getX(qs) * rs, (up - shaftH / 2) * U, sp0.getZ(qs) * rs); sc[qs * 3] = sc[qs * 3 + 1] = sc[qs * 3 + 2] = ks; }
+                sg.setAttribute('color', new THREE.Float32BufferAttribute(sc, 3));
+                var shaft = new THREE.Mesh(sg, new THREE.MeshBasicMaterial({ color: 0x8fd3d8, vertexColors: true, transparent: true, opacity: 0.2, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
                 shaft.position.y = -(CS * 0.87 + shaftH / 2) * U; cg.add(shaft);
                 var cgt = glowTex(0.2, true); if (cgt) { var cgl = glow(cgt, 0x4fa8b0, CS * 4.2, 0.16); cg.add(cgl); }
                 SG.add(cg); rec.cube = cg; rec.cubeBox = cube;
@@ -113980,7 +113988,15 @@ const ThreeRenderer = (function () {
     }
     /* a piece drawn as it stands whatever net it hangs over (the sky's bodies): its materials skip the bend (set before their first draw) */
     function _ewPlKeepFlat(obj) {
-        obj.traverse(function (o) { if (!o.material) return; (Array.isArray(o.material) ? o.material : [o.material]).forEach(function (m) {
+        obj.traverse(function (o) { if (!o.material) return;
+            /* A LOOK SHARED WITH THE GROUND KEEPS ITS BEND (2026-12-25): the gems have one look per colour for the whole game (_gemMatPick,
+               `_ew_shared`), and the gems hung in the sky took the bend off it, so every cluster of that colour standing on a ball was drawn
+               at its flat place: gems in the air over Saturn, their glow left on the ground. The sky's pieces wear a flat twin instead. */
+            var twin = function (m) { if (!m || !m._ew_shared || (m.userData && m.userData.ewFlatTwin)) return m;
+                if (!m._ewFlatTwin) { var t = m.clone(); t.onBeforeCompile = m.onBeforeCompile; t.customProgramCacheKey = m.customProgramCacheKey; t._ew_shared = true; t.userData = Object.assign({}, m.userData || {}, { ewFlatTwin: true }); m._ewFlatTwin = t; }
+                return m._ewFlatTwin; };
+            o.material = Array.isArray(o.material) ? o.material.map(twin) : twin(o.material);
+            (Array.isArray(o.material) ? o.material : [o.material]).forEach(function (m) {
             m.userData = m.userData || {}; if (m.userData.ewNoBend) return; m.userData.ewNoBend = true; m.defines = Object.assign({}, m.defines || {}, { EW_PL_NOBEND: 1 }); m.needsUpdate = true; }); });
     }
     /* THE CUT SEAMS ON A BIG PIECE (the ground, a long wall): a corner on the line between two faces that the flat net does not join
@@ -121360,8 +121376,9 @@ const ThreeRenderer = (function () {
         if (!H || H.field || H.ghost || H !== _hq || !H.partRoot || !H.room || (typeof window !== 'undefined' && window.EW_HQ_NO_FLOORS_APART)) return null;
         var F = H.room.floorsAt; return (F && F.y && F.y.length > 1) ? F : null;
     }
-    /* the floor (its number in `floorsAt.y`) a height in metres is on: the highest level at or under it */
-    function _hqFloorAt(F, ym) { var n = 0; for (var i = 1; i < F.y.length; i++) if (ym >= F.y[i] - 0.5) n = i; return n; }
+    /* the floor (its number in `floorsAt.y`) a height in metres is on: the highest level at or under it. `tol` = how far under a level still counts as on it:
+       half a metre for the walker and the camera, 0.2 for a placed prop (a ceiling lamp hangs 0.47 m under the next level: it is its own floor's) */
+    function _hqFloorAt(F, ym, tol) { var n = 0, t = (tol == null) ? 0.5 : tol; for (var i = 1; i < F.y.length; i++) if (ym >= F.y[i] - t) n = i; return n; }
     function _hqFloorIn(F, xm, zm, pad) { return xm > F.x0 - pad && xm < F.x1 + pad && zm > F.z0 - pad && zm < F.z1 + pad; }
     /* the hollow buildings' footprints (metres), once per record */
     function _hqPropChunkRooms(H) {
@@ -121438,7 +121455,7 @@ const ThreeRenderer = (function () {
             if (box.isEmpty()) { p._ew_pcTry = now; pcWait++; continue; }   // its file has not landed: measured again in 0.5 s
             p._ew_pcTry = 0;
             var xm = p.position.x / U, zm = p.position.z / U, bld = _hqPropChunkRoomAt(H, xm, zm), g;
-            if (!bld && FLA && _hqFloorIn(FLA, xm, zm, 0.3)) bld = 'floor:' + _hqFloorAt(FLA, p.position.y / U);   // THE FLOORS APART
+            if (!bld && FLA && _hqFloorIn(FLA, xm, zm, 0.3)) bld = 'floor:' + _hqFloorAt(FLA, p.position.y / U, 0.2);   // THE FLOORS APART
             if (bld) g = _hqPropChunkGroup(H, 'b|' + bld, PR.roomFar * U, bld);
             else {
                 var small = box.getBoundingSphere(sph).radius < RU.smallR * U;
