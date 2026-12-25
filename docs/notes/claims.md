@@ -16,6 +16,7 @@ Sides: **owner** = mondo's Claude project (many threads). **second** = the other
 | Area / system | Side | Since | State |
 |---|---|---|---|
 | WESTERN TOWN, the PvP map (`docs/areas/pvp/western_town.js`, room `pvp_western_town`; the story town is only read) | owner | 12-25 | Built, waits mondo's look. |
+| THE LOOKING-GLASS, the PvP map (`docs/areas/pvp/lookingglass.js`, room `pvp_lookingglass`; the story garden is only read) | owner | 12-25 | Built, waits mondo's look. |
 | A MINOR CATASTROPHE, the jazz club in Entertainment (`docs/disaster-city/jazz-club.js`, a pass of the city bake; the bakery's new lot south of the boulevard, the yard west of the cab stand) | owner | 12-25 | Built, waits mondo's look. |
 | DISASTER CITY, THE NEIGHBOURHOODS POLISH (story area 22: districts R, I, S, E, what stands where; `docs/disaster-city/neighborhoods-pass.js`) | owner | 12-25 | The placement pass is live, waits mondo's look. |
 | DISASTER CITY'S COAST + THE HILLS, the placement pass (`docs/disaster-city/coast-hills-polish.js`; Bayside, the Shore, the Harbour, the Hollywood Hills) | owner | 12-25 | Built, waits mondo's look. Moves only; the districts' own files are untouched. |

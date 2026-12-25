@@ -17297,3 +17297,17 @@ fronts, props and sheets on the plan (`BOARD`), and `front()` reads each front f
   Other open rooms with `fieldOut` and no `top` may have the same fault (not checked).
 - A DECK you stand on = a `plateau` with `bld: { skin: false }` + its look as an `arch`, the planks 4 cm over it. Parts marked `roof` vanish in a fight: the flag is taken off.
 - THE LIGHT: the battle view drew the dark timber near black; `shell.openLight` 1.8, the two darkest sheets swapped for the pack's lighter boards, tints up (`LIFT`).
+
+## THE LOOKING-GLASS, THE PVP MAP (2026-12-25; mondo on the first mock-up: "not a fan of the black and white tiles extending past the chessboard, just let the chessboard be a chessboard")
+
+Room `pvp_lookingglass`, site `prebuilt_lookingglass` (it takes that site's old 9 x 9 / 11 x 11 out of 5v5), STANDARD 13 x 13 corners. File `docs/areas/pvp/lookingglass.js`, laid whole
+(`whole`), built by `node bake-pvp-map.js docs/areas/pvp/lookingglass.js`. The story garden's own chessboard is 8 squares and flat, so nothing is cut: the garden's sheets, hedges, pieces and props are laid
+again, and the tea tent and the throne are read out of `site_prebuilt_camelot_ow_garden` at every bake (`take()`: a box of the story room, set down turned by quarter turns).
+- **THE BOARD** = the letter plan `BOARD` at the file's top (the file refuses a letter with no half turn): 14 giant chess pieces (white on team 1's half, black on team 2's), two curved hedges, the middle one
+  level up with four squares beside it, an isle of risen squares in each free corner with a wading brook round it. 18 steps to the enemy, 7 to the middle.
+- **THE TILES STOP AT THE BOARD**: a marble border with gilt lines, open only where the brook runs through; plain lawn round it. Never let the chequer run on past it (his word above).
+- **ROUND IT**: three rings of clipped hedges with rose arches and topiary, the standing looking-glass (`cheval_mirror`, 24 m) over the north-west isle where the brook begins, a giant teapot and cups south-east,
+  the throne and card soldiers north, the tea party east, fountain and flamingos south, caterpillar and mushrooms west, the wood behind.
+- **What bit.** A risen square = a `plateau` with `bld: { skin: false }` and its sides drawn as boxes: a plain plateau slopes one lattice step, and a square two levels up then reads as solid rock. A stream's bed slopes
+  a lattice step past its bank and the water shows outside it: a strip of `grass_2` along the bank covers it. Grass blades grow through drawn tiles: the squares under them are painted `marble_light`.
+- Mock-up, plan: `/mnt/project-files/pvp-lookingglass/`.

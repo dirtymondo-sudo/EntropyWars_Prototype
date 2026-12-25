@@ -1,7 +1,7 @@
 /* docs/areas/pvp/lookingglass.js: THE LOOKING-GLASS, the PvP map (13 x 13, corner starts): the chessboard of Came A Lot's Looking-Glass Garden.
    Build: node bake-pvp-map.js docs/areas/pvp/lookingglass.js     Notes: docs/notes/areas-complexes.md "THE LOOKING-GLASS, THE PVP MAP"
    The garden's own board is 8 squares and flat, so nothing is cut: the garden's sheets, pieces, hedges and props are laid again on the plan below, and the
-   tea tent and the throne are read out of the story room at every bake. The chequer runs on past the board and breaks up into the lawn; the hedges are rings.
+   tea tent and the throne are read out of the story room at every bake. The board is a chessboard with a border and stops there (mondo 12-25: "just let the chessboard be a chessboard"); lawn all round it, the hedges are rings.
    A change to the board = a change to BOARD first, the letter AND its half turn. */
 'use strict';
 /* north at the top. 0 1 2 levels · w brook · H hedge · P N B R Q K a white piece, small letters a black one (team 2's half) */
@@ -41,23 +41,28 @@ function whole(src) {
     const pol = (r, deg) => [Math.cos(deg * Math.PI / 180) * r * Q, Math.sin(deg * Math.PI / 180) * r * Q];   // squares from the middle; 0 east, 90 south
     const inward = (x, z) => Math.round((Math.atan2(-x, z) * 180 / Math.PI + 360) % 360);                       // the heading that looks at the middle (0 north, 90 east)
 
-    /* ── THE CHESSBOARD: the board's own squares, then the chequer runs on, thins out and breaks up in the lawn, some of its squares risen ── */
-    const lift = (u, v) => { if (u >= 0 && v >= 0 && u < S && v < S) return level(u, v); const nw = Math.hypot(u + 3.5, v + 3.5), se = Math.hypot(u - S - 2.5, v - S - 2.5); return Math.min(nw, se) < 4.2 && hash(u, v, 3) < 0.3 ? 1 + (hash(u, v, 5) < 0.35 ? 1 : 0) : 0; };
-    const laid = (u, v) => { const ox = Math.max(0, -u, u - S + 1), oy = Math.max(0, -v, v - S + 1); if (!ox && !oy) return true; const d = Math.hypot(ox, oy), diag = Math.min(Math.hypot(u + 4, v + 4), Math.hypot(u - S - 3, v - S - 3)); return hash(u, v, 1) > (diag < 5.5 ? 0.12 : 0.02 + d * 0.27); };
+    /* ── THE CHESSBOARD: its 13 x 13 squares and a border, nothing past it ── */
     const tile = (u, v, h) => { const dark = (u + v) & 1, x0 = M(u), z0 = M(v), o = { key: dark ? MARB : 'marble_light', tint: dark ? DARK : WHITE, uv: 3.5, gain: dark ? 1.6 : 1.7 };
         let near = false; for (let i = 0; i <= 4; i++) for (let j = 0; j <= 4; j++) if (toBrook(x0 + i * Q / 4, z0 + j * Q / 4) < WET + 0.45) near = true;
         const quad = (x, z, w, d) => parts.push(Object.assign({ s: 'quad', flat: true, p: [r2(x), r2(h * LV + 0.03), r2(z)], size: [r2(w), r2(d)] }, o));
         if (!near || h) { quad(x0 + Q / 2, z0 + Q / 2, Q - 0.02, Q - 0.02); return; }
-        const n = 14, c = Q / n; for (let j = 0; j < n; j++) for (let i = 0; i < n;) { const dry = k => toBrook(x0 + (k + 0.5) * c, z0 + (j + 0.5) * c) > WET + 0.12; if (!dry(i)) { i++; continue; } let e = i; while (e < n && dry(e)) e++; quad(x0 + (i + e) / 2 * c, z0 + (j + 0.5) * c, (e - i) * c, c); i = e; } };
-    const up = (u, v) => { if (!laid(u, v)) return 0; const h = lift(u, v); return h && (u < 0 || v < 0 || u >= S || v >= S) && toBrook(M(u + 0.5), M(v + 0.5)) < 3.6 ? 0 : h; };
-    for (let v = -8; v < S + 8; v++) for (let u = -8; u < S + 8; u++) { if (!laid(u, v)) continue; const h = up(u, v), x = M(u + 0.5), z = M(v + 0.5); tile(u, v, h); if (!h) continue;
+        const n = 14, c = Q / n; for (let j = 0; j < n; j++) for (let i = 0; i < n;) { const dry = k => toBrook(x0 + (k + 0.5) * c, z0 + (j + 0.5) * c) > WET + 0.12; if (!dry(i)) { i++; continue; } let e = i; while (e < n && dry(e)) e++; { const a = r2(x0 + i * c), b = r2(x0 + e * c), t = r2(z0 + j * c), d = r2(z0 + (j + 1) * c); parts.push(Object.assign({ s: 'poly', p: [0, 0.02, 0], pts: [[a, t], [b, t], [b, d], [a, d]], h: 0.01, sides: false }, o)); } i = e; } };
+    const up = level;   // 0 outside the board
+    for (let v = 0; v < S; v++) for (let u = 0; u < S; u++) { const h = up(u, v), x = M(u + 0.5), z = M(v + 0.5); tile(u, v, h); if (!h) continue;
         /* a risen square: a deck (`bld`: no slope of the ground round it), its marble sides and gilt edge drawn where it stands over its neighbour */
         const lo = [[-1, 0], [1, 0], [0, -1], [0, 1]].map(d => up(u + d[0], v + d[1]) < h), dark = (u + v) & 1;
         F.push({ k: 'plateau', id: 'pvp:lg:sq' + u + '_' + v, x: r2(x), z: r2(z), w: Q, d: Q, h: h * LV, edge: 0.3, bld: { skin: false } });
         const faces = (lo[0] ? 'l' : '') + (lo[1] ? 'r' : '') + (lo[2] ? 'b' : '') + (lo[3] ? 'f' : ''); if (faces) parts.push({ s: 'box', p: [r2(x), 0, r2(z)], size: [Q, h * LV + 0.03, Q], faces, top: false, key: dark ? MARB : 'marble_light', tint: dark ? 0x4a4864 : 0xe2dccf, uv: 3.5, gain: 1.35 }, { s: 'box', p: [r2(x), h * LV - 0.14, r2(z)], size: [Q + 0.12, 0.16, Q + 0.12], faces, top: false, key: MARB, tint: 0xd8b050, gain: 1.4 }); }
+    { const e = S * Q / 2, w = 0.9, n = 0.25;   // the border: marble with a gilt line, open where the brook runs through
+        [[0, -1], [1, 0], [0, 1], [-1, 0]].forEach(([dx, dz]) => { let from = null; const L = e + w, put = (a, b) => { const m = (a + b) / 2, l = b - a, c = e + w / 2, bar = (o, t, y0, h, k, tint) => parts.push({ s: 'box', p: dx ? [r2(dx * (c + o)), y0, r2(m)] : [r2(m), y0, r2(dz * (c + o))], size: dx ? [t, h, r2(l)] : [r2(l), h, t], key: k, tint, uv: 3.5, gain: 1.5 }); bar(0, w, -0.3, 0.42, MARB, 0x4a4864); bar(-0.28, 0.12, 0, 0.14, MARB, 0xd8b050); bar(0.28, 0.12, 0, 0.14, MARB, 0xd8b050); };
+            for (let t = -L; t <= L + 1e-6; t += n) { const x = dx ? dx * (e + w / 2) : t, z = dx ? t : dz * (e + w / 2), dry = toBrook(x, z) > WET + 0.35; if (dry && from == null) from = t; if ((!dry || t + n > L + 1e-6) && from != null) { put(from, dry ? L : t - n); from = null; } } }); }
     row('board', 0, 0, 0, parts);
-    BROOKS.forEach((l, i) => { F.push({ k: 'stream', pts: l, w: WET * 2, y: -0.12, absY: true, depth: 0.6, key: 'water' });
-        const bank = [-1, 1].map(s => ({ s: 'sweep', path: l, prof: [[s * WET - 0.16, -0.5], [s * WET - 0.16, 0.1], [s * WET + 0.16, 0.1], [s * WET + 0.16, -0.5]], key: 'marble_light', tint: 0xd8d2c4, gain: 1.3, ds: true })); row('bank' + i, 0, 0, 0, bank); });
+    BROOKS.forEach((l, i) => { F.push({ k: 'stream', pts: l, w: WET * 2 - 0.5, y: -0.12, absY: true, depth: 0.6, key: 'water' });
+        const bank = [-1, 1].map(s => ({ s: 'sweep', path: l, prof: [[s * WET - 0.16, -0.5], [s * WET - 0.16, 0.1], [s * WET + 0.16, 0.1], [s * WET + 0.16, -0.5]], key: 'marble_light', tint: 0xd8d2c4, gain: 1.3, ds: true }));
+        /* the lawn's lip over the brook's bed (the ground slopes a lattice step past the bank), off the board only */
+        const offB = l.filter(q => Math.max(Math.abs(q[0]), Math.abs(q[1])) > S * Q / 2 + 1.2), k = l.findIndex(q => !offB.includes(q)), e = l.length - 1 - [...l].reverse().findIndex(q => !offB.includes(q));
+        [l.slice(0, k), l.slice(e + 1)].forEach(t => { if (t.length > 1) [-1, 1].forEach(s => bank.push({ s: 'sweep', path: t, prof: [[s * (WET + 0.15), 0.07], [s * (WET + 1.5), 0.02]], key: 'grass_2', ds: true })); });
+        row('bank' + i, 0, 0, 0, bank); });
 
     /* ── THE PIECES: white on team 1's half, black on team 2's ── */
     const out = Buffer.alloc(N * N, 3), tall = Buffer.alloc(N * N);
@@ -93,7 +98,7 @@ function whole(src) {
     { const [x, z] = pol(14, -90); take('court', [27.9, 3.3, 31.7, 9.9], x, z, 90, /lamp/); }           // the throne under its canopy, north
 
     /* ── THE LOOKING-GLASS itself, over the north-west isle, and the big things of the garden ── */
-    { const x = M(-4.9), z = M(-4.9); P('cheval_mirror', x, z, { h: 24, face: 135, noBlock: true }); }
+    { const x = M(-4.9), z = M(-4.9); row('plinth', x, z, 45, [{ s: 'cyl', p: [0, -0.2, 0], r: 7.4, r2: 7, h: 0.55, seg: 32, key: 'marble_light', tint: 0xe2dccf, gain: 1.4 }, { s: 'cyl', p: [0, 0.35, 0], r: 6.4, r2: 6.1, h: 0.4, seg: 32, key: 'marble_light', tint: 0xf2eee6, gain: 1.4 }]); P('cheval_mirror', x, z, { h: 24, y: 0.75, floor: true, face: 135, noBlock: true }); }
     { const x = M(S + 5.2), z = M(S + 5.2); P('teapot', x, z, { span: 11, face: 315 }); P('teacups', x - 13, z + 3, { h: 6.5, face: 20 }); P('teacups', x + 3, z - 14, { h: 5, face: 120 }); }
     const near = (key, r, a, o) => { const [x, z] = pol(r, a); P(key, x, z, Object.assign({ face: inward(x, z) }, o || {})); };
     near('gclock', 17.2, -118, { h: 9 }); near('giant_hourglass', 17.2, 208, { h: 8 }); near('mushroom', 14, 188, { h: 8 }); near('mushroom', 14.4, 176, { h: 5.5 }); near('mushroom2', 13.8, 200, { h: 5 }); near('mushroom2', 17.2, 183, { h: 6 }); near('caterpillar', 14, 188, { y: 7.5, span: 3.2, floor: true });
@@ -109,7 +114,7 @@ function whole(src) {
 
     /* ── THE GROUND: the lawn; the garden's own paving on the walk between the hedge rings ── */
     const pal = ['grass_dark_fantasy', 'dirt_2', 'marble_light'], n2 = N * 2, D = Buffer.alloc(n2 * n2), clear = Buffer.alloc(N * N, 1);
-    for (let j = 0; j < n2; j++) for (let i = 0; i < n2; i++) { const x = (i + 0.5) * Q / 2 - HALF, z = (j + 0.5) * Q / 2 - HALF, r = Math.hypot(x, z) / Q, a = Math.atan2(z, x) * 180 / Math.PI, d = b => Math.abs(((a - b + 540) % 360) - 180) * Math.PI / 180 * r; let c = 0; if (r > 19.8) c = 1; if ((r > 16.6 && r < 17.8) || (r > 11 && r < 21 && [-53.5, 126.5, -73, 107, -47, 133, -15, 165].some(b => d(b) < 0.75 && r > 12))) c = 2; if (Math.min(d(-135), d(45)) < 1.4 && r > 14 && r < 22) c = 0; { const u = Math.floor(x / Q + S / 2), v = Math.floor(z / Q + S / 2); if (u >= -1 && v >= -1 && u <= S && v <= S && laid(u, v)) c = 3; } D[j * n2 + i] = c; }
+    for (let j = 0; j < n2; j++) for (let i = 0; i < n2; i++) { const x = (i + 0.5) * Q / 2 - HALF, z = (j + 0.5) * Q / 2 - HALF, r = Math.hypot(x, z) / Q, a = Math.atan2(z, x) * 180 / Math.PI, d = b => Math.abs(((a - b + 540) % 360) - 180) * Math.PI / 180 * r; let c = 0; if (r > 19.8) c = 1; if ((r > 16.6 && r < 17.8) || (r > 11 && r < 21 && [-53.5, 126.5, -73, 107, -47, 133, -15, 165].some(b => d(b) < 0.75 && r > 12))) c = 2; if (Math.min(d(-135), d(45)) < 1.4 && r > 14 && r < 22) c = 0; { const u = Math.floor(x / Q + S / 2), v = Math.floor(z / Q + S / 2); if (u >= 0 && v >= 0 && u < S && v < S) c = 3; } D[j * n2 + i] = c; }
     const b64 = u => Buffer.from(u).toString('base64'), W = N * Q, shell = Object.assign(JSON.parse(JSON.stringify(src.shell)), { w: W, d: W, openLight: 1.5, plate: { x: 0, z: -HALF, y: 5 }, lights: [] });
     shell.atmos = { kind: 'motes', n: 60, tier: 'open', zones: [{ kind: 'motes', color: 16758996, n: 90, x0: -50, x1: 50, z0: -50, z1: 50 }, { kind: 'fireflies', color: 16773280, n: 40, x0: -50, x1: -20, z0: -50, z1: -20 }] };
     F.push({ k: 'space', x: 0, z: 0, w: W, d: W });
