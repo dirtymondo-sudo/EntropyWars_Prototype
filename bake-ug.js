@@ -144,7 +144,7 @@ const FALLS = [];
       /* the stream's round ends reach past its run: lay it along the axis whose ends are rock (never into the floor beside the sump) */
       let endsX = 0, endsY = 0; for (let j = 0; j < h; j++) { if (dry(x - 1, y + j)) endsX++; if (dry(x + w, y + j)) endsX++; } for (let i = 0; i < w; i++) { if (dry(x + i, y - 1)) endsY++; if (dry(x + i, y + h)) endsY++; }
       const horiz = endsX === endsY ? w >= h : endsX < endsY;
-      FEAT.push({ k: 'stream', key: (DES.room && DES.room.sumpAt && DES.room.sumpAt(x, y)) || (DES.room && DES.room.sumpKey) || 'deep_water', pts: horiz ? [[gx(x), r2(gz(y) + h * C / 2)], [gx(x + w), r2(gz(y) + h * C / 2)]] : [[r2(gx(x) + w * C / 2), gz(y)], [r2(gx(x) + w * C / 2), gz(y + h)]], w: (horiz ? h : w) * C, y: top, depth: r2(SUMP_BED - SUMP_TOP), bank: 0 }); } }
+      FEAT.push({ k: 'stream', key: (DES.room && DES.room.sumpAt && DES.room.sumpAt(x, y)) || (DES.room && DES.room.sumpKey) || 'deep_water', pts: horiz ? [[gx(x), r2(gz(y) + h * C / 2)], [gx(x + w), r2(gz(y) + h * C / 2)]] : [[r2(gx(x) + w * C / 2), gz(y)], [r2(gx(x) + w * C / 2), gz(y + h)]], w: (horiz ? h : w) * C, y: top, absY: true, depth: r2(SUMP_BED - SUMP_TOP), bank: 0 }); } }
 
 /* THE ROOF: each open square's ceiling (levels): CEIL over the highest open square within two squares (a chamber: CEIL_CH over its floor,
    and over the floors it looks down into); one rock block a run of equal ceilings, from the ceiling up to the crust; stalactites */
