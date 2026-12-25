@@ -17009,3 +17009,17 @@ The Cavern's box walls are gone: the rock, floors, cliffs and roof are ONE drawn
 - **The Sea Floor:** the Station on legs, 20 m kelp with walkable lanes, the Spire, coral heads on the reef.
 - **THE SEA FROM BELOW** (`_hqSeaRoof`, three-renderer.js; `sea.field: true` on a drowned room): two sliding copies of the water picture overhead that follow the camera by whole tiles and fade out at 90 to 170 m. No light beams (mondo). `sky.light` = a room's own hemisphere light; `rig` = its sun, in a fight too.
 - **Checked:** soft locks 0, collision ~98 % agreement, a fight on the Long Road and back, every way of both rooms, WebGPU pictures. Graphics memory (cloud, WebGPU): Atlantis 0.22 -> 0.31 GB, Sea Floor 0.22 -> 0.26 GB. Frame rate not measured on mondo's PC.
+
+## THE CITY INSIDES, REBUILT (2026-12-25, area 20 of the story area brief; mondo picked "Build all three, with 2 Meshy models")
+Plan, floor plans, before pictures: `/mnt/project-files/city-insides-rebuild/`. Same three rooms, same lifts, doors, natives, lines and Night Ward story pieces; the walls, floors and furniture are new. All furniture is from the packs we own
+plus two Meshy pieces, `mri_scanner` (`Assets/world/props/meshy/hospital/`) and `clothes_dummy` (`.../meshy/mall/`).
+- **SUPERHERO TOWER** (`bake-hero-tower.js`): each floor is its own place: 1 lobby + security arches, 2 fan mail, 3 wardrobe (costume cases, the sewing room), 4 the training floor round the boxing ring, 5 the lab, 6 the trophies, 7 the board room + the
+  bar, the roof. **`docs/disaster-city/tower-view-heights.json`** = the ground under the 18 skyline rows that name no height, so the bake takes seconds; after a change to the city's streets near the tower run `TOWER_FULL=1 node bake-hero-tower.js` (works them out again, minutes).
+- **HOSPITAL** (`bake-hospital.js`): plaster over a painted dado, ceilings, curtained bays (`bay()`), counters, the reception; Floor 2 has the new IMAGING room, the scanner behind glass at the hall's end. Two of the skyline rows reached into the floors (a near-black block) and are left out.
+- **BAYSIDE MALL** (`bake-mall.js`): no solid blocks left: 14 shops to walk into on the ground, 4 upstairs + the OFFICE and SECURITY, the arcade, the department store, two lounges, five counters in the food court. One unit is shuttered (OUT OF BUSINESS). A shop = `front()` (the glass, the gate,
+  the sign) + `room()` (floor, light) + `back()` (its back wall) + `d()` rows.
+- **WHAT BIT (any stacked room):** THE DOOR LANES are read in plan, so a door on Floor 1 took the furniture off the same spot on every floor over it (the boxing ring was gone, with no error). A row now says `lane: false` to be left alone; these three tools write it on every row that blocks, because they
+  walk every floor themselves. A ground-floor piece near a tall wall also needs `floor: true`, or it is set down on the wall's top.
+- **THE FLOORS APART** (three-renderer.js `_hqFloorsOf`): a room row's `floorsAt` = { y: the levels, x0, z0, x1, z1 } puts each floor's furniture in its own prop chunk, drawn only while the camera or the walker is on that floor (all of them from outside). Cloud, WebGPU, one
+  view: Hospital 1,254 -> 236 draws, Tower 2,042 -> 1,004. Not for a room with an open well (the Mall). Off: `window.EW_HQ_NO_FLOORS_APART`. Graphics memory before -> after: Tower 0.44 -> 0.65 GB, Hospital 0.36 -> 0.52, Mall 0.46 -> 0.69.
+- **Tools' checks:** tower 43/43 stops, hospital 27/27, mall 45/45 and all six doors; find-softlocks 0 traps in the three; find-doors 0 shut doors.
