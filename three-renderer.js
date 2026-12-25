@@ -123903,7 +123903,7 @@ const ThreeRenderer = (function () {
         try {
             if (_cutOff() || (typeof window !== 'undefined' && window.EW_CUT_NO_WEAR) || !H || !H.opts || H.opts.edit) return false;
             var id = H.opts.room, room = (typeof DOOR_HQ !== 'undefined' && DOOR_HQ.rooms) ? DOOR_HQ.rooms[id] : null;
-            if (!room) return false;
+            if (!room || (room.battle && room.battle.cut === false)) return false;
             if (_hqEnclosed(room)) return true;
             if (typeof window !== 'undefined' && window.EW_CUT_WEAR_ONLY_COVERED) return false;   // (dev) a house of floors takes the deck's box cut, worn where it falls, as the city does
             if (!room.terrain || typeof hqTerrainInfo !== 'function' || typeof hqTerrainHeight !== 'function') return false;
@@ -123999,7 +123999,8 @@ const ThreeRenderer = (function () {
         var ch = o.children; for (var j = 0; j < ch.length; j++) _cutProgWalk(C, ch[j], skip);
     }
     /* the fight's room is covered (no open sky): asked when the room is hung round the board */
-    function _cutWanted(R) { try { return !!(R && R.room && _hqEnclosed(R.room)) && !_cutOff(); } catch (e) { return false; } }
+    /* (`room.battle.cut === false`, 2026-12-25, Agartha's PvP map: a cavern whose roof is 80 m up covers nobody; the cut took its city, its Spire and its balconies' own floors) */
+    function _cutWanted(R) { try { return !!(R && R.room && _hqEnclosed(R.room) && !(R.room.battle && R.room.battle.cut === false)) && !_cutOff(); } catch (e) { return false; } }
     /* THE CUT UNDER A DECK (2026-11-27, Disaster City's highway bridges; mondo: "anything that is covering the action"): a room under open sky
        is not cut, but a fight under a drawn deck (a road bridge, a roof crossing: a `bridge` row over a board square, 2 m or more over its ground)
        had the deck's top on screen and the fighters under it. There the cut is a BOX: the same height, only over the board and CUT_BOX_PAD squares
