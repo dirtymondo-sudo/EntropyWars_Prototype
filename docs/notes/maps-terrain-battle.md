@@ -2414,6 +2414,7 @@ or natives. The geometry IS a copy: when the story room is rebuilt, run the map 
   look for few zone / middle squares to clear, some solids, and the landmark behind.
 - `<map file> [--dry-run]` cuts the spot with `pad` squares of scenery round it, keeps one `half` and lays its half turn over the other, runs
   `edit(room, K)`, draws the board as text, checks it, writes data.js between `PVP-MAP-BEGIN / END` marks. NOT WRITTEN when unfair.
+- `whole(src, sb)` in a map file = the file lays the whole room itself (no cut, no turning); the tool adds the seats and judges it. Pattern: `docs/areas/pvp/tenochtitlan.js`.
 - `--check [ids]` judges what stands in data.js. Fair = levels, solids, water, walls and seats equal under the half turn; both zones + the middle flat, dry,
   clear; same walk for both teams to the enemy and the middle; no open square shut off; solids at most a third.
 - K (each call lays the twin too, `one` = no twin): `prop, propAt, feature, mark, raise, level, open, clear, paint, at, turn, square`.
