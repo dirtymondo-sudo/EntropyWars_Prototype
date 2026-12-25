@@ -2401,7 +2401,7 @@ Steps on an open board, zone to enemy zone / zone to middle: 13 corner 18 / 7, 1
 site's old 9 x 9 / 11 x 11 leave every 5v5 list and draw (`hqBattleMapTakesSite`). Its 10 / 12 (Clash, Gauntlet, the tutorial) are not touched. Without `site` the
 room is a new map with its own card, `custom_<room id>`.
 
-**OUT OF PVP.** data.js `HQ_ARENA_RULES.pvpOut` (Downtown, The Strip, Cyberpunk City, CERN), asked by `hqPvpOut(mapId)`: map select, the random map,
+**OUT OF PVP.** data.js `HQ_ARENA_RULES.pvpOut` (Downtown, The Strip, Cyberpunk City, CERN; Mount Shasta 12-25, its mountain is the Ski Lodge + Olympus), asked by `hqPvpOut(mapId)`: map select, the random map,
 the reroll, the online pool. The site ids, rows and boards stay; Disaster City's doors, story fights and old records read them.
 
 **A ROOM CUT FROM ANOTHER**: `room.of = { room, x, z }` (written by the tool). Such a room takes the source's zone look, stones, flora district,
