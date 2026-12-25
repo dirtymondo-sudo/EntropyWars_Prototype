@@ -17029,6 +17029,9 @@ where things stand, no rebuild, no new model.
 - INSIDE THE CUBE: the SW platform's standing mandala has a ribbon frame (it was a bare black card).
 - MEASURED (cloud, WebGL2, five landings, old / new): draws 1280/1353, 754/800, 869/941, 758/790, 727/768; model memory 385/387 MB.
   find-softlocks: 0 traps, 0 crevices in both rooms. find-collision at the berth and the Hexagon camp: every spot agrees.
+- THE TWO SIZES (mondo's pick, 12-25: "Both at full size"): the tripod in the Mars dunes is `tripod_big` (22 m, was the 8 m `decor_tripod_machine`; R.js 15,41) and the
+  saucer by the Far Side landing is `saucer_big` (15 m, was `saucer_lg`; F.js 5,7, one square west and south so the landing's front stays clear). Each keeps its 3 x 3 squares free.
+
 ## THE EMPIRE'S ISLANDS, THE PLACEMENT PASS — Katana Island + the Volcano Island (2026-12-25)
 mondo: "now for the areas you said were good, can we start a visual improvement thread for them too? ... even it could use some polish with the specific placement of stuff". Polish of where things stand; no building moved but one door.
 - **Where it lives:** `docs/areas/katana/polish.js`, run by `bake-katana.js` AFTER every district and stair (so no district's dice move and every tree keeps its place). `island(ctx)` = the groups on Katana; `volcano(props, feats, hAt)` = the Volcano Island's rows in the room's metres, after the join. Its helpers stop the bake when a thing stands on a way (unless within 0.95 m of a wall), before a door, in a wall, in a trunk or in the water. New small dressing for either island goes there.
