@@ -16878,7 +16878,7 @@ The whole Ley Line of the approved height plan stands now (the pilot's west half
 - **THE RINGS IN THE SKY** (three-renderer.js `ship_space`, new params on an `open` row): `rings` { R how deep the planet's middle lies, r0, r1 the edges in metres, lat, az, tint }, `sun` [x, y, z, scale], `far` (how far off the black
   hangs; past 200 m it also pushes the fight's lens past its own 274 m end, else the sky is cut and the fog colour shows).
 - Props with `sunk: true` take an absolute y (the ground's height minus how deep they are buried); `floor: true` ignores y.
-- Checked in the cloud: the fairness tool, a VS CPU match with both sides on the computer, a two-browser online 5v5. Plan, pictures, probes: `/mnt/project-files/pvp-saturn/` (`online-probe.js` hands the browser one file at a time: two
+- Checked in the cloud: the fairness tool, a VS CPU match with both sides on the computer, a two-browser online 5v5, Firefox WebGPU pictures (the flood masts at 0.5: at 1.2 they washed the sand pale there). Plan, pictures, probes: `/mnt/project-files/pvp-saturn/` (`online-probe.js` hands the browser one file at a time: two
   clients fetching at once overran the browser's pipe and closed it).
 ## VATICAN CITY, THE PVP MAP (2026-12-25, a LANE map of the PvP remake: a team at each end of the Basilica's nave)
 - Room `pvp_vatican` (49 x 65 squares, `oddField`), map id `prebuilt_vatican_13x13_delta`; it takes the site's old 9 x 9 / 11 x 11 out of 5v5. The 10 / 12 (Clash, Gauntlet) are untouched.

@@ -61,7 +61,7 @@ function whole(src) {
         if (hash(k, 8) > 0.45) { const h = r2(2.2 + 3.6 * hash(k, 1)); pale(x, y, h); } else rock(x, y, r2(2 + 3.4 * hash(k, 2))); }
     /* the landing: the ship down behind team 1, the camp by it, the wreck of an earlier one to the north-west */
     P('spaceship_fly', -7, 19, { face: 40, span: 17, floor: true });
-    P('flood_mast', -2.4, 14.5); P('flood_mast', 15.2, -2.2); P('camping_tent', -4.6, 11, { face: 80 }); P('campfire', -2.8, 9.6); P('folding_chair', -3.4, 8.7, { face: 150 }); P('steel_table', -4.8, 8.6, { face: 90 }); P('psx_supply_crate_1_2', -2, 12.6); P('psx_supply_crate_1', -2.2, 13.5); P('cable_drum', 0.4, 14.6);
+    P('flood_mast', -2.4, 14.5, { light: { intensity: 0.5 } }); P('flood_mast', 15.2, -2.2, { light: { intensity: 0.5 } }); P('camping_tent', -4.6, 11, { face: 80 }); P('campfire', -2.8, 9.6); P('folding_chair', -3.4, 8.7, { face: 150 }); P('steel_table', -4.8, 8.6, { face: 90 }); P('psx_supply_crate_1_2', -2, 12.6); P('psx_supply_crate_1', -2.2, 13.5); P('cable_drum', 0.4, 14.6);
     P('nacelle', 8, -6, { face: 75, floor: true }); P('hullplate', 4.6, -4, { face: 200, floor: true }); P('dockring', 12.4, -7, { face: 200, h: 7, floor: true }); P('lunar_lander', 19, 3, { face: 250, h: 5, floor: true }); P('dish', 16.4, 1.4, { face: 220 }); P('escapepod', 15.6, 5.6, { face: 40, floor: true });
     props.push({ key: 'ship_space', open: true, x: 0, z: 0, y: 0, face: 0, sunk: true, far: 400, rings: { R: 125, r0: 172, r1: 290, lat: 58, az: 45, tint: 0xb48c54 }, sun: [190, 34, 150, 1.6] });
     /* the landing pad, the middle: a round deck one level up, the storm's hexagon in light on it, sand drifted up against its foot */
