@@ -16891,6 +16891,17 @@ The whole Ley Line of the approved height plan stands now (the pilot's west half
   `size`, `far` (how far off the black stands, m), `glow` (its light), `turn` (which side faces us). A prop with no `face` stands turned half round: `face: 180` or the world hangs behind you.
 - **What bit.** `room.space` builds the whole solar system in a small room: left out. The story Moon's cliff sheet `zl_hz_Stone_12__moon_3` on the sunlit slopes is what makes the terraces read. `far` past
   about 330 m is cut by the camera. Plan, pictures: `/mnt/project-files/pvp-moon/`.
+## THE SINGULARITY, THE PVP MAP (2026-12-25, a STANDARD map of the PvP remake; mondo picked "Yes, build it like this" on the mock-up)
+- Room `pvp_singularity` (47 x 47 squares), map id `prebuilt_singularity_13x13_delta`; it takes the site's old 9 x 9 / 11 x 11 out of 5v5. Story fights keep the whole planet. File `docs/areas/pvp/singularity.js`, laid whole
+  (`node bake-pvp-map.js docs/areas/pvp/singularity.js`).
+- **THE BOARD**: a torn piece of the Accretion Rim. The outline is the quarter `EDGE` in (s, t) = (to team 2's corner, to the hole), mirrored into `RIM`; its two bites are the free corners, open drops nobody stands in
+  (`terrain.void`, 26 squares). The ridges are the two arms of one spiral in `HEIGHT` (+1), so the board is the same turned half round; `SOLID` = half the rocks (`#`) and crystals (`C`), the twins lay themselves. 18 steps to the
+  enemy, 7 to the middle. An edge point that runs through a square's middle makes that square ground on one side and void on the other: the bake says NOT FAIR; move the point.
+- **ROUND IT**: the camp and its dish behind team 1, the wreck of one ship behind team 2, topaz + citrine crystals along the edge, rocks winding down into the hole. Sheets: moon_3 dust, obsidian ridges, crystal edge (districts D + A).
+- **THE HOLE** = `ship_space` with `world: 'THE SINGULARITY'` + `at`: since this map it wears the story's burning disc and bent ring of light (three-renderer.js `_spHoleDiscPaint` / `_spHoleLensPaint`, shared with `_hqBuildSpace`);
+  `tilt` leans the disc. It hangs under the ground's north-west side, so the disc burns in both drops. The Spaceship's window keeps the small one.
+- **What bit.** `outer: false` on a void room closes the field with a grey slab at the void's floor: `outer: { none: true, m: 2 }, float: { bare: true }` (Heaven's). Ground that swells at the edge pokes over the drawn rim: the swell dies
+  1.6 m before it. Pale lanes painted on dark ground show the 0.9 m paint squares: keep neighbours close in value. Plan, pictures: `/mnt/project-files/pvp-singularity/`.
 ## HOLLOW EARTH, THE PVP MAP (2026-12-25, a STANDARD map of the PvP remake; mondo picked "Yes, build it like this" on the mock-up)
 - Room `pvp_hollow_earth` (57 x 57 squares, `oddField`), map id `prebuilt_hollow_earth_13x13_delta`, written by `node bake-pvp-map.js docs/areas/pvp/hollow_earth.js` (a `whole` map: laid by hand, not a cut).
 - **THE BOARD** is the letter plan at the file's top (`w` river, waded, `1` / `2` levels, `N` nest, `r` rock, `l` log, `b` skeleton): each team starts on a jungle terrace (+1) with a +2 shelf before it, the river
