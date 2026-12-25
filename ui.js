@@ -8180,6 +8180,15 @@
                     <div class="pm-set-row" style="margin-top:2px">
                         <span class="pm-toggle-hint">scales the action menu &amp; ability bar — auto-fits your screen, saved per device</span>
                     </div>
+                    ${typeof window._ewFoLook === 'function' ? `<div class="pm-set-row pm-setting-row" style="margin-top:8px">
+                        <span class="pm-setting-label">Battle Preview</span>
+                        <div class="pm-seg-group">
+                            ${[['cards','ID Cards'],['figures','3D Characters']].map(m => `<button class="pm-seg-btn${window._ewFoLook() === m[0] ? ' active' : ''}" onclick="window._ewSetFoLook('${m[0]}');${RJ}">${m[1]}</button>`).join('')}
+                        </div>
+                    </div>
+                    <div class="pm-set-row" style="margin-top:2px">
+                        <span class="pm-toggle-hint">how the two units are shown while you aim an attack, ability or item</span>
+                    </div>` : ''}
                 </div>
 
                 <div class="pm-set-group">

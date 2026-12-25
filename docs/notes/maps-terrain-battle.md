@@ -2401,7 +2401,7 @@ Steps on an open board, zone to enemy zone / zone to middle: 13 corner 18 / 7, 1
 site's old 9 x 9 / 11 x 11 leave every 5v5 list and draw (`hqBattleMapTakesSite`). Its 10 / 12 (Clash, Gauntlet, the tutorial) are not touched. Without `site` the
 room is a new map with its own card, `custom_<room id>`.
 
-**OUT OF PVP.** data.js `HQ_ARENA_RULES.pvpOut` (Downtown, The Strip, Cyberpunk City, CERN), asked by `hqPvpOut(mapId)`: map select, the random map,
+**OUT OF PVP.** data.js `HQ_ARENA_RULES.pvpOut` (Downtown, The Strip, Cyberpunk City, CERN; Mount Shasta 12-25, its mountain is the Ski Lodge + Olympus), asked by `hqPvpOut(mapId)`: map select, the random map,
 the reroll, the online pool. The site ids, rows and boards stay; Disaster City's doors, story fights and old records read them.
 
 **A ROOM CUT FROM ANOTHER**: `room.of = { room, x, z }` (written by the tool). Such a room takes the source's zone look, stones, flora district,
@@ -2429,10 +2429,30 @@ browsers on a 13 x 13 corner board: same board, own corner in view on both scree
 What to know when making one:
 - A room grown by a generator (`terrain.gen`, Leylines, the woods) is rock wherever no `space` row lies: `K.open()` first.
 - In a room with a height sheet (`slope.cells`) a `plateau` row is ignored: `K.raise` edits the sheet and shuts the sides (`sheer`), `K.level` flattens.
+- A solid square wears the room's `cliff` sheet: `rocks_1..5` there stands boulders on every one. A floor sheet plays by its name (`ice` = units slide): `terrain.plays: '<key>'` keeps the look, plays as another.
 - Features over the turning line stand twice; the tool names them ("look:"), clear or drop them.
 - Whole city rows (`gen.lamps`, streets, traffic, cropBeds) are not carried; the tool lists each.
 - Scattered plants stay off the board (`keepClear`): they are random, so never the same for both sides.
+- To draw a round floor or round steps, mark the squares `slope.cells.low` and draw them as `arch` circles (areas-complexes.md "ATLANTIS, THE PVP MAP").
 - Last step: the map's picture, ui-menus-audio.md "THE RETAKE".
+
+## THE LODGE'S PVP MAP (2026-12-25, 11 x 11 corners, mondo approved "Yes, build it like this")
+
+The Chamber: `docs/areas/pvp/lodge.js` (`node bake-pvp-map.js docs/areas/pvp/lodge.js`), room `pvp_lodge`, site `prebuilt_lodge`: it replaces that site's
+9 x 9 and 11 x 11 boards in 5v5. The story's own chamber (`site_prebuilt_lodge_chamber`, under the Members club) is 7 x 7 squares, too small for a board, so
+the hall is drawn whole (`room`), with the chamber's things: dark marble, damask, wood and gold, the round table with the earth and the `eye_pyramid`, the red
+chairs (`teal_chair`, tinted), busts, the owl.
+- THE EYE: the hall's plan is the All-Seeing Eye (`W3(s, t)`, s along the eye = the board's diagonal). The two teams start in its two corners, an owl behind each; the
+  iris is the round dais in the middle (one level up, the black and white pavement, the pyramid and eye in gold). Four members' boxes one level up, two Tombs
+  (322) one level down, two round tables (2 x 2), four pillars, two hooded statues. 14 steps to the enemy, 5 to the middle, 101 squares to walk.
+- THE WALL is `sweep`s WITHOUT `ds`: one-sided, so the side nearest the camera is not drawn and the far side is. No roof to hide, both players see in.
+- THE FLOOR is cut by rays from the middle (`runs`); where a ray just touches a round shape the angle is found exactly, else a dark slit stays in the floor.
+- THE GROUND under a drawn round edge: plates pulled in more than 0.2 m on two sides turn a corner square SOLID in the raster; a box's front corners step back with a
+  second plate instead, and the drawn corner must be full enough (`n: 5.6`) to cover them, or the plate's dark side shows through the wood.
+- A flat wall picture on a curved wall stands 0.38 m in (`mount: 0`, sized by `span`; `h` is ignored); nearer, it sinks into the wall.
+- `ship_space` with `open: true, dark: true` = only the black, no stars, no sun (three-renderer.js): a hall standing in the dark.
+- Seen in cloud WebGL and in Firefox WebGPU (the lamps at 0.55 are right in both). `find-softlocks.js` names the two Tombs: that is the explorer's rule; in a fight one
+  level is one step.
 
 ## THE SPACESHIP'S PVP MAP (2026-12-25, the 11 x 11 corner pilot, mondo approved "Yes, build this one")
 
@@ -2453,3 +2473,15 @@ site `prebuilt_derelict`: it replaces that site's 9 x 9 and 11 x 11 boards in 5v
 - What closes a square: a `wall` row with `ghost: true` taller than the tier rule. A drawn curve needs the ground under it to stay behind it: the balconies' level runs on
   under the rim, a console's square is LOW ground inside its wall (the round pool cuts its corner), `res` 0.4375.
 
+## THE D.U.M.B.'S PVP MAP (2026-12-25, SMALL 11 x 11, corners)
+
+The war room, drawn round the round table and not along the board's square. `docs/areas/pvp/dumb.js` (`node bake-pvp-map.js docs/areas/pvp/dumb.js`),
+room `pvp_dumb`, site `prebuilt_dumb`: it replaces that site's boards in 5v5. A finished `room` (the Spaceship's way), nothing cut; everything is polar round
+the board's middle and the same turned half round.
+- THE BOARD: the glass world map is the middle; the round table stands round it in four arcs one level up, with a gap on each side to walk in; a console tier in
+  each empty corner (levels 1 and 2); four round tape drums, two curved desks a team and two consoles a tier are the solid squares. 14 steps to the enemy, 5 to the middle.
+- THE ENDS: the Big Board behind team 2, the blast door behind team 1; the side screens stand at both ends, so each team reads the same things.
+- MATERIALS: black studded rubber, the base's red carpet, its concrete wall and its own props (`dumb_*`, `reel_to_reel`). No calm stone.
+- A ROUND EDGE ON SQUARE GROUND: the walked level is a turned plateau kept INSIDE the drawn curve (table 1.79 to 2.55 squares, tier 0.15 square in): the ground's own
+  slope then hides behind the drawn face. Further in and the table's squares stop counting as raised, and the tool refuses the board.
+- LAMPS are set for Firefox WebGPU, where they burnt white at the strength that looked right in cloud WebGL: judge them there only.
