@@ -105,6 +105,15 @@ exports.dress = (c) => {
     c.put(B, 'meshy_molten_cryo_tube', 8.0, 1.8, { face: 270 }); c.put(B, 'meshy_molten_cryo_tube', 8.0, 3.4, { face: 270 }); c.put(B, 'iso_tank', 4.6, 3.9, { face: 90 }); c.put(B, 'meteorite_plinth', 4.4, -2.4, { face: 0 });
     /* the lights: one real bulb in the galley (it lights the whole module), drawn lamps in the bunk room and the lab */
     c.put(B, 'bare_bulb', 0, -0.6, { y: 2.45 }); c.put(B, 'psx_ceiling_lamp_1_on', -6, -1.5, { y: 2.64, noLight: true }); c.put(B, 'psx_ceiling_lamp_1_on', 6, -1.5, { y: 2.64, noLight: true }); c.put(B, 'psx_ceiling_lamp_1_on', 0, 2.8, { y: 2.64, noLight: true });
+    /* THE BERTH (2026-12-25, the placement polish: the ship stood on an empty plain, and it is the first ground anybody walks). West of the pad
+       the ground crew's side: tanks, power, a spent engine off its mount; north-east the docking ring that never went up; the way off the pad
+       to the Lander (south-west) is kept open. */
+    c.P('flood_mast', 58, 28); c.P('flood_mast', 69, 35, { noLight: true });
+    c.P('nacelle', 57, 33, { face: 80 }); [[56, 33], [58, 33]].forEach(q => c.taken.add(q[0] + ':' + q[1])); c.dec('psx_metal_barrel_mp_1', 58, 34); c.dec('psx_supply_crate_1_2', 56, 34); c.dec('cable_drum', 59, 34);
+    c.P('iso_tank', 58, 30, { face: 90 }); c.P('iso_tank', 57, 30, { face: 90 }); c.P('generator', 59, 29, { face: 180 }); c.line(59.5, 29.6, 61.8, 30.2, 0.12, 0x202226);
+    c.P('dockring', 69, 25, { face: 215 }); c.dec('con_wooden_orange_pallet_01', 68, 26); c.dec('psx_supply_crate_1', 68, 25); c.dec('traffic_cone', 67, 26); c.dec('traffic_cone', 70, 27);
+    c.P('ind_container', 66, 36, { face: 0 }); c.dec('psx_supply_crate_1_3', 65, 36); c.dec('psx_supply_crate_1_4', 67, 37); c.P('signpost', 60, 36, { face: 230 });
+    c.P('asteroid_b', 70, 39, { face: 40 }); c.dec('cave_stone', 71, 38); c.P('asteroid_a', 63, 22, { face: 100 }); c.dec('cave_stone', 62, 23);
 };
 
 exports.people = (c) => {
