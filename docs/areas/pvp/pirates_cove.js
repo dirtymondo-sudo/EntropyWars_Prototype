@@ -47,7 +47,7 @@ const FAR = [
     { w: 1.5, pts: [[8.1, -5.2], [9.8, -4.0], [12.0, -3.6], [14.4, -4.6], [16.6, -4.4]] },   // east to the cliff's foot
     { w: 1.5, pts: [[6.0, -8.2], [6.6, -10.0], [5.8, -12.2], [5.6, -14.0]] }];               // the second wharf's walk to the beach
 const PADS = [{ u: -13.2, v: 2.2, r: 1.9, l: 0, a: 70 }, { u: -1.6, v: 12.0, r: 1.9, l: 0, a: 10 }, { u: 7.9, v: 12.2, r: 1.7, l: 0, a: -20 }, { u: 11.4, v: -1.7, r: 1.8, l: 0, a: 40 }, { u: -9.4, v: -9.4, r: 1.7, l: 0, a: 15 }];
-const SHOALS = twin([{ u: -0.7, v: 3.55, r: 1.5 }, { u: -3.6, v: 1.45, r: 0.75 }]);
+const SHOALS = twin([{ u: -0.7, v: 3.55, r: 1.5 }, { u: -3.5, v: 1.5, r: 0.8 }]);
 
 /* a smooth line through points */
 function smooth(pts, step) {
@@ -190,7 +190,7 @@ function whole(src) {
     const edges = JSON.parse(JSON.stringify(T.edges)); delete edges.ways; delete edges.roads; delete edges.views;
     const clear = new Uint8Array(W * W).fill(1);
     return { label: "PIRATES' COVE", sub: 'THE PVP BOARD · THE PLANK TOWN', kind: 'box', noWalkers: true, of: { room: from, x: -40.25, z: -8.75 }, typology: 'grid', shell,
-        terrain: { oddField: true, res: 0.875, floor: T.floor, cliff: BM, path: T.path, base: 0, noise: { amp: 0, scale: 9 }, crag: false, sea: JSON.parse(JSON.stringify(T.sea)), outer: T.outer, backdrop: false, edges,
+        terrain: { oddField: true, res: 0.875, floor: T.floor, plays: 'wood_planks', cliff: BM, path: T.path, base: 0, noise: { amp: 0, scale: 9 }, crag: false, sea: JSON.parse(JSON.stringify(T.sea)), outer: T.outer, backdrop: false, edges,
             slope: { cells: { res: q, x0: -H2, z0: -H2, nx: n, nz: n, sheer: [[-15.5 * C, -14.5 * C, 17 * C, 14.5 * C]], d: b64(slope) } },
             fieldOut: { nx: W, nz: W, x0: -H2, z0: -H2, C, d: b64(out), top: b64(tall) }, keepClear: { res: C, x0: -H2, z0: -H2, nx: W, nz: W, d: b64(clear) },
             paint: { pal: [BM, 'grass_2', 'rocks_2'], t: 'u8', res: q, x0: r2(-H2 + q / 2), z0: r2(-H2 + q / 2), nx: n, nz: n, d: b64(paint) }, features: F },
