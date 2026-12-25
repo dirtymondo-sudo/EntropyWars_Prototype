@@ -15,7 +15,8 @@ exports.build = (c) => {
 exports.dress = (c) => {
     const B = c.BUILT.roverbay;
     c.put(B, 'mars_rover', -6, 0, { face: 90 }); c.put(B, 'steel_table', 7, -4); c.put(B, 'crt_terminal', 7, -4, { y: 0.78 }); c.put(B, 'iso_tank', 9.5, 2, { face: 90 });
-    c.P('mars_rover', 55, 38, { face: 350 }); c.P('decor_tripod_machine', 15, 41, { face: 120 });
+    c.P('mars_rover', 55, 38, { face: 350 }); c.P('tripod_big', 15, 41, { face: 120 }); for (let y = 40; y <= 42; y++) for (let x = 14; x <= 16; x++) c.taken.add(x + ':' + y);   // THE TRIPOD, 22 m (mondo's pick, 12-25; it was the 8 m decor_tripod_machine)
+   
     c.P('flood_mast', 37, 44); c.P('flood_mast', 47, 39); c.P('signpost', 32, 44, { face: 90 });
     c.P('campfire', 34, 40); c.dec('cot', 35, 39); c.dec('folding_chair', 33, 39); c.dec('cardboard_boxes', 36, 41);
     c.dec('traffic_cone', 48, 41); c.dec('traffic_cone', 48, 43); c.dec('traffic_barrel', 38, 39);
