@@ -253,12 +253,12 @@ function finish(R, e) {
     const Hc = R.heights(), slope = Buffer.alloc(W * H * 8);
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const q = (y * W + x) * 8; const own = R.squareH && R.squareH[x + ':' + y];   /* (THE ONE MOUNTAIN, the walking ways: a square with its own four corners; where they disagree with the next square's, that step is a bank or a ledge) */
         [[0, 0], [1, 0], [0, 1], [1, 1]].forEach((c, k) => slope.writeInt16LE(Math.round((own ? own[k] : Hc[(y + c[1]) * (W + 1) + x + c[0]]) * 100), q + k * 2)); }
-    const paint = new Uint8Array(W * H); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) paint[y * W + x] = e.paintOf(cell[y][x], x, y);
+    const paint = new Uint8Array(W * H); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const own = R.paintOwn && R.paintOwn[x + ':' + y]; paint[y * W + x] = own != null ? own : e.paintOf(cell[y][x], x, y); }
     /* checks: every key and unit exists; every plot is walked to from the spawn; no walked step is steeper than the walker climbs */
     const CAT = vm.runInContext('DOOR_HQ.catalogue', D), RACES = vm.runInContext('AVAILABLE_RACES', D);
     props.forEach(p => { if (!CAT[p.key]) throw new Error(o.id + ': not in the catalogue: ' + p.key); });
     npc.forEach(n => { if (RACES.indexOf(n.race) < 0) throw new Error(o.id + ': not a unit: ' + n.race); });
-    const hC = (x, y) => (Hc[y * (W + 1) + x] + Hc[y * (W + 1) + x + 1] + Hc[(y + 1) * (W + 1) + x] + Hc[(y + 1) * (W + 1) + x + 1]) / 4;
+    const hC = (x, y) => (R.squareH && R.squareH[x + ':' + y]) ? R.squareH[x + ':' + y].reduce((a, v) => a + v, 0) / 4 : (Hc[y * (W + 1) + x] + Hc[y * (W + 1) + x + 1] + Hc[(y + 1) * (W + 1) + x] + Hc[(y + 1) * (W + 1) + x + 1]) / 4;
     const seen = new Uint8Array(W * H), st = [e.spawn]; if (!open(e.spawn[0], e.spawn[1])) throw new Error(o.id + ': the spawn is not open'); seen[e.spawn[1] * W + e.spawn[0]] = 1; let steep = 0;
     while (st.length) { const [x, y] = st.pop(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = x + dx, Y = y + dy; if (!open(X, Y) || seen[Y * W + X]) continue;
         if (Math.abs(hC(X, Y) - hC(x, y)) / C > 0.85) { steep++; continue; } seen[Y * W + X] = 1; st.push([X, Y]); } }
@@ -298,9 +298,10 @@ function finish(R, e) {
     L.push("                noise: { amp: 0.1, scale: 8 },");
     if (e.sea) L.push("                sea: " + J(e.sea) + ",");
     L.push("                backdrop: false, edges: " + J(e.edges) + ",");
-    L.push("                slope: { cells: { res: " + C + ", x0: " + gx(0) + ", z0: " + gz(0) + ", nx: " + W + ", nz: " + H + ", d: '" + slope.toString('base64') + "' } },");
+    L.push("                slope: { cells: { res: " + C + ", x0: " + gx(0) + ", z0: " + gz(0) + ", nx: " + W + ", nz: " + H + (R.sheer ? ", sheer: " + J(R.sheer) : "") + ", d: '" + slope.toString('base64') + "' } },");
     L.push("                paint: { pal: " + J(e.pal) + ", t: 'u8', res: " + C + ", x0: " + mx(0) + ", z0: " + mz(0) + ", nx: " + W + ", nz: " + H + ", d: '" + Buffer.from(paint).toString('base64') + "' },");
     L.push("                gen: { kind: 'plan', look: 'trees', seed: " + o.seed + (e.pits ? ", pits: " + J(e.pits) : "") + ", rim: 0, forceGrow: 0, treeGap: 2.6, treeIn: 0.9, spacing: 3.5, depth: 5.25, maxTrees: " + e.maxTrees + ", treeH: [5.5, 8.5], kinds: " + J(e.trees[e.treeDefault].kinds) + ", zones: " + J(zones) + " },");
+    (R.terrainMore || []).forEach(t => L.push("                " + t));   // THE ROOM DESIGNS (O-room.js, N-room.js): fieldOut, ground zones, cloud cards
     L.push("                marks: " + J(R.marks) + ",");
     L.push("                features: [");
     spaces.forEach(f => L.push("                    " + J(f) + ","));
@@ -328,6 +329,7 @@ function finish(R, e) {
 /* THE NORTH HOLE (2026-12-01, mondo: an entry point into the earth at the North Pole; the connected underground plan, layout A): the room grows two plot
    columns east (8 plots, district H = docs/areas/mountains/districts/H.js, its squares and heights = hole.js). The village does not move. */
 const HOLE = require('./docs/areas/mountains/districts/hole.js'); PLAN.districts.H = 'The North Hole';
+const NROOM = require('./docs/areas/mountains/districts/N-room.js'), POLE_PAL = ['ice_1', 'igloo', 'wood_planks', 'rocks_dark_fantasy'].concat(NROOM.pal);
 const NP = makeRoom({ id: POLE, tag: 'pole', files: ['N', 'H'], streams: { N: 16, H: 1201 }, px0: 0, py0: 0, pw: 6, ph: 4, base: 9, seed: 16, deadLevel: () => 9, rockCap: 12, east: HOLE,
     extraPorts: [['P03-02', 'E']] });   // the road to the gate leaves the Sleigh Road, east
 { const R = NP, { put, dec, tree, native, building, look, S, door, mx, mz, gx, gz, props } = R;
@@ -338,6 +340,8 @@ const NP = makeRoom({ id: POLE, tag: 'pole', files: ['N', 'H'], streams: { N: 16
   const SLEIGH = R.spur('P03-03', 's'), BAY = R.spur('P01-03', 's');
   runDistricts(R, 'apply'); runDistricts(R, 'build');   // THE DISTRICT FILES: everything that stands on the plots
   R.out = { SLEIGH, BAY };
+  /* ══ THE VILLAGE'S SURROUNDINGS (2026-12-25, mondo's "Build all of it"): designed in the room's own squares, over the finished districts: districts/N-room.js ══ */
+  NROOM.build({ R2: R, MASS, CAT: vm.runInContext('DOOR_HQ.catalogue', D), pal: POLE_PAL, note: t => console.log('THE POLE: ' + t) });
 }
 
 /* ════════════════════════════════════════════════ THE MOUNTAINS (plan columns 4-15) ════════════════════════════════════════════════ */
@@ -386,13 +390,15 @@ const pBlock = finish(NP, { label: 'THE NORTH POLE', sub: 'THE VILLAGE · THE WO
     shell: "hqAncientShell({ w: " + (2 * NP.HW) + ", d: " + (2 * NP.HD) + ", h: 20, wallH: 20, floor: 'ice', apron: 'ice', skirt: 'ice_1', apronColor: 0xe8f0ff, floorColor: 0xe8f0ff, plate: { x: " + NP.mx(pSpawn[0]) + ", z: " + NP.mz(pSpawn[1]) + ", y: 5.0 },\n" +
            "                                    mood: { lamp: 0xffb060, glow: 0xff9a40, strip: 0xffd8a0, light: 0xf0e8d8, ambient: 0.5, night: 1 },\n" +
            "                                    suns: [{ x: " + NP.gx(HOLE.CX) + ", y: " + r2((HOLE.BOTTOM - 9) * LEVEL - 8) + ", z: " + NP.gz(HOLE.CY) + ", color: 0x4cffb0, intensity: 2.2, dist: 70, decay: 1 }],   /* THE NORTH HOLE: the green light far down in it */\n" +
-           "                                    sky: { night: 1, world: { kind: 'plain', ground: 'ice', groundColor: 0xe8f0ff }, tint: 0x0c2a9a, tintAmt: 0.62, stars: 1.6, nebula: 0.5, fog: { color: 0x16306e, amount: 0.5, top: 0.05, band: 0.5, density: 0.012 }, scenery: 'none' },\n" +
+           "                                    sky: { night: 1, world: { kind: 'plain', ground: 'ice', groundColor: 0xe8f0ff }, tint: 0x0c2a9a, tintAmt: 0.62, stars: 1.6, nebula: 0.5, fog: { color: 0x16306e, amount: 0.25, top: 0.05, band: 0.5, density: 0.008 }, aurora: true, scenery: 'none' },\n" +
            "                                    look: HQ_ROOM_LOOKS.white })",
     parti: 'A high white valley on twenty-four plots: a village round a tree, a workshop with its lights on, a pole with stripes, a lake you can walk on, drifts too deep to cross anywhere but the road, and east of it all a hole into the earth sixty metres across behind a fence, its watch towers lit all night.',
-    floor: 'ice', pal: ['ice_1', 'igloo', 'wood_planks', 'rocks_dark_fantasy'], paintOf: ch => ch === 'i' ? 1 : ch === 'o' ? 2 : ch === 'r' ? 1 : ch === 'v' ? 4 : 0,   /* (THE NORTH HOLE: its upper wall ice, the drop under the ledge dark rock; obsidian read as lava) */
-    trees: { snow: { kinds: SNOWPINES, treeH: [5.5, 8] } }, treeDefault: 'snow', maxTrees: 1400, treeKey: () => 'snow',
+    floor: 'ice', pal: POLE_PAL, paintOf: ch => ch === 'i' ? 1 : ch === 'o' ? 2 : ch === 'r' ? 1 : ch === 'v' ? 4 : 0,   /* (THE NORTH HOLE: its upper wall ice, the drop under the ledge dark rock; obsidian read as lava) */
+    trees: { snow: { kinds: ['rf_fir_1_winter', 'rf_fir_2_winter', 'rf_fir_3_winter', 'rf_fir_4_winter'], treeH: [6, 11] } }, treeDefault: 'snow', maxTrees: 1400, treeKey: () => 'snow',   /* (12-25: snow firs, no brown wood) */
     pits: [{ x: NP.gx(HOLE.CX), z: NP.gz(HOLE.CY), r: r2(HOLE.R_VOID * C + 0.2) }],   /* THE NORTH HOLE: the terrain's straight raise leaves its middle alone (data.js gen.pits) */
-    edges: { world: true, reach: 440, ways: [{ side: 'w', at: -38.5 }, { side: 'n', at: NP.gx(0) + 22.75 }] },   /* (THE NORTH HOLE, 12-01: the room grew 42 m east, so the north way is measured from the west wall: 22.75 m in, as before) */   /* ONE WORLD PHASE 5 (2026-11-17): the land past the Pole's line reads the map (tundra west, south and east, the Frozen Sea north). It was a mountain on all four sides, from when the village stood behind the Pass Gate: the Polar Trail came in across flat tundra and met a mountain wall, and the sea to the north was a ridge. The ways: the Polar Trail's west way, the track north to the Frozen Sea */
+    /* (2026-12-25, THE NORTH POLE REBUILT) the sides are written: white ground all round, no wood, the Frozen Sea past the north shore. The map's own reading put the ski mountain's
+       rock face 280 m high against the south wall, one sheet pulled into black and white stripes over the village; the black peaks of N-room.js stand for the range */
+    edges: { reach: 440, noBelt: true, n: { kind: 'snow', bare: true, beyond: { kind: 'coast', d: 150, len: 50 } }, w: { kind: 'snow', bare: true }, e: { kind: 'snow', bare: true }, s: { kind: 'snow', bare: true }, ways: [{ side: 'w', at: -38.5 }, { side: 'n', at: NP.gx(0) + 22.75 }] },   /* (THE NORTH HOLE, 12-01: the room grew 42 m east, so the north way is measured from the west wall: 22.75 m in, as before) */   /* ONE WORLD PHASE 5 (2026-11-17): the land past the Pole's line reads the map (tundra west, south and east, the Frozen Sea north). It was a mountain on all four sides, from when the village stood behind the Pass Gate: the Polar Trail came in across flat tundra and met a mountain wall, and the sea to the north was a ridge. The ways: the Polar Trail's west way, the track north to the Frozen Sea */
     lines: O_POLE.l, spawn: pSpawn, face: 0 });
 [[NP, ['hearth', 'shaft']], [M, ['painting', 'bayOlympus', 'lemuria', 'bayShasta']]].forEach(([R, need]) => need.forEach(k => { const a = R.anchors[k]; if (!a || !isFinite(a.x) || !isFinite(a.z)) throw new Error(R.o.id + ': no anchor `' + k + '` (a district file sets it: THE DISTRICT FILES)'); }));
 
@@ -461,6 +467,7 @@ const GROUND = PJ.ground, groundAt = (x, y) => { const r = GROUND.rows[y - GROUN
 const FILL_OF = g => (g === 'f' || g === 'w') ? 't' : (g === 'P' || g === 'R' || g === 'A' || g === 'c' || g === 'b') ? 'r' : 'k';   // a box cell nobody walks: the map's own ground there
 const OPENED = { r: 1, k: 1, t: 1 };
 const nearestLevel = (R, c, r) => { let best = null, bd = 1e9; Object.keys(R.at).forEach(k => { const e = R.at[k], d2 = (e.col - c) * (e.col - c) + (e.row - r) * (e.row - r); if (d2 < bd) { bd = d2; best = e; } }); return best.level; };
+const OROOM = require('./docs/areas/mountains/districts/O-room.js'), LODGE_PAL = ['ice', 'rocks_5', 'dirt_2', 'ice_1', 'marble_light', 'igloo', 'wood_planks', 'obsidian'].concat(OROOM.pal);
 const ROOMS_OW = [], STRAYS = [], WHERE = {};   // WHERE[home plot id] = { room, e, R } (a home point -> its room and place)
 STAND.forEach(S => {
     const R = MOVER.room(S.list), Wn = R.W, Dn = R.D, c2 = R.cell;
@@ -671,6 +678,10 @@ STAND.forEach(S => {
     R2.plotAt = (sx, sy) => { const e = R.plotOfSq(sx, sy); return e ? (e.home ? M.byId[e.id] : { id: null, district: e.district, lx: -1, ly: -1 }) : null; };
     /* the spawn: a hub square of its plot (the Lodge Yard's own square, as before) */
     const sp = (() => { const e = R.ofHome[S.spawn[0]]; if (S.spawn[1] != null) return [e.col * N + S.spawn[1], e.row * N + S.spawn[2]]; const h = hubOf(e); return [e.col * N + h[0], e.row * N + h[1]]; })();
+    /* ══ THE CROWN (2026-12-25, mondo's "Build all of it"): MOUNT OLYMPUS is designed in this room's own squares, last, over the finished mountain: districts/O-room.js ══ */
+    if (S.id === R_LODGE) { const all = S.wayLines ? [].concat(...S.wayLines.map(w => Object.keys(w.member))) : []; R2.anchorsO = {};
+        const bare = heightsOf({ o: ho, W: Wn, H: Dn, cell: c2.map(r => r.map(ch => MASS[ch] ? 's' : ch)), byXY, flats: [], inR });
+        OROOM.build({ R2, MASS, CAT: vm.runInContext('DOOR_HQ.catalogue', D), OK: DISTRICTS.O.kit, base: bare, ways: all, pal: LODGE_PAL }); }
     ROOMS_OW.push({ S, R, R2, air, ways, sp });
 });
 if (STRAYS.length) console.log('STRAYS (a piece across two plots that no longer stand the same way: areas-complexes.md "THE MOUNTAINS, THE ONE WORLD MOVE"):\n  ' + STRAYS.join('\n  '));
@@ -685,7 +696,7 @@ const owBlocks = ROOMS_OW.map(o => { const { S, R, R2 } = o, w = 2 * R.HX, d = 2
         shell: "(s => { s.sky.landmarks = 'world'; return s; })(hqAncientShell({ w: " + w + ", d: " + d + ", h: 20, wallH: 20, floor: 'ice', apron: 'ice', skirt: 'rocks_5', apronColor: 0xffffff, floorColor: 0xffffff, plate: { x: " + R2.mx(o.sp[0]) + ", z: " + R2.mz(o.sp[1]) + ", y: 5.0 },\n" +
                "                                    mood: { lamp: 0xffb060, glow: 0xff9a40, strip: 0xffd8a0, light: 0xf0f4ff, ambient: 0.6 },\n" +
                "                                    sky: " + SKY_DAY + ",\n                                    look: HQ_ROOM_LOOKS.mountain }))",
-        parti: S.parti, floor: 'grass_2', pal: ['ice', 'rocks_5', 'dirt_2', 'ice_1', 'marble_light', 'igloo', 'wood_planks', 'obsidian'],
+        parti: S.parti, floor: 'grass_2', pal: S.id === R_LODGE ? LODGE_PAL : ['ice', 'rocks_5', 'dirt_2', 'ice_1', 'marble_light', 'igloo', 'wood_planks', 'obsidian'],
         paintOf: (ch, x, y) => { const p = R2.plotAt(x, y), oly = p && p.district === 'Mount Olympus';
             if (S.smooth && !oly) { if (ch === 'g' || ch === 't') return 1;   /* (snow lies under the trees too: the tree squares drew summer grass) */ if (ch === 'p' || ch === 'd') return 6; if (S.id === R_LODGE && (ch === 'h' || ch === 'l')) return 1; }   /* (no volcano on the ski mountain: its lava and volcanic rock lie under snow; the Long Descent keeps its black rocks) */   // THE ONE MOUNTAIN: Shasta's summer meadows and dirt trails lie under snow now
             return ch === 's' || ch === 'B' ? 1 : ch === 'k' ? (oly ? 5 : 1) : ch === 'r' ? 2 : (ch === 'p' || ch === 'd') ? 3 : (ch === 'i' || ch === 'x' || ch === 'a') ? 4 : ch === 'm' ? 5 : ch === 'o' ? 6 : (ch === 'j' || ch === 'b') ? ((p && p.id === 'P06-02') || ch === 'b' ? 7 : 6) : ch === 'h' ? 8 : (ch === 't' && p && p.ly === 3 && p.lx < 3) ? 1 : 0; },
@@ -696,7 +707,7 @@ const block = ["        /* MOUNTAINS-BEGIN — THE MOUNTAINS ON PLOTS (2026-11-1
     .concat(...owBlocks, pBlock, ["        /* MOUNTAINS-END */"]).join('\n') + '\n';
 /* the ends this tool owns: the links that lead into the rooms, and the three bay doors of DOOR HQ (each at its plot's new place, in the room that holds it) */
 const A = k => moved(M.anchors[k].x, M.anchors[k].z, k), aH = moved(M.out.heaven, -M.HD + 0.5, 'heaven'), aV = moved(M.out.vatican, M.gz((M.byId['P11-03'].ly + 1) * N) - 0.5, 'vatican');   // (the Pilgrim Stair's south side: at home its door stood on the room's far wall, past four plots of rock)
-const aL = A('lemuria'), aP = A('painting'), aBS = A('bayShasta'), aBO = A('bayOlympus');
+const aL = A('lemuria'), aBS = A('bayShasta'), OLY = ROOMS_OW.find(o => o.S.id === R_LODGE), aP = Object.assign({ S: OLY.S }, OLY.R2.anchorsO.painting), aBO = Object.assign({ S: OLY.S }, OLY.R2.anchorsO.bayOlympus);   // (the painting and the bay door stand where O-room.js puts them)
 const LINKS = {
     /* northpole_camelot: gone 2026-11-17 (One World phase 5): the sleigh road jumped from the Pole to Camelot's Snowy Pines; the Polar Trail (R5) and the trail L6 walk it */
     northpole_haunted: ['a', "{ site: 'prebuilt_northpole', part: 'plots', wall: 'free', x: " + NP.anchors.hearth.x + ", z: " + NP.anchors.hearth.z + ", face: " + NP.anchors.hearth.face + " }"],
@@ -705,12 +716,12 @@ const LINKS = {
     northpole_frozen: ['a', "{ site: 'prebuilt_northpole', part: 'plots', wall: 'n', x: " + r2(NP.gx(0) + 22.75) + ", sub: 'THE FLOE · OUT ONTO THE FROZEN SEA' }"],
     shasta_lemuria: ['a', "{ site: 'prebuilt_shasta', part: '" + aL.S.part + "', wall: 'free', x: " + aL.x + ", z: " + aL.z + ", face: " + M.anchors.lemuria.face + ", sub: 'LEMURIA · THE ADIT UNDER THE MOUNTAIN' }"],
     heaven_olympus: ['b', "{ site: 'prebuilt_shasta', part: '" + aH.S.part + "', wall: 'free', x: " + aH.x + ", z: " + r2(aH.z + 1.25) + ", face: 180, sub: 'THE GRAND STAIR · UP INTO HEAVEN', passage: { len: 3, deep: 1.2 } }"],   // (THE ONE MOUNTAIN: the Grand Stair stands inside the room now, crags north of it)
-    lodge_olympus: ['b', "{ site: 'prebuilt_shasta', part: '" + aP.S.part + "', wall: 'free', x: " + aP.x + ", z: " + aP.z + ", face: " + M.anchors.painting.face + " }"],
+    lodge_olympus: ['b', "{ site: 'prebuilt_shasta', part: '" + aP.S.part + "', wall: 'free', x: " + aP.x + ", z: " + aP.z + ", face: " + aP.face + " }"],
     /* vatican_olympus: gone 2026-11-17 (One World phase 5): the Pilgrim Way (R3) is the walk down to the Vatican; the Pilgrim Stair's foot on the south wall has no door */
 };
 const ENTRY = {
     prebuilt_shasta: "{ room: '" + aBS.S.id + "', door: { id: 'bay', wall: 'free', x: " + aBS.x + ", z: " + aBS.z + ", face: " + M.anchors.bayShasta.face + " } }",
-    prebuilt_olympus: "{ room: '" + aBO.S.id + "', door: { id: 'bay_olympus', wall: 'free', x: " + aBO.x + ", z: " + aBO.z + ", face: " + M.anchors.bayOlympus.face + " } }",
+    prebuilt_olympus: "{ room: '" + aBO.S.id + "', door: { id: 'bay_olympus', wall: 'free', x: " + aBO.x + ", z: " + aBO.z + ", face: " + aBO.face + " } }",
     prebuilt_northpole: "{ room: '" + POLE + "', door: { id: 'bay', wall: 's', x: " + NP.out.BAY + " } }",
 };
 console.log('ways ' + JSON.stringify({ pole: NP.out, links: Object.keys(LINKS).map(k => k + ' ' + LINKS[k][1].slice(0, 90)), woods: WOODS_ROOM }));
