@@ -41,10 +41,11 @@ module.exports = {
         /* the paint: 1 the flowered meadow (the chambers) · 2 the jungle floor (the pits, the trails' edges) · 3 sand (the Sun's shore) · 4 mineral stone (the crystals) */
         pal: ['grass_3', 'leaves', 'hz_stone_13', 'hz_stone_06'],
         /* THE JUNGLE IS THE WALL: every square that is not a `space` grows jungle trees and palms (the House Trail's dead woods are the pattern) */
-        gen: { kind: 'plan', look: 'trees', seed: 31, rim: 0, forceGrow: 0, treeGap: 2.6, treeIn: 0.9, spacing: 3.5, depth: 24.5, maxTrees: 3200, treeH: [6, 11],   /* (mondo 11-20: "let's see the inner sun": a lower jungle, the Sun seen over it from the terraces) */
+        gen: { flatFoot: { fae_bloom_tree: [2.6, 'tree_52'], fl_jungle_tree: [1.7, 'palm'] }, kind: 'plan', look: 'trees', seed: 31, rim: 0, forceGrow: 0, treeGap: 2.6, treeIn: 0.9, spacing: 3.5, depth: 24.5, maxTrees: 3200, treeH: [6, 11],   /* (mondo 11-20: "let's see the inner sun": a lower jungle, the Sun seen over it from the terraces) */
                kinds: ['fl_jungle_tree', 'palm', 'fl_jungle_tree', 'tree_52', 'fae_bloom_tree', 'palm'],
                /* THE SUN'S CLEARING: the three plots round the Inner Sun (5,0 to 5,2) grow only low palms, so the Sun stands over them in sight */
-               zones: [{ x0: 77, z0: -84, x1: 126, z1: 42, kinds: ['palm'], treeH: [3.5, 6] }] },
+               zones: [{ x0: 108, z0: -7, x1: 123, z1: 0, none: true },   // the South Shaft's door: no palm leans over its sign
+                       { x0: 77, z0: -84, x1: 126, z1: 42, kinds: ['palm'], treeH: [3.5, 6] }] },
         plotNames: { '3,0': 'The Landing', '0,0': 'The Crystal Forest', '1,2': 'The Mushroom Shelf', '3,2': 'The Giant\'s Seat', '5,3': 'The Nesting Ground', '5,0': 'The Shore', '5,1': 'The Inner Sun',
             '4,1': 'The Great Fall', '3,1': 'The High Terrace', '2,0': 'The Upper Terrace', '1,0': 'The Fern Walk', '0,1': 'The Spring Steps', '1,1': 'The Old Trees', '2,1': 'The Vine Walk',
             '0,2': 'The Lower Terrace', '2,2': 'The Garden Steps', '4,2': 'The Long Drop', '5,2': 'The Sun Steps', '0,3': 'The Fossil Beds', '1,3': 'The Low Walk', '2,3': 'The Sunken Garden', '3,3': 'The Reed Walk', '4,3': 'The Warm Walk', '4,0': 'The Deep Steps' },
@@ -84,6 +85,12 @@ module.exports = {
     dress(ctx) {
         const { r2, rnd } = ctx, PUT = (key, x, y, o) => { if (ctx.free(x, y)) ctx.P(key, x, y, o); }, DEC = (key, x, y, o) => { if (ctx.open(x, y)) ctx.dec(key, x, y, o); };
         const tree = (x, y, kind, h) => { if (!ctx.free(x, y)) return; ctx.taken.add(x + ',' + y); ctx.feat({ k: 'tree', x: ctx.gcx(x), z: ctx.gcz(y), kind, h: r2(h), r: 0.8 }); };
+        /* THE WALL'S FOOT (2026-12-25): a small thing on a trail stands against the rock beside it, off the walking line; a log lies along the rock.
+           `n` = which of the square's rock sides; no rock beside it = the middle's edge */
+        const hug = (key, x, y, o, n) => { if (!ctx.open(x, y)) return; const sd = ctx.rockSides(x, y), s = sd[(n || 0) % Math.max(1, sd.length)], off = (o && o.in) || 1.15, j = (rnd() - 0.5) * 1.4, d = { n: [j, -off], s: [j, off], w: [-off, j], e: [off, j] }[s] || [off * 0.8, j], q = Object.assign({ x: r2(ctx.gcx(x) + d[0]), z: r2(ctx.gcz(y) + d[1]) }, o || {}); delete q.in;
+            if (key === 'fallen_log') q.face = (s === 'w' || s === 'e') ? 90 : 0; ctx.dec(key, x, y, q); };
+        const at = (key, x, y, dx, dz, face, o) => { if (ctx.open(x, y)) ctx.dec(key, x, y, Object.assign({ x: r2(ctx.gcx(x) + dx), z: r2(ctx.gcz(y) + dz), face }, o || {})); };
+        const eggs = (x, y, face) => PUT('bug_egg_pile', x, y, { span: 2.8, face });   // a nest: real eggs on their mound (it was straw bales)
         /* ── THE INNER SUN: a column of rock, and the sun over it (the old Hollow Earth's own, on the plan's landmark square) ── */
         { const [x, y] = SUN, b = ctx.h(x, y); ctx.taken.add(x + ',' + y);
           ctx.feat({ k: 'arch', id: 'ug:hollow:sun', x: ctx.gcx(x), z: ctx.gcz(y), rot: 0, base: b, parts: [
@@ -92,47 +99,51 @@ module.exports = {
               { s: 'cyl', p: [0, 22, 0], r: 0.7, r2: 0.35, h: 6.5, seg: 8, key: 'hz_stone_06', tint: 0xe8e0d0, uv: 3 },
               { s: 'dome', p: [0, 34, 0], r: 9, h: 9, seg: 28, rings: 10, tint: 0xffd98a, glow: 0.9, ds: true }, { s: 'dome', p: [0, 34, 0], r: 9, h: -9, seg: 28, rings: 10, tint: 0xffcf78, glow: 0.9, ds: true } ] });   // (the Sun: 18 m across, 34 m up, over the trees)
           ctx.feat({ k: 'wall', x0: r2(ctx.gcx(x) - 1), z0: ctx.gcz(y), x1: r2(ctx.gcx(x) + 1), z1: ctx.gcz(y), h: 3, t: 2, ghost: true }); }
-        PUT('stone_altar', 66, 20, { face: 0 }); PUT('brazier', 64, 20); PUT('brazier', 68, 20); DEC('hw_candles', 65, 21); DEC('reeds', 69, 17); DEC('reeds', 69, 19);
+        PUT('stone_altar', 66, 20, { face: 0 }); PUT('brazier', 65, 20); PUT('brazier', 67, 20); at('hw_candles', 66, 20, 0.9, 0.9, 20); hug('reeds', 69, 16); hug('reeds', 62, 19); // the braziers stand even about the altar, the adit's door is clear
         /* ── THE SOUTH LANDING (2026-12-01): the adit's timber mouth in the rock south of the Sun, a sign, the miners' stores ── */
         ctx.feat({ k: 'arch', id: 'ug:hollow:southlanding', x: ctx.gx(69), z: ctx.gz(22), rot: 0, y: ctx.h(68, 21), parts: [
-            { s: 'box', p: [-2.3, 0, -0.35], size: [0.4, 3.4, 0.4], key: 'wood_planks', tint: 0x8a6a48 }, { s: 'box', p: [2.3, 0, -0.35], size: [0.4, 3.4, 0.4], key: 'wood_planks', tint: 0x8a6a48 },
-            { s: 'box', p: [0, 3.4, -0.35], size: [5.2, 0.45, 0.5], key: 'wood_planks', tint: 0x7a5a38 },
-            { s: 'quad', p: [0, 3.95, -0.62], size: [3.6, 0.5], ry: 180, key: 'txt:THE SOUTH SHAFT · UP TO THE ICE|#f4f0e6|#23262b|7.2||stencil', uv: 'fit', kind: 'wall' } ] });
-        DEC('cable_drum', 67, 20); DEC('psx_supply_crate_1', 69, 20); DEC('ship_lantern', 69, 21, { noLight: true });
+            { s: 'box', p: [-2.3, 0, -0.95], size: [0.4, 3.4, 0.4], key: 'wood_planks', tint: 0x8a6a48 }, { s: 'box', p: [2.3, 0, -0.95], size: [0.4, 3.4, 0.4], key: 'wood_planks', tint: 0x8a6a48 },
+            { s: 'box', p: [0, 3.4, -0.95], size: [5.2, 0.45, 0.5], key: 'wood_planks', tint: 0x7a5a38 },
+            { s: 'quad', p: [0, 3.95, -1.22], size: [3.6, 0.5], ry: 180, key: 'txt:THE SOUTH SHAFT · UP TO THE ICE|#f4f0e6|#23262b|7.2||stencil', uv: 'fit', kind: 'wall' } ] });
+        at('cable_drum', 69, 19, 0.9, -0.5, 90); at('psx_supply_crate_1', 69, 19, 1.0, 0.9, 80); at('psx_supply_crate_1', 69, 19, 0.3, 1.1, 15); at('ship_lantern', 69, 21, 1.2, 1.1, 0, { noLight: true });   // the stores against the east rock, the lamp at the door's side
         /* ── THE SHORE: palms on the sand, a rowboat drawn up, the jetty's posts ── */
         [[62, 3], [62, 8], [68, 8], [63, 6]].forEach(([x, y], i) => tree(x, y, 'palm', 4 + i * 0.6));
-        PUT('rowboat', 65, 3, { face: 0 }); DEC('mooring_bollard', 64, 2); DEC('mooring_bollard', 67, 2); DEC('reeds', 63, 2); DEC('ocean_rock_5', 69, 5); DEC('psx_fish_skeleton_mp_1', 66, 5);
+        PUT('rowboat', 65, 3, { face: 0 }); at('mooring_bollard', 64, 2, -0.9, -1.0, 0); at('mooring_bollard', 67, 2, 0.9, -1.0, 0); hug('reeds', 63, 2); hug('reeds', 68, 2); hug('lake_rock', 69, 5); at('lake_rock', 69, 6, 1.2, -0.6, 200, { span: 0.9 }); at('psx_fish_skeleton_mp_1', 65, 4, 1.2, 0.9, 40);
         /* ── THE LANDING: the foot of the long way down; a campfire, the signpost, the spring ── */
-        PUT('signpost', 43, 4, { face: 180 }); PUT('campfire', 40, 7, { noLight: true }); DEC('firewood_stack', 38, 8); DEC('backpack', 42, 8); DEC('reeds', 45, 5); DEC('reeds', 45, 6);
+        PUT('signpost', 43, 4, { face: 180 }); PUT('campfire', 40, 7, { noLight: true }); at('fallen_log', 40, 8, 0, -0.7, 0); at('stump', 39, 7, 0.8, 0.3, 90); hug('firewood_stack', 38, 8, { face: 90 }); at('backpack', 41, 8, 0.4, -0.6, 30); DEC('reeds', 45, 5); DEC('reeds', 45, 6);
         [[38, 2], [45, 9], [38, 5]].forEach(([x, y], i) => tree(x, y, i ? 'palm' : 'fl_jungle_tree', 8 + i * 2));
         /* ── THE CRYSTAL FOREST ── */
-        ctx.squares(2, 2, 9, 9).filter(() => rnd() < 0.22).forEach(([x, y]) => { if (ctx.free(x, y)) ctx.P(rnd() < 0.75 ? 'meshy_crystal_shards' : 'crystal_cluster', x, y, { h: r2(2.5 + rnd() * 4.5), face: Math.round(rnd() * 360), noBlock: true }); });   // (walked through: a random scatter must never wall a square off, bake-ug.js THE WALK CHECK)
-        ctx.squares(2, 2, 9, 9).filter(() => rnd() < 0.3).forEach(([x, y]) => DEC('woods_glowcap', x, y));
+        /* five groves of it in the corners and along the west rock (tallest at the rock, small ones in front), solid; the ways through from the north
+           (squares 5-6), the east (4-6) and the south (6-8) meet in an open floor (2026-12-25: it was a dice throw, crystals in the ways in) */
+        [[2, 2, 6.8], [3, 2, 4.6], [2, 3, 5.2], [4, 2, 2.4], [3, 3, 1.7, 1], [2, 5, 3.0], [2, 6, 5.8], [2, 9, 7.0], [3, 9, 5.0], [2, 8, 4.4], [4, 9, 2.8], [3, 8, 1.9, 1],
+         [9, 2, 6.4], [8, 2, 4.2], [9, 3, 2.6], [8, 3, 1.5, 1], [9, 9, 5.6], [9, 8, 3.4]].forEach(([x, y, h, c], i) => PUT(c ? 'crystal_cluster' : 'meshy_crystal_shards', x, y, { h, face: (i * 67) % 360 }));
+        [[4, 3], [3, 4], [2, 4], [3, 5], [3, 6], [2, 7], [3, 7], [4, 8], [5, 9], [7, 2], [7, 3], [9, 4], [8, 8], [8, 9]].forEach(([x, y]) => DEC('woods_glowcap', x, y));
         /* ── THE MUSHROOM SHELF: giant caps ── */
         [[14, 26], [21, 26], [14, 33], [21, 33], [16, 29], [19, 31], [15, 31]].forEach(([x, y], i) => tree(x, y, i % 2 ? 'fae_cap_2' : 'fae_cap', 4 + (i % 3) * 2));
         ctx.squares(14, 26, 21, 33).filter(() => rnd() < 0.25).forEach(([x, y]) => DEC(rnd() < 0.5 ? 'mushroom2' : 'woods_glowcap', x, y));
         /* ── THE GIANT'S SEAT: the throne, the foot, the old trees ── */
         PUT('royal_throne', 41, 28, { h: 5.5, face: 180 }); PUT('meshy_giant_foot', 44, 30, { h: 3.4 });
         [[38, 26], [45, 26], [38, 33], [45, 33], [39, 31]].forEach(([x, y], i) => tree(x, y, i % 2 ? 'tree_3' : 'tree_52', 12 + i * 1.5));
-        DEC('fallen_log', 40, 32); PUT('hollow_tree', 43, 33);
+        at('fallen_log', 40, 33, 0, 0.9, 0); PUT('hollow_tree', 43, 33);
         /* ── THE NESTING GROUND: the dinosaurs' nests, a skeleton, the hot spring ── */
-        PUT('dinosaur_skeleton', 64, 41, { face: 60 }); [[63, 44], [68, 39], [67, 44]].forEach(([x, y]) => { DEC('hw_straw', x, y); DEC('hw_straw', x, y); });
-        PUT('anthill', 62, 38, { h: 3.2 }); DEC('ant', 63, 39); DEC('ant', 62, 40); DEC('ocean_rock_5', 69, 45); DEC('ocean_rock_5', 65, 45);
+        PUT('dinosaur_skeleton', 64, 41, { face: 60, sunk: true, y: r2(ctx.h(64, 41) - 0.5) }); eggs(63, 44, 20); eggs(68, 39, 140); eggs(68, 45, 250);   // (the skeleton's museum plinth is sunk in the ground)
+        PUT('anthill', 62, 38, { h: 3.2 }); DEC('ant', 63, 39); DEC('ant', 62, 40); hug('lake_rock', 69, 44); hug('lake_rock', 64, 45);
         [[69, 38], [62, 45]].forEach(([x, y], i) => tree(x, y, i ? 'palm' : 'fl_jungle_tree', 9 + i * 2));
         /* ── THE PITS ── */
         PITS.forEach(([px, py, what]) => { const sq = ctx.squares(px - 1, py - 1, px + 1, py + 1).filter(([x, y]) => ctx.lv(x, y) === ctx.lv(px, py) && !(x === px && y === py)), at = i => sq[i % Math.max(1, sq.length)] || [px, py];
-            if (what === 'fossil') { DEC('femur', ...at(0)); DEC('femur', ...at(1)); DEC('psx_fish_skeleton_mp_1', ...at(2)); DEC('ocean_rock_5', ...at(1)); }
-            if (what === 'nest') { DEC('hw_straw', ...at(0)); DEC('hw_straw', ...at(1)); DEC('hw_straw', ...at(2)); DEC('fae_toadstool', ...at(2)); }
-            if (what === 'crystal') { DEC('meshy_crystal_shards', ...at(0)); DEC('crystal_cluster', ...at(1)); DEC('woods_glowcap', ...at(2)); }
-            if (what === 'camp') { DEC('sleeping_bag', ...at(0)); DEC('backpack', ...at(1)); DEC('ship_lantern', ...at(2), { noLight: true }); DEC('psx_flashlight_1', ...at(0)); DEC('paper_sheet', ...at(1)); }
-            if (what === 'cleft') { DEC('woods_glowcap', ...at(0)); DEC('fae_toadstool', ...at(1)); DEC('mushroom2', ...at(2)); }
-            if (what === 'spring') { DEC('reeds', ...at(0)); DEC('reeds', ...at(1)); DEC('meshy_frog', ...at(2)); DEC('ocean_rock_5', ...at(0)); } });
+            const h = (key, i, o) => hug(key, ...at(i), o, i);
+            if (what === 'fossil') { const f = 20 + (px * 7) % 140; ctx.dec('hb_giant_rib', ...at(0), { h: 2.4, face: f }); ctx.dec('hb_giant_rib', ...at(2), { h: 1.9, face: f }); h('cattle_skull', 1); h('psx_fish_skeleton_mp_1', 2); h('psxg_rock_2', 4, { h: 0.9 }); }   // (no `femur`: half a million triangles each)
+            if (what === 'nest') { eggs(...at(0), px * 40); h('moss_clump', 2); h('fae_toadstool', 3); h('fae_toadstool', 5); }
+            if (what === 'crystal') { h('meshy_crystal_shards', 0, { h: 1.8, in: 0.9 }); h('crystal_cluster', 1); h('woods_glowcap', 2); }
+            if (what === 'camp') { const [x, y] = at(0), g = (key, dx, dz, face, o) => ctx.dec(key, x, y, Object.assign({ x: r2(ctx.gcx(x) + dx), z: r2(ctx.gcz(y) + dz), face }, o || {})); g('sleeping_bag', 0, -0.6, 0); g('ship_lantern', 1.3, -0.9, 0, { noLight: true }); g('psx_flashlight_1', 1.2, -0.2, 70); g('paper_sheet', 0.5, 0.5, 25, { y: r2(ctx.h(x, y) + 0.02) }); g('backpack', -1.3, -0.4, 60); }   // one camp: the bedroll, the lamp and the pages at its head
+            if (what === 'cleft') { h('woods_glowcap', 0); h('fae_toadstool', 1); h('mushroom2', 2); h('woods_glowcap', 4); }
+            if (what === 'spring') { h('reeds', 0); h('reeds', 1); DEC('meshy_frog', ...at(2)); h('lake_rock', 3); } });
         /* THE TWO SECRETS (the plan's dead ends that keep something) */
         PUT('sea_chest', 16, 16, { face: 90 }); PUT('sea_chest', 52, 4, { face: 180 });
         /* ── along the trails: ferns and mushrooms, a frog by the water, a torch-free light: the glowcaps ── */
         const walls = ctx.walled(0, 0, ctx.W - 1, ctx.H - 1, 1).filter(([x, y]) => !ctx.chamberAt.has(x + ',' + y));
-        for (let i = 0; i < 90 && walls.length; i++) { const [x, y] = walls[Math.floor(rnd() * walls.length)], k = rnd();
-            DEC(k < 0.35 ? 'woods_glowcap' : k < 0.6 ? 'mushroom2' : k < 0.75 ? 'reeds' : k < 0.85 ? 'ocean_rock_5' : k < 0.93 ? 'fae_toadstool' : 'fallen_log', x, y); }
+        for (let i = 0; i < 90 && walls.length; i++) { const [x, y] = walls[Math.floor(rnd() * walls.length)], k = rnd();   // against the rock (`hug`), never in the walking line
+            hug(k < 0.35 ? 'woods_glowcap' : k < 0.6 ? 'mushroom2' : k < 0.75 ? 'reeds' : k < 0.85 ? 'psxg_rock_2' : k < 0.93 ? 'fae_toadstool' : 'fallen_log', x, y); }
     },
     people(ctx) {
         ctx.npc('giant', 42, 30, 180, '“The sun does not set. It is not allowed.”');
