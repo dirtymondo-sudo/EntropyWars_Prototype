@@ -123392,7 +123392,7 @@ const ThreeRenderer = (function () {
         var W = (typeof window !== 'undefined') ? window : {};
         var st = _fieldGroundState || (_fieldGroundState = { s: s, prevFog: (typeof scene !== 'undefined' && scene) ? scene.fog : null, ceil: null });
         st.s = s;
-        st.bfogM = M.clone(); st.bfogRoom = R.roomId;   // THE BOARD FOG: the way back hands the board's rect to the walk in the room's frame
+        st.bfogM = M.clone(); st.bfogRoom = R.roomId; st.vac = !!(S.sky && S.sky.vacuum);   // (vac: NO AIR IN SPACE, the fight's half) · THE BOARD FOG: the way back hands the board's rect to the walk in the room's frame
         var open = !!(room.kind === 'box' && S.open && S.sky);
         var floorY = _hqBattleRoomFloorY(R, ts);
         /* THE RIG */
@@ -130799,7 +130799,7 @@ const ThreeRenderer = (function () {
     }
     /* THE SAME AIR IN A FIGHT (2026-11-20, mondo: "I said to make the exploration and battle fog the same. We are going for a seamless
        transition, can't have that if the fog changes in between"): the battle's frame is drawn inside the very same hold as the walk's
-       (_ewAirHold), at the fight's own scale (units a metre), so the walk's last frame and the fight's first wear one fog. The board
+       (_ewAirHold), at the fight's own scale (units a metre), so the walk's last frame and the fight's first wear one fog (a room whose sky says `vacuum` has no air in its fights either: st.vac, 2026-12-25). The board
        fog (2026-11-01: thick from the board's rim, not from the camera) is off under THE ONE AIR: it was the fight's own fog and
        changed the picture at the hand-over. The sky shot still thins the air while the camera looks up (keep). */
     var _ewAirSunV = null;
@@ -130815,7 +130815,7 @@ const ThreeRenderer = (function () {
         var st = _fieldGroundState, U = (st && st.s) ? st.s : (CONFIG.tileSize || BASE_TILE) / 1.75;
         var sun = null, dusk = 0, CK = (st && _hq) ? _hq.clock : null;
         if (CK && CK.sunCur && st.bfogM) { sun = (_ewAirSunV || (_ewAirSunV = new THREE.Vector3())).copy(CK.sunCur).transformDirection(st.bfogM); dusk = CK.duskCur || 0; }   // the room's sun in the fight's frame
-        return _ewAirHold(scene.fog, U, { sun: sun, dusk: dusk, keep: 1 - Math.max(0, Math.min(1, (_skyOpen && _skyOpen.live) ? _skyOpen.k : 0)) });
+        return _ewAirHold(scene.fog, U, { sun: sun, dusk: dusk, keep: (st && st.vac) ? 0 : 1 - Math.max(0, Math.min(1, (_skyOpen && _skyOpen.live) ? _skyOpen.k : 0)) });
     }
     /* the one writer: `f` = the scene's fog, U = that scene's units a metre; o = { wet, sun (a direction in that scene), dusk, keep } */
     function _ewAirHold(f, U, o) {
