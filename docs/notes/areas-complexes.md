@@ -17297,3 +17297,18 @@ fronts, props and sheets on the plan (`BOARD`), and `front()` reads each front f
   Other open rooms with `fieldOut` and no `top` may have the same fault (not checked).
 - A DECK you stand on = a `plateau` with `bld: { skin: false }` + its look as an `arch`, the planks 4 cm over it. Parts marked `roof` vanish in a fight: the flag is taken off.
 - THE LIGHT: the battle view drew the dark timber near black; `shell.openLight` 1.8, the two darkest sheets swapped for the pack's lighter boards, tints up (`LIFT`).
+
+## THE FOOTBALL STADIUM, THE PVP MAP (2026-12-25; mondo on the first mock-up: "this is way too shot to be a football field. yes the playable map should be square but you can still make a long field")
+
+The 5v5 board of `prebuilt_stadium` (room `pvp_stadium`, a LANE, 13 x 13, a team at each end). File `docs/areas/pvp/stadium.js`, built by
+`node bake-pvp-map.js docs/areas/pvp/stadium.js` (the groundwork: maps-terrain-battle.md "THE PVP MAPS' OWN ROOMS"). Laid whole, not cut.
+- THE FIELD is 22 squares by nine, the city field's own length (100 yards in 18 squares, an end zone of two at each end); THE BOARD is its middle 13
+  squares, dugouts to dugouts. The board's edge is not drawn: the field, the end zones and the goal posts run on past it. mondo's rule for any place
+  with a known shape: the board is square, THE PLACE KEEPS ITS OWN SHAPE.
+- THE HIGH GROUND: a dugout roof (+1, 3 squares) and a TV camera deck (+2, its step +1, 3 squares each) on each sideline, turned half round. THE COVER:
+  tackling sleds, kit, the band's drums and speakers, each inside its own closed square (`TALL` = how high it stops a shot). 10 steps to the enemy, 4 to the middle.
+- THE STANDS: the city stand's rows (`hqStandBowl`) as one closed oval with a tunnel under each end; `ring()` / `band()` lay the limestone wall, columns, cornice,
+  pennants and rail round it. The city's own towers stand behind, read from the story room on every bake (`arch:` ids; a renamed plot stops the bake with its name).
+- Traps: a deck's planks and a plateau's own top at one height flicker (planks 5 cm over it); benches set as props under a roof stand ON the roof (they are part
+  of the dugout's arch); `shell.openLight` 1.35 (none = the concrete near black, 1.6 = washed out).
+- Checked: the fairness tool, find-softlocks.js, three rounds of computer against computer 5v5 (nobody climbed a deck in them). Not checked: a two-browser online match, his PC's frame rate.
