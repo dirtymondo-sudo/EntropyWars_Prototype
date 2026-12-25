@@ -110,6 +110,7 @@ function lay(ctx) {
 
     count.props = props.length; count.features = T.features.length; count.florida = c;
     if (Array.isArray(ctx.say)) ctx.say.push('THE FLORIDA PACK: ' + JSON.stringify(c)); else console.warn('[the florida pack]', JSON.stringify(c));
+    if (!process.env.DC_NO_COASTPOLISH) require('./coast-hills-polish.js').lay(ctx);   // THE COAST + THE HILLS, THE PLACEMENT PASS (2026-12-25): it works on the finished room, this pack's pieces included
     return c;
 }
 module.exports = { lay, CLUB, CAB, PALMS, SHORE_SETS, BAY_SWAP, HYDRANTS };
