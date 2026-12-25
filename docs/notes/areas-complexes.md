@@ -17297,3 +17297,17 @@ fronts, props and sheets on the plan (`BOARD`), and `front()` reads each front f
   Other open rooms with `fieldOut` and no `top` may have the same fault (not checked).
 - A DECK you stand on = a `plateau` with `bld: { skin: false }` + its look as an `arch`, the planks 4 cm over it. Parts marked `roof` vanish in a fight: the flag is taken off.
 - THE LIGHT: the battle view drew the dark timber near black; `shell.openLight` 1.8, the two darkest sheets swapped for the pack's lighter boards, tints up (`LIFT`).
+
+## THE FAIRY FOREST, THE PVP MAP (2026-12-25, 13 x 13 corners)
+
+Replaces the Fairy Forest's 9 x 9 and 11 x 11 5v5 boards (`site: 'prebuilt_fairy_forest'`, room `pvp_fairy_forest`). File `docs/areas/pvp/fairy_forest.js`, built by
+`node bake-pvp-map.js docs/areas/pvp/fairy_forest.js`. Laid whole: the story room (`site_prebuilt_camelot_ow_fairy`) is lanes between giant toadstools, no fair 13 x 13 fits in it.
+- THE BOARD: 16 solid squares, a shallow pond and a flower knoll a team. 18 steps to the enemy, 7 to the middle. THE HOLLOW OAK (`meshy_tree_with_a_hole`, 22 m) behind the north pond.
+- THE COMPOSITION (mondo 12-25: "it doesnt feel cohesive enough, like the placement of the mushrooms and plants and flowers just looks random. Make it a beautiful magic fairy forest"): one figure, a swirl.
+  Two RIBBONS of flowers leave the toadstool ring and curl round it over the knolls, two BELTS run along the board's other side, small caps light the trail; every cover piece stands in one of them
+  with its own family at its foot, the grass between stays empty. Two flower colours only, pink (`hp_violet` is pink, `rf_flower_1`) and blue (`hp_bluebell`), 0.95-1.2 m tall: at their real size they
+  read as nothing from the board's camera, and white ones (`rf_flower_7`) read as litter. The wood's edge goes flowers, ferns, giant flowers, then cherry blossom and blue willows.
+- `ZONE_FLORA.composeRooms.pvp_fairy_forest = 'by_hand'` (an empty row): else the zone's rule drops lone rocks on the open grass. THE FLORA FIELD does not run in a fight, so the flowers are props.
+- mondo 12-25 on the first pictures: "not a fan of the purple grass or whatever that is". So no `purple_grass` here: plain green grass. The story ring still has its purple patch (he was asked).
+- THE KNOLLS are `hill` rows: the fight reads the levels (+1 to +3) off the smooth ground, no steps drawn. THE PONDS: `y: 0, depth: 0.5`; deeper and the whole board reads a level up.
+- THE LIGHT: `shell.openLight` 1.7 (the zone's night mood drew the board near black). Nothing tall stands within four squares of the board; the wood is `gen` trees outside one wandering curve (`edge`).
