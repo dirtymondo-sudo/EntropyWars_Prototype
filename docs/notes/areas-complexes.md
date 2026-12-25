@@ -17746,6 +17746,8 @@ ROOMS"). Map `custom_pvp_bayside_mall`, room `pvp_bayside_mall`, 13 x 13, corner
 - LEARNT: `sweep` `from` / `to` must be whole numbers (a half drops the whole model); a sweep is one-sided (seen from the right of its path); a
   terrain ramp over one level a square, or `escalator: true` in a stair, shuts the stair's squares; `keep: true` on a stream leaves no wet squares;
   `urban:TileMarble1a` + `TileGeneric1a` are black and white checkerboards, use `marble_light` / `urban:TileSubway1a`.
+- THE SLANTED WALLS (`slant`): a part's `p[1]` is its FOOT and `shear` adds 0 at the low end, the whole rise at the high end, so the box starts at
+  `y0 - H` (the first build had every stair wall 1.75 m too tall).
 - CHECKED (cloud): the board tool FAIR, find-softlocks clean, four rounds computer against computer (both sides used the stairs), Firefox WebGPU
   pictures from both sides. NOT checked: a two-browser online match on this map, the minimap, his PC's frame rate.
 
