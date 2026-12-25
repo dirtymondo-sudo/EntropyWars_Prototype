@@ -10323,13 +10323,15 @@
             // the cast's own gate (battle.js spellCorpseUsable)
             const _cbOk = (typeof spellCorpseUsable === 'function') ? (d => spellCorpseUsable(unit, spell, d))
                 : (d => d.dead && !d._corpseConsumed && _sidesHostile(d.player, unit.player));
-            // the still-dead, uneaten bodies (battle.js corpseRemainsBodies)
-            const _cbPool = (typeof corpseRemainsBodies === 'function') ? corpseRemainsBodies() : g.state.units;
+            // the still-dead, uneaten bodies + THE LIMB PILES (battle.js corpseRemainsFor)
+            const _cbPool = (typeof corpseRemainsFor === 'function') ? corpseRemainsFor(spell) : g.state.units;
             /* EITHER SIDE'S REMAINS (2026-11-10, mondo's rule 1 B): an ally's grave feeds too, but eating it pushes that
-               ally's respawn back — the CPU takes an enemy's bones first, an ally's grave only when none is in reach */
+               ally's respawn back — the CPU takes an enemy's bones first, an ally's grave only when none is in reach; an ally's limb
+               pile delays nobody (that ally is up again), so it ranks with the enemy's */
+            const _cbCost = d => (_sidesAllied(d.player, unit.player) && !d._remains) ? 1 : 0;
             const remains = _cbPool.filter(_cbOk)
                 .filter(d => Math.abs(d.x - unit.x) + Math.abs(d.y - unit.y) <= _effRange(unit, spell))
-                .sort((a, b) => ((_sidesAllied(a.player, unit.player)) - (_sidesAllied(b.player, unit.player)))
+                .sort((a, b) => (_cbCost(a) - _cbCost(b))
                               || ((Math.abs(a.x - unit.x) + Math.abs(a.y - unit.y))
                               - (Math.abs(b.x - unit.x) + Math.abs(b.y - unit.y))));
             return remains[0] || null;

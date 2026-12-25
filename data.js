@@ -8759,7 +8759,7 @@ const RACE_ABILITIES = {
         { id: 'raceCannibalize', tier: 2, families: ['zombie'], spellType: 'unholy', element: 'poison', name: 'Cannibalize',
           type: 'heal', cost: 25, range: 2, apCost: 1,
           kind: 'cannibalize', healPct: 0.35, corpseDelay: 2,
-          desc: 'Feeds on a fallen unit\'s remains within 2 tiles: an enemy\'s bones or an ally\'s gravestone. Heals 35% of max HP and, while that unit is still down, delays its respawn by 2 rounds. The remains are consumed, and are gone once that unit respawns.' },
+          desc: 'Feeds on a fallen unit\'s remains within 2 tiles: an enemy\'s bones, an ally\'s gravestone or a pile of limbs. Heals 35% of max HP and, while that unit is still down, delays its respawn by 2 rounds. The remains are consumed. While a unit with this spell is in the battle, every fallen unit also leaves a pile of limbs that stays after it respawns, until it is used.' },
         _mkCharge({ id: 'raceZombieRush', animClip: { name: 'Weapon_Combo', lib: 8, ts: 1.25, trim: [0.5, 2.2], strikeAt: 1.27, pinXZ: true }, tier: 2, families: ['zombie'], spellType: 'unholy', name: 'Zombie Rush', dmg: 130, desc: 'Deals MEDIUM physical damage to a Single Enemy. The caster charges into melee first.' }),
         { id: 'raceOutbreak', animClip: { name: 'Head_Hold_in_Pain', lib: 9, ts: 1.4, trim: [1.8, 3.7], strikeAt: 3.33 }, upgradesBlock: ['upWiden'], tier: 3, families: ['zombie'], spellType: 'unholy', element: 'poison', name: 'Outbreak',
           type: 'debuff', cost: 55, range: 4, apCost: 1,
@@ -14078,7 +14078,7 @@ const RACE_ABILITIES = {
           type: 'heal', tier: 3, families: ['ghoulish'], cost: 20, range: 2, apCost: 1, cooldownRounds: 2,
           kind: 'cannibalize', healPct: 0.5, corpseDelay: 2,   // THE SPELL AUDIT Batch D: corpse-gated, like Cannibalize
           statStageBoost: { atk: 1 },
-          desc: 'Feeds on a fallen unit\'s remains within 2 tiles: an enemy\'s bones or an ally\'s gravestone. Heals 50% of max HP and raises ATK by 1 stage. The remains are consumed and, while that unit is still down, its respawn is delayed 2 rounds. The remains are gone once that unit respawns.' },
+          desc: 'Feeds on a fallen unit\'s remains within 2 tiles: an enemy\'s bones, an ally\'s gravestone or a pile of limbs. Heals 50% of max HP and raises ATK by 1 stage. The remains are consumed and, while that unit is still down, its respawn is delayed 2 rounds. While a unit with this spell is in the battle, every fallen unit also leaves a pile of limbs that stays after it respawns, until it is used.' },
         SHARED_POISON_SWAMP,
     ],
     'gnome': [
@@ -14606,7 +14606,7 @@ const RACE_ABILITIES = {
         { id: 'raceRaiseDead', spellType: 'unholy', name: 'Raise the Dead',
           type: 'utility', tier: 4, families: ['necromancy'], cost: 40, range: 4, apCost: 2,
           kind: 'raiseDead', zombieDmg: 60,
-          desc: 'Reanimate the remains of the fallen — target an ally\'s gravestone, an enemy\'s pile of bones or a pile of limbs to raise a mindless flesh abomination. At the end of every round it attacks the nearest unit, friend or foe, until destroyed (3 hits). While a Necromancer is in the battle, every fallen unit also leaves a pile of limbs that stays after it respawns, until it is raised. Nothing can be standing on the remains. The consumed corpse can never be revived.' }
+          desc: 'Reanimate the remains of the fallen — target an ally\'s gravestone, an enemy\'s pile of bones or a pile of limbs to raise a mindless flesh abomination. At the end of every round it attacks the nearest unit, friend or foe, until destroyed (3 hits). While a Necromancer is in the battle, every fallen unit also leaves a pile of limbs that stays after it respawns, until it is used. Nothing can be standing on the remains. The consumed corpse can never be revived.' }
     ],
 
     'occulus': [

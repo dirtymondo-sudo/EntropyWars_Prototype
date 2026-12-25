@@ -6353,7 +6353,7 @@ function spellTargetChip(sp) {
   }
   const k = sp.kind || '';
   if (k === 'cannibalize') {
-    return { label: '🦴 REMAINS', color: '#b8a2d8', title: "Select a fallen unit's remains — an enemy's bones or an ally's gravestone" };
+    return { label: '🦴 REMAINS', color: '#b8a2d8', title: "Select a fallen unit's remains — an enemy's bones, an ally's gravestone or a pile of limbs" };
   }
   if (k === 'raiseDead') {
     return { label: '🪦 REMAINS', color: '#b8a2d8', title: "Select a fallen unit's remains — ally gravestone, enemy bones or a pile of limbs" };
