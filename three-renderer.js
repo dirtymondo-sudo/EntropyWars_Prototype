@@ -116376,17 +116376,20 @@ const ThreeRenderer = (function () {
     Object.assign(_hqLandmarkBuilders, {
         eye: function (U, o, rng) {
             var g = new THREE.Group(), s = o.s || 1, R = rng || Math.random;
-            var eye = _hqAstralEye(120 * s * U, 0xa070ff, 0x6a4a7a);
+            var eyeTex = o.lit ? _procEyeTex('astral') : null;   // its own 512 px sheet: the shared one drew black here (_hzEyeballPick)
+            var eye = _hqAstralEye(120 * s * U, 0xa070ff, 0x6a4a7a, eyeTex ? { tex: eyeTex } : null);
             eye.g.position.y = 190 * s * U; g.add(eye.g);
             /* the lids' fold: a ring of dark cloud round it, so it reads as an eye in the sky and not a moon */
             var cloud = _hqMat('cloud_thick', 3, 2, { color: 0x4a3a6a, shininess: 2 });
             for (var c = 0; c < 7; c++) { var a = c * 0.9 + R() * 0.4, rr = (120 + R() * 40) * s; var puff = new THREE.Mesh(new THREE.SphereGeometry((60 + R() * 30) * s * U, 12, 8), cloud); puff.scale.set(1, 0.42, 0.9); puff.position.set(Math.cos(a) * rr * U, (190 + (R() - 0.5) * 60) * s * U, Math.sin(a) * rr * 0.4 * U); g.add(puff); }
+            if (o.lit) g.traverse(function (m) { if (m.isMesh && m.material && m.material.emissive) { m.material = m.material.clone(); m.material.emissive.copy(m.material.color); m.material.emissiveIntensity = o.lit; if (m.material.map) m.material.emissiveMap = m.material.map; } });   // THE WATCHER, SEEN (2026-12-25): its lids and cloud carry their own light (`lit`): under a night sky they read as a black hole
             var glow = _hzGlowSprite(420 * s * U, 0xb090ff, 0.16, 0.05, 0.03, 0.2); glow.position.y = 190 * s * U; glow.position.z = 40 * s * U; g.add(glow);
             var t0 = R() * 6.28, blinkT = -1, nextBlink = 6 + R() * 8;
             if (_hq) _hq.tickers.push(function (dt, now) {
                 var t = now * 0.0002 + t0;
                 /* the gaze wanders: a world point out in front of the eye, drifting */
-                var w = new THREE.Vector3(Math.sin(t) * 900 * s * U, (120 + Math.sin(t * 1.7) * 160) * s * U, 600 * s * U); eye.g.localToWorld(w);
+                var w = o.lit ? new THREE.Vector3(Math.sin(t) * 240 * s * U, (-40 + Math.sin(t * 1.7) * 60) * s * U, 600 * s * U)   // lit: it keeps its iris on the realm
+                    : new THREE.Vector3(Math.sin(t) * 900 * s * U, (120 + Math.sin(t * 1.7) * 160) * s * U, 600 * s * U); eye.g.localToWorld(w);
                 eye.track(w.x, w.y, w.z, 0.02);
                 nextBlink -= dt;
                 if (nextBlink <= 0 && blinkT < 0) { blinkT = 0; nextBlink = 7 + R() * 9; }
