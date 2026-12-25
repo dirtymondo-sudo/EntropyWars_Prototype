@@ -15,6 +15,7 @@ const M = {
     black: ['hz_stone_01', 0xd8b8a8, { gain: 2, glow: 0.06 }], rust: ['hz_metal_03', 0xb07858, { gain: 1.5 }], red: ['hz_stone_10', 0xc88878, { gain: 1.5 }],
     lava: ['lava', 0xffffff, { glow: 1, uv: 2.6 }], ember: ['lava', 0xff9060, { glow: 0.8, uv: 4 }], dark: ['hz_stone_01', 0x3a2020, {}], obs: ['obsidian', 0xffffff, { gain: 1.8, glow: 0.15 }], wood: ['wood', 0x8a5a40, { gain: 1.4 }],
 };
+exports.M = M;                                                               // (the PvP map docs/areas/pvp/hell.js wears the same sheets)
 const PX = 19.25, PZ = 15.75, PF = 3.5, PTOP = PF + 34.8;                    // THE PLINTH: square 29,28
 const POSTS = [[14, 11], [33, 11], [9, 34], [31, 39]];                        // the four chains' posts
 exports.chains = hh => ({ to: [PX, PF + 28.2, PZ], from: POSTS.map(([x, y]) => [mx(x), hh[y][x] + 12.2, mx(y)]) });
