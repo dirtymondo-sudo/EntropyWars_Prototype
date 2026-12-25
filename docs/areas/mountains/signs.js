@@ -15,7 +15,7 @@ const LOOKS = {
     'MID STATION': L('enamel', 'righteous', '#fbe9c8', 0x9c2f22, 0xf0e0c0, { hood: 1 }), 'SKI PATROL': L('light', 'archivo', '#c01818', 0xf6f4ee, 0x8a1c18), 'THE INN': L('neon', 'tilt', '#ffb050', 0x2c1c14, 0x5a3a24),
     'SKI SHOP': L('slats', 'pacifico', '#fff6e0', [0x2f7f8c, 0xd8722c, 0xe0b040, 0xb03a3a], 0x3a2a20, { plate: 0x24303a }), 'BOOT ROOM': L('stencilled', 'stencil', '#2a1c12', 0xb08a5a, 0x4a3626),
     'WARMING HUT': L('planks', 'rye', '#ffd890', 0x7a3a24, 0x3a2a20), 'GATE HOUSE': L('carved', 'cinzel', '#e8dcc0', 0x4a4038, 0x7a6a54), 'SHELTER': L('enamel', 'staat', '#ffffff', 0xa8241c, 0xf0f0f0), 'FISHING HUT': L('drift', 'fell', '#1f3a4a', 0xa8b0b0, 0x5a6468),
-    "BIGFOOT'S CABIN": L('drift', 'xmas', '#3a1c0c', 0xa07a50, 0x4a3222), "THE SHAMAN'S LODGE": L('planks', 'fasc', '#f0a840', 0x5a2f3a, 0x2c1a20), 'THE KI DOJO': L('carved', 'dela', '#f2e6c8', 0x1c1a1a, 0xa82820), 'SPRING SHRINE': L('stone', 'marc', '#203028', 0xa8b0a8, 0x6a7468),
+    "BIGFOOT'S CABIN": L('drift', 'knewave', '#fff0c8', 0xa07a50, 0x4a3222), "THE SHAMAN'S LODGE": L('planks', 'fasc', '#f0a840', 0x5a2f3a, 0x2c1a20), 'THE KI DOJO': L('carved', 'dela', '#f2e6c8', 0x1c1a1a, 0xa82820), 'SPRING SHRINE': L('stone', 'marc', '#203028', 0xa8b0a8, 0x6a7468),
     'FIRE LOOKOUT': L('enamel', 'grad', '#ffe080', 0x3a4a2a, 0xd8c070), "CLIMBERS' HUT": L('rust', 'staat', '#f8efe0', 0x9a5a34, 0x4a3626, { ox: 1 }), 'RANGER STATION': L('carved', 'playfair', '#f6e2a0', 0x4a3020, 0x7a5434),
     'RESCUE CACHE': L('enamel', 'archivo', '#ffffff', 0xc04a14, 0xf0f0f0), 'SLEIGHS': L('slats', 'rye', '#fff0d0', [0x8a2424, 0x7a1e1e], 0x3a2a20), 'LEMURIA ADIT': L('rust', 'dot', '#f0e2c0', 0x6a5a4a, 0x3a2a20, { ox: 1 }),
     /* gates and bridges */
