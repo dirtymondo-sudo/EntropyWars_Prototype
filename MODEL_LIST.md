@@ -29,7 +29,7 @@ Where each model STANDS (which map, room, spell) is MODEL_INDEX.md; this file is
 | Meshy AI, reworked by Claude | no | 46 |
 | Claude in Blender | no | 105 |
 | Claude in code (three.js, no file) | no | 117 |
-| Built by Claude in code (a bake tool writes the file) | no (pack bark picture) | 90 |
+| Built by Claude in code (a bake tool writes the file) | no (pack bark picture) | 92 |
 | Motion capture (real actors), cut into loops by Claude | yes (motion) | 2 |
 | **UNSORTED** (no SOURCES row yet) | ? | 7 |
 
@@ -4107,6 +4107,15 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | range_hood | `Assets/world/packs/elbolilloduro/ebd_diner_range_hood.glb` | Asset pack | DINER · Elbolilloduro · CC0 (piece cut out in Blender) |
 | sink_row | `Assets/world/packs/elbolilloduro/ebd_diner_sink_row.glb` | Asset pack | DINER · Elbolilloduro · CC0 (piece cut out in Blender) |
 
+### AGARTHA, THE CRYSTAL CITY (2026-12-24): the cavern rock and the city, built in code by bake-agartha-city.py — Built by Claude in code (a bake tool writes the file) (4)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| agartha_cave | `Assets/world/landmarks/agartha/agartha_cave.glb` | Built by Claude in code (a bake tool writes the file) | AGARTHA, THE CRYSTAL CITY (2026-12-24): the cavern rock and the city, built in code by bake-agartha-city.py |
+| agartha_city | `Assets/world/landmarks/agartha/agartha_city.glb` | Built by Claude in code (a bake tool writes the file) | AGARTHA, THE CRYSTAL CITY (2026-12-24): the cavern rock and the city, built in code by bake-agartha-city.py |
+| agartha_pvp_cave | `Assets/world/landmarks/agartha/agartha_pvp_cave.glb` | Built by Claude in code (a bake tool writes the file) | AGARTHA, THE CRYSTAL CITY (2026-12-24): the cavern rock and the city, built in code by bake-agartha-city.py |
+| agartha_pvp_city | `Assets/world/landmarks/agartha/agartha_pvp_city.glb` | Built by Claude in code (a bake tool writes the file) | AGARTHA, THE CRYSTAL CITY (2026-12-24): the cavern rock and the city, built in code by bake-agartha-city.py |
+
 ### D.O.O.R. kit upload (mondo, author not recorded) — Asset pack (author not recorded yet) (4)
 
 | catalogue key | file (R2 bucket path) | made by | source |
@@ -4300,13 +4309,6 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | spell_one_angel_wing | `Assets/characters/gear/wings/Meshy_AI_one_angel_wing_1027074635_texture.glb` | Meshy AI | Meshy AI (single wing, mirrored in code) |
 | spell_one_bat_wing | `Assets/characters/gear/wings/Meshy_AI_one_bat_wing_1027074652_texture.glb` | Meshy AI | Meshy AI (single wing, mirrored in code) |
 | spell_one_dragon_wing | `Assets/characters/gear/wings/Meshy_AI_one_dragon_wing_1027074659_texture.glb` | Meshy AI | Meshy AI (single wing, mirrored in code) |
-
-### AGARTHA, THE CRYSTAL CITY (2026-12-24): the cavern rock and the city, built in code by bake-agartha-city.py — Built by Claude in code (a bake tool writes the file) (2)
-
-| catalogue key | file (R2 bucket path) | made by | source |
-| --- | --- | --- | --- |
-| agartha_cave | `Assets/world/landmarks/agartha/agartha_cave.glb` | Built by Claude in code (a bake tool writes the file) | AGARTHA, THE CRYSTAL CITY (2026-12-24): the cavern rock and the city, built in code by bake-agartha-city.py |
-| agartha_city | `Assets/world/landmarks/agartha/agartha_city.glb` | Built by Claude in code (a bake tool writes the file) | AGARTHA, THE CRYSTAL CITY (2026-12-24): the cavern rock and the city, built in code by bake-agartha-city.py |
 
 ### THE BUG COLONY: the giant tree's ant nest + honeycomb halls and the bee hive outside, built in code from the pack bark and mondo's own ground sheets (bake-giant-tree.py, bake-bug-nest.py, bake-bug-hive.py) — Built by Claude in code (a bake tool writes the file) (2)
 
