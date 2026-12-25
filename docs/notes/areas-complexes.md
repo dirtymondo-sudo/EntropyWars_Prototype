@@ -17127,7 +17127,8 @@ mondo: "Disaster City is the most developed, but even it could use some polish w
 - **Rows:** planter boxes 3.5 m apart are pushed together in pairs (each stays in its own square); in a row of the same dumpster every second one becomes another yard piece (I: wheeled bin, wrapped pallet, open skip, cable drum;
   E: a road case, a wheeled bin) and half the barrels / crates between them change; E's second drinks machine on a front is a phone, a news rack or the other machine.
 - **THE YARD LAMPS:** the generator set a lamp a quarter of the way into each yard (one stood in a fountain, one behind the goal posts, twelve in lawns). Each goes to the edge of the nearest walk, its arm over the walk (`nx, nz` point AWAY from the arm).
-- **THE ROADS:** Stadium Drive (z 315) runs on to the avenue (it stopped at a pavement 14 m short); the coast road turns its corner whole (the rail yard's water tower stood on an island in it: now in the yard by the rails, `districts/I.js`); no asphalt stub behind the taxi rank's kerb.
+- **THE ROADS:** Stadium Drive (z 315) runs on to the avenue (it stopped at a pavement 14 m short); the coast road turns its corner whole (strips of pavement, a lamp and a pole stood in it); no asphalt stub behind the taxi rank's kerb.
+- **SOUTHSIDE'S SCRUB** (`districts/R.js` weeds): a leafy and a dead bush a clump; it was two dark boxes of the leaf sheet. The foliage kit's `rf_plant_7 / 8 / 9` read WHITE in the city's daylight: not on a lawn.
 ## CAME A LOT, THE FOUR WOODS, THE PLACEMENT POLISH (2026-12-25, brief section 7 item 26)
 mondo 12-25: "even it could use some polish with the specific placement of stuff". The Pines, the Fairy Forest, the Garden and the Forest walked both ways
 (about 180 pictures before), what stood wrong moved or turned; nothing taken out, no new model, no building moved.

@@ -90,8 +90,8 @@ module.exports = function (o) {
     ADDS.forEach(a => { props.push(Object.assign({}, a)); n('added'); });
     TREES.forEach(t => { if (sheet(t[0], t[1]) !== SOIL) { say.push('a tree off the soil at ' + t[0] + ', ' + t[1]); return; } T.features.push({ k: 'tree', x: t[0], z: t[1], kind: t[2], h: t[3] }); n('trees'); });
 
-    /* THE ROADS. Stadium Drive (z 315) stopped at a pavement 14 m short of the avenue; the coast road's corner had the rail yard's water tower and its
-       island in it (the tower stands in the yard now, districts/I.js); the taxi rank had 3.5 m of asphalt behind the kerb. */
+    /* THE ROADS. Stadium Drive (z 315) stopped at a pavement 14 m short of the avenue; the coast road's corner had strips of
+       pavement, a lamp and a pole in it; the taxi rank had 3.5 m of asphalt behind the kerb. */
     const ST = T.gen.streets, end = (x, z) => ST.find(s => s.w === 14 && s.pts.some((p, i) => (i === 0 || i === s.pts.length - 1) && p[0] === x && p[1] === z)), lampAt = (x, z) => T.gen.lamps.find(l => Math.hypot(l.x - x, l.z - z) < 0.6);
     { const s = end(49, 315); if (s) { s.pts[s.pts.length - 1] = [80.5, 315]; paint(59.5, 308, 73.5, 322, ROAD, PAVE); const l = lampAt(59.85, 311.5); if (l) Object.assign(l, { x: 66.5, z: 322.35, nx: 0, nz: 1 }); else say.push('no lamp at the South Gate'); n('roads'); } else say.push('Stadium Drive does not end at 49, 315'); }
     { const s = end(259, 315); if (s) { s.pts.push([276.5, 315]); paint(255.5, 304.5, 266, 308, ROAD, PAVE); paint(252, 311.5, 262.5, 318.5, ROAD, PAVE); paint(252, 318.5, 255.5, 322, ROAD, PAVE);
