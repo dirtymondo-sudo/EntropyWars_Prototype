@@ -368,7 +368,7 @@ L.push("                noise: { amp: 0, scale: 9 }, outer: { m: 2, keep: 0, lif
 L.push("                /* THE VOID (the old Sea's own): the room's floor is open sky; the islands are the float plateaus above it; a fall puts the walker back on the last ground */");
 L.push("                void: { rock: 'rocks_5', glow: 0x8a4cff, glowY: -26, fall: -8" + (OPEN ? ', sharp: true' : '') + " },");
 L.push("                paint: { pal: " + J(PAL) + ", t: 'u8', res: " + C + ", x0: " + RM.gcx(0) + ", z0: " + RM.gcz(0) + ", nx: " + RW + ", nz: " + RD + ", d: '" + Buffer.from(paint).toString('base64') + "' },");
-if (OPEN) L.push("                cloudCards: " + J(OPEN.surf({ order: RM.order.map(e => Object.assign(e, { home: XPL.indexOf(e) < 0 ? { d: distOfRoom(e) } : null })), openR, X, Z, N })) + ",");
+if (OPEN) L.push("                cloudCards: " + J(OPEN.surf({ order: RM.order.map(e => Object.assign(e, { home: XPL.indexOf(e) < 0 ? { d: distOfRoom(e) } : null })), openR, X, Z, N, low: (x, y) => { const v = (LV[y] || [])[x], st = STAIR[x + ',' + y], b = RM.order[0].base - RM.order[0].level * 1.75; return !openR(x, y) || (v == null && !Array.isArray(st)) ? null : b + 1.75 * (Array.isArray(st) ? Math.min(st[2], st[3]) : v); } })) + ",");
 L.push("                features: [");
 features.forEach(f => L.push("                    " + J(f) + ","));
 L.push("                ],");

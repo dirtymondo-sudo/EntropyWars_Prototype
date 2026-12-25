@@ -124,9 +124,12 @@ exports.strange = function ({ S, L, M, C, r2 }) {
     at(M, 'hb_giant_skull', 'P04-05', -5, 8, -20, { h: 44, face: 90 });
 };
 /* THE SURF: cloud cards round every island of the Sea, under its rim, hiding the slab and the void (room frame) */
-exports.surf = function ({ order, openR, X, Z, N }) { const rows = []; let s = 77; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+exports.surf = function ({ order, openR, X, Z, N, low }) { const rows = []; let s = 77; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
     order.forEach(p => { if (p.cross === 'Q' || !(p.cross === 'B' || (p.home && p.home.d === 'S') || p.district === 'S')) return;
         for (let ly = 0; ly < N; ly++) for (let lx = 0; lx < N; lx++) { const x = p.sx + lx, y = p.sy + ly; if (!openR(x, y)) continue; const sd = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(q => !openR(x + q[0], y + q[1])); if (!sd.length) continue;
-            sd.forEach(q => { if (rnd() < 0.25) return; const R = 3 + rnd() * 3.2; rows.push([X(x) + 1.75 + q[0] * (3.2 + rnd() * 3), p.base - R * 0.62 - rnd() * 1.2, Z(y) + 1.75 + q[1] * (3.2 + rnd() * 3), R, 0.92]); }); } });
+            sd.forEach(q => { if (rnd() < 0.25) return; const R = 3 + rnd() * 3.2; let cy = p.base - R * 0.62 - rnd() * 1.2; const cx = X(x) + 1.75 + q[0] * (3.2 + rnd() * 3), cz = Z(y) + 1.75 + q[1] * (3.2 + rnd() * 3);
+                /* no cloud stands over a walk (it hid the stairs and hung between the camera and a fight): its top stays at the foot of the lowest square within its reach */
+                const n = Math.ceil((R * 1.3 + 3.5) / 3.5); for (let dy = -n; dy <= n; dy++) for (let dx = -n; dx <= n; dx++) { const g = low(x + q[0] + dx, y + q[1] + dy); if (g != null && g > cy - 14) cy = Math.min(cy, g + 0.5 - R); }
+                rows.push([cx, cy, cz, R, 0.92]); }); } });
     const b = Buffer.alloc(rows.length * 10); rows.forEach((r, i) => { for (let k = 0; k < 4; k++) b.writeInt16LE(Math.round(r[k] * 10), i * 10 + k * 2); b.writeInt16LE(Math.round(r[4] * 100), i * 10 + 8); });
     return { sea: -34, far: 0, tint: 0x8f78d8, n: rows.length, d: b.toString('base64') }; };
