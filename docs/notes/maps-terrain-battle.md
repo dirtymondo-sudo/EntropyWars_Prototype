@@ -2381,6 +2381,13 @@ stone is a sheet of the urban or horror pack; keys and rules are unchanged (the 
 - Tried and dropped: ConcreteSidewalk2a on the piazza (read as bathroom tile), Brick_14 on Babel (green smear), Brick_08 on the Estate (glows at night).
 - NOT changed: `calm_rock` / `calm_cavefloor`, the cracked rock on cliffs and cave floors, a different sheet.
 Proof: /mnt/project-files/generic-stone/before_after.jpg.
+- THE PVP BOARDS (12-25, mondo: "in the map select screen, I still see that generic stone texture i told you to replace"): `calm_cobble` was already off
+  every live board; the pictures were from 12-21, before it went. But the boards still cut from an old room wore its near twins, the same cracked crazy
+  paving under other keys (`calm_rock`, `calm_darkrock`, `calm_cavefloor`, `calm_obsidian_plain`). data.js ZONE_LOOKS `boards` (byRoom) gives each its
+  story zone's stone: Shasta hz Brick_11, Stonehenge Stone_11, Giza Brick_14 + Stone_09, Hell's old walkways (Clash) Brick_09 + Stone_10, Atlantis' abyss
+  Stone_02, Hollow Earth Stone_02 / Stone_01, Fairy Forest Brick_07, Agartha Stone_12, Gobekli Brick_11, the Threshold Floor_12; the Bermuda island Stone_02 (`beach.byRoom`).
+  A remade PvP room (`room.of`) wears its story room's look by itself. Left as they are: `calm_obsidian` (glowing cracks:
+  Hell, the Singularity) and the rock an earth spell raises (`mountain`). The old boards still deal 4v4 (10, 12), Clash and Gauntlet after a site's 5v5 map is remade, so the rows stay until those sizes go too.
 
 ## THE PVP MAPS' OWN ROOMS (2026-12-25, mondo approved "Yes, groundwork and three pilots")
 
@@ -2435,6 +2442,24 @@ What to know when making one:
 - Scattered plants stay off the board (`keepClear`): they are random, so never the same for both sides.
 - To draw a round floor or round steps, mark the squares `slope.cells.low` and draw them as `arch` circles (areas-complexes.md "ATLANTIS, THE PVP MAP").
 - Last step: the map's picture, ui-menus-audio.md "THE RETAKE".
+
+## THE LODGE'S PVP MAP (2026-12-25, 11 x 11 corners, mondo approved "Yes, build it like this")
+
+The Chamber: `docs/areas/pvp/lodge.js` (`node bake-pvp-map.js docs/areas/pvp/lodge.js`), room `pvp_lodge`, site `prebuilt_lodge`: it replaces that site's
+9 x 9 and 11 x 11 boards in 5v5. The story's own chamber (`site_prebuilt_lodge_chamber`, under the Members club) is 7 x 7 squares, too small for a board, so
+the hall is drawn whole (`room`), with the chamber's things: dark marble, damask, wood and gold, the round table with the earth and the `eye_pyramid`, the red
+chairs (`teal_chair`, tinted), busts, the owl.
+- THE EYE: the hall's plan is the All-Seeing Eye (`W3(s, t)`, s along the eye = the board's diagonal). The two teams start in its two corners, an owl behind each; the
+  iris is the round dais in the middle (one level up, the black and white pavement, the pyramid and eye in gold). Four members' boxes one level up, two Tombs
+  (322) one level down, two round tables (2 x 2), four pillars, two hooded statues. 14 steps to the enemy, 5 to the middle, 101 squares to walk.
+- THE WALL is `sweep`s WITHOUT `ds`: one-sided, so the side nearest the camera is not drawn and the far side is. No roof to hide, both players see in.
+- THE FLOOR is cut by rays from the middle (`runs`); where a ray just touches a round shape the angle is found exactly, else a dark slit stays in the floor.
+- THE GROUND under a drawn round edge: plates pulled in more than 0.2 m on two sides turn a corner square SOLID in the raster; a box's front corners step back with a
+  second plate instead, and the drawn corner must be full enough (`n: 5.6`) to cover them, or the plate's dark side shows through the wood.
+- A flat wall picture on a curved wall stands 0.38 m in (`mount: 0`, sized by `span`; `h` is ignored); nearer, it sinks into the wall.
+- `ship_space` with `open: true, dark: true` = only the black, no stars, no sun (three-renderer.js): a hall standing in the dark.
+- Seen in cloud WebGL and in Firefox WebGPU (the lamps at 0.55 are right in both). `find-softlocks.js` names the two Tombs: that is the explorer's rule; in a fight one
+  level is one step.
 
 ## THE SPACESHIP'S PVP MAP (2026-12-25, the 11 x 11 corner pilot, mondo approved "Yes, build this one")
 
