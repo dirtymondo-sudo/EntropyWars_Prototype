@@ -328,6 +328,7 @@ function finish(R, e) {
 /* ════════════════════════════════════════════════ THE NORTH POLE (plan columns 0-3) ════════════════════════════════════════════════ */
 /* THE NORTH HOLE (2026-12-01, mondo: an entry point into the earth at the North Pole; the connected underground plan, layout A): the room grows two plot
    columns east (8 plots, district H = docs/areas/mountains/districts/H.js, its squares and heights = hole.js). The village does not move. */
+const SIGNS = require('./docs/areas/mountains/signs.js');   // THE MOUNTAIN SIGNS (12-25)
 const HOLE = require('./docs/areas/mountains/districts/hole.js'); PLAN.districts.H = 'The North Hole';
 const NROOM = require('./docs/areas/mountains/districts/N-room.js'), POLE_PAL = ['ice_1', 'igloo', 'wood_planks', 'rocks_dark_fantasy'].concat(NROOM.pal);
 const NP = makeRoom({ id: POLE, tag: 'pole', files: ['N', 'H'], streams: { N: 16, H: 1201 }, px0: 0, py0: 0, pw: 6, ph: 4, base: 9, seed: 16, deadLevel: () => 9, rockCap: 12, east: HOLE,
@@ -631,8 +632,7 @@ STAND.forEach(S => {
           { const q = along(path, 4)[1] || along(path, 4)[0]; if (q) { let bx = q[0] - q[3] * (wide + 1.6), by = q[1] + q[2] * (wide + 1.6); const key = Math.round(bx / 4) + ':' + Math.round(by / 4); if (seenTop[key]) { bx = q[0] + q[3] * (wide + 1.6); by = q[1] - q[2] * (wide + 1.6); } seenTop[key] = 1;
               if (inR(Math.floor(bx), Math.floor(by)) && R.plotOfSq(Math.floor(bx), Math.floor(by)) && c2[Math.floor(by)][Math.floor(bx)] !== 'B') { const words = name.toUpperCase(), wd = Math.min(3.0, words.length * 0.22 + 0.4); busy.add(Math.floor(bx) + ':' + Math.floor(by)); nBoards++;
                   arch(id + ':board', mX(bx), mZ(by), ROTOF(q[2], q[3]), a => { for (const s of [-1, 1]) { a.box(s * 2.08, 0, 0, 0.16, 2.75, 0.16, WD2, KIT.DARK, { gain: 1.5 }); a.box(s * 2.08, 2.75, 0, 0.24, 0.07, 0.24, 'ice', KIT.SNOW); }
-                      a.box(0, 1.55, 0, 4.2, 0.95, 0.1, WD2, 0x2a3a30, { gain: 1.5 }); a.box(0, 2.5, 0, 4.3, 0.08, 0.2, 'ice', KIT.SNOW);
-                      for (const f of [1, -1]) { const o = f > 0 ? { glow: 0.85 } : { ry: 180, glow: 0.85 }; a.sign(words, f * 0.42, 1.72, f * 0.06, wd, 0.6, '#f4ecd8', '#2f4a3a', KIT.FONT, o); a.sign(MARK[mark], f * -1.6, 1.72, f * 0.06, mark === 'kk' ? 0.9 : 0.6, 0.6, INK[mark], '#f4ecd8', KIT.FONT, o); } }); } } }
+                      SIGNS.put(a, words, 0, 1.5, 0, 4.0, 0.95, { both: true }); SIGNS.mark(a, MARK[mark], 0, 2.62, 0, 0.8); }); } } }
           /* the marker poles: both edges, every four squares; one `hug` row a run (each pole takes the ground under it) */
           /* (11-20, mondo: "the poles are floating in the sky": as ONE `hug` row a run they stood in the air on screen. Each pole now carries its own height over
              the row's origin, read off the room's ground here, and the row is a plain one with its own `y`.) */
@@ -663,8 +663,8 @@ STAND.forEach(S => {
                   q.box(0, h + 0.2, 0, 5.4, 0.4, 0.5, MT, KIT.STEEL); q.box(0, h + 0.6, 0, 5.4, 0.08, 0.56, 'ice', KIT.SNOW); for (const s of [-1, 1]) { q.box(s * 2.2, h - 0.1, 0, 0.16, 0.14, 2.0, MT, 0x3a3e44); for (const k of [-0.8, 0, 0.8]) q.box(s * 2.2, h - 0.22, k, 0.1, 0.28, 0.28, 'gunmetal', 0x22252a); } });
               R2.F.push({ k: 'wall', x0: r2(x - 0.5), z0: r2(z), x1: r2(x + 0.5), z1: r2(z), t: 1.0, h: 3, ghost: true, rail: false }); }
           /* a board at each station */
-          [[a, -1, o.up], [b, 1, o.down]].forEach(([p, s, words], i) => arch(id + ':sign' + i, p[0] + dx * s * 3.5 - dz * 5.5, p[1] + dz * s * 3.5 + dx * 5.5, rotDown, q => { for (const t of [-1, 1]) q.box(t * 2.3, 0, 0, 0.16, 3.0, 0.16, WD2, KIT.DARK, { gain: 1.5 }); q.box(0, 1.7, 0, 4.7, 1.2, 0.1, WD2, 0x2a3a30, { gain: 1.5 }); q.box(0, 2.9, 0, 4.8, 0.08, 0.2, 'ice', KIT.SNOW);
-              for (const f of [1, -1]) { const g = f > 0 ? { glow: 0.85 } : { ry: 180, glow: 0.85 }; q.sign(name, 0, 2.3, f * 0.06, Math.min(4.3, name.length * 0.26 + 0.4), 0.5, '#f4ecd8', '#2f4a3a', KIT.FONT, g); q.sign(words, 0, 1.8, f * 0.06, Math.min(4.3, words.length * 0.2 + 0.4), 0.38, '#f4ecd8', '#2f4a3a', KIT.FONT, g); } }));
+          [[a, -1, o.up], [b, 1, o.down]].forEach(([p, s, words], i) => { const at = (e, w) => [p[0] + dx * s * 3.5 - dz * (e + w), p[1] + dz * s * 3.5 + dx * (e + w)], off = e => { const h = [-2.4, 0, 2.4].map(w => hAt(...at(e, w))); return Math.max(...h) - Math.min(...h) + Math.abs(h[1] - hAt(p[0], p[1])) * 0.3; }, side = off(9.2) <= off(-9.2) + 0.15 ? 9.2 : -9.2;   // (clear of the wheel house's columns, on whichever side the ground is level)
+              return arch(id + ':sign' + i, ...at(side, 0), rotDown, q => { for (const t of [-1, 1]) q.box(t * 2.3, 0, 0, 0.16, 3.0, 0.16, WD2, KIT.DARK, { gain: 1.5 }); SIGNS.put(q, name, 0, 1.55, 0, 4.5, 1.35, { both: true, sub: words }); }); });
           let clear = 1e9; for (let d = 0; d <= L; d += 3.5) clear = Math.min(clear, (ya + (yb - ya) * d / L) - hAt(a[0] + dx * d, a[1] + dz * d));   // the chairs' line over the snow (it must never dip under it)
           return { L: r2(L), rise: r2(yb - ya), clear: r2(clear) }; };
       Object.assign(R2.count, { runBoards: nBoards, runPoles: nPoles, runTrees: nTrees });

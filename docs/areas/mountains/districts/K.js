@@ -85,6 +85,7 @@
    A blocker stands centred on a whole 3.5 m square (owner-rules.md); the tool throws on a piece in the rock or on a taken square. */
 'use strict';
 
+const SG = require('../signs.js');
 /* ── THE LOOKS (pass 1, 11-16). Parts frame of a building: its middle, x along the front, +z out of the front, y from its floor. ── */
 const LOGC = 0x8a6444, DARK = 0x3a2a20, SNOW = 0xf4f8ff, STONE = 0xa8a8b0, PANE = 0xffc070, STEEL = 0x69717a, PAD = 0xe07a1c, FONT = 'alfa';
 const HC = 8.5;   // the lift cable over the snow (m); a chair's seat hangs 3.5 m under it
@@ -96,10 +97,8 @@ const win = (a, x, y, z, w, h, ew, WD2, q) => { const o = z < 0 ? -1 : 1, G = Ob
     for (const s of [-1, 1]) B(x + s * (w / 2 + 0.06), y - 0.06, z + o * 0.04, 0.14, h + 0.2, 0.12, WD2, DARK, G);
     B(x, y - 0.14, z + o * 0.06, w + 0.4, 0.14, 0.22, WD2, DARK, G); B(x, y + h, z + o * 0.05, w + 0.3, 0.14, 0.18, WD2, DARK, G);
     B(x, y, z + o * 0.13, w + 0.4, 0.07, 0.14, 'ice', SNOW, q || null); B(x, y + h + 0.14, z + o * 0.06, w + 0.3, 0.06, 0.2, 'ice', SNOW, q || null); };
-/* a painted board: the words in the district's one face, a dark timber frame, snow lying on its top edge */
-const board = (a, words, x, y, z, w, h, fg, bg, WD2, q) => { a.sign(words, x, y, z, w, h, fg, bg, FONT, Object.assign({ glow: 0.85 }, q || {}));
-    const f = (px, py, bw, bh) => a.box(px, py, z - 0.03, bw, bh, 0.08, WD2, DARK, Object.assign({ gain: 1.5 }, q || {})); f(x, y - 0.09, w + 0.18, 0.09); f(x, y + h, w + 0.18, 0.09); for (const s of [-1, 1]) f(x + s * (w / 2 + 0.045), y, 0.09, h);
-    a.box(x, y + h + 0.09, z, w + 0.26, 0.09, 0.2, 'ice', SNOW, q || null); };
+/* a sign: its own body, typeface and colours by its words (../signs.js, 12-25) */
+const board = (a, words, x, y, z, w, h, fg, bg, WD2, q) => SG.put(a, words, x, y, z, w, h, { x: q });
 /* ── THE INSIDES (pass 2, 11-16; the pilot's findings, THE ZONE KIT point 2). A building's own inside takes no light: `lit` lines the walls and the ceiling
    a hand inside with thin boxes that glow; every prop inside is `floor: true`; a thing that blocks stands on the middle of a 3.5 m square. ── */
 const lit = (a, w, h, d, dr, key, tint, g, WD2) => { const top = h - 0.36, i = 0.3, t = 0.04, q = { glow: g, gain: 1.7 }, x0 = dr.lx - dr.cw / 2, x1 = dr.lx + dr.cw / 2, e = w / 2 - i;
@@ -126,9 +125,7 @@ const counter = (a, x, z, len, WD2, o) => { o = o || {}; const hh = o.h || 1.1, 
 /* a string of warm bulbs (pass 4): along x from x0 to x1, or along z when `ew` (then x0 / x1 are z and `z` is the x it hangs at) */
 const bulbs = (a, x0, x1, y, z, ew, q) => { const n = Math.max(2, Math.round(Math.abs(x1 - x0) / 0.8)); for (let i = 0; i <= n; i++) { const t = x0 + (x1 - x0) * i / n, yy = y - 0.12 * Math.sin(Math.PI * ((i % 6) / 6)); if (ew) a.box(z, yy, t, 0.11, 0.11, 0.11, 'marble_light', 0xffd890, Object.assign({ glow: 1.6 }, q || {})); else a.box(t, yy, z, 0.11, 0.11, 0.11, 'marble_light', 0xffd890, Object.assign({ glow: 1.6 }, q || {})); } };
 /* the same board on a back wall, read by whoever comes down the hill (pass 3: every run ends behind a building) */
-const backBoard = (a, words, x, y, z, w, h, WD2) => { const q = { roof: true, ry: 180, glow: 0.85 }; a.sign(words, x, y, z, w, h, '#f4ecd8', '#2f4a3a', FONT, q);
-    const f = (px, py, bw, bh) => a.box(px, py, z + 0.03, bw, bh, 0.08, WD2, DARK, { gain: 1.5, roof: true }); f(x, y - 0.09, w + 0.18, 0.09); f(x, y + h, w + 0.18, 0.09); for (const s of [-1, 1]) f(x + s * (w / 2 + 0.045), y, 0.09, h);
-    a.box(x, y + h + 0.09, z, w + 0.26, 0.09, 0.2, 'ice', SNOW, { roof: true }); };
+const backBoard = (a, words, x, y, z, w, h) => SG.put(a, words, x, y, z, w, h, { back: true, x: { roof: true } });
 /* THE LOG BUILDING of this district (the Lodge, the Rental Hut, the Top Station): a stone foot, log walls with crossed log ends at the corners, a snow
    roof with deep eaves whose gable faces the front, lit windows on every wall, a stone chimney, drifts against the walls. (ctx.cabin is the first
    delivery's and still the Warming Hut's, district P; this district draws its own.) q: h, rh, tint, chimney (its x along the back wall), wins (false = none in front) */
@@ -171,14 +168,14 @@ const lodge = (a, w, d, dr, ctx) => { const { WD, WD2, FLR } = ctx, h = 5.25, rh
     a.box(0, 3.0, z0 + 3.25, w, 0.26, 0.26, WD2, DARK, { gain: 1.5 }); bulbs(a, -w / 2 + 0.4, dr.lx - 3.4, 2.92, z0 + 3.42); bulbs(a, dr.lx + 3.4, w / 2 - 0.4, 2.92, z0 + 3.42); a.roof('shed', 0, 3.1, z0 + 1.85, w + 0.6, 0.8, 3.8, 'ice', SNOW);
     for (const s of [-1, 1]) { a.box(dr.lx + s * 2.9, 0, z0 + 4.2, 0.9, 1.2, 0.9, 'rocks_5', STONE); a.box(dr.lx + s * 2.9, 1.2, z0 + 4.2, 0.4, 2.3, 0.4, WD2, DARK, { gain: 1.5 }); a.box(dr.lx + s * 2.9, 1.2, z0 + 4.2, 1.0, 0.1, 1.0, 'ice', SNOW); }   // the way in
     a.box(dr.lx, 3.5, z0 + 4.2, 6.6, 0.4, 0.4, WD2, DARK, { gain: 1.5 }); a.roof('gable', dr.lx, 3.9, z0 + 2.3, 4.6, 1.8, 6.4, 'ice', SNOW, { ry: 90, over: 0.4, keyEnd: WD, tintEnd: LOGC, keyUnder: WD2, gain: 1.9 });
-    board(a, 'SKI LODGE', dr.lx, 3.92, z0 + 4.66, 4.6, 0.82, '#f4ecd8', '#2f4a3a', WD2, { roof: true }); backBoard(a, 'SKI LODGE', -10.0, h + 1.0, -z0 - 0.12, 6.0, 1.15, WD2);   // (west of the wheel house's column, which hid half of it: pass 5)
+    SG.put(a, 'SKI LODGE', dr.lx, 3.5, z0 + 5.14, 5.4, 0.95, { plain: true, x: { roof: true } }); backBoard(a, 'SKI LODGE', -10.0, h + 1.0, -z0 - 0.12, 6.0, 1.15, WD2);   // (west of the wheel house's column, which hid half of it: pass 5)
     for (const s of [-1, 1]) { a.box(dr.lx + s * (dr.cw / 2 + 0.7), 1.7, z0 + 0.2, 0.22, 0.34, 0.22, 'marble_light', 0xffb050, { glow: 1.3 }); a.box(dr.lx + s * (dr.cw / 2 + 0.7), 2.04, z0 + 0.2, 0.3, 0.06, 0.3, 'gunmetal', 0x30343a); } };   // a lantern each side of the door
 /* the Rental Hut: the log building in red, a serving hatch with its shelf and a snow awning (the rack of boards by the door is the catalogue's `surfboard_rack`, put in build) */
 const rental = (a, w, d, dr, ctx) => { const { WD, WD2 } = ctx, h = 3.5, z0 = d / 2, hx = dr.lx + 4.4;
     chalet(a, w, d, dr, { h, rh: 2.8, tint: 0x9c4a3c, wins: false, noWin: ['b0', 'b1', 'b2', 'b3', 'l0'] }, ctx);
     a.box(hx, 1.15, z0 + 0.08, 3.0, 1.3, 0.06, 'ice', PANE, { glow: 1.0 }); a.box(hx, 1.15, z0 + 0.11, 0.08, 1.3, 0.06, WD2, DARK, { gain: 1.5 }); for (const s of [-1, 1]) a.box(hx + s * 1.56, 1.05, z0 + 0.12, 0.14, 1.55, 0.14, WD2, DARK, { gain: 1.5 }); a.box(hx, 2.45, z0 + 0.12, 3.3, 0.14, 0.14, WD2, DARK, { gain: 1.5 });
     a.box(hx, 1.0, z0 + 0.36, 3.4, 0.1, 0.62, WD2, 0x7a583c, { gain: 1.5 }); a.box(hx, 1.1, z0 + 0.4, 3.4, 0.05, 0.5, 'ice', SNOW); a.roof('shed', hx, 2.62, z0 + 0.62, 3.8, 0.42, 1.2, 'ice', SNOW);
-    board(a, 'RENTALS', 0, h + 0.2, z0 + 0.12, 3.6, 0.78, '#f4ecd8', '#2f4a3a', WD2, { roof: true }); backBoard(a, 'RENTALS', 0, h + 0.2, -z0 - 0.12, 3.6, 0.78, WD2);
+    board(a, 'RENTALS', 0, h + 0.3, z0 + 0.2, 5.2, 1.0, '#f4ecd8', '#2f4a3a', WD2, { roof: true }); backBoard(a, 'RENTALS', 0, h + 0.3, -z0 - 0.2, 5.2, 1.0);
     a.box(dr.lx + dr.cw / 2 + 0.6, 1.7, z0 + 0.2, 0.2, 0.3, 0.2, 'marble_light', 0xffb050, { glow: 1.3 }); };
 /* the Top Station: the log building in slate blue, where the lift lets you off */
 const topStation = (a, w, d, dr, ctx) => { const { WD2 } = ctx, h = 3.5;
@@ -253,7 +250,7 @@ exports.apply = ctx => {
     /* the boot room: lockers on the left wall, a bench, the scarf rack, behind a low boarded screen on the line between rows 3 and 4 */
     { const zs = T.sq(0, 3)[1] + 1.75; a.box(-w / 2 + 0.3 + 3.35, 0.16, zs, 6.7, 1.3, 0.16, WD2, 0x7a583c, GW); a.box(-w / 2 + 0.3 + 3.35, 1.46, zs, 6.9, 0.08, 0.26, WD2, 0x3a2a20, GW); T.solid(-w / 2 + 0.3, zs, -w / 2 + 7.0, zs, 0.3, 1.4);
       for (const z of [4.3, 5.5, 6.7, 7.9]) B.put('locker', -w / 2 + 0.75, z, { face: 90 }); T.on('locker_bench', 1, 5, { face: 0 }); B.put('scarf_rack', -8.2, 9.3, { face: 0 }); B.put('rug_office', -11.0, 5.4, { y: 0.17 });
-      a.sign('BOOT ROOM', -w / 2 + 3.6, 1.62, zs - 0.1, 2.6, 0.5, '#f4ecd8', '#2f4a3a', FONT, { glow: 0.8 }); a.sign('BOOT ROOM', -w / 2 + 3.6, 1.62, zs + 0.1, 2.6, 0.5, '#f4ecd8', '#2f4a3a', FONT, { glow: 0.8, ry: 180 }); }
+      SG.put(a, 'BOOT ROOM', -w / 2 + 3.6, 1.62, zs, 2.6, 0.5, { both: true }); }
     /* the games corner (front right): the first delivery's machines + the pinball table, the trophies on the right wall */
     T.on('arcade_cabinet', 7, 5, { face: 270 }); T.on('pinball_machine', 7, 4, { face: 270 }); T.on('jukebox', 6, 5, { face: 0 }); T.on('pool_table', 5, 4); T.on('air_hockey_table', 5, 5); T.hang('dartboard', w / 2 - 0.42, T.sq(7, 3)[1], 1.5, 270); B.put('trophy_case', w / 2 - 0.36, T.sq(7, 2)[1], { face: 270 });
     T.on('xmas_tree', 4, 0, { h: 3.4 }); B.put('xmas_gift', 0.6, -9.4, { face: 200 }); B.put('xmas_gift_2', 2.9, -9.2, { face: 40 }); B.put('xmas_gift_3', 1.2, -7.6, { face: 110 });
@@ -412,13 +409,11 @@ exports.build = ctx => {
   /* a run's board: its name in the district's face on two posts, its grade's mark beside it, read from both sides; it stands on a square's middle and stops the walker */
   const runBoard = (id, plot, lx, ly, words, mark, ink) => { const q = S(plot, lx, ly), wd = Math.min(3.0, words.length * 0.22 + 0.4); block(q[0], q[1], 1.7);   // (pass 5: the board is 4.2 m, the words 3.0 at most: THE HALF-PIPE ran off the old one)
       look(id, mx(q[0]), mz(q[1]), a => { for (const s of [-1, 1]) { a.box(s * 2.08, 0, 0, 0.16, 2.75, 0.16, WD2, DARK, { gain: 1.5 }); a.box(s * 2.08, 2.75, 0, 0.24, 0.07, 0.24, 'ice', SNOW); }
-          a.box(0, 1.55, 0, 4.2, 0.95, 0.1, WD2, 0x2a3a30, { gain: 1.5 }); a.box(0, 2.5, 0, 4.3, 0.08, 0.2, 'ice', SNOW);
-          for (const f of [1, -1]) { const o = f > 0 ? { glow: 0.85 } : { ry: 180, glow: 0.85 }; a.sign(words, f * 0.42, 1.72, f * 0.06, wd, 0.6, CREAM, GREEN, FONT, o); a.sign(mark, f * -1.6, 1.72, f * 0.06, 0.6, 0.6, ink, CREAM, FONT, o); } }); };
+          SG.put(a, words, 0, 1.5, 0, 4.0, 0.95, { both: true }); SG.mark(a, mark, 0, 2.62, 0, 0.8); }); };
   runBoard('runBlack', 'P07-00', 3, 2, 'THE BLACK RUN', '◆', '#111111'); runBoard('runJump', 'P08-01', 2, 3, 'THE BIG JUMP', '▲', '#d06010'); runBoard('runPipe', 'P08-00', 11, 10, 'THE HALF-PIPE', '▲', '#d06010');
   runBoard('runSlalom', 'P09-01', 1, 0, 'THE SLALOM', '■', '#2050c0'); runBoard('runBunny', 'P09-02', 0, 1, 'THE BUNNY SLOPE', '●', '#208040');
   /* a yellow SLOW board on one post, both faces */
-  const slow = (id, plot, lx, ly) => { const q = S(plot, lx, ly); block(q[0], q[1], 0.5); look(id, mx(q[0]), mz(q[1]), a => { a.box(0, 0, 0, 0.14, 2.3, 0.14, WD2, DARK, { gain: 1.5 }); a.box(0, 1.35, 0, 1.5, 0.8, 0.08, 'marble_light', 0x2a2a2a);
-      for (const f of [1, -1]) a.sign('SLOW', 0, 1.4, f * 0.05, 1.4, 0.7, '#111111', '#f0c020', FONT, f > 0 ? { glow: 0.85 } : { ry: 180, glow: 0.85 }); a.box(0, 2.15, 0, 1.6, 0.07, 0.18, 'ice', SNOW); }); };
+  const slow = (id, plot, lx, ly) => { const q = S(plot, lx, ly); block(q[0], q[1], 0.5); look(id, mx(q[0]), mz(q[1]), a => { a.box(0, 0, 0, 0.14, 2.3, 0.14, WD2, DARK, { gain: 1.5 }); SG.put(a, 'SLOW', 0, 1.35, 0, 1.5, 0.8, { both: true }); }); };
   slow('slowBlack', 'P07-02', 3, 9); slow('slowBlack2', 'P07-02', 8, 9); slow('slowJump', 'P08-02', 3, 10); slow('slowJump2', 'P08-02', 8, 10); slow('slowBunny', 'P09-02', 1, 10);
   /* the catch fences: orange safety netting, a length to a square, across the foot of the Black Run (above the Rental Hut) and of the Big Jump's line (above the Lodge) */
   const fence = (plot, lx0, lx1, ly) => { for (let lx = lx0; lx <= lx1; lx++) { const q = S(plot, lx, ly); if (!R.open(q[0], q[1]) || R.taken.has(q[0] + ':' + q[1])) throw new Error('K: fence on a taken square ' + plot + ' ' + lx + ',' + ly); R.taken.add(q[0] + ':' + q[1]);
