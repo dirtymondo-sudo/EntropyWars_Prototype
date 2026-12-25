@@ -17763,3 +17763,17 @@ Room `pvp_bug_colony`, map `custom_pvp_bug_colony`, its own card, STANDARD 13 x 
 - **THE HORIZON TREE**: a PvP room borrows its place in the world, so a landmark of HQ_VISTAS.weenies is drawn at its true place on top of the room's own. Its `rooms` list needs the PvP room (Babel's has it too).
 - **Checked** in the cloud: the fairness tool, `find-softlocks.js` (none), units standing on the caps and roots, computer against computer (WebGL), Firefox WebGPU pictures from both sides, a two-browser online 5v5 (same board, both took turns, three rounds). NOT checked: his PC's frame rate, the minimap.
 - Plan, mock-up, map picture: `/mnt/project-files/pvp-bug-colony/`.
+
+## THE COLOSSEUM, THE PVP MAP (2026-12-25)
+A new map with its own card (`custom_pvp_colosseum`, room `pvp_colosseum`), STANDARD 13 x 13, corner starts: the arena floor of the Vatican's Colosseum.
+File `docs/areas/pvp/colosseum.js` (`node bake-pvp-map.js docs/areas/pvp/colosseum.js`); plan, mock-up and picture tools in `/mnt/project-files/pvp-colosseum/`.
+- NOT A CUT: the story arena is 9 squares wide. `docs/areas/afterlife/districts/O.js` is a factory now (`O.make(OV, NB)`: any oval, any number of bays); the
+  story's own building comes out byte for byte the same (`make(STORY, 64)`), the PvP map runs it round a 72 x 45.5 m oval. A fix in O.js changes both.
+- THE OVAL LIES CORNER TO CORNER (every row at rot 315): its long way joins the two starts, a gate behind each; the long walls close the two free corners.
+  So it lies level on both players' screens (their cameras look from the south-east / north-west).
+- THE BOARD: the drawn plan at the file's top. Middle bare sand in a red ring; two round lift stages (+1); under each box the victors' stand, two round steps
+  (+1, +2); broken columns, fallen columns, beast wagons, lions on plinths (solid, heights in TALL). 18 steps start to start, 7 to the middle.
+- THE CROWD: `docs/areas/pvp/art/crowd.py` lays 45 of the game's own units (bake-busts.js pictures) into three rows of people, front and back, six sheets
+  `hq:crowd_af … crowd_cb`. A row of seats = one `sweep` ribbon with `kind: 'over'` (cut-out), its back = the same ribbon with `flip`. Two traps: `uv` v must be a
+  little more than the ribbon's height (else the sheet wraps and a dotted line runs over the heads), and rows through a box or gate platform are cut there.
+- The boxes have no canopy here: from the seat behind it, a canopy stood between the camera and the board.
