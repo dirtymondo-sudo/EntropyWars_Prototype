@@ -17438,6 +17438,22 @@ fronts, props and sheets on the plan (`BOARD`), and `front()` reads each front f
 - A DECK you stand on = a `plateau` with `bld: { skin: false }` + its look as an `arch`, the planks 4 cm over it. Parts marked `roof` vanish in a fight: the flag is taken off.
 - THE LIGHT: the battle view drew the dark timber near black; `shell.openLight` 1.8, the two darkest sheets swapped for the pack's lighter boards, tints up (`LIFT`).
 
+## STONEHENGE, THE PVP MAP (2026-12-25, mondo on the plan + mock-up: "Yes, build it like this")
+Map id `prebuilt_stonehenge_13x13_delta`, room `pvp_stonehenge`, file `docs/areas/pvp/stonehenge.js` (a WHOLE room, not a cut; bake with
+`node bake-pvp-map.js docs/areas/pvp/stonehenge.js`). STANDARD, 13 x 13, corners. It replaces the old 5v5 boards; the story Stonehenge is untouched.
+- **The board is the monument.** The file's BOARD letters are the plan (change a letter AND its half turn). Four tall trilithons round the 3 x 3 middle, the
+  sarsen ring outside them with open gates, two fallen sarsens, bluestones and station stones as low cover, a two-level grass mound in each free corner. 18 steps
+  zone to zone, 7 to the middle.
+- **The place is round:** a grass bank (35 m) and ditch (43.5 m) as circles in the slope cells, open on the solstice line, where both teams start. The Avenue,
+  the Heel Stone, five barrows, the Long Barrow and the Solstice Camp stand outside the board; trees only far out.
+- **No chalk on the bank** (mondo, of the first mock-up: "the ring of sand looks weird"). Only the solstice path and the worn middle are chalk.
+- **The chalk is the key `sand`**, dressed as `hz:Wall_03` for this room in ZONE_LOOKS leylines `byRoom`. A painted sheet whose KEY is a natural ground gets THE
+  SOFT GROUND EDGE; `marble_light` and other built keys keep the stair-step edge.
+- **Room fights, three fixes in three-renderer.js (every map):** no grass tufts on painted bare ground beside the board, the meadow past the board thins out in a
+  round line instead of a square, no loose rocks on squares the room closes (they floated at the stones' tops).
+- Checked in the cloud: fair board, no soft locks, computer against computer (they meet at the stones in round 2), Firefox WebGPU pictures, a two-browser online
+  match. Not checked: frame rate on mondo's PC, the minimap.
+
 ## THE FOOTBALL STADIUM, THE PVP MAP (2026-12-25; mondo on the first mock-up 1: "this is way too shot to be a football field. yes the playable map should be square but you can still make a long field")
 
 The 5v5 board of `prebuilt_stadium` (room `pvp_stadium`, a LANE, 13 x 13, a team at each end). File `docs/areas/pvp/stadium.js`, built by
