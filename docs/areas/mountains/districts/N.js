@@ -174,7 +174,7 @@ const cottage = (a, w, d, dr, q, ctx) => { const { WD, WD2, FLR } = ctx, h = q.h
     winter(a, w, h, d, dr, !!q.front, WD2, q.chimney || 0);
     if (q.porch) { a.box(0, 0, d / 2 + 1.2, w, 0.16, 2.3, FLR, 0x8c7a62); for (const s of [-1, 1]) for (let i = 0; i < 5; i++) a.box(s * (w / 2 - 0.2), i * 0.52, d / 2 + 2.15, 0.2, 0.52, 0.2, 'marble_light', i % 2 ? TRIM : 0xc83030);   // candy posts
         a.roof('shed', 0, 2.6, d / 2 + 1.25, w + 0.4, 0.6, 2.6, 'ice', 0xf4f8ff); }
-    if (q.name) board(a, q.name, 0, q.front ? h - 0.12 : 2.5, d / 2 + (q.porch ? 2.5 : q.front ? 0.86 : 0.16), Math.min(w - 1.0, q.name.length * 0.5 + 1.6), 0.86, q.ink || '#f6efd8', q.board || '#7a1f1f', q.font || 'fell', (q.front || q.porch) ? { roof: true } : null); };
+    if (q.name) board(a, q.name, 0, q.front ? h - 0.12 : 2.5, d / 2 + (q.porch ? 2.5 : q.front ? 0.86 : 0.16), q.porch ? 3.2 : Math.min(w - 1.0, q.name.length * 0.5 + 1.6), q.porch ? 1.15 : 0.86, q.ink || '#f6efd8', q.board || '#7a1f1f', q.font || 'fell', (q.front || q.porch) ? { roof: true } : null); };
 const RED = 0xb84438, GREEN = 0x3f6b4a, CREAM = 0xd8c8a8, BLUE = 0x5a7890, GINGER = 0x9a6238, PLUM = 0x7a4a6a, LOG = 0x7a5a40;
 const COTTAGES = [
     /* the village square (P02-01), round the tree */

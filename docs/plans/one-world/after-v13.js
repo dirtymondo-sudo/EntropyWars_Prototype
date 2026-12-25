@@ -81,10 +81,14 @@ for (let x = -4; x <= 1; x++) for (let y = 3; y <= 6; y++) set(x, y, 'f');
        plots round its west, south and east sides are BARE ROCK on the map (edge kind 'mountain'): from the Forest the land south is a range with the pass in
        it, and from Hyperbolea's ridge the mountains go on past the line. The sea, a district, a route or a link keeps its letter; the Forest's own south
        row keeps its forest. */
-for (let y = 8; y <= 11; y++) for (let x = -27; x <= -23; x++) set(x, y, 'R');
-for (let y = 7; y <= 12; y++) if (!own[key(-28, y)]) set(-28, y, 'R');
-for (let x = -27; x <= -22; x++) if (!own[key(x, 12)]) set(x, 12, 'R');
-for (let y = 9; y <= 10; y++) if (!own[key(-22, y)]) set(-22, y, 'R');
+for (let y = 8; y <= 11; y++) for (let x = -27; x <= -23; x++) set(x, y, 'b');
+for (let y = 7; y <= 12; y++) if (!own[key(-28, y)]) set(-28, y, 'b');
+for (let x = -27; x <= -22; x++) if (!own[key(x, 12)]) set(x, 12, 'b');
+for (let y = 9; y <= 10; y++) if (!own[key(-22, y)]) set(-22, y, 'b');
+/*     THE RED LAND ROUND IT (2026-12-24, mondo's "Build it all" on the Hyperbolea rebuild: "Red desert replaces the green forest on the hills outside"): the room's own
+       plots and the free forest and rock round its west, south and east sides are BADLANDS (edge kind 'mesa'), so the black Crag stands against open sky. A district's, a
+       route's and the sea's plots keep their letter; the Forest's south row keeps its forest. */
+for (let y = 8; y <= 16; y++) for (let x = -32; x <= -18; x++) { const c = (G.rows[y - G.y0] || '')[x - G.x0]; if (!own[key(x, y)] && (c === 'f' || c === 'w' || c === 'R')) set(x, y, 'b'); }
 /* written the way gen.js writes it: one line a district / a ground row */
 let t = fs.readFileSync(FILE, 'utf8');
 [d, dW, dF, dC, dE, dR, dL].concat(MTN).forEach(d => { const i = t.indexOf('    {"id":"' + d.id + '"'), j = t.indexOf('\n      ]}', i); if (i < 0 || j < 0) throw new Error('no block of ' + d.id);
