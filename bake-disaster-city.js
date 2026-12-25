@@ -1606,6 +1606,10 @@ if (DISTRICTS.some(m => typeof m.last === 'function')) { dcRun('last'); clearSta
 const SPREAD = require('./docs/disaster-city/spread.js'), SPREAD_ON = !process.env.DC_COMPACT, spreadAt = (x, z) => SPREAD_ON ? SPREAD.map(x, z) : [x, z];
 if (SPREAD_ON) { const i = block.indexOf('site_prebuilt_downtown_streets: {'), e = block.indexOf('        /* DC144-END */');
     const sp = SPREAD.apply(block.slice(i, e), { seamWalks, cells: Array.from({ length: 144 }, (_, cy) => Array.from({ length: 144 }, (_, cx) => cellAt(cx, cy)).join('')) }); block = block.slice(0, i) + sp.text + block.slice(e);
+    /* THE NEIGHBOURHOODS (docs/disaster-city/neighborhoods-pass.js, 2026-12-25): Southside, Industrial, Sports and Entertainment, piece by piece on the
+       finished room, before the passes below read it. DC_NO_HOODS=1 = the room without it. */
+    if (!process.env.DC_NO_HOODS) { const nh = require('./docs/disaster-city/neighborhoods-pass.js')({ room: sp.room, LOG: !!process.env.DC_HOOD_LOG }); count.hoods = nh.tally; nh.say.forEach(q => console.warn('THE NEIGHBOURHOODS: ' + q));
+        const b0 = block.indexOf('site_prebuilt_downtown_streets: {'); block = block.slice(0, b0) + sp.write() + block.slice(block.indexOf('        /* DC144-END */')); }
     /* THE CLEAR WALK (docs/disaster-city/sidewalk-pass.js; mondo 11-30, by the mall's canal doors: "this little walkway/sidewalk outside the mall is too thin
        to have a bench just randomly placed in the middle, this is the lazy and bad placement and layout we are trying to fix. Fix this and any other
        similar issues with the sidewalks"): LAST OF ALL, on the finished room (every district's `last` hook, the spread's new ground, the Hills, the

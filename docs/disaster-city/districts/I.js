@@ -334,7 +334,8 @@ exports.build = function (ctx) {
             truss(0, 4.3, c.fd / 2 + 1.6, 0.5, 0.5, 3.2, T.yellow), box(0, 3.3, c.fd / 2 + 2.9, 0.08, 1, 0.08, PLAIN, T.dark), box(0, 3.05, c.fd / 2 + 2.9, 0.3, 0.3, 0.3, PLAIN, T.dark), box(0, 4.55, c.fd / 2 + 0.5, c.fw + 0.8, 0.16, 0.2, PLAIN, T.dark),
             ...pipes(c, 4.5, 0.3), ...lamp(-5, 3.6, c.fd / 2 + 0.3), ...sign(c.fw / 2 - 2.6, 2.2, c.fd / 2 + 0.1, 2.6, 1, T.white, 0x2f5f8a, 'BOAT REPAIR', '#2f5f8a'), box(c.fw / 2 + 0.1, 2.4, 0, 0.1, 1.3, c.fd - 3, U('GlassWindowFactory1a'), T.glass),
             streaks(-c.fw / 2 + 1.2, 1.2, -c.fd / 2 - 0.09, 3.2, 4, (c.fw - 2.4) / 3), box(0, 0, c.fd / 2 + 2, 0.14, 0.14, 4, PLAIN, T.dark, { n: 2, step: [1.6, 0, 0], p: [-0.8, 0, c.fd / 2 + 2] })],
-        'P03-11-B1': (c, C0) => { const wx = C0.fw / 2 - 3 - c.ox, wz = -C0.fd / 2 + 3.5 - c.oz, W = c.fw / 2 + 0.7, F = c.fd / 2 + 0.7;
+        'P03-11-B1': (c, C0) => { const wx = C0.fw / 2 - 3 - c.ox + 17.75, wz = -C0.fd / 2 + 3.5 - c.oz + 14.25,   // the water tower stands in the yard by the rails (2026-12-25; it stood on an island in the coast road's corner)
+                W = c.fw / 2 + 0.7, F = c.fd / 2 + 0.7;
             const o = [...ring(c, 0, 0.6, 0.12, CONC, 0xcfc8b8), ...doorTrim(c, T.dark, 0.9).slice(0, 2), box(-W, 3.5, F, 0.22, 3, 0.22, PLAIN, T.cream, { n: 2, step: [2 * W, 0, 0] }), box(-W, 3.5, -F, 0.22, 3, 0.22, PLAIN, T.cream, { n: 2, step: [2 * W, 0, 0] }),
                 box(-W + 0.1, 3.5, F + 0.04, 0.12, 3, 0.1, PLAIN, T.cream, { n: 8, step: [(2 * W - 0.2) / 7, 0, 0] }), box(0, 3.5, F + 0.04, 2 * W, 0.7, 0.1, PLAIN, T.cream), box(0, 3.5, -F - 0.04, 2 * W, 0.7, 0.1, PLAIN, T.cream),
                 box(W + 0.04, 3.5, 0, 0.1, 0.7, 2 * F, PLAIN, T.cream), box(-W - 0.04, 3.5, 0, 0.1, 0.7, 2 * F, PLAIN, T.cream), box(W + 0.04, 3.5, -F + 0.1, 0.1, 3, 0.12, PLAIN, T.cream, { n: 6, step: [0, 0, (2 * F - 0.2) / 5] }),
