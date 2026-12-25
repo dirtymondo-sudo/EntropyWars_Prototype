@@ -16841,6 +16841,18 @@ The whole Ley Line of the approved height plan stands now (the pilot's west half
 - Checked 12-24: every named place reached from the door (23 spots), find-softlocks.js 0 traps and 0 crevices, 3 doors clear, find-doors.js 0 closed, fights with the move squares showing in the ring, at the watch tower, on the Flat and under the West Mouth's gate;
   cloud WebGPU 47.9 FPS (46.0 before), pictures 149 -> 194 MB. NOT checked: his PC, an online guest's view.
 
+## SATURN, THE PVP MAP (2026-12-25, mondo on the mock-up: "not a fan of these crystals", then "Yes, build it" on the rocks)
+- Room `pvp_saturn` (73 x 73 squares), map id `prebuilt_saturn_13x13_delta`, corner starts; it takes the site's old 5v5 boards. Story fights keep the whole planet (`site_prebuilt_moon_plots`).
+- `docs/areas/pvp/saturn.js`, written by `node bake-pvp-map.js docs/areas/pvp/saturn.js`, a map laid whole (`whole`). THE BOARD is the letter plan at the file's top: from above it is Saturn, the round landing pad one level up in the
+  middle = the planet, two arcs of fallen rock (`I` pale banded `wdes_rock_2`, `R` dark `asteroid_*`) = its rings, two slate ledges in the free corners. 18 steps to the enemy, 7 to the middle. Change a letter AND its half turn.
+- NO CRYSTALS / BLUE ICE on it (his word). Ground = the story's own sheets: gold `desert`, `mars_2` belts, `moon_3` rim.
+- **THE SMALL WORLD**: the ground falls away as a ball (`BALL`, `FLAT`) in `slope.cells`, so no edge of board or room shows. No `sheer` (it cracks the slopes).
+- **THE RINGS IN THE SKY** (three-renderer.js `ship_space`, new params on an `open` row): `rings` { R how deep the planet's middle lies, r0, r1 the edges in metres, lat, az, tint }, `sun` [x, y, z, scale], `far` (how far off the black
+  hangs; past 200 m it also pushes the fight's lens past its own 274 m end, else the sky is cut and the fog colour shows).
+- Props with `sunk: true` take an absolute y (the ground's height minus how deep they are buried); `floor: true` ignores y.
+- Checked in the cloud: the fairness tool, a VS CPU match with both sides on the computer, a two-browser online 5v5. Plan, pictures, probes: `/mnt/project-files/pvp-saturn/` (`online-probe.js` hands the browser one file at a time: two
+  clients fetching at once overran the browser's pipe and closed it).
+
 ## TENOCHTITLAN, THE PVP MAP (2026-12-25, the first STANDARD map of the PvP remake; mondo picked "Yes, build it" on the mock-up)
 - Room `pvp_tenochtitlan` (48 x 58 squares), map id `prebuilt_technoticlan_13x13_delta`; it takes the site's old 9 x 9 / 11 x 11 out of 5v5. The 10 / 12 (Clash, Gauntlet) are untouched.
 - `docs/areas/pvp/tenochtitlan.js`, written by `node bake-pvp-map.js docs/areas/pvp/tenochtitlan.js`. It is not a cut (a raw 13 lands on the temple stairs): the map file lays the WHOLE room
