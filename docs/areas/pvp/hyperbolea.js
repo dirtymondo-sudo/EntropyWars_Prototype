@@ -49,7 +49,7 @@ function whole(src) {
 
     /* ── THE ROUND FLOORS: the pit's trodden rim, the mounds' tops ── */
     const STEPPE = 'calm_redgrass', ASH = 'calm_sand', ROAD = ASH, ring = (x, z, y, r0, r1, key, tint, gain) => ({ s: 'cyl', p: [x, y, z], r: r2(r1), ri: r2(r0), h: 0.03, seg: 64, key, tint, gain, uv: [3.5, 3.5] });
-    look('rim', [ring(0, 0, 0.0, PIT * C - 0.05, 3.62 * C, ROAD, 0xffffff, 1.5)]);
+    look('rim', [ring(0, 0, 0.0, PIT * C - 0.22, 3.62 * C, ROAD, 0xffffff, 1.5)]);
     [-1, 1].forEach(q => { const x = q * KN * C, pts = []; for (let i = 0; i < 48; i++) { const a = i * Math.PI / 24; pts.push([r2(x + Math.cos(a) * (MOUND * C + 0.06)), r2(x + Math.sin(a) * (MOUND * C + 0.06))]); } look('mound' + q, [{ s: 'poly', p: [0, L, 0], pts, h: 0.02, sides: false, key: STEPPE, tint: 0xffffff, uv: 3.5, gain: 1.5 }]); });
 
     /* ── THE BOARD'S OWN THINGS ── */
@@ -89,12 +89,12 @@ function whole(src) {
     /* ── THE GROUND'S SHEETS, their edges wandering: red steppe, the giant's ash, the trodden way between the two starts, the pit's sand ── */
     const PAL = [STEPPE, ASH, 'calm_dirt', 'hz_stone_13'], M = 4, paint = Buffer.alloc(M * M * N * N);
     for (let j = 0; j < M * N; j++) for (let i = 0; i < M * N; i++) { const u = (i + 0.5) / M - N / 2, v = (j + 0.5) / M - N / 2, d = Math.hypot(u, v), [s, t] = st(u, v), w = wob(u * 0.9 + v * 0.4, 1) + wob(v * 0.8 - u * 0.5, 4); let c = 0;
-        if (Math.hypot(s / 1.9, (t - 13.8) * 1.05) < 8 + w * 0.8) c = 1; if (Math.hypot(s - FIRE[0], t - FIRE[1]) < 3.6 + w * 0.5) c = 2;
+        if (Math.hypot(s / 1.9, (t - 13.8) * 1.05) < 8 + w * 0.8) c = 1; if (Math.hypot(s - FIRE[0], t - FIRE[1]) < 3.6 + w * 0.5) c = 1;
         if (road(u, v) < 0.95 + w * 0.3) c = 1; if (d < 3.7 + w * 0.16) c = 1; if (d < 3.1) c = d < 2.7 ? 3 : 1; paint[j * M * N + i] = c + 1; }
     F.push({ k: 'space', x: 0, z: 0, w: N * C, d: N * C });
     const g = (d, o) => Object.assign({ nx: N, nz: N, x0: -HALF, z0: -HALF, d: d.toString('base64') }, o), shell = Object.assign(JSON.parse(JSON.stringify(src.shell)), { w: N * C, d: N * C, suns: [], plate: { x: 0, z: -HALF, y: 5 }, grassField: false, openLight: 1.7 }); shell.mood = Object.assign({}, shell.mood, { ambient: 1 });   // grassField: the tufts would end on the board's own square
     return { label: 'HYPERBOLEA', sub: 'THE PVP BOARD · THE PROVING RING', kind: 'box', noWalkers: true, of: { room: this.from, x: this.x, z: this.z }, typology: 'grid', shell,
-        terrain: { oddField: true, res: 0.875, floor: STEPPE, cliff: 'dirt_2', path: ROAD, noise: { amp: 0, scale: 5 }, crag: false, stalactites: false, backdrop: false, edges: { reach: 440, n: { kind: 'mesa' }, e: { kind: 'mesa' }, s: { kind: 'mesa' }, w: { kind: 'mesa' }, sheets: { mesa: STEPPE } },
+        terrain: { oddField: true, res: 0.875, floor: STEPPE, cliff: STEPPE, path: ROAD, noise: { amp: 0, scale: 5 }, crag: false, stalactites: false, backdrop: false, edges: { reach: 440, n: { kind: 'mesa' }, e: { kind: 'mesa' }, s: { kind: 'mesa' }, w: { kind: 'mesa' }, sheets: { mesa: STEPPE } },
             slope: { cells: g(slope, { res: C, sheer: true, deep: -L, low: low.toString('base64') }) }, fieldOut: g(out, { C, top: top.toString('base64') }), keepClear: g(keep, { res: C }),
             paint: { pal: PAL, t: 'u8', res: C / M, x0: r2(-HALF + C / M / 2), z0: r2(-HALF + C / M / 2), nx: M * N, nz: M * N, d: paint.toString('base64') },
             gen: { kind: 'plan', look: 'trees', seed: 31, rim: 0, forceGrow: 0, maxTrees: 0, kinds: ['tree_5'] }, features: F },
