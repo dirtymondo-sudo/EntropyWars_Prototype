@@ -17052,3 +17052,7 @@ mondo 12-25: "even it could use some polish with the specific placement of stuff
 - **`hw_stone*` are GRAVESTONES**: out of the Forest's undergrowth dice (a field stone lies there) and off the road's verge.
 - The Forest: the camp's great oak stood in the middle of the Crown's Road; it stands on the road's south edge, over the way into the camp.
 - Checks (scratch tools, not in the repo): every prop's foot against slope, solid ground, trees and the other props' feet.
+- **THE GARDEN'S HEDGES + ITS WAYS** (`bake-camelot.js` step 7b). The One World move opened 44 hedge squares on the plan, but the hedges are drawn by the home file, so a hedge stood on
+  every one: the garden was FOUR pieces joined only through solid leaves (walked through without a bump). Now `GAPS` names the six squares that are real gaps: (36,23) at the end of the rose arches'
+  walk = the way from the Lawn and the Kingdom's gate to the Court; (24,12) and (8..11,12) on the north walk. The drawn hedge is cut there, what stood on it moved one square along, the other 39
+  squares are hedge again. The tool stops if a gap stands on no hedge or any square is cut off. A new way through a hedge = a row in `GAPS`.
