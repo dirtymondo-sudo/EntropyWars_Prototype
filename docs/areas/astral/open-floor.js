@@ -44,10 +44,10 @@ exports.lay = function ({ ctx, npc, props, F, ARCH, taken, cell, errs }) {
     {
         cull(M, (k, p, sx, sy) => k === 'menhir');
         /* THE BED (P05-03): the island is the mattress. Headboard and pillows along the east, four posts, the curtains */
-        M.at('astral_bed', 'P05-03', 6, 6, { y: M.base('P05-03') - 6.4, h: 34, face: 270 });
+        M.at('astral_bed', 'P05-03', 6, 6, { y: M.base('P05-03') - 11.4, h: 34, face: 270 });
         M.look('bigbed', 'P05-03', 6, 6, 0, a => { const X = 17.5, Z = 16.5;
             [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(([sx, sz]) => {
-                for (let k = 0; k < 16; k++) { const col = k % 2 ? 0xa01a2c : 0x7c1222, hh = 23 - 14 * Math.pow(k / 16, 0.7), y0 = 26 - hh, dd = 0.4 + (k % 2) * 0.35; a.box(sx * (X - 0.9 - k * 0.48), y0, sz * Z, 0.5, hh, dd, 'carpet_2', col, { glow: 0.4, gain: 1.6 }); a.box(sx * X, y0, sz * (Z - 0.9 - k * 0.48), dd, hh, 0.5, 'carpet_2', col, { glow: 0.4, gain: 1.6 }); } });
+                for (let k = 0; k < 16; k++) { const col = k % 2 ? 0xa01a2c : 0x7c1222, hh = 19 - 11 * Math.pow(k / 16, 0.7), y0 = 21.6 - hh, dd = 0.4 + (k % 2) * 0.35; a.box(sx * (X - 0.9 - k * 0.48), y0, sz * Z, 0.5, hh, dd, 'carpet_2', col, { glow: 0.4, gain: 1.6 }); a.box(sx * X, y0, sz * (Z - 0.9 - k * 0.48), dd, hh, 0.5, 'carpet_2', col, { glow: 0.4, gain: 1.6 }); } });
             [1, -1].forEach(s => a.P.push({ s: 'dome', p: [12.2, 0, s * 8.6], r: 3.4, rz: 6.0, h: 3.0, seg: 18, rings: 6, key: 'marble', tint: 0xf0e6dc, glow: 0.4, gain: 1.3 })); });
         /* THE MAW (P05-05): a jaw round the lava throat */
         M.at('astral_jaw', 'P05-05', 8.3, 8.3, { y: M.base('P05-05') - 1.6, h: 9, face: 225 }); M.at('astral_jaw', 'P05-05', 8.3, 8.3, { flip: true, flipY: r2(M.base('P05-05') + 27), y: 0, h: 10.6, face: 225 });

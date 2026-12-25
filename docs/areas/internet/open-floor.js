@@ -34,9 +34,9 @@ exports.lay = function ({ ctx, props, npc, ARCH, taken, errs }) {
         F.look('wall' + pi + q, id, lx + 2, ly + 1, ry, a => { let y = 0; for (let i = 0; i < m; i++) { const n = (k++ * 5) % 12, P = POST[n], h = [8, 6, 9.5, 7][n % 4], W = 13.6;   // a stack of old monitors, each with its own page up
                 a.box(0, y, -0.1, W, h, 6.4, null, 0xd6cfb6, { glow: 0.28 }); a.box(0, y + 0.35, 3.15, W - 0.5, h - 0.7, 0.2, null, 0xbdb59a, { glow: 0.25 });
                 OS.win(a, { t: 'post', n, who: P[0], w: P[1] }, 0, y + 0.6, 3.2, W - 1.1, h - 1.2, { slab: false, px: 50, d: 0.12 });
-                for (const s of [-1, 1]) OS.win(a, { t: 'case', n: n % 3 }, s * (W / 2), y + 0.2, -0.1, 5.8, h - 0.4, { slab: false, ry: -s * 90, tex: [216, 288], d: 0.02, glow: 0.4 });
+                for (const s of [-1, 1]) OS.win(a, { t: 'case', n: n % 3 }, s * (W / 2), y + 0.2, -0.1, 5.8, h - 0.4, { slab: false, ry: -s * 90, tex: [216, 288], d: 0.02, glow: 0.8 });
                 y += h; }
-            OS.win(a, { t: 'case', n: 3 }, 0, 0.2, -3.3, 13, y - 0.4, { slab: false, ry: 180, tex: [400, 480], d: 0.02, glow: 0.35 }); });
+            OS.win(a, { t: 'case', n: 3 }, 0, 0.2, -3.3, 13, y - 0.4, { slab: false, ry: 180, tex: [400, 480], d: 0.02, glow: 1.0 }); });
         solid(F, id, lx, ly, w, d, 24); }));
     /* THE BIG MONITOR at the street's end, the page that looks back; out of its top the error box somebody dragged across the sky */
     F.look('foryou', 'P07-01', 10.5, 6, 90, a => { a.box(0, 0, 0, 12, 2.2, 3.3, null, 0xc8c1a8, { glow: 0.25 }); a.box(0, 2.2, 0, 21, 17.4, 3.3, null, 0xd6cfb6, { glow: 0.28 }); a.box(0, 3.0, 1.6, 20, 15.8, 0.2, null, 0xb8b095, { glow: 0.25 });
@@ -47,7 +47,7 @@ exports.lay = function ({ ctx, props, npc, ARCH, taken, errs }) {
     /* ── THE START BAR: over the Desktop's south gate, the whole tile long ── */
     H.look('startbar', 'P04-04', 6, 11.4, 180, a => { for (const x of [-19, 19]) a.box(x, 0, 0, 1.2, 9, 1.2, null, 0x2a5ad8, { glow: 0.4 }); OS.win(a, { t: 'taskbar' }, 0, 8.6, 0, 40, 3.4, { both: true, d: 1.0, px: 44, tint: 0x2a5ad8 }); });
     /* ── THE WALLPAPER: green hills and a blue sky all round, three hundred metres off ── */
-    H.sky('wallpaper', 0, 0, -70, 0, a => { const n = 16, R = 330, w = 2 * R * Math.tan(Math.PI / n); for (let i = 0; i < n; i++) { const t = i / n * 360, q = t * Math.PI / 180; a.P.push({ s: 'quad', p: [r2(-Math.sin(q) * R), 0, r2(-Math.cos(q) * R)], size: [r2(w + 1), 262], ry: -t, key: 'urban:NetWall', uv: 'fit', crop: [(3 - i % 4) / 4, 0, (4 - i % 4) / 4, 1], kind: 'wall', glow: 6, tint: 0x3a3a3a }); a.P.push({ s: 'quad', p: [r2(-Math.sin(q) * R), 262, r2(-Math.cos(q) * R)], size: [r2(w + 1), 400], ry: -t, key: 'urban:NetWall', uv: 'fit', crop: [(3 - i % 4) / 4, 0.994, (4 - i % 4) / 4, 0.998], kind: 'wall', glow: 6, tint: 0x3a3a3a }); } a.quad(0, 0.5, 0, 2.1 * R, 2.1 * R, 0, 'urban:NetLawn', 0x3a3a3a, { flat: true, glow: 6 }); });
+    H.sky('wallpaper', 0, 0, -70, 0, a => { const n = 16, R = 330, w = 2 * R * Math.tan(Math.PI / n); for (let i = 0; i < n; i++) { const t = i / n * 360, q = t * Math.PI / 180; a.P.push({ s: 'quad', p: [r2(-Math.sin(q) * R), 0, r2(-Math.cos(q) * R)], size: [r2(w + 1), 262], ry: -t, key: 'urban:NetWall', uv: 'fit', crop: [(3 - i % 4) / 4, 0, (4 - i % 4) / 4, 1], kind: 'wall', glow: 6, tint: 0x3a3a3a }); a.P.push({ s: 'quad', p: [r2(-Math.sin(q) * R), 262, r2(-Math.cos(q) * R)], size: [r2(w + 1), 400], ry: -t, key: 'urban:NetWall', uv: 'fit', crop: [(3 - i % 4) / 4, 0.994, (4 - i % 4) / 4, 0.998], kind: 'wall', glow: 6, tint: 0x3a3a3a }); } a.box(0, 0.5, 0, r2(2.1 * R), 0.5, r2(2.1 * R), 'urban:NetLawn', 0x3a3a3a, { uv: 90, kind: 'wall', glow: 6 }); });
     /* ── THE GLOBE: ninety metres of world in wire and light, over the Desktop: seen from every tile ── */
     drop(/^net:globe:/);
     H.sky('globe', 0, 0, 92, 0, a => { const R = 45; const at = (la, lo) => { const A = la * Math.PI / 180, B = lo * Math.PI / 180; return [r2(Math.cos(A) * Math.cos(B) * R), r2(Math.sin(A) * R), r2(Math.cos(A) * Math.sin(B) * R)]; };

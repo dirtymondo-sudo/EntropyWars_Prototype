@@ -39,7 +39,7 @@ exports.build = c => { exports.build2(c);
         a.sign('THE CLOUD', 0, 6.6, 0, 8, 1.4, '#e8fff4', '#0c3a30', 'way'); a.sign('THE CLOUD', 0, 6.6, -0.05, 8, 1.4, '#e8fff4', '#0c3a30', 'way', { ry: 180 });
         a.sign('IT IS SOMEBODY ELSE\'S COMPUTER', 0, 5.9, 0, 8, 0.6, '#7fffd0', '#08221c', 'way'); a.sign('IT IS SOMEBODY ELSE\'S COMPUTER', 0, 5.9, -0.05, 8, 0.6, '#7fffd0', '#08221c', 'way', { ry: 180 }); });
     /* THE RECYCLE BIN (P02-02): the bin, the size of a house, everything deleted kept in it */
-    c.look('bin', 'P02-02', 9, 9, 0, a => { a.cone(0, 0, 0, 4.4, 5.2, 8, 'urban:MetalCorrugated2a', 0x9aa4b0, { seg: 18, glow: 0.2 }); a.cyl(0, 8, 0, 5.4, 0.5, STEEL, 0x6a7480, { seg: 18 });
+    c.look('bin', 'P02-02', 9, 9, 0, a => { a.cone(0, 0, 0, 4.4, 5.2, 8, process.env.EW_OLD_ROOM ? 'urban:MetalCorrugated2a' : null, process.env.EW_OLD_ROOM ? 0x9aa4b0 : 0x8ec0a0, { seg: 18, glow: 0.3 }); a.cyl(0, 8, 0, 5.4, 0.5, STEEL, 0x6a7480, { seg: 18 });
         for (let i = 0; i < 9; i++) { const t = i / 9 * Math.PI * 2; a.box(Math.cos(t) * 2.8, 8.2, Math.sin(t) * 2.8, 1.6, 1.0 + (i % 3) * 0.5, 1.2, null, [0xf4f4f0, 0xe0e8f0, 0xf0e0c0][i % 3], { ry: i * 37, glow: 0.4 }); }
         a.sign('RECYCLE BIN', 0, 3.2, 4.85, 6, 1.0, '#ffffff', '#2a3440', 'way'); });
     solid(c, 'P02-02', 7, 7, 10, 10, 9);

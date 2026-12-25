@@ -92862,13 +92862,13 @@ const ThreeRenderer = (function () {
        is built: every mesh wearing a TERRAIN sheet (Assets/world/terrain/, by the file it came from) has its UVs scaled, per face
        group, to the field's one sheet per `TS` (the square in world units) — measured on the mesh in world space, so a box, a
        slab, a deck, a cylinder, a scaled piece all land on the same texel size. Left alone: the field itself (triplanar, already
-       the rule), cut-out decals (alphaTest: a manhole is one picture), clamped sheets, the Internet's screens (NetOS*, NetWall: pictures, not a tiling), instanced / skinned meshes, GLB props (their
+       the rule), cut-out decals (alphaTest: a manhole is one picture), clamped sheets, the Internet's screens (NetOS*, NetWall, NetLawn: pictures, not a tiling), instanced / skinned meshes, GLB props (their
        own textures), the horizon's world-scale pieces (_hqWorldUV's chosen metres). A geometry shared by two meshes is copied.
        Off: window.EW_SHEET_ANY_DENSITY = true before the room builds. */
     var _HQ_OD_RE = /\/Assets\/world\/terrain\//;
     function _hqOdSheet(mat) {   // the material's map when it is a tiling terrain sheet this pass may re-scale, else null
         var t = mat && mat.map;
-        if (!t || !t._ew_src || !_HQ_OD_RE.test(t._ew_src) || /\/Net(OS\d|Wall)\./.test(t._ew_src) || mat._ew_triplanar || mat.alphaTest > 0) return null;
+        if (!t || !t._ew_src || !_HQ_OD_RE.test(t._ew_src) || /\/Net(OS\d|Wall|Lawn)\./.test(t._ew_src) || mat._ew_triplanar || mat.alphaTest > 0) return null;
         return (t.wrapS === THREE.RepeatWrapping && t.wrapT === THREE.RepeatWrapping) ? t : null;
     }
     function _hqOneDensity(root, TS) {
@@ -95062,6 +95062,7 @@ const ThreeRenderer = (function () {
             m.color = new THREE.Color(b.tint);
             if (tex && !sign) m.color.multiply(new THREE.Color(neon ? HQ_TEXB.tintNeon : HQ_TEXB.tint));   // a sheet wears the city's building tint under its own
             if (surf) { m.color.r /= surf.avg[0]; m.color.g /= surf.avg[1]; m.color.b /= surf.avg[2]; if (surf.shine) { m.shininess = surf.shine; m.specular = new THREE.Color(0x2a2a2a); } }   // the part's own colour, the sheet's grain
+            if (/^urban:Net(Wall|Lawn)$/.test(b.key || '')) m.fog = false;   // THE INTERNET'S SCREENS: the wallpaper and its lawn are a far picture; the height fog painted them teal
             if (b.gain && b.gain !== 1) m.color.multiplyScalar(b.gain);
             if (b.shine > 0) { m.shininess = b.shine; m.specular = new THREE.Color(0x9fb4d0); }   // a polished part (data.js HQ_CITY_LOOKS)
             if (b.glow > 0) { m.emissive = m.color.clone(); if (tex) m.emissiveMap = tex; m.emissiveIntensity = b.glow; }
