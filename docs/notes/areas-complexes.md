@@ -17403,6 +17403,19 @@ fronts, props and sheets on the plan (`BOARD`), and `front()` reads each front f
 - A DECK you stand on = a `plateau` with `bld: { skin: false }` + its look as an `arch`, the planks 4 cm over it. Parts marked `roof` vanish in a fight: the flag is taken off.
 - THE LIGHT: the battle view drew the dark timber near black; `shell.openLight` 1.8, the two darkest sheets swapped for the pack's lighter boards, tints up (`LIFT`).
 
+## SKINWALKER RANCH, THE PVP MAP (2026-12-25)
+
+The ranch's old 9 x 9 / 11 x 11 boards (cut from a retired room) are replaced by one 13 x 13 corner board, card `prebuilt_skinwalker`, room
+`pvp_skinwalker_ranch`. File `docs/areas/pvp/skinwalker_ranch.js`, built by `node bake-pvp-map.js docs/areas/pvp/skinwalker_ranch.js`. Laid whole on the
+plan (`BOARD`) with the reworked Estate's own barn, farmhouse, corn, props and dirt sheets; no stone paving in it.
+- THE BOARD: a round pen (two curved fences) about the middle zone, a windmill hill and its half turn (the silo hill) in the two empty corners, corn in the
+  side squares, tractor / hay cart, hay stacks, log pile / well. 18 steps to the enemy, 7 to the middle.
+- THE HILLS are round: `hill()` is a ridge line with a soft foot, and the bake THROWS when a square's level differs from the plan. A fight reads level 1 from
+  1.2 m and level 2 from 2.95 m, sampled along one diagonal of the square, so a slope near those heights comes out different on its twin: keep a margin,
+  ground noise 0.
+- LEARNT, for any own-room map: `terrain.rail` rows are NOT drawn in a fight (the pen is arch parts here); the crop fields behind a corn line are not planted
+  in a fight (the rows are laid by hand, four deep); a solid square under `cliff: 'rocks_5'` grows loose black rocks (use `dirt_2`).
+
 ## MOUNT OLYMPUS, THE PVP MAP (2026-12-25, mondo picked "Yes, build it" on the plan + mock-up)
 - Room `pvp_olympus` (72 x 72 squares), map id `prebuilt_olympus_13x13_delta`, STANDARD 13 x 13, corner starts; it takes the site's old 9 x 9 / 11 x 11 out of 5v5. `docs/areas/pvp/olympus.js`, written by
   `node bake-pvp-map.js docs/areas/pvp/olympus.js`. Laid whole (`whole`), not a cut: the story crown is not fair as it stands.
