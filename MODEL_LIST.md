@@ -25,7 +25,7 @@ Where each model STANDS (which map, room, spell) is MODEL_INDEX.md; this file is
 | MakeHuman parts, baked by Claude in Blender | yes (parts) | 20 |
 | mondo's own model | yes | 1 |
 | mondo's own model, texture by Meshy AI (Retexture on his UVs) | yes (mesh) | 2 |
-| Meshy AI | no | 1529 |
+| Meshy AI | no | 1533 |
 | Meshy AI, reworked by Claude | no | 46 |
 | Claude in Blender | no | 105 |
 | Claude in code (three.js, no file) | no | 116 |
@@ -4236,6 +4236,14 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | jt_float_landing | `Assets/world/props/meshy/threshold/jt_float_landing.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5; THE THRESHOLD, Janus's room under H-Wing, mondo 2026-12-01; originals in project files janus-boss-room/meshy/) |
 | jt_float_stair | `Assets/world/props/meshy/threshold/jt_float_stair.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5; THE THRESHOLD, Janus's room under H-Wing, mondo 2026-12-01; originals in project files janus-boss-room/meshy/) |
 
+### Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5; NEW HAVEN HOSPITAL, mondo 2026-12-01; originals in project files hospital-plan/meshy/) — Meshy AI (3)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| mri_scanner | `Assets/world/props/meshy/hospital/mri_scanner.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5; NEW HAVEN HOSPITAL, mondo 2026-12-01; originals in project files hospital-plan/meshy/) |
+| operating_table | `Assets/world/props/meshy/hospital/operating_table.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5; NEW HAVEN HOSPITAL, mondo 2026-12-01; originals in project files hospital-plan/meshy/) |
+| surgical_lamp | `Assets/world/props/meshy/hospital/surgical_lamp.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5; NEW HAVEN HOSPITAL, mondo 2026-12-01; originals in project files hospital-plan/meshy/) |
+
 ### Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5; NEW HAVEN's bike shop + print shop, 2026-12-02; originals in project files new-haven-interiors/meshy/) — Meshy AI (3)
 
 | catalogue key | file (R2 bucket path) | made by | source |
@@ -4365,12 +4373,12 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | iso_tank | `Assets/world/props/meshy/molten_sleeper_casket.glb` | Asset pack | Molten Maps SciFi Asset Pack · Moltenbolt · CC0 |
 | meshy_molten_cryo_tube | `Assets/world/props/meshy/molten_cryo_tube.glb` | Asset pack | Molten Maps SciFi Asset Pack · Moltenbolt · CC0 |
 
-### Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5; NEW HAVEN HOSPITAL, mondo 2026-12-01; originals in project files hospital-plan/meshy/) — Meshy AI (2)
+### Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; MOUNT OLYMPUS REBUILT: the 52 m colossus, the marble throne; mondo 2026-12-25; originals in project files olympus-pole-rebuild/meshy/) — Meshy AI (2)
 
 | catalogue key | file (R2 bucket path) | made by | source |
 | --- | --- | --- | --- |
-| operating_table | `Assets/world/props/meshy/hospital/operating_table.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5; NEW HAVEN HOSPITAL, mondo 2026-12-01; originals in project files hospital-plan/meshy/) |
-| surgical_lamp | `Assets/world/props/meshy/hospital/surgical_lamp.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5; NEW HAVEN HOSPITAL, mondo 2026-12-01; originals in project files hospital-plan/meshy/) |
+| olympus_colossus | `Assets/world/props/meshy/olympus/olympus_colossus.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; MOUNT OLYMPUS REBUILT: the 52 m colossus, the marble throne; mondo 2026-12-25; originals in project files olympus-pole-rebuild/meshy/) |
+| olympus_throne | `Assets/world/props/meshy/olympus/olympus_throne.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; MOUNT OLYMPUS REBUILT: the 52 m colossus, the marble throne; mondo 2026-12-25; originals in project files olympus-pole-rebuild/meshy/) |
 
 ### CC0 'clip ready' prop (mondo's upload, author not recorded) — Asset pack (author not recorded yet) (2)
 
@@ -4409,6 +4417,12 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | catalogue key | file (R2 bucket path) | made by | source |
 | --- | --- | --- | --- |
 | car_sedan_bot | `Assets/world/vehicles/sedan_bot/ew_sedan_bot_f.glb` | Meshy AI | Meshy image-to-3D, cut into panels + rigged core (bake-sedan-bot.py) |
+
+### Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5; THE CITY INSIDES rebuild, the clothes dummy, mondo 2026-12-25) — Meshy AI (1)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| clothes_dummy | `Assets/world/props/meshy/mall/clothes_dummy.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5; THE CITY INSIDES rebuild, the clothes dummy, mondo 2026-12-25) |
 
 ### Meshy AI parts (the cutscene's AV cart, a new wood-cased TV, the haunted remote) put together by Claude in code (project files cursed-tv/models/assemble.mjs): the casters split off the cart so each wheel spins, rabbit ears + power cable built in code; no bones, the rig is three-renderer.js THE CURSED TV (2026-11-17) — Meshy AI, reworked by Claude (1)
 
