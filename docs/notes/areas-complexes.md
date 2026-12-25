@@ -17250,5 +17250,8 @@ Walked first at eye level (150 pictures), then an overlap check over every prop 
   breakwater's sea end now (data.js link `beach_triangle`). The quay's anchor, fish boxes and sacks are out of the walking line.
   THE LANTERNS: `iron_lamp_post`'s glass is painted, not clear, so a light inside it never shows. The light is the four panes: a `cyl`, seg 4,
   r 0.142, r2 0.262, h 0.37, no cap, its foot 2.68 m over the ground the lamp stands on (harbour, pier, observatory; `pane()` in the pass).
+- **The promenade, furnished** (mondo's OK 12-25). `PROM` in the pass: four palm beds with a kerb, two benches, a bin and two hedged planters each, three coin
+  telescopes at the rail, the popcorn + hot dog carts at the pier's mouth. `atBed` = THE CLEAR WALK's `skip` (it pulled the benches off the beds: the boards are
+  18 m wide and pass on both sides). The two northern beds write their own hedge row (they stand between two district blocks, where place-pass.js counts none).
 - **The Hills.** The quarry's truck out of its container, a boulder off the trail, plants of one kind that grew into one another 1 m apart.
 - Not touched: the mall's desk phones and keyboards that stand walled up in its solid outside (for the city insides thread).
