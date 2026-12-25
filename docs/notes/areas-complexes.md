@@ -16286,7 +16286,7 @@ walked to from the Bone Gate; a `reach` square is kept clear of every prop):
   Tower: a walk-in hall of black stone drawn 24.5 m tall. ONE FLOOR for now: upper floors are not built.
 This is BASE dressing. The dressing threads (S + G + J; C + K) and the residents / quest thread add to the district files.
 **The ways in.** `hollow_hyperbolea`: a trail, the cleft south of the Nesting Ground (Hollow Earth x 96.25, z 75.25) <-> the Bone
-Gate (north wall); walked both ways in the probe. `colosseum_pit`: a hidden way (a `secret` link: a draught found with the
+Gate (north wall); walked both ways in the probe. `colosseum_pit` (CUT 2026-12-25, mondo): a hidden way (a `secret` link: a draught found with the
 protractor, like `vatican_hell`): the Colosseum's plaza by the east beast wagon <-> the back wall of the Pit's Beast Cages.
 **What the build taught (engine facts, true for any plan-laid room on slope cells):**
 - A feature row with absolute heights needs `absY: true` (`ramp`, `bridge`, `stream`, `deck`): without it `_hqTSlopeFeatures`
@@ -16315,7 +16315,7 @@ the map's; after-v13.js row 12 makes Hyperbolea's plots and the free plots round
 stands behind the ridge, and from the Forest the land south is mountains with the pass in them.
 **The way in.** THE OLD OAK'S TRAIL: a walked seam `ow_h_m25_8` (both ways) from the Forest's Old Oak plot (-25,7) south side to the Bone Gate (north wall,
 x 1.75). The Forest's end = bake-camelot.js OUT row (rerun bake-camelot.js after a change); Hyperbolea's end = the room's own `doors` row (bake-hyperbolea.js
-DOORS). The Hollow Earth cleft (`hollow_hyperbolea`) is gone. The hidden way `colosseum_pit` stays (route `seams`, a tunnel now, not a shaft). Heights do
+DOORS). The Hollow Earth cleft (`hollow_hyperbolea`) is gone. The hidden way `colosseum_pit` was CUT 2026-12-25 (mondo: "it doesnt really make sense to me"); the Bone Gate is the only way in. Heights do
 not match across the seam (the gate is on level 12, 21 m; the Forest's floor about 0): on purpose, the Forest sees a mountain face, Hyperbolea a pass.
 **The D.U.M.B.** Its only way to the underground was already `cave_dumb` into THE CAVERN (Level -6, the blast door; Hollow Earth is past the Cavern). What
 read as a join to Hollow Earth was Hyperbolea's old under-map place, which touched the D.U.M.B.'s west side (plots -5..-1 x 14..17 against 0..6 x 11..17);
@@ -17029,6 +17029,9 @@ where things stand, no rebuild, no new model.
 - INSIDE THE CUBE: the SW platform's standing mandala has a ribbon frame (it was a bare black card).
 - MEASURED (cloud, WebGL2, five landings, old / new): draws 1280/1353, 754/800, 869/941, 758/790, 727/768; model memory 385/387 MB.
   find-softlocks: 0 traps, 0 crevices in both rooms. find-collision at the berth and the Hexagon camp: every spot agrees.
+- THE TWO SIZES (mondo's pick, 12-25: "Both at full size"): the tripod in the Mars dunes is `tripod_big` (22 m, was the 8 m `decor_tripod_machine`; R.js 15,41) and the
+  saucer by the Far Side landing is `saucer_big` (15 m, was `saucer_lg`; F.js 5,7, one square west and south so the landing's front stays clear). Each keeps its 3 x 3 squares free.
+
 ## THE EMPIRE'S ISLANDS, THE PLACEMENT PASS — Katana Island + the Volcano Island (2026-12-25)
 mondo: "now for the areas you said were good, can we start a visual improvement thread for them too? ... even it could use some polish with the specific placement of stuff". Polish of where things stand; no building moved but one door.
 - **Where it lives:** `docs/areas/katana/polish.js`, run by `bake-katana.js` AFTER every district and stair (so no district's dice move and every tree keeps its place). `island(ctx)` = the groups on Katana; `volcano(props, feats, hAt)` = the Volcano Island's rows in the room's metres, after the join. Its helpers stop the bake when a thing stands on a way (unless within 0.95 m of a wall), before a door, in a wall, in a trunk or in the water. New small dressing for either island goes there.
