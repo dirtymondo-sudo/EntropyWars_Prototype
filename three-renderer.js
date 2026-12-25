@@ -86553,6 +86553,30 @@ const ThreeRenderer = (function () {
         r.toneMappingExposure = pd.expo || (S.bake ? PT_BAKE_EXPO : 1.05);
         r.render(P.scene, P.cam);
     }
+    /* THE FIGURES (2026-12-25, hud.js FoFigure): the body half length, turned to the right ('r') and to the left ('l'), clear
+       behind: the same photo bake-busts.js takes of every race, for a unit that wears a look of its own */
+    var PT_FIG = 512;
+    function _ptFigures(S) {
+        var P = _pt, r = P.renderer, was = S.model.rotation.y;
+        for (var k in P.subs) { var o = P.subs[k]; if (o.model) o.model.visible = (o === S); }
+        r.setSize(PT_FIG, PT_FIG, false); P.w = 0;   // (the studio's size is set again at its next photo)
+        P.cam.aspect = 1; P.cam.updateProjectionMatrix();
+        r.setClearColor(0x000000, 0);
+        r.toneMappingExposure = (S.def.portrait && S.def.portrait.expo) || (S.bake ? PT_BAKE_EXPO : 1.05);
+        try {
+            ['r', 'l'].forEach(function (d) {
+                S.model.rotation.y = d === 'r' ? 0.45 : -0.45;
+                S.model.updateMatrixWorld(true);
+                var hp = _cvHeadPoint(S), x = hp ? hp.x : 0, y = (hp ? hp.y : S.h * 0.93) - S.h * 0.09, z = hp ? hp.z : 0;
+                P.cam.position.set(x, y, z + S.h * 0.25 / Math.tan((PT_FOV * Math.PI / 180) / 2));
+                P.cam.lookAt(x, y, z);
+                r.render(P.scene, P.cam);
+                var pic = P.canvas.toDataURL('image/webp', 0.88);
+                if (pic && pic.length > 200) _ptUrls[S.key + '#figure' + d] = pic;
+            });
+        } finally { S.model.rotation.y = was; S.model.updateMatrixWorld(true); }
+        S.figure = false;
+    }
     function _ptShoot(S) {
         var P = _pt;
         if (!P || S.dead || !S.model) return;
@@ -86567,6 +86591,7 @@ const ThreeRenderer = (function () {
                 var photo = P.canvas.toDataURL('image/jpeg', 0.86);
                 if (photo && photo.length > 200) _ptUrls[S.key + '#bust'] = photo;
             }
+            if (S.figure) _ptFigures(S);
         } catch (e) { console.warn('[ThreeRenderer] portrait failed', S.key, e); }
         if (!got) _ptFail[S.key] = Date.now();
         if (got && S.live && _ptLiveOn()) { S.shot = true; S.at = 0; if (P.busy === S) P.busy = null; _ptLiveStart(); }   // THE LIVE PORTRAITS: the body stays in the studio
@@ -86848,14 +86873,19 @@ const ThreeRenderer = (function () {
             if (_ptOff()) return null;
             var spec = _ptSpec(u);
             if (!spec) return null;
-            var bust = kind === 'bust', got = _ptUrls[spec.key + (bust ? '#bust' : '')];
+            var bust = kind === 'bust', fig = kind === 'figurer' || kind === 'figurel', got = _ptUrls[spec.key + (bust || fig ? '#' + kind : '')];
             if (got) return got;
             if (_ptFail[spec.key]) { if (Date.now() - _ptFail[spec.key] < 60000) return null; delete _ptFail[spec.key]; }
             var P = _ptEnsure();
             if (!P) return null;
             var S = P.subs[spec.key];
+            if (S && fig) {
+                if (!S.shot) { S.figure = true; return null; }
+                try { _ptFigures(S); } catch (e) { console.warn('[ThreeRenderer] figure failed', S.key, e); }   // THE LIVE PORTRAITS: its body still stands in the studio
+                return _ptUrls[spec.key + '#' + kind] || null;
+            }
             if (S) { if (bust) S.bust = true; return null; }
-            P.subs[spec.key] = S = { key: spec.key, def: spec.def, look: spec.look, bust: bust || !!spec.look,   // (a look's ID photo is taken with its face: one body, both pictures)
+            P.subs[spec.key] = S = { key: spec.key, def: spec.def, look: spec.look, figure: fig, bust: bust || !!spec.look,   // (a look's ID photo is taken with its face: one body, both pictures)
                 model: null, rig: null, mixer: null, sway: null, ownedMats: [], ownedTex: [], h: 1, built: false, ready: false, dead: false, timer: 0 };
             P.queue.push(S);
             _ptPump();
@@ -99911,7 +99941,9 @@ const ThreeRenderer = (function () {
            Singularity; with no course the Sun, as the old viewport had it. Self-lit, no fog, nothing moves but a world's slow turn. The world is
            rebuilt only when the course changes. The prop stands at the window, -z = out. */
         ship_space: function (U, p) {   // (`open`: the black, the stars and the sun all round, no half ball: a ship seen from every side, THE SPACESHIP'S PVP MAP)
-            var g = new THREE.Group(), R = 62, i, open = !!(p && p.open);
+            /* `open` with `world: 'THE EARTH'` (or any world the window knows), `at: [x, y, z]`, `size`: that world hangs there in place of the sun; `far` = how far off
+               the black stands, metres; `glow` = its light (0.6), `turn` = which side of it faces us (radians) (2026-12-25, THE MOON'S PVP MAP: a small room with the Earth over its edge, none of the solar system's moving parts) */
+            var g = new THREE.Group(), R = 62, i, open = !!(p && p.open), farR = (open && +p.far > 0) ? +p.far : 200, fixed = (open && p.world) || '', wAt = (p && p.at) || [0, 60, -150], wK = (p && +p.size) || 1, bare = fixed ? ((p && +p.glow) || 0.6) : 1, turn = (p && +p.turn) || 0;
             var shell = new THREE.Mesh(new THREE.SphereGeometry(R * U, 32, 16, 0, Math.PI), new THREE.MeshBasicMaterial({ color: 0x010208, side: THREE.DoubleSide, fog: false })); shell.rotation.y = Math.PI; if (!open) g.add(shell);   // (its phi 0..180 half is +z: turned to look out over the bow)
             var rng = _mulberry32(0x57a2), pos = [], col = [], pal = [[1, 1, 1], [0.78, 0.86, 1], [1, 0.9, 0.74]];
             for (i = 0; i < 1100; i++) { var a = Math.PI * rng(), y = rng() * 0.96, c = Math.sqrt(1 - y * y), k = 0.35 + 0.65 * Math.pow(rng(), 2), p = pal[i % 3];
@@ -99919,24 +99951,25 @@ const ThreeRenderer = (function () {
             var sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); sg.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
             if (!open) g.add(new THREE.Points(sg, new THREE.PointsMaterial({ size: 0.24 * U, sizeAttenuation: true, vertexColors: true, fog: false })));
             /* the black all round the ship, with its own stars: only a fight sees it (the roof cut away, the lens outside the hull) */
-            var far = new THREE.Mesh(new THREE.SphereGeometry(200 * U, 24, 16), new THREE.MeshBasicMaterial({ color: 0x010208, side: THREE.BackSide, fog: false })), fp = [], fc = [];
+            var far = new THREE.Mesh(new THREE.SphereGeometry(farR * U, 24, 16), new THREE.MeshBasicMaterial({ color: 0x010208, side: THREE.BackSide, fog: false })), fp = [], fc = [];
             for (i = 0; i < 900; i++) { var fa = 2 * Math.PI * rng(), fy = rng() * 2 - 1, fr = Math.sqrt(1 - fy * fy), fk = 0.3 + 0.7 * Math.pow(rng(), 2), fq = pal[i % 3];
-                fp.push(Math.cos(fa) * fr * 196 * U, fy * 196 * U, Math.sin(fa) * fr * 196 * U); fc.push(fq[0] * fk, fq[1] * fk, fq[2] * fk); }
+                fp.push(Math.cos(fa) * fr * farR * 0.98 * U, fy * farR * 0.98 * U, Math.sin(fa) * fr * farR * 0.98 * U); fc.push(fq[0] * fk, fq[1] * fk, fq[2] * fk); }
             var fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.Float32BufferAttribute(fp, 3)); fg.setAttribute('color', new THREE.Float32BufferAttribute(fc, 3));
-            var fs = new THREE.Points(fg, new THREE.PointsMaterial({ size: 0.8 * U, sizeAttenuation: true, vertexColors: true, fog: false }));
+            var fs = new THREE.Points(fg, new THREE.PointsMaterial({ size: 0.004 * farR * U, sizeAttenuation: true, vertexColors: true, fog: false }));
             far._ew_occSkip = fs._ew_occSkip = true; far.castShadow = far.receiveShadow = false; g.add(far); g.add(fs);
             var world = null, ball = null, shown = null;
             var orb = function (r, map, color, amb) {   // a lit ball: the day side is written on its vertices, so it needs no lamp
-                var geo = new THREE.SphereGeometry(r * U, 48, 32), n = geo.attributes.normal, cc = [], sun = new THREE.Vector3(0.72, 0.42, 0.55).normalize();
+                var geo = new THREE.SphereGeometry(r * U, 48, 32), n = geo.attributes.normal, cc = [], sun = new THREE.Vector3(0.72, 0.42, 0.55).normalize(); if (fixed) sun.applyEuler(new THREE.Euler(0, -turn, 0)).applyEuler(new THREE.Euler(0, 0, -0.3));   // (`turn` turns the lands, never the light)
                 for (var q = 0; q < n.count; q++) { var l = Math.max(0, n.getX(q) * sun.x + n.getY(q) * sun.y + n.getZ(q) * sun.z), v = Math.min(1, (amb || 0.05) + 1.15 * l); cc.push(v, v, v); }
                 geo.setAttribute('color', new THREE.Float32BufferAttribute(cc, 3));
-                return new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: map || null, color: new THREE.Color(color).multiplyScalar(1.7), vertexColors: true, fog: false }));   // (the glass takes a third of the light)
+                return new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: map || null, color: new THREE.Color(color).multiplyScalar(1.7 * bare), vertexColors: true, fog: false }));   // (the glass takes a third of the light)
             };
             var ring = function (r0, r1, color, add) { var rg = new THREE.RingGeometry(r0 * U, r1 * U, 96, 2); _hzRadialUV(rg, r0 * U, r1 * U);
                 return new THREE.Mesh(rg, new THREE.MeshBasicMaterial({ map: _hzSaturnRingTex(), color: new THREE.Color(color).multiplyScalar(1.5), transparent: true, side: THREE.DoubleSide, depthWrite: false, fog: false, blending: add ? THREE.AdditiveBlending : THREE.NormalBlending })); };
             var show = function (label) {
                 if (world) { g.remove(world); world.traverse(function (o) { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); }
                 world = new THREE.Group(); world.position.set(-9 * U, 15 * U, -44 * U); ball = null;
+                if (fixed) { world.position.set(wAt[0] * U, wAt[1] * U, wAt[2] * U); world.scale.setScalar(wK); }
                 var m;
                 if (/^THE MOON/.test(label)) { ball = orb(11, _hqTex('moon', 5, 3), 0xffffff, 0.04); world.add(ball); }
                 else if (/^MARS/.test(label)) { ball = orb(12, _hqTex('mars_2', 5, 3), 0xffffff, 0.05); world.add(ball); }
@@ -99944,12 +99977,12 @@ const ThreeRenderer = (function () {
                 else if (/^THE SINGULARITY/.test(label)) { world.add(new THREE.Mesh(new THREE.SphereGeometry(6.4 * U, 40, 28), new THREE.MeshBasicMaterial({ color: 0x000000, fog: false }))); m = ring(7.4, 20, 0xff9a48, true); m.rotation.set(-1.2, 0.24, 0); world.add(m); m = ring(6.5, 9, 0xffc890, true); world.add(m); }
                 else if (label) { var E = _hqEarthSheets(); ball = orb(12, E.day, 0xffffff, 0.04); world.add(ball); m = orb(12.15, E.cloud, 0xffffff, 0.04); m.material.transparent = true; m.material.depthWrite = false; ball.add(m); }
                 else { world.add(_shipSun(U)); }
-                if (ball) ball.rotation.z = 0.3;
+                if (ball) { ball.rotation.z = 0.3; ball.rotation.y = turn; }
                 g.add(world);
             };
-            var course = function () { if (open) return ''; var d = (typeof hqShipDoor === 'function') ? hqShipDoor() : null; return (d && d._course) || ''; };
+            var course = function () { if (fixed) return fixed; if (open) return ''; var d = (typeof hqShipDoor === 'function') ? hqShipDoor() : null; return (d && d._course) || ''; };
             show(shown = course());
-            if (_hq) _hq.tickers.push(function (dt) { var c = course(); if (c !== shown) show(shown = c); if (ball) ball.rotation.y += Math.min(0.1, dt || 0) * 0.012; });
+            if (_hq) _hq.tickers.push(function (dt) { var c = course(); if (c !== shown) show(shown = c); if (ball && !fixed) ball.rotation.y += Math.min(0.1, dt || 0) * 0.012; });
             return g;
         },
         /* THE SHIP'S SCREENS (2026-12-24, THE SPACESHIP, ONE ROOM): the pack's monitors and wall panels have blank glass; this is what they read.
