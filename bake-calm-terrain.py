@@ -1436,6 +1436,55 @@ def bake_redgrass(seed=613):
     return np.clip(rgb, 0, 1)
 
 
+# ── KATANA'S PAVING (2026-12-25, mondo on the cobbles: "not really a fan of this generic stone, its everywhere in the game"): the island's own
+#    two grounds. ISHIDATAMI: sawn granite slabs of mixed sizes fitted edge to edge, tight straight joints, the grain's salt and pepper.
+#    RAKED GRAVEL: the pale crushed granite of a temple court, combed in straight furrows a hand apart. ──────────────────────────────────
+def bake_ishidatami(seed=661, a=0x5c5446, b=0x7b705d, joint=0x2f2a20, g=12):
+    rng = np.random.default_rng(seed)
+    own = np.full((g, g), -1, dtype=np.int64); n = 0; u = N / g
+    ID = np.zeros((N, N), dtype=np.int64); E = np.zeros((N, N))
+    for cy, cx in [(y, x) for y in range(g) for x in range(g)]:                        # sawn slabs of mixed sizes fitted edge to edge, wrapping at the sheet's border
+        if own[cy, cx] >= 0:
+            continue
+        for w, h in [((3, 2), (2, 3), (2, 2), (3, 1), (2, 1), (1, 2))[k] for k in rng.permutation(6)] + [(1, 1)]:
+            q = [((cy + j) % g, (cx + i) % g) for j in range(h) for i in range(w)]
+            if all(own[c] < 0 for c in q):
+                break
+        for c in q:
+            own[c] = n
+        x0, x1, y0, y1 = (int(round(v * u)) for v in (cx, cx + w, cy, cy + h))
+        yy, xx = np.mgrid[y0:y1, x0:x1]
+        ID[yy % N, xx % N] = n
+        E[yy % N, xx % N] = np.minimum(np.minimum(xx - x0, x1 - 1 - xx), np.minimum(yy - y0, y1 - 1 - yy))
+        n += 1
+    E = E + fft_noise(N, 14, 60, seed + 2, 0.5) * 1.6
+    tn = per_id(ID, n, seed + 3); warm = per_id(ID, n, seed + 4)
+    mid = fft_noise(N, 5, 24, seed + 5, 0.5); face = fft_noise(N, 20, 80, seed + 6, 0.4); fine = fft_noise(N, 110, 400, seed + 7, 0.1)
+    rgb = lerp(hexc(a), hexc(b), np.clip(0.5 + 0.34 * tn + 0.2 * mid + 0.08 * face, 0, 1))
+    rgb *= (1.0 + 0.018 * warm[..., None] * np.array([1.0, 0.2, -1.0]))
+    rgb *= (1.0 + 0.1 * np.clip(fine * 1.6, -1, 1))[..., None]                        # the granite's grain
+    rgb *= relief(face * 0.7 + np.clip(E / 7.0, 0, 1) * 2.0, 0.5)[..., None]
+    rgb *= (0.88 + 0.12 * np.clip(E / 10.0, 0, 1) ** 0.7)[..., None]
+    jt = np.clip((3.0 - E) / 1.8, 0, 1)
+    rgb = lerp(rgb, hexc(joint) * (1 + 0.2 * fine)[..., None], jt)
+    moss = np.clip(np.clip((10.0 - E) / 8.0, 0, 1) * np.clip(fft_noise(N, 3, 12, seed + 8, 0.6) * 2.4 - 0.4, 0, 1), 0, 1)
+    rgb = lerp(rgb, hexc(0x4c5a33), moss * 0.65)                                       # moss, in patches, only along the joints
+    return settle(_blur(rgb, 0.5), 0.95, 0.92)
+
+
+def bake_rakedgravel(seed=671, a=0x6b6250, b=0x897d67, lines=40):
+    yy = np.mgrid[0:N, 0:N][0].astype(np.float64)
+    mid = fft_noise(N, 2, 9, seed + 1, 0.6); grain = fft_noise(N, 60, 200, seed + 2, 0.2); fine = fft_noise(N, 160, 480, seed + 3, 0.1)
+    ph = (yy / N * lines + fft_noise(N, 1, 4, seed + 4, 0.8) * 0.12 + grain * 0.05) * 2 * np.pi
+    ridge = 0.5 + 0.5 * np.sin(ph)
+    rgb = lerp(hexc(a), hexc(b), np.clip(0.42 + 0.3 * ridge + 0.14 * mid + 0.16 * grain + 0.14 * fine, 0, 1))
+    rgb *= relief(ridge * 2.6 + grain * 1.6 + fine * 0.8, 0.5)[..., None]
+    rng = np.random.default_rng(seed + 5)
+    img = to_img(rgb).convert('RGBA')
+    img = Image.alpha_composite(img, stones(rng, 5200, 1.2, 2.8, [hexc(0x9c907a), hexc(0x625a4a), hexc(0x80755f), hexc(0x524b3e)], 170).filter(ImageFilter.GaussianBlur(0.4)))
+    return settle(np.asarray(img.convert('RGB')).astype(np.float64) / 255.0, 0.85, 0.9)
+
+
 def main():
     out = sys.argv[1] if len(sys.argv) > 1 else '.'
     only = sys.argv[2].split(',') if len(sys.argv) > 2 else None
@@ -1463,7 +1512,9 @@ def main():
               ('calm_rubble_1', bake_rubble), ('calm_iceblocks_1', bake_iceblocks), ('calm_copper_1', bake_copper), ('calm_rubber_1', bake_rubber),
               ('calm_spring_1', bake_spring),
               # HYPERBOLEA (2026-11-30): the Red Steppe's grass
-              ('calm_redgrass_1', bake_redgrass)]
+              ('calm_redgrass_1', bake_redgrass),
+              # KATANA ISLAND (2026-12-25): its own paving
+              ('calm_ishidatami_1', bake_ishidatami), ('calm_rakedgravel_1', bake_rakedgravel)]
     os.makedirs(out, exist_ok=True)
     sheets = []
     for name, fn in makers:

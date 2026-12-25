@@ -57,10 +57,10 @@ function island(ctx) {
     [42.4, 43.2, 44.0, 44.8].forEach(y => at('kt_stone_buddha', 24.45, y, { face: 90, h: 1.15 }, 0.4)); at('kt_offering_box', 24.95, 43.6, { face: 90, h: 0.45 }, 0.3);
     on('kt_stone_lantern', 25, 38);
     ctx.tree('cherry_2', 28, 47, 6);
-    heap([['home_straw_broom_02', 28.85, 40.7, 270], ['home_wicker_basket_01', 28.85, 41.4, 0]]);
+    heap([['home_straw_broom_02', 16.2, 44.85, 180], ['home_wicker_basket_01', 18.8, 44.8, 0]]);   // the monks' broom and basket went with their house to the High Town
     /* ── THE HIGH TOWN ── */
     on('firewood_stack', 23, 46, { face: 90 });
-    heap([['kt_sake_barrel', 19.35, 44.7, 0], ['kt_sake_barrel', 19.65, 44.7, 40], ['home_wicker_basket_03', 19.95, 44.72, 0], ['mh_crate', 17.5, 44.3, 0], ['mh_crate', 17.8, 44.3, 30], ['mh_barrel', 18.15, 44.3, 0], ['home_straw_broom_01', 15.6, 44.85, 180], ['home_wicker_basket_01', 13.3, 44.72, 0]]);
+    heap([['kt_sake_barrel', 19.35, 44.7, 0], ['kt_sake_barrel', 19.65, 44.7, 40], ['home_wicker_basket_03', 19.95, 44.72, 0], ['mh_crate', 18.25, 44.3, 0], ['mh_crate', 18.55, 44.3, 30], ['mh_barrel', 18.9, 44.3, 0], ['home_straw_broom_01', 15.6, 44.85, 180], ['home_wicker_basket_01', 13.3, 44.72, 0]]);
     /* ── THE SAMURAI QUARTER: straw targets and a rack behind the dojo, brooms and sacks by the houses ── */
     on('dojo_weapon_rack', 4, 58, { face: 0 }); on('hay_bale', 3, 59, { face: 0 }); on('hay_bale', 5, 59, { face: 0 }); at('hay_bale', 3.5, 59.5, { face: 0, y: 0.6 }, 0.4); at('hay_bale', 5.5, 59.5, { face: 0, y: 0.6 }, 0.4);
     heap([['home_straw_broom_02', 3.15, 49.35, 90], ['mh_barrel', 3.25, 51.6, 0], ['home_wicker_basket_01', 3.3, 49.7, 0], ['mh_sack', 9.25, 49.3, 0], ['mh_barrel', 9.3, 49.7, 0]]);
