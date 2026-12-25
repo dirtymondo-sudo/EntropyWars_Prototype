@@ -121478,7 +121478,8 @@ const HQ_ARENA_RULES = {
     /* OUT OF PVP (mondo 2026-12-25: "like we dont need the strip and downtown, thats all just disaster city"): these sites' boards are on no map
        list, in no random draw and in no online pool (hqPvpOut). Their ids, rows and boards stay: Disaster City's doors, its story fights and old
        records all read them. */
-    pvpOut: ['prebuilt_downtown', 'prebuilt_strip', 'prebuilt_cyberpunk', 'prebuilt_cern'],
+    /* + Mount Shasta (mondo 12-25: "Mount Shasta isnt even in the game anymore"; its mountain is the Ski Lodge + Mount Olympus since 11-20) */
+    pvpOut: ['prebuilt_downtown', 'prebuilt_strip', 'prebuilt_cyberpunk', 'prebuilt_cern', 'prebuilt_shasta'],
     /* the sites that keep their Δ board whatever fits (mondo 2026-09-30: "keep the looking glass delta map, for that one there needs
        to be a chessboard in the looking glass explorable area" — the garden's own chessboard, THE BOARD below) */
     /* THE ARENA'S PLACE (2026-10-20, mondo: "i want all of those voxel maps remade as new maps"): a site whose map was BUILT for its
