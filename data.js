@@ -38323,7 +38323,7 @@ const DOOR_HQ = {
           b: { site: 'prebuilt_hollow_earth', part: 'ug_agartha', wall: 'n', x: 31.5, sub: 'THE NORTH HOLE · UP THE TUNNEL TO THE LEDGE' },   // AGARTHA'S NORTH GATE (2026-12-01): bake-agartha.js checks this row
           why: 'the ledge round the North Hole ends at a door in the rock, and past it a tunnel goes down to Agartha', note: 'the cold comes up the tunnel', draft: true },
         { id: 'beach_triangle', route: 'voyage', way: 'boat',
-          a: { site: 'prebuilt_downtown', part: 'streets', wall: 'free', x: 449.75, z: -187.25, face: 270, sub: 'THE BREAKWATER · INTO THE TRIANGLE' },   // ONE BEACH, ONE ROOM (2026-11-27): the Harbour stands in Disaster City's room (docs/disaster-city/harbour.js: the sea room's x + 455, z - 126)
+          a: { site: 'prebuilt_downtown', part: 'streets', wall: 'free', x: 454, z: -196.5, face: 270, sub: 'THE BREAKWATER · INTO THE TRIANGLE' },   // ONE BEACH, ONE ROOM (2026-11-27): the Harbour stands in Disaster City's room (docs/disaster-city/harbour.js: the sea room's x + 455, z - 126)
           b: { site: 'prebuilt_bermuda', part: 'ow_triangle', wall: 'free', x: 61.25, z: 71.75, face: 90, sub: 'THE ISLAND BEACH · BACK TO THE HARBOUR' },
           why: 'nobody sails into the Triangle by accident any more; you have to turn the boat east and mean it',
           note: 'east, into the weather', draft: true },
