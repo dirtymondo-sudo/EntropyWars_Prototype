@@ -10361,6 +10361,11 @@ const ThreeRenderer = (function () {
                 var r0 = rnd(), r1 = rnd(), r2 = rnd(), r3 = rnd(), r4 = rnd(), r5 = rnd();
                 if (edge > 0 && r0 < edge * 0.9) continue;
                 var wx = (tx + u) * ts, wz = (ty + v) * ts;
+                if (roomBare && roomBare(tx + u - 0.5, ty + v - 0.5)) continue;   // THE PAINTED GROUND, tuft by tuft (12-25): a path, a road or a chalk bank grows none, past the board too
+                if (fr) {   // the meadow ends in a ragged round edge, never a square one (12-25, mondo: "i just hate how square and boxy it looks")
+                    var ovX = Math.max(-(tx + u), tx + u - W, 0), ovZ = Math.max(-(ty + v), ty + v - H, 0);
+                    if (r3 * 0.98 > (M - Math.hypot(ovX, ovZ)) / Math.max(1, M * 0.4)) continue;
+                }
                 var gy;
                 if (fr) {   // past the board: the room's own field says where grass grows (not on a path, a rock face, water, a wall) and how high the ground is
                     var rx = wx * FT.C / ts + FT.x0, rz = wz * FT.C / ts + FT.z0, gw = 0;
@@ -13439,6 +13444,8 @@ const ThreeRenderer = (function () {
                 /* Deterministic skip: only ~40% of matching tiles get a decoration for variety */
                 var hash = (dx * 73 + dy * 137 + 7) & 0xFF;
                 if (hash > 102 || _ownRoom) continue; /* ~40% chance */
+                /* a square the ROOM closes (a standing stone, a wall, a wagon: no floor of its own) grows no loose rocks: they hung in the air at its top (12-25) */
+                try { var _dfg = (typeof _fieldGround === 'function' && _fieldGroundArmed) ? _fieldGround() : null; if (_dfg && _dfg.yAt) { var _dfy = _dfg.yAt(dx, dy); if (_dfy === null || _dfy === undefined) continue; } } catch (e) {}
 
                 var m = null;
                 if (_ROCK_TERRAIN_SET[terrain])    m = _buildRockCluster3D(dx, dy);
@@ -86546,6 +86553,30 @@ const ThreeRenderer = (function () {
         r.toneMappingExposure = pd.expo || (S.bake ? PT_BAKE_EXPO : 1.05);
         r.render(P.scene, P.cam);
     }
+    /* THE FIGURES (2026-12-25, hud.js FoFigure): the body half length, turned to the right ('r') and to the left ('l'), clear
+       behind: the same photo bake-busts.js takes of every race, for a unit that wears a look of its own */
+    var PT_FIG = 512;
+    function _ptFigures(S) {
+        var P = _pt, r = P.renderer, was = S.model.rotation.y;
+        for (var k in P.subs) { var o = P.subs[k]; if (o.model) o.model.visible = (o === S); }
+        r.setSize(PT_FIG, PT_FIG, false); P.w = 0;   // (the studio's size is set again at its next photo)
+        P.cam.aspect = 1; P.cam.updateProjectionMatrix();
+        r.setClearColor(0x000000, 0);
+        r.toneMappingExposure = (S.def.portrait && S.def.portrait.expo) || (S.bake ? PT_BAKE_EXPO : 1.05);
+        try {
+            ['r', 'l'].forEach(function (d) {
+                S.model.rotation.y = d === 'r' ? 0.45 : -0.45;
+                S.model.updateMatrixWorld(true);
+                var hp = _cvHeadPoint(S), x = hp ? hp.x : 0, y = (hp ? hp.y : S.h * 0.93) - S.h * 0.09, z = hp ? hp.z : 0;
+                P.cam.position.set(x, y, z + S.h * 0.25 / Math.tan((PT_FOV * Math.PI / 180) / 2));
+                P.cam.lookAt(x, y, z);
+                r.render(P.scene, P.cam);
+                var pic = P.canvas.toDataURL('image/webp', 0.88);
+                if (pic && pic.length > 200) _ptUrls[S.key + '#figure' + d] = pic;
+            });
+        } finally { S.model.rotation.y = was; S.model.updateMatrixWorld(true); }
+        S.figure = false;
+    }
     function _ptShoot(S) {
         var P = _pt;
         if (!P || S.dead || !S.model) return;
@@ -86560,6 +86591,7 @@ const ThreeRenderer = (function () {
                 var photo = P.canvas.toDataURL('image/jpeg', 0.86);
                 if (photo && photo.length > 200) _ptUrls[S.key + '#bust'] = photo;
             }
+            if (S.figure) _ptFigures(S);
         } catch (e) { console.warn('[ThreeRenderer] portrait failed', S.key, e); }
         if (!got) _ptFail[S.key] = Date.now();
         if (got && S.live && _ptLiveOn()) { S.shot = true; S.at = 0; if (P.busy === S) P.busy = null; _ptLiveStart(); }   // THE LIVE PORTRAITS: the body stays in the studio
@@ -86841,14 +86873,19 @@ const ThreeRenderer = (function () {
             if (_ptOff()) return null;
             var spec = _ptSpec(u);
             if (!spec) return null;
-            var bust = kind === 'bust', got = _ptUrls[spec.key + (bust ? '#bust' : '')];
+            var bust = kind === 'bust', fig = kind === 'figurer' || kind === 'figurel', got = _ptUrls[spec.key + (bust || fig ? '#' + kind : '')];
             if (got) return got;
             if (_ptFail[spec.key]) { if (Date.now() - _ptFail[spec.key] < 60000) return null; delete _ptFail[spec.key]; }
             var P = _ptEnsure();
             if (!P) return null;
             var S = P.subs[spec.key];
+            if (S && fig) {
+                if (!S.shot) { S.figure = true; return null; }
+                try { _ptFigures(S); } catch (e) { console.warn('[ThreeRenderer] figure failed', S.key, e); }   // THE LIVE PORTRAITS: its body still stands in the studio
+                return _ptUrls[spec.key + '#' + kind] || null;
+            }
             if (S) { if (bust) S.bust = true; return null; }
-            P.subs[spec.key] = S = { key: spec.key, def: spec.def, look: spec.look, bust: bust || !!spec.look,   // (a look's ID photo is taken with its face: one body, both pictures)
+            P.subs[spec.key] = S = { key: spec.key, def: spec.def, look: spec.look, figure: fig, bust: bust || !!spec.look,   // (a look's ID photo is taken with its face: one body, both pictures)
                 model: null, rig: null, mixer: null, sway: null, ownedMats: [], ownedTex: [], h: 1, built: false, ready: false, dead: false, timer: 0 };
             P.queue.push(S);
             _ptPump();
@@ -95532,6 +95569,7 @@ const ThreeRenderer = (function () {
                     /* THE HOUSE'S OWN SHADE (2026-11-30, the Haunted House): a row with `cast: true` throws the sun's shadow (a walk-in house drawn only by its row: with no shadow
                        of its own the trees' shadows lay on its floors, through the roof and the walls). Its glass, its decals and its clear panes never do. */
                     m.castShadow = !!(row.cast && b.kind !== 'clear' && b.kind !== 'over' && b.kind !== 'glass'); m._ew_hqTexBuilding = true; m._ew_hqArch = row.id || true; m.name = 'hq_arch';
+                    if (row.cast === false) { m.receiveShadow = true; m._ew_shadowFlagged = true; }   // `cast: false` (2026-12-25, the Disaster City PvP map): never a sun shadow of its own (a 175 m tower beside a board laid all of it in the dark)
                     if (b.roof) { m._ew_hqPart = 'ceil'; m._ew_hqRoof = true; }
                     G.add(m); made++;
                     if (b.kind !== 'over' && row.solid !== false) solid.push(m);   // (a cut-out decal lies on its wall; `solid: false` on a row = a look nobody can reach)

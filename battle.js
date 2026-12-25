@@ -37110,7 +37110,7 @@
                            the stage between them, down to the number, the same width each side so nothing slides sideways */
                         const fl = faceOff && faceOff.querySelector('.fo-idc.l'), fm = faceOff && faceOff.querySelector('.fo-mid');
                         const lr = fl && boxOf(fl), mr = fm && boxOf(fm);
-                        if (lr && mr && mr.top - y0 > cv.height * PANEL_CENTRE_MIN_BAND) { x0 = lr.right; x1 = cv.left + cv.right - lr.right; y1 = mr.top; }
+                        if (lr && mr && mr.top - y0 > cv.height * PANEL_CENTRE_MIN_BAND) { const lx = fl.classList.contains('fig') ? lr.left + (lr.right - lr.left) * 0.62 : lr.right; x0 = lx; x1 = cv.left + cv.right - lx; y1 = mr.top; }   // THE FIGURES: the words run wider than the body over them
                     }
                     above = true;
                 }
