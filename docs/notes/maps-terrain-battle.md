@@ -2434,6 +2434,23 @@ What to know when making one:
 - Scattered plants stay off the board (`keepClear`): they are random, so never the same for both sides.
 - Last step: the map's picture, ui-menus-audio.md "THE RETAKE".
 
+## THE LODGE'S PVP MAP (2026-12-25, 11 x 11 corners, mondo approved "Yes, build it like this")
+
+The Chamber: `docs/areas/pvp/lodge.js` (`node bake-pvp-map.js docs/areas/pvp/lodge.js`), room `pvp_lodge`, site `prebuilt_lodge`: it replaces that site's
+9 x 9 and 11 x 11 boards in 5v5. The story's own chamber (`site_prebuilt_lodge_chamber`, under the Members club) is 7 x 7 squares, too small for a board, so
+the hall is drawn whole (`room`), with the chamber's things: dark marble, damask, wood and gold, the round table with the earth and the `eye_pyramid`, the red
+chairs (`teal_chair`, tinted), busts, the owl.
+- THE EYE: the hall's plan is the All-Seeing Eye (`W3(s, t)`, s along the eye = the board's diagonal). The two teams start in its two corners, an owl behind each; the
+  iris is the round dais in the middle (one level up, the black and white pavement, the pyramid and eye in gold). Four members' boxes one level up, two Tombs
+  (322) one level down, two round tables (2 x 2), four pillars, two hooded statues. 14 steps to the enemy, 5 to the middle, 101 squares to walk.
+- THE WALL is `sweep`s WITHOUT `ds`: one-sided, so the side nearest the camera is not drawn and the far side is. No roof to hide, both players see in.
+- THE FLOOR is cut by rays from the middle (`runs`); where a ray just touches a round shape the angle is found exactly, else a dark slit stays in the floor.
+- THE GROUND under a drawn round edge: plates pulled in more than 0.2 m on two sides turn a corner square SOLID in the raster; a box's front corners step back with a
+  second plate instead.
+- `ship_space` with `open: true, dark: true` = only the black, no stars, no sun (three-renderer.js): a hall standing in the dark.
+- Seen in cloud WebGL and in Firefox WebGPU (the lamps at 0.55 are right in both). `find-softlocks.js` names the two Tombs: that is the explorer's rule; in a fight one
+  level is one step.
+
 ## THE SPACESHIP'S PVP MAP (2026-12-25, the 11 x 11 corner pilot, mondo approved "Yes, build this one")
 
 mondo on the first drawing (a bridge that followed the board's own square): "i just hate how square and boxy it looks". So: never draw a PvP place
