@@ -143,11 +143,11 @@
   "id": "site_prebuilt_lookingglass_realm",
   "nx": 120,
   "nz": 156,
-  "h0": 1.29,
-  "hs": 0.25,
-  "v": "df9607cee9",
-  "bytes": 1792,
-  "s": "7.3"
+  "h0": 0,
+  "hs": 0.4,
+  "v": "bcba637ef9",
+  "bytes": 3504,
+  "s": "4.7"
  },
  "site_prebuilt_downtown_underworld": {
   "id": "site_prebuilt_downtown_underworld",
@@ -423,11 +423,11 @@
   "id": "site_prebuilt_internet_web",
   "nx": 108,
   "nz": 108,
-  "h0": 1.75,
+  "h0": 0,
   "hs": 0.25,
-  "v": "097adcfc56",
-  "bytes": 1474,
-  "s": "9.2"
+  "v": "28a08ff44a",
+  "bytes": 1889,
+  "s": "6.0"
  },
  "site_prebuilt_bermuda_ow_frozen": {
   "id": "site_prebuilt_bermuda_ow_frozen",
