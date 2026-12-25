@@ -94678,7 +94678,7 @@ const ThreeRenderer = (function () {
         var ck = key + '\n' + place + '\n' + (glow > 0.45 ? 1 : 0) + (over ? 1 : 0); if (_smDone[ck]) return _smDone[ck];
         var q = String(key).slice(4).split('|'); while (q.length < 9) q.push('');
         var out = key, P = String(place || '').toUpperCase();
-        if (!q[0].trim() || q[4] === 'v' || q[7] || _smLookOf(q) || /\bINTERNET\b|ARCHIVES · 20/.test(P)) return (_smDone[ck] = key);   // a sign with its own look, a banner, a highway panel, a neon; the Internet draws its own
+        if (!q[0].trim() || q[4] === 'v' || q[7] || _smLookOf(q) || /\bINTERNET\b|ARCHIVES · 20|\bASTRAL\b|LOOKING-GLASS REALM/.test(P)) return (_smDone[ck] = key);   // a sign with its own look, a banner, a highway panel, a neon; the Internet draws its own
         var Z = null; for (var zi = 0; zi < _SM_ZONES.length; zi++) if (_SM_ZONES[zi].re.test(P)) { Z = _SM_ZONES[zi]; break; } Z = Z || _SM_DEF;
         var w = q[0].trim(), fam = w.replace(/\d+/g, '#').replace(/(^|\s)[A-Z](?=\s|$)/g, '$1#').replace(/^#$/, '#' + q[5] + q[1]), hs = _smHash(P.slice(0, 40) + '|' + fam), pick = function (L, salt) { return L[_smHash(hs + ':' + salt) % L.length]; };
         var kind = _SM_RE_WARN.test(w) ? 'd' : _SM_RE_WAY.test(w) ? 'w' : 'p', f = q[5], F = (kind === 'd' && Z.df) || (kind !== 'p' && Z.wf) || Z.f;
@@ -94754,7 +94754,8 @@ const ThreeRenderer = (function () {
         var E = Math.max(1 / best.L[0].px, 0.02), darkB = _hqSignRgb(/^#/.test(base) ? base : '#888888', 0.34), liteB = _hqSignRgb(/^#/.test(base) ? base : '#888888', 1.55);
         if (noBoard) {   // letters alone: their own sheet's grain on them, a lit top edge, worn
             var side = _hqSignRgb(ink, 0.34), top = _hqSignRgb(ink, 1.45);
-            if (let_ === 'paint' || let_ === 'stencil' || let_ === 'chalk') { fill(g, 0, 0, ink); grain(g, S, 0.4, 'source-atop'); erode(g, wear - 1, H * 1.3); }
+            if (let_ === 'carved' || let_ === 'burnt') { fill(g, E * 1.6, E * 1.9, 'rgba(255,240,214,0.4)'); fill(g, -E, -E * 1.1, 'rgba(0,0,0,0.6)'); fill(g, 0, 0, ink); grain(g, S, 0.4, 'source-atop'); erode(g, wear - 2, H * 1.3); }   // cut into whatever the letters lie on
+            else if (let_ === 'paint' || let_ === 'stencil' || let_ === 'chalk' || let_ === 'print') { fill(g, 0, 0, ink); grain(g, S, 0.4, 'source-atop'); erode(g, wear - 1, H * 1.3); }
             else { if (let_ === 'gilt') { g.lineJoin = 'round'; g.strokeStyle = '#1a1208'; each(g, function (l, X, Y, p) { g.lineWidth = p * 0.07; g.strokeText(l.s, X, Y); }); }
                 fill(g, E, E * 1.2, side); fill(g, -E * 0.5, -E * 0.5, top);
                 each(g, function (l, X, Y, p) { a = g.createLinearGradient(0, Y - p * 0.75, let_ === 'gilt' ? p : 0, Y + p * 0.1); a.addColorStop(0, _hqSignRgb(ink, 1.3)); a.addColorStop(0.5, ink); if (let_ === 'gilt') a.addColorStop(0.62, _hqSignRgb(ink, 0.6)); a.addColorStop(1, _hqSignRgb(ink, 0.74)); g.fillStyle = a; g.fillText(l.s, X, Y); });
@@ -94854,7 +94855,7 @@ const ThreeRenderer = (function () {
        Letters alone: the face stands off the wall, three darker layers behind it. Every side wears the strip of the picture beside it. `b` = a group of _hqArchGeometry (room metres). */
     function _hqSignRelief(b) {
         var q = String(b.key).slice(4).split('|'), lk = _smLookOf(q), word = q[7]; if (b.ds) return; if (!lk && word !== 'raised' && word !== 'leaf') return;
-        var A = lk ? lk.split('.') : ['none', 'none', 'raised', '1'], FR = _SM_FRAMES[A[1]] || _SM_FRAMES.none, letters = !lk || !q[2] || A[0] === 'none', flat = letters && /^(paint|stencil|chalk)$/.test(A[2]), asp = parseFloat(q[3]) || 1; if (flat) return;
+        var A = lk ? lk.split('.') : ['none', 'none', 'raised', '1'], FR = _SM_FRAMES[A[1]] || _SM_FRAMES.none, letters = !lk || !q[2] || A[0] === 'none', flat = letters && /^(paint|stencil|chalk|print|carved|burnt)$/.test(A[2]), asp = parseFloat(q[3]) || 1; if (flat) return;
         var P0 = b.pos, U0 = b.uv, I0 = b.idx, pos = [], uv = [], idx = [], col = [], nV = 0, any = false;
         var v3 = function (i) { return [P0[i * 3], P0[i * 3 + 1], P0[i * 3 + 2]]; };
         for (var k = 0; k + 5 < I0.length; k += 6) {
