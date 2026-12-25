@@ -44,7 +44,7 @@ function defaultKeys() {
     if (OUT) fs.mkdirSync(OUT, { recursive: true });
     const put = []; let n = 0, skip = 0, inB = 0, outB = 0;
     for (const key of keys) {
-        const r = await fetch(BASE + key.split('/').map(encodeURIComponent).join('/'));
+        const r = await fetch(BASE + key.split('/').map(encodeURIComponent).join('/') + '?cb=' + Date.now());
         if (!r.ok) { console.log('  MISSING ' + r.status + ' ' + key); skip++; continue; }
         const png = Buffer.from(await r.arrayBuffer());
         const meta = await sharp(png).metadata(), w = meta.width, h = meta.height;
