@@ -115334,14 +115334,14 @@ const ThreeRenderer = (function () {
             uv[i * 2] = x / tile; uv[i * 2 + 1] = y / tile; }
         g.setAttribute('color', new THREE.BufferAttribute(col, 4)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
         var own = function (rep) { var t = tex.clone(); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); t.needsUpdate = true; return t; };
-        var a = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: tex.image ? own(1) : null, vertexColors: true, side: THREE.DoubleSide, fog: true, transparent: true, depthWrite: false }));
-        var b = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: tex.image ? own(2) : null, vertexColors: true, side: THREE.DoubleSide, fog: true, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false }));
+        var a = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: tex.image ? own(1) : null, vertexColors: true, side: THREE.BackSide, fog: true, transparent: true, depthWrite: false }));
+        var b = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: tex.image ? own(2) : null, vertexColors: true, side: THREE.BackSide, fog: true, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false }));
         [a, b].forEach(function (m, i) { m.rotation.x = -Math.PI / 2; m.position.y = (info.sea.y - 0.1 - i * 0.6) * U; m.frustumCulled = false; m.castShadow = false; m.receiveShadow = false; m.renderOrder = i ? -8 : -9; m._ew_hqSea = true; m._ew_hqWater = true; m.name = 'hq:sea:under' + i; G.add(m); });
         a.onBeforeRender = function (rr, sc, cam) { var t = performance.now() * 0.001, e = cam.matrixWorld.elements, px = Math.round(e[12] / tile) * tile, pz = Math.round(e[14] / tile) * tile;
             a.position.x = b.position.x = px; a.position.z = b.position.z = pz;
             if (!a.material.map) { if (!tex.image) return; a.material.map = own(1); b.material.map = own(2); a.material.needsUpdate = b.material.needsUpdate = true; }   // the sheet landed after the room was built
             a.material.map.offset.set((t * 0.011) % 1, (t * 0.007) % 1); b.material.map.offset.set((-t * 0.017) % 1, (t * 0.013) % 1); };
-        sheet.visible = false;   // the top side is never seen here: the swimmer's cap is under it
+        sheet.visible = false;   // the top side is never seen here: the swimmer's cap is under it, and the two sheets show from below only (BackSide): a fight's camera that climbs over the surface looks straight down on the board
     }
     /* per frame: the camera's depth decides the look; the rays / the snow follow the camera; the bubbles rise */
     function _hqTickSea(dt, now) {
