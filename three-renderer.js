@@ -54768,6 +54768,7 @@ const ThreeRenderer = (function () {
         if (_hzFacTexCache[key]) return _hzFacTexCache[key];
         if (typeof document === 'undefined') return null;
         o = o || {};
+        var made = _smBuilderSign(key, lines, o); if (made) return made;   // THE SIGN MAKERS: a shop, a signpost, a plaque
         var W = o.w || 512, H = o.h || 256;
         var c = document.createElement('canvas'); c.width = W; c.height = H;
         var g = c.getContext('2d');
@@ -55088,7 +55089,7 @@ const ThreeRenderer = (function () {
 
         /* the signs (canvas plates) */
         function sign(key, lines, w, h, x, y, z, ry, o, side) {
-            var t = _hzTextTex(key, lines, Object.assign({ w: 512, h: 256, bg: '#1b1a1c', border: '#c9bb96', color: '#efe4c4' }, o || {})); if (!t) return;
+            var t = _hzTextTex(key, lines, Object.assign({ w: 512, h: 256, bg: '#1b1a1c', border: '#c9bb96', color: '#efe4c4', sign: true }, o || {})); if (!t) return;
             var m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshLambertMaterial({ map: t, color: 0xffffff, emissive: 0x2a2822 }));
             m.position.set(x, y, z); m.rotation.y = ry; addW(side, m);
         }
@@ -55917,7 +55918,7 @@ const ThreeRenderer = (function () {
     function _nrSign(K, key, lines, w, h, x, y, z, ry, o) {
         o = o || {};
         if (K.hq) return null;                    // the room hangs its own signs (the mood's palette)
-        var t = _hzTextTex(key, lines, Object.assign({ w: 512, h: 256, bg: '#1b1a1c', border: '#c9bb96', color: '#efe4c4' }, o)); if (!t) return null;
+        var t = _hzTextTex(key, lines, Object.assign({ w: 512, h: 256, bg: '#1b1a1c', border: '#c9bb96', color: '#efe4c4', sign: true }, o)); if (!t) return null;
         var m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshLambertMaterial({ map: t, color: 0xffffff, emissive: o.emissive == null ? 0x2a2822 : o.emissive, side: THREE.DoubleSide }));
         m.position.set(x, y, z); m.rotation.y = ry;
         if (K.occ) K.addW(K.side(x, z), m); else K.add(m);
@@ -89045,7 +89046,7 @@ const ThreeRenderer = (function () {
         /* the signs — same copy + canvas cache as the battle enclosure,
            shifted off the doors that now occupy the wall centres */
         function sign(key, lines, wM, hM, x, y, z, ry, o) {
-            var t = _hzTextTex(key, lines, Object.assign({ w: 512, h: 256, bg: '#1b1a1c', border: '#c9bb96', color: '#efe4c4' }, o || {})); if (!t) return;
+            var t = _hzTextTex(key, lines, Object.assign({ w: 512, h: 256, bg: '#1b1a1c', border: '#c9bb96', color: '#efe4c4', sign: true }, o || {})); if (!t) return;
             var m = new THREE.Mesh(new THREE.PlaneGeometry(wM * U, hM * U), new THREE.MeshLambertMaterial({ map: t, emissive: 0x2a2822 }));
             m.position.set(x * U, y * U, z * U); m.rotation.y = ry;
             G.add(m);
@@ -93285,7 +93286,7 @@ const ThreeRenderer = (function () {
         /* THE SHAPES (EDITOR_PLAN E1): the textured-building rows — the city's lot builder, one merged batch for the room */
         if (info.texb && info.texb.length) { try { _hqBuildTexRows(info, G, U); } catch (e) { console.warn('[HQ] the textured buildings failed', e); } }
         if (room.terrain.cloudCards) { try { _hqCloudCardsBuild(room.terrain.cloudCards, G, U); } catch (e) { console.warn('[HQ] the cloud cards failed', e); } }   // THE CLOUD CARDS (2026-12-24, Heaven)
-        if (info.arch && info.arch.length) { try { _hqBuildArchRows(info, G, U); } catch (e) { console.warn('[HQ] the architecture rows failed', e); } }   // THE ARCHITECTURE (2026-11-13)
+        if (info.arch && info.arch.length) { try { _hqBuildArchRows(info, G, U, room); } catch (e) { console.warn('[HQ] the architecture rows failed', e); } }   // THE ARCHITECTURE (2026-11-13)
         if (info.texb && info.texb.length) { try { _hqBuildTexPacks(info, G, U, TM); } catch (e) { console.warn('[HQ] the pack buildings failed', e); } }   // THE PACK BUILDINGS (2026-11-03)
         if (info.texb && info.texb.length) { try { _hqBuildTexDoors(info, G, U); } catch (e) { console.warn('[HQ] the city doors failed', e); } }   // THE CITY DOORS (2026-11-13)
         try { _hqBuildZoneDecals(room, info, G, U); } catch (e) { console.warn('[HQ] the zone stains failed', e); }   // THE ZONE LOOKS (2026-11-18)
@@ -94583,6 +94584,305 @@ const ThreeRenderer = (function () {
         if (document.fonts && document.fonts.load) ask(12);
         return t;
     }
+    /* THE SIGN MAKERS (2026-12-25, mondo, four times in one night: "too generic and samey looking", "flat and no texture", "not a fan of these gneric
+       signs with generic font, everything looks the same", "Everything has the same font and plain flat boring look, please fix"): EVERY sign gets a typeface, a
+       material, wear, a frame and depth, in every room, with nothing to write in the data. Three parts:
+       1. THE LOOK `board.frame.letters.wear` (a field with a dot in it, eighth or ninth on the key; the one-word looks above stay as they are). The board is a real
+          sheet of the game (_SM_BOARDS), painted in `bg` with the paint worn off it, or bare in its own colours.
+       2. THE MAKER (_hqSignResolve): a key with no look gets one from where it stands (_SM_ZONES), what it says (a warning, a way sign, a name) and its own words.
+          The same words in one room always give the same sign; CELL 1 .. CELL 8 and the letters of a tall H O T E L are one family and match.
+       3. THE RELIEF (_hqSignRelief): a framed board's rim is lifted off the wall and folded back to it, letters with no board stand off it in layers. The sheet is the
+          sign's own, so it costs no draw call and no picture.
+       A room's own look: a row in _SM_ZONES. One sign: write the field. Off: window.EW_NO_SIGN_MAKERS. Notes: docs/notes/branding.md "THE SIGN MAKERS". */
+    Object.assign(HQ_SIGN_FONTS, {
+        woodcut: { f: '"Trade Winds"', w: 400, ls: 0.02 }, skiposter: { f: '"Ranchers"', w: 400, ls: 0.03 }, londrina: { f: '"Londrina Solid"', w: 900, ls: 0.03 }, barrio: { f: '"Barrio"', w: 400, ls: 0.02 }, piedra: { f: '"Piedra"', w: 400, ls: 0.03 },
+        stardos: { f: '"Stardos Stencil"', w: 700, ls: 0.02 }, allerta: { f: '"Allerta Stencil"', w: 400, ls: 0.03 }, sirin: { f: '"Sirin Stencil"', w: 400, ls: 0.03 }, keania: { f: '"Keania One"', w: 400, ls: 0.03 }, wallpoet: { f: '"Wallpoet"', w: 400, ls: 0.02 },
+        smokum: { f: '"Smokum"', w: 400, ls: 0.03 }, holt: { f: '"Holtwood One SC"', w: 400, ls: 0.01 }, arbutus: { f: '"Arbutus"', w: 400, ls: 0.01 }, diplo: { f: '"Diplomata SC"', w: 400, ls: 0 }, chango: { f: '"Chango"', w: 400, ls: 0, tc: true },
+        slackey: { f: '"Slackey"', w: 400, ls: 0 }, jolly: { f: '"Jolly Lodger"', w: 400, ls: 0.04 }, griffy: { f: '"Griffy"', w: 400, ls: 0.03 }, henny: { f: '"Henny Penny"', w: 400, ls: 0.02, tc: true }, freder: { f: '"Fredericka the Great"', w: 400, ls: 0.02 },
+        ribeye: { f: '"Ribeye Marrow"', w: 400, ls: 0.02 }, bshade: { f: '"Bungee Shade"', w: 400, ls: 0 }, binline: { f: '"Bungee Inline"', w: 400, ls: 0 }, swanky: { f: '"Fontdiner Swanky"', w: 400, ls: 0.02, tc: true }, sonsie: { f: '"Sonsie One"', w: 400, ls: 0, tc: true },
+        goblin: { f: '"Goblin One"', w: 400, ls: 0 }, cutive: { f: '"Cutive Mono"', w: 400, ls: 0 }, b612: { f: '"B612 Mono"', w: 700, ls: 0 }, caesar: { f: '"Caesar Dressing"', w: 400, ls: 0.03 }, forum: { f: '"Forum"', w: 400, ls: 0.06 },
+        mystery: { f: '"Mystery Quest"', w: 400, ls: 0.02 }, bevan: { f: '"Bevan"', w: 400, ls: 0.01 }, barlow: { f: '"Barlow Condensed"', w: 700, ls: 0.03 }, freckle: { f: '"Freckle Face"', w: 400, ls: 0.02 }, amarante: { f: '"Amarante"', w: 400, ls: 0.03 },
+        kelly: { f: '"Kelly Slab"', w: 400, ls: 0.02 }, nobills: { f: '"Stick No Bills"', w: 800, ls: 0.04 }, dirt: { f: '"Rubik Dirt"', w: 400, ls: 0.02 }, distressed: { f: '"Rubik Distressed"', w: 400, ls: 0.02 }, yeseva: { f: '"Yeseva One"', w: 400, ls: 0.02 },
+        goldman: { f: '"Goldman"', w: 700, ls: 0.02 }, saira: { f: '"Saira Condensed"', w: 800, ls: 0.02 }, chicle: { f: '"Chicle"', w: 400, ls: 0.02 }, uncial: { f: '"Uncial Antiqua"', w: 400, ls: 0.01, tc: true }, medieval: { f: '"MedievalSharp"', w: 400, ls: 0.02 },
+        metam: { f: '"Metamorphous"', w: 400, ls: 0.03 }, almendra: { f: '"Almendra"', w: 700, ls: 0.03 }, pirata: { f: '"Pirata One"', w: 400, ls: 0.03, tc: true }, newrock: { f: '"New Rocker"', w: 400, ls: 0.02 }, germania: { f: '"Germania One"', w: 400, ls: 0.03 },
+        eagle: { f: '"Eagle Lake"', w: 400, ls: 0, tc: true }, creep: { f: '"Creepster"', w: 400, ls: 0.03 }, rocksalt: { f: '"Rock Salt"', w: 400, ls: 0 }, luckiest: { f: '"Luckiest Guy"', w: 400, ls: 0.03 }, bowlby: { f: '"Bowlby One SC"', w: 400, ls: 0 },
+        russo: { f: '"Russo One"', w: 400, ls: 0.02 }, quantico: { f: '"Quantico"', w: 700, ls: 0.02 }, chakra: { f: '"Chakra Petch"', w: 700, ls: 0.02 }, syncop: { f: '"Syncopate"', w: 700, ls: 0 }, zen: { f: '"Zen Dots"', w: 400, ls: 0 },
+        teko: { f: '"Teko"', w: 700, ls: 0.03 }, vt: { f: '"VT323"', w: 400, ls: 0.02 }, silk: { f: '"Silkscreen"', w: 700, ls: 0 }, press: { f: '"Press Start 2P"', w: 400, ls: 0 }
+    });
+    /* the sheets: every one is on R2 already and worn elsewhere in the city */
+    Object.assign(HQ_SIGN_SHEETS, { barn: 'WoodPainted1a', dark: 'WoodGeneric2a', clad: 'WoodCladding1a', tin: 'MetalCorrugated1a', rusty: 'MetalCorrugated2a', oldsteel: 'MetalGeneric2a', bronze: 'MetalGeneric3a', rivet: 'MetalPanelPainted1a', panel: 'MetalPanel2a',
+        stone: 'ConcreteStucco1a', cracked: 'ConcreteCracked1a', masonry: 'PlasterMasonry1a', stucco: 'PlasterWallStucco1a', tatter: 'ClothTattered1a', oxide: 'MetalPipeOld1a', board: 'PlasterBoard1a' });
+    /* s = the sheet · sc = how large it lies (times the board's height) · raw = the bare board's colour · ink = the letters' colour on a bare board · paint: false = never painted over (stone, brass) · n = boards side by side */
+    var _SM_BOARDS = {
+        planks: { s: 'wood', sc: 1.5, raw: '#a88a62', ink: '#2c1c10', n: 3 }, barn: { s: 'barn', sc: 1.1, raw: '#a39c8e', ink: '#2a2622', n: 3 }, log: { s: 'dark', sc: 1.2, raw: '#8a6238', ink: '#f0dcae', n: 1 }, clad: { s: 'clad', sc: 1.3, raw: '#94764e', ink: '#f2e4c2', n: 1 },
+        enamel: { s: 'oldsteel', sc: 1.6, raw: '#70503a', ink: '#f2efe4', gloss: 1 }, tin: { s: 'tin', sc: 1.2, raw: '#a8b0b2', ink: '#1c2226' }, rust: { s: 'rusty', sc: 1.2, raw: '#b0683a', ink: '#f2e2c4' }, steel: { s: 'steel', sc: 1.4, raw: '#a4a8ae', ink: '#16191e', gloss: 1, g: 0.4 }, rivet: { s: 'rivet', sc: 1, raw: '#8e9298', ink: '#f0ece0' },
+        panel: { s: 'panel', sc: 1.4, raw: '#5a6a6e', ink: '#e8f0ea' }, brass: { s: 'steel', g: 0.4, sc: 1.2, raw: '#c29a48', ink: '#2a1a06', paint: false, gloss: 2 }, bronze: { s: 'bronze', sc: 1.2, raw: '#8a6238', ink: '#f2d694', paint: false, gloss: 2 }, stone: { s: 'stone', sc: 1, raw: '#a09a8c', ink: '#2a2620', paint: false },
+        sandstone: { s: 'cracked', sc: 1.4, raw: '#cfa86c', ink: '#4a2c12', paint: false }, marble: { s: 'cracked', sc: 2.6, raw: '#e6e0d4', ink: '#4a3a20', paint: false, soft: 1 }, slate: { s: 'cracked', sc: 1.8, raw: '#454a52', ink: '#e2dcc8', paint: false }, plaster: { s: 'stucco', sc: 1.4, raw: '#c8bda6', ink: '#3a3028' },
+        paper: { s: 'plaster', sc: 1.4, raw: '#e6dcc2', ink: '#2a241c', paint: false, soft: 1 }, parchment: { s: 'masonry', sc: 1.5, raw: '#d8bf8c', ink: '#3a2412', paint: false, soft: 1 }, cloth: { s: 'tatter', sc: 1.3, raw: '#c4b494', ink: '#3a2a1c', dye: 1 }, felt: { s: 'cloth', sc: 1, raw: '#22222a', ink: '#f0ece0', dye: 1 },
+        lightbox: { s: 'plaster', sc: 2, raw: '#f0ead8', ink: '#22262c', dye: 1, lit: 1 }, plastic: { s: 'plaster', sc: 2.4, raw: '#dcd8cc', ink: '#22262c', dye: 1, gloss: 1 }, screen: { s: null, raw: '#0a1210', ink: '#58e8a0', dye: 1 }, none: { s: 'plaster', sc: 1.5, raw: '#808080', ink: '#f0ece0' }
+    };
+    /* fr = the rim's width (of the board's height) · d = how far it stands off (of the same) · col / s = its colour and sheet */
+    var _SM_FRAMES = { none: { fr: 0, d: 0.1 }, wood: { fr: 0.085, d: 0.13, col: '#6a4628', s: 'dark' }, pale: { fr: 0.08, d: 0.12, col: '#b89a70', s: 'wood' }, iron: { fr: 0.06, d: 0.1, col: '#35322f', s: 'oldsteel', nail: 1 }, bolts: { fr: 0, d: 0.07, bolt: 1 }, bead: { fr: 0.07, d: 0.1, col: '#b08a44', s: 'steel', bead: 1 },
+        gilt: { fr: 0.1, d: 0.16, col: '#d2a544', s: 'steel', groove: 1 }, rope: { fr: 0.075, d: 0.12, col: '#b8985e', s: 'cloth', rope: 1 }, alu: { fr: 0.05, d: 0.12, col: '#c2c6cc', s: 'steel' }, bulbs: { fr: 0.15, d: 0.16, col: '#4a1c18', s: 'steel', bulb: 1 }, snow: { fr: 0.08, d: 0.14, col: '#6e5034', s: 'dark', snow: 1 }, stone: { fr: 0.09, d: 0.12, col: '#8e887a', s: 'stone', groove: 1 } };
+    /* what a typeface that is kept is usually painted on, when its room says nothing: a list, one picked by the words */
+    var _SM_BY_FONT = {
+        frak: ['paper.wood.print.2', 'planks.gilt.gilt.2'], playfair: ['marble.none.carved.1', 'brass.none.carved.2', 'enamel.gilt.gilt.1', 'planks.bead.gilt.2'], cinzel: ['marble.stone.carved.1', 'bronze.none.raised.2', 'stone.none.carved.2'], marc: ['stone.none.carved.2', 'brass.bead.carved.1', 'marble.gilt.carved.1'],
+        fell: ['planks.wood.gilt.2', 'slate.none.carved.2', 'bronze.none.raised.2'], grad: ['enamel.bolts.paint.2', 'planks.wood.paint.2', 'cloth.rope.paint.2'], rye: ['planks.none.paint.4', 'barn.iron.burnt.3', 'planks.rope.paint.3'], sancreek: ['planks.pale.paint.3', 'barn.wood.paint.4'], ewert: ['planks.gilt.gilt.3'],
+        limelight: ['lightbox.bulbs.paint.1', 'enamel.bead.gilt.2', 'steel.bead.raised.1'], fasc: ['enamel.bulbs.gilt.1', 'lightbox.bulbs.paint.1'], bungee: ['lightbox.alu.vinyl.2', 'enamel.bulbs.raised.2', 'tin.alu.paint.3'], pacifico: ['planks.pale.paint.2', 'enamel.none.paint.2', 'lightbox.alu.vinyl.1'], yellow: ['enamel.bead.paint.2'], dafoe: ['enamel.bead.gilt.1'],
+        abril: ['marble.gilt.gilt.1', 'enamel.alu.raised.1'], dela: ['steel.alu.raised.2', 'lightbox.alu.vinyl.1'], righteous: ['enamel.bead.raised.2', 'steel.alu.raised.2', 'plastic.alu.vinyl.2'], monoton: ['steel.bead.raised.1', 'lightbox.alu.vinyl.1'], staat: ['rust.none.paint.3', 'enamel.iron.paint.3', 'planks.iron.paint.3'],
+        alfa: ['planks.wood.paint.3', 'enamel.iron.paint.3', 'tin.none.paint.4'], stencil: ['rust.iron.stencil.3', 'rivet.none.stencil.3', 'steel.bolts.stencil.3'], dot: ['screen.alu.print.1'], xmas: ['planks.snow.paint.2'], bebas: ['enamel.alu.paint.2', 'planks.wood.gilt.2', 'steel.bolts.paint.2'], anton: ['steel.bolts.paint.3']
+    };
+    var _SM_ANY = ['enamel.bolts.paint.2', 'planks.wood.paint.3', 'steel.bolts.raised.2', 'tin.iron.paint.3', 'brass.none.carved.1'];
+    /* THE ROOMS: `re` = the room's label · `keep` = the typefaces of its data that stay · `f` / `b` = the typefaces and looks of its places' names · `wf` / `wb` = of its exits, numbers and way signs · `df` / `db` = of its warnings ·
+       `ink` = how letters with no board are made · `bare` = how often (0..1) a board shows its own material in place of its paint */
+    var _SM_WARN = ['enamel.bolts.stencil.4', 'steel.bolts.stencil.3', 'rust.none.stencil.3'];
+    var _SM_ZONES = [
+        { re: /HOSPITAL/, keep: ['grad'], f: ['fira', 'federo', 'fell'], b: ['plastic.alu.vinyl.1', 'enamel.bolts.paint.2'], wf: ['fira', 'barlow'], wb: ['plastic.alu.vinyl.1'], ink: ['raised'] },
+        { re: /SEWERS/, f: ['nobills', 'staat', 'kelly', 'bevan', 'dirt', 'teko'], b: ['enamel.iron.paint.5', 'rust.none.paint.4', 'tin.iron.paint.5', 'rivet.none.paint.4'], wf: ['saira', 'nobills'], wb: ['enamel.bolts.paint.5', 'tin.none.stencil.5'], df: ['stardos', 'bigsten', 'distressed'], db: ['enamel.iron.stencil.5', 'rust.none.stencil.4'], ink: ['paint'], bare: 0.2 },
+        { re: /WESTERN TOWN|NOWHERE/, keep: ['sancreek', 'ewert', 'frak'], f: ['rye', 'smokum', 'holt', 'arbutus', 'bevan', 'ultra', 'vast', 'gravitas', 'diplo', 'goblin'], b: ['planks.none.paint.4', 'barn.wood.paint.4', 'planks.pale.paint.3', 'barn.iron.burnt.3', 'clad.wood.paint.4', 'cloth.rope.paint.3', 'planks.rope.burnt.3'], wf: ['smokum', 'rye'], wb: ['barn.none.burnt.4', 'planks.none.paint.5'], df: ['holt', 'arbutus'], db: ['barn.iron.burnt.4', 'planks.none.paint.5'], ink: ['paint'], bare: 0.35 },
+        { re: /CIRCUS/, f: ['rye', 'chango', 'ribeye', 'slackey', 'bshade', 'swanky', 'henny', 'freckle', 'diplo', 'chicle', 'sancreek', 'mystery'], b: ['planks.bulbs.raised.2', 'planks.gilt.paint.2', 'cloth.rope.paint.3', 'enamel.bulbs.raised.2', 'planks.rope.paint.3', 'planks.wood.gilt.3'], wf: ['chicle', 'slackey', 'freckle'], wb: ['planks.rope.paint.3', 'planks.none.paint.3'], ink: ['raised', 'paint'] },
+        { re: /D\.U\.M\.B/, keep: ['dot'], f: ['stencil', 'quantico', 'russo', 'keania', 'chakra', 'goldman', 'wallpoet', 'blackops', 'saira'], b: ['steel.bolts.stencil.2', 'rivet.none.paint.3', 'panel.alu.vinyl.1', 'enamel.bolts.paint.3', 'plastic.alu.vinyl.1', 'steel.alu.raised.1'], wf: ['b612', 'allerta', 'chakra'], wb: ['steel.bolts.stencil.2', 'enamel.bolts.stencil.3'], df: ['bigsten', 'stardos'], db: ['enamel.bolts.stencil.3', 'rust.iron.stencil.2'], ink: ['paint', 'raised'], bare: 0.25 },
+        { re: /HANGAR 18|WHITE ROOMS|AREA 51/, f: ['stardos', 'blackops', 'allerta', 'saira', 'quantico', 'kelly', 'goldman'], b: ['steel.bolts.stencil.3', 'enamel.bolts.stencil.4', 'rivet.none.stencil.3', 'tin.none.stencil.4', 'panel.alu.paint.2'], wf: ['allerta', 'b612'], wb: ['steel.bolts.stencil.3'], df: ['bigsten', 'stardos', 'nobills'], db: ['enamel.bolts.stencil.5', 'tin.none.stencil.5', 'rust.none.stencil.3'], ink: ['paint'], bare: 0.25 },
+        { re: /GIZA/, keep: [], f: ['caesar', 'forum', 'cdeco'], b: ['sandstone.none.carved.3', 'sandstone.stone.carved.4', 'planks.rope.paint.4'], ink: ['paint'], bare: 0.8 },
+        { re: /HOUSE TRAIL|HAUNTED HOUSE/, f: ['jolly', 'griffy', 'almendra', 'creep'], b: ['brass.none.carved.4', 'barn.iron.burnt.5', 'planks.wood.gilt.4'], wf: ['almendra', 'griffy'], wb: ['brass.none.carved.4', 'bronze.none.raised.3'], df: ['rocksalt', 'creep'], db: ['barn.none.paint.5'], ink: ['paint'], bare: 0.6 },
+        { re: /ESTATE/, f: ['bevan', 'woodcut', 'smokum', 'almendra', 'freder', 'londrina'], b: ['barn.none.paint.4', 'planks.iron.burnt.4', 'barn.wood.paint.5', 'planks.none.paint.4', 'tin.none.paint.4'], wf: ['woodcut', 'londrina'], wb: ['barn.none.burnt.4', 'planks.none.paint.4'], df: ['rocksalt', 'barrio', 'marker'], db: ['barn.none.paint.5', 'planks.none.paint.5', 'tin.none.paint.5'], ink: ['paint'], bare: 0.5 },
+        { re: /CAME A LOT|KINGDOM/, f: ['uncial', 'medieval', 'pirata', 'metam', 'almendra', 'eagle', 'newrock'], b: ['planks.iron.gilt.2', 'log.none.burnt.2', 'clad.wood.paint.3', 'planks.rope.paint.3'], ink: ['leaf', 'paint'], bare: 0.4 },
+        { re: /LOOKING-GLASS/, f: ['henny', 'griffy', 'mystery', 'paris', 'cdeco', 'eagle', 'jolly', 'ribeye'], b: ['planks.gilt.paint.2', 'enamel.bead.gilt.2', 'parchment.wood.print.2'], ink: ['leaf', 'raised'] },
+        { re: /THE FOREST|WOODS|FAIRY/, f: ['woodcut', 'barrio', 'uncial'], b: ['log.none.burnt.3', 'planks.none.carved.4', 'barn.rope.burnt.4'], ink: ['paint'], bare: 0.8 },
+        { re: /MOUNTAIN|NORTH POLE|OLYMPUS|DESCENT/, keep: ['xmas', 'pacifico', 'marc', 'rye', 'stencil'], f: ['skiposter', 'woodcut', 'bevan', 'lobster', 'chango', 'londrina'], b: ['planks.snow.carved.2', 'log.none.burnt.2', 'planks.pale.paint.3', 'enamel.bolts.paint.3', 'clad.wood.paint.3'], wf: ['londrina', 'skiposter'], wb: ['planks.none.paint.3', 'enamel.bolts.paint.3'], ink: ['raised', 'paint'], bare: 0.4 },
+        { re: /ANTARCTICA|SOUTH SHAFT|HOLLOW EARTH/, f: ['nobills', 'keania', 'kelly', 'stardos', 'saira', 'russo'], b: ['tin.none.stencil.4', 'planks.snow.paint.4', 'enamel.bolts.paint.4', 'rust.iron.paint.3', 'barn.none.stencil.4'], wf: ['stardos', 'nobills'], wb: ['tin.none.stencil.4', 'barn.none.stencil.4'], ink: ['paint'], bare: 0.3 },
+        { re: /AGARTHA/, keep: [], f: ['metam', 'forum', 'cdeco'], b: ['slate.gilt.gilt.1', 'bronze.none.raised.1', 'marble.gilt.carved.1'], ink: ['leaf'], bare: 0.9 },
+        { re: /VATICAN/, keep: ['cinzel', 'marc'], f: ['cinzel', 'marc', 'forum'], b: ['marble.none.carved.2', 'marble.stone.carved.2', 'stone.none.carved.3'], ink: ['leaf'], bare: 1 },
+        { re: /HEAVEN/, f: ['paris', 'cdeco', 'eagle'], b: ['marble.gilt.gilt.0', 'brass.gilt.carved.0'], ink: ['leaf'], bare: 0.7 },
+        { re: /^HELL/, f: ['newrock', 'metam', 'pirata', 'creep'], b: ['rust.iron.paint.4', 'bronze.iron.raised.4', 'slate.iron.carved.4'], ink: ['paint'], bare: 0.3 },
+        { re: /HARBOUR|BEACH/, keep: ['monoton', 'pacifico', 'righteous'], f: ['knewave', 'londrina', 'staat', 'bevan', 'lobster', 'keania'], b: ['planks.rope.paint.4', 'barn.rope.paint.4', 'tin.none.paint.5', 'planks.none.paint.5'], wf: ['nobills', 'stardos'], wb: ['barn.rope.stencil.4', 'planks.none.paint.5'], ink: ['paint'], bare: 0.2 },
+        { re: /BERMUDA/, f: ['stardos'], b: ['tin.none.stencil.5'], ink: ['paint'] },
+        { re: /OUTER SPACE|MOON|MARS|SATURN|SINGULARITY|SPACESHIP/, f: ['micro', 'zen', 'syncop', 'goldman', 'audio'], b: ['panel.alu.vinyl.1', 'steel.bolts.raised.1', 'plastic.alu.vinyl.2'], ink: ['raised'] },
+        { re: /HIGHWAY|OLD ROAD|RIVER ROAD/, keep: ['hwy', 'abril', 'bungee', 'fasc', 'playfair', 'pacifico', 'dela', 'staat', 'righteous'], f: ['rye', 'chango', 'swanky', 'londrina', 'bevan', 'racing', 'oleo'], b: ['planks.none.paint.4', 'tin.none.paint.4', 'enamel.bulbs.raised.3', 'rust.iron.paint.3'], wf: ['barlow', 'oleo', 'capra', 'titan', 'marker'], wb: ['tin.none.paint.3', 'planks.none.paint.3'], ink: ['raised', 'paint'] },
+        { re: /DISASTER CITY|BAYSIDE|SUPERHERO/, keep: ['frak', 'pacifico', 'fasc', 'limelight', 'tilt', 'dela', 'yellow', 'dafoe', 'abril', 'cinzel', 'playfair', 'monoton', 'staat', 'grad', 'rye', 'anton', 'righteous', 'deco', 'dot', 'bebas', 'fell', 'marc', 'bungee'], f: ['bowlby', 'russo', 'racing', 'luckiest', 'bevan', 'londrina', 'ultra', 'holt', 'chango', 'sonsie', 'capra', 'yeseva', 'gravitas', 'alfa'],
+          b: null, wf: ['barlow', 'fira', 'saira', 'teko', 'bebas', 'goldman', 'way'], wb: ['enamel.bolts.paint.2', 'plastic.alu.vinyl.2', 'steel.bolts.paint.2', 'lightbox.alu.vinyl.2'], df: ['bigsten', 'nobills', 'anton'], ink: ['raised', 'paint'], bare: 0.15 }
+    ];
+    var _SM_DEF = { re: /./, keep: null, f: ['bevan', 'londrina', 'yeseva', 'kelly', 'capra', 'amarante'], b: null, wf: ['barlow', 'fira', 'saira'], wb: ['enamel.bolts.paint.2', 'steel.bolts.paint.2'], df: ['bigsten', 'nobills'], db: _SM_WARN, ink: ['raised', 'paint'], bare: 0.2 };
+    var _SM_PLAIN = { '': 1, way: 1, sans: 1, serif: 1, archivo: 1, stencil: 1, alfa: 1, fell: 1, rye: 1, cinzel: 1, marc: 1, monoton: 1, anton: 1, bungee: 1, righteous: 1, staat: 1 };   // the faces a tool writes for want of a better one: a room may change them
+    var _SM_RE_WARN = /\b(KEEP|DO NOT|WARNING|RESTRICTED|DANGER|CAUTION|PROHIBITED|STOP|GO BACK|RADIATION|UNAUTHORI[SZ]ED|AUTHORI[SZ]ED|TRESPASS\w*|NO (?!PAIN|SIGNAL|TRAINS|SPAM)\w+|PRIVATE|HAZARD\w*|FIRE EXIT|MUST BE|PLEASE DO)\b/i;
+    var _SM_RE_WAY = /^(EXIT|IN|OUT|WAY (IN|OUT)|THIS WAY.*|LIFT.*|STAIRS?|FLOOR.*|LEVEL.*|GATE.*|SEC .*|BAY .*|STAGE .*|CELL.*|PARKING|PAY HERE|SECURITY|OFFICE|STAFF.*|PRESS|TICKETS|TELLER|CASHIER|OPEN|KEYS|MAIL|SCAN|MENU|DISPATCH|DELIVERIES|LOADING.*|EMPLOYEES.*|RECEPTION|FRONT DESK|LOCKERS?.*|SHOWERS|STORES?|BARRACKS.*|\d.*|.)$/i;
+    function _smHash(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } h ^= h >>> 15; h = Math.imul(h, 2246822507) >>> 0; h ^= h >>> 13; return h >>> 0; }
+    function _smLum(c) { var m = /^#([0-9a-f]{6})$/i.exec(c || ''); if (!m) return 0.5; var v = parseInt(m[1], 16), f = function (x) { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }; return 0.2126 * f((v >> 16) & 255) + 0.7152 * f((v >> 8) & 255) + 0.0722 * f(v & 255); }
+    function _smContrast(a, b) { var x = _smLum(a), y = _smLum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
+    function _smLookOf(q) { if (q[8] && q[8].indexOf('.') > 0) return q[8]; return (q[7] && q[7].indexOf('.') > 0) ? q[7] : ''; }
+    /* THE MAKER: the key as written -> the key that is drawn. `place` = the room's label, `glow` = the part's own light, `over` = the part is a cut-out */
+    var _smDone = {};
+    function _hqSignResolve(key, place, glow, over) {
+        if (typeof window !== 'undefined' && window.EW_NO_SIGN_MAKERS) return key;
+        if (String(key).indexOf('txt:') !== 0) return key;
+        var ck = key + '\n' + place + '\n' + (glow > 0.45 ? 1 : 0) + (over ? 1 : 0); if (_smDone[ck]) return _smDone[ck];
+        var q = String(key).slice(4).split('|'); while (q.length < 9) q.push('');
+        var out = key, P = String(place || '').toUpperCase();
+        if (!q[0].trim() || q[4] === 'v' || q[7] || _smLookOf(q) || /\bINTERNET\b|ARCHIVES · 20/.test(P)) return (_smDone[ck] = key);   // a sign with its own look, a banner, a highway panel, a neon; the Internet draws its own
+        var Z = null; for (var zi = 0; zi < _SM_ZONES.length; zi++) if (_SM_ZONES[zi].re.test(P)) { Z = _SM_ZONES[zi]; break; } Z = Z || _SM_DEF;
+        var w = q[0].trim(), fam = w.replace(/\d+/g, '#').replace(/(^|\s)[A-Z](?=\s|$)/g, '$1#').replace(/^#$/, '#' + q[5] + q[1]), hs = _smHash(P.slice(0, 40) + '|' + fam), pick = function (L, salt) { return L[_smHash(hs + ':' + salt) % L.length]; };
+        var kind = _SM_RE_WARN.test(w) ? 'd' : _SM_RE_WAY.test(w) ? 'w' : 'p', f = q[5], F = (kind === 'd' && Z.df) || (kind !== 'p' && Z.wf) || Z.f;
+        var keep = f && HQ_SIGN_FONTS[f] && (Z.keep ? Z.keep.indexOf(f) >= 0 : !_SM_PLAIN[f]);
+        if (q[6] && /^(seal|shield|pd|fd)$/.test(q[6])) { keep = true; if (f === 'way') f = 'saira'; }   // the city's own offices keep their sober capitals
+        if (!keep) f = pick(F, 'f');
+        var look = '';
+        if (!q[2]) {   // letters with no board: standing off the wall, gold leaf, or painted straight on it
+            look = (glow > 0.45) ? 'none.none.raised.1' : 'none.none.' + ({ raised: 'raised.2', leaf: 'gilt.1', paint: 'paint.3' })[pick(Z.ink || ['raised'], 'i')];
+        } else {
+            var B = (kind === 'd' && (Z.db || _SM_WARN)) || (kind === 'w' && Z.wb) || (glow > 0.45 && !Z.b && ['lightbox.alu.vinyl.2', 'lightbox.bulbs.paint.1', 'enamel.bulbs.raised.2']) || Z.b || _SM_BY_FONT[f] || _SM_ANY;
+            look = (q[6] === 'pd' || q[6] === 'fd') ? 'enamel.bead.raised.1' : pick(B, 'b');
+            var bd = _SM_BOARDS[look.split('.')[0]], bare = bd.paint === false || (Z.bare || 0) * 100 > _smHash(hs + ':r') % 100;
+            if (bare) { q[2] = '-'; q[1] = bd.ink; }   // the board in its own colours
+        }
+        if (/^\S{1,2}$/.test(w) && q[2]) look = look.replace('.bulbs.', '.bolts.');
+        q[5] = f; q[7] = ''; q[8] = look; out = 'txt:' + q.join('|');
+        return (_smDone[ck] = out);
+    }
+    /* the worn places: three masks, drawn once (few chips, scuffed, half gone), laid at a random place on each sign */
+    var _smMasks = null;
+    function _smMask(k) {
+        if (!_smMasks) {
+            var r = _mulberry32(0x516E), N = 256;
+            _smMasks = [[30, 5, 0.6], [80, 7, 0.75], [170, 9, 0.9]].map(function (M) {
+                var c = document.createElement('canvas'); c.width = c.height = N; var g = c.getContext('2d'); g.fillStyle = '#000';
+                for (var i = 0; i < M[0]; i++) { var x = r() * N, y = r() * N, z = M[1] * (0.15 + r() * r()), st = 1 + r() * 3.2; g.globalAlpha = M[2] * (0.5 + r() * 0.5); for (var ox = -N; ox <= N; ox += N) { if (x + ox < -40 || x + ox > N + 40) continue; g.beginPath(); for (var k2 = 0; k2 < 8; k2++) { var a = k2 / 8 * Math.PI * 2, q = z * (0.5 + r() * 0.8); g[k2 ? 'lineTo' : 'moveTo'](x + ox + Math.cos(a) * q * st, y + Math.sin(a) * q); } g.closePath(); g.fill(); } }
+                return c;
+            });
+        }
+        return _smMasks[k];
+    }
+    /* the drawing. H is the board's height in pixels, everything is a share of it. `T` = { board, frame }: the sheets, or null while they are on the wire */
+    function _smPaint(g, W, H, q, F, T) {
+        var A = _smLookOf(q).split('.'), B = _SM_BOARDS[A[0]] || _SM_BOARDS.enamel, FR = _SM_FRAMES[A[1]] || _SM_FRAMES.none, let_ = A[2] || 'paint', wear = Math.max(0, Math.min(5, parseInt(A[3], 10) || 0));
+        var bare = !q[2] || q[2] === '-', noBoard = !q[2] || A[0] === 'none', base = (bare || B.paint === false) ? (/^#/.test(q[2]) ? q[2] : B.raw) : q[2], ink = q[1] || B.ink, PI2 = Math.PI * 2, i, x, y, a;
+        if (B.paint === false && bare === false) base = q[2];
+        if (!noBoard && _smContrast(ink, base) < 2.4) ink = _smLum(base) > 0.22 ? '#221a12' : '#f4ecd8';
+        if (let_ === 'burnt' && _smLum(base) < 0.16) let_ = 'paint'; if (let_ === 'gilt' && !noBoard && _smContrast('#dcb04e', base) < 3) let_ = 'raised';   // (a burn does not read on a dark board, gold not on a light one)
+        var rnd = _mulberry32(_smHash(q[0] + '|' + q[8] + q[7])), FB = '"Arial Black", "Helvetica Neue", Arial, sans-serif', seed = _smHash(q[0]);
+        var layer = function () { var c = document.createElement('canvas'); c.width = W; c.height = H; return c.getContext('2d'); };
+        var tile = function (c, im, n, al, op) { if (!im) return; c.save(); if (op) c.globalCompositeOperation = op; c.globalAlpha = al; var ox = -((seed % 97) / 97) * n, oy = -((seed % 53) / 53) * n; for (var tx = ox; tx < W; tx += n) for (var ty = oy; ty < H; ty += n) c.drawImage(im, tx, ty, n, n); c.restore(); };
+        var S = T && T.board, S2 = T && T.frame, n = Math.max(56, H * (B.sc || 1.4));
+        var grain = function (c, s, amt, op, z) { if (s) { tile(c, s.dk, z || n, amt, op); tile(c, s.lt, z || n, amt * 0.8, op); } };
+        var erode = function (c, k, z) { if (k > 0) tile(c, _smMask(Math.min(2, (k - 1) >> 1)), z || H * 1.7, Math.min(1, 0.45 + k * 0.13), 'destination-out'); };
+        g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W, H); if ('letterSpacing' in g) g.letterSpacing = '0px';
+        var R = noBoard ? 0 : H * FR.fr, L;
+        if (!noBoard) {
+            /* the board itself, then its paint, worn off it */
+            var painted = !bare && B.paint !== false && !B.dye;
+            g.fillStyle = painted ? B.raw : base; g.fillRect(0, 0, W, H); grain(g, S, B.g || (B.soft ? 0.28 : 0.85));
+            if (painted) {
+                L = layer(); L.fillStyle = base; L.fillRect(0, 0, W, H); var pz = H * 2.6; a = L.createLinearGradient(0, 0, 0, H); a.addColorStop(0, 'rgba(255,255,255,0.12)'); a.addColorStop(0.5, 'rgba(255,255,255,0)'); a.addColorStop(1, 'rgba(0,0,0,0.16)'); L.fillStyle = a; L.fillRect(0, 0, W, H);
+                erode(L, wear, pz); if (S && wear > 1) tile(L, S.dk, n, 0.12 + wear * 0.09, 'destination-out');   // the paint goes first where the grain is deep
+                g.globalAlpha = 0.35; g.fillStyle = '#000'; g.drawImage(L.canvas, H * 0.008, H * 0.012); g.globalAlpha = 1; g.drawImage(L.canvas, 0, 0); grain(g, S, 0.3);
+            }
+            var nb = B.n === 3 ? (W / H > 7 ? 2 : 3) : 1;   // the joints between the boards, their nails
+            for (i = 1; i < nb; i++) { y = H * i / nb + (rnd() - 0.5) * H * 0.03; g.fillStyle = 'rgba(0,0,0,0.62)'; g.fillRect(0, y - 1, W, Math.max(1.5, H * 0.016)); g.fillStyle = 'rgba(255,240,210,0.2)'; g.fillRect(0, y + H * 0.016, W, 1.4); }
+            if (nb > 1) for (i = 0; i < nb; i++) { a = 0.9 + rnd() * 0.2; g.fillStyle = a > 1 ? 'rgba(255,240,215,' + (a - 1) * 1.1 + ')' : 'rgba(0,0,0,' + (1 - a) * 1.8 + ')'; g.fillRect(0, H * i / nb, W, H / nb); [R + H * 0.1, W - R - H * 0.1].forEach(function (nx) { g.fillStyle = 'rgba(0,0,0,0.55)'; g.beginPath(); g.arc(nx + 1, H * (i + 0.5) / nb + 1, H * 0.018, 0, PI2); g.fill(); g.fillStyle = '#6a625a'; g.beginPath(); g.arc(nx, H * (i + 0.5) / nb, H * 0.014, 0, PI2); g.fill(); }); }
+            if (B.gloss) { a = g.createLinearGradient(0, 0, W * 0.6, H * 1.4); var gl = B.gloss === 2 ? 0.34 : 0.2; a.addColorStop(0, 'rgba(255,255,255,' + gl + ')'); a.addColorStop(0.28, 'rgba(255,255,255,0.02)'); a.addColorStop(0.5, 'rgba(255,255,255,' + gl * 0.6 + ')'); a.addColorStop(0.62, 'rgba(0,0,0,0.05)'); a.addColorStop(1, 'rgba(0,0,0,0.24)'); g.fillStyle = a; g.fillRect(0, 0, W, H); }
+            if (B.lit) { var tubes = Math.max(1, Math.round(W / H / 2.2)); for (i = 0; i < 2; i++) { y = H * (0.31 + i * 0.38); a = g.createLinearGradient(0, y - H * 0.2, 0, y + H * 0.2); a.addColorStop(0, 'rgba(255,255,255,0)'); a.addColorStop(0.5, 'rgba(255,255,255,0.32)'); a.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = a; g.fillRect(0, y - H * 0.2, W, H * 0.4); } for (i = 0; i <= tubes; i++) { x = W * i / tubes; a = g.createLinearGradient(x - H * 0.35, 0, x + H * 0.35, 0); a.addColorStop(0, 'rgba(0,0,0,0)'); a.addColorStop(0.5, 'rgba(0,0,0,0.26)'); a.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = a; g.fillRect(x - H * 0.35, 0, H * 0.7, H); } }
+            if (A[0] === 'cloth') for (i = 0; i < W / H * 3; i++) { x = rnd() * W; var fw = H * (0.1 + rnd() * 0.16); a = g.createLinearGradient(x - fw, 0, x + fw, 0); a.addColorStop(0, 'rgba(0,0,0,0)'); a.addColorStop(0.42, 'rgba(0,0,0,0.2)'); a.addColorStop(0.6, 'rgba(255,255,255,0.13)'); a.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = a; g.fillRect(x - fw, 0, fw * 2, H); }
+        }
+        /* the words: fitted in what the frame leaves, on two lines where that reads larger, never past it (measured on the glyphs) */
+        var str = F && F.tc ? _hqSignTitleCase(q[0]) : q[0], ls = (F && F.ls && ('letterSpacing' in g)) ? F.ls : 0, setF = function (c, p) { c.font = (F ? F.w + ' ' + p + 'px ' + F.f + ', ' : '900 ' + p + 'px ') + FB; if ('letterSpacing' in c) c.letterSpacing = (p * ls) + 'px'; };
+        var mk = _HQ_MARK_FONTS[q[6]] ? q[6] : '', pad = noBoard ? H * 0.06 : R + H * (FR.bolt ? 0.2 : 0.11), padY = noBoard ? H * 0.06 : R + H * 0.09, mr = mk ? (H - 2 * padY) * 0.46 : 0, room = W - 2 * pad - (mk ? mr * 2.4 : 0) - (noBoard ? H * 0.06 : 0), rh = H - 2 * padY - (noBoard ? H * 0.06 : 0);
+        var M = layer(), meas = function (s) { setF(M, 100); M.textAlign = 'left'; M.textBaseline = 'alphabetic'; var m = M.measureText(s), l0 = m.actualBoundingBoxLeft || 0, r0 = m.actualBoundingBoxRight || m.width; return { w: Math.max(m.width - 100 * ls, l0 + r0, 1) / 100, up: (m.actualBoundingBoxAscent || 72) / 100, dn: (m.actualBoundingBoxDescent || 0) / 100, l: l0 / 100 }; };
+        var parts = str.split(' · ').map(function (s) { var sm = s.charAt(0) === '~'; return { s: sm ? s.slice(1) : s, k: sm ? 0.5 : 1 }; }), best = null, tryL = function (LL) { var ks = 0, g0 = LL.length > 1 ? rh * 0.1 : 0, hh = rh - g0 * (LL.length - 1), min = 1e9; LL.forEach(function (l) { ks += l.k; }); var Rw = LL.map(function (l) { var m = meas(l.s), bh = hh * l.k / ks, p = Math.min(room / m.w, bh / (m.up + m.dn)); min = Math.min(min, p / l.k); return { s: l.s, m: m, bh: bh, k: l.k }; }); Rw.forEach(function (r) { r.px = min * r.k; }); if (!best || min > best.min * (LL.length > best.L.length ? 1.25 : 1.1)) best = { L: Rw, min: min, gap: g0 }; };
+        tryL([{ s: parts.map(function (p) { return p.s; }).join('  ·  '), k: 1 }]); if (parts.length > 1) { best = null; tryL(parts); if (!/~/.test(str)) tryL([{ s: parts.map(function (p) { return p.s; }).join('  ·  '), k: 1 }]); } else { var wd = str.split(' '), cut = 0, cd = 1e9; for (i = 1; i < wd.length; i++) { var d0 = Math.abs(wd.slice(0, i).join(' ').length - str.length / 2); if (d0 < cd) { cd = d0; cut = i; } } if (cut) tryL([{ s: wd.slice(0, cut).join(' '), k: 1 }, { s: wd.slice(cut).join(' '), k: 1 }]); }
+        var maxPx = noBoard ? 1e9 : rh * 1.02 / 0.7, tot = 0; best.L.forEach(function (l) { l.px = Math.min(l.px, maxPx); tot += l.px * (l.m.up + l.m.dn); }); var gapY = best.L.length > 1 ? Math.min(best.gap * 1.6, (rh - tot) / (best.L.length - 1)) : 0, ty0 = (H - (noBoard ? H * 0.06 : 0) - tot - gapY * (best.L.length - 1)) / 2, wMax = 0; best.L.forEach(function (l) { wMax = Math.max(wMax, l.m.w * l.px); });
+        var x0 = (W - wMax - (mk ? mr * 2.4 : 0)) / 2 + (mk ? mr * 2.4 : 0), each = function (c, fn) { var yy = ty0; best.L.forEach(function (l) { setF(c, l.px); c.textAlign = 'left'; c.textBaseline = 'alphabetic'; yy += l.m.up * l.px; fn(l, x0 + (wMax - l.m.w * l.px) / 2 + l.m.l * l.px, yy, l.px); yy += l.m.dn * l.px + gapY; }); if ('letterSpacing' in c) c.letterSpacing = '0px'; };
+        var fill = function (c, dx, dy, st) { c.fillStyle = st; each(c, function (l, X, Y, p) { c.fillText(l.s, X + dx * p, Y + dy * p); }); };
+        var E = Math.max(1 / best.L[0].px, 0.02), darkB = _hqSignRgb(/^#/.test(base) ? base : '#888888', 0.34), liteB = _hqSignRgb(/^#/.test(base) ? base : '#888888', 1.55);
+        if (noBoard) {   // letters alone: their own sheet's grain on them, a lit top edge, worn
+            var side = _hqSignRgb(ink, 0.34), top = _hqSignRgb(ink, 1.45);
+            if (let_ === 'paint' || let_ === 'stencil' || let_ === 'chalk') { fill(g, 0, 0, ink); grain(g, S, 0.4, 'source-atop'); erode(g, wear - 1, H * 1.3); }
+            else { if (let_ === 'gilt') { g.lineJoin = 'round'; g.strokeStyle = '#1a1208'; each(g, function (l, X, Y, p) { g.lineWidth = p * 0.07; g.strokeText(l.s, X, Y); }); }
+                fill(g, E, E * 1.2, side); fill(g, -E * 0.5, -E * 0.5, top);
+                each(g, function (l, X, Y, p) { a = g.createLinearGradient(0, Y - p * 0.75, let_ === 'gilt' ? p : 0, Y + p * 0.1); a.addColorStop(0, _hqSignRgb(ink, 1.3)); a.addColorStop(0.5, ink); if (let_ === 'gilt') a.addColorStop(0.62, _hqSignRgb(ink, 0.6)); a.addColorStop(1, _hqSignRgb(ink, 0.74)); g.fillStyle = a; g.fillText(l.s, X, Y); });
+                grain(g, S, 0.26, 'source-atop'); }
+            if (mk) { g.fillStyle = ink; _hqSignMark(g, mk, x0 - mr * 1.4, H / 2, mr, ''); }
+            return;
+        }
+        /* a thin painted line inside the frame on some painted boards: a sign writer's border */
+        if (!bare && !FR.bulb && (seed >> 3) % 3 === 0 && /paint|gilt|vinyl/.test(let_)) { L = layer(); L.strokeStyle = ink; L.lineWidth = Math.max(1.5, H * 0.018); var bi = R + H * 0.045; L.strokeRect(bi, bi, W - 2 * bi, H - 2 * bi); erode(L, wear); g.drawImage(L.canvas, 0, 0); }
+        if (let_ === 'carved' || let_ === 'burnt') {
+            fill(g, E * 1.6, E * 1.9, liteB); fill(g, -E * 0.9, -E, darkB);
+            L = layer(); fill(L, 0, 0, let_ === 'burnt' ? '#22140a' : ink); grain(L, S, 0.4, 'source-atop'); if (let_ === 'burnt') { g.save(); g.shadowColor = 'rgba(30,14,4,0.8)'; g.shadowBlur = H * 0.03; g.drawImage(L.canvas, 0, 0); g.restore(); } else { g.globalAlpha = 0.9; g.drawImage(L.canvas, 0, 0); g.globalAlpha = 1; }
+        } else if (let_ === 'raised') {
+            for (i = 7; i > 0; i--) fill(g, E * 0.75 * i * 0.55, E * i * 0.62, i === 7 ? 'rgba(0,0,0,0.4)' : _hqSignRgb(ink, 0.36)); L = layer(); fill(L, -E * 0.4, -E * 0.5, _hqSignRgb(ink, 1.5)); fill(L, 0, 0, ink); grain(L, S, 0.24, 'source-atop'); g.drawImage(L.canvas, 0, 0);
+        } else if (let_ === 'gilt') {
+            fill(g, E * 1.6, E * 1.9, 'rgba(0,0,0,0.6)'); L = layer(); each(L, function (l, X, Y, p) { a = L.createLinearGradient(0, Y - p * 0.8, p * 0.9, Y + p * 0.1); [[0, 1.5], [0.4, 1], [0.55, 0.62], [0.75, 1.2], [1, 0.8]].forEach(function (z) { a.addColorStop(z[0], _hqSignRgb('#dcb04e', z[1])); }); L.fillStyle = a; L.fillText(l.s, X, Y); }); erode(L, Math.max(0, wear - 1)); grain(L, S, 0.2, 'source-atop'); g.drawImage(L.canvas, 0, 0);
+        } else {   // paint, stencil, vinyl, print, chalk, neon
+            L = layer(); fill(L, 0, 0, ink);
+            if (let_ === 'stencil') { L.globalCompositeOperation = 'source-over'; g.save(); g.globalAlpha = 0.2; g.shadowColor = ink; g.shadowBlur = H * 0.05; g.drawImage(L.canvas, 0, 0); g.restore(); }   // the spray round the stencil's edge
+            if (let_ === 'vinyl') { fill(g, E * 0.5, E * 0.7, 'rgba(0,0,0,0.3)'); }
+            if (let_ === 'neon') { g.save(); g.shadowColor = ink; g.shadowBlur = H * 0.12; g.drawImage(L.canvas, 0, 0); g.drawImage(L.canvas, 0, 0); g.restore(); }
+            if (let_ !== 'print' && let_ !== 'neon') { erode(L, wear - 2, H * 1.9); if (S && let_ !== 'vinyl') tile(L, S.dk, n, 0.12 + wear * 0.05, 'destination-out'); }
+            g.drawImage(L.canvas, 0, 0);
+        }
+        if (mk) { g.fillStyle = let_ === 'gilt' ? '#dcb04e' : ink; _hqSignMark(g, mk, x0 - mr * 1.4, H / 2, mr, base); }
+        if (A[0] === 'screen') { g.fillStyle = 'rgba(0,0,0,0.28)'; for (y = 0; y < H; y += 4) g.fillRect(0, y, W, 1.7); a = g.createRadialGradient(W / 2, H / 2, H * 0.3, W / 2, H / 2, W * 0.7); a.addColorStop(0, 'rgba(120,255,200,0.1)'); a.addColorStop(1, 'rgba(0,0,0,0.55)'); g.fillStyle = a; g.fillRect(0, 0, W, H); }
+        /* rain, rust and dirt: streaks from the top edge and from the bolts, the foot darker */
+        if (wear > 0) {
+            var rusty = /enamel|tin|rust|steel|rivet|panel/.test(A[0]), sc = rusty ? '110,58,24' : '34,26,16';
+            for (i = 0; i < Math.round(W / H * wear * 0.9); i++) { x = R + rnd() * (W - 2 * R); var sl = H * (0.15 + rnd() * 0.5), sw = H * (0.01 + rnd() * 0.04); y = R + (rnd() < 0.6 ? 0 : rnd() * H * 0.4); a = g.createLinearGradient(0, y, 0, y + sl); a.addColorStop(0, 'rgba(' + sc + ',' + (0.12 + wear * 0.055) + ')'); a.addColorStop(1, 'rgba(' + sc + ',0)'); g.fillStyle = a; g.fillRect(x, y, sw, sl); }
+            a = g.createLinearGradient(0, 0, 0, H); a.addColorStop(0, 'rgba(20,14,8,' + wear * 0.045 + ')'); a.addColorStop(0.2, 'rgba(20,14,8,0)'); a.addColorStop(0.72, 'rgba(20,14,8,0)'); a.addColorStop(1, 'rgba(20,14,8,' + wear * 0.075 + ')'); g.fillStyle = a; g.fillRect(0, 0, W, H);
+        }
+        var stud = function (X, Y, r, col) { g.fillStyle = 'rgba(0,0,0,0.5)'; g.beginPath(); g.arc(X + r * 0.25, Y + r * 0.35, r * 1.12, 0, PI2); g.fill(); a = g.createRadialGradient(X - r * 0.35, Y - r * 0.4, 0, X, Y, r); a.addColorStop(0, _hqSignRgb(col, 1.75)); a.addColorStop(0.5, col); a.addColorStop(1, _hqSignRgb(col, 0.42)); g.fillStyle = a; g.beginPath(); g.arc(X, Y, r, 0, PI2); g.fill(); };
+        if (FR.bolt) { x = H * 0.1; [[x, x], [W - x, x], [x, H - x], [W - x, H - x]].forEach(function (p) { stud(p[0], p[1], H * 0.036, '#8a8a88'); }); g.strokeStyle = 'rgba(255,255,255,0.28)'; g.lineWidth = 2; g.beginPath(); g.moveTo(1, H - 1); g.lineTo(1, 1); g.lineTo(W - 1, 1); g.stroke(); g.strokeStyle = 'rgba(0,0,0,0.5)'; g.beginPath(); g.moveTo(W - 1, 1); g.lineTo(W - 1, H - 1); g.lineTo(1, H - 1); g.stroke(); }
+        if (R > 0) {   // the frame: mitred, each side lit by where it faces
+            g.fillStyle = 'rgba(0,0,0,0.42)'; g.fillRect(R, R, W - 2 * R, H * 0.045); g.fillRect(R, R, H * 0.035, H - 2 * R);   // its shade on the board
+            [[[0, 0], [W, 0], [W - R, R], [R, R], 1.3], [[0, H], [R, H - R], [W - R, H - R], [W, H], 0.66], [[0, 0], [R, R], [R, H - R], [0, H], 1.08], [[W, 0], [W, H], [W - R, H - R], [W - R, R], 0.84]].forEach(function (s, k) {
+                g.save(); g.beginPath(); g.moveTo(s[0][0], s[0][1]); for (var j = 1; j < 4; j++) g.lineTo(s[j][0], s[j][1]); g.closePath(); g.clip(); g.fillStyle = _hqSignRgb(FR.col, s[4]); g.fillRect(0, 0, W, H); grain(g, S2, 0.7, null, H * 0.9);
+                if (FR.groove || FR.bead) { var hz = k < 2, e0 = k === 0 || k === 2; g.fillStyle = 'rgba(0,0,0,0.45)'; if (hz) g.fillRect(0, (e0 ? R * 0.62 : H - R * 0.7), W, Math.max(1, R * 0.1)); else g.fillRect((e0 ? R * 0.62 : W - R * 0.7), 0, Math.max(1, R * 0.1), H); g.fillStyle = 'rgba(255,250,220,0.45)'; if (hz) g.fillRect(0, (e0 ? R * 0.2 : H - R * 0.3), W, Math.max(1, R * 0.12)); else g.fillRect((e0 ? R * 0.2 : W - R * 0.3), 0, Math.max(1, R * 0.12), H); }
+                g.restore();
+            });
+            g.strokeStyle = 'rgba(0,0,0,0.6)'; g.lineWidth = Math.max(1, H * 0.01); g.strokeRect(R, R, W - 2 * R, H - 2 * R);
+            var run = function (step, fn) { var nx = Math.max(2, Math.round((W - R) / step)), ny = Math.max(1, Math.round((H - R) / step)); for (i = 0; i <= nx; i++) { x = R / 2 + (W - R) * i / nx; fn(x, R / 2, 0); fn(x, H - R / 2, 0); } for (i = 1; i < ny; i++) { y = R / 2 + (H - R) * i / ny; fn(R / 2, y, 1); fn(W - R / 2, y, 1); } };
+            if (FR.nail) run(H * 0.42, function (X, Y) { stud(X, Y, R * 0.3, '#5a5652'); });
+            if (FR.bead) run(R * 1.05, function (X, Y) { stud(X, Y, R * 0.34, FR.col); });
+            if (FR.rope) run(R * 0.6, function (X, Y, v) { g.save(); g.translate(X, Y); g.rotate(v ? 1.0 : 0.55); g.fillStyle = 'rgba(50,34,14,0.7)'; g.fillRect(-R * 0.09, -R * 0.75, R * 0.18, R * 1.5); g.fillStyle = 'rgba(255,240,200,0.35)'; g.fillRect(R * 0.1, -R * 0.6, R * 0.13, R * 1.2); g.restore(); });
+            if (FR.bulb) run(R * 1.25, function (X, Y) { var dead = rnd() < 0.05 + wear * 0.02; if (!dead) { a = g.createRadialGradient(X, Y, 0, X, Y, R * 0.95); a.addColorStop(0, 'rgba(255,214,120,0.8)'); a.addColorStop(1, 'rgba(255,170,60,0)'); g.fillStyle = a; g.fillRect(X - R, Y - R, 2 * R, 2 * R); } stud(X, Y, R * 0.34, dead ? '#5a5040' : '#ffe9b0'); });
+            if (FR.snow) { g.fillStyle = '#f2f6fa'; g.beginPath(); g.moveTo(0, 0); g.lineTo(W, 0); for (x = W; x > 0; x -= H * 0.12) g.quadraticCurveTo(x - H * 0.03, R * (0.7 + rnd() * 1.1), x - H * 0.12, R * (0.35 + rnd() * 0.5)); g.closePath(); g.fill(); }
+        }
+    }
+    /* THE BUILDERS' SIGNS: what the rooms' own builders write with _hzTextTex (a shop front, a trail signpost, a brass plate, the old site boards), made by the same makers.
+       [the key, its typefaces (none = the room's), its looks, a place that stands in for the room's label]. A label of the interface, a card, a screen has no row and is drawn as before. */
+    var _SM_SHOPF = ['bowlby', 'racing', 'luckiest', 'bevan', 'londrina', 'ultra', 'holt', 'chango', 'sonsie', 'capra', 'yeseva', 'gravitas', 'alfa', 'lobster', 'righteous', 'titan', 'limelight', 'playfair', 'shrik', 'federo'], _SM_FINE = ['marc', 'cinzel', 'forum', 'federo', 'playfair', 'amarante'];
+    var _SM_BUILD = [
+        [/^hq_trail_/, null, ['planks.none.carved.3', 'barn.none.paint.4', 'log.none.burnt.3', 'planks.none.paint.4', 'clad.none.burnt.3']],
+        [/^hq_road_/, 'hwy'], [/^hq_shop_/, _SM_SHOPF, ['enamel.alu.raised.1', 'lightbox.alu.vinyl.1', 'planks.wood.gilt.2', 'planks.pale.paint.2', 'enamel.bulbs.raised.1', 'plastic.alu.vinyl.1', 'tin.wood.paint.2']], [/^hq_store_/, _SM_SHOPF, []],
+        [/^hq_neon_/, ['tilt', 'monoton', 'yellow', 'dafoe', 'righteous', 'pacifico'], 'n'], [/^city_entrance_/, _SM_FINE, ['bronze.none.raised.1', 'enamel.bead.gilt.1']],
+        [/^hq_station_/, ['fira', 'federo', 'saira', 'bebas', 'barlow'], ['enamel.iron.paint.2', 'enamel.alu.raised.1', 'enamel.bead.paint.2']], [/^hq_office_plate_/, _SM_FINE, ['bronze.bead.raised.1', 'planks.gilt.gilt.1', 'brass.none.carved.1', 'slate.gilt.gilt.1']],
+        [/^hq_banner_/, ['anton', 'londrina', 'luckiest', 'marker'], ['cloth.none.paint.2']], [/^hq_race_/, ['racing', 'faster', 'anton'], ['cloth.none.paint.2']], [/^hq_ramp_sign/, ['goldman'], ['lightbox.alu.vinyl.2']], [/^hq_furnace_sign/, ['bigsten'], []], [/^hq_rad_sign/, ['stardos'], []],
+        [/^hq_fortune_sign/, ['mystery'], ['planks.gilt.paint.2']], [/^hq_striker/, ['slackey'], []], [/^hq_admit_one/, ['chicle'], ['planks.bulbs.raised.2']], [/^hq_chute/, ['bigsten'], []], [/^hq_slot_house/, ['limelight'], ['enamel.bulbs.raised.1']],
+        [/^(hqstar_plate|hqclk_)/, _SM_FINE, ['brass.none.carved.1']], [/^hq_motto_plaque/, ['cinzel'], ['bronze.bead.raised.1']], [/^hq_lesson_plaque/, ['elite'], ['slate.iron.carved.2']], [/^fd_name/, ['pirata'], ['planks.rope.gilt.3']], [/^(hq_lane_|hq_pillar_)/, ['bigsten'], []],
+        [/^a51_/, null, null, 'AREA 51'], [/^(dumb_|cern_)/, null, null, 'THE D.U.M.B.'], [/^hh_/, null, null, 'THE HAUNTED HOUSE'], [/^lodge_/, ['cinzel', 'fell', 'metam'], ['bronze.bead.raised.2', 'planks.gilt.gilt.2']], [/^(sing_|saturn_)/, null, null, 'OUTER SPACE'],
+        [/^strip_/, ['monoton'], ['enamel.bulbs.raised.1']], [/^dt_/, ['bigsten'], ['enamel.bolts.stencil.3']], [/^bt_/, null, null, 'THE BERMUDA TRIANGLE']
+    ];
+    function _smBuilderSign(key, lines, o) {
+        if (typeof window !== 'undefined' && window.EW_NO_SIGN_MAKERS) return null;
+        var R = null; for (var i = 0; i < _SM_BUILD.length; i++) if (_SM_BUILD[i][0].test(key)) { R = _SM_BUILD[i]; break; } if (!R && !o.sign) return null; R = R || [null, null, null];
+        var hex = function (c) { var m = /^rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(c || ''); return m ? '#' + [m[1], m[2], m[3]].map(function (v) { return ('0' + (+v).toString(16)).slice(-2); }).join('') : (c || ''); };
+        var s0 = (o.sizes && o.sizes[0]) || 0, words = lines.map(function (l, j) { return ((j && s0 && o.sizes[j] && o.sizes[j] < s0 * 0.72) || (/^(hq_motto|hq_office)/.test(key) && j !== (/^hq_motto/.test(key) ? 1 : 0)) ? '~' : '') + String(l).replace(/\|/g, '/').replace(/ · /g, '\u00a0· '); }).join(' · ');
+        var asp = Math.round((o.w || 512) / (o.h || 256) * 100) / 100, fg = hex(o.color || '#efe6cf'), bg = hex(o.bg), H0 = (typeof _hq !== 'undefined' && _hq) || null, place = R[3] || (H0 && H0.room && H0.room.label) || '';
+        if (R[1] === 'hwy') return _hqArchSignTex('txt:' + words.replace(/[~▲]/g, '').replace(/^\s+/, '') + '|' + fg + '|' + bg + '|' + asp + '||hwy||h');
+        var h = _smHash(key), f = R[1] ? R[1][h % R[1].length] : '';
+        if (R[2] === 'n') return _hqArchSignTex('txt:' + words + '|' + fg + '||' + asp + '||' + f + '||n');
+        if (!R[2] && !R[1]) return _hqArchSignTex(_hqSignResolve('txt:' + words + '|' + fg + '|' + bg + '|' + asp, place, 0, !bg));
+        if (!f) f = (_hqSignResolve('txt:' + words + '|' + fg + '|' + (bg || '#444444') + '|' + asp, place, 0, false).slice(4).split('|')[5]) || 'woodcut';
+        return _hqArchSignTex('txt:' + [words, fg, bg, asp, '', f, '', '', bg && R[2] && R[2].length ? R[2][(h >>> 8) % R[2].length] : (/^(hq_furnace|hq_rad|hq_chute|hq_lane|hq_pillar)/.test(key) ? 'none.none.stencil.3' : 'none.none.raised.1')].join('|'));
+    }
+    /* one queue for every sign's drawing: 5 ms at a time, so a district of signs never stops the game; a sign is drawn when its typeface and its sheets are in */
+    var _smQ = [], _smT = 0;
+    function _smRun() { _smT = 0; var t0 = performance.now(); while (_smQ.length && performance.now() - t0 < 5) { var f = _smQ.shift(); try { f(); } catch (e) { console.warn('[HQ] a sign could not be drawn', e); } } if (_smQ.length) _smT = setTimeout(_smRun, 12); }
+    function _smPush(f) { _smQ.push(f); if (!_smT) _smT = setTimeout(_smRun, 0); }
+    function _smTex(key, q, asp) {
+        var A = _smLookOf(q).split('.'), B = _SM_BOARDS[A[0]] || _SM_BOARDS.enamel, FR = _SM_FRAMES[A[1]] || _SM_FRAMES.none, two = q[0].length > 13 && asp < 4.5, H = two ? 192 : 128, W = Math.round(H * asp); if (W > 1280) { H = Math.max(96, Math.round(H * 1280 / W)); W = Math.min(2048, Math.round(H * asp)); }
+        if (W < 64) { W = 64; H = Math.min(512, Math.round(64 / asp)); }
+        var c = document.createElement('canvas'); c.width = W; c.height = H; var g = c.getContext('2d'), t = new THREE.CanvasTexture(c); t.anisotropy = 8; var F = HQ_SIGN_FONTS[q[5]] || HQ_SIGN_FONTS.barlow, T = { board: null, frame: null };
+        if (q[2] && A[0] !== 'none') { g.fillStyle = /^#/.test(q[2]) ? q[2] : B.raw; g.fillRect(0, 0, W, H); }   // until its drawing's turn: the plain board
+        var draw = function () { _smPush(function () { _smPaint(g, W, H, q, F, T); t.needsUpdate = true; }); };
+        var sheet = function (id) { return new Promise(function (ok) { if (!id) { ok(null); return; } _hqSignGrain(id, function (s) { ok(s && s.dk ? s : null); }); }); }, spec = F.w + ' 96px ' + F.f;
+        var font = function () { try { return document.fonts.load(spec, q[0]).then(function (ff) { return !!(ff && ff.length); }, function () { return false; }); } catch (e) { return Promise.resolve(false); } };
+        Promise.all([sheet(B.s), sheet(FR.s), Promise.race([font(), new Promise(function (ok) { setTimeout(function () { ok(false); }, 4000); })])]).then(function (r) {
+            T.board = r[0]; T.frame = r[1]; draw(); if (r[2]) return;
+            var ask = function (left) { font().then(function (ok) { if (ok) draw(); else if (left > 0) setTimeout(function () { ask(left - 1); }, 2000); }); }; ask(12);   // a late typeface: drawn once more when it lands
+        });
+        return t;
+    }
+    /* THE RELIEF: the sign's own quads folded into a shape. A framed board: the rim stands `d` off, its outer sides run back to the wall, its inner sides down to the board. A plain board: a slab with sides.
+       Letters alone: the face stands off the wall, three darker layers behind it. Every side wears the strip of the picture beside it. `b` = a group of _hqArchGeometry (room metres). */
+    function _hqSignRelief(b) {
+        var q = String(b.key).slice(4).split('|'), lk = _smLookOf(q), word = q[7]; if (b.ds) return; if (!lk && word !== 'raised' && word !== 'leaf') return;
+        var A = lk ? lk.split('.') : ['none', 'none', 'raised', '1'], FR = _SM_FRAMES[A[1]] || _SM_FRAMES.none, letters = !lk || !q[2] || A[0] === 'none', flat = letters && /^(paint|stencil|chalk)$/.test(A[2]), asp = parseFloat(q[3]) || 1; if (flat) return;
+        var P0 = b.pos, U0 = b.uv, I0 = b.idx, pos = [], uv = [], idx = [], col = [], nV = 0, any = false;
+        var v3 = function (i) { return [P0[i * 3], P0[i * 3 + 1], P0[i * 3 + 2]]; };
+        for (var k = 0; k + 5 < I0.length; k += 6) {
+            var i0 = I0[k], i1 = I0[k + 1], i2 = I0[k + 2], i3 = I0[k + 5], full = I0[k + 3] === i0 && I0[k + 4] === i2 && U0[i0 * 2] < 0.01 && U0[i0 * 2 + 1] < 0.01 && U0[i2 * 2] > 0.99 && U0[i2 * 2 + 1] > 0.99;
+            var a = v3(i0), bb = v3(i1), c = v3(i2), d = v3(i3), ux = [bb[0] - a[0], bb[1] - a[1], bb[2] - a[2]], uy = [d[0] - a[0], d[1] - a[1], d[2] - a[2]], w = Math.hypot(ux[0], ux[1], ux[2]), h = Math.hypot(uy[0], uy[1], uy[2]);
+            var N = [ux[1] * uy[2] - ux[2] * uy[1], ux[2] * uy[0] - ux[0] * uy[2], ux[0] * uy[1] - ux[1] * uy[0]], nl = Math.hypot(N[0], N[1], N[2]) || 1; N = [N[0] / nl, N[1] / nl, N[2] / nl];
+            var at = function (s, t, z) { return [a[0] + ux[0] * s + uy[0] * t + N[0] * z, a[1] + ux[1] * s + uy[1] * t + N[1] * z, a[2] + ux[2] * s + uy[2] * t + N[2] * z]; };
+            var Q = function (C, V, sh) { C.forEach(function (p, j) { pos.push(p[0], p[1], p[2]); uv.push(V[j][0], V[j][1]); col.push(sh, sh, sh); }); idx.push(nV, nV + 1, nV + 2, nV, nV + 2, nV + 3); nV += 4; };
+            var face = function (s0, t0, s1, t1, z, sh) { Q([at(s0, t0, z), at(s1, t0, z), at(s1, t1, z), at(s0, t1, z)], [[s0, t0], [s1, t0], [s1, t1], [s0, t1]], sh); };
+            if (!full || h < 0.12 || w < 0.12 || Math.abs(w / h / asp - 1) > 0.35) { Q([a, bb, c, d], [i0, i1, i2, i3].map(function (i) { return [U0[i * 2], U0[i * 2 + 1]]; }), 1); continue; }   // the edge of a box, a cut piece: as it was
+            any = true;
+            if (letters) { var L = Math.max(0.018, Math.min(0.14, h * 0.1)); [0, 1, 2].forEach(function (j) { face(0, 0, 1, 1, L * j / 3, 0.3 + j * 0.07); }); face(0, 0, 1, 1, L, 1); continue; }
+            var D = Math.max(0.02, Math.min(0.16, h * FR.d)), fv = FR.fr, fu = FR.fr * h / w, back = -0.02, e = 0.004;
+            if (fv > 0) {
+                face(fu, fv, 1 - fu, 1 - fv, D * 0.35, 1); face(0, 1 - fv, 1, 1, D, 1); face(0, 0, 1, fv, D, 1); face(0, fv, fu, 1 - fv, D, 1); face(1 - fu, fv, 1, 1 - fv, D, 1);
+                var z1 = D * 0.35;   // the rim's inner sides
+                Q([at(fu, 1 - fv, z1), at(1 - fu, 1 - fv, z1), at(1 - fu, 1 - fv, D), at(fu, 1 - fv, D)], [[fu, 1 - fv + e], [1 - fu, 1 - fv + e], [1 - fu, 1 - fv * 0.5], [fu, 1 - fv * 0.5]], 0.5);
+                Q([at(fu, fv, D), at(1 - fu, fv, D), at(1 - fu, fv, z1), at(fu, fv, z1)], [[fu, fv * 0.5], [1 - fu, fv * 0.5], [1 - fu, fv - e], [fu, fv - e]], 1);
+                Q([at(fu, 1 - fv, z1), at(fu, 1 - fv, D), at(fu, fv, D), at(fu, fv, z1)], [[fu - e, 1 - fv], [fu * 0.5, 1 - fv], [fu * 0.5, fv], [fu - e, fv]], 0.7);
+                Q([at(1 - fu, fv, z1), at(1 - fu, fv, D), at(1 - fu, 1 - fv, D), at(1 - fu, 1 - fv, z1)], [[1 - fu + e, fv], [1 - fu * 0.5, fv], [1 - fu * 0.5, 1 - fv], [1 - fu + e, 1 - fv]], 0.7);
+            } else face(0, 0, 1, 1, D, 1);
+            var ev = Math.max(0.02, fv), eu = ev * h / w;   // the outer sides, back to the wall
+            Q([at(0, 1, D), at(1, 1, D), at(1, 1, back), at(0, 1, back)], [[0, 1 - ev], [1, 1 - ev], [1, 1], [0, 1]], 1); Q([at(0, 0, back), at(1, 0, back), at(1, 0, D), at(0, 0, D)], [[0, 0], [1, 0], [1, ev], [0, ev]], 0.45);
+            Q([at(0, 1, back), at(0, 0, back), at(0, 0, D), at(0, 1, D)], [[0, 1], [0, 0], [eu, 0], [eu, 1]], 0.62); Q([at(1, 0, back), at(1, 1, back), at(1, 1, D), at(1, 0, D)], [[1, 0], [1, 1], [1 - eu, 1], [1 - eu, 0]], 0.62);
+        }
+        if (!any) return;
+        b.pos = pos; b.uv = uv; b.idx = idx; b.col = col; b.n = nV;
+    }
     var _hqArchSignCache = {};
     function _hqArchSignTex(key) {
         if (_hqArchSignCache[key]) return _hqArchSignCache[key];
@@ -94596,6 +94896,7 @@ const ThreeRenderer = (function () {
             }));
         }
         var q = String(key).slice(4).split('|'), words = q[0] || '', fg = q[1] || '#ffffff', bg = q[2] || '', asp = Math.max(0.2, Math.min(24, parseFloat(q[3]) || 4));
+        if (_smLookOf(q)) return (_hqArchSignCache[key] = _smTex(key, q, asp));   // THE SIGN MAKERS
         if (HQ_SIGN_LOOKS[q[7]] !== undefined) return (_hqArchSignCache[key] = _hqSignLookTex(key, q, asp));   // THE SIGN LOOKS
         /* THE BANNER (2026-11-15, THE DISTRICT LOOKS): a fifth field 'v' = a hanging street banner. The canvas stands tall (128 wide), a dark
            rod across its top, the cloth in `bg` with a swallow tail cut out of its foot (clear), the words running up it. */
@@ -94608,11 +94909,21 @@ const ThreeRenderer = (function () {
             /* THE CITY MARKS: the seal hangs above the district's name (the name keeps the cloth below it) */
             var bSeal = (bh >= 240) ? 34 : 0, bTop = bSeal ? (28 + bSeal * 2 + 6) : 24;
             if (bSeal) _hqSignMark(bg2, 'seal', bw / 2, 28 + bSeal, bSeal, bg);
-            var bpx = 78, bfont = function (v) { return '900 ' + v + 'px "Arial Black", "Helvetica Neue", Arial, sans-serif'; }; bg2.font = bfont(bpx);
+            var bF = (typeof window !== 'undefined' && window.EW_NO_SIGN_MAKERS) ? null : HQ_SIGN_FONTS[['federo', 'righteous', 'limelight', 'racing', 'yeseva', 'bevan', 'staat', 'londrina'][_smHash(words) % 8]];   // THE SIGN MAKERS: each district's banner in its own typeface, on real cloth
+            var bpx = 78, bfont = function (v) { return (bF ? bF.w + ' ' + v + 'px ' + bF.f + ', ' : '900 ' + v + 'px ') + '"Arial Black", "Helvetica Neue", Arial, sans-serif'; }; bg2.font = bfont(bpx);
             var btw = bg2.measureText(words).width || 1, room2 = bh - 30 - bTop - 10; bpx = Math.max(8, Math.floor(bpx * Math.min(1, room2 / btw)));
             bg2.font = bfont(bpx); bg2.textAlign = 'center'; bg2.textBaseline = 'middle'; bg2.fillStyle = fg;
             bg2.save(); bg2.translate(bw / 2 + bpx * 0.04, bTop + room2 / 2); bg2.rotate(-Math.PI / 2); bg2.fillText(words, 0, 0); bg2.restore();
             var bt = new THREE.CanvasTexture(bc); bt.anisotropy = 4;
+            if (bF) (function () {
+                var draw = function (S) { _smPush(function () {
+                    bg2.save(); bg2.globalCompositeOperation = 'source-atop'; bg2.fillStyle = bg || '#333333'; bg2.fillRect(8, bTop, bw - 16, room2 + 4);
+                    bpx = 90; bg2.font = bfont(bpx); btw = bg2.measureText(words).width || 1; bpx = Math.max(8, Math.floor(bpx * Math.min(1, room2 / btw))); bg2.font = bfont(bpx); bg2.textAlign = 'center'; bg2.textBaseline = 'middle';
+                    bg2.save(); bg2.translate(bw / 2 + bpx * 0.04, bTop + room2 / 2); bg2.rotate(-Math.PI / 2); bg2.fillStyle = 'rgba(0,0,0,0.35)'; bg2.fillText(words, 2, 3); bg2.fillStyle = fg; bg2.fillText(words, 0, 0); bg2.restore();
+                    if (S && S.dk) for (var ty = 9; ty < bh; ty += 170) { bg2.globalAlpha = 0.6; bg2.drawImage(S.dk, 0, ty, 170, 170); bg2.globalAlpha = 0.45; bg2.drawImage(S.lt, 0, ty, 170, 170); }
+                    bg2.restore(); bt.needsUpdate = true; }); };
+                var sp = bF.w + ' 40px ' + bF.f; Promise.all([new Promise(function (ok) { _hqSignGrain('tatter', ok); }), document.fonts.load(sp, words).catch(function () {})]).then(function (r) { draw(r[0]); if (!(r[1] && r[1].length)) setTimeout(function () { document.fonts.load(sp, words).then(function () { draw(r[0]); }, function () {}); }, 4000); });
+            })();
             return (_hqArchSignCache[key] = bt);
         }
         var H = (q[7] === 'h') ? Math.min(512, 128 * Math.max(1, words.split(' · ').length)) : (q[7] === 'n' && asp <= 16) ? 256 : 128, W = Math.max(32, Math.min(H > 128 ? 4096 : 2048, Math.round(H * asp))), c = document.createElement('canvas'); c.width = W; c.height = H;   // (a neon sign is drawn twice as fine: its halo blurs a 128 px line)
@@ -94657,6 +94968,14 @@ const ThreeRenderer = (function () {
                 var mm = g.measureText('H'), cap = mm.actualBoundingBoxAscent || px * 0.7;
                 g.fillText(str, W / 2, cy + cap / 2);
             }
+            /* THE SIGN MAKERS (2026-12-25): a guide sign is sheets of reflective film on aluminium: the joints between the sheets, the bolts that hold it, a chalky fade, rain streaks from the top edge */
+            if (typeof window !== 'undefined' && window.EW_NO_SIGN_MAKERS) return;
+            var hr = _mulberry32(_smHash(q[0])), S = _hqSignGrains.steel, i, x; g.save(); g.globalCompositeOperation = 'source-atop';
+            if (S && S.dk) for (x = 0; x < W; x += u * 1.6) for (i = 0; i < H; i += u * 1.6) { g.globalAlpha = 0.3; g.drawImage(S.dk, x, i, u * 1.6, u * 1.6); g.globalAlpha = 0.2; g.drawImage(S.lt, x, i, u * 1.6, u * 1.6); }
+            g.globalAlpha = 1; for (x = u * 1.2; x < W - u * 0.4; x += u * 1.2) { g.fillStyle = 'rgba(0,0,0,0.3)'; g.fillRect(x, 0, Math.max(1, u * 0.014), H); g.fillStyle = 'rgba(255,255,255,0.14)'; g.fillRect(x + u * 0.018, 0, Math.max(1, u * 0.014), H); [u * 0.3, H - u * 0.3].forEach(function (y) { g.fillStyle = 'rgba(0,0,0,0.45)'; g.beginPath(); g.arc(x - u * 0.1, y, u * 0.038, 0, 7); g.fill(); g.fillStyle = 'rgba(225,230,226,0.7)'; g.beginPath(); g.arc(x - u * 0.106, y - u * 0.008, u * 0.026, 0, 7); g.fill(); }); }
+            var hz = g.createLinearGradient(0, 0, 0, H); hz.addColorStop(0, 'rgba(255,255,240,0.16)'); hz.addColorStop(0.45, 'rgba(255,255,240,0.03)'); hz.addColorStop(1, 'rgba(10,16,8,0.24)'); g.fillStyle = hz; g.fillRect(0, 0, W, H);
+            for (i = 0; i < W / u * 2; i++) { x = hr() * W; var sl = u * (0.4 + hr() * 1.2), sg = g.createLinearGradient(0, 0, 0, sl); sg.addColorStop(0, 'rgba(30,26,18,0.26)'); sg.addColorStop(1, 'rgba(30,26,18,0)'); g.fillStyle = sg; g.fillRect(x, 0, u * (0.02 + hr() * 0.07), sl); }
+            g.restore();
         };
         var paint = function (fam) {
             if (q[7] === 'h') { paintHwy(fam); return; }
@@ -94697,11 +95016,11 @@ const ThreeRenderer = (function () {
            typeface" with the fallback and never redrawn. The typeface counts as there only when a loaded face of that family exists, and a
            load that finds no rule yet is asked again (every 1.5 s, twelve times). */
         if (ready && F) { var fam0 = F.f.replace(/"/g, ''), got = false; try { document.fonts.forEach(function (ff) { if (ff.status === 'loaded' && String(ff.family).replace(/["']/g, '') === fam0) got = true; }); } catch (e) {} if (!got) ready = false; }
-        paint(ready);
+        paint(ready); if (q[7] === 'h' && !(_hqSignGrains.steel && _hqSignGrains.steel.dk)) _hqSignGrain('steel', function (s) { if (s && s.dk) { paint(drawn); t.needsUpdate = true; } }); var drawn = ready;
         if (specs.length && !ready && document.fonts && document.fonts.load) {
             var ask = function (left) {
                 try { Promise.all(specs.map(function (sp) { return document.fonts.load(sp, shown + 'DC').then(function (ff) { return ff && ff.length; }, function () { return false; }); }))
-                    .then(function (ok) { if (F ? ok[0] : ok.some(Boolean)) { paint(!!F); t.needsUpdate = true; } else if (left > 0) setTimeout(function () { ask(left - 1); }, 1500); }); } catch (e) {}
+                    .then(function (ok) { if (F ? ok[0] : ok.some(Boolean)) { drawn = !!F; paint(drawn); t.needsUpdate = true; } else if (left > 0) setTimeout(function () { ask(left - 1); }, 1500); }); } catch (e) {}
             };
             ask(12);
         }
@@ -94947,10 +95266,10 @@ const ThreeRenderer = (function () {
         });
         return Object.assign({}, row, { parts: row.parts.filter(function (q) { return !drop.has(q); }) });
     }
-    function _hqBuildArchRows(info, G, U) {
+    function _hqBuildArchRows(info, G, U, room) {
         var neon = !!(info.gen && info.gen.neon), mats = {}, made = 0;
         var matOf = function (b) {
-            var id = [b.key || '', b.tint, b.glow, b.kind, b.ds ? 1 : 0, b.gain || 1, b.shine || 0].join('|'); if (mats[id]) return mats[id];
+            var id = [b.key || '', b.tint, b.glow, b.kind, b.ds ? 1 : 0, b.gain || 1, b.shine || 0, b.col ? 1 : 0].join('|'); if (mats[id]) return mats[id];
             var sign = !!b.key && (String(b.key).indexOf('txt:') === 0 || String(b.key).indexOf('mark:') === 0);   // THE LETTERING: a sign's words, drawn once on a canvas (+ THE CITY MARKS: 'mark:flag' = the city flag's cloth)
             var tex = b.key ? (sign ? _hqArchSignTex(b.key) : _hzTex(b.key)) : null, o = { map: tex || null, shininess: b.kind === 'glass' ? 70 : 6, specular: b.kind === 'glass' ? 0x445566 : 0x151515 };
             /* THE BARE PARTS WEAR A SURFACE (2026-11-15, mondo: "Make sure any generated shapes for buildings and stuff have a
@@ -94968,6 +95287,7 @@ const ThreeRenderer = (function () {
             var m = new THREE.MeshPhongMaterial(o);
             if (b.kind === 'clear') m.side = THREE.DoubleSide;
             if (b.ds) m.side = THREE.DoubleSide;
+            if (b.col) m.vertexColors = true;   // THE RELIEF: the sides in shade
             m.color = new THREE.Color(b.tint);
             if (tex && !sign) m.color.multiply(new THREE.Color(neon ? HQ_TEXB.tintNeon : HQ_TEXB.tint));   // a sheet wears the city's building tint under its own
             if (surf) { m.color.r /= surf.avg[0]; m.color.g /= surf.avg[1]; m.color.b /= surf.avg[2]; if (surf.shine) { m.shininess = surf.shine; m.specular = new THREE.Color(0x2a2a2a); } }   // the part's own colour, the sheet's grain
@@ -94986,10 +95306,11 @@ const ThreeRenderer = (function () {
                 var solid = [];
                 Object.keys(GG).forEach(function (id) {
                     var b = GG[id]; if (!b.n) return;
+                    if (b.key && String(b.key).indexOf('txt:') === 0) { b.key = _hqSignResolve(b.key, (room && room.label) || '', b.glow, b.kind === 'over'); _hqSignRelief(b); }   // THE SIGN MAKERS
                     var pos = new Float32Array(b.pos.length);
                     for (var i = 0; i < b.pos.length; i += 3) { pos[i] = b.pos[i] * U; pos[i + 1] = b.pos[i + 1] * U + 0.3; pos[i + 2] = b.pos[i + 2] * U; }
                     var g = new THREE.BufferGeometry();
-                    g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(b.uv, 2)); g.setIndex(b.idx); g.computeVertexNormals();
+                    g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(b.uv, 2)); g.setIndex(b.idx); if (b.col) g.setAttribute('color', new THREE.Float32BufferAttribute(b.col, 3)); g.computeVertexNormals();
                     var m = new THREE.Mesh(g, matOf(b)); m.renderOrder = b.kind === 'clear' ? 3 : b.kind === 'over' ? 2 : 1;
                     /* THE HOUSE'S OWN SHADE (2026-11-30, the Haunted House): a row with `cast: true` throws the sun's shadow (a walk-in house drawn only by its row: with no shadow
                        of its own the trees' shadows lay on its floors, through the roof and the walls). Its glass, its decals and its clear panes never do. */
@@ -102689,7 +103010,7 @@ const ThreeRenderer = (function () {
             var beam = _hqBox(W + 1.6, 0.22, 0.22, steel); beam.position.set(0, (H - 0.11) * U, -2.2 * U); g.add(beam);
             var label = String(door.label || 'THE ROAD'), sub = String(door.sub || '');
             var tt = (typeof _hzTextTex === 'function') ? _hzTextTex('hq_road_' + (door.id || label) + '_' + label, ['▲  ' + label, sub || 'KEEP WALKING'], { w: 1024, h: 256, color: '#ffffff', bg: '#1d5a30', border: '#f0f0f0', pad: 0.12, sizes: [96, 44], weight: 'bold', font: '"Arial Narrow", "Helvetica Neue", Arial, sans-serif' }) : null;
-            var pw = Math.min(W * 0.78, 7.4), plM = _hqBasic(tt ? 0xffffff : 0x1d5a30, { side: THREE.DoubleSide }); if (tt) { plM.map = tt; plM.needsUpdate = true; }
+            var pw = Math.min(W * 0.78, 7.4), plM = _hqBasic(tt ? 0xffffff : 0x1d5a30, { side: THREE.DoubleSide }); if (tt) { plM.map = tt; plM.alphaTest = 0.5; plM.needsUpdate = true; }
             var plate = new THREE.Mesh(new THREE.PlaneGeometry(pw * U, pw * 0.25 * U), plM);
             plate.position.set(0, (H - 0.22 - pw * 0.125 - 0.02) * U, -2.2 * U + 0.14 * U); g.add(plate);
             var back = _hqBox(pw, pw * 0.25, 0.08, steel); back.position.set(0, plate.position.y, -2.2 * U - 0.02 * U); g.add(back);
@@ -102698,7 +103019,7 @@ const ThreeRenderer = (function () {
             }
             /* THE LEAVING plate on the right shoulder, the pack's speed plate on the left */
             var lv = (!joinedR && !foot && typeof _hzTextTex === 'function') ? _hzTextTex('hq_road_leaving_' + (ctx.room && ctx.room.label || ''), ['LEAVING', String((ctx.room && ctx.room.label) || '').split('·')[0].trim() || 'TOWN'], { w: 512, h: 256, color: '#ffffff', bg: '#1d5a30', border: '#f0f0f0', pad: 0.12, weight: 'bold' }) : null;
-            if (lv) { var lpst = new THREE.Mesh(new THREE.CylinderGeometry(0.04 * U, 0.05 * U, 2.6 * U, 6), steel); var lvY = sideY(W / 2 + 1.1, -6) * U; lpst.position.set((W / 2 + 1.1) * U, 1.3 * U + lvY, -6 * U); g.add(lpst); var lvM = _hqBasic(0xffffff, { side: THREE.DoubleSide }); lvM.map = lv; var lpl = new THREE.Mesh(new THREE.PlaneGeometry(1.4 * U, 0.7 * U), lvM); lpl.position.set((W / 2 + 1.1) * U, 2.3 * U + lvY, -6 * U); g.add(lpl); }
+            if (lv) { var lpst = new THREE.Mesh(new THREE.CylinderGeometry(0.04 * U, 0.05 * U, 2.6 * U, 6), steel); var lvY = sideY(W / 2 + 1.1, -6) * U; lpst.position.set((W / 2 + 1.1) * U, 1.3 * U + lvY, -6 * U); g.add(lpst); var lvM = _hqBasic(0xffffff, { side: THREE.DoubleSide }); lvM.map = lv; lvM.alphaTest = 0.5; var lpl = new THREE.Mesh(new THREE.PlaneGeometry(1.4 * U, 0.7 * U), lvM); lpl.position.set((W / 2 + 1.1) * U, 2.3 * U + lvY, -6 * U); g.add(lpl); }
             var spd = (joinedR || foot) ? null : texOf('urban:SignSpeedUsa045-small');   // (a joined road: no LEAVING plate, no speed sign — you are not leaving)
             if (spd) { var sp = new THREE.Mesh(new THREE.CylinderGeometry(0.035 * U, 0.04 * U, 2.6 * U, 6), steel); var spY = sideY(-(W / 2 + 0.9), -9) * U; sp.position.set(-(W / 2 + 0.9) * U, 1.3 * U + spY, -9 * U); g.add(sp); var spm = _hqMat(null, 1, 1, { transparent: true, emissive: 0x202020, emissiveIntensity: 1 }); spm.map = spd; spm.alphaTest = 0.2; spm.needsUpdate = true; var spl = new THREE.Mesh(new THREE.PlaneGeometry(0.62 * U, 0.78 * U), spm); spl.position.set(-(W / 2 + 0.9) * U, 2.35 * U + spY, -9 * U); g.add(spl); }
             /* the fog takes the far end: a dark gradient plane across the road's end */

@@ -43,7 +43,7 @@ const run = async () => {
     /* the CDN through the egress proxy: fetched here and re-served WITH a CORS header (the proxy strips it and WebGL then
        refuses every image as cross-origin — the whole city rendered black), cached on disk so a second run is fast */
     if (/^https?:/.test(url)) {
-      const key = (u.hostname + u.pathname).replace(/[^a-zA-Z0-9._-]/g, '_'), cf = path.join(CACHE, key), cm = cf + '.meta';
+      const key = (u.hostname + u.pathname + (/fonts\.googleapis/.test(u.hostname) ? '_' + require('crypto').createHash('md5').update(u.search).digest('hex').slice(0, 10) : '')).replace(/[^a-zA-Z0-9._-]/g, '_')   /* (the font sheets differ only after the '?': on one key every sign stood in the first sheet's faces) */, cf = path.join(CACHE, key), cm = cf + '.meta';
       if (fs.existsSync(cf) && fs.existsSync(cm)) { cnt.cache++; return route.fulfill({ status: 200, contentType: fs.readFileSync(cm, 'utf8'), headers: { 'access-control-allow-origin': '*' }, body: fs.readFileSync(cf) }); }
       try {
         const resp = await route.fetch(); const body = await resp.body(); const ctype = resp.headers()['content-type'] || 'application/octet-stream';
