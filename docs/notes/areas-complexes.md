@@ -17204,7 +17204,7 @@ mondo 12-25: "even it could use some polish with the specific placement of stuff
 `docs/disaster-city/coast-hills-polish.js`, called by `florida.js` as its last line, so it works on the FINISHED room in the room's own metres
 (Bayside, the Shore, the Harbour, the Hollywood Hills) and before the sidewalk pass. `DC_NO_COASTPOLISH=1` = without it. It MOVES things (table
 `MOVES`: key, where it stands, where it goes); a row whose thing is gone is named under `missing` in the bake's log and skipped: fix or drop that row.
-Walked first at eye level (150 pictures), then an overlap check over every prop of the four districts: 97 pairs inside one another before, 55 after
+Walked first at eye level (150 pictures), then an overlap check over every prop of the four districts: 97 pairs inside one another before, 53 after
 (what is left is brush growing together and things that belong on one another).
 - **Bayside.** The mall's outside (11-20) had squeezed the west plaza's police cordon from 31 m to 8 m: two lines of barricades and sandbags in one
   another, two police cars in the bandstand, a palm in the ambulance. Two clean lines now, one car by the ambulance, one at the plaza's road side.
@@ -17218,5 +17218,7 @@ Walked first at eye level (150 pictures), then an overlap check over every prop 
   line is stood on top of the rail (the walker's own floor), so keep a prop 0.6 m in from any `rail` row. The boat to the Bermuda Triangle had its
   mooring lying ACROSS the breakwater (a `way: 'boat'` door runs its 7.6 m of planks out behind it, away from `face`): the door stands at the
   breakwater's sea end now (data.js link `beach_triangle`). The quay's anchor, fish boxes and sacks are out of the walking line.
+  THE LANTERNS: `iron_lamp_post`'s glass is painted, not clear, so a light inside it never shows. The light is the four panes: a `cyl`, seg 4,
+  r 0.142, r2 0.262, h 0.37, no cap, its foot 2.68 m over the ground the lamp stands on (harbour, pier, observatory; `pane()` in the pass).
 - **The Hills.** The quarry's truck out of its container, a boulder off the trail, plants of one kind that grew into one another 1 m apart.
 - Not touched: the mall's desk phones and keyboards that stand walled up in its solid outside (for the city insides thread).

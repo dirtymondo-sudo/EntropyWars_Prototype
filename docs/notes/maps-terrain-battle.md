@@ -2366,3 +2366,18 @@ the Fitz Roy massif, two roads through low dry hills.
 - **NOT DONE**: the walkable Hollywood Hills themselves (district N's own ground under the sign) are still the district's hand-set heights; the
   kit could give them real eroded heights (sample a survey into `N.js`), a job for the district's own thread. No normal maps (the light reads the mesh's
   own normals). The Vatican's dome and the city's towers seen from the Desert (`hqOwLandmarks`) are still three.js shapes.
+
+## THE STONES (2026-12-25)
+mondo on the grey cracked paving (`calm_cobble`, worn by every `cobblestone` key): "not really a fan of this generic stone, its everywhere in the
+game". `calm_cobble` + its near twin `calm_paving` are out of the game (editor picker only). Never point a room at them again. No new files: every
+stone is a sheet of the urban or horror pack; keys and rules are unchanged (the cells still play as `cobblestone`).
+- ROOMS: data.js ZONE_LOOKS, `cobblestone` / `calm_paving` in the zone's `wall` / `ground`. Came A Lot village + woods BrickUrban3a (mossy setts), the
+  palace ConcreteSidewalk3a, the Castle in the Sky ConcreteSidewalk1a, Vatican BrickClassic6a (dark Roman setts), the Catacombs BrickMasonry2b,
+  Leylines / Babel / Tenochtitlan Horror Brick_12, the Estate ConcreteSidewalk4b, Atlantis Horror Floor_14, Hyperbolea's tower floors Horror Floor_11,
+  the Western jail BrickClassic3a. Katana has its own sheets (`calm_ishidatami`, `calm_rakedgravel`): leave those to Katana.
+- BOARDS + OLD ROOMS of a site: CALM_TERRAIN.place (camelot, vatican, technoticlan, babel, estate).
+- THE REST (spell-raised stone, voxel boards, DOOR HQ's garden ring, the city quay): `stone_blocks`; `road` = `stone_flags`.
+- zoneLookRoom also swaps a feature's `top` (a plateau's walked top) now.
+- Tried and dropped: ConcreteSidewalk2a on the piazza (read as bathroom tile), Brick_14 on Babel (green smear), Brick_08 on the Estate (glows at night).
+- NOT changed: `calm_rock` / `calm_cavefloor`, the cracked rock on cliffs and cave floors, a different sheet.
+Proof: /mnt/project-files/generic-stone/before_after.jpg.
