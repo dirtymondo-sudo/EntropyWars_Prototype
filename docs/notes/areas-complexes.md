@@ -16969,6 +16969,16 @@ Behind player 1's board the horned skull stands in its lake; behind player 2's, 
 - A curved wall over a drawn slope needs 0.85 m of clearance (and 1.7 m at its ends), or black spikes of the ground poke through its foot.
 - A `fall` of lava alone is nearly clear in WebGPU: `pour()` lays a solid glowing curve under it. The zone's floor stains stay off the lava because the paint is 0 there.
 
+## MARS, THE PVP MAP (2026-12-25, a STANDARD map of the PvP remake; mondo picked "Yes, put it live" on the plan + mock-up)
+- Room `pvp_mars` (73 x 73 squares), map id `prebuilt_mars_13x13_delta`, file `docs/areas/pvp/mars.js` (laid whole, `node bake-pvp-map.js docs/areas/pvp/mars.js`). It takes Mars' old 5v5 board's place; story fights keep the whole planet.
+- **THE BOARD** is the letter plan at the file's top (change a letter AND its half turn): flat red dust below the Face, a three-level mesa in each empty corner, two low rises, red boulders, a dead rover a team. 18 steps to the enemy, 7 to the middle.
+- **THE LAND IS ONE HEIGHT SHEET** (`land(x, z)` -> `terrain.hmap`, 0.875 m): the Face (56 x 72 m, brow high and away, so it looks down at the board), the Pyramid's seven tiers, the canyon, craters, table rocks, and
+  the ground curving down on every side as the ball does (steep past 106 m, so the horizon is the planet's edge). The mesas are the board's levels blurred and cut again, so no outline is square and every square's middle still sits on its level.
+- **What bit.** `terrain.slope` with a flat `pts` is there only to switch THE BANKS WEAR THE WALL on: without it a steep face of an hmap wears the ground's sheet and the ledges do not read. The story's teal ABYSS look at
+  night turns red dust to mud on a board: the map has its own `shell.look`, `mood.ambient` 1 and `openLight` 2.35. In a probe `fogOfWar = false` does not lift the dark: set `window.EW_NO_BOARD_FOG = true` too.
+- Sheets: `mars` ground, `mars_2` cliffs, `moon_2` in the craters. Props are Mars' own; the Rover Bay is read out of `site_prebuilt_moon_plots` on every bake.
+- `find-softlocks.js pvp_mars` lists the planet's rim (nobody walks there), nothing on the board. Pictures, plan, probes, the old select picture: `/mnt/project-files/pvp-mars/`.
+
 ## HEAVEN, THE PVP MAP (2026-12-25, a LANE map; mondo picked "Yes, put it in" on the plan + mock-up)
 - Room `pvp_heaven`, map id `prebuilt_heaven_13x13_delta`, file `docs/areas/pvp/heaven.js` (laid whole, `node bake-pvp-map.js docs/areas/pvp/heaven.js`). It takes Heaven's old 5v5 board's place.
 - THE PLACE: the round court at the top of the stair, in the open sky. North the Gate with its towers and wall, the City and the Tower of Room 777 behind it; south the great stair; the Sun's Dial on its own lawn.
