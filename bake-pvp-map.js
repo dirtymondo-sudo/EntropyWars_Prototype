@@ -16,6 +16,7 @@
      drop    (row, kind) => true for a row of the story room that must not come along (kind = 'prop' | 'feature' | 'mark' | 'decal')
      edit    (room, K) => {}: what is built on it by hand, after the turning (K below: every K call builds the pair)
      room    instead of `from` and the rest: the finished room itself, drawn by the map file (docs/areas/pvp/spaceship.js); only judged and written
+     whole   (src, sb) => room: the map file lays the WHOLE room itself (no cut, no turning; x, z, pad, half, drop, edit are not read); the tool adds the seats and judges it
      flora   true = the story room's scattered plants and stones may stand on the board too (default: only round it)
 */
 'use strict';
@@ -286,6 +287,14 @@ function cut(sb, spec) {
     return { room, warn, dropped, S, N, pad, W, src };
 }
 
+/* a room its map file lays whole: the seats are the layout's, the rest is the file's */
+function whole(sb, spec) {
+    const src = sb.DOOR_HQ.rooms[spec.from]; if (!src) throw new Error('no such story room: ' + spec.from);
+    const S = spec.S || 13, layout = spec.layout || 'corner', room = spec.whole(src, sb), at = room.battle || {}, W = room.shell.w, D = room.shell.d;
+    room.battle = Object.assign({ on: true, pvp: true, label: spec.label || spec.id }, spec.site ? { site: spec.site } : {}, { S, sq: Q, layout }, sb.hqBattleMapDefaults(S, layout), at, spec.battle || {});
+    return { room, warn: [], dropped: {}, S, N: Math.round(W / Q) + ' x ' + Math.round(D / Q), W, D, src };
+}
+
 /* K: what a map file builds with. A square is (bx, by) of the board, 0,0 = its north-west corner; every call lays the row AND its half turn */
 function kit(C) {
     const { room, S, W } = C, bh = S * Q / 2, T = room.terrain, at = (bx, by) => [r2(-bh + (bx + 0.5) * Q), r2(-bh + (by + 0.5) * Q)], same = o => Math.hypot(o.x || 0, o.z || 0) < 0.02 && typeof o.x === 'number';
@@ -342,9 +351,9 @@ function build(file) {
         console.log(`${spec.id}: drawn whole, ${spec.room.props.length} props, ${spec.room.terrain.features.length} features`);
         put(spec.id, spec.room); return;
     }
-    const raw = load(null, true), C = cut(raw, spec);
-    if (spec.edit) spec.edit(C.room, kit(C));
-    console.log(`${spec.id}: ${C.W} x ${C.W} m (${C.N} squares), ${C.room.props.length} props, ${C.room.terrain.features.length} features, cut from ${spec.from} at ${C.room.of.x}, ${C.room.of.z}` + (spec.half ? `, the ${spec.half} half turned onto the other` : ''));
+    const raw = load(null, true), C = spec.whole ? whole(raw, spec) : cut(raw, spec);
+    if (spec.edit && !spec.whole) spec.edit(C.room, kit(C));
+    console.log(`${spec.id}: ${C.W} x ${C.D || C.W} m (${C.N} squares), ${C.room.props.length} props, ${C.room.terrain.features.length} features, ${spec.whole ? 'laid whole, the sky of' : 'cut from'} ${spec.from} at ${C.room.of.x}, ${C.room.of.z}` + (spec.half ? `, the ${spec.half} half turned onto the other` : ''));
     C.warn.forEach(w => console.log('   look: ' + w)); if (Object.keys(C.dropped).length) console.log('   left out: ' + JSON.stringify(C.dropped));
     put(spec.id, C.room);
 }
