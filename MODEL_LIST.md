@@ -29,7 +29,7 @@ Where each model STANDS (which map, room, spell) is MODEL_INDEX.md; this file is
 | Meshy AI, reworked by Claude | no | 46 |
 | Claude in Blender | no | 105 |
 | Claude in code (three.js, no file) | no | 118 |
-| Built by Claude in code (a bake tool writes the file) | no (pack bark picture) | 92 |
+| Built by Claude in code (a bake tool writes the file) | no (pack bark picture) | 93 |
 | Motion capture (real actors), cut into loops by Claude | yes (motion) | 2 |
 | **UNSORTED** (no SOURCES row yet) | ? | 7 |
 
@@ -4401,6 +4401,13 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | hero_statue_crossed | `Assets/world/props/meshy/hero_statue_crossed.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept -> image-to-3d; Hero Plaza NEW YORK pass, mondo picked concept 2 on 2026-11-15; originals in project files disaster-city-hero-plaza/nyc/) |
 | hero_statue_landing | `Assets/world/props/meshy/hero_statue_landing.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept -> image-to-3d; Hero Plaza NEW YORK pass, mondo picked concept 2 on 2026-11-15; originals in project files disaster-city-hero-plaza/nyc/) |
 
+### HYPERBOLEA, THE REBUILD: every cliff of the room as one model, cut round its rock squares in code (bake-hyperbolea-land.py: sandstone strata from the PSX Western Desert pack's own sheets, mossy stone and basalt columns from the horror sheets; mondo 2026-12-25) — Built by Claude in code (a bake tool writes the file) (2)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| hyp_land | `Assets/world/kits/hyperbolea/hyp_land.glb` | Built by Claude in code (a bake tool writes the file) | HYPERBOLEA, THE REBUILD: every cliff of the room as one model, cut round its rock squares in code (bake-hyperbolea-land.py: sandstone strata from the PSX Western Desert pack's own sheets, mossy stone and basalt columns from the horror sheets; mondo 2026-12-25) |
+| hyp_land_pvp | `Assets/world/kits/hyperbolea/hyp_land_pvp.glb` | Built by Claude in code (a bake tool writes the file) | HYPERBOLEA, THE REBUILD: every cliff of the room as one model, cut round its rock squares in code (bake-hyperbolea-land.py: sandstone strata from the PSX Western Desert pack's own sheets, mossy stone and basalt columns from the horror sheets; mondo 2026-12-25) |
+
 ### Molten Maps SciFi Asset Pack · Moltenbolt · CC0 — Asset pack (2)
 
 | catalogue key | file (R2 bucket path) | made by | source |
@@ -4495,12 +4502,6 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | catalogue key | file (R2 bucket path) | made by | source |
 | --- | --- | --- | --- |
 | eye_pyramid | `Assets/world/props/meshy/eye_pyramid.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept image -> image-to-3D) for THE CHAMBER UNDER THE LODGE, the Illuminati meeting room (mondo 2026-11-29: "on top of the globe there is a pyramid with an eye on it") |
-
-### HYPERBOLEA, THE REBUILD: every cliff of the room as one model, cut round its rock squares in code (bake-hyperbolea-land.py: sandstone strata from the PSX Western Desert pack's own sheets, mossy stone and basalt columns from the horror sheets; mondo 2026-12-25) — Built by Claude in code (a bake tool writes the file) (1)
-
-| catalogue key | file (R2 bucket path) | made by | source |
-| --- | --- | --- | --- |
-| hyp_land | `Assets/world/kits/hyperbolea/hyp_land.glb` | Built by Claude in code (a bake tool writes the file) | HYPERBOLEA, THE REBUILD: every cliff of the room as one model, cut round its rock squares in code (bake-hyperbolea-land.py: sandstone strata from the PSX Western Desert pack's own sheets, mossy stone and basalt columns from the horror sheets; mondo 2026-12-25) |
 
 ### Mine · Elbolilloduro · CC0 (piece cut out in Blender) — Asset pack (1)
 
