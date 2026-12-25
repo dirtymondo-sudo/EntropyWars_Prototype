@@ -17455,3 +17455,17 @@ MAPS' OWN ROOMS"). Nothing is cut: the story runway runs past an empty apron. `t
 - **What bit.** An arch at `rot` faces south at 0, west at 90, east at 270: the house facing south-east is `rot: 315`. `terrain.edges.reach` over about 120 stood huge bare green hills behind the house. A heap whose
   squares are listed in `slope.cells.sheer` is a box; left out, the earth leans. The room is dark: `shell.openLight` 1.5, and judge it with fog of war off.
 - find-softlocks lists one trap, the open grave: a unit climbs one level out of it, and nobody walks a PvP room. Plan, pictures: `/mnt/project-files/pvp-haunted-house/`.
+
+## THE LOOKING-GLASS, THE PVP MAP (2026-12-25; mondo on the first mock-up: "not a fan of the black and white tiles extending past the chessboard, just let the chessboard be a chessboard")
+
+Room `pvp_lookingglass`, site `prebuilt_lookingglass` (it takes that site's old 9 x 9 / 11 x 11 out of 5v5), STANDARD 13 x 13 corners. File `docs/areas/pvp/lookingglass.js`, laid whole
+(`whole`), built by `node bake-pvp-map.js docs/areas/pvp/lookingglass.js`. The story garden's own chessboard is 8 squares and flat, so nothing is cut: the garden's sheets, hedges, pieces and props are laid
+again, and the tea tent and the throne are read out of `site_prebuilt_camelot_ow_garden` at every bake (`take()`: a box of the story room, set down turned by quarter turns).
+- **THE BOARD** = the letter plan `BOARD` at the file's top (the file refuses a letter with no half turn): 14 giant chess pieces (white on team 1's half, black on team 2's), two curved hedges, the middle one
+  level up with four squares beside it, an isle of risen squares in each free corner with a wading brook round it. 18 steps to the enemy, 7 to the middle.
+- **THE TILES STOP AT THE BOARD**: a marble border with gilt lines, open only where the brook runs through; plain lawn round it. Never let the chequer run on past it (his word above).
+- **ROUND IT**: three rings of clipped hedges with rose arches and topiary, the standing looking-glass (`cheval_mirror`, 24 m) over the north-west isle where the brook begins, a giant teapot and cups south-east,
+  the throne and card soldiers north, the tea party east, fountain and flamingos south, caterpillar and mushrooms west, the wood behind.
+- **What bit.** A risen square = a `plateau` with `bld: { skin: false }` and its sides drawn as boxes: a plain plateau slopes one lattice step, and a square two levels up then reads as solid rock. A stream's bed slopes
+  a lattice step past its bank and the water shows outside it: a strip of `grass_2` along the bank covers it. Grass blades grow through drawn tiles: the squares under them are painted `marble_light`.
+- Mock-up, plan: `/mnt/project-files/pvp-lookingglass/`.
