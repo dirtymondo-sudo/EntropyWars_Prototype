@@ -36874,6 +36874,9 @@ const DOOR_HQ = {
         egg_chair:         { proc: 'egg_chair',       h: 1.32, foot: 0.58, block: true, seat: 0.54, seatZ: -0.1 },                                                                                              // Aarnio's ball chair on its pedestal — the opening is the front (+Z)
         tulip_chair:       { proc: 'tulip_chair',     h: 0.8,  foot: 0.3,  seat: 0.32 },                                                                                                           // Saarinen's tulip: one stem, a shell, a cushion
         tulip_table:       { proc: 'tulip_table',     h: 0.74, foot: 0.5,  block: true },                                                                                                          // one stem, a white top (`r` the top's radius) — tabletop props seat on it
+        mushroom_column:   { proc: 'mushroom_column', h: 6.6,  foot: 0.5, block: true },   // THE LOBBY's white columns (2026-12-25): a slim shaft that opens into a disc under the gallery (`colH`, `capR`)
+        lobby_world_map:   { file: 'world/props/meshy/doorhq/lobby_world_map.glb', base: 'asset', span: 6.6, foot: 0, wall: true, mount: 2.5, depth: 0.12, group: 'Meshy props · DOOR HQ' },   // the lit world map over the Lobby's tape machines (2026-12-25)
+        ring_wall_lamp:    { file: 'world/props/meshy/doorhq/ring_wall_lamp.glb', base: 'asset', h: 0.62, foot: 0, wall: true, mount: 1.7, depth: 0.02, group: 'Meshy props · DOOR HQ' },   // a teak plate, a chrome ring, a lit globe (2026-12-25)
         curved_sofa:       { proc: 'curved_sofa',     h: 0.9,  foot: 1.05, block: true, seat: 0.46, seatZ: 0.02 },                                                                                             // a 60° arc of tufted bench about a centre `r` in FRONT of it — six rows make a ring
         porthole:          { proc: 'porthole',        h: 0.9,  foot: 0,    wall: true, mount: 1.3, depth: 0.1, glow: { y: 0.45, size: 1.6, color: 0xbfe0ff } },                                    // an oval pane onto a sky that drifts (`size`, `round`, `view`: sky · mountains · stars · space)
         pod_window:        { proc: 'pod_window',      h: 2.4,  foot: 0,    wall: true, mount: 0.5, depth: 0.1, glow: { y: 1.2, size: 3.2, color: 0xbfe0ff } },                                     // the 2.4 m round window with the mountains in it
@@ -38500,13 +38503,12 @@ const DOOR_HQ = {
                 upperWallH: 5.75,
                 domeH: 3.0,            // to the dome's top: 15.85 m
                 dadoH: 1.05,
-                floor: 'terrazzo', wall: 'panel60', dado: 'teak60', trim: 'orange60', ceiling: 'light60', stair: 'marble',   // THE SIXTIES REFIT (11-26): no damask
+                floor: 'terrazzo', wall: 'panel60', dado: 'teak60', trim: 'orange60', ceiling: 'light60', stair: 'terrazzo',   // THE SIXTIES REFIT (11-26): no damask
                 bands: [               // inlaid floor rings [rIn, rOut, tex]: marble round the flue, brass lines, the gallery's edge
                     [2.2, 6.4, 'marble'], [6.4, 6.6, 'orange60'], [11.6, 11.9, 'orange60'], [17.2, 17.5, 'orange60'],
                 ],
                 spokes: { n: 8, r0: 6.6, r1: 11.6, w: 0.16, tex: 'orange60' },
                 flue: { r: 2.2, tex: 'panel60', band: 'orange60' },   // THE FLUE: the column behind Rhonda, floor to dome
-                cube: { size: 3.6, y: 11.4, rodR: 0.09, deg: 180, r: 10 },   // the Cube hangs in the void over the main line, south of the flue
             },
             /* THE SLIM DESK (mondo: "too wide/thick and it's hard to target her"): a 0.85 m curved counter over 100 degrees facing the
                Foyer, open behind; Rhonda's chair in the well between it and the flue. A REAL DESK (2026-11-26, mondo: "space underneath
@@ -38515,8 +38517,8 @@ const DOOR_HQ = {
             desk: { mode: 'procedural', arc: [130, 230], rOuter: 4.85, rInner: 4.0, h: 0.8, knee: 0.05, top: 'marble', front: 'teak60' },
             /* the twin stairs: free flights in the void along the gallery's edge, from beside the Foyer up to the gallery (30 steps) */
             stairs: [
-                { id: 'stair_e', from: 166, to: 132, rIn: 15.1, rOut: 17.5, steps: 38, free: true },   // 38 steps up the 7.1 m gallery (wave 3)
-                { id: 'stair_w', from: 194, to: 228, rIn: 15.1, rOut: 17.5, steps: 38, free: true },
+                { id: 'stair_e', from: 166, to: 132, rIn: 15.1, rOut: 17.5, steps: 38, free: true, side: 'panel60' },   // 38 steps up the 7.1 m gallery (wave 3)
+                { id: 'stair_w', from: 194, to: 228, rIn: 15.1, rOut: 17.5, steps: 38, free: true, side: 'panel60' },
             ],
             /* `onRing: { level, deg }` = a room's door on the Ring's outer wall (hqRingMoveDoors moves it there at load) */
             doors: [
@@ -38590,6 +38592,33 @@ const DOOR_HQ = {
                 { key: 'vending_machine', deg: 327, level: 0, wall: true },   // (was 318: the west passage is at 315 now)
                 { key: 'notice_board',   deg: 145, level: 0, wall: true, mount: 1.3 },        // LOCKE'S CASE BOARD (the counter md_board_hq)
                 { key: 'trophy_case',    deg: 238, level: 0, wall: true },                     // THE TROPHY CASE (the counter trophies)
+                /* THE POLISH (2026-12-25, mondo: "every room gets built"): four round lounges in the open floor, white mushroom columns under the gallery's edge, the lit map over the tape machines, busts, plants, lamps */
+                { key: 'shag_rug', level: 0, deg: 56.3, r: 12.62, arcR: 2.9, color: 0xd9a03a, color2: 0x3e2517 }, { key: 'curved_sofa', level: 0, deg: 46.63, r: 12.8, arcR: 2.15, color: 0xde5f1c, rot: 279.67 },
+                { key: 'curved_sofa', level: 0, deg: 52.05, r: 14.52, arcR: 2.15, color: 0xde5f1c, rot: 334.25 }, { key: 'curved_sofa', level: 0, deg: 65.97, r: 12.8, arcR: 2.15, color: 0xde5f1c, rot: 80.33 },
+                { key: 'curved_sofa', level: 0, deg: 62.01, r: 10.81, arcR: 2.15, color: 0xde5f1c, rot: 144.29 }, { key: 'tulip_table', level: 0, deg: 56.3, r: 12.62 },
+                { key: 'shag_rug', level: 0, deg: 303.7, r: 12.62, arcR: 2.9, color: 0xd9a03a, color2: 0x3e2517 }, { key: 'curved_sofa', level: 0, deg: 294.03, r: 12.8, arcR: 2.15, color: 0x2f6f68, rot: 279.67 },
+                { key: 'curved_sofa', level: 0, deg: 299.45, r: 14.52, arcR: 2.15, color: 0x2f6f68, rot: 334.25 }, { key: 'curved_sofa', level: 0, deg: 313.37, r: 12.8, arcR: 2.15, color: 0x2f6f68, rot: 80.33 },
+                { key: 'curved_sofa', level: 0, deg: 309.41, r: 10.81, arcR: 2.15, color: 0x2f6f68, rot: 144.29 }, { key: 'tulip_table', level: 0, deg: 303.7, r: 12.62 },
+                { key: 'shag_rug', level: 0, deg: 123.7, r: 12.62, arcR: 2.9, color: 0xde5f1c, color2: 0x3e2517 }, { key: 'curved_sofa', level: 0, deg: 114.03, r: 12.8, arcR: 2.15, color: 0xd9a03a, rot: 279.67 },
+                { key: 'curved_sofa', level: 0, deg: 119.45, r: 14.52, arcR: 2.15, color: 0xd9a03a, rot: 334.25 }, { key: 'curved_sofa', level: 0, deg: 133.37, r: 12.8, arcR: 2.15, color: 0xd9a03a, rot: 80.33 },
+                { key: 'curved_sofa', level: 0, deg: 129.41, r: 10.81, arcR: 2.15, color: 0xd9a03a, rot: 144.29 }, { key: 'tulip_table', level: 0, deg: 123.7, r: 12.62 },
+                { key: 'shag_rug', level: 0, deg: 236.3, r: 12.62, arcR: 2.9, color: 0x2f6f68, color2: 0xd9a03a }, { key: 'curved_sofa', level: 0, deg: 226.63, r: 12.8, arcR: 2.15, color: 0xde5f1c, rot: 279.67 },
+                { key: 'curved_sofa', level: 0, deg: 232.05, r: 14.52, arcR: 2.15, color: 0xde5f1c, rot: 334.25 }, { key: 'curved_sofa', level: 0, deg: 245.97, r: 12.8, arcR: 2.15, color: 0xde5f1c, rot: 80.33 },
+                { key: 'curved_sofa', level: 0, deg: 242.01, r: 10.81, arcR: 2.15, color: 0xde5f1c, rot: 144.29 }, { key: 'tulip_table', level: 0, deg: 236.3, r: 12.62 },
+                { key: 'mushroom_column', level: 0, deg: 12.5, r: 18.6, colH: 6.6, capR: 1.7 }, { key: 'mushroom_column', level: 0, deg: 56.5, r: 18.6, colH: 6.6, capR: 1.7 },
+                { key: 'mushroom_column', level: 0, deg: 79.5, r: 18.6, colH: 6.6, capR: 1.7 }, { key: 'mushroom_column', level: 0, deg: 121, r: 18.6, colH: 6.6, capR: 1.7 },
+                { key: 'mushroom_column', level: 0, deg: 239, r: 18.6, colH: 6.6, capR: 1.7 }, { key: 'mushroom_column', level: 0, deg: 292.5, r: 18.6, colH: 6.6, capR: 1.7 },
+                { key: 'mushroom_column', level: 0, deg: 304, r: 18.6, colH: 6.6, capR: 1.7 }, { key: 'mushroom_column', level: 0, deg: 326.5, r: 18.6, colH: 6.6, capR: 1.7 },
+                { key: 'mushroom_column', level: 0, deg: 347.5, r: 18.6, colH: 6.6, capR: 1.7 }, { key: 'reel_to_reel', level: 0, deg: 122, r: 23.8 }, { key: 'reel_to_reel', level: 0, deg: 127, r: 23.8 },
+                { key: 'reel_to_reel', level: 0, deg: 132, r: 23.8 }, { key: 'lobby_world_map', level: 0, deg: 127, wall: true, mount: 2.55 }, { key: 'marble_bust', level: 0, deg: 13.8, r: 22.6 },
+                { key: 'marble_bust', level: 0, deg: 346.2, r: 22.6 }, { key: 'marble_bust', level: 0, deg: 57.5, r: 22.6 }, { key: 'marble_bust', level: 0, deg: 77.5, r: 22.6 },
+                { key: 'potted_plant', level: 0, deg: 118, r: 22.6, h: 1.9 }, { key: 'potted_plant', level: 0, deg: 136, r: 22.8, h: 1.9 }, { key: 'potted_plant', level: 0, deg: 224, r: 22.8, h: 1.9 },
+                { key: 'potted_plant', level: 0, deg: 246, r: 22.6, h: 1.9 }, { key: 'potted_plant', level: 0, deg: 295, r: 22.8, h: 1.9 }, { key: 'potted_plant', level: 0, deg: 335, r: 22.8, h: 1.9 },
+                { key: 'potted_plant', level: 0, deg: 171, r: 20.5, h: 1.9 }, { key: 'potted_plant', level: 0, deg: 189, r: 20.5, h: 1.9 }, { key: 'egg_chair', level: 0, deg: 300, r: 22.9 },
+                { key: 'egg_chair', level: 0, deg: 338, r: 22.9 }, { key: 'egg_chair', level: 0, deg: 152, r: 22.9 }, { key: 'egg_chair', level: 0, deg: 209, r: 22.9 }, { key: 'globe_lamp', level: 0, deg: 302.5, r: 23.1 },
+                { key: 'globe_lamp', level: 0, deg: 340.5, r: 23.1 }, { key: 'saucer_pendant', level: 0, deg: 30, r: 21.4, y: 5.85 }, { key: 'saucer_pendant', level: 0, deg: 70, r: 21.4, y: 5.85 },
+                { key: 'saucer_pendant', level: 0, deg: 110, r: 21.4, y: 5.85 }, { key: 'saucer_pendant', level: 0, deg: 150, r: 21.4, y: 5.85 }, { key: 'saucer_pendant', level: 0, deg: 210, r: 21.4, y: 5.85 },
+                { key: 'saucer_pendant', level: 0, deg: 250, r: 21.4, y: 5.85 }, { key: 'saucer_pendant', level: 0, deg: 290, r: 21.4, y: 5.85 }, { key: 'saucer_pendant', level: 0, deg: 330, r: 21.4, y: 5.85 },
             ],
             agents: [],
             npcSpots: [],
@@ -38656,7 +38685,7 @@ const DOOR_HQ = {
                   desc: 'The lift you came down in. It has one button, and the button is on the other end.' },
             ],
             /* DOOR HQ 2.0 (2026-11-26, LOOK_BOOK.md "Foyer"): the hero shot is from the lift doors straight down the main line to
-               Rhonda, the flue and the Cube, so the line from the lift to the double doors stays empty. No inspector, no doorman (only
+               Rhonda and the flue, so the line from the lift to the double doors stays empty. No inspector, no doorman (only
                story characters in DOOR HQ), nothing in a doorway's square. */
             counters: [],
             props: [
@@ -38666,12 +38695,19 @@ const DOOR_HQ = {
                 { key: 'potted_plant',   x: -3.0, z: -4.4, face: 30 },                      // either side of the doors
                 { key: 'potted_plant',   x: 3.0,  z: -4.4, face: 330 },
                 { key: 'concierge_podium', x: 6.6, z: -1.2, face: 270 },                    // a porter's stand nobody uses
-                { key: 'luggage_cart',   x: -7.0, z: -2.8, face: 120 },                      // abandoned
+                { key: 'luggage_cart',   x: -7.6, z: -3.2, face: 120 },                      // abandoned
                 { key: 'umbrella_stand', x: 2.6,  z: 4.6, face: 0 },
                 { key: 'exit_sign',      wall: 's', x: 0, mount: 3.0 },
                 { key: 'lesson_plaque',  wall: 'w', z: 1.75, lesson: 'rooms' },             // D8 (3): a door in one room, its twin in the next
                 { key: 'psx_ceiling_lamp_4_on', x: -4.4, z: 0, ceil: true },
                 { key: 'psx_ceiling_lamp_4_on', x: 4.4,  z: 0, ceil: true },
+                /* THE POLISH (2026-12-25): a waiting circle east, seats round the healing spot west (its ring at -4.4, 2.2 stays clear), lamps, busts, pictures */
+                { key: 'shag_rug', x: 5.25, z: 1.2, r: 2.3, color: 0x2f6f68, color2: 0xd9a03a }, { key: 'tulip_table', x: 5.25, z: 1.2 }, { key: 'curved_sofa', x: 5.25, z: 2.95, r: 1.75, color: 0x2f6f68, face: 0 },
+                { key: 'curved_sofa', x: 6.77, z: 2.08, r: 1.75, color: 0x2f6f68, face: 300 }, { key: 'curved_sofa', x: 6.77, z: 0.33, r: 1.75, color: 0x2f6f68, face: 240 },
+                { key: 'curved_sofa', x: -6.57, z: 0.95, r: 2.5, color: 0xde5f1c, face: 120 }, { key: 'curved_sofa', x: -6.57, z: 3.45, r: 2.5, color: 0xde5f1c, face: 60 }, { key: 'globe_lamp', x: -8.1, z: 4.4 },
+                { key: 'marble_bust', x: -8, z: -4.5, face: 135 }, { key: 'painting_portrait', wall: 'w', z: -1.6, mount: 1.9 }, { key: 'painting_landscape', wall: 'w', z: 3.4, mount: 1.9 },
+                { key: 'globe_lamp', x: 8.1, z: 4.4 }, { key: 'marble_bust', x: 8, z: -4.5, face: 225 }, { key: 'painting_portrait', wall: 'e', z: -1.6, mount: 1.9 },
+                { key: 'painting_landscape', wall: 'e', z: 3.4, mount: 1.9 },
             ],
             agents: [],
             npcSpots: [],
@@ -39011,18 +39047,14 @@ const DOOR_HQ = {
                 { key: 'fluorescent',   x: -4.1, z: -3.5, ceil: true, face: 90 },
                 /* HIS STOREROOM, the rest of the room: shelving down the north and east walls and back to back down the middle,
                    the mop corner by the south wall, boxes everywhere a box fits */
-                { key: 'metal_shelving', wall: 'n', x: 1.2 },
-                { key: 'metal_shelving', wall: 'n', x: 3.4 },
-                { key: 'metal_shelving', wall: 'n', x: 5.6 },
-                { key: 'metal_shelving', wall: 'e', z: -1.2 },
-                { key: 'metal_shelving', wall: 'e', z: 1.0 },
-                { key: 'metal_shelving', wall: 'e', z: 3.2 },
-                { key: 'metal_shelving', x: 2.4, z: 0.55, face: 0 },
-                { key: 'metal_shelving', x: 2.4, z: 1.45, face: 180 },
-                { key: 'toilet_paper',   x: 1.0, z: -4.9, y: 1.2, face: 180 },
-                { key: 'toilet_paper',   x: 1.4, z: -4.9, y: 1.2, face: 180 },
-                { key: 'manila_folders', x: 3.4, z: -4.9, y: 0.75, face: 180 },
-                { key: 'cardboard_box',  x: 5.4, z: -4.9, y: 1.2, face: 5 },
+                { key: 'metal_shelving', wall: 'n', x: 1.2, bare: true },
+                { key: 'metal_shelving', wall: 'n', x: 3.4, bare: true },
+                { key: 'metal_shelving', wall: 'n', x: 5.6, bare: true },
+                { key: 'metal_shelving', wall: 'e', z: -1.2, bare: true },
+                { key: 'metal_shelving', wall: 'e', z: 1.0, bare: true },
+                { key: 'metal_shelving', wall: 'e', z: 3.2, bare: true },
+                { key: 'metal_shelving', x: 2.4, z: 0.55, face: 0, bare: true },
+                { key: 'metal_shelving', x: 2.4, z: 1.45, face: 180, bare: true },
                 { key: 'cardboard_boxes', x: 5.6, z: -2.9, face: 40 },
                 { key: 'cardboard_boxes', x: 6.2, z: 4.6, face: -10 },
                 { key: 'cardboard_box',  x: 0.4, z: 4.65, face: 15 },
@@ -39033,7 +39065,7 @@ const DOOR_HQ = {
                 { key: 'mop_bucket',    x: 2.6, z: 4.4, face: 160 },
                 { key: 'wet_floor_sign', x: 3.6, z: 3.4, face: 200 },
                 { key: 'floor_drain',   x: 4.0, z: 2.9 },
-                { key: 'metal_shelving', wall: 'w', z: 3.0 },
+                { key: 'metal_shelving', wall: 'w', z: 3.0, bare: true },
                 { key: 'wall_shelf',    wall: 'e', z: -3.3, mount: 2.0 },
                 { key: 'desk_fan',      x: 6.82, z: -3.3, y: 2.0, face: 250 },
                 /* the south wall (behind you as you face the desk) */
@@ -39045,21 +39077,6 @@ const DOOR_HQ = {
                 { key: 'fluorescent',   x: -3.6, z: 2.6, ceil: true, face: 90 },
                 /* THE HOME PACK (2026-12-01, mondo: "there some stuff for the players office too which is still supposed to be a janitors closet"):
                    his cleaning kit on the shelves and in the mop corner; your corner by the door is left as scene F was approved */
-                { key: 'home_cleaning_product_01', x: 0.95, z: -4.9, y: 0.75, face: 175 },
-                { key: 'home_plastic_yellow_large_detergent_bottle_01', x: 1.5, z: -4.9, y: 0.75, face: 190 },
-                { key: 'home_plastic_white_sprayer_cleaner_01', x: 3.0, z: -4.9, y: 1.2, face: 160 },
-                { key: 'home_plastic_white_detergent_bottle_01', x: 3.35, z: -4.9, y: 1.2, face: 185 },
-                { key: 'home_plastic_green_bottle_soap_01', x: 3.7, z: -4.9, y: 1.2, face: 200 },
-                { key: 'home_cleaning_product_02', x: 5.75, z: -4.9, y: 0.75, face: 180 },
-                { key: 'home_bulb_01',          x: 6.0, z: -4.9, y: 1.2, face: 180 },
-                { key: 'home_bulb_02',          x: 6.15, z: -4.9, y: 1.2, face: 150 },
-                { key: 'home_fluorescent_tube_light', x: 5.5, z: -4.9, y: 1.6, face: 180 },   // the spare tube for the one that flickers
-                { key: 'home_tool_box_01',      x: 6.75, z: -1.2, y: 0.75, face: 270 },
-                { key: 'home_cleaning_product_03', x: 6.75, z: 0.8, y: 0.75, face: 260 },
-                { key: 'home_cleaning_product_04', x: 6.75, z: 1.25, y: 1.2, face: 280 },
-                { key: 'home_toilet_brush_base_01', x: 6.75, z: 2.95, y: 0.75, face: 270 },
-                { key: 'home_plastic_white_small_hand_cleaner_01', x: 6.75, z: 3.45, y: 1.2, face: 270 },
-                { key: 'home_brown_soap_dispenser_01', x: 6.75, z: 3.6, y: 0.75, face: 250 },
                 { key: 'home_straw_broom_01',   x: 3.1, z: 5.1, face: 0 },
                 { key: 'home_straw_broom_02',   x: 5.35, z: 5.1, face: 10 },
                 { key: 'home_dustpan_01',       x: 5.0, z: 5.05, face: 350 },
@@ -39069,6 +39086,57 @@ const DOOR_HQ = {
                 { key: 'home_vacuum_cleaner',   x: -0.6, z: 4.6, face: 95 },
                 { key: 'home_rusty_metal_short_wall_heater', wall: 's', x: -2.0, mount: 0.3 },
                 { key: 'home_pin_board_02',     wall: 's', x: 1.6, mount: 1.2 },          // his duty roster: every floor, every night
+                /* THE POLISH (2026-12-25): the bare racks are full now: his stores, real things on every shelf */
+                { key: 'home_bulb_01', x: 1.49, z: -5.05, y: 0.11, face: 178 }, { key: 'home_bulb_02', x: 1.3, z: -5.05, y: 0.11, face: 188 }, { key: 'home_toilet_brush_base_01', x: 1.1, z: -5.05, y: 0.11, face: 174 },
+                { key: 'home_brown_soap_dispenser_01', x: 0.91, z: -5.05, y: 0.11, face: 178 }, { key: 'home_cleaning_product_01', x: 1.49, z: -5.05, y: 0.56, face: 179 },
+                { key: 'home_cleaning_product_02', x: 1.3, z: -5.05, y: 0.56, face: 175 }, { key: 'home_cleaning_product_03', x: 1.1, z: -5.05, y: 0.56, face: 172 },
+                { key: 'home_plastic_white_sprayer_cleaner_01', x: 0.91, z: -5.05, y: 0.56, face: 172 }, { key: 'home_wicker_basket_02', x: 1.4, z: -5.05, y: 1.01, face: 187 },
+                { key: 'home_metal_box_01', x: 1, z: -5.05, y: 1.01, face: 169 }, { key: 'home_cleaning_product_01', x: 1.49, z: -5.05, y: 1.46, face: 180 },
+                { key: 'home_cleaning_product_02', x: 1.3, z: -5.05, y: 1.46, face: 191 }, { key: 'home_cleaning_product_03', x: 1.1, z: -5.05, y: 1.46, face: 186 },
+                { key: 'home_plastic_white_sprayer_cleaner_01', x: 0.91, z: -5.05, y: 1.46, face: 181 }, { key: 'cardboard_box', x: 1.08, z: -5.05, y: 1.81, h: 0.36, face: 190 },
+                { key: 'toilet_paper', x: 3.69, z: -5.05, y: 0.11, face: 173 }, { key: 'toilet_paper', x: 3.5, z: -5.05, y: 0.11, face: 185 }, { key: 'toilet_paper', x: 3.3, z: -5.05, y: 0.11, face: 171 },
+                { key: 'toilet_paper', x: 3.11, z: -5.05, y: 0.11, face: 170 }, { key: 'con_paint_bucket_01', x: 3.6, z: -5.05, y: 0.56, face: 168 }, { key: 'con_paint_bucket_04', x: 3.21, z: -5.05, y: 0.56, face: 178 },
+                { key: 'home_plastic_yellow_large_detergent_bottle_01', x: 3.66, z: -5.05, y: 1.01, face: 185, h: 0.32 }, { key: 'home_plastic_white_detergent_bottle_01', x: 3.4, z: -5.05, y: 1.01, face: 191, h: 0.28 },
+                { key: 'home_plastic_brown_detergent_bottle_01', x: 3.14, z: -5.05, y: 1.01, face: 174, h: 0.28 }, { key: 'toilet_paper', x: 3.69, z: -5.05, y: 1.46, face: 176 },
+                { key: 'toilet_paper', x: 3.5, z: -5.05, y: 1.46, face: 189 }, { key: 'toilet_paper', x: 3.3, z: -5.05, y: 1.46, face: 184 }, { key: 'toilet_paper', x: 3.11, z: -5.05, y: 1.46, face: 172 },
+                { key: 'cardboard_box', x: 3.35, z: -5.05, y: 1.81, h: 0.36, face: 177 }, { key: 'home_cleaning_product_01', x: 5.89, z: -5.05, y: 0.11, face: 172 },
+                { key: 'home_cleaning_product_02', x: 5.7, z: -5.05, y: 0.11, face: 182 }, { key: 'home_cleaning_product_03', x: 5.5, z: -5.05, y: 0.11, face: 188 },
+                { key: 'home_plastic_white_sprayer_cleaner_01', x: 5.31, z: -5.05, y: 0.11, face: 182 }, { key: 'manila_folders', x: 5.86, z: -5.05, y: 0.56, face: 181 },
+                { key: 'home_plastic_white_small_hand_cleaner_01', x: 5.6, z: -5.05, y: 0.56, face: 172 }, { key: 'home_cleaning_product_04', x: 5.34, z: -5.05, y: 0.56, face: 192 },
+                { key: 'cardboard_box', x: 5.8, z: -5.05, y: 1.01, face: 171, h: 0.34 }, { key: 'cardboard_box', x: 5.4, z: -5.05, y: 1.01, face: 182, h: 0.34 },
+                { key: 'con_paint_bucket_01', x: 5.8, z: -5.05, y: 1.46, face: 180 }, { key: 'con_paint_bucket_04', x: 5.4, z: -5.05, y: 1.46, face: 179 },
+                { key: 'cardboard_box', x: 5.46, z: -5.05, y: 1.81, h: 0.36, face: 171 }, { key: 'con_paint_bucket_01', x: 6.8, z: -1, y: 0.11, face: 273 }, { key: 'con_paint_bucket_04', x: 6.8, z: -1.39, y: 0.11, face: 261 },
+                { key: 'home_wicker_basket_02', x: 6.8, z: -1, y: 0.56, face: 273 }, { key: 'home_metal_box_01', x: 6.8, z: -1.39, y: 0.56, face: 277 }, { key: 'con_paint_bucket_01', x: 6.8, z: -1, y: 1.01, face: 269 },
+                { key: 'con_paint_bucket_04', x: 6.8, z: -1.39, y: 1.01, face: 267 }, { key: 'toilet_paper', x: 6.8, z: -0.91, y: 1.46, face: 259 }, { key: 'toilet_paper', x: 6.8, z: -1.1, y: 1.46, face: 280 },
+                { key: 'toilet_paper', x: 6.8, z: -1.3, y: 1.46, face: 268 }, { key: 'toilet_paper', x: 6.8, z: -1.49, y: 1.46, face: 261 }, { key: 'cardboard_box', x: 6.8, z: -1.17, y: 1.81, h: 0.36, face: 259 },
+                { key: 'home_bulb_01', x: 6.8, z: 1.29, y: 0.11, face: 260 }, { key: 'home_bulb_02', x: 6.8, z: 1.1, y: 0.11, face: 262 }, { key: 'home_toilet_brush_base_01', x: 6.8, z: 0.9, y: 0.11, face: 260 },
+                { key: 'home_brown_soap_dispenser_01', x: 6.8, z: 0.71, y: 0.11, face: 267 }, { key: 'con_paint_bucket_01', x: 6.8, z: 1.2, y: 0.56, face: 261 },
+                { key: 'con_paint_bucket_04', x: 6.8, z: 0.81, y: 0.56, face: 277 }, { key: 'home_cleaning_product_01', x: 6.8, z: 1.29, y: 1.01, face: 266 },
+                { key: 'home_cleaning_product_02', x: 6.8, z: 1.1, y: 1.01, face: 269 }, { key: 'home_cleaning_product_03', x: 6.8, z: 0.9, y: 1.01, face: 277 },
+                { key: 'home_plastic_white_sprayer_cleaner_01', x: 6.8, z: 0.71, y: 1.01, face: 280 }, { key: 'home_wicker_basket_02', x: 6.8, z: 1.2, y: 1.46, face: 263 },
+                { key: 'home_metal_box_01', x: 6.8, z: 0.81, y: 1.46, face: 274 }, { key: 'cardboard_box', x: 6.8, z: 1.07, y: 1.81, h: 0.36, face: 281 },
+                { key: 'home_cleaning_product_01', x: 6.8, z: 3.49, y: 0.11, face: 270 }, { key: 'home_cleaning_product_02', x: 6.8, z: 3.3, y: 0.11, face: 272 },
+                { key: 'home_cleaning_product_03', x: 6.8, z: 3.1, y: 0.11, face: 278 }, { key: 'home_plastic_white_sprayer_cleaner_01', x: 6.8, z: 2.91, y: 0.11, face: 276 },
+                { key: 'home_cleaning_product_01', x: 6.8, z: 3.49, y: 0.56, face: 281 }, { key: 'home_cleaning_product_02', x: 6.8, z: 3.3, y: 0.56, face: 273 },
+                { key: 'home_cleaning_product_03', x: 6.8, z: 3.1, y: 0.56, face: 269 }, { key: 'home_plastic_white_sprayer_cleaner_01', x: 6.8, z: 2.91, y: 0.56, face: 278 },
+                { key: 'con_paint_bucket_07', x: 6.8, z: 3.4, y: 1.01, face: 275, h: 0.34 }, { key: 'home_tool_box_01', x: 6.8, z: 3.01, y: 1.01, face: 282 }, { key: 'manila_folders', x: 6.8, z: 3.46, y: 1.46, face: 278 },
+                { key: 'home_plastic_white_small_hand_cleaner_01', x: 6.8, z: 3.2, y: 1.46, face: 265 }, { key: 'home_cleaning_product_04', x: 6.8, z: 2.94, y: 1.46, face: 271 },
+                { key: 'cardboard_box', x: 6.8, z: 3.32, y: 1.81, h: 0.36, face: 267 }, { key: 'home_wicker_basket_02', x: 2.21, z: 0.55, y: 0.11, face: 9 }, { key: 'home_metal_box_01', x: 2.6, z: 0.55, y: 0.11, face: 359 },
+                { key: 'con_paint_bucket_07', x: 2.21, z: 0.55, y: 0.56, face: 9, h: 0.34 }, { key: 'home_tool_box_01', x: 2.6, z: 0.55, y: 0.56, face: 5 }, { key: 'home_bulb_01', x: 2.11, z: 0.55, y: 1.01, face: 5 },
+                { key: 'home_bulb_02', x: 2.3, z: 0.55, y: 1.01, face: 6 }, { key: 'home_toilet_brush_base_01', x: 2.5, z: 0.55, y: 1.01, face: 348 },
+                { key: 'home_brown_soap_dispenser_01', x: 2.69, z: 0.55, y: 1.01, face: 9 }, { key: 'home_cleaning_product_01', x: 2.11, z: 0.55, y: 1.46, face: 359 },
+                { key: 'home_cleaning_product_02', x: 2.3, z: 0.55, y: 1.46, face: 350 }, { key: 'home_cleaning_product_03', x: 2.5, z: 0.55, y: 1.46, face: 5 },
+                { key: 'home_plastic_white_sprayer_cleaner_01', x: 2.69, z: 0.55, y: 1.46, face: 0 }, { key: 'cardboard_box', x: 2.45, z: 0.55, y: 1.81, h: 0.36, face: 351 },
+                { key: 'manila_folders', x: 2.66, z: 1.45, y: 0.11, face: 189 }, { key: 'home_plastic_white_small_hand_cleaner_01', x: 2.4, z: 1.45, y: 0.11, face: 189 },
+                { key: 'home_cleaning_product_04', x: 2.14, z: 1.45, y: 0.11, face: 181 }, { key: 'toilet_paper', x: 2.69, z: 1.45, y: 0.56, face: 179 }, { key: 'toilet_paper', x: 2.5, z: 1.45, y: 0.56, face: 192 },
+                { key: 'toilet_paper', x: 2.3, z: 1.45, y: 0.56, face: 173 }, { key: 'toilet_paper', x: 2.11, z: 1.45, y: 0.56, face: 179 }, { key: 'con_paint_bucket_01', x: 2.6, z: 1.45, y: 1.01, face: 180 },
+                { key: 'con_paint_bucket_04', x: 2.21, z: 1.45, y: 1.01, face: 189 }, { key: 'cardboard_box', x: 2.6, z: 1.45, y: 1.46, face: 179, h: 0.34 },
+                { key: 'cardboard_box', x: 2.21, z: 1.45, y: 1.46, face: 187, h: 0.34 }, { key: 'cardboard_box', x: 2.44, z: 1.45, y: 1.81, h: 0.36, face: 195 }, { key: 'toilet_paper', x: -6.8, z: 2.71, y: 0.11, face: 93 },
+                { key: 'toilet_paper', x: -6.8, z: 2.9, y: 0.11, face: 93 }, { key: 'toilet_paper', x: -6.8, z: 3.1, y: 0.11, face: 78 }, { key: 'toilet_paper', x: -6.8, z: 3.29, y: 0.11, face: 78 },
+                { key: 'con_paint_bucket_07', x: -6.8, z: 2.81, y: 0.56, face: 95, h: 0.34 }, { key: 'home_tool_box_01', x: -6.8, z: 3.2, y: 0.56, face: 86 },
+                { key: 'cardboard_box', x: -6.8, z: 2.81, y: 1.01, face: 94, h: 0.34 }, { key: 'cardboard_box', x: -6.8, z: 3.2, y: 1.01, face: 94, h: 0.34 }, { key: 'toilet_paper', x: -6.8, z: 2.71, y: 1.46, face: 98 },
+                { key: 'toilet_paper', x: -6.8, z: 2.9, y: 1.46, face: 95 }, { key: 'toilet_paper', x: -6.8, z: 3.1, y: 1.46, face: 98 }, { key: 'toilet_paper', x: -6.8, z: 3.29, y: 1.46, face: 80 },
+                { key: 'cardboard_box', x: -6.8, z: 3.08, y: 1.81, h: 0.36, face: 94 }, { key: 'home_fluorescent_tube_light', x: 3.4, z: -4.95, y: 1.83, face: 180 },
             ],
             agents: [],
             npcSpots: [],
@@ -39252,9 +39320,10 @@ const DOOR_HQ = {
             kind: 'box', noWalkers: true,
             shell: {
                 w: 14, d: 14, h: 5.25,
+                ceilTile: 1.75,
                 wallH: 5.25, dadoH: 1.05,
-                floor: 'urban:TileLinoleum1c', wall: 'drywall_2', dado: 'teak60', trim: 'brass', ceiling: 'ceiling',
-                floorColor: 0xc8c0b0, wallColor: 0xe0d6bc, ceilColor: 0xeeeae0,
+                floor: 'terrazzo', wall: 'panel60', dado: 'teak60', trim: 'orange60', ceiling: 'light60',
+                floorColor: 0xe4d8c4, wallColor: 0xffffff, ceilColor: 0xffffff,
                 pipes: false, strips: false,
                 lights: [{ x: -3.5, z: -2 }, { x: 3.5, z: -2 }, { x: 0, z: 3 }],
                 mood: { light: 0xfff1d6, ambient: 0.5 },
@@ -39263,39 +39332,34 @@ const DOOR_HQ = {
                 { id: 'egress', wall: 's', x: 0, leaf: 'leaf_office', label: 'THE RING', action: { room: 'central_egress', at: 'clockroom' } },
             ],
             counters: [
-                { id: 'form365', x: -1.6, z: -5.6, face: 0, plateY: 2.35, radius: 2.0, verb: 'READ', label: 'FORM 365', action: { overlay: 'form365' } },
+                { id: 'form365', x: -4.6, z: -5.6, face: 0, plateY: 2.35, radius: 2.0, verb: 'READ', label: 'FORM 365', action: { overlay: 'form365' } },
                 { id: 'punch', x: 5.95, z: -1.0, face: 90, plateY: 1.95, radius: 1.7, verb: 'PUNCH', label: 'PUNCH CLOCK', action: { overlay: 'punch' } },
                 { id: 'codered', x: 5.95, z: 2.2, face: 90, plateY: 2.05, radius: 1.8, verb: 'READ', label: 'CODE RED', action: { overlay: 'codered' } },
             ],
             props: [
                 /* the north wall: the world clocks high, FORM 365 under them, the grandfather clock and the hourglass either side */
-                { key: 'world_clocks', wall: 'n', x: 0, mount: 3.2 },
-                { key: 'form_sheet',   wall: 'n', x: -1.6 },
-                { key: 'pocket_watch_hung', wall: 'n', x: 1.4, rot: 4 },
-                { key: 'gclock',       x: -5.6, z: -6.2, face: 180 },
-                { key: 'giant_hourglass', x: 4.8, z: -5.2, face: 200 },
                 /* the east wall: the punch clock and the Code Red board */
                 { key: 'punch_clock',  wall: 'e', z: -1.0, mount: 1.25 },
                 { key: 'notice_board', wall: 'e', z: 2.2 },
                 /* the timekeeper's desk, west */
-                { key: 'tanker_desk',  wall: 'w', z: -0.5 },
-                { key: 'desk_lamp',    x: -6.35, z: -1.2, y: 0.76, face: 90 },
-                { key: 'papers_a',     x: -6.3, z: -0.2, y: 0.76, face: 15 },
-                { key: 'office_chair', x: -5.2, z: -0.5, face: 270 },
                 /* every clock disagrees */
-                { key: 'wall_clock', wall: 'w', z: -4.2, mount: 3.1 }, { key: 'wall_clock', wall: 'w', z: 2.8, mount: 2.4 },
-                { key: 'wall_clock', wall: 'e', z: -4.6, mount: 2.9 }, { key: 'wall_clock', wall: 'e', z: 5.0, mount: 3.4 },
-                { key: 'wall_clock', wall: 's', x: -4.8, mount: 3.0 }, { key: 'wall_clock', wall: 's', x: 4.8, mount: 2.6 },
-                { key: 'potted_plant', x: -5.7, z: 5.6 },
-                { key: 'psx_ceiling_lamp_2_on', x: -3.5, z: -2, ceil: true }, { key: 'psx_ceiling_lamp_2_on', x: 3.5, z: -2, ceil: true },
-                { key: 'psx_ceiling_lamp_2_on', x: 0, z: 3, ceil: true },
                 /* THE HOME PACK (2026-12-01, mondo: "use it throughout the entire game in any interiors or rooms it would be appropriate"; data.js `home_*`) */
-                { key: 'home_old_wooden_light_grandfather_clock', x: 6.7, z: -3.0, face: 270 },
-                { key: 'home_old_wooden_dark_grandfather_clock', x: -6.65, z: -3.3, face: 90 },
-                { key: 'home_table_clock_02',   x: -6.4, z: 0.35, y: 0.76, face: 100 },
-                { key: 'home_metal_black_alarm_clock', x: -6.2, z: -0.75, y: 0.76, face: 80 },
-                { key: 'home_old_wooden_brown_square_wall_clock', wall: 'n', x: -3.6, mount: 2.2 },
-                { key: 'home_wooden_black_round_wall_clock', wall: 'n', x: 3.4, mount: 2.4 },
+                /* THE POLISH (2026-12-25): the great dial, the hourglass in its ring of seats, ranks of tall clocks, a punch corner east and the clerk's corner west behind low teak walls */
+                { key: 'astronomical_clock', wall: 'n', x: 0, span: 4.3, mount: 0.8 }, { key: 'form_sheet', wall: 'n', x: -4.6 }, { key: 'shag_rug', x: 0, z: -0.6, r: 2.7, color: 0xd9a03a, color2: 0x3e2517 },
+                { key: 'giant_hourglass', x: 0, z: -0.6, h: 2.2, face: 0 }, { key: 'curved_sofa', x: 2.04, z: 0.58, r: 2.35, color: 0xde5f1c, face: 300 },
+                { key: 'curved_sofa', x: 2.04, z: -1.77, r: 2.35, color: 0xde5f1c, face: 240 }, { key: 'curved_sofa', x: -2.04, z: -1.78, r: 2.35, color: 0xde5f1c, face: 120 },
+                { key: 'curved_sofa', x: -2.04, z: 0.58, r: 2.35, color: 0xde5f1c, face: 60 }, { key: 'gclock', x: -6.45, z: -6.1, face: 90 }, { key: 'home_old_wooden_dark_grandfather_clock', x: 6.45, z: -6.1, face: 270 },
+                { key: 'home_old_wooden_light_grandfather_clock', x: -6.45, z: -5.1, face: 90 }, { key: 'gclock', x: 6.45, z: -5.1, face: 270 }, { key: 'gclock', x: -6.45, z: -4.1, face: 90 },
+                { key: 'home_old_wooden_light_grandfather_clock', x: 6.45, z: -4.1, face: 270 }, { key: 'home_old_wooden_dark_grandfather_clock', x: -6.45, z: -3.1, face: 90 }, { key: 'gclock', x: 6.45, z: -3.1, face: 270 },
+                { key: 'room_wall', x: 5.3, z: -2.1, len: 3.3, wallH: 1.15, t: 0.2, dadoH: 1, face: 180, front: { wall: 'teak60', dado: 'teak60' }, back: { wall: 'teak60', dado: 'teak60' } },
+                { key: 'room_wall', x: 5.3, z: 3.6, len: 3.3, wallH: 1.15, t: 0.2, dadoH: 1, face: 180, front: { wall: 'teak60', dado: 'teak60' }, back: { wall: 'teak60', dado: 'teak60' } },
+                { key: 'room_wall', x: -5.3, z: -2.1, len: 3.3, wallH: 1.15, t: 0.2, dadoH: 1, face: 180, front: { wall: 'teak60', dado: 'teak60' }, back: { wall: 'teak60', dado: 'teak60' } },
+                { key: 'room_wall', x: -5.3, z: 3.6, len: 3.3, wallH: 1.15, t: 0.2, dadoH: 1, face: 180, front: { wall: 'teak60', dado: 'teak60' }, back: { wall: 'teak60', dado: 'teak60' } },
+                { key: 'world_clocks', wall: 'w', z: 0.75, mount: 2.9 }, { key: 'tanker_desk', wall: 'w', z: 0.75 }, { key: 'desk_lamp', x: -6.35, z: 0.05, y: 0.76, face: 90 },
+                { key: 'papers_a', x: -6.3, z: 1, y: 0.76, face: 15 }, { key: 'home_table_clock_02', x: -6.4, z: 1.6, y: 0.76, face: 100 }, { key: 'home_metal_black_alarm_clock', x: -6.2, z: 0.45, y: 0.76, face: 80 },
+                { key: 'office_chair', x: -5.2, z: 0.75, face: 270 }, { key: 'world_clocks', wall: 'e', z: 0.75, mount: 2.9 }, { key: 'potted_plant', x: -6.2, z: 6.2, h: 1.7 }, { key: 'potted_plant', x: 6.2, z: 6.2, h: 1.7 },
+                { key: 'home_old_wooden_brown_square_wall_clock', wall: 's', x: -3.6, mount: 2.4 }, { key: 'home_wooden_black_round_wall_clock', wall: 's', x: 3.6, mount: 2.4 },
+                { key: 'pocket_watch_hung', wall: 'n', x: 4.6, rot: 4 }, { key: 'saucer_pendant', x: -4.4, z: 0.75, y: 4.6 }, { key: 'saucer_pendant', x: 4.4, z: 0.75, y: 4.6 },
             ],
             agents: [], npcSpots: [], lines: [],
             spawn: { x: 0, z: 4.4, face: 0 },
@@ -39309,9 +39373,10 @@ const DOOR_HQ = {
             kind: 'box', noWalkers: true,
             shell: {
                 w: 14, d: 10.5, h: 4.5,
+                ceilTile: 1.75,
                 wallH: 4.5, dadoH: 1.2,
-                floor: 'checkerboard', wall: 'drywall_2', dado: 'urban:TileSubway1a', trim: 'brass', ceiling: 'ceiling',
-                wallColor: 0xe8dcc0, ceilColor: 0xf0ece2,
+                floor: 'checkerboard', wall: 'panel60', dado: 'teak60', trim: 'orange60', ceiling: 'light60',
+                wallColor: 0xffffff, ceilColor: 0xffffff,
                 pipes: false, strips: false,
                 lights: [{ x: -3, z: -1.5 }, { x: 3, z: -1.5 }, { x: 0, z: 2.5 }],
                 mood: { light: 0xfff1d6, ambient: 0.55 },
@@ -39337,9 +39402,15 @@ const DOOR_HQ = {
                 { key: 'psx_chair_mp_2', x: -6.3, z: -0.6, face: 90 }, { key: 'psx_chair_mp_2', x: -6.3, z: 0.4, face: 90 }, { key: 'psx_chair_mp_2', x: -6.3, z: 1.4, face: 90 },
                 { key: 'coffee_table',  x: -5.3, z: 0.4 },
                 { key: 'potted_plant',  x: 6.2, z: 4.3 },
-                { key: 'wall_clock',    wall: 'n', x: -5.8, mount: 3.2 },
-                { key: 'psx_ceiling_lamp_2_on', x: -3, z: -1.5, ceil: true }, { key: 'psx_ceiling_lamp_2_on', x: 3, z: -1.5, ceil: true },
-                { key: 'psx_ceiling_lamp_2_on', x: 0, z: 2.5, ceil: true },
+                /* THE POLISH (2026-12-25): a lamp either side of each mirror, bottles, the coat stand, a proper waiting corner */
+                { key: 'ring_wall_lamp', wall: 'n', x: -4.3, mount: 1.35 }, { key: 'ring_wall_lamp', wall: 'n', x: -1.7, mount: 1.35 }, { key: 'ring_wall_lamp', wall: 'n', x: 1.7, mount: 1.35 },
+                { key: 'ring_wall_lamp', wall: 'n', x: 4.3, mount: 1.35 }, { key: 'home_plastic_blue_bottle_cream_01', x: -0.32, z: -5.05, y: 1.93, face: 180 },
+                { key: 'home_plastic_green_bottle_soap_01', x: 0.28, z: -5.05, y: 1.93, face: 180 }, { key: 'home_plastic_white_small_bottle_01', x: 0.38, z: -5.05, y: 1.93, face: 180 },
+                { key: 'shag_rug', x: -5.3, z: 0.4, r: 1.7, color: 0xde5f1c, color2: 0xd9a03a }, { key: 'papers_a', x: -5.3, z: 0.4, y: 0.47, face: 30 }, { key: 'retro_console', x: 6.2, z: -2.6, face: 270 },
+                { key: 'home_wooden_coat_rack', x: 6.4, z: 1.6 }, { key: 'top_hat', x: 6.4, z: 1.6, y: 1.85 }, { key: 'jukebox', x: -6.3, z: 3.9, face: 90 }, { key: 'painting_portrait', wall: 'w', z: 0.4, mount: 1.9 },
+                { key: 'gate_poster_think', wall: 'e', z: -2.6, mount: 1.7, h: 1.3 }, { key: 'potted_plant', x: -6.2, z: -4.5, h: 1.6 }, { key: 'wall_clock', wall: 'n', x: 0, mount: 3.2 },
+                { key: 'ring_wall_lamp', wall: 's', x: -2.2, mount: 1.7 }, { key: 'ring_wall_lamp', wall: 's', x: 2.2, mount: 1.7 }, { key: 'saucer_pendant', x: -3, z: -1.8, y: 3.9 },
+                { key: 'saucer_pendant', x: 3, z: -1.8, y: 3.9 }, { key: 'saucer_pendant', x: 0, z: 2.5, y: 3.9 },
             ],
             agents: [], npcSpots: [], lines: [],
             spawn: { x: 0, z: 2.8, face: 0 },
@@ -40362,9 +40433,10 @@ const DOOR_HQ = {
             kind: 'box', noWalkers: true,
             shell: {
                 w: 17.5, d: 21, h: 5.25,
+                ceilTile: 1.75,
                 wallH: 5.25, dadoH: 1.05,
-                floor: 'carpet_4', wall: 'drywall_2', dado: 'teak60', trim: 'brass', ceiling: 'ceiling',
-                wallColor: 0xd8cbb0, floorColor: 0x8c7e62, ceilColor: 0xeeeae0,
+                floor: 'terrazzo', wall: 'teak60', dado: 'teak60', trim: 'orange60', ceiling: 'light60',
+                wallColor: 0xffffff, floorColor: 0xe4d8c4, ceilColor: 0xffffff,
                 pipes: false, strips: false,
                 lights: [{ x: -4.5, z: -6 }, { x: 4.5, z: -6 }, { x: -4.5, z: 0 }, { x: 4.5, z: 0 }, { x: 0, z: 5.5 }],
                 mood: { light: 0xfff1d6, ambient: 0.45 },
@@ -40377,13 +40449,6 @@ const DOOR_HQ = {
             ],
             props: [
                 /* the stacks: three rows of shelving either side of the middle walk (2.1 m aisles) */
-                { key: 'metal_shelving', x: -7.0, z: -8.0, face: 90 }, { key: 'metal_shelving', x: -7.0, z: -5.6, face: 90 }, { key: 'metal_shelving', x: -7.0, z: -3.2, face: 90 }, { key: 'metal_shelving', x: -7.0, z: -0.8, face: 90 },
-                { key: 'metal_shelving', x: -4.2, z: -8.0, face: 270 }, { key: 'metal_shelving', x: -4.2, z: -5.6, face: 270 }, { key: 'metal_shelving', x: -4.2, z: -3.2, face: 270 }, { key: 'metal_shelving', x: -4.2, z: -0.8, face: 270 },
-                { key: 'metal_shelving', x: 4.2, z: -8.0, face: 90 },  { key: 'metal_shelving', x: 4.2, z: -5.6, face: 90 },  { key: 'metal_shelving', x: 4.2, z: -3.2, face: 90 },  { key: 'metal_shelving', x: 4.2, z: -0.8, face: 90 },
-                { key: 'metal_shelving', x: 7.0, z: -8.0, face: 270 }, { key: 'metal_shelving', x: 7.0, z: -5.6, face: 270 }, { key: 'metal_shelving', x: 7.0, z: -3.2, face: 270 }, { key: 'metal_shelving', x: 7.0, z: -0.8, face: 270 },
-                { key: 'library_ladder', x: -5.6, z: -6.6, face: 90 },
-                { key: 'cardboard_boxes', x: 5.6, z: -9.4, face: 10 },
-                { key: 'cardboard_boxes', x: -1.6, z: -9.5, face: -20 },
                 { key: 'wall_clock', wall: 'n', x: 0, mount: 3.8 },
                 /* the front: the card catalogue west, the reading desk and the fiche reader east */
                 { key: 'card_catalogue', wall: 'w', z: 4.2 },
@@ -40395,14 +40460,30 @@ const DOOR_HQ = {
                 { key: 'office_chair',   x: 7.0, z: 4.2, face: 90 },
                 { key: 'water_cooler',   wall: 's', x: 6.4 },
                 { key: 'potted_plant',   x: -7.6, z: 9.3 },
-                { key: 'psx_ceiling_lamp_2_on', x: -4.5, z: -6, ceil: true }, { key: 'psx_ceiling_lamp_2_on', x: 4.5, z: -6, ceil: true },
-                { key: 'psx_ceiling_lamp_2_on', x: -4.5, z: 0,  ceil: true }, { key: 'psx_ceiling_lamp_2_on', x: 4.5, z: 0,  ceil: true },
-                { key: 'psx_ceiling_lamp_2_on', x: 0, z: 5.5, ceil: true },
                 /* THE HOME PACK (2026-12-01, mondo: "use it throughout the entire game in any interiors or rooms it would be appropriate"; data.js `home_*`) */
                 { key: 'home_metal_gray_office_file_cabinet', x: -8.35, z: 1.4, face: 90 },
                 { key: 'home_metal_gray_office_file_cabinet', x: -8.35, z: 1.95, face: 90 },
                 { key: 'home_rusty_metal_gray_office_file_cabinet', x: -8.35, z: 2.5, face: 90 },
                 { key: 'home_table_clock_01',   x: 8.25, z: 4.05, y: 0.76, face: 270 },
+                /* THE POLISH (2026-12-25): real aisles of full shelves, a reading table between them */
+                { key: 'library_shelf_full', x: -7.9, z: -8.6, h: 3.2, face: 90 }, { key: 'library_shelf_full', x: -7.9, z: -6.85, h: 3.2, face: 90 }, { key: 'library_shelf_full', x: -7.9, z: -5.1, h: 3.2, face: 90 },
+                { key: 'library_shelf_full', x: -7.9, z: -3.35, h: 3.2, face: 90 }, { key: 'library_shelf_full', x: -7.9, z: -1.6, h: 3.2, face: 90 }, { key: 'library_shelf_full', x: -7.9, z: 0.15, h: 3.2, face: 90 },
+                { key: 'library_shelf_full', x: -4.7, z: -8.6, h: 3.2, face: 270 }, { key: 'library_shelf_full', x: -4.7, z: -6.85, h: 3.2, face: 270 }, { key: 'library_shelf_full', x: -4.7, z: -5.1, h: 3.2, face: 270 },
+                { key: 'library_shelf_full', x: -4.7, z: -3.35, h: 3.2, face: 270 }, { key: 'library_shelf_full', x: -4.7, z: -1.6, h: 3.2, face: 270 }, { key: 'library_shelf_full', x: -4.7, z: 0.15, h: 3.2, face: 270 },
+                { key: 'library_shelf_full', x: -3.9, z: -8.6, h: 3.2, face: 90 }, { key: 'library_shelf_full', x: -3.9, z: -6.85, h: 3.2, face: 90 }, { key: 'library_shelf_full', x: -3.9, z: -5.1, h: 3.2, face: 90 },
+                { key: 'library_shelf_full', x: -3.9, z: -3.35, h: 3.2, face: 90 }, { key: 'library_shelf_full', x: -3.9, z: -1.6, h: 3.2, face: 90 }, { key: 'library_shelf_full', x: -3.9, z: 0.15, h: 3.2, face: 90 },
+                { key: 'library_shelf_full', x: 3.9, z: -8.6, h: 3.2, face: 270 }, { key: 'library_shelf_full', x: 3.9, z: -6.85, h: 3.2, face: 270 }, { key: 'library_shelf_full', x: 3.9, z: -5.1, h: 3.2, face: 270 },
+                { key: 'library_shelf_full', x: 3.9, z: -3.35, h: 3.2, face: 270 }, { key: 'library_shelf_full', x: 3.9, z: -1.6, h: 3.2, face: 270 }, { key: 'library_shelf_full', x: 3.9, z: 0.15, h: 3.2, face: 270 },
+                { key: 'library_shelf_full', x: 4.7, z: -8.6, h: 3.2, face: 90 }, { key: 'library_shelf_full', x: 4.7, z: -6.85, h: 3.2, face: 90 }, { key: 'library_shelf_full', x: 4.7, z: -5.1, h: 3.2, face: 90 },
+                { key: 'library_shelf_full', x: 4.7, z: -3.35, h: 3.2, face: 90 }, { key: 'library_shelf_full', x: 4.7, z: -1.6, h: 3.2, face: 90 }, { key: 'library_shelf_full', x: 4.7, z: 0.15, h: 3.2, face: 90 },
+                { key: 'library_shelf_full', x: 7.9, z: -8.6, h: 3.2, face: 270 }, { key: 'library_shelf_full', x: 7.9, z: -6.85, h: 3.2, face: 270 }, { key: 'library_shelf_full', x: 7.9, z: -5.1, h: 3.2, face: 270 },
+                { key: 'library_shelf_full', x: 7.9, z: -3.35, h: 3.2, face: 270 }, { key: 'library_shelf_full', x: 7.9, z: -1.6, h: 3.2, face: 270 }, { key: 'library_shelf_full', x: 7.9, z: 0.15, h: 3.2, face: 270 },
+                { key: 'library_ladder', x: -6.3, z: -6.6, face: 90 }, { key: 'home_metal_gray_office_file_cabinet', x: -1.5, z: -10.1, face: 180 },
+                { key: 'home_metal_gray_office_file_cabinet', x: -0.75, z: -10.1, face: 180 }, { key: 'home_metal_gray_office_file_cabinet', x: 0, z: -10.1, face: 180 },
+                { key: 'home_metal_gray_office_file_cabinet', x: 0.75, z: -10.1, face: 180 }, { key: 'home_metal_gray_office_file_cabinet', x: 1.5, z: -10.1, face: 180 }, { key: 'cardboard_boxes', x: 6.3, z: -9.4, face: 10 },
+                { key: 'shag_rug', x: 0, z: -3.5, r: 1.9, color: 0xde5f1c, color2: 0xd9a03a }, { key: 'tulip_table', x: 0, z: -3.5 }, { key: 'banker_lamp', x: 0, z: -3.5, y: 0.74 },
+                { key: 'tulip_chair', x: 1.1, z: -3.5, face: 270 }, { key: 'tulip_chair', x: -1.1, z: -3.5, face: 90 }, { key: 'saucer_pendant', x: 0, z: -3.5, y: 4.2 },
+                { key: 'ring_wall_lamp', wall: 's', x: -4.4, mount: 1.7 }, { key: 'ring_wall_lamp', wall: 's', x: 4.4, mount: 1.7 },
             ],
             agents: [], npcSpots: [], lines: [],
             spawn: { x: 0, z: 6.5, face: 0 },
@@ -40416,12 +40497,13 @@ const DOOR_HQ = {
             kind: 'box', noWalkers: true,
             shell: {
                 w: 17.5, d: 14, h: 4.5,
+                ceilTile: 1.75,
                 wallH: 4.5, dadoH: 1.05,
-                floor: 'urban:TileLinoleum1c', wall: 'drywall_2', dado: 'teak60', trim: 'brass', ceiling: 'ceiling',
-                floorColor: 0xb8bcc0, wallColor: 0xd9d6cc, ceilColor: 0xeeeae0,
+                floor: 'terrazzo', wall: 'panel60', dado: 'teak60', trim: 'orange60', ceiling: 'light60',
+                floorColor: 0xe4d8c4, wallColor: 0xffffff, ceilColor: 0xffffff,
                 pipes: false, strips: false,
                 lights: [{ x: -4.5, z: -2.5 }, { x: 4.5, z: -2.5 }, { x: 0, z: 2.5 }],
-                mood: { light: 0xdfe8ff, ambient: 0.5 },
+                mood: { light: 0xf2f5ff, ambient: 0.6 },
             },
             doors: [
                 { id: 'egress', wall: 's', x: 0, leaf: 'leaf_office', label: 'THE RING', action: { room: 'central_egress', at: 'it' } },
@@ -40431,8 +40513,6 @@ const DOOR_HQ = {
                 /* the racks, the north wall either side of the cable drum */
                 { key: 'server_rack', wall: 'n', x: -7.4 }, { key: 'server_rack', wall: 'n', x: -6.1 }, { key: 'server_rack', wall: 'n', x: -4.8 },
                 { key: 'server_rack', wall: 'n', x: 4.8 },  { key: 'server_rack', wall: 'n', x: 6.1 },  { key: 'server_rack', wall: 'n', x: 7.4 },
-                { key: 'cable_drum',   x: 0, z: -5.6, face: 90 },
-                { key: 'cardboard_boxes', x: -2.2, z: -5.7, face: 15 },
                 { key: 'wall_clock',   wall: 'n', x: 0, mount: 3.4 },
                 /* the two desks, west and east, each with its terminal, chair and gear */
                 { key: 'tanker_desk',  wall: 'w', z: -1.5 },
@@ -40446,15 +40526,47 @@ const DOOR_HQ = {
                 { key: 'retro_speakers', x: 8.35, z: -2.4, y: 0.76, face: 270 },
                 { key: 'office_chair', x: 7.2, z: -1.5, face: 90 },
                 /* the corners by the door: spares and the cooler */
-                { key: 'metal_shelving', wall: 'w', z: 3.6 },
-                { key: 'cardboard_boxes', x: -7.6, z: 5.6, face: -20 },
-                { key: 'metal_shelving', wall: 'e', z: 3.6 },
                 { key: 'water_cooler',   wall: 's', x: 5.6 },
                 { key: 'trash_bin',      x: 4.2, z: 6.3, face: 0 },
                 { key: 'potted_plant',   x: -5.6, z: 6.1 },
-                { key: 'psx_ceiling_lamp_2_on', x: -4.5, z: -2.5, ceil: true },
-                { key: 'psx_ceiling_lamp_2_on', x: 4.5,  z: -2.5, ceil: true },
-                { key: 'psx_ceiling_lamp_2_on', x: 0,    z: 2.5,  ceil: true },
+                /* THE POLISH (2026-12-25): the racks stand in a glass machine room across the north, the help desk's island in the middle, the spares on full shelves by the door */
+                { key: 'server_rack', wall: 'n', x: 3.5 }, { key: 'server_rack', wall: 'n', x: 2.2 }, { key: 'server_rack', wall: 'n', x: -3.5 }, { key: 'server_rack', wall: 'n', x: -2.2 },
+                { key: 'cable_drum', x: 0, z: -5.9, face: 90 },
+                { key: 'room_wall', x: -5.25, z: -3.5, len: 7, wallH: 3, t: 0.2, dadoH: 1.05, face: 180, front: { wall: 'panel60', dado: 'teak60' }, back: { wall: 'panel60', dado: 'teak60' }, holes: [{ x0: -3.3, x1: -0.15, y0: 1.05, y1: 2.6, glass: true }, { x0: 0.15, x1: 3.3, y0: 1.05, y1: 2.6, glass: true }] },
+                { key: 'room_wall', x: 5.25, z: -3.5, len: 7, wallH: 3, t: 0.2, dadoH: 1.05, face: 180, front: { wall: 'panel60', dado: 'teak60' }, back: { wall: 'panel60', dado: 'teak60' }, holes: [{ x0: -3.3, x1: -0.15, y0: 1.05, y1: 2.6, glass: true }, { x0: 0.15, x1: 3.3, y0: 1.05, y1: 2.6, glass: true }] },
+                { key: 'shag_rug', x: 0, z: 1.2, r: 2.3, color: 0x2f6f68, color2: 0xd9a03a }, { key: 'tanker_desk', x: -0.8, z: 0.8, face: 0 }, { key: 'home_pc_monitor_01', x: -0.8, z: 0.85, y: 0.76, face: 0 },
+                { key: 'teal_chair', x: -0.8, z: -0.2, face: 180 }, { key: 'tanker_desk', x: 0.8, z: 0.8, face: 0 }, { key: 'home_pc_monitor_02', x: 0.8, z: 0.85, y: 0.76, face: 0 },
+                { key: 'teal_chair', x: 0.8, z: -0.2, face: 180 }, { key: 'tanker_desk', x: -0.8, z: 1.6, face: 180 }, { key: 'home_pc_monitor_03', x: -0.8, z: 1.55, y: 0.76, face: 180 },
+                { key: 'teal_chair', x: -0.8, z: 2.6, face: 0 }, { key: 'tanker_desk', x: 0.8, z: 1.6, face: 180 }, { key: 'crt_terminal', x: 0.8, z: 1.55, y: 0.76, face: 180 }, { key: 'teal_chair', x: 0.8, z: 2.6, face: 0 },
+                { key: 'metal_shelving', wall: 'w', z: 2.6, bare: true }, { key: 'cardboard_box', x: -8.45, z: 2.41, y: 0.11, face: 81, h: 0.34 }, { key: 'cardboard_box', x: -8.45, z: 2.8, y: 0.11, face: 96, h: 0.34 },
+                { key: 'home_radio_01', x: -8.45, z: 2.41, y: 0.56, face: 91, h: 0.26 }, { key: 'home_tool_box_02', x: -8.45, z: 2.8, y: 0.56, face: 83 },
+                { key: 'cardboard_box', x: -8.45, z: 2.41, y: 1.01, face: 94, h: 0.34 }, { key: 'cardboard_box', x: -8.45, z: 2.8, y: 1.01, face: 94, h: 0.34 },
+                { key: 'con_adhesive_tape_01', x: -8.45, z: 2.34, y: 1.46, face: 87 }, { key: 'con_flashlight_01', x: -8.45, z: 2.6, y: 1.46, face: 90 }, { key: 'home_metal_box_01', x: -8.45, z: 2.86, y: 1.46, face: 98 },
+                { key: 'cardboard_box', x: -8.45, z: 2.47, y: 1.81, h: 0.36, face: 91 }, { key: 'metal_shelving', wall: 'w', z: 3.6, bare: true }, { key: 'home_pc_monitor_03', x: -8.45, z: 3.41, y: 0.11, face: 78, h: 0.36 },
+                { key: 'cardboard_box', x: -8.45, z: 3.8, y: 0.11, face: 87, h: 0.3 }, { key: 'cardboard_box', x: -8.45, z: 3.41, y: 0.56, face: 88, h: 0.34 },
+                { key: 'cardboard_box', x: -8.45, z: 3.8, y: 0.56, face: 94, h: 0.34 }, { key: 'home_radio_01', x: -8.45, z: 3.41, y: 1.01, face: 100, h: 0.26 },
+                { key: 'home_tool_box_02', x: -8.45, z: 3.8, y: 1.01, face: 98 }, { key: 'home_radio_01', x: -8.45, z: 3.41, y: 1.46, face: 80, h: 0.26 }, { key: 'home_tool_box_02', x: -8.45, z: 3.8, y: 1.46, face: 94 },
+                { key: 'cardboard_box', x: -8.45, z: 3.66, y: 1.81, h: 0.36, face: 102 }, { key: 'metal_shelving', wall: 'w', z: 4.6, bare: true }, { key: 'home_pc_monitor_03', x: -8.45, z: 4.4, y: 0.11, face: 84, h: 0.36 },
+                { key: 'cardboard_box', x: -8.45, z: 4.8, y: 0.11, face: 79, h: 0.3 }, { key: 'home_pc_monitor_03', x: -8.45, z: 4.4, y: 0.56, face: 86, h: 0.36 },
+                { key: 'cardboard_box', x: -8.45, z: 4.8, y: 0.56, face: 93, h: 0.3 }, { key: 'home_pc_monitor_03', x: -8.45, z: 4.4, y: 1.01, face: 102, h: 0.36 },
+                { key: 'cardboard_box', x: -8.45, z: 4.8, y: 1.01, face: 87, h: 0.3 }, { key: 'home_pc_monitor_01', x: -8.45, z: 4.4, y: 1.46, face: 102, h: 0.36 },
+                { key: 'home_pc_monitor_02', x: -8.45, z: 4.8, y: 1.46, face: 95, h: 0.36 }, { key: 'cardboard_box', x: -8.45, z: 4.65, y: 1.81, h: 0.36, face: 77 }, { key: 'metal_shelving', wall: 'e', z: 2.6, bare: true },
+                { key: 'home_pc_monitor_03', x: 8.45, z: 2.8, y: 0.11, face: 279, h: 0.36 }, { key: 'cardboard_box', x: 8.45, z: 2.41, y: 0.11, face: 265, h: 0.3 },
+                { key: 'home_radio_01', x: 8.45, z: 2.8, y: 0.56, face: 276, h: 0.26 }, { key: 'home_tool_box_02', x: 8.45, z: 2.41, y: 0.56, face: 269 },
+                { key: 'home_pc_monitor_01', x: 8.45, z: 2.8, y: 1.01, face: 265, h: 0.36 }, { key: 'home_pc_monitor_02', x: 8.45, z: 2.41, y: 1.01, face: 267, h: 0.36 },
+                { key: 'cardboard_box', x: 8.45, z: 2.8, y: 1.46, face: 270, h: 0.34 }, { key: 'cardboard_box', x: 8.45, z: 2.41, y: 1.46, face: 280, h: 0.34 },
+                { key: 'cardboard_box', x: 8.45, z: 2.73, y: 1.81, h: 0.36, face: 282 }, { key: 'metal_shelving', wall: 'e', z: 3.6, bare: true }, { key: 'home_radio_01', x: 8.45, z: 3.8, y: 0.11, face: 270, h: 0.26 },
+                { key: 'home_tool_box_02', x: 8.45, z: 3.41, y: 0.11, face: 266 }, { key: 'con_adhesive_tape_01', x: 8.45, z: 3.86, y: 0.56, face: 270 }, { key: 'con_flashlight_01', x: 8.45, z: 3.6, y: 0.56, face: 264 },
+                { key: 'home_metal_box_01', x: 8.45, z: 3.34, y: 0.56, face: 260 }, { key: 'con_adhesive_tape_01', x: 8.45, z: 3.86, y: 1.01, face: 260 }, { key: 'con_flashlight_01', x: 8.45, z: 3.6, y: 1.01, face: 270 },
+                { key: 'home_metal_box_01', x: 8.45, z: 3.34, y: 1.01, face: 267 }, { key: 'home_pc_monitor_01', x: 8.45, z: 3.8, y: 1.46, face: 280, h: 0.36 },
+                { key: 'home_pc_monitor_02', x: 8.45, z: 3.41, y: 1.46, face: 271, h: 0.36 }, { key: 'cardboard_box', x: 8.45, z: 3.47, y: 1.81, h: 0.36, face: 257 }, { key: 'metal_shelving', wall: 'e', z: 4.6, bare: true },
+                { key: 'home_pc_monitor_03', x: 8.45, z: 4.8, y: 0.11, face: 276, h: 0.36 }, { key: 'cardboard_box', x: 8.45, z: 4.4, y: 0.11, face: 278, h: 0.3 },
+                { key: 'cardboard_box', x: 8.45, z: 4.8, y: 0.56, face: 258, h: 0.34 }, { key: 'cardboard_box', x: 8.45, z: 4.4, y: 0.56, face: 275, h: 0.34 },
+                { key: 'con_adhesive_tape_01', x: 8.45, z: 4.86, y: 1.01, face: 273 }, { key: 'con_flashlight_01', x: 8.45, z: 4.6, y: 1.01, face: 276 }, { key: 'home_metal_box_01', x: 8.45, z: 4.34, y: 1.01, face: 275 },
+                { key: 'con_adhesive_tape_01', x: 8.45, z: 4.86, y: 1.46, face: 279 }, { key: 'con_flashlight_01', x: 8.45, z: 4.6, y: 1.46, face: 264 }, { key: 'home_metal_box_01', x: 8.45, z: 4.34, y: 1.46, face: 265 },
+                { key: 'cardboard_box', x: 8.45, z: 4.6, y: 1.81, h: 0.36, face: 273 }, { key: 'tool_pegboard', wall: 'e', z: 3.6, mount: 2.6 }, { key: 'home_board_map_01', wall: 'w', z: 3.6, mount: 2.7, h: 1.1 },
+                { key: 'ring_wall_lamp', wall: 's', x: -3.2, mount: 1.7 }, { key: 'ring_wall_lamp', wall: 's', x: 3.2, mount: 1.7 }, { key: 'saucer_pendant', x: 0, z: 1.2, y: 3.9 },
+                { key: 'saucer_pendant', x: -5.25, z: -1.6, y: 3.9 }, { key: 'saucer_pendant', x: 5.25, z: -1.6, y: 3.9 },
             ],
             agents: [], npcSpots: [], lines: [],
             spawn: { x: 0, z: 4.6, face: 0 },
@@ -40871,14 +40983,15 @@ const DOOR_HQ = {
             ],
             shell: {
                 w: 52.5, d: 52.5, h: 9,
+                ceilTile: 3.5,
                 wallH: 9, dadoH: 1.1,
-                floor: 'concrete_floor', wall: 'urban:ConcretePrecast1c', dado: 'concrete', trim: 'gunmetal', ceiling: 'concrete',
-                floorColor: 0x8a8a84, wallColor: 0x9a9a94, dadoColor: 0x6e6c66, ceilColor: 0x7e7e7a,
+                floor: 'concrete_floor', wall: 'urban:ConcretePrecast1c', dado: 'concrete', trim: 'gunmetal', ceiling: 'light60',
+                floorColor: 0xb8b8b0, wallColor: 0xe2e2da, dadoColor: 0x9a988f, ceilColor: 0xd2d6cc,
                 pipes: true,
                 lights: [{ x: 0, z: -12 }, { x: 10.39, z: -6 }, { x: 10.39, z: 6 }, { x: 0, z: 12 }, { x: -10.39, z: 6 }, { x: -10.39, z: -6 }, { x: 10.25, z: -17.75 }, { x: 20.5, z: 0 }, { x: 10.25, z: 17.75 }, { x: -10.25, z: 17.75 }, { x: -20.5, z: 0 }, { x: -10.25, z: -17.75 }],
-                mood: { light: 0xddeedd, ambient: 0.6 },   // the look book: tube green-white
-                fog: { color: 0x1e2220, density: 0.012 },
-                look: HQ_ROOM_LOOKS.garage,
+                mood: { light: 0xf4f8ee, ambient: 1.35 },   // the look book: tube green-white
+                fog: { color: 0x59605a, density: 0.006 },
+                look: HQ_ROOM_LOOKS.retro,
                 plate: { x: 0, z: 3.4, y: 3.2 },
             },
             terrain: {
@@ -41093,6 +41206,9 @@ const DOOR_HQ = {
                 { key: 'fluorescent', x: -14.97, z: -4.01, ceil: true, face: 15 },
                 { key: 'fluorescent', x: -10.96, z: -10.96, ceil: true, face: 45 },
                 { key: 'fluorescent', x: -4.01, z: -14.97, ceil: true, face: 75 },
+                /* THE POLISH (2026-12-25): it was near black. The lit ceiling of the floors above, high bay lamps on a circle, brighter concrete */
+                { key: 'high_bay_lamp', x: 4.3, z: -7.45, ceil: true }, { key: 'high_bay_lamp', x: 8.6, z: 0, ceil: true }, { key: 'high_bay_lamp', x: 4.3, z: 7.45, ceil: true },
+                { key: 'high_bay_lamp', x: -4.3, z: 7.45, ceil: true }, { key: 'high_bay_lamp', x: -8.6, z: 0, ceil: true }, { key: 'high_bay_lamp', x: -4.3, z: -7.45, ceil: true },
             ],
             agents: [],
             npcSpots: [],
@@ -42083,9 +42199,10 @@ const DOOR_HQ = {
             kind: 'box', noWalkers: true,
             shell: {
                 w: 21, d: 21, h: 7,
+                ceilTile: 1.75,
                 wallH: 7, dadoH: 1.2,
-                floor: 'carpet_4', wall: 'drywall_2', dado: 'teak60', trim: 'brass', ceiling: 'ceiling',
-                wallColor: 0xe2d8c0, floorColor: 0x7a3e36, ceilColor: 0xeeeae0,
+                floor: 'carpet', wall: 'teak60', dado: 'teak60', trim: 'orange60', ceiling: 'light60',
+                wallColor: 0xffffff, floorColor: 0xd98a3a, ceilColor: 0xffffff,
                 pipes: false, strips: false,
                 lights: [{ x: -5, z: -5 }, { x: 5, z: -5 }, { x: -5, z: 2.5 }, { x: 5, z: 2.5 }],
                 mood: { light: 0xfff1d6, ambient: 0.5 },
@@ -42119,8 +42236,22 @@ const DOOR_HQ = {
                 { key: 'film_projector', x: 5.6, z: 6.2, face: 0 },
                 { key: 'trash_bin',      x: -8.8, z: 8.8, face: 90 },
                 { key: 'potted_plant',   x: 9.2, z: 9.2 },
-                { key: 'psx_ceiling_lamp_2_on', x: -5, z: -5, ceil: true }, { key: 'psx_ceiling_lamp_2_on', x: 5, z: -5, ceil: true },
-                { key: 'psx_ceiling_lamp_2_on', x: -5, z: 2.5, ceil: true }, { key: 'psx_ceiling_lamp_2_on', x: 5, z: 2.5, ceil: true },
+                /* THE POLISH (2026-12-25): a lecture stage, twice the seats, charts between the lamps down both walls, a book corner at the back */
+                { key: 'room_wall', x: 0, z: -7, len: 17.4, t: 6.8, floor: 'terrazzo', floorColor: 0xe4d8c4, face: 180 }, { key: 'school_desk', x: -5.4, z: -0.6, y: 0.3, face: 0 },
+                { key: 'school_desk', x: 5.4, z: -0.6, y: 0.3, face: 0 }, { key: 'school_desk', x: -5.4, z: 0.8, y: 0.6, face: 0 }, { key: 'school_desk', x: 5.4, z: 0.8, y: 0.6, face: 0 },
+                { key: 'school_desk', x: -5.4, z: 2.2, y: 0.9, face: 0 }, { key: 'school_desk', x: 5.4, z: 2.2, y: 0.9, face: 0 }, { key: 'gate_poster_solar', wall: 'w', z: -5.2, mount: 2, h: 1.6 },
+                { key: 'gate_poster_read', wall: 'w', z: -1.7, mount: 2, h: 1.6 }, { key: 'gate_poster_map', wall: 'w', z: 1.8, mount: 2, h: 1.6 }, { key: 'gate_poster_think', wall: 'e', z: -5.2, mount: 2, h: 1.6 },
+                { key: 'gate_poster_pyramid', wall: 'e', z: -1.7, mount: 2, h: 1.6 }, { key: 'gate_poster_hang', wall: 'e', z: 1.8, mount: 2, h: 1.6 }, { key: 'ring_wall_lamp', wall: 'w', z: -7, mount: 2.2 },
+                { key: 'ring_wall_lamp', wall: 'w', z: -3.45, mount: 2.2 }, { key: 'ring_wall_lamp', wall: 'w', z: 0.05, mount: 2.2 }, { key: 'ring_wall_lamp', wall: 'w', z: 3.55, mount: 2.2 },
+                { key: 'ring_wall_lamp', wall: 'e', z: -7, mount: 2.2 }, { key: 'ring_wall_lamp', wall: 'e', z: -3.45, mount: 2.2 }, { key: 'ring_wall_lamp', wall: 'e', z: 0.05, mount: 2.2 },
+                { key: 'ring_wall_lamp', wall: 'e', z: 3.55, mount: 2.2 }, { key: 'home_map_globe_base', x: -4.2, z: -7, y: 0.74 }, { key: 'tulip_table', x: -4.2, z: -7 },
+                { key: 'library_shelf_full', x: -9.95, z: 5, h: 2.6, face: 90 }, { key: 'library_shelf_full', x: -9.95, z: 6.75, h: 2.6, face: 90 }, { key: 'library_shelf_full', x: -9.95, z: 8.5, h: 2.6, face: 90 },
+                { key: 'shag_rug', x: -5.6, z: 7.6, r: 1.7, color: 0xde5f1c, color2: 0xd9a03a }, { key: 'egg_chair', x: -4.7, z: 8.4, face: 20 }, { key: 'egg_chair', x: -6.8, z: 8.3, face: 330 },
+                { key: 'tulip_table', x: -5.7, z: 7.2 }, { key: 'painting_seascape', wall: 's', x: -5.7, mount: 2.1 }, { key: 'library_shelf_full', x: 9.95, z: 5, h: 2.6, face: 270 },
+                { key: 'library_shelf_full', x: 9.95, z: 6.75, h: 2.6, face: 270 }, { key: 'library_shelf_full', x: 9.95, z: 8.5, h: 2.6, face: 270 },
+                { key: 'shag_rug', x: 5.6, z: 7.6, r: 1.7, color: 0x2f6f68, color2: 0xd9a03a }, { key: 'egg_chair', x: 4.7, z: 8.4, face: 340 }, { key: 'egg_chair', x: 6.8, z: 8.3, face: 30 },
+                { key: 'tulip_table', x: 5.7, z: 7.2 }, { key: 'painting_seascape', wall: 's', x: 5.7, mount: 2.1 }, { key: 'saucer_pendant', x: -5.25, z: -7, y: 5.6 }, { key: 'saucer_pendant', x: -5.25, z: 0.8, y: 5.6 },
+                { key: 'saucer_pendant', x: 5.25, z: -7, y: 5.6 }, { key: 'saucer_pendant', x: 5.25, z: 0.8, y: 5.6 },
             ],
             agents: [], npcSpots: [], lines: [],
             spawn: { x: 0, z: 6.5, face: 0 },
@@ -42133,9 +42264,10 @@ const DOOR_HQ = {
             kind: 'box', noWalkers: true,
             shell: {
                 w: 28, d: 21, h: 4.5,
+                ceilTile: 1.75,
                 wallH: 4.5, dadoH: 1.05,
-                floor: 'carpet_4', wall: 'drywall_2', dado: 'teak60', trim: 'brass', ceiling: 'ceiling',
-                wallColor: 0xe0d8c4, floorColor: 0x737d84, ceilColor: 0xeeeae0,
+                floor: 'carpet', wall: 'panel60', dado: 'teak60', trim: 'orange60', ceiling: 'light60',
+                wallColor: 0xffffff, floorColor: 0x3f8a80, ceilColor: 0xffffff,
                 pipes: false, strips: false,
                 lights: [{ x: -8, z: -5 }, { x: 0, z: -5 }, { x: 8, z: -5 }, { x: -8, z: 3 }, { x: 8, z: 3 }, { x: 0, z: 5 }],
                 mood: { light: 0xfff1d6, ambient: 0.5 },
@@ -42150,8 +42282,8 @@ const DOOR_HQ = {
                 { key: 'round_cubicle', x: 5.6, z: -6.0, face: 180, rot: 15 },   { key: 'round_cubicle', x: 10.5, z: -6.0, face: 180, rot: -20 },
                 { key: 'round_cubicle', x: -10.5, z: -0.6, face: 0, rot: 10 },   { key: 'round_cubicle', x: 10.5, z: -0.6, face: 0, rot: -15 },
                 /* the square cubicles, front row */
-                { key: 'square_cubicle', x: -5.6, z: -0.4, face: 0 }, { key: 'square_cubicle', x: 5.6, z: -0.4, face: 0 },
-                { key: 'square_cubicle', x: -5.6, z: 4.6, face: 0 },  { key: 'square_cubicle', x: 5.6, z: 4.6, face: 0 },
+                { key: 'square_cubicle', x: -5.6, z: -0.4, face: 0, color: 0xde5f1c }, { key: 'square_cubicle', x: 5.6, z: -0.4, face: 0 },
+                { key: 'square_cubicle', x: -5.6, z: 4.6, face: 0 },  { key: 'square_cubicle', x: 5.6, z: 4.6, face: 0, color: 0xde5f1c },
                 { key: 'computer_chair_blue', x: -5.6, z: 0.6, face: 0 }, { key: 'computer_chair_grey', x: 5.6, z: 0.6, face: 0 },
                 { key: 'computer_chair_grey', x: -5.6, z: 5.6, face: 0 }, { key: 'computer_chair_blue', x: 5.6, z: 5.6, face: 0 },
                 /* the copier corner, west */
@@ -42162,13 +42294,25 @@ const DOOR_HQ = {
                 { key: 'water_cooler',   wall: 'e', z: 5.4 },
                 { key: 'filing_cabinet', wall: 'e', z: 7.6 }, { key: 'filing_cabinet', wall: 'e', z: 8.4 },
                 { key: 'desk_fan',       x: 13.6, z: 8.0, y: 1.32, face: 270 },
-                { key: 'office_plant',   x: -12.8, z: -9.0 }, { key: 'office_plant', x: 12.8, z: -9.0 }, { key: 'office_plant', x: 0, z: -9.3 },
                 { key: 'wall_clock',     wall: 'n', x: 0, mount: 3.3 },
-                { key: 'psx_ceiling_lamp_2_on', x: -8, z: -5, ceil: true }, { key: 'psx_ceiling_lamp_2_on', x: 0, z: -5, ceil: true }, { key: 'psx_ceiling_lamp_2_on', x: 8, z: -5, ceil: true },
-                { key: 'psx_ceiling_lamp_2_on', x: -8, z: 3, ceil: true },  { key: 'psx_ceiling_lamp_2_on', x: 8, z: 3, ceil: true },  { key: 'psx_ceiling_lamp_2_on', x: 0, z: 5, ceil: true },
                 /* THE HOME PACK (2026-12-01, mondo: "use it throughout the entire game in any interiors or rooms it would be appropriate"; data.js `home_*`) */
                 { key: 'home_pin_board_01',     wall: 'n', x: -6.5, mount: 1.1 },
                 { key: 'home_pin_board_02',     wall: 'n', x: 6.5, mount: 1.1 },
+                /* THE POLISH (2026-12-25): a sofa circle in the middle walk, plants and lamps between the pods, clocks, pictures and lamps on the walls */
+                { key: 'shag_rug', x: 0, z: -3.5, r: 2.6, color: 0xd9a03a, color2: 0x3e2517 }, { key: 'curved_sofa', x: 1.82, z: -2.45, r: 2.1, color: 0xde5f1c, face: 300 },
+                { key: 'curved_sofa', x: 1.82, z: -4.55, r: 2.1, color: 0xde5f1c, face: 240 }, { key: 'curved_sofa', x: -1.82, z: -4.55, r: 2.1, color: 0xde5f1c, face: 120 },
+                { key: 'curved_sofa', x: -1.82, z: -2.45, r: 2.1, color: 0xde5f1c, face: 60 }, { key: 'tulip_table', x: 0, z: -3.5 }, { key: 'lava_lamp', x: 0, z: -3.5, y: 0.74 },
+                { key: 'world_clocks', wall: 'n', x: 0, mount: 2.1 }, { key: 'potted_plant', x: -12.9, z: -9.4, h: 1.7 }, { key: 'potted_plant', x: 12.9, z: -9.4, h: 1.7 }, { key: 'potted_plant', x: -8.05, z: -9.6, h: 1.7 },
+                { key: 'potted_plant', x: 8.05, z: -9.6, h: 1.7 }, { key: 'potted_plant', x: -2.6, z: -9.6, h: 1.7 }, { key: 'potted_plant', x: 2.6, z: -9.6, h: 1.7 }, { key: 'potted_plant', x: -8.1, z: 2.2, h: 1.7 },
+                { key: 'potted_plant', x: 8.1, z: 2.2, h: 1.7 }, { key: 'painting_landscape', wall: 'n', x: -10.5, mount: 1.8 }, { key: 'painting_seascape', wall: 'n', x: 10.5, mount: 1.8 },
+                { key: 'ring_wall_lamp', wall: 'w', z: -8, mount: 1.7 }, { key: 'ring_wall_lamp', wall: 'w', z: -4.4, mount: 1.7 }, { key: 'ring_wall_lamp', wall: 'w', z: -0.8, mount: 1.7 },
+                { key: 'gate_poster_solar', wall: 'w', z: -6.2, mount: 1.6, h: 1.4 }, { key: 'gate_poster_read', wall: 'w', z: -2.6, mount: 1.6, h: 1.4 }, { key: 'ring_wall_lamp', wall: 'e', z: -8, mount: 1.7 },
+                { key: 'ring_wall_lamp', wall: 'e', z: -4.4, mount: 1.7 }, { key: 'ring_wall_lamp', wall: 'e', z: -0.8, mount: 1.7 }, { key: 'gate_poster_solar', wall: 'e', z: -6.2, mount: 1.6, h: 1.4 },
+                { key: 'gate_poster_read', wall: 'e', z: -2.6, mount: 1.6, h: 1.4 }, { key: 'ring_wall_lamp', wall: 's', x: -4.6, mount: 1.7 }, { key: 'ring_wall_lamp', wall: 's', x: 4.6, mount: 1.7 },
+                { key: 'painting_portrait', wall: 's', x: -8.75, mount: 1.8 }, { key: 'painting_portrait', wall: 's', x: 8.75, mount: 1.8 }, { key: 'saucer_pendant', x: -10.5, z: -6, y: 3.9 },
+                { key: 'saucer_pendant', x: -10.5, z: 1.6, y: 3.9 }, { key: 'saucer_pendant', x: -5.6, z: -6, y: 3.9 }, { key: 'saucer_pendant', x: -5.6, z: 1.6, y: 3.9 }, { key: 'saucer_pendant', x: 5.6, z: -6, y: 3.9 },
+                { key: 'saucer_pendant', x: 5.6, z: 1.6, y: 3.9 }, { key: 'saucer_pendant', x: 10.5, z: -6, y: 3.9 }, { key: 'saucer_pendant', x: 10.5, z: 1.6, y: 3.9 }, { key: 'saucer_pendant', x: 0, z: -3.5, y: 3.9 },
+                { key: 'round_cubicle', x: -10.5, z: 3.3, face: 0, rot: -10 }, { key: 'round_cubicle', x: 10.5, z: 3.3, face: 0, rot: 12 },
             ],
             agents: [], npcSpots: [], lines: [],
             spawn: { x: 0, z: 6.5, face: 0 },
@@ -42180,9 +42324,11 @@ const DOOR_HQ = {
             kind: 'box', noWalkers: true,
             shell: {
                 w: 10.5, d: 14, h: 4.5,
+                ceilTile: 1.75,
+                floorColor: 0xdcd8cc,
                 wallH: 4.5, dadoH: 1.6,
-                floor: 'tilefloor_2', wall: 'drywall_2', dado: 'urban:TileSubway1a', trim: 'metal', ceiling: 'ceiling',
-                wallColor: 0xe6e2d6, ceilColor: 0xf0ede6,
+                floor: 'tilefloor_2', wall: 'panel60', dado: 'urban:TileSubway1a', trim: 'orange60', ceiling: 'light60',
+                wallColor: 0xffffff, ceilColor: 0xffffff,
                 pipes: false, strips: false,
                 lights: [{ x: 0, z: -3.5 }, { x: 0, z: 2.5 }],
                 mood: { light: 0xf4f6f0, ambient: 0.6 },
@@ -42204,8 +42350,18 @@ const DOOR_HQ = {
                 { key: 'trash_bin',  x: -4.4, z: 2.6, face: 90 },
                 { key: 'mop_bucket', x: 4.3, z: 3.4, face: 210 },
                 { key: 'wet_floor_sign', x: 3.6, z: 2.2, face: 200 },
-                { key: 'psx_ceiling_lamp_2_on', x: 0, z: -3.5, ceil: true },
-                { key: 'psx_ceiling_lamp_2_on', x: 0, z: 2.5,  ceil: true },
+                /* THE POLISH (2026-12-25): a tiled screen either side of the way in, screens between the urinals, mirrors and a lamp over the sinks */
+                { key: 'room_wall', x: -3.6, z: 3.5, len: 3.3, wallH: 2.4, t: 0.2, dadoH: 1.6, face: 180, front: { wall: 'panel60', dado: 'urban:TileSubway1a' }, back: { wall: 'panel60', dado: 'urban:TileSubway1a' } },
+                { key: 'room_wall', x: 3.6, z: 3.5, len: 3.3, wallH: 2.4, t: 0.2, dadoH: 1.6, face: 180, front: { wall: 'panel60', dado: 'urban:TileSubway1a' }, back: { wall: 'panel60', dado: 'urban:TileSubway1a' } },
+                { key: 'urinal', wall: 'e', z: 0.8 },
+                { key: 'room_wall', x: 4.95, z: -2.2, len: 0.6, wallH: 1.5, t: 0.08, dadoH: 0.1, face: 180, front: { wall: 'urban:TileSubway1a', dado: 'urban:TileSubway1a' }, back: { wall: 'urban:TileSubway1a', dado: 'urban:TileSubway1a' } },
+                { key: 'room_wall', x: 4.95, z: -1, len: 0.6, wallH: 1.5, t: 0.08, dadoH: 0.1, face: 180, front: { wall: 'urban:TileSubway1a', dado: 'urban:TileSubway1a' }, back: { wall: 'urban:TileSubway1a', dado: 'urban:TileSubway1a' } },
+                { key: 'room_wall', x: 4.95, z: 0.2, len: 0.6, wallH: 1.5, t: 0.08, dadoH: 0.1, face: 180, front: { wall: 'urban:TileSubway1a', dado: 'urban:TileSubway1a' }, back: { wall: 'urban:TileSubway1a', dado: 'urban:TileSubway1a' } },
+                { key: 'room_wall', x: 4.95, z: 1.4, len: 0.6, wallH: 1.5, t: 0.08, dadoH: 0.1, face: 180, front: { wall: 'urban:TileSubway1a', dado: 'urban:TileSubway1a' }, back: { wall: 'urban:TileSubway1a', dado: 'urban:TileSubway1a' } },
+                { key: 'home_wall_mirror_05', wall: 'w', z: -1.5, mount: 1.45, h: 0.85 }, { key: 'home_wall_mirror_05', wall: 'w', z: -0.1, mount: 1.45, h: 0.85 }, { key: 'ring_wall_lamp', wall: 'w', z: -0.8, mount: 1.45 },
+                { key: 'ring_wall_lamp', wall: 'e', z: 2.3, mount: 1.7 }, { key: 'home_white_soap_dispenser_01', x: -4.95, z: -0.8, y: 0.9, face: 90 }, { key: 'potted_plant', x: -4.5, z: 4.4, h: 1.5 },
+                { key: 'locker_bench', x: 4.7, z: 5.2, face: 270 }, { key: 'painting_landscape', wall: 'e', z: 5.2, mount: 1.9, span: 1.2 }, { key: 'saucer_pendant', x: 0, z: -2.6, y: 3.9 },
+                { key: 'saucer_pendant', x: 0, z: 1.6, y: 3.9 },
             ],
             agents: [], npcSpots: [], lines: [],
             spawn: { x: 0, z: 4.4, face: 0 },
@@ -42385,9 +42541,11 @@ const DOOR_HQ = {
             kind: 'box', noWalkers: true,
             shell: {
                 w: 14, d: 17.5, h: 4.5,
+                ceilTile: 1.75,
+                floorColor: 0xdcd8cc,
                 wallH: 4.5, dadoH: 1.4,
-                floor: 'tilefloor_2', wall: 'drywall_2', dado: 'urban:TileSubway1a', trim: 'metal', ceiling: 'ceiling',
-                wallColor: 0xdcd8cc, ceilColor: 0xeeeae0,
+                floor: 'tilefloor_2', wall: 'panel60', dado: 'urban:TileSubway1a', trim: 'orange60', ceiling: 'light60',
+                wallColor: 0xffffff, ceilColor: 0xffffff,
                 pipes: false, strips: false,
                 lights: [{ x: 0, z: -5.5 }, { x: 0, z: 0 }, { x: 0, z: 5 }],
                 mood: { light: 0xf2f4ee, ambient: 0.55 },
@@ -42416,9 +42574,20 @@ const DOOR_HQ = {
                 { key: 'water_cooler', wall: 's', x: -5.2 },
                 { key: 'trash_bin',    x: 4.8, z: 7.6, face: 0 },
                 { key: 'wet_floor_sign', x: -2.6, z: -6.6, face: 160 },
-                { key: 'psx_ceiling_lamp_2_on', x: 0, z: -5.5, ceil: true },
-                { key: 'psx_ceiling_lamp_2_on', x: 0, z: 0,    ceil: true },
-                { key: 'psx_ceiling_lamp_2_on', x: 0, z: 5,    ceil: true },
+                /* THE POLISH (2026-12-25): a double row of lockers down the middle, tiled screens beside the showers, mirrors over the sinks, towels */
+                { key: 'locker', x: -0.24, z: -4.8, face: 270 }, { key: 'office_locker', x: 0.24, z: -4.8, face: 90 }, { key: 'locker', x: -0.24, z: -3.9, face: 270 }, { key: 'office_locker', x: 0.24, z: -3.9, face: 90 },
+                { key: 'locker', x: -0.24, z: -3, face: 270 }, { key: 'office_locker', x: 0.24, z: -3, face: 90 }, { key: 'locker', x: -0.24, z: -2.1, face: 270 }, { key: 'office_locker', x: 0.24, z: -2.1, face: 90 },
+                { key: 'locker', x: -0.24, z: -1.2, face: 270 }, { key: 'office_locker', x: 0.24, z: -1.2, face: 90 }, { key: 'locker', x: -0.24, z: -0.3, face: 270 }, { key: 'office_locker', x: 0.24, z: -0.3, face: 90 },
+                { key: 'locker', x: -0.24, z: 0.6, face: 270 }, { key: 'office_locker', x: 0.24, z: 0.6, face: 90 }, { key: 'locker', x: -0.24, z: 1.5, face: 270 }, { key: 'office_locker', x: 0.24, z: 1.5, face: 90 },
+                { key: 'room_wall', x: -3.5, z: -7.6, len: 2.3, wallH: 2.1, t: 0.18, dadoH: 0.1, face: 90, front: { wall: 'urban:TileSubway1a', dado: 'urban:TileSubway1a' }, back: { wall: 'urban:TileSubway1a', dado: 'urban:TileSubway1a' } },
+                { key: 'room_wall', x: 3.5, z: -7.6, len: 2.3, wallH: 2.1, t: 0.18, dadoH: 0.1, face: 90, front: { wall: 'urban:TileSubway1a', dado: 'urban:TileSubway1a' }, back: { wall: 'urban:TileSubway1a', dado: 'urban:TileSubway1a' } },
+                { key: 'shower_stall', wall: 'n', x: -6.2 }, { key: 'shower_stall', wall: 'n', x: 6.2 }, { key: 'home_wall_mirror_05', wall: 'n', x: -1.2, mount: 1.35, h: 0.8 },
+                { key: 'home_wall_mirror_05', wall: 'n', x: 1.2, mount: 1.35, h: 0.8 }, { key: 'locker_bench', x: -3.2, z: 0.6, face: 90 }, { key: 'home_wicker_basket_01', x: -4, z: 3.2 },
+                { key: 'home_wicker_basket_03', x: -4, z: 3.9 }, { key: 'locker_bench', x: 3.2, z: 0.6, face: 90 }, { key: 'home_wicker_basket_01', x: 4, z: 3.2 }, { key: 'home_wicker_basket_03', x: 4, z: 3.9 },
+                { key: 'backpack', x: -3.2, z: -2, y: 0.46, face: 80 }, { key: 'home_volleyball', x: 3.6, z: 1.9 }, { key: 'medicine_ball_rack', wall: 'e', z: 4.6 }, { key: 'weight_bench', x: -5.6, z: 4.6, face: 90 },
+                { key: 'ring_wall_lamp', wall: 's', x: -2.2, mount: 1.7 }, { key: 'ring_wall_lamp', wall: 's', x: 2.2, mount: 1.7 }, { key: 'ring_wall_lamp', wall: 'w', z: -4.25, mount: 2.4 },
+                { key: 'ring_wall_lamp', wall: 'w', z: 0.15, mount: 2.4 }, { key: 'ring_wall_lamp', wall: 'e', z: -4.25, mount: 2.4 }, { key: 'ring_wall_lamp', wall: 'e', z: 0.15, mount: 2.4 },
+                { key: 'saucer_pendant', x: -3.5, z: -3, y: 3.9 }, { key: 'saucer_pendant', x: -3.5, z: 3, y: 3.9 }, { key: 'saucer_pendant', x: 3.5, z: -3, y: 3.9 }, { key: 'saucer_pendant', x: 3.5, z: 3, y: 3.9 },
             ],
             agents: [], npcSpots: [], lines: [],
             spawn: { x: 0, z: 5.8, face: 0 },
@@ -43539,9 +43708,10 @@ const DOOR_HQ = {
             kind: 'box', noWalkers: true,
             shell: {
                 w: 14, d: 14, h: 4.5,
+                ceilTile: 1.75,
                 wallH: 4.5, dadoH: 1.05,
-                floor: 'carpet_4', wall: 'drywall_2', dado: 'teak60', trim: 'brass', ceiling: 'ceiling',
-                wallColor: 0xe2d8c0, floorColor: 0x8a7660, ceilColor: 0xeeeae0,
+                floor: 'terrazzo', wall: 'panel60', dado: 'teak60', trim: 'orange60', ceiling: 'light60',
+                wallColor: 0xffffff, floorColor: 0xe4d8c4, ceilColor: 0xffffff,
                 pipes: false, strips: false,
                 lights: [{ x: -3.5, z: -2.5 }, { x: 3.5, z: -2.5 }, { x: 0, z: 2.5 }],
                 mood: { light: 0xfff1d6, ambient: 0.5 },
@@ -43560,7 +43730,7 @@ const DOOR_HQ = {
                 { key: 'banker_lamp',  x: -0.8, z: -2.0, y: 1.15, face: 180 },
                 { key: 'manila_folders', x: 0.6, z: -2.0, y: 1.15, face: 160 },
                 { key: 'key_rack',     wall: 'n', x: 0, mount: 1.6 },
-                { key: 'wall_clock',   wall: 'n', x: 0, mount: 3.3 },
+                { key: 'wall_clock',   wall: 's', x: -3.0, mount: 3.1 },
                 /* the unclaimed: the trolley, the trunk, the board nobody rode */
                 { key: 'luggage_cart', x: -4.6, z: 3.6, face: 30 },
                 { key: 'footlocker',   x: 4.4, z: 3.2, face: 270 },
@@ -43568,9 +43738,6 @@ const DOOR_HQ = {
                 { key: 'skateboard',   x: -3.2, z: 1.6, face: 70 },
                 { key: 'umbrella_stand', x: 5.6, z: 5.6 },
                 { key: 'cardboard_boxes', x: -5.5, z: 5.5, face: -15 },
-                { key: 'psx_ceiling_lamp_2_on', x: -3.5, z: -2.5, ceil: true },
-                { key: 'psx_ceiling_lamp_2_on', x: 3.5,  z: -2.5, ceil: true },
-                { key: 'psx_ceiling_lamp_2_on', x: 0,    z: 2.5,  ceil: true },
                 /* THE HOME PACK (2026-12-01, mondo: "use it throughout the entire game in any interiors or rooms it would be appropriate"; data.js `home_*`) */
                 { key: 'home_suitcase_pack',    x: -5.6, z: 2.2, face: 90 },
                 { key: 'home_leather_brown_suitcase', x: -3.7, z: 4.4, face: 30 },
@@ -43584,6 +43751,18 @@ const DOOR_HQ = {
                 { key: 'home_volleyball',       x: -2.5, z: 1.1 },
                 { key: 'home_basketball',       x: -2.9, z: 2.1 },
                 { key: 'home_teddy_bear',       x: 0.25, z: -2.05, y: 1.15, face: 170 },   // somebody will come back for him
+                /* THE POLISH (2026-12-25): shelves to the ceiling, the claims counter runs either side of the clerk's stand, a waiting corner by the door */
+                { key: 'lost_shelf', wall: 'n', x: -4.9, mount: 2 }, { key: 'lost_shelf', wall: 'n', x: -1.65, mount: 2 }, { key: 'lost_shelf', wall: 'n', x: 1.65, mount: 2 },
+                { key: 'lost_shelf', wall: 'n', x: 4.9, mount: 2 }, { key: 'lost_shelf', wall: 'w', z: -3.2, mount: 2 }, { key: 'lost_shelf', wall: 'e', z: -3.2, mount: 2 }, { key: 'lost_shelf', wall: 'w', z: 0.2, mount: 2 },
+                { key: 'lost_shelf', wall: 'e', z: 0.2, mount: 2 },
+                { key: 'room_wall', x: -2.15, z: -2, len: 2.7, wallH: 1.1, t: 0.5, dadoH: 1, face: 180, front: { wall: 'teak60', dado: 'teak60' }, back: { wall: 'teak60', dado: 'teak60' } },
+                { key: 'room_wall', x: 2.15, z: -2, len: 2.7, wallH: 1.1, t: 0.5, dadoH: 1, face: 180, front: { wall: 'teak60', dado: 'teak60' }, back: { wall: 'teak60', dado: 'teak60' } },
+                { key: 'home_leather_orange_suitcase', x: -2.6, z: -2, y: 1.1, face: 170 }, { key: 'home_boombox_01', x: -1.6, z: -2, y: 1.1, face: 185 }, { key: 'home_wicker_basket_02', x: 1.6, z: -2, y: 1.1, face: 180 },
+                { key: 'home_plush_toy', x: 2.7, z: -2, y: 1.1, face: 190 }, { key: 'library_ladder', x: -3.1, z: -5.3, face: 0 }, { key: 'shag_rug', x: 0, z: 1.75, r: 1.6, color: 0xde5f1c, color2: 0xd9a03a },
+                { key: 'ring_wall_lamp', wall: 's', x: -1.9, mount: 1.7 }, { key: 'ring_wall_lamp', wall: 's', x: 1.9, mount: 1.7 }, { key: 'egg_chair', x: 6, z: 2.2, face: 270 },
+                { key: 'saucer_pendant', x: -3.5, z: -3.6, y: 3.9 }, { key: 'saucer_pendant', x: 3.5, z: -3.6, y: 3.9 }, { key: 'saucer_pendant', x: 0, z: 1.75, y: 3.9 },
+                { key: 'home_leather_brown_large_square_suitcase', x: -5.2, z: 4.5, face: 80 }, { key: 'home_metal_gray_rectangular_with_handle_suitcase', x: -4.6, z: 5.5, face: 20 },
+                { key: 'home_leather_black_suitcase', x: -3.7, z: 5.9, face: 350 },
             ],
             agents: [], npcSpots: [], lines: [],
             spawn: { x: 0, z: 4.6, face: 0 },
@@ -43891,6 +44070,7 @@ const DOOR_HQ = {
                 w: 38.5,
                 d: 38.5,
                 h: 10.5,
+                lampK: 1.5,
                 wallH: 10.5,
                 dadoH: 2.1,
                 floor: 'concrete_floor',
@@ -43898,13 +44078,13 @@ const DOOR_HQ = {
                 dado: 'urban:TileSubway1a',
                 trim: 'metal',
                 ceiling: 'urban:MetalTruss1b',
-                floorColor: 0x9a9c96,
-                wallColor: 0xbfc3bf,
+                floorColor: 0xe6e8e6,
+                wallColor: 0xffffff,
                 dadoColor: 0xdfe5e5,
-                ceilColor: 0x5a5e62,
+                ceilColor: 0xb4b8bb,
                 pipes: true,
                 strips: false,
-                keyLamp: 0,
+                keyLamp: 0.5,
                 lights: [
                     { x: -12.25, z: -12.25 },
                     { x: 12.25, z: -12.25 },
@@ -43915,7 +44095,7 @@ const DOOR_HQ = {
                     { x: -14, z: 0 },
                     { x: 14, z: 0 },
                 ],
-                mood: { light: 0xddebff, ambient: 0.42 },
+                mood: { light: 0xf6f7f0, ambient: 1.7 },
                 plate: { x: -19.1, z: 0, y: 5.2 },
             },
             doors: [
@@ -43970,6 +44150,39 @@ const DOOR_HQ = {
                 { key: 'chain_hoist', x: 12.2, z: -12.2, face: 225 },
                 { key: 'stretcher', x: 13, z: -15.6, face: 90 },
                 { key: 'mop_bucket', x: -15, z: 16.8 },
+                /* THE POLISH (2026-12-25): four glass laboratories, 3 x 3 squares each, round the flue, a clear square of walkway round every one: the cryo tubes, the tape computers, the coil, the specimens */
+                { key: 'room_wall', x: -10.5, z: -5.38, len: 10.24, wallH: 3.4, t: 0.24, dadoH: 1.05, face: 180, front: { wall: 'panel60', dado: 'teak60' }, back: { wall: 'panel60', dado: 'teak60' }, holes: [{ x0: -4.6, x1: -1.6, y0: 1.05, y1: 2.9, glass: true }, { x0: -1.2, x1: 1.2, y0: 0, y1: 2.6 }, { x0: 1.6, x1: 4.6, y0: 1.05, y1: 2.9, glass: true }] },
+                { key: 'room_wall', x: -10.5, z: -15.62, len: 10.24, wallH: 3.4, t: 0.24, dadoH: 1.05, face: 180, front: { wall: 'panel60', dado: 'teak60' }, back: { wall: 'panel60', dado: 'teak60' }, holes: [{ x0: -4.6, x1: -0.2, y0: 1.05, y1: 2.9, glass: true }, { x0: 0.2, x1: 4.6, y0: 1.05, y1: 2.9, glass: true }] },
+                { key: 'room_wall', x: -5.38, z: -10.5, len: 10.24, wallH: 3.4, t: 0.24, dadoH: 1.05, face: 90, front: { wall: 'panel60', dado: 'teak60' }, back: { wall: 'panel60', dado: 'teak60' }, holes: [{ x0: -4.6, x1: -0.2, y0: 1.05, y1: 2.9, glass: true }, { x0: 0.2, x1: 4.6, y0: 1.05, y1: 2.9, glass: true }] },
+                { key: 'room_wall', x: -15.62, z: -10.5, len: 10.24, wallH: 3.4, t: 0.24, dadoH: 1.05, face: 90, front: { wall: 'panel60', dado: 'teak60' }, back: { wall: 'panel60', dado: 'teak60' }, holes: [{ x0: -4.6, x1: -1.6, y0: 1.05, y1: 2.9, glass: true }, { x0: -1.2, x1: 1.2, y0: 0, y1: 2.6 }, { x0: 1.6, x1: 4.6, y0: 1.05, y1: 2.9, glass: true }] },
+                { key: 'room_wall', x: -10.5, z: -10.5, len: 10.2, t: 10.2, floor: 'terrazzo', floorColor: 0xe4d8c4, face: 180 }, { key: 'saucer_pendant', x: -13.1, z: -13.1, y: 3 },
+                { key: 'saucer_pendant', x: -7.9, z: -13.1, y: 3 }, { key: 'saucer_pendant', x: -13.1, z: -7.9, y: 3 }, { key: 'saucer_pendant', x: -7.9, z: -7.9, y: 3 },
+                { key: 'mlt_cryo_tube_on', x: -7.1, z: -14.7, face: 180 }, { key: 'mlt_cryo_tube_on', x: -9.3, z: -14.7, face: 180 }, { key: 'mlt_cryo_tube_on', x: -11.7, z: -14.7, face: 180 },
+                { key: 'mlt_cryo_tube_on', x: -13.9, z: -14.7, face: 180 }, { key: 'retro_console', x: -10.5, z: -10.5, face: 0 }, { key: 'microscope', x: -13.1, z: -10.5, y: 0.75 }, { key: 'tulip_table', x: -13.1, z: -10.5 },
+                { key: 'room_wall', x: 10.5, z: -5.38, len: 10.24, wallH: 3.4, t: 0.24, dadoH: 1.05, face: 180, front: { wall: 'panel60', dado: 'teak60' }, back: { wall: 'panel60', dado: 'teak60' }, holes: [{ x0: -4.6, x1: -1.6, y0: 1.05, y1: 2.9, glass: true }, { x0: -1.2, x1: 1.2, y0: 0, y1: 2.6 }, { x0: 1.6, x1: 4.6, y0: 1.05, y1: 2.9, glass: true }] },
+                { key: 'room_wall', x: 10.5, z: -15.62, len: 10.24, wallH: 3.4, t: 0.24, dadoH: 1.05, face: 180, front: { wall: 'panel60', dado: 'teak60' }, back: { wall: 'panel60', dado: 'teak60' }, holes: [{ x0: -4.6, x1: -0.2, y0: 1.05, y1: 2.9, glass: true }, { x0: 0.2, x1: 4.6, y0: 1.05, y1: 2.9, glass: true }] },
+                { key: 'room_wall', x: 5.38, z: -10.5, len: 10.24, wallH: 3.4, t: 0.24, dadoH: 1.05, face: 90, front: { wall: 'panel60', dado: 'teak60' }, back: { wall: 'panel60', dado: 'teak60' }, holes: [{ x0: -4.6, x1: -0.2, y0: 1.05, y1: 2.9, glass: true }, { x0: 0.2, x1: 4.6, y0: 1.05, y1: 2.9, glass: true }] },
+                { key: 'room_wall', x: 15.62, z: -10.5, len: 10.24, wallH: 3.4, t: 0.24, dadoH: 1.05, face: 90, front: { wall: 'panel60', dado: 'teak60' }, back: { wall: 'panel60', dado: 'teak60' }, holes: [{ x0: -4.6, x1: -1.6, y0: 1.05, y1: 2.9, glass: true }, { x0: -1.2, x1: 1.2, y0: 0, y1: 2.6 }, { x0: 1.6, x1: 4.6, y0: 1.05, y1: 2.9, glass: true }] },
+                { key: 'room_wall', x: 10.5, z: -10.5, len: 10.2, t: 10.2, floor: 'terrazzo', floorColor: 0xe4d8c4, face: 180 }, { key: 'saucer_pendant', x: 7.9, z: -13.1, y: 3 },
+                { key: 'saucer_pendant', x: 13.1, z: -13.1, y: 3 }, { key: 'saucer_pendant', x: 7.9, z: -7.9, y: 3 }, { key: 'saucer_pendant', x: 13.1, z: -7.9, y: 3 },
+                { key: 'reel_to_reel', x: 6.9, z: -14.9, h: 1.9, face: 180 }, { key: 'reel_to_reel', x: 8.1, z: -14.9, h: 1.9, face: 180 }, { key: 'reel_to_reel', x: 9.3, z: -14.9, h: 1.9, face: 180 },
+                { key: 'reel_to_reel', x: 10.5, z: -14.9, h: 1.9, face: 180 }, { key: 'reel_to_reel', x: 11.7, z: -14.9, h: 1.9, face: 180 }, { key: 'reel_to_reel', x: 12.9, z: -14.9, h: 1.9, face: 180 },
+                { key: 'reel_to_reel', x: 14.1, z: -14.9, h: 1.9, face: 180 }, { key: 'retro_console', x: 8.9, z: -10.5, face: 180 }, { key: 'retro_console', x: 12.1, z: -10.5, face: 180 },
+                { key: 'room_wall', x: -10.5, z: 5.38, len: 10.24, wallH: 3.4, t: 0.24, dadoH: 1.05, face: 180, front: { wall: 'panel60', dado: 'teak60' }, back: { wall: 'panel60', dado: 'teak60' }, holes: [{ x0: -4.6, x1: -1.6, y0: 1.05, y1: 2.9, glass: true }, { x0: -1.2, x1: 1.2, y0: 0, y1: 2.6 }, { x0: 1.6, x1: 4.6, y0: 1.05, y1: 2.9, glass: true }] },
+                { key: 'room_wall', x: -10.5, z: 15.62, len: 10.24, wallH: 3.4, t: 0.24, dadoH: 1.05, face: 180, front: { wall: 'panel60', dado: 'teak60' }, back: { wall: 'panel60', dado: 'teak60' }, holes: [{ x0: -4.6, x1: -0.2, y0: 1.05, y1: 2.9, glass: true }, { x0: 0.2, x1: 4.6, y0: 1.05, y1: 2.9, glass: true }] },
+                { key: 'room_wall', x: -5.38, z: 10.5, len: 10.24, wallH: 3.4, t: 0.24, dadoH: 1.05, face: 90, front: { wall: 'panel60', dado: 'teak60' }, back: { wall: 'panel60', dado: 'teak60' }, holes: [{ x0: -4.6, x1: -0.2, y0: 1.05, y1: 2.9, glass: true }, { x0: 0.2, x1: 4.6, y0: 1.05, y1: 2.9, glass: true }] },
+                { key: 'room_wall', x: -15.62, z: 10.5, len: 10.24, wallH: 3.4, t: 0.24, dadoH: 1.05, face: 90, front: { wall: 'panel60', dado: 'teak60' }, back: { wall: 'panel60', dado: 'teak60' }, holes: [{ x0: -4.6, x1: -1.6, y0: 1.05, y1: 2.9, glass: true }, { x0: -1.2, x1: 1.2, y0: 0, y1: 2.6 }, { x0: 1.6, x1: 4.6, y0: 1.05, y1: 2.9, glass: true }] },
+                { key: 'room_wall', x: -10.5, z: 10.5, len: 10.2, t: 10.2, floor: 'terrazzo', floorColor: 0xe4d8c4, face: 180 }, { key: 'saucer_pendant', x: -13.1, z: 7.9, y: 3 },
+                { key: 'saucer_pendant', x: -7.9, z: 7.9, y: 3 }, { key: 'saucer_pendant', x: -13.1, z: 13.1, y: 3 }, { key: 'saucer_pendant', x: -7.9, z: 13.1, y: 3 }, { key: 'meshy_tesla_coil', x: -10.5, z: 11.1, h: 2.8 },
+                { key: 'retro_console', x: -7.1, z: 14.4, face: 0 }, { key: 'radio_console', x: -13.9, z: 14.7, face: 0 }, { key: 'con_silver_small_tank_01', x: -14.7, z: 12 },
+                { key: 'room_wall', x: 10.5, z: 5.38, len: 10.24, wallH: 3.4, t: 0.24, dadoH: 1.05, face: 180, front: { wall: 'panel60', dado: 'teak60' }, back: { wall: 'panel60', dado: 'teak60' }, holes: [{ x0: -4.6, x1: -1.6, y0: 1.05, y1: 2.9, glass: true }, { x0: -1.2, x1: 1.2, y0: 0, y1: 2.6 }, { x0: 1.6, x1: 4.6, y0: 1.05, y1: 2.9, glass: true }] },
+                { key: 'room_wall', x: 10.5, z: 15.62, len: 10.24, wallH: 3.4, t: 0.24, dadoH: 1.05, face: 180, front: { wall: 'panel60', dado: 'teak60' }, back: { wall: 'panel60', dado: 'teak60' }, holes: [{ x0: -4.6, x1: -0.2, y0: 1.05, y1: 2.9, glass: true }, { x0: 0.2, x1: 4.6, y0: 1.05, y1: 2.9, glass: true }] },
+                { key: 'room_wall', x: 5.38, z: 10.5, len: 10.24, wallH: 3.4, t: 0.24, dadoH: 1.05, face: 90, front: { wall: 'panel60', dado: 'teak60' }, back: { wall: 'panel60', dado: 'teak60' }, holes: [{ x0: -4.6, x1: -0.2, y0: 1.05, y1: 2.9, glass: true }, { x0: 0.2, x1: 4.6, y0: 1.05, y1: 2.9, glass: true }] },
+                { key: 'room_wall', x: 15.62, z: 10.5, len: 10.24, wallH: 3.4, t: 0.24, dadoH: 1.05, face: 90, front: { wall: 'panel60', dado: 'teak60' }, back: { wall: 'panel60', dado: 'teak60' }, holes: [{ x0: -4.6, x1: -1.6, y0: 1.05, y1: 2.9, glass: true }, { x0: -1.2, x1: 1.2, y0: 0, y1: 2.6 }, { x0: 1.6, x1: 4.6, y0: 1.05, y1: 2.9, glass: true }] },
+                { key: 'room_wall', x: 10.5, z: 10.5, len: 10.2, t: 10.2, floor: 'terrazzo', floorColor: 0xe4d8c4, face: 180 }, { key: 'saucer_pendant', x: 7.9, z: 7.9, y: 3 }, { key: 'saucer_pendant', x: 13.1, z: 7.9, y: 3 },
+                { key: 'saucer_pendant', x: 7.9, z: 13.1, y: 3 }, { key: 'saucer_pendant', x: 13.1, z: 13.1, y: 3 }, { key: 'specimen_shelf', x: 7.1, z: 14.9, face: 0 }, { key: 'specimen_shelf', x: 9.4, z: 14.9, face: 0 },
+                { key: 'specimen_shelf', x: 11.6, z: 14.9, face: 0 }, { key: 'specimen_shelf', x: 13.9, z: 14.9, face: 0 }, { key: 'stretcher', x: 10.5, z: 10.9, face: 90 }, { key: 'tulip_table', x: 12.5, z: 10.5 },
+                { key: 'lab_glassware', x: 12.5, z: 10.5, y: 0.75 },
             ],
             agents: [],
             npcSpots: [],
@@ -98542,6 +98755,29 @@ function hqRingRoom(level) {
         props.push({ key: 'cardboard_boxes', deg: norm(gm + m2degIn(1.6)), r: lay.rIn + 1.0, rot: 25 });
         props.push({ key: 'papers_a', deg: norm(gm - m2degIn(0.5)), r: lay.rIn + 0.62, y: 1.32, rot: 15 });
     }
+    /* THE RING'S WALLS (2026-12-25, the DOOR HQ polish): a wall lamp either side of every door, and down each stretch of outer wall between two
+       doors a picture, a pair of chairs with a table, a lamp, a plant, in turn; lamps down the inner wall. Nothing nearer a door than 2.7 m. */
+    if (lay.full && level === 0) {
+        const mO = m => m2degOut(m), W = { side: 'out', wall: true };
+        const D0 = doors.filter(d => d.side === 'out').map(d => ({ deg: d.deg, half: d.open ? +d.open.w / 2 + 1.0 : (d.wide ? 2.6 : 2.1) })).sort((a, b) => a.deg - b.deg);
+        const pics = ['painting_landscape', 'gate_poster_solar', 'painting_portrait', 'gate_poster_read', 'painting_seascape', 'gate_poster_map', 'painting_portrait', 'gate_poster_think'];
+        let turn = 0;
+        D0.forEach((d, i) => {
+            const n = D0[(i + 1) % D0.length], span = (n.deg - d.deg + 360) % 360, a0 = mO(d.half), a1 = span - mO(n.half);
+            [a0, a1].forEach(a => props.push(Object.assign({ key: 'ring_wall_lamp', deg: norm(d.deg + a), mount: 1.7 }, W)));
+            const free = (a1 - a0) / mO(1), k = Math.max(0, Math.floor((free - 2.4) / 3.5));
+            for (let j = 0; j < k; j++) {
+                const at = d.deg + a0 + mO((free - (k - 1) * 3.5) / 2 + j * 3.5), key = pics[turn % pics.length], seat = turn % 2 === 0; turn++;
+                props.push(Object.assign({ key: key, deg: norm(at), mount: 1.75 }, W, /^gate/.test(key) ? { h: 1.4 } : {}));
+                if (seat) { const c = [0xde5f1c, 0x2f6f68, 0xd9a03a][turn % 3];
+                    props.push({ key: 'tulip_table', deg: norm(at), r: lay.rOut - 0.75 });
+                    [-1, 1].forEach(s => props.push({ key: 'tulip_chair', deg: norm(at + s * mO(1.05)), r: lay.rOut - 0.75, rot: 180, color: c })); }
+                else props.push({ key: turn % 4 === 2 ? 'globe_lamp' : 'potted_plant', deg: norm(at + mO(1.5)), r: lay.rOut - 0.6 }, { key: 'potted_plant', deg: norm(at - mO(1.5)), r: lay.rOut - 0.6 });
+            }
+        });
+        const inD = doors.filter(d => d.side === 'in');
+        for (let a = 0; a < 360; a += 7.5) if (!inD.some(d => Math.abs(((a - d.deg + 540) % 360) - 180) < m2degIn((d.open ? +d.open.w / 2 : 1.6) + 0.9))) props.push({ key: 'ring_wall_lamp', deg: a, side: 'in', wall: true, mount: 1.7 });
+    }
     /* the caps: the fire door to the other cap (the ring continues past the
        service core), and the cap-side dressing stepped back clear of its frame */
     const closed = !lay.full && !!C.close;
@@ -129420,7 +129656,7 @@ const ZONE_FLAGS = {
     },
     rows: {
         foyer: [   // DOOR HQ: either side of the double doors, under the logo wall
-            { key: 'zone_flag_hall', x: -4.9, z: -4.5, flag: 'door' }, { key: 'zone_flag_hall', x: 3.2, z: -4.5, flag: 'door' }
+            { key: 'zone_flag_hall', x: -5.1, z: -4.5, face: 180, flag: 'door' }, { key: 'zone_flag_hall', x: 3.6, z: -4.5, face: 180, flag: 'door' }
         ],
         site_prebuilt_bermuda_katana: [   // the Landing Square at the pier's head (island squares 15,57 + 19,57), the castle yard by the keep (7,38)
             { key: 'zone_flag', x: -92.75, z: 180.25, flag: 'katana' }, { key: 'zone_flag', x: -78.75, z: 180.25, flag: 'katana' },   // (12-25: measured again; they stood 42 m off, one inside the guard house, one in the sea)
