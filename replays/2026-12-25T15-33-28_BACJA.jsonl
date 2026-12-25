@@ -1,0 +1,9 @@
+{"t":1798212906638,"e":"action","from":"guest","data":{"type":"selectUnit","id":"2-1","activationId":5,"matchId":"d778880b-b755-47b9-935e-a667a686f046"}}
+{"t":1798212906647,"e":"action","from":"guest","data":{"type":"setActionMode","mode":"move","activationId":5,"matchId":"d778880b-b755-47b9-935e-a667a686f046"}}
+{"t":1798212906647,"e":"action","from":"guest","data":{"type":"clickTile","x":4,"y":0,"_ctx":{"selectedUnitId":"2-1","actionMode":"move","selectedTool":null,"pendingTarget":null,"comboPartner":null,"buildTool":null},"activationId":5,"matchId":"d778880b-b755-47b9-935e-a667a686f046"}}
+{"t":1798212906647,"e":"action","from":"guest","data":{"type":"triggerEndTurn","_selectedUnitId":"2-1","timeout":false,"activationId":5,"matchId":"d778880b-b755-47b9-935e-a667a686f046"}}
+{"t":1798212933608,"e":"disconnect","role":"guest"}
+{"t":1798212936681,"e":"rejoin","role":"guest"}
+{"t":1798212942578,"e":"disconnect","role":"guest"}
+{"t":1798212942590,"e":"disconnect","role":"host"}
+{"t":1798213032581,"e":"end","reason":"forfeit","forfeitPlayer":2}

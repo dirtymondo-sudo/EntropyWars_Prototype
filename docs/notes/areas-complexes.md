@@ -16841,6 +16841,17 @@ The whole Ley Line of the approved height plan stands now (the pilot's west half
 - Checked 12-24: every named place reached from the door (23 spots), find-softlocks.js 0 traps and 0 crevices, 3 doors clear, find-doors.js 0 closed, fights with the move squares showing in the ring, at the watch tower, on the Flat and under the West Mouth's gate;
   cloud WebGPU 47.9 FPS (46.0 before), pictures 149 -> 194 MB. NOT checked: his PC, an online guest's view.
 
+## HEAVEN, THE PVP MAP (2026-12-25, a LANE map; mondo picked "Yes, put it in" on the plan + mock-up)
+- Room `pvp_heaven`, map id `prebuilt_heaven_13x13_delta`, file `docs/areas/pvp/heaven.js` (laid whole, `node bake-pvp-map.js docs/areas/pvp/heaven.js`). It takes Heaven's old 5v5 board's place.
+- THE PLACE: the round court at the top of the stair, in the open sky. North the Gate with its towers and wall, the City and the Tower of Room 777 behind it; south the great stair; the Sun's Dial on its own lawn.
+  The Gate, wall, Dial, City and Tower are read out of `site_prebuilt_heaven_plots` on every bake (`lift`): a rebuilt Gate reaches this map on the next bake.
+- THE BOARD is the letter plan at the file's top (change a letter AND its half turn): round, 131 squares to stand on or climb, a lawn (+1) with a marble seat (+2) west and east, four tall columns, four gold orbs, two angels, two fountains,
+  two blossom trees. 10 steps to the enemy, 4 to the middle. Squares past the round rim are `fieldOut` sky.
+- **What bit.** A raised square's corners stand out of a curved front as white spikes: the raised ground is laid in strips 0.44 m deep, each as wide as the curve lets it be (`terrace`). A `sweep` with a short piece at a bend does the same:
+  walk the line in even steps (`smooth`). Two browsers at once in the cloud and Firefox shows the old voxel board: run one probe at a time.
+- **NO HAZE IN A FIGHT UNDER A VACUUM SKY** (three-renderer.js `_ewAirFightVac`): the fight's own far haze painted Heaven (and the space rooms) green while the walk had none; a room whose `shell.sky.vacuum` is set fights without it too.
+- Pictures, plan, probes, the old select picture: `/mnt/project-files/pvp-heaven/`.
+
 ## TENOCHTITLAN, THE PVP MAP (2026-12-25, the first STANDARD map of the PvP remake; mondo picked "Yes, build it" on the mock-up)
 - Room `pvp_tenochtitlan` (48 x 58 squares), map id `prebuilt_technoticlan_13x13_delta`; it takes the site's old 9 x 9 / 11 x 11 out of 5v5. The 10 / 12 (Clash, Gauntlet) are untouched.
 - `docs/areas/pvp/tenochtitlan.js`, written by `node bake-pvp-map.js docs/areas/pvp/tenochtitlan.js`. It is not a cut (a raw 13 lands on the temple stairs): the map file lays the WHOLE room
