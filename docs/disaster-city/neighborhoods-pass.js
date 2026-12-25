@@ -15,6 +15,8 @@ const PAVE = 1, SOIL = 2, SLAB = 3, ROAD = 0;                                   
 
 /* [key, from x, z, to x, z, face] (face left out = as it was) */
 const MOVES = [
+    /* the stadium's six team benches looked into the stands: they look at the pitch */
+    ['park_bench', -70, 232.1, -70, 232.1, 180], ['park_bench', -70, 271.9, -70, 271.9, 0], ['park_bench', -56, 232.1, -56, 232.1, 180], ['park_bench', -56, 271.9, -56, 271.9, 0], ['park_bench', -42, 232.1, -42, 232.1, 180], ['park_bench', -42, 271.9, -42, 271.9, 0],
     /* Southside */
     ['dumpster', -327.25, 201.25, -344.75, 229.25, 84], ['garbage_bags', -329, 201.1, -344.9, 231.4],       // off the church's front lawn, to the Community kitchen's bins
     ['vending_machine', -185.99, 327.25, -212.9, 281.6, 90],                                                // alone on a lawn: by the bus shelter
