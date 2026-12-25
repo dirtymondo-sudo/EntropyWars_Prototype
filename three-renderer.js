@@ -95524,6 +95524,7 @@ const ThreeRenderer = (function () {
                     /* THE HOUSE'S OWN SHADE (2026-11-30, the Haunted House): a row with `cast: true` throws the sun's shadow (a walk-in house drawn only by its row: with no shadow
                        of its own the trees' shadows lay on its floors, through the roof and the walls). Its glass, its decals and its clear panes never do. */
                     m.castShadow = !!(row.cast && b.kind !== 'clear' && b.kind !== 'over' && b.kind !== 'glass'); m._ew_hqTexBuilding = true; m._ew_hqArch = row.id || true; m.name = 'hq_arch';
+                    if (row.cast === false) { m.receiveShadow = true; m._ew_shadowFlagged = true; }   // `cast: false` (2026-12-25, the Disaster City PvP map): never a sun shadow of its own (a 175 m tower beside a board laid all of it in the dark)
                     if (b.roof) { m._ew_hqPart = 'ceil'; m._ew_hqRoof = true; }
                     G.add(m); made++;
                     if (b.kind !== 'over' && row.solid !== false) solid.push(m);   // (a cut-out decal lies on its wall; `solid: false` on a row = a look nobody can reach)
