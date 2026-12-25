@@ -3511,7 +3511,7 @@ const ThreeRenderer = (function () {
        timed: F3's dip lines name "model landings" in the slow gaps. Off: window.EW_LAND_NOW. */
     var _asLand = { q: [], tot: 0, n: 0, raf: 0, worst: 0, held: 0 };
     function _asLandOn() { try { return !window.EW_LAND_NOW && !!(_hq && _hq.ready) && typeof requestAnimationFrame === 'function'; } catch (e) { return false; } }
-    function _asLandRun(fn, g) { var t = performance.now(); try { fn(g); } finally { var d = performance.now() - t; _asLand.tot += d; _asLand.n++; if (d > _asLand.worst) _asLand.worst = d; } }
+    function _asLandRun(fn, g) { var t = performance.now(); try { _asNormals(g); fn(g); } finally { var d = performance.now() - t; _asLand.tot += d; _asLand.n++; if (d > _asLand.worst) _asLand.worst = d; } }
     function _asLandDrain() {
         _asLand.raf = 0; var t0 = performance.now(), Q = _asLand.q;
         while (Q.length) { var j = Q.shift(); try { _asLandRun(j[0], j[1]); } catch (e) { try { console.warn('[ThreeRenderer] a model landing threw', e); } catch (e2) {} } if (performance.now() - t0 > 6) break; }
@@ -3521,6 +3521,18 @@ const ThreeRenderer = (function () {
         if (!_asLand.q.length && !_asLandOn()) { _asLandRun(fn, g); return; }
         _asLand.q.push([fn, g]); _asLand.held++;
         if (!_asLand.raf) _asLand.raf = requestAnimationFrame(_asLandDrain);
+    }
+    /* A FILE WITH NO NORMALS (2026-12-25, the Internet PvP map): some small GLBs (the Internet icons: folder, envelope, document) carry none. WebGL lit them from
+       the screen's own slopes; on WebGPU the lit material had nothing to read and drew them BLACK. Each such still mesh gets its flat normals once, as it lands. */
+    function _asNormals(g) {
+        var done = null, root = g && (g.scene || g);
+        if (!root || !root.traverse) return;
+        root.traverse(function (n) {
+            var ge = n.isMesh && !n.isSkinnedMesh && n.geometry; if (!ge || !ge.attributes || !ge.attributes.position || ge.attributes.normal) return;
+            done = done || new Map(); var ng = done.get(ge);
+            if (!ng) { try { ng = ge.index && ge.index.count <= 60000 ? ge.toNonIndexed() : ge; ng.computeVertexNormals(); ng.name = ge.name; } catch (e) { return; } done.set(ge, ng); }
+            n.geometry = ng;
+        });
     }
     /* a GLB through the store → GLTFLoader.parse; else the loader's own network path */
     function _asGltf(url, onLoad, onError, o) {
