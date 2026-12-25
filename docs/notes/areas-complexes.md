@@ -16841,6 +16841,17 @@ The whole Ley Line of the approved height plan stands now (the pilot's west half
 - Checked 12-24: every named place reached from the door (23 spots), find-softlocks.js 0 traps and 0 crevices, 3 doors clear, find-doors.js 0 closed, fights with the move squares showing in the ring, at the watch tower, on the Flat and under the West Mouth's gate;
   cloud WebGPU 47.9 FPS (46.0 before), pictures 149 -> 194 MB. NOT checked: his PC, an online guest's view.
 
+## TENOCHTITLAN, THE PVP MAP (2026-12-25, the first STANDARD map of the PvP remake; mondo picked "Yes, build it" on the mock-up)
+- Room `pvp_tenochtitlan` (48 x 58 squares), map id `prebuilt_technoticlan_13x13_delta`; it takes the site's old 9 x 9 / 11 x 11 out of 5v5. The 10 / 12 (Clash, Gauntlet) are untouched.
+- `docs/areas/pvp/tenochtitlan.js`, written by `node bake-pvp-map.js docs/areas/pvp/tenochtitlan.js`. It is not a cut (a raw 13 lands on the temple stairs): the map file lays the WHOLE room
+  (`whole(src, sb)`, a new key of the tool: no cut, no turning, x / z / pad / half / drop / edit are not read; the tool adds the seats and judges the board as for any other).
+- **THE BOARD** is the letter plan at the file's top (`#` altar of two squares, `E` eagle, `w` pool, `1` / `2` levels): the Sun Stone's dais one level up in the middle, two stepped painted platforms in the free
+  corners, six altars, four eagles, four pools. 18 steps to the enemy, 7 to the middle. Change a letter AND its half turn.
+- **ROUND IT**: the Great Temple north (its stair comes down to the board), skull rack, obelisk and ball court east, market, canal and star tower west, the causeway and garden islets south, Babel and the mountains far off
+  (the story room's own `HQ_VISTAS` through `room.of`).
+- **What bit.** A white floor sheet (`terrain.floor: 'marble_light'`) wears three quarters of the daylight (`whiteDay`): the floor is `desert` and the marble is painted. A pool's water must stop 0.3 m short of its
+  squares or it wets the next one and the board reads uneven. Judge the colours with fog of war off. Plan + pictures: `/mnt/project-files/pvp-tenochtitlan/`.
+
 ## TENOCHTITLAN, THE PAINTED CITY (2026-12-24, the Ley Line / Babel / Tenochtitlan rebuild, step 2; mondo picked "Yes, build Tenochtitlan")
 - His word on the look: "techoticlan is a typo, not meant to be techno": the real Aztec city. Paint (red, turquoise, ochre, cream), fire the only light; never neon, a screen, a gear or a machine. Ids keep the
   old spelling. Mock-up, plan and the Meshy scripts: `/mnt/project-files/leyline-babel-rebuild/`. Step 3 (the Line) waits his look at this one.
