@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* bake-busts.js — THE BUSTS (repo tooling, 2026-12-25): every unit as a big cut-out picture, both ways round (mondo: "can you still
-   take those 3d pictures in the background"). Kept for later use; no game screen reads them yet (the face-off uses the ID cards).
+   take those 3d pictures in the background"). Read by hud.js THE FIGURES (Settings > Battle Preview > 3D Characters); its FO_WHOLE = the `full` rows below.
    Every unit's own 3D model stands on the game's stage (EWCharViewer) in a browser and is photographed from both sides, on black
    and on white; the two give a clean see-through edge. Nothing is drawn by hand: a changed model = shoot its keys again.
      node bake-busts.js --out <dir> [--only "clown:male,golem" | framed] [--shard 0/2] [--force] [--restart 40]
