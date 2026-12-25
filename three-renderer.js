@@ -92976,7 +92976,7 @@ const ThreeRenderer = (function () {
     var _HQ_OD_RE = /\/Assets\/world\/terrain\//;
     function _hqOdSheet(mat) {   // the material's map when it is a tiling terrain sheet this pass may re-scale, else null
         var t = mat && mat.map;
-        if (!t || !t._ew_src || !_HQ_OD_RE.test(t._ew_src) || /\/Net(OS\d|Wall|Lawn)\./.test(t._ew_src) || mat._ew_triplanar || mat.alphaTest > 0) return null;
+        if (!t || !t._ew_src || !_HQ_OD_RE.test(t._ew_src) || /\/Net(OS\d|Wall|Lawn|Disc)\./.test(t._ew_src) || mat._ew_triplanar || mat.alphaTest > 0) return null;
         return (t.wrapS === THREE.RepeatWrapping && t.wrapT === THREE.RepeatWrapping) ? t : null;
     }
     function _hqOneDensity(root, TS) {

@@ -17404,3 +17404,17 @@ MAPS' OWN ROOMS"). Nothing is cut: the story runway runs past an empty apron. `t
   black, so the open ground is the desert sheet with `dirt_2` shoulders. `shell.openLight` 1.7.
 - Checked in the cloud: fair, no soft locks, four minutes of computer against computer (it fought down the runway and never climbed a bunker).
 - Online, two browsers: a 5v5 friendly room on it starts with both seats on the 13 x 13 board and the enemy hidden by fog; turns were not played out.
+
+## THE INTERNET, THE PVP MAP (2026-12-25, a NEW map of the PvP remake; mondo picked "Yes, build it" on the plan + mock-up)
+
+A 13 x 13 CORNER map on the 2001 desktop. Room `pvp_internet`, map id `custom_pvp_internet` (its own card, "The Internet"), file `docs/areas/pvp/internet.js`,
+built by `node bake-pvp-map.js docs/areas/pvp/internet.js` (maps-terrain-battle.md "THE PVP MAPS' OWN ROOMS"). Laid whole, nothing cut; the things round
+the board are lifted out of the story Internet on every bake (`lift` / `round` / `icon`), so a rebuilt story piece follows by itself.
+- THE BOARD: a round desk of key tiles (73 m) with a blue rim and a blue tile ribbon in an S (floor only). Middle = a "1,000 hours free" CD, 21 squares, +1.
+  Empty corners = two giant ball mice: shell +1, palm +2 (`LOW` / `TOP` are the drawn eggs; the walked strips stay inside them). Cover = error windows
+  standing on edge, floppies, an hourglass, a full trash can, the mouse wheels, each with its half-turn twin. 18 steps to the enemy, 7 to the middle.
+- TWO NEW SHEETS drawn in code: `NetDisc` (the CD's face) and `NetPlast` (beige pebbled plastic), `node bake-net-art.js <out> disc` draws only those two.
+- THE CAMERA'S SIDES: player 1 looks from the south-east, player 2 from the north-west. Whatever is tall on those two diagonals inside about 90 m stands
+  between the zoomed-out camera and the board: keep it low or put it at the sides (the character-select screen and the start bar were moved for this).
+- A WINDOW SEEN END ON is a thin post: the head bar runs over the slab's top edge so it still reads as a window from above.
+- Plan + pictures: `/mnt/project-files/pvp-internet/`.
