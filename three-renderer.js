@@ -13985,6 +13985,14 @@ const ThreeRenderer = (function () {
                 }
             }
         }
+        /* THE LIMB PILES (2026-12-25, battle.js leaveLimbPile): each waits for its unit's fall, like the grave */
+        if (state.remains) {
+            for (var lpi = 0; lpi < state.remains.length; lpi++) {
+                var lpr = state.remains[lpi];
+                if (!lpr || _deathTweens.has(lpr.unitId)) continue;
+                h = _hashInt(h, 10); h = _hashInt(h, lpr.x); h = _hashInt(h, lpr.y); h = _hashStr(h, String(lpr.id));
+            }
+        }
         return h;
     }
 
@@ -14334,6 +14342,75 @@ const ThreeRenderer = (function () {
         return e0;
     }
 
+
+    /* THE LIMB PILES (2026-12-25, mondo: "units can leave behind limb piles"): what a unit leaves for the Necromancer, a heap of the
+       Halloween pack's own body parts (torso, heads, legs, arms, scraps) a quarter over life size, so it reads from the battle
+       camera. Three heaps, picked by the row's seed; each is ONE
+       geometry a material, joined once and kept (a pile costs a draw or two, however many limbs it shows). NO STAND-INS: an empty
+       marker while the parts stream in, their landing rebuilds the deployables. [node, height m, x m, z m, yaw, lift m, tip x, tip z]; tipped first, then turned */
+    var _LIMB_PILES = [
+        [['Body_part', 0.7, 0.164, 0.3, 0.5, 0.2, -1.35, 0], ['Body_part_02', 1.25, -0.711, 0.622, 1.9, 0.1, 1.57, 0], ['Body_part_02', 1.25, 0.256, -0.563, 0.2, 0.12, 1.57, 0], ['Body_part_02', 1.25, -0.121, -0.647, -0.5, 0.1, 1.5, 0], ['Body_part_03', 0.188, 0.12, 0.05, 2.2, 0.38, 0.25, 0], ['Body_part_03', 0.188, -0.55, 0.5, 0.6, 0, 0, 0], ['Body_part_03', 0.188, 0.35, -0.5, 1.3, 0, -0.15, 0], ['Body_part_01', 0.388, -0.1, 0.28, 0.4, 0.3, -0.35, 0.2], ['Body_part_05', 0.05, 0.72, 0.45, 0, 0, 0, 0], ['Body_part_06', 0.1, 0.05, 0.85, 1.2, 0, 0, 0]],
+        [['Body_part', 0.7, -0.128, 0.176, 2.6, 0.2, 1.4, 0], ['Body_part_02', 1.25, -0.51, 0.243, 1.35, 0.1, 1.57, 0], ['Body_part_02', 1.25, -0.245, -0.506, -0.25, 0.12, 1.57, 0], ['Body_part_02', 1.25, -0.371, -0.352, 0.75, 0.34, 1.42, 0], ['Body_part_03', 0.188, -0.2, -0.05, -0.7, 0.36, 0.2, 0], ['Body_part_03', 0.188, 0.62, 0.2, 0.3, 0, 0, 0], ['Body_part_03', 0.188, -0.45, -0.6, 2.1, 0, 0, 0], ['Body_part_01', 0.388, 0.42, 0.55, 0.7, 0, -0.5, 0.5], ['Body_part_01', 0.388, -0.1, 0.2, -0.4, 0.3, -0.2, -0.3], ['Body_part_07', 0.088, -0.75, 0.35, 0.4, 0, 0, 0], ['Body_part_05', 0.05, 0.2, 0.85, 1, 0, 0, 0]],
+        [['Body_part_02', 1.25, -0.625, 0.318, 1.6, 0.1, 1.57, 0], ['Body_part_02', 1.25, -0.633, -0.426, 1.2, 0.12, 1.57, 0], ['Body_part', 0.7, 0.241, 0.198, 1.1, 0.3, -1.2, 0], ['Body_part_02', 1.25, 0.561, -0.479, -0.35, 0.3, 1.4, 0], ['Body_part_03', 0.188, -0.5, 0.45, -0.9, 0, 0, 0], ['Body_part_03', 0.188, 0.5, -0.45, 0.9, 0, 0, 0], ['Body_part_03', 0.188, -0.1, 0.35, 0.2, 0.24, 0.5, 0], ['Body_part_01', 0.388, -0.5, -0.1, -0.9, 0.0, -0.3, -0.35], ['Body_part_06', 0.1, 0.65, 0.55, 0.5, 0, 0, 0], ['Body_part_07', 0.088, -0.2, 0.85, 2, 0, 0, 0]]
+    ];
+    var _limbPileBuilt = [];   // variant -> [{ geo, mat }], in metres
+    function _limbPileParts(v) {
+        if (_limbPileBuilt[v]) return _limbPileBuilt[v];
+        var rows = _LIMB_PILES[v], clones = [], waiting = false;
+        for (var i = 0; i < rows.length; i++) {
+            var c = _graveHwStone(rows[i][0], rows[i][1]);   // the shared pack cut, stood on y 0 about its middle
+            if (c === null) waiting = true;
+            else if (c) clones.push([c, rows[i]]);
+        }
+        if (waiting || !clones.length) return null;
+        var byMat = new Map(), vv = new THREE.Vector3(), nm = new THREE.Matrix3();
+        clones.forEach(function (cr) {
+            var g = new THREE.Group(), r = cr[1];
+            g.rotation.order = 'YXZ'; g.add(cr[0]); g.position.set(r[2], r[5], r[3]); g.rotation.set(r[6], r[4], r[7]);
+            g.updateMatrixWorld(true);
+            g.traverse(function (n) {
+                if (!n.isMesh || !n.geometry || !n.geometry.attributes.position) return;
+                var geo = n.geometry, P = geo.attributes.position, N = geo.attributes.normal, U = geo.attributes.uv, I = geo.index;
+                var total = I ? I.count : P.count, mats = Array.isArray(n.material) ? n.material : null;
+                var groups = (mats && geo.groups.length) ? geo.groups : [{ start: 0, count: total, materialIndex: 0 }];
+                nm.getNormalMatrix(n.matrixWorld);
+                groups.forEach(function (gr) {
+                    var mat = mats ? mats[gr.materialIndex] : n.material;
+                    if (!mat) return;
+                    var b = byMat.get(mat); if (!b) byMat.set(mat, b = { p: [], n: [], u: [] });
+                    for (var k = gr.start, e = Math.min(total, gr.start + gr.count); k < e; k++) {
+                        var q = I ? I.getX(k) : k;
+                        vv.fromBufferAttribute(P, q).applyMatrix4(n.matrixWorld); b.p.push(vv.x, vv.y, vv.z);
+                        if (N) vv.fromBufferAttribute(N, q).applyMatrix3(nm).normalize(); else vv.set(0, 1, 0);
+                        b.n.push(vv.x, vv.y, vv.z);
+                        b.u.push(U ? U.getX(q) : 0, U ? U.getY(q) : 0);
+                    }
+                });
+            });
+        });
+        var out = [];
+        byMat.forEach(function (b, mat) {
+            var geo = new THREE.BufferGeometry();
+            geo.setAttribute('position', new THREE.Float32BufferAttribute(b.p, 3));
+            geo.setAttribute('normal', new THREE.Float32BufferAttribute(b.n, 3));
+            geo.setAttribute('uv', new THREE.Float32BufferAttribute(b.u, 2));
+            geo.computeBoundingSphere();
+            geo._ew_shared = true; mat._ew_shared = true;
+            out.push({ geo: geo, mat: mat });
+        });
+        return (_limbPileBuilt[v] = out);
+    }
+    function _buildLimbPile3D(x, y, seed) {
+        var ts = CONFIG.tileSize || BASE_TILE, g = new THREE.Group(), parts = _hwPackOn() ? _limbPileParts(seed % _LIMB_PILES.length) : null;
+        if (parts) {
+            parts.forEach(function (p) { g.add(new THREE.Mesh(p.geo, p.mat)); });
+            g.scale.setScalar(ts / ((typeof HQ_CAVE_CELL !== 'undefined' && HQ_CAVE_CELL > 0) ? HQ_CAVE_CELL : 1.75));   // metres → the board, as the headstones
+            g.rotation.y = ((seed >>> 8) % 628) / 100;
+        }
+        g.position.set(x * ts + ts / 2, tileTopY(x, y), y * ts + ts / 2);
+        g._ew_deployable = true;
+        return g;
+    }
 
     /* THE HALLOWEEN GRAVES (2026-10-29, mondo: "There are gravestones that we can use for when a character dies, replacing the
        current one"): a fallen ally's grave is one of the Halloween pack's six upright headstones (halloween.fbx Stone … Stone_05:
@@ -15806,6 +15883,22 @@ const ThreeRenderer = (function () {
                     objectGroup.add(gmesh);
                     deployableMeshes.set(gkey, gmesh);
                 }
+            }
+        }
+
+        /* THE LIMB PILES: seen like a grave (your own always, an enemy's once you have seen it) */
+        if (state.remains && state.remains.length && !window.EW_DISABLE_GRAVESTONES) {
+            var _lpViewer = (typeof getViewerPlayer === 'function') ? getViewerPlayer() : 1;
+            for (var lp = 0; lp < state.remains.length; lp++) {
+                var lr = state.remains[lp];
+                if (!lr || _deathTweens.has(lr.unitId)) continue;
+                var lmesh = _buildLimbPile3D(lr.x, lr.y, _graveSeed(lr.id));
+                if (UNIT_SPRITE_SIZE_RATIO < 1) lmesh.scale.multiplyScalar(UNIT_SPRITE_SIZE_RATIO);
+                lmesh._ew_depX = lr.x; lmesh._ew_depY = lr.y;
+                if (lr.player === _lpViewer) lmesh._ew_depOwner = lr.player;
+                else { lmesh._ew_graveKey = _lpViewer + '|' + lr.id; _graveLive.add(lmesh._ew_graveKey); }
+                objectGroup.add(lmesh);
+                deployableMeshes.set('limbs_' + lr.id, lmesh);
             }
         }
 
