@@ -16841,6 +16841,17 @@ The whole Ley Line of the approved height plan stands now (the pilot's west half
 - Checked 12-24: every named place reached from the door (23 spots), find-softlocks.js 0 traps and 0 crevices, 3 doors clear, find-doors.js 0 closed, fights with the move squares showing in the ring, at the watch tower, on the Flat and under the West Mouth's gate;
   cloud WebGPU 47.9 FPS (46.0 before), pictures 149 -> 194 MB. NOT checked: his PC, an online guest's view.
 
+## HOLLOW EARTH, THE PVP MAP (2026-12-25, a STANDARD map of the PvP remake; mondo picked "Yes, build it like this" on the mock-up)
+- Room `pvp_hollow_earth` (57 x 57 squares, `oddField`), map id `prebuilt_hollow_earth_13x13_delta`, written by `node bake-pvp-map.js docs/areas/pvp/hollow_earth.js` (a `whole` map: laid by hand, not a cut).
+- **THE BOARD** is the letter plan at the file's top (`w` river, waded, `1` / `2` levels, `N` nest, `r` rock, `l` log, `b` skeleton): each team starts on a jungle terrace (+1) with a +2 shelf before it, the river
+  runs corner to corner between them, the middle zone is an old nest on an island (+1) with one dry way a side. 18 steps to the enemy, 7 to the middle. Change a letter AND its half turn.
+- **ROUND IT**: north-west the lake, the Inner Sun on its spire and the cliff ring with the Great Fall; south-east the river under the giant's ribs and past the skull; west the stone giant's foot; jungle all round.
+  The story room's own props and sheets (grass, leaves, hz_stone_06 / 08 / 13), no calm sheet.
+- **What bit.** A closed shell (`open: false`) is dark in a fight and cuts the sun, cliffs and trees: `open: true`. A prop's own footprint (`rect`) can cover the next square: the nest ring's logs are `rect: false, foot: 0.3`.
+  **Black boulders on the solid squares**: the board grows loose rock on `rocks_1..5`, and hz_stone_08 plays as `rocks_5`; `terrain.playsRock: 'rock_wall_1'` (new, any room; data.js hqFieldLattice, beside
+  `terrain.plays`) names what a solid square plays as. The drawn cliff does not change.
+- Plan + pictures: `/mnt/project-files/pvp-hollow-earth/`.
+
 ## TENOCHTITLAN, THE PVP MAP (2026-12-25, the first STANDARD map of the PvP remake; mondo picked "Yes, build it" on the mock-up)
 - Room `pvp_tenochtitlan` (48 x 58 squares), map id `prebuilt_technoticlan_13x13_delta`; it takes the site's old 9 x 9 / 11 x 11 out of 5v5. The 10 / 12 (Clash, Gauntlet) are untouched.
 - `docs/areas/pvp/tenochtitlan.js`, written by `node bake-pvp-map.js docs/areas/pvp/tenochtitlan.js`. It is not a cut (a raw 13 lands on the temple stairs): the map file lays the WHOLE room
