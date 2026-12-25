@@ -107271,7 +107271,7 @@ const ThreeRenderer = (function () {
                     /* PRIEST + NUN MERGED (2026-10-27): a spot's `gender` stands that gender (the Nun's spots are the priest's female),
                        and a priest and a nun are two bodies to the crowd cap, not the same race twice */
                     var sg = (spot.gender === 'male' || spot.gender === 'female') && getRace3DModel(rh, spot.gender) ? spot.gender : null;
-                    if (!crowd.take(sg ? rh + ':' + sg : rh, false, true)) return;   // THE CROWD CAP: full, or this race already stands here (an outdoor area: every placed native is made, the nearest are shown)
+                    if (!(resRaces && spot.fixed) && !crowd.take(sg ? rh + ':' + sg : rh, false, true)) return;   // (a `fixed` spot in the residents' city, the jazz club's singer and guests: on top of the city's six)   // THE CROWD CAP: full, or this race already stands here (an outdoor area: every placed native is made, the nearest are shown)
                     var hm = !!getRace3DModel(rh, 'male'), hf = !!getRace3DModel(rh, 'female');
                     var hg = sg || ((hm && hf) ? (Math.random() < 0.5 ? 'male' : 'female') : (hm ? 'male' : 'female'));
                     /* THE PEOPLE OFF THE GROUND (2026-11-18, the Colosseum; mondo: "make the stands walkable and those thrones able to be sat in"): a spot's

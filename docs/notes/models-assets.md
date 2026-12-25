@@ -3326,3 +3326,7 @@ The room prop `kelp` is the ocean pack's `SeaWeed.fbx`, nearly black: the tall k
 ## OLYMPUS' TWO MODELS (2026-12-25, the Olympus + North Pole rebuild)
 Meshy API (concept picture, then image-to-3d), 78 credits: `olympus_colossus` (23 x 52 x 13 m, 14,000 triangles) and `olympus_throne` (3.4 x 6.2 x 3.35 m, 3,500). `Assets/world/props/meshy/olympus/`, KTX2 copies in Assets/opt.
 Raw models, concepts, script: project files `olympus-pole-rebuild/meshy/`.
+
+## THE JAZZ CLUB'S THREE INSTRUMENTS (2026-12-25)
+Meshy API (concept picture, then image-to-3d): `grand_piano` (11,315 triangles; keys at +Z, the lid opens to +X), `tenor_sax` (7,220, no stand), `double_bass` (7,874, strings to +Z). `Assets/world/props/meshy/jazz/`,
+KTX2 copies in Assets/opt. Raw models, concepts, script: project files `jazz-lounge/meshy/`. Placed by `docs/disaster-city/jazz-club.js`.

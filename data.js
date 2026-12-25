@@ -107435,6 +107435,10 @@ const HQ_CATALOGUE_ALL = {
     hb_serpent_arch: { file: 'world/props/meshy/hyperbolea/serpent_arch.glb', base: 'asset', h: 12, foot: 0, group: 'Meshy props · Hyperbolea' },   // THE SERPENT TEMPLE's gate: two stone pillars under a lintel, a carved snake coiled up each, the heads facing over the top; walk through along z. At h 12: the opening 3.3 m wide and 7.2 m high, each pillar from |x| 1.65 to 5.5 m; no blocker: put one on each pillar if wanted. The file is 7.27 x 7.00 x 3.48 m (w x h x d); at h 12 it is 12.5 x 12 x 6 m
     hb_trophy_rack: { file: 'world/props/meshy/hyperbolea/trophy_rack.glb', base: 'asset', h: 3, foot: 0.35, rect: { hw: 1.37, hd: 0.35 }, block: true, group: 'Meshy props · Hyperbolea' },   // the barbarians' trophy rack: a pegged wooden frame hung with horned skulls and antlers on iron spikes, the face to +Z; 2.74 x 3.00 x 0.71 m (w x h x d)
     // THE RESURRECTION (2026-12-01, thread "Add the Resurrection statue to the Pope's room"; Meshy, made by Claude; docs/notes/models-assets.md "THE RESURRECTION STATUE"). mondo's read of the bronze behind the papal chair in the audience hall: the figure rising out of a burst of shards, olive branches and damned souls who claw at his ankles and shroud to drag him down, a reptile's head bursting out of the top of his own skull. Face to +Z, base y 0, centred, flat back (a wall relief). The room draws it through THE STATUES' cast (`statue`: the patina sheet under a bronze colour, a little shine).
+    /* THE JAZZ CLUB (2026-12-25, mondo: "a jazz lounge/night bar in disaster city"; his OK on three Meshy models): the band stand of A Minor Catastrophe (docs/disaster-city/jazz-club.js) */
+    grand_piano: { file: 'world/props/meshy/jazz/grand_piano.glb', base: 'asset', h: 1.97, foot: 1.0, rect: { hw: 0.75, hd: 1.02 }, block: true, group: 'Meshy props · the jazz club' },   // a worn black concert grand, the lid up on its stick, the keys at +Z; 1.50 x 1.97 x 2.04 m (w x h x d)
+    tenor_sax: { file: 'world/props/meshy/jazz/saxophone.glb', base: 'asset', h: 0.95, foot: 0, group: 'Meshy props · the jazz club' },   // a lacquered tenor saxophone, upright on its bow, no stand; 0.49 x 0.95 x 0.18 m
+    double_bass: { file: 'world/props/meshy/jazz/double_bass.glb', base: 'asset', h: 1.85, foot: 0.3, block: true, group: 'Meshy props · the jazz club' },   // an upright bass on its endpin, the strings at +Z; 0.59 x 1.85 x 0.31 m
     vat_resurrection: { file: 'world/props/meshy/vatican/resurrection_statue.glb', base: 'asset', h: 10, foot: 0, statue: 0x6a4626, group: 'Meshy props · Vatican' },   // THE RESURRECTION: the Basilica's apse backdrop behind the chair; 17.02 x 10.00 x 2.17 m (w x h x d). No blocker: it stands behind the apse's walls, off every walked square (the district walls its back)
     /* THE VATICAN, THE REBUILD (2026-12-24, mondo: "Build it, with 6 Meshy models"; notes: areas-complexes.md "THE VATICAN, THE REBUILD"). True metres, base y 0, face +Z */
     olympus_colossus: { file: 'world/props/meshy/olympus/olympus_colossus.glb', base: 'asset', h: 52, foot: 6, block: true, seenFar: true, group: 'Meshy props · Olympus' },   // 2026-12-25: the king of the gods in white marble, a gold bolt in the raised hand; 23 x 52 x 13 m on its own low plinth (Mount Olympus' crag: 7 x 7 squares)
@@ -107536,6 +107540,7 @@ const HQ_STAIR_KINDS = {
     grate:       { flight: 'grate',       rail: null,           tread: null,                side: 'metal' },    // its own handrails (a grind each)
     metro:       { flight: 'metro',       rail: 'glass_panels', tread: null,                side: 'urban:MetroConcrete' },
     wood:        { flight: 'saddled_l',   rail: 'ranch',  tread: 'wood_planks',       side: 'wood' },
+    dark_wood:   { flight: 'saddled_l',   rail: 'ranch',        tread: 'urban:WoodFlooring1a', side: 'urban:WoodFlooring1a' },   // a stained indoor flight (the jazz club, 2026-12-25)
     open_riser:  { flight: 'open_riser',  rail: 'cable',        tread: 'wood_planks',       side: 'metal' },
     carriage:    { flight: 'carriage',    rail: 'glass',        tread: 'wood_planks',       side: 'metal' },
     glass:       { flight: 'glass',       rail: 'glass',        tread: null,                side: 'metal' },
@@ -113964,7 +113969,7 @@ function hqRoomPopulation(roomId, profile, opts) {
    PLACES: 'home' · 'b:<building id>' (a walk-in building: they walk in through its door and potter between its squares; any other
    building: they go in through the front and are inside, unseen) · 'p:<plot id>' (they wander the plot's open squares) · 'd:<letters>'
    (the streets of those districts) · 'road:<letters>' (the carriageways: the car) · 'beach' (the sand east of Bayside) · 'spot:<race>'
-   (the room's own authored spot for that race: they stand on it and say its line). Asleep = inside their home (the walk-in BEDROOMS are
+   (the room's own authored spot for that race, or the spot with that `id`: they stand on it and say its line). Asleep = inside their home (the walk-in BEDROOMS are
    the next pass). Long trips (more than `busM` of walking) ride BUS LINE 1 (terrain.busStops): unseen between the two stops.
    THE ROUTE MAP (hqCityGrid): the room read as its 3.5 m squares — every wall / fence / building wall (hqTexBuildingRows: the walk-in's
    doorway is the gap), solid building, plateau, tree, stream, blocking prop, the water under the sea, the ground's heights (THE LEVELS:
@@ -113999,7 +114004,7 @@ const HQ_CITY_RESIDENTS = {
         { race: 'televangelist', home: 'P00-02-B2', homeName: 'Southside apartments', day: [[0, 7, 'S', 'home'], [8, 14, 'W', 'b:P00-00-B1'], [15, 19, 'O', 'p:P01-02'], [20, 24, 'W', 'p:P10-05']] },   // the Church; his show in Entertainment by night
         { race: 'ki fighter', gender: 'female', home: 'P00-01-B2', homeName: 'Southside apartments', day: [[21, 4, 'S', 'home'], [5, 12, 'W', 'b:P03-01-B1'], [13, 17, 'W', 'b:P03-00-B1'], [17, 21, 'O', 'p:P01-02']] },   // the Dojo
         { race: 'swordfighter', gender: 'male', home: 'P00-01-B2', homeName: 'Southside apartments', day: [[23, 7, 'S', 'home'], [8, 17, 'W', 'b:P03-01-B1'], [18, 23, 'O', 'p:P01-01']] },   // the Dojo
-        { race: 'gangster', home: 'P00-01-B2', homeName: 'Southside apartments', day: [[5, 13, 'S', 'home'], [14, 20, 'W', 'b:P02-03-B1'], [21, 5, 'O', 'b:P08-04-B1']] },   // the Pawnshop by day, the Casino's back room by night
+        { race: 'gangster', home: 'P00-01-B2', homeName: 'Southside apartments', day: [[5, 13, 'S', 'home'], [14, 20, 'W', 'b:P02-03-B1'], [21, 5, 'O', 'spot:jazz_dealer']] },   // the Pawnshop by day; by night he deals in the jazz club's backroom (2026-12-25, was the Casino's back room)
         { race: 'conspiracy theorist', home: 'P01-03-B2', homeName: 'Southside Homes', day: [[4, 12, 'S', 'home'], [13, 17, 'W', 'p:P06-01'], [18, 23, 'W', 'z:H05-00'], [23, 4, 'P', 'd:R']] },   // the protest on the Civic plaza, the broadcast from the Radio Mast
         { race: 'cursed tv', home: 'p:P02-03', homeName: 'the Pawnshop court', outdoors: true, day: [[0, 1, 'S', 'home'], [1, 24, 'W', 'p:P02-03']] },
         /* FINANCIAL · THE MEMBERS CLUB (P08-01, the old Lodge): the Illuminati and the Military Industrial Complex meet there by night */
@@ -114105,7 +114110,7 @@ const HQ_SPAWN_RULES = {
                 { race: 'chef', d: 'U', n: 1, work: 'b:P00-06-B1', homes: ['P00-04-B1'] },          // Student cafe
                 { race: 'chef', d: 'H', n: 1, work: 'b:P04-05-B1', homes: ['P07-04-B2'] },          // Coffee arcade
                 { race: 'chef', d: 'E', n: 1, work: 'p:P08-05', homes: ['P11-06-B2'] },             // Restaurant court
-                { race: 'chef', d: 'E', n: 1, work: 'p:P09-07', homes: ['P10-07-B1'] },             // Kitchen lane
+                { race: 'chef', d: 'E', n: 1, h: [17], work: 'spot:jazz_chef', homes: ['P10-07-B1'] },             // Kitchen lane: the evening shift in the jazz club's kitchen (2026-12-25)
                 { race: 'chef', d: 'B', n: 2, work: 'b:P09-09-B1', homes: ['P10-09-B2'] },          // Food hall
                 { race: 'chef', d: 'S', n: 1, work: 'p:P05-11', homes: ['P06-09-B2'] },             // Vendor stalls
                 /* Civic Center */
@@ -114934,7 +114939,7 @@ function hqResidentPlace(G, r, place) {
     if (m[1] === 'f') { const f = ((room.terrain && room.terrain.features) || []).find(q => q && q.id === m[2] && q.w && q.d); if (!f) return null; const c = []; for (let k = 0; k < G.N; k++) { const p = sq(k); if (Math.abs(p.x - f.x) <= f.w / 2 && Math.abs(p.z - f.z) <= f.d / 2) c.push(k); } return area(c); }   // 'f:<feature id>': the walked squares of one terrain feature (the skate park's pad)
     /* 'z:<plot id>' (2026-11-20, the Hills' people): the walked squares of ANY plot of the room's map, the Hills' H plots included (HQ_ZONE_MAP: [id, name, district, col, row]) */
     if (m[1] === 'z') { const zr = hqZoneMapRoom(G.roomId), pl = zr && (zr.plots || []).find(q => q[0] === m[2]); if (!pl) return null; const x0 = zr.ox + pl[3] * 42, z0 = zr.oz + pl[4] * 42, c = []; for (let k = 0; k < G.N; k++) { const p = sq(k); if (p.x >= x0 && p.x < x0 + 42 && p.z >= z0 && p.z < z0 + 42) c.push(k); } return area(c); }
-    if (m[1] === 'spot') { const sp = (room.npcSpots || []).find(s => s && s.race === m[2] && s.x != null); if (!sp) return null; const at = hqCityNearest(G, sp.x, sp.z || 0); return at < 0 ? null : { kind: 'spot', at, x: sp.x, z: sp.z || 0, face: sp.face || 0, spot: sp }; }
+    if (m[1] === 'spot') { const sp = (room.npcSpots || []).find(s => s && (s.id ? s.id === m[2] : s.race === m[2]) && s.x != null); if (!sp) return null; const at = hqCityNearest(G, sp.x, sp.z || 0); return at < 0 ? null : { kind: 'spot', at, x: sp.x, z: sp.z || 0, face: sp.face || 0, spot: sp }; }
     return null;
 }
 /* A RESIDENT'S DAY: segments over one cycle that starts when its sleep starts (asleep at home: the one place the day is sure of).
@@ -116252,7 +116257,7 @@ function hqPlacesExpand() {
         const plotsOf = (d, part) => (names || []).filter(n => n[2] === d && (!part || n[1].toLowerCase().indexOf(part.toLowerCase()) >= 0));
         const centre = (n) => { const m = /^P(\d\d)-(\d\d)/.exec(n[0]); return m && zr ? [zr.ox + (+m[1] + 0.5) * PL, zr.oz + (+m[2] + 0.5) * PL] : null; };
         const orig = (R.npcSpots || []).slice();
-        const special = (s) => !s || !s.race || s.cast || s.talk || s.clone || s.pose;
+        const special = (s) => !s || !s.race || s.cast || s.talk || s.clone || s.pose || (s.fixed && s.id);   // (`fixed` + `id`: a named place at a table or a stove, never swept off or dealt to a passer-by)
         const keep = orig.filter(special), pool = orig.filter(s => !special(s)), taken = new Set();
         const ground = {};   // district → squares a placed person stood on (known floor)
         pool.forEach(s => { const d = distAt(s); if (d && s.x != null) (ground[d] = ground[d] || []).push([s.x, s.z || 0]); });

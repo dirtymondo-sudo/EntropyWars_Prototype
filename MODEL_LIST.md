@@ -25,7 +25,7 @@ Where each model STANDS (which map, room, spell) is MODEL_INDEX.md; this file is
 | MakeHuman parts, baked by Claude in Blender | yes (parts) | 20 |
 | mondo's own model | yes | 1 |
 | mondo's own model, texture by Meshy AI (Retexture on his UVs) | yes (mesh) | 2 |
-| Meshy AI | no | 1539 |
+| Meshy AI | no | 1542 |
 | Meshy AI, reworked by Claude | no | 46 |
 | Claude in Blender | no | 105 |
 | Claude in code (three.js, no file) | no | 116 |
@@ -4219,6 +4219,14 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | dino_nest | `Assets/world/props/meshy/henge_hollow/dino_nest.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology; Stonehenge's fallen sarsen + lintel, Hollow Earth's dinosaur nest; mondo 2026-12-25; originals + gen.py in project files polish-hollow-henge/models/) |
 | henge_lintel_fallen | `Assets/world/props/meshy/henge_hollow/henge_lintel_fallen.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology; Stonehenge's fallen sarsen + lintel, Hollow Earth's dinosaur nest; mondo 2026-12-25; originals + gen.py in project files polish-hollow-henge/models/) |
 | henge_sarsen_fallen | `Assets/world/props/meshy/henge_hollow/henge_sarsen_fallen.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology; Stonehenge's fallen sarsen + lintel, Hollow Earth's dinosaur nest; mondo 2026-12-25; originals + gen.py in project files polish-hollow-henge/models/) |
+
+### Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; A MINOR CATASTROPHE, Disaster City's jazz club: the grand piano, the tenor saxophone, the double bass; mondo's OK 2026-12-25; originals in project files jazz-lounge/meshy/) — Meshy AI (3)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| double_bass | `Assets/world/props/meshy/jazz/double_bass.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; A MINOR CATASTROPHE, Disaster City's jazz club: the grand piano, the tenor saxophone, the double bass; mondo's OK 2026-12-25; originals in project files jazz-lounge/meshy/) |
+| grand_piano | `Assets/world/props/meshy/jazz/grand_piano.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; A MINOR CATASTROPHE, Disaster City's jazz club: the grand piano, the tenor saxophone, the double bass; mondo's OK 2026-12-25; originals in project files jazz-lounge/meshy/) |
+| tenor_sax | `Assets/world/props/meshy/jazz/saxophone.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; A MINOR CATASTROPHE, Disaster City's jazz club: the grand piano, the tenor saxophone, the double bass; mondo's OK 2026-12-25; originals in project files jazz-lounge/meshy/) |
 
 ### Tacos · Elbolilloduro · CC0 (piece cut out in Blender) — Asset pack (3)
 

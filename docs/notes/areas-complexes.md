@@ -17255,3 +17255,16 @@ Walked first at eye level (150 pictures), then an overlap check over every prop 
   18 m wide and pass on both sides). The two northern beds write their own hedge row (they stand between two district blocks, where place-pass.js counts none).
 - **The Hills.** The quarry's truck out of its container, a boulder off the trail, plants of one kind that grew into one another 1 m apart.
 - Not touched: the mall's desk phones and keyboards that stand walled up in its solid outside (for the city insides thread).
+
+## A MINOR CATASTROPHE, THE JAZZ CLUB (2026-12-25, mondo: "a jazz lounge/night bar in disaster city ... Complete with a kitchen, backroom, stage, sketchy alleway out the backdoor")
+Entertainment, on Disaster Boulevard west of the cab stand (x 143.5..175, z -140..-115.5). Plan + pictures: https://claude.ai/artifact/BjUxpxQqcxarr3cyLZx5SE, project files `jazz-lounge/`.
+**All of it is `docs/disaster-city/jazz-club.js`**, a pass `bake-disaster-city.js` runs on the FINISHED room, in the room's own metres, right after the neighbourhoods pass (`DC_NO_JAZZ=1` = without it).
+- **The bakery moved, not removed.** The Upper Crust Bakery stood on the lot; `clear()` sets the whole building 31.5 m south, across the boulevard, with its rows, and `MOVES` finds a home for everything that
+  stood in the yard behind it (popcorn cart, picnic tables, fortune tent, high striker -> the Arcade's yard; dumpster, cones, barricade -> the alley). The plot step there is one 3.5 m flight at x 176.75.
+- **The floors.** Hall 7.0 (street level), terrace + kitchen + backroom + green room 8.75, the lounge 10.5 with its own door onto the avenue. Two hollow buildings (`dc:E-jazz`, `dc:E-jazz:lounge`) carry the swinging
+  doors; the walls, ceilings and fittings you SEE are one arch row, `dc:E-jazz:arch`. A changed wall = the part in `club()` AND its ghost wall.
+- **The rooms.** Hall with bar, banquettes and stage (grand piano, double bass, saxophone: `grand_piano`, `double_bass`, `tenor_sax`), lounge with a fireplace and washrooms, kitchen, green room, and the backroom with the
+  card table. The back door leads into a brick alley with one way out, past the kitchen door to the boulevard.
+- **The people.** The Siren sings; the Music Producer and the Actor sit in the hall. The city's Gangster deals in the backroom by night and its Chef cooks here in the evening: resident places `spot:jazz_dealer`,
+  `spot:jazz_chef` (`spot:<id>` = an npcSpot of the room by its `id`; before, only by race).
+- **Lamps** are `light_glow` rows (an unseen light prop), steady, none breathes.
