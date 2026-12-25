@@ -2381,6 +2381,13 @@ stone is a sheet of the urban or horror pack; keys and rules are unchanged (the 
 - Tried and dropped: ConcreteSidewalk2a on the piazza (read as bathroom tile), Brick_14 on Babel (green smear), Brick_08 on the Estate (glows at night).
 - NOT changed: `calm_rock` / `calm_cavefloor`, the cracked rock on cliffs and cave floors, a different sheet.
 Proof: /mnt/project-files/generic-stone/before_after.jpg.
+- THE PVP BOARDS (12-25, mondo: "in the map select screen, I still see that generic stone texture i told you to replace"): `calm_cobble` was already off
+  every live board; the pictures were from 12-21, before it went. But the boards still cut from an old room wore its near twins, the same cracked crazy
+  paving under other keys (`calm_rock`, `calm_darkrock`, `calm_cavefloor`, `calm_obsidian_plain`). data.js ZONE_LOOKS `boards` (byRoom) gives each its
+  story zone's stone: Shasta hz Brick_11, Stonehenge Stone_11, Giza Brick_14 + Stone_09, Hell's old walkways (Clash) Brick_09 + Stone_10, Atlantis' abyss
+  Stone_02, Hollow Earth Stone_02 / Stone_01, Fairy Forest Brick_07, Agartha Stone_12, Gobekli Brick_11, the Threshold Floor_12; the Bermuda island Stone_02 (`beach.byRoom`).
+  A remade PvP room (`room.of`) wears its story room's look by itself. Left as they are: `calm_obsidian` (glowing cracks:
+  Hell, the Singularity) and the rock an earth spell raises (`mountain`). The old boards still deal 4v4 (10, 12), Clash and Gauntlet after a site's 5v5 map is remade, so the rows stay until those sizes go too.
 
 ## THE PVP MAPS' OWN ROOMS (2026-12-25, mondo approved "Yes, groundwork and three pilots")
 

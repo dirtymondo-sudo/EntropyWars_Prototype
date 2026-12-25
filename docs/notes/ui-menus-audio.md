@@ -1125,6 +1125,13 @@ right side and it changes based on what map you are hovered over/selected". He p
   The UI Maker's own still sample of this screen (hud.js `match:` markup) is the OLD three-column layout, not redrawn yet.
 - Harnesses click `.ms-tty-siterow` for a site; a mode row exists only while tab 2 is open (they fall back to the mirrors).
 
+## THE RETAKE, 12-25: `shoot-mapshots.js` (the tool)
+`node shoot-mapshots.js --out shots/mapshots [site…]` (server running) starts the cut the desk opens on for 5v5 (11 x 11, else the site's own 5v5 size),
+waits out the loading card, shoots player 1's corner at zoom 1.5, tilt 42, 1600 x 900 JPEG, and prints every cracked-paving sheet still in the scene.
+Then `node sync-zip.js --put <file> Assets/ui/mapshots/<site>.jpg` BEFORE the merge (it writes the ASSET_MANIFEST.json row). Run it for a map in the PR that
+changes how the map looks: the picture is not live, it goes stale. About 2.5 minutes a map in the cloud; at most two at once (memory). `--mode <map id>`
+shoots another cut (the 12 x 12 of a site: `prebuilt_giza_delta`), `--zoom` pulls back. Each PvP remake thread took its own map's picture.
+
 ## THE SHOT RECORDER (2026-10-18, token 20261018-shotrec-01-cors)
 mondo: "a tool that snapshots/records the current camera orientation for clicking on a unit and facing towards them ...
 frame the shot myself for different scenarios like being in the air and the target on the ground or vice versa or far

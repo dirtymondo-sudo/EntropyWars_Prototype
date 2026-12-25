@@ -122323,8 +122323,9 @@ var CALM_TERRAIN = {   // var: the renderer and the survey worker read it, possi
              babel: { bricks_1: 'calm_sandstone', cobblestone: 'hz_brick_12', cobblestone_2: 'hz_brick_12' },
              camelot: { cobblestone: 'stone_setts', cobblestone_2: 'stone_setts' }, vatican: { cobblestone: 'stone_piazza', cobblestone_2: 'stone_piazza' },
              technoticlan: { cobblestone: 'hz_brick_12', cobblestone_2: 'hz_brick_12' }, estate: { cobblestone: 'stone_worn', cobblestone_2: 'stone_worn' },
+             hollowearth: { cave_floor: 'hz_stone_02', cave_wall: 'hz_stone_01' },   // the PvP boards' cave stone (12-25): the story cavern's wet black rock
              agartha: { marble: 'calm_marblemint', marble_2: 'calm_marblemint', marble_light: 'calm_marblemint' } },
-    sites: { prebuilt_northpole: 'snow', prebuilt_antarctica: 'snow', prebuilt_mars: 'mars', prebuilt_singularity: 'singularity', prebuilt_babel: 'babel', prebuilt_agartha: 'agartha',
+    sites: { prebuilt_northpole: 'snow', prebuilt_antarctica: 'snow', prebuilt_mars: 'mars', prebuilt_singularity: 'singularity', prebuilt_babel: 'babel', prebuilt_agartha: 'agartha', prebuilt_hollow_earth: 'hollowearth',
              prebuilt_camelot: 'camelot', prebuilt_vatican: 'vatican', prebuilt_technoticlan: 'technoticlan', prebuilt_haunted: 'estate', prebuilt_skinwalker: 'estate' },
     /* THE PIXEL LAVA + WATER (mondo 11-12: "keep all the new calm textures, but go back to the old lava and water, these new ones
        just arent looking good"): these liquids draw his own sheets and his own moving-liquid look everywhere (boards, rooms, spell
@@ -123391,6 +123392,7 @@ var ZONE_LOOKS = {
                     'urban:MetalCorrugatedPainted1a': 'hz:Metal_06', wood: 'urban:WoodBeams2a' },
             ground: { 'urban:WoodGeneric1a': 'urban:WoodFlooring1d', 'urban:WoodGeneric2a': 'urban:WoodFlooring1c' },
             decals: { dirt: 0.15, drip: 0.35 },
+            byRoom: { site_prebuilt_bermuda_island: { wall: { rocks_5: 'hz:Stone_02', rocks_1: 'hz:Stone_02' }, ground: { rocks_5: 'hz:Stone_02' } } },   // the PvP island: the volcano's dark rock (12-25)
         },
         dutchman: {
             rooms: ['site_prebuilt_revenge_deck', 'site_prebuilt_revenge_below', 'site_prebuilt_revenge_hold', 'site_prebuilt_revenge_gundeck', 'site_prebuilt_revenge_cabin'],
@@ -123520,6 +123522,30 @@ var ZONE_LOOKS = {
             wall: { 'urban:WoodGeneric1a': 'urban:WoodCladding1a', 'urban:WoodGeneric1b': 'urban:WoodCladding2a', rocks_5: 'hz:Stone_07', 'urban:MetalCorrugated1a': 'hz:Metal_06' },
             ground: { 'urban:WoodGeneric1a': 'urban:WoodFlooring1d' },
             decals: { dirt: 0.2, drip: 0.3 },
+        },
+        /* THE PVP BOARDS' STONE (2026-12-25, mondo on the map select pictures: "I still see that generic stone texture i told you to replace in all of
+           the maps ... if they were supposed to be built from the story areas and use their same assets"): the boards still cut from an OLD room (no
+           remade PvP room yet) wear the stone of the story zone they belong to. calm_cobble was off them already (THE STONES); this takes off its
+           near twins, the cracked crazy paving of calm_rock / calm_darkrock / calm_cavefloor / calm_obsidian_plain. A site whose 5v5 map is remade still
+           deals its 10 / 12 (4v4, Clash, Gauntlet) from the old room, so its row stays. */
+        boards: {
+            rooms: ['site_prebuilt_shasta_slopes', 'site_prebuilt_stonehenge_henge', 'site_prebuilt_giza_plateau', 'site_prebuilt_hell_walkways', 'site_prebuilt_camelot_ward', 'site_prebuilt_atlantis_abyss',
+                    'site_prebuilt_babel_tower', 'site_prebuilt_hollow_earth_innersun', 'site_prebuilt_fairy_forest_glade', 'site_prebuilt_agartha_crystalcity', 'site_prebuilt_gobekli_tell', 'hwing_threshold'],
+            wall: {}, ground: {},
+            byRoom: {
+                site_prebuilt_shasta_slopes: { wall: { cliff: 'hz:Brick_11' } },
+                site_prebuilt_stonehenge_henge: { wall: { rock_wall_1: 'hz:Stone_11' }, ground: { rock_wall_1: 'hz:Stone_11' } },
+                site_prebuilt_giza_plateau: { wall: { rock_wall_1: 'hz:Stone_09', bricks_1: 'hz:Brick_14' }, ground: { bricks_1: 'hz:Brick_14' } },
+                site_prebuilt_hell_walkways: { wall: { rocks_3: 'hz:Stone_10', rocks_5: 'hz:Stone_10' }, ground: { rocks_3: 'hz:Brick_09' } },
+                site_prebuilt_camelot_ward: { wall: { rock_wall_1: 'hz:Brick_09' } },
+                site_prebuilt_atlantis_abyss: { wall: { rocks_1: 'hz:Stone_02' } },
+                site_prebuilt_babel_tower: { wall: { rock_wall_1: 'hz:Stone_09' } },
+                site_prebuilt_hollow_earth_innersun: { wall: { cave_wall: 'hz:Stone_01' }, ground: { cave_floor: 'hz:Stone_02' } },
+                site_prebuilt_fairy_forest_glade: { wall: { rocks_5: 'hz:Brick_07' } },
+                site_prebuilt_agartha_crystalcity: { wall: { rocks_dark_fantasy: 'hz:Stone_12' } },
+                site_prebuilt_gobekli_tell: { wall: { rock_wall_1: 'hz:Brick_11', bricks_1: 'hz:Brick_14' }, ground: { rock_wall_1: 'hz:Brick_11' } },
+                hwing_threshold: { wall: { rocks_5: 'hz:Stone_02' }, ground: { calm_obsidian_plain: 'hz:Floor_12' } },
+            },
         },
         /* ── BATCH 6 ── DOOR HQ (the hub, handmade, last): ONLY the calm sheets change; his own painted sheets (terrazzo, oxblood, teal,
            ceiling, concrete, the Metro tiles, the H-Wing's yellow wallpaper) stay. Calm plaster -> textured plaster, calm stone -> grey stone,
