@@ -35442,7 +35442,8 @@
                     for (const u of (state.units || [])) {
                         if (!u || u.dead || !inSet.has(u.x + ',' + u.y)) continue;
                         const hr = { hw: 0 };
-                        const room = 2 * Math.min(cv.height * 0.3, ThreeRenderer.headRoomPx(u.id, hr) || 0) / cv.height;
+                        // (THE DROP VIEW passes a fixed room, as THE CAST IN VIEW: the live one is read at the OLD, close distance)
+                        const room = 2 * Math.min(cv.height * 0.3, (opts && opts.headPx > 0) ? opts.headPx : (ThreeRenderer.headRoomPx(u.id, hr) || 0)) / cv.height;
                         const lv = Number.isFinite(u.z) ? u.z : hAt(u.x, u.y);
                         heads.push([u.x * ts + ts / 2, (Math.max(0, lv) + CONFIRM_FRAME_BODY) * ts, u.y * ts + ts / 2,
                             room > 0 ? room : 0, 2 * Math.min(cv.width * 0.25, hr.hw || 0) / cv.width]);
@@ -35577,7 +35578,7 @@
                     sol = s2;
                 }
                 _clearDropLast = { cx: sol.cx, cy: sol.cy, zoom: bd / sol.d, tilt: sol.tilt, lift: liftOf(sol), cover: cover.length, slides };
-                return { x: sol.camX, y: sol.camY, zoom: Math.max(0.15, Math.min(10.0, bd / sol.d)), tilt: sol.tilt, fa, opts,
+                return { x: sol.camX, y: sol.camY, zoom: Math.max(0.15, Math.min((opts && opts.maxZoom > 0) ? opts.maxZoom : 10.0, bd / sol.d)), tilt: sol.tilt, fa, opts,
                     slide: slides ? { cx: sol.cx, cy: sol.cy } : null };
             } catch (e) { return null; }
         }
@@ -35689,6 +35690,18 @@
             if (fr) fr.home = keepZ;
             return fr;
         }
+        /* THE DROP VIEW (2026-12-26, mondo: "on To the Moon and other spells like it, where you have to select where to throw an enemy, make
+           the camera zoom out and show a tactical view of the board, right now it just stays closeup and i have to manually zoom out to see
+           where i throw them"). THE KEPT ZOOM held the SECOND pick (THE DROP PICK) at his playing zoom too, and a close one hid most of the
+           landing squares. The drop pick alone stands back again: every landing square, the held body and the caster on screen over the
+           battle panel (THE CLEAR DROP's fit), never closer than he already was. His own zoom is remembered in _aimWide like THE CAST IN
+           VIEW's and comes back after the throw or a back-out (_dropPickCamCheck). Same kill switches as the kept zoom / the cast in view. */
+        function _dropWideFrame(unit, tiles, opts, keepZ) {
+            const o = Object.assign({}, opts, { maxZoom: keepZ, headPx: _castHeadPx() });
+            const fr = (o.clearDrop && _clearDropFrame(unit, tiles, o)) || _tilePickFrame(unit, tiles, null, o);
+            if (fr) fr.home = keepZ;
+            return fr;
+        }
         /* what a cast at (x, y) is about, as tiles for the fit: the footprint, the caster and `tgt`, feet and head */
         function _castFrameTiles(unit, spell, x, y, tgt) {
             const hAt = (tx, ty) => (typeof getHeightAt === 'function') ? (getHeightAt(tx, ty) || 0) : 0;
@@ -35730,6 +35743,14 @@
             camera._preCineView = null;
             camera._cineShotId = null;
             camera._releaseCineSubject(420);
+            const _drop = (_keepZ > 0 && opts && opts.drop && _castViewOn()) ? _dropWideFrame(unit, tiles, opts, _keepZ) : null;
+            if (_drop) {   // THE DROP VIEW: where a body lands is a read of the board, his own zoom comes back after it
+                camera.moveTo({ x: _drop.x, y: _drop.y, zoom: _drop.zoom, tilt: Number.isFinite(_drop.tilt) ? _drop.tilt : _pickTilt(), duration: 420, easing: 'easeInOut',
+                    _allowZoomChange: true, _bypassCap: true, _fogAllowed: true });
+                _aimWide = { home: _drop.home, z: camera._tz };
+                _tilePickArmRefit(unit, tiles, _drop);
+                return;
+            }
             if (_keepZ > 0) {
                 const f = _pickKeptFocus(unit, opts && opts.focus, _keepZ);
                 const w = _castWideFrame(unit, opts, _keepZ, f);   // THE CAST IN VIEW
@@ -36841,6 +36862,7 @@
             try { doFaceUnit(unit, tgt.id); } catch (e) {}
         }
         function _tpsTargetShot(unit, tgt) {
+            if (_castViewOn() && skyThrowLandingPhase(unit)) return true;    // THE DROP VIEW: a held body's landing pick never goes back to a close two-shot
             if (!unit || !tgt) return false;
             _faceTargetPick(unit, tgt);
             _shotRecPick = { uid: unit.id, tid: (tgt.id != null && tgt.player != null) ? tgt.id : null, x: tgt.x, y: tgt.y };
@@ -73575,7 +73597,9 @@
             } catch (e) { ph = null; }
             const key = ph ? ph.key : '';
             if (key === _dropPickCamKey) return;
+            const _wasKey = _dropPickCamKey;
             _dropPickCamKey = key;
+            if (!key && _wasKey) _dropViewHome();
             if (!ph || !ph.tiles || !ph.tiles.length) return;
             // the viewer's own hand only: never a CPU / auto seat, never the other seat's pick
             if (unit.player !== getViewerPlayer() || state.autoPlayers?.[unit.player]
@@ -73584,8 +73608,36 @@
             /* THE CLICKABLE PICK (forced-movement playtest 2026-11-07 C2): a pick whose clicks land ANYWHERE in the frame (a
                teleport's landing, a sky throw's landing) is framed in the board left clear of the menus, never under them; a
                toss clicks only the ring round its victim (centred), so it keeps the near frame */
-            _frameSpellTilePick(unit, ph.tiles, ph.spell.throwRange || ph.spell.range || 3,
-                { solid: ph.key.indexOf('toss|') !== 0, clearDrop: true });   // THE CLEAR DROP: closest view, every square clickable
+            const frame = () => _frameSpellTilePick(unit, ph.tiles, ph.spell.throwRange || ph.spell.range || 3,
+                { solid: ph.key.indexOf('toss|') !== 0, clearDrop: true, drop: true });   // THE CLEAR DROP: closest view, every square clickable
+            if (_castViewOn()) _dropViewSoon(key, frame); else frame();
+        }
+        /* THE DROP VIEW waits (100-600 ms) for the menus to settle, as _castViewSoon: at the pick the closing target list and the opening
+           landing panel both cover the screen. One move, dropped when the pick ended meanwhile. */
+        function _dropViewSoon(key, frame) {
+            camera._clearFit = null;
+            let last = null, n = 0, same = 0;
+            const next = () => setTimeout(() => requestAnimationFrame(step), 50);
+            const step = () => {
+                if (_dropPickCamKey !== key || state.phase !== 'battle' || state._userPanning || state._userOrbiting) return;
+                const fa = _menuFreeArea(true);
+                same = (last && ['cx', 'cy', 'hw', 'hh'].every(k => Math.abs(fa[k] - last[k]) < 0.02)) ? same + 1 : 0;
+                last = fa;
+                if (same >= 2 || ++n >= 12) { try { frame(); } catch (e) { /* camera only */ } return; }
+                next();
+            };
+            next();
+        }
+        /* backed out of the drop pick with no throw: his own zoom comes back (a throw's own shots bring it back themselves) */
+        function _dropViewHome() {
+            if (!(_aimWideHome() > 0)) return;
+            setTimeout(() => {
+                const wh = _aimWideHome(), u = getSelectedUnit();
+                if (!(wh > 0) || _dropPickCamKey || !u || u.dead || state.phase !== 'battle' || state._actionExecuting || state._userPanning || state._userOrbiting
+                    || camera._cineShotId != null || camera._tpsHold || camera._menuShot || camera._preCineView) return;
+                camera._clearFit = null;
+                camera.moveTo({ x: u.x, y: u.y, zoom: wh, duration: 420, easing: 'easeInOut', _allowZoomChange: true, _bypassCap: true, _fogAllowed: true });
+            }, 300);
         }
         window._dropPickCamCheck = _dropPickCamCheck;
 

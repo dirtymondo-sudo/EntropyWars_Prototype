@@ -21,6 +21,7 @@ const STEP = +(process.env.STEP || 50), CAMYAW = +(process.env.CAMYAW || 62), CA
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 /* who a spell is cast at, and how far the first foe stands: [target, gap] (default: the foe, at the spell's range, 3 at most) */
 const PLAN = {
+  raceVoidContract: ['foe', 2], raceNightmarePulse: ['foe', 2],
   raceHowl: ['self', 1], raceApexRoar: ['self', 1], raceChestPound: ['self', 1], raceApeFury: ['self', 1],
   raceNimbleDodge: ['tile', 1, -3], raceCorpseCrawl: ['tile', 1, -3], raceMistForm: ['tile', 1, -3],
   sharedSmokeScreen: ['tile', 3, 2], raceBatSwarm: ['foe', 3], raceOutbreak: ['foe', 3], racePounce: ['foe', 3], raceBloodFrenzy: ['foe', 3],

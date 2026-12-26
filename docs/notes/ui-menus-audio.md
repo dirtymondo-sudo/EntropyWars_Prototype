@@ -3492,6 +3492,16 @@ LOOSE PAPER's layout is unchanged; what it is made of is now pictures (R2 `Asset
 - hud.js `sbSignal` fetches them all once the look is on. A CHANGED picture needs a NEW NAME: the CDN keeps the old file at a name it has served.
 - Bake: `python3 -I bake-paper-clips.py <studio.hdr> <dir>` (bpy; Poly Haven studio_small_09), then `python3 -I bake-paper.py <scans> <dir> <DOOR_BlackAndWhite_Logo.png> <out>`.
 
+**THE BUTTONS (12-26, mondo on the battle picture: "these buttons too please").** Every filled green / red button of the paper
+screens is a worn coloured card: `--lp-go` (lp_btn_go.webp) and `--lp-back` (lp_btn_back.webp), made by bake-paper.py `button()`,
+stretched to the button. Buttons that are off, and the battle's "Move it", are the paper grain on brown. `--lp-green` / `--lp-red` stay
+for words, small tags and outlines. A new confirm / back button uses the two pictures, never a flat colour. No stamp look, no tilt.
+
+**A GREYED ROW NEVER LIGHTS UP (12-25, mondo: "seeing the button change color makes it seem like it can still be clicked").** In the
+battle menus hover IS selection, so a row that can't be used used to get the picked slip. hud.js `HorologeBlade` + the face-off's `row`
+now hold `sel` back from a dead row (every look, not only paper); the bar below still describes it. Keys / wheel / pad leave a thin dashed
+mark (`.at`), so their cursor is not lost. Words and badges are colourless at 45 %, the reason ("No MP") stays readable.
+
 ## LOOSE PAPER (2026-12-24, mondo picked blend B of six mock-ups; "keep the type badges", "keep the turn clock the way it was")
 One look for the battle HUD, Select Your Team, the party builder (+ Saved teams + its small windows) and the map select. Words
 stand bare on a soft dark shade; the ONE thing you are on is paper (cream slip, clipped photo, sheet), the go button is a
