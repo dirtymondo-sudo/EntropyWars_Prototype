@@ -16891,6 +16891,17 @@ The whole Ley Line of the approved height plan stands now (the pilot's west half
   `size`, `far` (how far off the black stands, m), `glow` (its light), `turn` (which side faces us). A prop with no `face` stands turned half round: `face: 180` or the world hangs behind you.
 - **What bit.** `room.space` builds the whole solar system in a small room: left out. The story Moon's cliff sheet `zl_hz_Stone_12__moon_3` on the sunlit slopes is what makes the terraces read. `far` past
   about 330 m is cut by the camera. Plan, pictures: `/mnt/project-files/pvp-moon/`.
+## THE SINGULARITY, THE PVP MAP (2026-12-25, a STANDARD map of the PvP remake; mondo picked "Yes, build it like this" on the mock-up)
+- Room `pvp_singularity` (47 x 47 squares), map id `prebuilt_singularity_13x13_delta`; it takes the site's old 9 x 9 / 11 x 11 out of 5v5. Story fights keep the whole planet. File `docs/areas/pvp/singularity.js`, laid whole
+  (`node bake-pvp-map.js docs/areas/pvp/singularity.js`).
+- **THE BOARD**: a torn piece of the Accretion Rim. The outline is the quarter `EDGE` in (s, t) = (to team 2's corner, to the hole), mirrored into `RIM`; its two bites are the free corners, open drops nobody stands in
+  (`terrain.void`, 26 squares). The ridges are the two arms of one spiral in `HEIGHT` (+1), so the board is the same turned half round; `SOLID` = half the rocks (`#`) and crystals (`C`), the twins lay themselves. 18 steps to the
+  enemy, 7 to the middle. An edge point that runs through a square's middle makes that square ground on one side and void on the other: the bake says NOT FAIR; move the point.
+- **ROUND IT**: the camp and its dish behind team 1, the wreck of one ship behind team 2, topaz + citrine crystals along the edge, rocks winding down into the hole. Sheets: moon_3 dust, obsidian ridges, crystal edge (districts D + A).
+- **THE HOLE** = `ship_space` with `world: 'THE SINGULARITY'` + `at`: since this map it wears the story's burning disc and bent ring of light (three-renderer.js `_spHoleDiscPaint` / `_spHoleLensPaint`, shared with `_hqBuildSpace`);
+  `tilt` leans the disc. It hangs under the ground's north-west side, so the disc burns in both drops. The Spaceship's window keeps the small one.
+- **What bit.** `outer: false` on a void room closes the field with a grey slab at the void's floor: `outer: { none: true, m: 2 }, float: { bare: true }` (Heaven's). Ground that swells at the edge pokes over the drawn rim: the swell dies
+  1.6 m before it. Pale lanes painted on dark ground show the 0.9 m paint squares: keep neighbours close in value. Plan, pictures: `/mnt/project-files/pvp-singularity/`.
 ## HOLLOW EARTH, THE PVP MAP (2026-12-25, a STANDARD map of the PvP remake; mondo picked "Yes, build it like this" on the mock-up)
 - Room `pvp_hollow_earth` (57 x 57 squares, `oddField`), map id `prebuilt_hollow_earth_13x13_delta`, written by `node bake-pvp-map.js docs/areas/pvp/hollow_earth.js` (a `whole` map: laid by hand, not a cut).
 - **THE BOARD** is the letter plan at the file's top (`w` river, waded, `1` / `2` levels, `N` nest, `r` rock, `l` log, `b` skeleton): each team starts on a jungle terrace (+1) with a +2 shelf before it, the river
@@ -17696,6 +17707,32 @@ are read out of `site_prebuilt_bermuda_katana` on every bake (`story()`: the out
   (the finder's one trap is the open sea). NOT checked: his PC's frame rate, the minimap.
 - Plan, mock-up, map picture: `/mnt/project-files/pvp-katana/`.
 
+## THE SKI LODGE, THE PVP MAP (2026-12-25; a new map, it takes Mount Shasta's place in PvP)
+- Room `pvp_ski_lodge` (58 x 58 squares), its own card (`custom_pvp_ski_lodge`, no `site`), 13 x 13 with corner starts, 5v5. Written by `node bake-pvp-map.js docs/areas/pvp/ski_lodge.js`, laid whole (`whole`).
+  18 steps to the enemy, 7 to the middle, 20 solid squares, 42 raised (highest 3).
+- **THE BOARD** is the letter plan at the file's top (`R` ski rack, `G` groomer, `W` logs, `M` snowman, `H` hot tub, `P` picnic table, `S` snowmobile); change a letter AND its half turn. The heights are `rise`: a ski run
+  out of each empty corner (levels 1-3, slopes you walk up), a two-square snow jump beside each team. The middle is a round timber sun deck.
+- **ROUND IT**: the story's own Lodge, Ski Shop, Rental Hut, Inn, Ski Patrol, Top Station and lift pylons, read from `site_prebuilt_shasta_ow_lodge` at the bake; the Black Run climbs on 24 m to the Top Station, the Bunny Slope 13 m.
+- **What bit.** (1) A flat ribbon (plank walk, ski tracks) on a height sheet: `hug: true` on its `arch` row puts every corner on the ground; the drawn snow is a little rounder than the sheet, so a walk still sinks where it
+  crosses a hill's foot: route it clear. (2) All snow sheets look the same by design, so a groomed run needs lines (the ski tracks), not another sheet. (3) Tall firs stay 21 squares out (14 on the runs) or they stand between
+  the camera and the board. Plan, pictures: `/mnt/project-files/pvp-ski-lodge/`.
+
+## HYPERBOLEA, THE PVP MAP (2026-12-25, a NEW map)
+
+Room `pvp_hyperbolea`, map `custom_pvp_hyperbolea`, its own card, STANDARD 13 x 13 corners. File `docs/areas/pvp/hyperbolea.js`, laid whole (`whole`), built by `node bake-pvp-map.js docs/areas/pvp/hyperbolea.js`.
+- **THE BOARD** = `BOARD` (a change = a letter AND its half turn): the Proving Ring, a ROUND fighting pit one level down in the middle, a round mound one level up with standing stones and an altar in each empty
+  corner; giant bones, red rocks and totem poles are the cover. 18 steps to the enemy, 7 to the middle, 30 solid squares.
+- **ROUND, NOT STEPPED**: the pit's wall, the two mounds and the cliffs are one model, `hyp_land_pvp`, cut from `docs/areas/pvp/hyperbolea-land.json` (the bake writes it): `python3 -I bake-hyperbolea-land.py
+  <kit dir> <out.glb> --land docs/areas/pvp/hyperbolea-land.json`. The json's `rounds` (a circle in place of its squares), `flat` and `box` are for this map; the story bake has none of them. Move a mound, the pit
+  or a mesa = both bakes, then `--put` the GLB and `node find-unoptimized.js --fix --redo --gpu --keys Assets/world/kits/hyperbolea/hyp_land_pvp.glb`.
+- **ROUND IT**: the Fallen Giant (skull, ribs, pelvis, hand) under the cliff to the north-west, the Hide Camp and the bronze colossus' legs to the south-east, bone fences and war drums at each team's back.
+- **What bit.** (1) `calm_redgrass` plays as `grass_2`, so the board grew bright green tufts ending on its own square: `shell.grassField: false`. (2) `edges.world: true` gave it green woods and sea all round (its spot
+  on the world map): written `mesa` edges instead. (3) `terrain.cliff` smears its sheet on the ground beside a sheer step: it is the steppe's own sheet here. (4) dirt sheets read green under this room's amber
+  look: the trodden ways are `calm_sand`.
+- **Checked** in the cloud: the fairness tool, computer against computer for four rounds (the fight goes to the pit), a two-browser online 5v5 into round 2 (same board; the only differences were enemies
+  the guest cannot see), Firefox WebGPU from both sides. NOT checked: his PC's frame rate, the minimap.
+- Plan, mock-up, map picture: `/mnt/project-files/pvp-hyperbolea/`.
+
 ## THE FAIRY FOREST, THE PVP MAP (2026-12-25, 13 x 13 corners)
 
 Replaces the Fairy Forest's 9 x 9 and 11 x 11 5v5 boards (`site: 'prebuilt_fairy_forest'`, room `pvp_fairy_forest`). File `docs/areas/pvp/fairy_forest.js`, built by
@@ -17709,3 +17746,47 @@ Replaces the Fairy Forest's 9 x 9 and 11 x 11 5v5 boards (`site: 'prebuilt_fairy
 - mondo 12-25 on the first pictures: "not a fan of the purple grass or whatever that is". So no `purple_grass` here: plain green grass. The story ring still has its purple patch (he was asked).
 - THE KNOLLS are `hill` rows: the fight reads the levels (+1 to +3) off the smooth ground, no steps drawn. THE PONDS: `y: 0, depth: 0.5`; deeper and the whole board reads a level up.
 - THE LIGHT: `shell.openLight` 1.7 (the zone's night mood drew the board near black). Nothing tall stands within four squares of the board; the wood is `gen` trees outside one wandering curve (`edge`).
+
+## THE BAYSIDE MALL, THE PVP MAP (2026-12-25, a NEW map; mondo picked "Yes, build it like this" on the plan + mock-up)
+File `docs/areas/pvp/bayside_mall.js`, built by `node bake-pvp-map.js docs/areas/pvp/bayside_mall.js` (maps-terrain-battle.md "THE PVP MAPS' OWN
+ROOMS"). Map `custom_pvp_bayside_mall`, room `pvp_bayside_mall`, 13 x 13, corner starts, 18 steps zone to zone, 7 to the middle. Drawn as its own
+`room` (nothing is cut from the story mall, whose room is only read). Pictures: project files `pvp-bayside-mall/`.
+- THE SHAPE: a wavy atrium (`WL`) with two storeys of shops; in each empty corner a balcony two levels up with a curved nose (`BP`), a grand stair
+  and two stepped escalators. Middle = the sun disc between two long round-ended fountains (shallow water); cover = kiosks, palm planters, two raffle cars.
+- THE SIGNS go through sign-looks `SIGNS.dress`: every shop its own typeface and board. `at:` picks another look for the same words.
+- LEARNT: `sweep` `from` / `to` must be whole numbers (a half drops the whole model); a sweep is one-sided (seen from the right of its path); a
+  terrain ramp over one level a square, or `escalator: true` in a stair, shuts the stair's squares; `keep: true` on a stream leaves no wet squares;
+  `urban:TileMarble1a` + `TileGeneric1a` are black and white checkerboards, use `marble_light` / `urban:TileSubway1a`.
+- THE SLANTED WALLS (`slant`): a part's `p[1]` is its FOOT and `shear` adds 0 at the low end, the whole rise at the high end, so the box starts at
+  `y0 - H` (the first build had every stair wall 1.75 m too tall).
+- CHECKED (cloud): the board tool FAIR, find-softlocks clean, four rounds computer against computer (both sides used the stairs), Firefox WebGPU
+  pictures from both sides. NOT checked: a two-browser online match on this map, the minimap, his PC's frame rate.
+
+## THE BUG COLONY, THE PVP MAP (2026-12-25, a NEW map; mondo picked "Yes, build it like this" on the plan + mock-up)
+
+Room `pvp_bug_colony`, map `custom_pvp_bug_colony`, its own card, STANDARD 13 x 13 corners. File `docs/areas/pvp/bug_colony.js`, laid whole (`whole`), built by
+`node bake-pvp-map.js docs/areas/pvp/bug_colony.js`. The story's mushroom ring is a glade 8 squares wide with the tree 85 m off behind the wood, so it is laid again before the giant tree's gate.
+- **THE BOARD** = `BOARD` (a change = a letter AND its half turn): the ring of small caps round the middle zone; a giant root over each empty corner, two levels up, down to the ring by a step; red caps to
+  stand on (one level, and one of two levels behind each pair); cover = tall toadstools, glowing bell caps, curled leaves. 18 steps to the enemy, 7 to the middle, 18 solid, 30 raised squares.
+- **THE ROOTS** = `Assets/world/nature/flora/bug_root_ramp.glb`, `python3 bake-bug-root.py <tree_rt_4.glb> <out dir>` (bark and moss of bake-giant-tree.py). The file is in the BOARD's own frame, so its `CELLS`
+  and the plan's `1` / `2` must be changed together; the tool stops when a square does not stand at its level.
+- **THE CAPS** = the story's `mushroom` with `squash` (new prop word, three-renderer.js: height x this, width kept), so the cap is a square wide and its top one or two levels up.
+- **`slope.cells.lowSoft: true`** (new, opt in): beside `low` squares the ground's sheet and shade are read from the ground as it is DRAWN. Without it a small model on a `low` square stands in a dark line, the shade of
+  the cliff that is not drawn. Other maps can take it; none was changed.
+- **THE HORIZON TREE**: a PvP room borrows its place in the world, so a landmark of HQ_VISTAS.weenies is drawn at its true place on top of the room's own. Its `rooms` list needs the PvP room (Babel's has it too).
+- **Checked** in the cloud: the fairness tool, `find-softlocks.js` (none), units standing on the caps and roots, computer against computer (WebGL), Firefox WebGPU pictures from both sides, a two-browser online 5v5 (same board, both took turns, three rounds). NOT checked: his PC's frame rate, the minimap.
+- Plan, mock-up, map picture: `/mnt/project-files/pvp-bug-colony/`.
+
+## THE COLOSSEUM, THE PVP MAP (2026-12-25)
+A new map with its own card (`custom_pvp_colosseum`, room `pvp_colosseum`), STANDARD 13 x 13, corner starts: the arena floor of the Vatican's Colosseum.
+File `docs/areas/pvp/colosseum.js` (`node bake-pvp-map.js docs/areas/pvp/colosseum.js`); plan, mock-up and picture tools in `/mnt/project-files/pvp-colosseum/`.
+- NOT A CUT: the story arena is 9 squares wide. `docs/areas/afterlife/districts/O.js` is a factory now (`O.make(OV, NB)`: any oval, any number of bays); the
+  story's own building comes out byte for byte the same (`make(STORY, 64)`), the PvP map runs it round a 72 x 45.5 m oval. A fix in O.js changes both.
+- THE OVAL LIES CORNER TO CORNER (every row at rot 315): its long way joins the two starts, a gate behind each; the long walls close the two free corners.
+  So it lies level on both players' screens (their cameras look from the south-east / north-west).
+- THE BOARD: the drawn plan at the file's top. Middle bare sand in a red ring; two round lift stages (+1); under each box the victors' stand, two round steps
+  (+1, +2); broken columns, fallen columns, beast wagons, lions on plinths (solid, heights in TALL). 18 steps start to start, 7 to the middle.
+- THE CROWD: `docs/areas/pvp/art/crowd.py` lays 45 of the game's own units (bake-busts.js pictures) into three rows of people, front and back, six sheets
+  `hq:crowd_af … crowd_cb`. A row of seats = one `sweep` ribbon with `kind: 'over'` (cut-out), its back = the same ribbon with `flip`. Two traps: `uv` v must be a
+  little more than the ribbon's height (else the sheet wraps and a dotted line runs over the heads), and rows through a box or gate platform are cut there.
+- The boxes have no canopy here: from the seat behind it, a canopy stood between the camera and the board.

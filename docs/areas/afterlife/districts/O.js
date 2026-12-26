@@ -34,17 +34,20 @@
 'use strict';
 const TAU = Math.PI * 2, r3 = v => Math.round(v * 1000) / 1000, r4 = v => Math.round(v * 10000) / 10000;
 const CX = 30, CY = 16;                                   // the oval's middle: a square corner of the moved room
-const OV = { a: 26.25, b: 15.75, r1: 9, out: 28 };        // = draw-afterlife.js COL_OVAL: the arena's half axes, the small arcs' radius, the facade's distance out
+const STORY = { a: 26.25, b: 15.75, r1: 9, out: 28 };     // = draw-afterlife.js COL_OVAL: the arena's half axes, the small arcs' radius, the facade's distance out
+/* THE BUILDING ON ANY PLAN (2026-12-25): `make(OV, NB)` = the same section round another oval, NB bays (a multiple of 8). The story's is made at the
+   foot of this file; the PvP map (docs/areas/pvp/colosseum.js) makes a wider one */
+function make(OV, NB) { const exports = {}, QB = NB / 4;
 const R2 = (OV.a * OV.a - 2 * OV.a * OV.r1 + OV.b * OV.b) / (2 * (OV.b - OV.r1)), C1 = OV.a - OV.r1, C2 = R2 - OV.b, PHI = Math.atan2(C2, C1);
 /* a point of the oval by the angle of its NORMAL (0 = east, a quarter turn = south): the arc it lies on [centre x, centre z, radius at the arena's edge] */
 const arcOf = th => { const t = ((th % TAU) + TAU) % TAU; return (t <= PHI || t >= TAU - PHI) ? [C1, 0, OV.r1] : t < Math.PI - PHI ? [0, -C2, R2] : t <= Math.PI + PHI ? [-C1, 0, OV.r1] : [0, C2, R2]; };
 const pt = (th, d) => { const a = arcOf(th), r = a[2] + (d || 0); return [a[0] + r * Math.cos(th), a[1] + r * Math.sin(th)]; };
-/* THE 64 BAYS, laid out by length along the facade: bay 0 = the east gate, 16 = south, 32 = west, 48 = north */
-const NB = 64, WG = 7.6, RS = OV.r1 + OV.out, RB = R2 + OV.out, LE = PHI * RS, LB = (Math.PI - 2 * PHI) * RB, LS = 2 * LE, PER = 2 * (LS + LB), WB = (PER / 4 - WG) / 15;
+/* THE BAYS (64 in the story), laid out by length along the facade: bay 0 = the east gate, 16 = south, 32 = west, 48 = north */
+const WG = 7.6, RS = OV.r1 + OV.out, RB = R2 + OV.out, LE = PHI * RS, LB = (Math.PI - 2 * PHI) * RB, LS = 2 * LE, PER = 2 * (LS + LB), WB = (PER / 4 - WG) / (QB - 1);
 const thAt = s0 => { let s = ((s0 % PER) + PER) % PER; if (s < LE) return s / RS; s -= LE; if (s < LB) return PHI + s / RB; s -= LB; if (s < LS) return Math.PI - PHI + s / RS; s -= LS; if (s < LB) return Math.PI + PHI + s / RB; s -= LB; return TAU - PHI + s / RS; };
-const sMid = i => Math.floor(i / 16) * PER / 4 + (i % 16 ? WG / 2 + (i % 16 - 0.5) * WB : 0), sEnd = i => Math.floor(i / 16) * PER / 4 + WG / 2 + (i % 16) * WB;
+const sMid = i => Math.floor(i / QB) * PER / 4 + (i % QB ? WG / 2 + (i % QB - 0.5) * WB : 0), sEnd = i => Math.floor(i / QB) * PER / 4 + WG / 2 + (i % QB) * WB;
 const TH = []; for (let i = 0; i < NB; i++) TH.push(thAt(sMid(i)), thAt(sEnd(i)));   // 128 normals: [2i] = the middle of bay i, [2i + 1] = the line between bay i and bay i + 1
-const isGate = i => i % 16 === 0, VOM = [8, 24, 40, 56];
+const isGate = i => i % QB === 0, VOM = [0.5, 1.5, 2.5, 3.5].map(k => k * QB);
 const PATH = TH.map(th => { const p = pt(th, 0); return [r3(p[0]), r3(p[1]), r4(Math.cos(th)), r4(Math.sin(th))]; });   // the arena's edge + its normals: every drawn ring is this line, d metres out
 const REG = [], GATE = [], BND = []; for (let i = 0; i < NB; i++) { (isGate(i) ? GATE : REG).push(2 * i); BND.push(2 * i + 1); }
 /* the gates: [the way out (x, z), the arena's half axis on it, the look row's turn] */
@@ -60,7 +63,7 @@ const TUNNEL_H = 5.5, BOX_Y = 6, BOX_D = 7.9, STAIR = { foot: 23.5, head: 13.0, 
 const ASH = 'calm_castle', SM = 'calm_marble', SEAT = 'marble_light', WALLK = 'castle_wall';
 const T_ASH = 0xfff1da, T_SM = 0xfff3e0, T_IN = 0xa59883, T_DARK = 0x6e6558, mA = { gain: 2.75, uv: 7 }, mS = { gain: 2.05, uv: 5 }, mIn = { gain: 2.4, uv: 7 };
 
-exports.oval = { pt, TH, PATH, RINGS };
+exports.oval = { pt, TH, PATH, RINGS, NB, GATES, BND, REG, thE: k => Math.asin(k / OV.r1) };
 exports.build = ctx => { const { gx, gz, look, feat, r2 } = ctx, cx = gx(CX), cz = gz(CY);
     const WX = x => r2(cx + x), WZ = z => r2(cz + z);
     const part = (a, o) => { a.P.push(o); return o; };
@@ -168,9 +171,9 @@ exports.build = ctx => { const { gx, gz, look, feat, r2 } = ctx, cx = gx(CX), cz
     /* ════ THE RING CORRIDORS behind the arches: the ground one (walked), the second storey's (seen through its arches), their vaults ════ */
     const vault = (y, r0, r1) => { const n = 8, m = (r0 + r1) / 2, rr = (r1 - r0) / 2, P = []; for (let k = 0; k <= n; k++) { const t = Math.PI * k / n; P.push([m + rr * Math.cos(t), y + rr * Math.sin(t)]); } return P; };
     row('corridor', 0, 0, 0, a => { const dk = Object.assign({}, mIn);
-        const open = []; for (let q = 0; q < 4; q++) { const g = 32 * q; open.push([g + 1, g + 15], [g + 17, g + 31]); }   // the back wall: not across a gate (0, 32, 64, 96), not across a stair's door (16, 48, 80, 112)
+        const open = []; for (let q = 0; q < 4; q++) { const g = 2 * QB * q; open.push([g + 1, g + QB - 1], [g + QB + 1, g + 2 * QB - 1]); }   // the back wall: not across a gate (0, 32, 64, 96), not across a stair's door (16, 48, 80, 112)
         open.forEach(q => sweep(a, [[23.5, 5.3], [23.5, 0]], ASH, T_IN, Object.assign({ from: q[0], to: q[1], ud: 23.5 }, dk)));
-        for (let q = 0; q < 4; q++) sweep(a, vault(4.0, 23.5, 25.8), ASH, T_DARK, Object.assign({ from: 32 * q + 1, to: 32 * q + 31, ud: 25, roof: true }, dk));
+        for (let q = 0; q < 4; q++) sweep(a, vault(4.0, 23.5, 25.8), ASH, T_DARK, Object.assign({ from: 2 * QB * q + 1, to: 2 * QB * q + 2 * QB - 1, ud: 25, roof: true }, dk));
         archw(a, Object.assign({ p: [0, 0, 0], size: [4.5, 5.3, 0.5], hole: [3.3, 2.5], seg: 12, rim: [0.3, 0.08], key: ASH, tint: T_IN, keyIn: ASH, tintIn: T_DARK, faces: 'f', along: { path: 'o', at: VOM.map(v => 2 * v), off: 23.42 } }, dk));   // the stairs' doors
         /* the second storey: its floor, its back wall, its vault; the third storey's floor is the gallery's (below) */
         sweep(a, [[23.4, 7.0], [25.9, 7.0]], SM, T_IN, Object.assign({ closed: true, ud: 25 }, mS));
@@ -275,3 +278,5 @@ exports.people = ctx => { const { native, npc, gx, gz } = ctx, cx = gx(CX), cz =
     native('ringmaster', 32, 3, 180); native('quarterback', 18, 29, 45);
     native('gladiator', 29, 16, 0, null, { gender: 'male' }); native('gladiator', 32, 16, 270, null, { gender: 'female' });   // 2026-11-19 THE COMING RACES: the gladiators are home
 };
+return exports; }
+module.exports = Object.assign(make(STORY, 64), { make });
