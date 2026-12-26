@@ -84397,6 +84397,36 @@ const ThreeRenderer = (function () {
         return mat;
     }
 
+    /* THE SOFT PHOTO (2026-12-26, mondo on the battle preview's 3D characters: "the lighting material on the units was on when the
+       screenshots were taken and it makes all of the imperfections of the models more visible ... i just want them to look smoother"):
+       a big picture of a unit is taken close to Meshy's UNLIT look (the paint alone, the look he likes), not under the stage's
+       hard key light: an even light from everywhere, a breath of key and rim for the form, no bumps, no film curve. `shoot` draws
+       and reads the canvas inside; everything is put back after. Used by snapshot({ soft: true }) (bake-busts.js) and _ptFigures. */
+    var FIG_SOFT = { bake: { hemi: 0.55, key: 0.55, rim: 0.3, emis: 0.35 }, rig: { hemi: 0.72, key: 0.55, rim: 0.3 } };
+    function _figSoftly(r, scene, model, bake, shoot) {
+        var F = ((typeof window !== 'undefined' && window.EW_FIG_SOFT) || FIG_SOFT)[bake ? 'bake' : 'rig'], back = [];
+        var set = function (o, k, val) { var was = o[k]; back.push(function () { o[k] = was; }); o[k] = val; };
+        var hex = function (c, h) { var was = c.clone(); back.push(function () { c.copy(was); }); c.set(h); };
+        try {
+            scene.children.forEach(function (l) {
+                if (l.isHemisphereLight) { set(l, 'intensity', F.hemi); hex(l.color, 0xffffff); hex(l.groundColor, 0xd8d4d0); }
+                else if (l.isDirectionalLight) { var key = l.position.z > 0; set(l, 'intensity', key ? F.key : F.rim); if (!key) hex(l.color, 0xffffff); }
+            });
+            var seen = [];
+            model.traverse(function (n) {
+                if (!n.isMesh || !n.material) return;
+                [].concat(n.material).forEach(function (m) {
+                    if (!m || seen.indexOf(m) >= 0) return;
+                    seen.push(m);
+                    if (bake && m.normalMap && m.normalScale) { var ns = m.normalScale.clone(); back.push(function () { m.normalScale.copy(ns); }); m.normalScale.set(0, 0); }
+                    if (bake && m.emissiveMap && m.emissiveIntensity > F.emis) set(m, 'emissiveIntensity', F.emis);
+                });
+            });
+            set(r, 'toneMapping', THREE.NoToneMapping);
+            return shoot();
+        } finally { while (back.length) back.pop()(); }
+    }
+
     /* a viewer's clone of a cached unit GLB wears its OWN copies of the materials it changes (sRGB-tagged map clones,
        THE MATTE BAKE), never the cache-shared ones; the copies land in ownedMats / ownedTex for the caller to dispose.
        Returns whether the clone is skinned. (The character viewer and the UI Maker's floating text preview.) */
@@ -86089,8 +86119,8 @@ const ThreeRenderer = (function () {
                 v.blob.visible = false; v.circle.visible = false;
                 r.setPixelRatio(1); r.setSize(w, hgt, false);
                 r.setClearColor(opts.bg != null ? opts.bg : 0x2a2620, opts.bg != null ? 1 : 1);
-                r.render(v.scene, cam);
-                out = v.canvas.toDataURL('image/jpeg', q);
+                var take = function () { r.render(v.scene, cam); return v.canvas.toDataURL('image/jpeg', q); };
+                out = opts.soft ? _figSoftly(r, v.scene, v.model, !v.def || !v.def.creatorBase, take) : take();   // THE SOFT PHOTO
                 r.setClearColor(0x000000, 0);
                 v.blob.visible = blobVis; v.circle.visible = circVis;
             } catch (e) { console.warn('[ThreeRenderer] snapshot failed', e); out = null; }
@@ -86567,23 +86597,21 @@ const ThreeRenderer = (function () {
     }
     /* THE FIGURES (2026-12-25, hud.js FoFigure): the body half length, turned to the right ('r') and to the left ('l'), clear
        behind: the same photo bake-busts.js takes of every race, for a unit that wears a look of its own */
-    var PT_FIG = 512;
+    var PT_FIG = 832, PT_FIG_WIDE = 1.3;   // (as wide as bake-busts.js' photo: the screen fades its edge, styles-base.css .fo-fig)
     function _ptFigures(S) {
         var P = _pt, r = P.renderer, was = S.model.rotation.y;
         for (var k in P.subs) { var o = P.subs[k]; if (o.model) o.model.visible = (o === S); }
         r.setSize(PT_FIG, PT_FIG, false); P.w = 0;   // (the studio's size is set again at its next photo)
         P.cam.aspect = 1; P.cam.updateProjectionMatrix();
         r.setClearColor(0x000000, 0);
-        r.toneMappingExposure = (S.def.portrait && S.def.portrait.expo) || (S.bake ? PT_BAKE_EXPO : 1.05);
         try {
             ['r', 'l'].forEach(function (d) {
                 S.model.rotation.y = d === 'r' ? 0.45 : -0.45;
                 S.model.updateMatrixWorld(true);
                 var hp = _cvHeadPoint(S), x = hp ? hp.x : 0, y = (hp ? hp.y : S.h * 0.93) - S.h * 0.09, z = hp ? hp.z : 0;
-                P.cam.position.set(x, y, z + S.h * 0.25 / Math.tan((PT_FOV * Math.PI / 180) / 2));
+                P.cam.position.set(x, y, z + S.h * 0.25 * PT_FIG_WIDE / Math.tan((PT_FOV * Math.PI / 180) / 2));
                 P.cam.lookAt(x, y, z);
-                r.render(P.scene, P.cam);
-                var pic = P.canvas.toDataURL('image/webp', 0.88);
+                var pic = _figSoftly(r, P.scene, S.model, S.bake, function () { r.render(P.scene, P.cam); return P.canvas.toDataURL('image/webp', 0.88); });   // THE SOFT PHOTO
                 if (pic && pic.length > 200) _ptUrls[S.key + '#figure' + d] = pic;
             });
         } finally { S.model.rotation.y = was; S.model.updateMatrixWorld(true); }

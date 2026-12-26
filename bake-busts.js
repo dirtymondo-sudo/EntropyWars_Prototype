@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /* bake-busts.js — THE BUSTS (repo tooling, 2026-12-25): every unit as a big cut-out picture, both ways round (mondo: "can you still
    take those 3d pictures in the background"). Read by hud.js THE FIGURES (Settings > Battle Preview > 3D Characters); its FO_WHOLE = the `full` rows below.
+   THE SOFT PHOTO (2026-12-26): even light, close to the paint alone (three-renderer.js _figSoftly).
    Every unit's own 3D model stands on the game's stage (EWCharViewer) in a browser and is photographed from both sides, on black
    and on white; the two give a clean see-through edge. Nothing is drawn by hand: a changed model = shoot its keys again.
      node bake-busts.js --out <dir> [--only "clown:male,golem" | framed] [--shard 0/2] [--force] [--restart 40]
@@ -11,7 +12,7 @@
    Notes: docs/notes/ui-menus-audio.md "THE FACE-OFF". */
 'use strict';
 const path = require('path'), fs = require('fs');
-const REPO = __dirname, PORT = +(process.env.PORT || 3000), SIZE = 720, YAW = 0.45;
+const REPO = __dirname, PORT = +(process.env.PORT || 3000), SIZE = 936, WIDE = 1.3, YAW = 0.45;   // WIDE: the photo reaches past the body's frame, so the screen can feather its edge (styles-base.css .fo-fig)
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i < 0 ? d : (process.argv[i + 1] && !/^--/.test(process.argv[i + 1]) ? process.argv[i + 1] : true); };
 const OUT = path.resolve(arg('out', 'shots/busts'));
 const FORCE = !!arg('force', false), RESTART = +arg('restart', 40) || 40, SHARD = String(arg('shard', '0/1')).split('/').map(Number);
@@ -35,7 +36,7 @@ for (const k of Object.keys(FRAMES)) FRAMES[_nk(k)] = FRAMES[k];
 async function open() {
   const { chromium } = require(path.join(REPO, 'node_modules/playwright'));
   const browser = await require(path.join(REPO, 'probe-fast.js')).launch(chromium, { headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage'] });
-  const page = await (await browser.newContext({ viewport: { width: 640, height: 640 }, ignoreHTTPSErrors: true })).newPage();
+  const page = await (await browser.newContext({ viewport: { width: 256, height: 256 }, ignoreHTTPSErrors: true })).newPage();
   page.on('pageerror', e => console.log('  pageerror', String(e.message).slice(0, 160)));
   await page.addInitScript(() => { window.EW_DISABLE_DOOR_IDENT = true; window.EW_NO_MENU_SCENE = true; window.EW_NO_TITLE_WARM = true;
     try { localStorage.setItem('ew_hq', 'off'); localStorage.setItem('ew_menu3d', 'off'); } catch (e) {} });
@@ -56,6 +57,7 @@ async function shoot() {
   for (let i = 0; i < keys.length; i++) {
     const key = keys[i], [race, gender] = key.split(':');
     if (since >= RESTART) { await browser.close().catch(() => {}); ({ browser, page } = await open()); since = 0; }
+    const tm = Date.now();
     try {
       await page.evaluate(([r, g]) => { document.getElementById('bustHost').className = ''; return window.EWCharViewer.mount(document.getElementById('bustHost'), r, g); }, [race, gender]);
       let ready = false;
@@ -63,14 +65,15 @@ async function shoot() {
       if (!ready) throw new Error('never ready');
       await sleep(3200);
       const f = Object.assign({ frame: 0.5, drop: 0.09, yaw: YAW }, FRAMES[_nk(key)] || FRAMES[_nk(race)] || {});
-      const shots = await page.evaluate(async ([f, size]) => {
+      const t0 = Date.now(), shots = await page.evaluate(async ([f, size, WIDE]) => {
         const P = HTMLCanvasElement.prototype, was = P.toDataURL, out = [];
-        const px = async (u, cut, bg) => { const im = new Image(); im.src = u; await im.decode(); const c = document.createElement('canvas'); c.width = c.height = size; const x = c.getContext('2d', { willReadFrequently: true });
+        const px = async (u, cut, bg) => { const im = u, c = document.createElement('canvas'); c.width = c.height = size; const x = c.getContext('2d', { willReadFrequently: true });
           x.imageSmoothingQuality = 'high'; if (cut) { x.fillStyle = bg; x.fillRect(0, 0, size, size); x.drawImage(im, cut[0], cut[1], cut[2], cut[2], 0, 0, size, size); } else x.drawImage(im, 0, 0, size, size); return [c, x, x.getImageData(0, 0, size, size)]; };
         for (const yaw of [f.yaw, -f.yaw]) {
           let two;
           let cut = null;
-          const snap = (o, n) => { P.toDataURL = function () { return was.call(this, 'image/png'); }; try { return [0, 0xffffff].map(bg => window.EWCharViewer.snapshot(Object.assign({ w: n, h: n, yaw, bg }, o))); } finally { P.toDataURL = was; } };
+          const snap = (o, n) => { P.toDataURL = function () { const k = document.createElement('canvas'); k.width = this.width; k.height = this.height; k.getContext('2d', { willReadFrequently: true }).drawImage(this, 0, 0); return k; };   /* the picture itself, no PNG in between */
+            try { return [0, 0xffffff].map(bg => window.EWCharViewer.snapshot(Object.assign({ w: n, h: n, yaw, bg, soft: true }, o))); } finally { P.toDataURL = was; } };
           /* the box of what is drawn, in parts of the picture (0..1) */
           const box = async t => { const p = (await px(t[0]))[2].data, q = (await px(t[1]))[2].data; let x0 = size, x1 = 0, y0 = size, y1 = 0;
             for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) { const i = (y * size + x) * 4; if (q[i] - p[i] < 200) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } } return [x0 / size, x1 / size, y0 / size, y1 / size]; };
@@ -81,7 +84,7 @@ async function shoot() {
             const n = size * 2; two = snap({ span: [mid - half, mid + half] }, n);
             const b = await box(two), m = Math.max(b[1] - b[0], b[3] - b[2]) * 1.05, cx = (b[0] + b[1]) / 2, cy = (b[2] + b[3]) / 2;
             cut = [(cx - m / 2) * n, (cy - m / 2) * n, m * n];
-          } else two = snap({ frame: f.frame, drop: f.drop }, size);
+          } else two = snap({ frame: f.frame * WIDE, drop: f.drop }, Math.round(size * 1.5));   // (half as big again, scaled down: smooth lines and paint)
           if (!two[0] || !two[1]) return null;
           const [c, x, k] = await px(two[0], cut, '#000'), w = (await px(two[1], cut, '#fff'))[2], a = k.data, b = w.data;
           for (let i = 0; i < a.length; i += 4) {
@@ -93,8 +96,9 @@ async function shoot() {
           out.push(c.toDataURL('image/webp', 0.86));
         }
         return out;
-      }, [f, SIZE]);
+      }, [f, SIZE, WIDE]);
       if (!shots) throw new Error('no snapshot');
+      if (process.env.TIMES) console.log('  ', key, 'load', t0 - tm, 'photo', Date.now() - t0);
       ['r', 'l'].forEach((s, j) => fs.writeFileSync(path.join(OUT, fileOf(key, s)), Buffer.from(shots[j].split(',')[1], 'base64')));
       n++; since++;
       if (n % 10 === 0) console.log('[busts]', n + '/' + keys.length);
@@ -125,7 +129,7 @@ async function sheet() {
 function pack() {
   const all = fs.readdirSync(OUT).filter(f => /_l\.webp$/.test(f)).map(f => f.replace('_l.webp', '')).sort();
   console.log(all.length, 'units');
-  fs.writeFileSync(path.join(OUT, 'put.txt'), all.flatMap(k => ['r', 'l'].map(s => path.join(OUT, k + '_' + s + '.webp') + ' Assets/characters/busts/' + k + '_' + s + '.webp')).join(' '));
+  fs.writeFileSync(path.join(OUT, 'put.txt'), all.flatMap(k => ['r', 'l'].map(s => path.join(OUT, k + '_' + s + '.webp') + ' Assets/characters/busts2/' + k + '_' + s + '.webp')).join(' '));
   console.log('upload: node sync-zip.js --put $(cat ' + path.join(OUT, 'put.txt') + ')');
 }
 (arg('pack', false) ? Promise.resolve().then(pack) : arg('sheet', false) ? sheet() : shoot()).then(() => process.exit(0), e => { console.error(e); process.exit(1); });
