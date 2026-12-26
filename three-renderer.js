@@ -84418,6 +84418,7 @@ const ThreeRenderer = (function () {
                 [].concat(n.material).forEach(function (m) {
                     if (!m || seen.indexOf(m) >= 0) return;
                     seen.push(m);
+                    if (bake && m.roughnessMap) set(m, 'roughness', 50);   // times its map, held to 1 by the shader: no wet shine anywhere
                     if (bake && m.normalMap && m.normalScale) { var ns = m.normalScale.clone(); back.push(function () { m.normalScale.copy(ns); }); m.normalScale.set(0, 0); }
                     if (bake && m.emissiveMap && m.emissiveIntensity > F.emis) set(m, 'emissiveIntensity', F.emis);
                     /* a body with no glow of its own under its paint gets as much more of the light, or it stands dull beside the others */

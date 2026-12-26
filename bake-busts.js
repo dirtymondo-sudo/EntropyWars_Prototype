@@ -29,6 +29,7 @@ for (const k of ['boltzmann_brain', 'chess piece', 'cursed tv', 'demiurge', 'dre
 for (const [f, l] of [[0.58, 'archon,pope,scarecrow,goatman,halfdemon:male,skeleton,samurai slug,moth queen,astronaut,harpy,origami girl'],
   [0.64, 'angel:male,glass saint,rabbit,demon:male,wendigo,bunny girl,mothman,gnome,mantid,wizard:male,topiary,tree person,artist,sophia:male,fallen angel:male,ghost:male,mech:male,sharkman'],
   [0.72, 'claymation:male,machine elves,jack o lantern,abomination'], [0.85, 'kaiju,tarotdactyl,dragon,dinosaur']]) for (const k of l.split(',')) FRAMES[k] = { frame: f };
+FRAMES['chess piece'].hard = 1;   // no paint at all, one plain colour: it needs the stage's light for its form
 if (fs.existsSync(path.join(OUT, 'frames.json'))) Object.assign(FRAMES, JSON.parse(fs.readFileSync(path.join(OUT, 'frames.json'), 'utf8')));
 const _nk = k => k.replace(/_/g, ' ');
 for (const k of Object.keys(FRAMES)) FRAMES[_nk(k)] = FRAMES[k];
@@ -73,7 +74,7 @@ async function shoot() {
           let two;
           let cut = null;
           const snap = (o, n) => { P.toDataURL = function () { const k = document.createElement('canvas'); k.width = this.width; k.height = this.height; k.getContext('2d', { willReadFrequently: true }).drawImage(this, 0, 0); return k; };   /* the picture itself, no PNG in between */
-            try { return [0, 0xffffff].map(bg => window.EWCharViewer.snapshot(Object.assign({ w: n, h: n, yaw, bg, soft: true }, o))); } finally { P.toDataURL = was; } };
+            try { return [0, 0xffffff].map(bg => window.EWCharViewer.snapshot(Object.assign({ w: n, h: n, yaw, bg, soft: !f.hard }, o))); } finally { P.toDataURL = was; } };
           /* the box of what is drawn, in parts of the picture (0..1) */
           const box = async t => { const p = (await px(t[0]))[2].data, q = (await px(t[1]))[2].data; let x0 = size, x1 = 0, y0 = size, y1 = 0;
             for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) { const i = (y * size + x) * 4; if (q[i] - p[i] < 200) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } } return [x0 / size, x1 / size, y0 / size, y1 / size]; };
