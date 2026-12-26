@@ -12,7 +12,7 @@ from scipy import ndimage as nd
 from skimage import measure
 from PIL import Image
 TEX, OUT = sys.argv[1], sys.argv[2]
-G = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'docs/areas/hyperbolea/land.json')))
+G = json.load(open(sys.argv[sys.argv.index('--land') + 1] if '--land' in sys.argv else os.path.join(os.path.dirname(os.path.abspath(__file__)), 'docs/areas/hyperbolea/land.json')))   # --land <file> = another room's squares (docs/areas/pvp/hyperbolea.js writes hyperbolea-land.json)
 W, H, C, LV, X0, Z0 = (G[k] for k in ('W', 'H', 'C', 'LV', 'x0', 'z0')); KIND = np.array([list(r) for r in G['kind']]); DIST = np.array([list(r) for r in G['dist']]); HT = np.array(G['h'], np.float32)
 M = 14; q = C / M; PAD = 2
 up = lambda a: np.kron(a, np.ones((M, M), a.dtype))
@@ -20,6 +20,8 @@ pad = lambda a, m='edge': np.pad(a, PAD, mode=m)
 K, D, T = pad(KIND), pad(DIST), pad(HT); ny, nx = K.shape[0] * M, K.shape[1] * M
 rock = up((K == 'r').astype(np.uint8)) > 0; openm = up(np.isin(K, ['o', 'p', 'w']).astype(np.uint8)) > 0; ramp = up((K == 'p').astype(np.uint8)) > 0; top = up(T)
 gx = X0 - PAD * C + (np.arange(nx) + .5) * q; gz = Z0 - PAD * C + (np.arange(ny) + .5) * q; XX, ZZ = np.meshgrid(gx, gz)
+for bx0, bz0, bx1, bz1, bh in G.get('flat', []): top = np.where((XX > bx0) & (XX < bx1) & (ZZ > bz0) & (ZZ < bz1), bh, top).astype(np.float32)   # `flat` + `rounds` (optional): a round pit or mound in place of its stepped squares
+for bx, bz, br, bh in G.get('rounds', []): top = np.where(np.hypot(XX - bx, ZZ - bz) < br, bh, top).astype(np.float32)
 def noise(s, seed, y=0.):
     r = np.random.default_rng(seed); a = np.zeros_like(XX)
     for k in range(7):
@@ -122,7 +124,7 @@ for i in range(int((gx[-1] - gx[0]) / dx)):
         for s in range(1, 5): put('basalt', [(p[0][0], y1, p[0][1]), (p[s + 1][0], y1, p[s + 1][1]), (p[s][0], y1, p[s][1])], [(0, 1, 0)] * 3, [(v[0] / 3.2, v[1] / 3.2) for v in (p[0], p[s + 1], p[s])], [ca * 1.25] * 3)
         n += 1
 print('columns', n)
-for ax, ay, az in ((-113, 0, -92), (113, 52, 92)): put('red', [(ax, ay, az)] * 3, [(0, 1, 0)] * 3, [(0, 0)] * 3, [(1, 1, 1)] * 3)   # two points that fix the model's box (226 x 52 x 184), so its place never moves when the rock changes
+for ax, ay, az in G.get('box', ((-113, 0, -92), (113, 52, 92))): put('red', [(ax, ay, az)] * 3, [(0, 1, 0)] * 3, [(0, 0)] * 3, [(1, 1, 1)] * 3)   # two points that fix the model's box (226 x 52 x 184), so its place never moves when the rock changes
 def pic(m):
     if m in ('red', 'pale'): im = Image.open(os.path.join(TEX, m + '.png')).convert('RGB')
     else:

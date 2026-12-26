@@ -2379,7 +2379,14 @@ stone is a sheet of the urban or horror pack; keys and rules are unchanged (the 
 - THE REST (spell-raised stone, voxel boards, DOOR HQ's garden ring, the city quay): `stone_blocks`; `road` = `stone_flags`.
 - zoneLookRoom also swaps a feature's `top` (a plateau's walked top) now.
 - Tried and dropped: ConcreteSidewalk2a on the piazza (read as bathroom tile), Brick_14 on Babel (green smear), Brick_08 on the Estate (glows at night).
-- NOT changed: `calm_rock` / `calm_cavefloor`, the cracked rock on cliffs and cave floors, a different sheet.
+- THE ROCK (12-25, mondo on "Replace the similar cracked rock on the story areas' cliffs too?": "Yes, replace it everywhere"): `calm_rock`, `calm_darkrock`,
+  `calm_cavefloor`, `calm_obsidian_plain` (crazy paving in four colours) are out of the game too, editor picker only. Never point a room at them. A zone names its
+  rock in ZONE_LOOKS (`rocks_5`, `rock_wall_1`, `rocks_1`, `rocks_2`): Woods + Bug Colony + the city's hills and mole hz Stone_08 (olive rock; new rows `bugs`, `city`),
+  Came A Lot, Estate, routes, mountains, Antarctica Stone_07 (grey streaked), Katana + Volcano Island (new row `empire`), Atlantis + the Deep Stone_11 (grey granite; the black Stone_02 went
+  to nothing in shade and under water), the Triangle Stone_02, Pirates' Cove Stone_08, Giza Stone_09, Looking-Glass + Agartha's floor Stone_12.
+  No zone = the defaults `rock_face` / `rock_dark` / `rock_floor` (CALM_TERRAIN.of: spell-raised rock, dungeons, far mountains). zlTwin puts a natural Stone twin on
+  `noTile` (no visible repeat). `calm_rubble` (the Atlantis mosaic) and `calm_obsidian` (glowing cracks) stay. The city's pre-baked chunk files (`?chunks=1`, off by
+  default) hold the old rock until the next `bake-city-chunks.js --cells=all`. Proof: /mnt/project-files/pvp-stone-swap/cliffs_after.jpg.
 Proof: /mnt/project-files/generic-stone/before_after.jpg.
 - THE PVP BOARDS (12-25, mondo: "in the map select screen, I still see that generic stone texture i told you to replace"): `calm_cobble` was already off
   every live board; the pictures were from 12-21, before it went. But the boards still cut from an old room wore its near twins, the same cracked crazy
