@@ -8729,8 +8729,11 @@ html.ew-paper:not(#ewo):not(#ewo):not(#ewo):not(#ewo):not(#ewo):not(#ewo) .hrlg-
     & .hrlg-subline { font-size: 13px !important; font-weight: 500 !important; text-transform: none !important; color: #ffb0a2 !important; }
     & .hrlg-tag { font-size: 13px !important; text-transform: none !important; border: 0 !important; background: none !important; padding: 0 !important; color: #ffb0a2 !important; }
     & :is(.hrlg-endsturn, .hrlg-note, .hrlg-check, .ew-ap-ends) { font-size: 11px !important; font-weight: 700 !important; letter-spacing: 0.02em !important; padding: 2px 5px !important; border-radius: 0 !important; box-shadow: none !important; }
-    & .hrlg-blade:is(.dead, .ghost) .hrlg-body { background: none !important; border: 0 !important; opacity: 0.62 !important; }
-    & .hrlg-blade:is(.dead, .ghost) .hrlg-blabel { color: #a39c8e !important; }
+    /* a row that can't be used: flat grey words + colourless badges, never a slip (hud.js: it gets no `sel`); why it can't stays readable */
+    & .hrlg-blade:is(.dead, .ghost) .hrlg-body { background: none !important; border: 0 !important; opacity: 1 !important; filter: none !important; }
+    & .hrlg-blade:is(.dead, .ghost) :is(.hrlg-body, .hrlg-lblcol, .hrlg-brow1, .hrlg-brow2) > :not(.hrlg-lblcol, .hrlg-brow1, .hrlg-brow2, .hrlg-subline, .hrlg-tag, .hrlg-flash) { opacity: 0.45 !important; filter: grayscale(1) !important; }
+    & .hrlg-blade:is(.dead, .ghost) :is(.hrlg-blabel, .hrlg-glyph) { color: #a5a29c !important; font-weight: 500 !important; }
+    & .hrlg-blade:is(.dead, .ghost) :is(.hrlg-subline, .hrlg-tag) { color: #c98f86 !important; }
     & .hrlg-blade[data-bid="end"] .hrlg-body { background: none !important; }
     & .hrlg-blade[data-bid="end"] :is(.hrlg-blabel, .hrlg-glyph) { color: var(--lp-coral) !important; }
     & .ewd-rootcol .hrlg-blade[data-bid="end"] .hrlg-body > *:not(.hrlg-glyph):not(.hrlg-blabel):not(.hrlg-lblcol) { display: none !important; }
@@ -8915,7 +8918,7 @@ html.ew-paper:not(#ewo):not(#ewo):not(#ewo):not(#ewo):not(#ewo):not(#ewo) .hrlg-
     & .hrlg-blade.fo-row { margin: 0 !important; display: flex; align-items: center; gap: 7px; height: 33px; min-height: 0 !important; padding: 0 10px; font-size: 19px; font-weight: 600; white-space: nowrap; cursor: pointer; color: var(--lp-cream); text-shadow: none; transform: none; }
     & .fo-rn { min-width: 0; overflow: hidden; text-overflow: ellipsis; } & .fo-rr { flex: none; margin-left: auto; display: flex; align-items: center; gap: 10px; }
     & .fo-rr i { font-style: normal; font-size: 14px; color: var(--lp-dim); } & .fo-rr b { color: #ffb59f; } & .fo-rr b.heal { color: #74e08f; } & .fo-row .fo-mp { font-size: 17px; color: var(--lp-blue); }
-    & .fo-row.dead { color: #a39c8e; } & .fo-row.dead .fo-rr { font-size: 14px; font-weight: 500; }
+    & .fo-row.dead { color: #a5a29c; font-weight: 500; cursor: default; } & .fo-row.dead .fo-rn { opacity: 0.5; } & .fo-row.dead .fo-rr { font-size: 14px; font-weight: 500; color: #c98f86; } & .fo-row.dead.at { outline: 1px dashed rgba(200,194,182,0.55); outline-offset: -2px; }
     & .fo-row:is(.sel, .on, :hover:not(.dead)) { background: var(--lp-paper); color: var(--lp-ink); } & .fo-row:is(.sel, .on, :hover:not(.dead)) :is(b, i) { color: var(--lp-red); } & .fo-row:is(.sel, .on, :hover:not(.dead)) b.heal { color: #17713e; } & .fo-row:is(.sel, .on, :hover:not(.dead)) .fo-mp { color: #176b8f; }
     & .fo-row.back { background: var(--lp-back) !important; color: #fff !important; justify-content: center; }
     &.quick .fo-btns { order: 2; height: 52px; } &.quick .fo-go { font-size: 24px; }
