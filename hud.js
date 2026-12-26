@@ -3700,8 +3700,12 @@ function _hrlgRowTip(e) {
   if ((row.getAttribute('title') || '') !== tip) { if (tip) row.setAttribute('title', tip); else row.removeAttribute('title'); }
 }
 
-function HorologeBlade({ b, idx, sel, active, muted, fireId, onFire, onHover, confirmBtn }) {
+function HorologeBlade({ b, idx, sel: atRow, step, active, muted, fireId, onFire, onHover, confirmBtn }) {
   const dead = !b.available && !b.forceLive;         // truly inert
+  /* A GREYED ROW NEVER LIGHTS UP (mondo 2026-12-25: "hovering over it and seeing the button change color makes it seem like
+     it can still be clicked"): hover IS selection here, so the picked look is held back from a row that can't be used. The
+     bar below still describes it; only the keys / wheel / pad leave a thin dashed mark (`at`), or their cursor would vanish */
+  const sel = atRow && !dead, at = atRow && dead && step;
   const ghost = !b.available;                        // greyed look (may still be clickable)
   const port = (b.portrait && b.portrait.url) ? b.portrait : null;   // JRPG target row
   /* every piece lands in `right` (the one-line / under-the-name order) AND under its part in P, which THE BUTTON ROWS
@@ -3884,7 +3888,7 @@ function HorologeBlade({ b, idx, sel, active, muted, fireId, onFire, onHover, co
       + (port ? ' trow' + (port.showMp && port.maxMp > 0 ? ' has-mp' : '') : '')
       + ((rowsLay ? !rowsLay.one : (badgeRow && !port)) ? ' two' : '')
       + (rowsLay ? ' brows' : '')
-      + (sel ? ' sel' : '')
+      + (sel ? ' sel' : '') + (at ? ' at' : '')
       + (muted ? ' muted' : '')
       + (catVars ? ' catc' : '')
       + (b.check ? ' pend' : '')
@@ -5243,7 +5247,7 @@ function HorologeMenu({ view, panels, fc, roman, unitName, subLine, unitTypes, p
   useEffect(() => {
     if (camSrc.current === 'hover') return;
     const root = listRef.current;
-    const el = root && root.querySelector('.hrlg-blade.sel');
+    const el = root && root.querySelector('.hrlg-blade:is(.sel, .at)');
     if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' });
   }, [selIdx, viewKey]);
 
@@ -5710,7 +5714,7 @@ function HorologeMenu({ view, panels, fc, roman, unitName, subLine, unitTypes, p
     /* one row of a list (or a card's small button): the classic blade, the classic handlers */
     const mkB = (b, i, on, armed) => h(HorologeBlade, {
       key: b.id, b: b, idx: i,
-      sel: on && i === selIdx && _selLit,
+      sel: on && i === selIdx && _selLit, step: camSrc.current === 'step',
       active: !!armed || (armed !== null && b.id !== 'end' && b.id !== 'cancel' && (am === b.id || b.selected)),
       muted: !on, fireId: on ? fireId : null, confirmBtn: null,
       onFire: on ? fireBlade : (b2, e) => {
@@ -5918,7 +5922,7 @@ function HorologeMenu({ view, panels, fc, roman, unitName, subLine, unitTypes, p
       const title = _foQuick ? (selBlade ? selBlade.label : '') : spell ? spell.name : itRule ? (itRule.name || S.selectedTool) : am === 'attack' ? 'Attack' : /^finTargets/.test(viewKey) ? 'Finisher' : 'Combo';
       const row = (r) => {
         const b = r.b, dead = !b.available && !b.forceLive, on = r.i === selIdx && _selLit;
-        return h('div', { key: b.id, 'data-bid': b.id, className: 'hrlg-blade fo-row' + (on ? ' sel' : '') + (dead ? ' dead' : '') + (b.selected || b.check ? ' on' : '') + (b.id === 'quickAoeCancel' ? ' back' : ''),
+        return h('div', { key: b.id, 'data-bid': b.id, className: 'hrlg-blade fo-row' + (on && !dead ? ' sel' : '') + (dead ? ' dead' + (on && camSrc.current === 'step' ? ' at' : '') : b.selected || b.check ? ' on' : '') + (b.id === 'quickAoeCancel' ? ' back' : ''),
           onClick: () => fireBlade(b), onMouseEnter: (e) => hoverBlade(b, true, e), onMouseLeave: (e) => hoverBlade(b, false, e) },
           h('span', { className: 'fo-rn' }, b.id === 'quickAoeCancel' ? 'Back' : b.label),
           b.superEff ? h('span', { className: 'hrlg-supereff' + (b.superEff === 'half' ? ' half' : '') }, '!') : null,
@@ -6068,7 +6072,7 @@ function HorologeMenu({ view, panels, fc, roman, unitName, subLine, unitTypes, p
         /* one row of the panel (a list row, or one of THE TILE INFO PANEL's small buttons: same blade, same cursor) */
         const mkBlade = (b, i) => h(HorologeBlade, {
           key: b.id, b: b, idx: i,
-          sel: isOn && i === selIdx && _selLit,
+          sel: isOn && i === selIdx && _selLit, step: camSrc.current === 'step',
           active: b.id !== 'end' && b.id !== 'cancel' && (am === b.id || b.selected),
           muted: !isOn,
           fireId: isOn ? fireId : null,
@@ -15170,6 +15174,7 @@ function _hudHideCss() {
       50%      { box-shadow: -2px 0 28px rgba(87,217,138,0.65), inset 3px 0 0 #57d98a, 0 2px 0 rgba(0,0,0,0.5); }
     }
     .hrlg-blade.dead { cursor: default; }
+    .hrlg-blade.dead.at .hrlg-body { outline: 1px dashed rgba(200,194,182,0.55); outline-offset: -1px; }   /* the keys' cursor on a row that can't be used */
     /* .dead = inert; .ghost = greyed but still clickable (opens the list so
        it can explain itself). Disabled rows are flat, desaturated,
        DASHED-edged and carry a red reason tag — categorically different
