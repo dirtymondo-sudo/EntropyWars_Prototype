@@ -116,6 +116,21 @@ def tape(w=300, h=92, seed=4):
     l, r = rip(), w - 1 - rip(); al[(X >= l[:, None]) & (X <= r[:, None])] = 214
     save(rgb, blur(al, .6), 'tape')
 
+def button(name, w, h, ink, seed):                  # a thick coloured card: the ink rubbed off the corners and edges down to the pale core
+    m = np.array(ink, np.float32); core = np.array([232, 222, 196], np.float32); X, Y = np.arange(w)[None, :], np.arange(h)[:, None]
+    speck = tiled(S('Paper002', 'Color'), w, h, 700); speck = speck / speck.mean((0, 1))
+    li = 1 + .62 * slope('Paper001', w, h, 1000) + .85 * slope('Paper005', w, h, 1100, (seed * 97 % 400, seed * 53 % 400)) + .24 * slope('Paper003', w, h, 760)
+    dust = np.clip(.5 + .8 * cloud(w, h, 70, seed + 6), 0, 1)[..., None] * .11   # the ink faded in patches
+    rgb = (m * (1 - dust) + core * dust) * speck ** 2 * li[..., None] * (1.07 - .13 * Y / h)[..., None]
+    al = edges(w, h, seed, wear=1.5); c = Image.new('L', (w * 2, h * 2), 0); ImageDraw.Draw(c).rounded_rectangle((0, 0, w * 2 - 1, h * 2 - 1), 11, fill=255)
+    al = np.minimum(al, np.asarray(c.resize((w, h), Image.LANCZOS), np.float32))
+    r = np.random.default_rng(seed); fine = r.random((h, w)).astype(np.float32); fine = blur(fine * 255, .8) / 255 - .5
+    d = np.minimum(np.minimum(X, w - 1 - X), np.minimum(Y, h - 1 - Y)).astype(np.float32); cd = np.hypot(np.minimum(X, w - 1 - X), np.minimum(Y, h - 1 - Y))
+    rub = 1.3 + 2.6 * np.clip(cloud(w, h, 46, seed + 1), 0, 1) + 9 * np.exp(-cd / 13) * np.clip(.5 + cloud(w, h, 20, seed + 2), 0, 1) + fine * 9
+    k = np.clip((rub - d) / 1.6, 0, 1)[..., None] * .82; rgb = rgb * (1 - k) + core * li[..., None] * k
+    low = np.clip((Y - (h - 6)) / 3, 0, 1)[..., None]; rgb = rgb * (1 - .42 * low)            # the card's own thickness along the foot
+    save(rgb, al, name, 88)
+
 def metal(name, edge, k, crop, to):                     # clip picture + its shadow, which falls on the sheet only (below `edge`)
     im = Image.open(f'{clips}/{name}.png').convert('RGBA'); a = im.getchannel('A'); w, h = im.size
     s1 = ImageChops.offset(a, 9, 11).filter(ImageFilter.GaussianBlur(7)).point(lambda v: v * .62); s2 = ImageChops.offset(a, 3, 4).filter(ImageFilter.GaussianBlur(2)).point(lambda v: v * .5)
@@ -162,4 +177,5 @@ sheet('sheet_tall', 900, 1440, 7, folds=[('h', .335, 1), ('h', .67, -1)], ear=0)
 sheet('sheet_file', 900, 1360, 21, folds=[('h', .5, 1)], ear=60, seal=(.80, .90, 170, .34))
 slip('slip', 1100, 84, 5, 16); slip('note', 1200, 300, 9, 0)
 folder(); tape(); idcard()
+button('btn_go', 1000, 150, (24, 122, 68), 17); button('btn_back', 480, 150, (176, 38, 42), 29)
 metal('clip', 200, .62, (50, 0, 300, 780), 'paperclip'); metal('binder', 150, .62, (30, 50, 640, 760), 'binderclip')
