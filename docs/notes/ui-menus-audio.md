@@ -3470,6 +3470,31 @@ information". Mock-ups + source: project files `spell-preview-mockups-20261225/`
   read by THE 3D CHARACTERS above: a NEW unit or a changed model needs its picture in the same PR. All 281 units are on R2 (720 px, see-through) since 12-25; copies + contact
   sheets in project files `unit-3d-pictures-20261225/`. Big or odd bodies = the tool's `FRAMES` (`full` = the whole body); a new unit = `--only <race>`.
 
+## THE PAPER STOCK (2026-12-26, mondo: "make it look better like with actual paper texture ... better than a little svg code generated paperclip")
+LOOSE PAPER's layout is unchanged; what it is made of is now pictures (R2 `Assets/ui/paper/lp_*.webp`, about 1.1 MB in all).
+- **Paper:** real CC0 scans (ambientCG Paper001 / 002 / 003 / 005) lit through their own normal maps by `bake-paper.py`. In styles-base.css:
+  `--lp-paper` = the repeating tile (tabs, chips, small things; it has a colour, so it can only be the LAST background layer),
+  `--lp-grain` = the same without the colour (to multiply over a photo's backdrop), `--lp-slip` = a picked row (torn right end), `--lp-note` = a
+  strip of words, `--lp-sheet-site / -wide / -tall / -file` = a whole page with its own folds, worn edge, turned corner, mug ring or seal.
+  A page is stretched to its box, never repeated. `--lp-age` = the browned inner edge that goes with `--lp-lift` on tile paper.
+- **Metal:** the paperclip (map select) and the binder clip (party builder) are Blender renders, `bake-paper-clips.py`, with the sheet as a
+  holdout: the wire goes over the top edge and behind. The CSS `top` puts the picture's paper line on the sheet's edge; keep that ratio when resizing.
+- **The ID card (`.fo-idc`):** `lp_card` (security lines, barcode) under the words, `lp_plastic` over everything (`::after`: sheen, scratches, clear
+  lip, the DOOR seal as a foil disc). The 3D CHARACTERS look has no card and wears neither.
+- The team's name sits in `lp_folder` (manila), the map's board print is held by `lp_tape`.
+- hud.js `sbSignal` fetches them all once the look is on. A CHANGED picture needs a NEW NAME: the CDN keeps the old file at a name it has served.
+- Bake: `python3 -I bake-paper-clips.py <studio.hdr> <dir>` (bpy; Poly Haven studio_small_09), then `python3 -I bake-paper.py <scans> <dir> <DOOR_BlackAndWhite_Logo.png> <out>`.
+
+**THE BUTTONS (12-26, mondo on the battle picture: "these buttons too please").** Every filled green / red button of the paper
+screens is a worn coloured card: `--lp-go` (lp_btn_go.webp) and `--lp-back` (lp_btn_back.webp), made by bake-paper.py `button()`,
+stretched to the button. Buttons that are off, and the battle's "Move it", are the paper grain on brown. `--lp-green` / `--lp-red` stay
+for words, small tags and outlines. A new confirm / back button uses the two pictures, never a flat colour. No stamp look, no tilt.
+
+**A GREYED ROW NEVER LIGHTS UP (12-25, mondo: "seeing the button change color makes it seem like it can still be clicked").** In the
+battle menus hover IS selection, so a row that can't be used used to get the picked slip. hud.js `HorologeBlade` + the face-off's `row`
+now hold `sel` back from a dead row (every look, not only paper); the bar below still describes it. Keys / wheel / pad leave a thin dashed
+mark (`.at`), so their cursor is not lost. Words and badges are colourless at 45 %, the reason ("No MP") stays readable.
+
 ## LOOSE PAPER (2026-12-24, mondo picked blend B of six mock-ups; "keep the type badges", "keep the turn clock the way it was")
 One look for the battle HUD, Select Your Team, the party builder (+ Saved teams + its small windows) and the map select. Words
 stand bare on a soft dark shade; the ONE thing you are on is paper (cream slip, clipped photo, sheet), the go button is a
