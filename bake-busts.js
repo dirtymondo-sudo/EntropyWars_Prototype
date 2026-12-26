@@ -93,6 +93,8 @@ async function shoot() {
             a[i + 3] = al < 6 ? 0 : al;
           }
           x.putImageData(k, 0, 0);
+          let seen = 0; for (let i = 3; i < a.length; i += 4) if (a[i] > 128) seen++;
+          if (seen < a.length / 4 * 0.01 || seen > a.length / 4 * 0.97) return null;   // nothing stood there yet, or the canvas read back black: not a picture (a fresh browser tries again)
           out.push(c.toDataURL('image/webp', 0.86));
         }
         return out;
@@ -104,7 +106,8 @@ async function shoot() {
       if (n % 10 === 0) console.log('[busts]', n + '/' + keys.length);
     } catch (e) {
       const m = String(e && e.message || e); console.log('  FAILED', key, m.slice(0, 140));
-      if (/crash|closed|Target/i.test(m)) { await browser.close().catch(() => {}); ({ browser, page } = await open()); since = 0; if (!tries[key]) { tries[key] = 1; i--; } }
+      if (/crash|closed|Target|no snapshot/i.test(m)) { await browser.close().catch(() => {}); ({ browser, page } = await open()); since = 0; }
+      if (!tries[key]) { tries[key] = 1; i--; }
     }
   }
   console.log('[busts] done', n); await browser.close();

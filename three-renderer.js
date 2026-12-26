@@ -84402,7 +84402,7 @@ const ThreeRenderer = (function () {
        a big picture of a unit is taken close to Meshy's UNLIT look (the paint alone, the look he likes), not under the stage's
        hard key light: an even light from everywhere, a breath of key and rim for the form, no bumps, no film curve. `shoot` draws
        and reads the canvas inside; everything is put back after. Used by snapshot({ soft: true }) (bake-busts.js) and _ptFigures. */
-    var FIG_SOFT = { bake: { hemi: 0.55, key: 0.55, rim: 0.3, emis: 0.35 }, rig: { hemi: 0.72, key: 0.55, rim: 0.3 } };
+    var FIG_SOFT = { bake: { hemi: 0.55, key: 0.55, rim: 0.3, emis: 0.35, bare: 1.55 }, rig: { hemi: 0.72, key: 0.55, rim: 0.3 } };
     function _figSoftly(r, scene, model, bake, shoot) {
         var F = ((typeof window !== 'undefined' && window.EW_FIG_SOFT) || FIG_SOFT)[bake ? 'bake' : 'rig'], back = [];
         var set = function (o, k, val) { var was = o[k]; back.push(function () { o[k] = was; }); o[k] = val; };
@@ -84420,6 +84420,8 @@ const ThreeRenderer = (function () {
                     seen.push(m);
                     if (bake && m.normalMap && m.normalScale) { var ns = m.normalScale.clone(); back.push(function () { m.normalScale.copy(ns); }); m.normalScale.set(0, 0); }
                     if (bake && m.emissiveMap && m.emissiveIntensity > F.emis) set(m, 'emissiveIntensity', F.emis);
+                    /* a body with no glow of its own under its paint gets as much more of the light, or it stands dull beside the others */
+                    if (bake && !m.emissiveMap && m.color && m.isMeshStandardMaterial) { var mc = m.color.clone(); back.push(function () { m.color.copy(mc); }); m.color.multiplyScalar(F.bare || 1); }
                 });
             });
             set(r, 'toneMapping', THREE.NoToneMapping);
