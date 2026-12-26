@@ -4940,7 +4940,7 @@ function DeckFoot({ keys }) {
    window.EW_NO_FACEOFF = true, gives the plain deck back. Viewer-local: nothing here is relayed or stored on a unit. */
 /* THE FIGURES (2026-12-25, mondo: "make an option for what you originally had in this image"): Settings > Display > Battle
    Preview: 'cards' (the ID cards, the default) or 'figures' (each unit cut out of its 3D model, big, no card). Per device
-   (localStorage ew_faceoffLook). The pictures are bake-busts.js' (R2 Assets/characters/busts); a unit that wears a look of its own
+   (localStorage ew_faceoffLook). The pictures are bake-busts.js' (R2 Assets/characters/busts2); a unit that wears a look of its own
    (a created character, a story character) is photographed by the portrait studio instead (EWPortraits.url(u, 'figure' + side));
    a unit with neither shows its pixel portrait. FO_WHOLE = the bodies photographed whole (bake-busts.js `full`): they stand over
    the name instead of behind it. */
@@ -4951,7 +4951,7 @@ window._ewSetFoLook = function (v) {
   try { localStorage.setItem('ew_faceoffLook', _foLookV); } catch (e) {}
   try { window.dispatchEvent(new Event('ew-deck')); } catch (e) {}
 };
-const FO_BUSTS = 'https://cdn.entropywars.net/Assets/characters/busts/';
+const FO_BUSTS = 'https://cdn.entropywars.net/Assets/characters/busts2/';   // (a new set of photos = a new folder: the CDN keeps an old file at a name it has served)
 const FO_WHOLE = new Set(['boltzmann brain', 'chess piece', 'cursed tv', 'demiurge', 'dreameater', 'honda civic', 'monster truck', 'hollow', 'hydra', 'janus', 'jellyfish', 'jellyfish ufo:female',
   'mammoth', 'occulus', 'ouroboros', 'saturn', 'seraph', 'seraphim', 'starfish', 'tangram', 'unicorn', 'virus', 'voidweaver', 'kraken', 'deep sea fish', 'snowman', 'loch ness monster']);
 const _foNoPic = new Set();   // pictures that are not on R2 (a unit newer than the last bake)

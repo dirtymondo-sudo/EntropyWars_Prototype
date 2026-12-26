@@ -3466,9 +3466,16 @@ information". Mock-ups + source: project files `spell-preview-mockups-20261225/`
   three-renderer.js `_mmUpdate`). Their old shipped UI Maker moves are gone. The log hangs from its top now (ui.js `_clogFit` pushes
   it down with a margin); its title bar shows under the mouse or when folded.
 - Turn clock: docks on the left card's top. Off: `window.EW_NO_FACEOFF = true`, or UI Maker > Battle panel > Look. Viewer-local.
-- `bake-busts.js`: every unit photographed from its 3D model, both ways round (`Assets/characters/busts/<race>_<gender>_<r|l>.webp`),
-  read by THE 3D CHARACTERS above: a NEW unit or a changed model needs its picture in the same PR. All 281 units are on R2 (720 px, see-through) since 12-25; copies + contact
-  sheets in project files `unit-3d-pictures-20261225/`. Big or odd bodies = the tool's `FRAMES` (`full` = the whole body); a new unit = `--only <race>`.
+- **THE SOFT PHOTO + THE FEATHER (12-26, mondo: the demon's wings "are cropped", the lighting "makes all of the imperfections of the
+  models more visible ... i just want them to look smoother"):** the first set was shot under the stage's hard key light on top of
+  each bake's own glow (whites burnt out, every fold and facet drawn). three-renderer.js `_figSoftly` (`snapshot({ soft: true })` and the
+  live `_ptFigures`) lights the photo evenly, near the paint alone: values in `FIG_SOFT` (`window.EW_FIG_SOFT` tries others), bumps
+  off, no film curve; white paint lands just under 255. The photo is 1.3x wider than the body's frame (`WIDE`; `PT_FIG_WIDE` for the
+  live ones), shot at twice its size, and styles-base.css `.fo-fig` fades its inner and top edge with a mask (not on `.whole` / `.art`).
+  New photos live in a NEW folder, `busts2/` (hud.js `FO_BUSTS`): the CDN keeps an old file at a name it has served.
+- `bake-busts.js`: every unit photographed from its 3D model, both ways round (`Assets/characters/busts2/<race>_<gender>_<r|l>.webp`),
+  read by THE 3D CHARACTERS above: a NEW unit or a changed model needs its picture in the same PR. All 281 units are on R2, see-through (936 px since 12-26); copies + contact
+  sheets in project files `unit-3d-pictures-20261226/`. Big or odd bodies = the tool's `FRAMES` (`full` = the whole body); a new unit = `--only <race>`.
 
 ## THE PAPER STOCK (2026-12-26, mondo: "make it look better like with actual paper texture ... better than a little svg code generated paperclip")
 LOOSE PAPER's layout is unchanged; what it is made of is now pictures (R2 `Assets/ui/paper/lp_*.webp`, about 1.1 MB in all).
