@@ -21412,7 +21412,7 @@ function sbSignal() {
      scoreboard's panel is a box asked for, so it wins over the open look */
   const C = document.documentElement.classList;
   if (X.paper && !window._ewPaperStock) {   // THE PAPER STOCK: fetched up front, so a picked row's slip is there the first time it is picked
-    window._ewPaperStock = ['tile', 'slip', 'note', 'sheet_site', 'sheet_wide', 'sheet_tall', 'sheet_file', 'folder', 'card', 'plastic', 'paperclip', 'binderclip', 'tape']
+    window._ewPaperStock = ['tile', 'slip', 'note', 'sheet_site', 'sheet_wide', 'sheet_tall', 'sheet_file', 'folder', 'card', 'plastic', 'paperclip', 'binderclip', 'tape', 'btn_go', 'btn_back']
       .map(n => { const i = new Image(); i.src = 'https://cdn.entropywars.net/Assets/ui/paper/lp_' + n + '.webp'; return i; });
   }
   if (C.contains('ew-paper') !== !!X.paper) { C.toggle('ew-paper', !!X.paper); try { window.dispatchEvent(new Event('ew-deck')); } catch (e) {} }
