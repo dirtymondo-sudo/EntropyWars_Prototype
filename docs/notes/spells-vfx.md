@@ -6734,3 +6734,14 @@ I cant see anymore?" Cause: THE KEPT ZOOM (above) sent the CONFIRM step back to 
 
 ## THE IDLE BATCH LEAVES (2026-12-20, master plan job 03)
 three-vfx.js `_batchGroup` makes one InstancedMesh per (pool, blend, effect picture) and kept each for the whole match: mondo's PC rows 324-328 counted 8 -> 57 groups in four minutes, nearly all empty (another match: about 170). `_batchFlush` now stamps a group when it goes empty (`idleAt`) and after 20 s takes it out of the scene, disposes its material, its own attributes (the shared plane's are taken off the geometry first) and the mesh (the 'dispose' event frees three's draw record), and forgets its key; the next particle of that picture builds it again. `_batchStat.freed` counts them. Off: `window.EW_FX_KEEP_BATCHES`. Cloud: 37 groups left after every spell cast twice -> 10.
+
+## NO DRAWN MOUTHS: THE 3D JAWS ON EVERY BITE (2026-12-26)
+mondo: "for a spell like devour soul, there is a bad looking 2d mouth and teeth, can we completely remove that from all spells that use it? We have 3d upper
+and lower jaw/teeth we can use". Never draw a mouth or a row of teeth on a flat card again: a bite is `_fangsMouth` / `_buJaws` / `_sigJawsBite3D` (THE FANGS).
+- The four drawn sheets are deleted: `hx-fangs` (Devour Soul, Nightmare Pulse), `n5Fang` (Drag the Kill, Throat Hold, Killing Bite, Royal Blood),
+  `bu-incisor` (Gnaw, Plague Bite), `l4jaw` (Apex Roar's old maw, only seen with `EW_NO_BU_VFX`).
+- `_fangsBite(el, openAt, shutAt)` = the bite over time (1 open, 0 shut): gape, slam, two grinds. `_n5Jaws` comes in from the biter's side, with a seat-colour ring.
+  Devour Soul: the jaws hang three quarters of a square in front of the demon's face, bite the soul on the hit, chew, and the gulp goes down his throat. Nightmare Pulse: one mouth over
+  the nine squares. Gnaw: five small quick bites (its extra big jaws of THE SIGNATURES KEPT left). Plague Bite: its one `_sigJawsBite3D`.
+- `_BU_FANG_FAMS`: a race with a bite family streams the model first; while it streams no mouth is drawn.
+- Still drawn on purpose: puncture marks, ant mandibles, the lips of a kiss, the Spring Snare trap, the skull of Death Rattle, the raptor heads.

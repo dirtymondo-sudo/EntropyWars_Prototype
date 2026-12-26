@@ -12134,6 +12134,14 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         M.set(0, 0, 0);
         return M;
     }
+    /* THE FANGS, one bite over time (2026-12-26, mondo: no drawn mouth on any bite, the 3D jaws bite): 1 = wide open, 0 = shut. They
+       gape by `openAt`, slam shut at `shutAt`, then grind twice on what they hold. */
+    function _fangsBite(el, openAt, shutAt) {
+        openAt = Math.max(40, Math.min(openAt, shutAt - 110));
+        if (el < openAt) return _sigEaseOutBack(_sigClamp01(el / Math.max(1, openAt)));
+        if (el < shutAt) { var k = _sigClamp01((el - shutAt + 110) / 110); return 1 - k * k; }
+        return 0.16 * Math.abs(Math.sin(_sigClamp01((el - shutAt - 90) / 340) * Math.PI * 2));
+    }
 
     /* ═══ THE PROPS IN THE HAND (2026-11-03, docs/notes/character-models-plan.md row 24 + section 6b; mondo: "how do we put these
        models ... in the game for spells (like whip crack)") ═════════════════════════════════════════════════════════════════
@@ -57548,16 +57556,6 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             for (var i = 0; i < 5; i++) { var a = i * 1.26 + 0.2; g.beginPath(); g.arc(w / 2, h / 2, 40, a, a + 0.85); g.stroke(); }
         });
     }
-    /* a row of fangs (the jaws close two of them) */
-    function _n5FangTex() {
-        return _pzTex('n5Fang', 256, 64, function (g, w, h) {
-            g.fillStyle = 'rgba(255,255,255,1)';
-            for (var i = 0; i < 7; i++) {
-                var x = 18 + i * 37, L = (i === 1 || i === 5) ? 58 : 34;
-                g.beginPath(); g.moveTo(x - 13, 0); g.lineTo(x + 13, 0); g.lineTo(x, L); g.closePath(); g.fill();
-            }
-        });
-    }
     /* the reptile eye: a gold iris, the slit is its own plane */
     function _n5IrisTex() {
         return _pzTex('n5Iris', 256, 256, function (g, w, h) {
@@ -57627,21 +57625,19 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             glow.material.opacity = 0.9 * op; cor.material.opacity = 0.85 * op;
         };
     }
-    /* two rows of fangs that snap shut round the body (Drag the Kill, Killing Bite) */
-    function _n5Jaws(F, seat, h, big) {
-        var cd = _nbCamDir(F), ts = F.ts, W = ts * (big ? 1.2 : 0.8);
-        var face = new THREE.Group(); face.rotation.y = Math.atan2(cd.x, cd.z); face.position.set(cd.x * ts * 0.35, h, cd.z * ts * 0.35); F.g.add(face);
-        var up = _pzMesh(new THREE.PlaneGeometry(W, W * 0.25), _pzGlow(_N5.fang, _n5FangTex()), face, 0, 0, ts * 0.01);
-        var dn = _pzMesh(new THREE.PlaneGeometry(W, W * 0.25), _pzGlow(_N5.fang, _n5FangTex()), face, 0, 0, ts * 0.01); dn.rotation.z = Math.PI;
-        var upG = _pzMesh(new THREE.PlaneGeometry(W * 1.08, W * 0.3), _pzGlow(seat, _n5FangTex()), face, 0, 0, 0);
-        var dnG = _pzMesh(new THREE.PlaneGeometry(W * 1.08, W * 0.3), _pzGlow(seat, _n5FangTex()), face, 0, 0, 0); dnG.rotation.z = Math.PI;
-        var gap = ts * (big ? 0.55 : 0.4);
+    /* the biter's jaws (THE FANGS: mondo's 3D teeth, the bottom set the top one flipped) come in from its side, snap shut on the body
+       at 210 ms, grind twice and let go (Drag the Kill, Throat Hold, Killing Bite, Royal Blood). A ring in the seat colour on the snap */
+    function _n5Jaws(F, C, tx, ty, h, big) {
+        var ts = F.ts, ln = _nrvLine(F, C.from, tx, ty), M = _fangsMouth(ts * (big ? 1.05 : 0.66), 0), len = Math.hypot(ln.dx, ln.dz), cd = _nbCamDir(F);
+        var ux = len > 1 ? ln.dx / len : -cd.x, uz = len > 1 ? ln.dz / len : -cd.z;   /* from the body toward the biter */
+        if (M) { M.g.rotation.y = Math.atan2(-ux, -uz); F.g.add(M.g); }
+        _fxDelay(function () { if (!_suppressed()) _sigShockRing3D(tx, ty, { color: C.seat, r0: ts * 0.2, r1: ts * (big ? 1.1 : 0.8), ms: 320, opacity: 0.6 }); }, 210);
         return function (el) {
-            var c = el < 90 ? 0 : _sigEaseInCubic(_sigClamp01((el - 90) / 120));
-            var y = gap * (1 - c) + ts * 0.04;
-            up.position.y = upG.position.y = y; dn.position.y = dnG.position.y = -y;
-            var op = _pzEnv(el, 0, 60, 520, 820);
-            up.material.opacity = dn.material.opacity = 0.95 * op; upG.material.opacity = dnG.material.opacity = 0.7 * op;
+            if (!M) return;
+            var open = _fangsBite(el, 100, 210), come = 1 - _sigEaseOutCubic(_sigClamp01(el / 210)), worry = el > 210 && el < 640 ? Math.sin((el - 210) * 0.03) * ts * 0.04 : 0;
+            M.g.position.set(ux * ts * 0.4 * come - uz * worry, h, uz * ts * 0.4 * come + ux * worry);
+            M.set(ts * (big ? 0.34 : 0.22) * open, 0.75 * open, 0.55 * open);
+            M.fade(_pzEnv(el, 0, 60, 620, 820));
         };
     }
 
@@ -57688,7 +57684,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     _PZ_SIGS.lgDragKill = function (p) {
         var tx = p.tx, ty = p.ty; if (_n5Off() || tx == null || !_pzSeen(tx, ty)) return;
         var C = _n5Caster(tx, ty, p), F = _nrvFrame(tx, ty), ts = F.ts;
-        var run = _n5Jaws(F, C.seat, ts * 0.6, false);
+        var run = _n5Jaws(F, C, tx, ty, ts * 0.6, false);
         _fxDelay(function () { if (!_suppressed()) { try { _sigShake('light'); } catch (e) {} } }, 210);
         return _sigRunOwned(F.g, 820, run);
     };
@@ -57697,12 +57693,12 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     _PZ_SIGS.lgThroatHold = function (p) {
         var tx = p.tx, ty = p.ty; if (_n5Off() || tx == null || !_pzSeen(tx, ty)) return;
         var C = _n5Caster(tx, ty, p), F = _nrvFrame(tx, ty), ts = F.ts, h = _lgBodyH(_lgUidAt(tx, ty), ts) * 0.82;
-        var jaws = _n5Jaws(F, C.seat, h, false);
+        var jaws = _n5Jaws(F, C, tx, ty, h, false);
         var ring = _pzMesh(new THREE.TorusGeometry(ts * 0.26, ts * 0.035, 8, 32), _pzGlow(C.seat), F.g, 0, h, 0); ring.rotation.x = Math.PI / 2;
         var core = _pzMesh(new THREE.TorusGeometry(ts * 0.26, ts * 0.015, 6, 32), _pzGlow(_N5.amber), F.g, 0, h, 0); core.rotation.x = Math.PI / 2;
         var pulses = 0;
         return _sigRunOwned(F.g, 1300, function (el) {
-            jaws(Math.min(el, 500));
+            jaws(el < 900 ? Math.min(el, 610) : el - 290);   /* they stay shut on the throat until the last squeeze */
             var sq = el > 200 ? 1 - 0.22 * Math.max(0, Math.sin((el - 200) / 280 * Math.PI * 3)) : 1.3 - 0.3 * (el / 200);
             ring.scale.setScalar(sq); core.scale.setScalar(sq);
             var op = _pzEnv(el, 0, 120, 1000, 1300);
@@ -57719,7 +57715,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     _PZ_SIGS.lgKillingBite = function (p) {
         var tx = p.tx, ty = p.ty; if (_n5Off() || tx == null || !_pzSeen(tx, ty)) return;
         var C = _n5Caster(tx, ty, p), F = _nrvFrame(tx, ty), ts = F.ts;
-        var run = _n5Jaws(F, C.seat, _lgBodyH(_lgUidAt(tx, ty), ts) * 0.7, true);
+        var run = _n5Jaws(F, C, tx, ty, _lgBodyH(_lgUidAt(tx, ty), ts) * 0.7, true);
         _fxDelay(function () { if (!_suppressed()) { try { _sigShake('heavy'); } catch (e) {} _sigShockRing3D(tx, ty, { color: C.seat, r1: ts * 1.3, ms: 420, opacity: 0.65 }); } }, 210);
         return _sigRunOwned(F.g, 860, run);
     };
@@ -57827,7 +57823,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     _PZ_SIGS.dcRoyalBlood = function (p) {
         var tx = p.tx, ty = p.ty; if (_n5Off() || tx == null || !_pzSeen(tx, ty)) return;
         var C = _n5Caster(tx, ty, p), F = _nrvFrame(tx, ty), ts = F.ts, from = C.from;
-        var jaws = _n5Jaws(F, C.seat, ts * 0.6, false), t0 = 0;
+        var jaws = _n5Jaws(F, C, tx, ty, ts * 0.6, false), t0 = 0;
         var a = _afTo(F, from.x, from.y), h = ts * 0.55;
         return _sigRunOwned(F.g, 1200, function (el) {
             jaws(el);
@@ -87681,13 +87677,6 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     function _l4Text(text, o) {
         var s = _finTextSprite(text, Object.assign({ depthTest: false, opacity: 0 }, o)); s.material.depthTest = false; s.renderOrder = 162; return s;
     }
-    function _l4JawTex() {
-        return _pzTex('l4jaw', 128, 64, function (g, w, h) {
-            g.fillStyle = '#fff'; g.beginPath(); g.moveTo(2, 4); g.quadraticCurveTo(w / 2, -6, w - 2, 4); g.lineTo(w - 2, h * 0.3);
-            for (var i = 7; i >= 0; i--) { g.lineTo(2 + (w - 4) * (i + 0.5) / 8, h * (0.92 - 0.25 * Math.abs(i - 3.5) / 3.5)); g.lineTo(2 + (w - 4) * i / 8, h * 0.3); }
-            g.closePath(); g.fill();
-        });
-    }
     function _l4ClawTex() {
         return _pzTex('l4claw', 64, 64, function (g, w, h) {
             g.strokeStyle = '#fff'; g.lineCap = 'round'; g.shadowColor = '#fff'; g.shadowBlur = 4;
@@ -87753,14 +87742,14 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     /* APEX ROAR (dinosaur; allies within 2, +1 ATK) — the jaws: a great toothed maw opens across the dinosaur and snaps, and
        every ally it reaches takes three amber claw strokes down the chest: the pack's blood is up */
     _l4Wire('raceApexRoar', 'aura', function (p, F, ts, h) {
-        var S = _l4Spots(p, F, p.aoeRadius || 2), jt = _l4JawTex(), up = _pzSpr(_L4C.roar, ts, F.g, jt), dn = _pzSpr(_L4C.roar, ts, F.g, jt), marks = [], ct = _l4ClawTex();
+        var S = _l4Spots(p, F, p.aoeRadius || 2), maw = _fangsMouth(ts * 1.1, 0), marks = [], ct = _l4ClawTex();
         for (var i = 1; i < S.length; i++) { var m = _pzSpr(_L4C.roar, ts * 0.5, F.g, ct); m.position.copy(S[i].v); m.position.y += S[i].h * 0.62; marks.push(m); }
         var mine = _pzSpr(_L4C.roarDeep, ts * 0.9, F.g); mine.position.y = h * 0.6;
+        if (maw) { var cd = _nbCamDir(F); maw.g.rotation.y = Math.atan2(cd.x, cd.z); maw.g.position.y = h * 0.62; F.g.add(maw.g); }
         _fxDelay(function () { if (!_suppressed()) try { _shake('light'); } catch (e) {} }, 520);
         return _sigRunOwned(F.g, 1500, function (el) {
             var open = el < 420 ? _sigEaseOutCubic(el / 420) : Math.max(0, 1 - (el - 420) / 100), env = _pzEnv(el, 0, 80, 520, 700);
-            up.scale.set(ts * 1.25, ts * 0.62, 1); dn.scale.set(ts * 1.25, -ts * 0.62, 1);
-            up.position.y = h * (0.62 + 0.55 * open) + ts * 0.14; dn.position.y = h * (0.62 - 0.45 * open) - ts * 0.14; up.material.opacity = dn.material.opacity = 0.85 * env;
+            if (maw) { maw.set(h * open, 0.5 * open, 0.4 * open); maw.fade(env); }
             mine.material.opacity = 0.4 * _pzEnv(el, 480, 560, 700, 1200);
             for (var i = 0; i < marks.length; i++) { var k = _pzEnv(el - i * 60, 520, 600, 900, 1400); marks[i].scale.set(ts * 0.5, ts * (0.2 + 0.4 * _sigClamp01((el - 520 - i * 60) / 120)), 1); marks[i].material.opacity = 0.95 * k; }
         });
@@ -92318,14 +92307,18 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         Object.keys(P).forEach(function (k) { if (!_WPN_MODELS[k]) _WPN_MODELS[k] = { url: A + P[k][0], axis: P[k][1], matte: true }; });
     })();
     var _BU_RACE_PROPS = { werewolf: ['buMoon', 'fangs'], vampire: ['grenade'], zombie: ['buCoffin', 'buLid', 'buTomb1', 'buTomb2', 'buTomb3', 'buMeat'],
-        ghoul: ['fangs', 'femur', 'ulna', 'buGrave', 'buTomb1', 'buMeat'], catgirl: ['buHeart'], dinosaur: ['fangs'], 'king kong': [], rat: [], antperson: [] };
+        ghoul: ['fangs', 'femur', 'ulna', 'buGrave', 'buTomb1', 'buMeat'], catgirl: ['buHeart'], dinosaur: ['fangs'], 'king kong': [], rat: ['fangs'], antperson: [] };
     var _BU_RACE_ANIMALS = { werewolf: ['wolf'], 'king kong': ['crow'], rat: ['rat'], antperson: ['ant'] };
+    var _BU_FANG_FAMS = { demonicabilities: 1, astral: 1, leopard: 1, draconian: 1, ratpack: 1, ratking: 1 };
     var _buAsked = {};
     function _buWarmBoard() {
         if (typeof state === 'undefined' || !state || !state.units) return;
         var seen = {};
         state.units.forEach(function (u) {
-            if (!u || seen[u.race] || !_BU_RACE_PROPS[u.race]) return;
+            if (!u || seen[u.race]) return;
+            /* a race whose families hold a bite streams THE FANGS (Devour Soul, Nightmare Pulse, the leopard's bites, Royal Blood) */
+            if (!_wpnCache.fangs && typeof RACE_FAMILIES !== 'undefined' && (RACE_FAMILIES[u.race] || []).some(function (f) { return _BU_FANG_FAMS[f]; })) { seen[u.race] = _BU_RACE_PROPS[u.race] ? 0 : 1; _wpnDripQueue.unshift('fangs'); }
+            if (!_BU_RACE_PROPS[u.race]) return;
             seen[u.race] = 1;
             _BU_RACE_PROPS[u.race].forEach(function (k) { if (!_wpnCache[k]) _wpnDripQueue.unshift(k); });
             (_BU_RACE_ANIMALS[u.race] || []).forEach(function (k) { if (_buAsked[k]) return; try { if (_animal(k, 10)) _buAsked[k] = 1; } catch (e) {} });   /* the first ask starts the file; asked again until it has landed, then never */
@@ -92461,15 +92454,6 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             for (var i = 0; i < 9; i++) {
                 var a = i / 9 * 6.2832 + R() * 0.4, x = w / 2, y = h / 2, wd = 7;
                 for (var s = 0; s < 5; s++) { var l = 16 + R() * 18; a += (R() - 0.5) * 0.9; var x2 = x + Math.cos(a) * l, y2 = y + Math.sin(a) * l; g.lineWidth = wd; g.beginPath(); g.moveTo(x, y); g.lineTo(x2, y2); g.stroke(); x = x2; y = y2; wd *= 0.72; }
-            }
-        });
-    }
-    /* a rat's two incisors, the long way down */
-    function _buIncisorTex() {
-        return _pzTex('bu-incisor', 128, 192, function (g, w, h) {
-            for (var i = 0; i < 2; i++) {
-                var x = w * (i ? 0.52 : 0.14), gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#b9b9b9'); gr.addColorStop(0.5, '#ffffff'); gr.addColorStop(1, '#e8e8e8');
-                g.fillStyle = gr; g.beginPath(); g.moveTo(x, 6); g.lineTo(x + w * 0.34, 6); g.quadraticCurveTo(x + w * 0.36, h * 0.7, x + w * 0.26, h - 8); g.lineTo(x + w * 0.1, h - 8); g.quadraticCurveTo(x - w * 0.02, h * 0.7, x, 6); g.fill();
             }
         });
     }
@@ -93036,25 +93020,26 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     }
 
     /* ═══ THE RAT ═══ */
-    function _buGnaw(F, ts, y, col, size, beats) {
-        var s = _buSpr(F, _buIncisorTex(), col, size, 0, y, 0);
+    /* the rat's small yellow jaws (THE FANGS) on the shin, `beats` quick bites */
+    function _buGnaw(F, ts, y, yaw, col, size, beats) {
+        var J = _buJaws(F, size, col, yaw, y);
         return function (el) {
-            var b = Math.floor(el / 95), ph = (el % 95) / 95, on = b < beats;
-            s.position.y = y + (on ? (ph < 0.45 ? ts * 0.11 * (1 - ph / 0.45) : ts * 0.02) : ts * 0.1); s.scale.set(size * 0.62, size, 1);
-            s.material.opacity = 0.97 * _pzEnv(el, 0, 30, beats * 95 + 60, beats * 95 + 260);
+            if (!J) return;
+            var b = Math.floor(el / 95), ph = (el % 95) / 95;
+            J.set(b < beats ? (ph < 0.45 ? 0.8 * (1 - ph / 0.45) : 0.5 * (ph - 0.45) / 0.55) : 0, _pzEnv(el, 0, 30, beats * 95 + 60, beats * 95 + 260));
         };
     }
-    /* GNAW (hit): the yellow incisors chatter on the shin five times, a chip off it each time */
+    /* GNAW (hit): his small yellow jaws chatter on the shin five times, a chip off it each time */
     _BU_HIT.nrGnaw = function (p) {
         var F = _nrvFrame(p.tx, p.ty), ts = F.ts, h = _buH(p.tx, p.ty, ts), d = _ftDir(p.sx, p.sy, p.tx, p.ty, F), ang = Math.atan2(d.z, d.x);
-        var g = _buGnaw(F, ts, h * 0.34, _BU.tooth, ts * 0.34, 5), ch = [], done = 0;
+        var g = _buGnaw(F, ts, h * 0.34, d.yaw, _BU.tooth, ts * 0.5, 5), ch = [], done = 0;
         for (var i = 0; i < 5; i++) ch.push(_buBlood(F, 4, h * 0.3, ang, { delay: 45 + i * 95, speed: 0.7, size: 0.035, cols: i % 2 ? [_BU.blood, _BU.gore] : [0xe8d8b8, _BU.blood] }));
         return _sigRunOwned(F.g, 1200, function (el) { g(el); for (var j = 0; j < 5; j++) ch[j](el); if (done < 5 && el > 45 + done * 95) { done++; _ftSparks(F, 0, h * 0.3, 0, 2, 0xfff0c0, ts * 0.8); } });
     };
     /* PLAGUE BITE (hit): one deep bite, and what he carries goes in with it: three rats run a ring round the feet and off, flies, green in the blood */
     _BU_HIT.nrPlagueBite = function (p) {
         var C = _psSide(p), F = _nrvFrame(p.tx, p.ty), ts = F.ts, h = _buH(p.tx, p.ty, ts), d = _ftDir(p.sx, p.sy, p.tx, p.ty, F), ang = Math.atan2(d.z, d.x);
-        var g = _buGnaw(F, ts, h * 0.5, 0xd8e070, ts * 0.46, 1), bl = _buBlood(F, 10, h * 0.5, ang, { delay: 60 }), bile = _buBlood(F, 9, h * 0.5, ang, { cols: [_BU.bile, _BU.rot], delay: 90, speed: 0.8 });
+        var bl = _buBlood(F, 10, h * 0.5, ang, { delay: 60 }), bile = _buBlood(F, 9, h * 0.5, ang, { cols: [_BU.bile, _BU.rot], delay: 90, speed: 0.8 });
         var st = _buDecal(F, _buSplatTex(), 0x5a6a1a, ts * 0.8, 0, 0, { delay: 150, hold: 1100, out: 600, op: 0.7 }), fl = _buFlies(F, 9, 0, h * 0.6, 0, ts * 0.3, 1800, 200), rats = [];
         for (var i = 0; i < 3; i++) { var R = _buAnimal(F, 'rat', ts * 0.3, null); if (R) { _buPlay(R, 'run'); rats.push({ R: R, a: i * 2.09 }); } }
         var ring = _ftFlat(F, _sigRingTex(), C[0], ts * 0.03, true);
@@ -93169,12 +93154,13 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
        the jaws (mondo's fangs model, _sigJawsBite3D) on seven bites, the swinging claws of Ninefold Scratch. Those pieces play again on the hit, beside the new look (the new look stays whole). Rows whose old look was only
        shared rings / dust, or whose new look already has the same piece (Bite, Ghoulish Bite, Jurassic Jaw keep their fangs;
        Lifetap, Frenzy, Chest Pound, Thrall Bite, Bat Swarm draw the same thing anew; Apex Roar's old maw was a flat drawn card) are not
-       on the list. The new looks stay whole (the lips, incisors and mandibles too): the 3D piece is ADDED. ── */
+       on the list. The new looks stay whole (the lips and mandibles too): the 3D piece is ADDED.
+       12-26: the drawn incisors went (mondo: no drawn teeth); Gnaw's five bites and Plague Bite's one are THE FANGS now. ── */
     var _BU_OLD_GEO = {};
     function _buOldGeo(id) { return function (p) { var g = _BU_OLD_GEO[id]; if (typeof g === 'function') g(p.tx, p.ty, undefined, p); }; }
     var _BU_SIGS = {
         racePounce: _buOldGeo('racePounce'), raceFeralDive: _buOldGeo('raceFeralDive'), raceBloodFrenzy: _buOldGeo('raceBloodFrenzy'),
-        raceInfectiousBite: _buOldGeo('raceInfectiousBite'), raceLoveBite: _buOldGeo('raceLoveBite'), nrGnaw: _buOldGeo('nrGnaw'), nrPlagueBite: _buOldGeo('nrPlagueBite'),
+        raceInfectiousBite: _buOldGeo('raceInfectiousBite'), raceLoveBite: _buOldGeo('raceLoveBite'), nrPlagueBite: _buOldGeo('nrPlagueBite'),
         /* one swing of the pink claws a life (the old look swung all three at once, the row now hits nine times) */
         raceNinefoldScratch: function (p) { _sigClawCombo3D(p.tx, p.ty, { swipes: 1, glowColor: 0xff88cc, clawTint: 0xffc8e8, clawTex: 'spectral', sparkSprite: 'spark-pink', swipeMs: 60, markMs: 300, vcQuiet: true }); },
     };
@@ -93385,13 +93371,6 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             g.globalCompositeOperation = 'source-over';
         });
     }
-    /* a row of fangs hanging from the top edge of the sheet (flip it for the lower jaw) */
-    function _hxFangTex() {
-        return _pzTex('hx-fangs', 256, 96, function (g) {
-            var gm = g.createLinearGradient(0, 0, 0, 28); gm.addColorStop(0, 'rgba(58,6,10,0)'); gm.addColorStop(0.55, '#4a080e'); gm.addColorStop(1, '#8a0e18'); g.fillStyle = gm; g.beginPath(); g.moveTo(0, 28); g.quadraticCurveTo(128, -6, 256, 28); g.closePath(); g.fill(); g.fillRect(0, 22, 256, 6);
-            for (var i = 0; i < 9; i++) { var x = 6 + i * 28, L = (i === 2 || i === 6) ? 66 : 38 + ((i * 13) % 14); var gr = g.createLinearGradient(x, 0, x + 26, 0); gr.addColorStop(0, '#fff8e0'); gr.addColorStop(1, '#c9b98a'); g.fillStyle = gr; g.beginPath(); g.moveTo(x, 24); g.lineTo(x + 26, 24); g.lineTo(x + 13, 24 + L); g.closePath(); g.fill(); }
-        });
-    }
     /* a hand reaching up out of the floor: wrist at the bottom edge, fingers spread at the top */
     function _hxHandTex() {
         return _pzTex('hx-hand', 128, 256, function (g) {
@@ -93593,15 +93572,16 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         });
     });
 
-    /* DEVOUR SOUL: the soul is drawn out of the victim's chest in a long pale ribbon; the demon's jaws open wide at his end of it
-       and snap shut on the hit, and what is left of it glows down his throat */
+    /* DEVOUR SOUL: the soul is drawn out of the victim's chest in a long pale ribbon; the demon's 3D jaws open wide at his end
+       of it, bite down on the hit and chew, and what is left of it glows down his throat */
     _hxReg('raceVoidContract', function (sx, sy, p, B, V) {
         var F = _nrvFrame(p.tx, p.ty), ts = F.ts * _HX_U, A = _lmxRel(F, sx, sy), Ht = _hxTop(p.tx, p.ty, ts), Hc = _hxTop(sx, sy, ts);
         var chest = { x: 0, y: Ht * 0.62, z: 0 }, mouth = V.blind ? { x: 0, y: Ht + ts * 1.5, z: 0 } : { x: A.x, y: A.y + Hc * 0.9, z: A.z };
         var rib = _hxStrip(F, _hxBeamTex(), _HX.soul, { add: 1 }), rib2 = _hxStrip(F, _hxBeamTex(), 0xffffff, { add: 1 }), head = _pzSprN(0xffffff, ts * 0.8, _hxSoulTex(), F.g); head.scale.set(ts * 0.5, ts * 1.0, 1);
         var hole = _pzSprN(_HX.ink, ts * 0.6, _hxSoftTex(), F.g); hole.position.set(chest.x, chest.y, chest.z);
-        var jaw = new THREE.Group(); jaw.position.set(mouth.x, mouth.y, mouth.z); F.g.add(jaw);
-        var up = _hxCard(F, _hxFangTex(), ts * 1.3, ts * 0.5, 0xffffff, { top: 1, parent: jaw, order: 162 }), lo = _hxCard(F, _hxFangTex(), ts * 1.3, ts * 0.5, 0xffffff, { top: 1, parent: jaw, order: 162 }); lo.scale.y = -1;
+        /* THE FANGS (12-26): mondo's 3D jaws hang in front of his face, the front teeth to the victim, and bite the soul off as it lands */
+        var A1 = Math.hypot(A.x, A.z) || 1, M = V.blind ? null : _fangsMouth(ts * 1.05, 0);
+        if (M) { mouth.x -= A.x / A1 * ts * 0.72; mouth.z -= A.z / A1 * ts * 0.72; mouth.y = A.y + Hc * 0.68; M.g.position.set(mouth.x, mouth.y, mouth.z); M.g.rotation.y = Math.atan2(-A.x, -A.z); F.g.add(M.g); }
         var gulp = _pzSprN(_HX.soul, ts * 0.5, _hxSoftTex(), F.g); gulp.material.blending = THREE.AdditiveBlending;
         var hit = false, wisps = [], i; for (i = 0; i < 6; i++) wisps.push({ s: _pzSprN(_HX.soul, ts * rn(0.12, 0.22), _hxSoftTex(), F.g), f: rn(0, 1), o: rn(-0.2, 0.2) * ts });
         _sigRunOwned(F.g, B.hold + 1300, function (el) {
@@ -93612,14 +93592,16 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             head.position.set(tip.x, tip.y, tip.z); head.material.rotation = Math.atan2(-(mouth.x - chest.x), 1) * 0.3 + Math.sin(el * 0.02) * 0.2; head.material.opacity = a; head.scale.set(ts * 0.5 * (1 - 0.3 * k), ts * (1.0 - 0.3 * k), 1);
             hole.material.opacity = 0.7 * _pzEnv(el, t0, t0 + 200, H + 200, H + 700); hole.scale.setScalar(ts * (0.4 + 0.25 * Math.sin(el * 0.015)));
             for (var q = 0; q < wisps.length; q++) { var W = wisps[q], f = (W.f + el * 0.0011) % 1, P = _hxP(chest, mouth, f * k, { arc: ts * 0.25 }); W.s.position.set(P.x + W.o, P.y + W.o * 0.5, P.z); W.s.material.opacity = a * 0.7 * Math.sin(f * Math.PI); }
-            _hxFaceCam(jaw, F);
-            var open = e < 0 ? _sigEaseOutBack(_sigClamp01((el - t0) / 300)) : 1 - _sigEaseOutCubic(_sigClamp01(e / 90)), ja = V.blind ? 0 : _pzEnv(el, t0, t0 + 140, H + 260, H + 520);
-            up.position.y = ts * (0.08 + 0.5 * open); lo.position.y = -ts * (0.08 + 0.5 * open); up.material.opacity = lo.material.opacity = ja;
+            if (M) {
+                var open = _fangsBite(el - t0, 300, H - t0), lunge = Math.sin(_sigClamp01((e + 110) / 260) * Math.PI) * ts * 0.12;
+                M.g.position.set(mouth.x - A.x / A1 * lunge, mouth.y, mouth.z - A.z / A1 * lunge);
+                M.set(ts * 0.34 * open, 0.8 * open, 0.6 * open); M.fade(_pzEnv(el, t0, t0 + 140, H + 460, H + 720));
+            }
             if (e >= 0 && !hit) {
                 hit = true; _sigShockRing3D(p.tx, p.ty, { color: _HX.soul, r0: ts * 0.9, r1: ts * 0.15, ms: 300 }); _sigSparks(p.tx, p.ty, 'shadow-wisp', 8, { z: Ht * 0.6, vxy: 70, vz0: 30, vz1: 120, gravity: -40 });
                 if (!V.blind) { _capLight(sx, sy, _HX.soul, { i: 2.0, r: 2.6, ms: 420 }); _sigSparks(sx, sy, 'spark', 10, { z: Hc * 0.9, vxy: 110, tint: _HX.soul, vz0: 20, vz1: 140 }); }
             }
-            var g = _sigClamp01((e - 80) / 520); gulp.position.set(mouth.x, mouth.y - Hc * 0.45 * g, mouth.z); gulp.scale.setScalar(ts * (0.6 - 0.25 * g)); gulp.material.opacity = (e < 80 || V.blind) ? 0 : 0.9 * Math.sin(g * Math.PI);
+            var g = _sigClamp01((e - 80) / 520); gulp.position.set(mouth.x + (A.x - mouth.x) * g, mouth.y - Hc * 0.45 * g, mouth.z + (A.z - mouth.z) * g); gulp.scale.setScalar(ts * (0.6 - 0.25 * g)); gulp.material.opacity = (e < 80 || V.blind) ? 0 : 0.9 * Math.sin(g * Math.PI);
         });
     });
 
@@ -94123,13 +94105,13 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         var F = _hxAreaFrame(p), FT = F.FT, ts = F.u, tiles = _hxArea(p.tx, p.ty, 1), W = FT * 3.2;
         var dark = _hxFloor(F, _hxBlotTex(), W * 1.1, W * 1.1, 0x0c0418, {}), hub = new THREE.Group(); F.g.add(hub);
         var cloud = _hxCard(F, _hxCloudTex(), W, W * 0.62, 0x1a0c2c, { foot: 1, parent: hub, order: 159 }), eyes = _hxCard(F, _hxEyesTex(), W * 0.42, W * 0.16, 0xff3a5a, { parent: hub, order: 160, add: 1 }); eyes.position.y = W * 0.4;
-        var up = _hxCard(F, _hxFangTex(), W * 0.8, ts * 1.1, 0xf4ecff, { top: 1, parent: hub, order: 162 }), lo = _hxCard(F, _hxFangTex(), W * 0.8, ts * 1.1, 0xf4ecff, { top: 1, parent: hub, order: 162 }); lo.scale.y = -1;
+        var M = _fangsMouth(W * 0.8, 0); if (M) hub.add(M.g);   /* THE FANGS (12-26): the top row out of the cloud, the bottom row up through the floor */
         var hit = false;
         _sigRunOwned(F.g, B.hold + 1500, function (el) {
             var H = B.H(), e = el - H, a = _pzEnv(el, 0, H * 0.4, H + 900, H + 1450), rise = _sigEaseOutCubic(_sigClamp01(el / (H * 0.8))), bite = _sigClamp01((e + 110) / 110), open = e < -110 ? rise : 1 - bite * bite;
             dark.material.opacity = 0.8 * a; dark.rotation.z = el * 0.0006; hub.rotation.y = _svYaw(F); hub.scale.set(1, Math.max(0.001, rise), 1);
             cloud.material.opacity = 0.85 * a; eyes.material.opacity = a * (0.7 + 0.3 * Math.sin(el * 0.02)); eyes.scale.y = Math.sin(el * 0.0031) > 0.96 ? 0.1 : 1;
-            up.position.y = ts * (1.0 + 1.3 * open); lo.position.y = ts * (1.0 - 0.95 * open); up.material.opacity = lo.material.opacity = a * _sigClamp01((el - H * 0.35) / 200) * (1 - _sigClamp01((e - 350) / 300));
+            if (M) { M.g.position.y = FT * 0.75; M.set(FT * 0.95 * open, 0.35 * open, 0.25 * open); M.fade(a * _sigClamp01((el - H * 0.35) / 200) * (1 - _sigClamp01((e - 350) / 300))); }
             if (e >= 0 && !hit) { hit = true; _shake(7); _capLight(p.tx, p.ty, 0x9a4aff, { i: 2.4, r: 4.0, ms: 380 }); _sigShockRing3D(p.tx, p.ty, { color: 0x9a4aff, r0: FT * 0.3, r1: FT * 1.8, ms: 420 }); for (var q = 0; q < tiles.length; q++) _sigSparks(tiles[q].x, tiles[q].y, 'shadow-wisp', 3, { z: 10, vxy: 90, vz0: 40, vz1: 200, gravity: -20 }); }
         });
     });
