@@ -17651,6 +17651,17 @@ Avengers, the "345" buoys, the lighthouse) but stands them on its own sandbar, b
 - NO STREWN ROCKS on a PvP map with its own room (`room.of`; `rebuildTerrainDecorations`): the board's random boulders lay on the wrecks and in the sea.
 - THE LIGHT: `shell.openLight` 1.22 and the story look's tint down to 0.12; at the story's values the sand read grey-green from a fight's height.
 
+## CAME A LOT, THE PVP MAP (2026-12-25)
+
+The remake of `prebuilt_camelot` for 5v5: 13 x 13, corners, room `pvp_camelot`, file `docs/areas/pvp/camelot.js` (`node bake-pvp-map.js docs/areas/pvp/camelot.js`;
+the groundwork: maps-terrain-battle.md "THE PVP MAPS' OWN ROOMS"). A map laid `whole`: the bailey, with the keep, wings and village lifted from the story room at every bake.
+- **THE BOARD**: a castle green; the Round Table's floor (12 wedges, the rose) as a round dais in the middle, a two-tier round tower in each free corner, wells, tents, stores, tilt fences and
+  braziers as cover. 18 steps to the enemy, 7 to the middle. Paved only round the dais, on its four walks and under the towers: a court paved all over read as the grey stone mondo threw out.
+- **THE SHEETS**: `hz_floor_13` (the castle's warm tiles) + `grass_2`. `hz:Floor_13` is no palette key here and falls to grass without a word.
+- **ROUND IT**: `terrain.edges` = forest north, west and east, grass south. `world: true` stood a white snow mountain behind the keep.
+- **What bit.** `sword_stone` is built in code and takes no `h`: it stands on a boulder made for it. A tower's top must be painted stone, or grass blades grow out of it.
+- Not checked: his PC's frame rate, the minimap, `find-collision.js`. Mock-up, plan, probe tools: `/mnt/project-files/pvp-camelot/`.
+
 ## THE SEWERS, THE PVP MAP (2026-12-25, mondo on the plan + mock-up: "Yes, build it")
 
 A new 5v5 map with its own card (`custom_pvp_sewers`, room `pvp_sewers`): THE ROUND CISTERN, 11 x 11, starts in opposite corners. File
