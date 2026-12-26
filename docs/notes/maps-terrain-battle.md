@@ -2498,6 +2498,8 @@ everything is measured from the show ring's middle.
   it hangs in front of the board, so there are none.
 - THE CROWD: ribbons of the game's own units on the benches, the Colosseum's six sheets (data.js DOOR_HQ.textures `crowd_*`): the front ribbon seen from the ring, the flipped back one from behind.
 - A DRAWN TOP OVER A PLATEAU needs 0.05 m of air: at 0.005 the ground's own sheet came through from close by (from far off it looked right).
+- A SMALL ROUND PLATFORM (a tub) must be counted: a 2.4 m square plateau was drawn right but the board read it as solid rock, and 2.4 x 1 m strips crossed at 45 degrees read as level 1
+  (the ground's 0.44 m grid decides, not the size: 2.6 to 3.0 m strips fail again). Count the tool's `solid` against the plan. The ground's own skirt sticks out 0.45 m past the plateau: the drum hides it.
 - LIGHT: night outside; `openLight` 2.9 + ambient 1.4, set in Firefox WebGPU with fog of war off. The dark pack crates and the cannons wear a `tint` list over 1.
 
 ## THE D.U.M.B.'S PVP MAP (2026-12-25, SMALL 11 x 11, corners)
