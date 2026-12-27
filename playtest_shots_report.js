@@ -92,6 +92,12 @@ function score(rows, hits, spellId) {
   out.impactSeen = impW ? +(impSum / impW).toFixed(2) : null;
   out.mainH = main ? main.h : null; out.mainCx = main ? main.cx : null;
   out.blk = [worldBlk, unitBlk];
+  /* the pile (12-27, THE SPREAD): over the hit's 0.8 s, how much the hurt bodies share columns of the screen (0 none, 1 all in one); not scored */
+  { const hr = rows.filter(r => firstHitT < Infinity && r.t >= firstHitT && r.t <= firstHitT + 800), v = [];
+    for (const r of hr) { const bs = r.s.filter(s => hits[s.id] != null && s.r !== 'c' && s.box); let sum = 0, n = 0;
+      for (let i = 0; i < bs.length; i++) for (let j = i + 1; j < bs.length; j++) { const a = bs[i].box, b = bs[j].box; n++; sum += Math.max(0, 1 - Math.abs(a[0] + a[1] - b[0] - b[1]) / 2 / Math.max(0.26, (a[1] - a[0] + b[1] - b[0]) / 2)); }
+      if (n) v.push(sum / n); }
+    out.pile = v.length ? +mean(v).toFixed(2) : null; }
   /* the lens: cuts, jump cuts, moves that are not cuts, line crossings */
   let cuts = [], turn = 0, move = 0, flips = 0, lastSide = null;
   for (let i = 1; i < rows.length; i++) {

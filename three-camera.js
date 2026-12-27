@@ -1500,6 +1500,40 @@ const ThreeCamera = (function () {
     const SS_CRANE_TILES = 0.7;  // the follow's crane: the highest it lifts the lens over a rise on its way (more: it waits, then cuts)
     const SS_ONLINE_DEG = 28;    // a lens within this of the line through two bodies of the frame pays for it
     const SS_NEAR_TILES = 3.2;   // THE NEAR TARGET: how far off a cast's target still makes the wind-up a pair frame
+    /* THE SPREAD (2026-12-27, mondo's playtest list: Vehicular Manslaughter's camera "looks straight down the attack path, stacking
+       three enemies", Entangling Roots "compressed into a narrow vertical column", "Bigfoot dominates the foreground despite being
+       uninvolved"). THE LINE test above only asks about the body the frame is about; a hit on several bodies is read off EVERY
+       pair of them: two hit bodies in one column of the screen (their numbers rise into each other) cost SS_SPREAD_K, less when
+       one stands clear above the other. And a body that is no part of the cast costs more when it stands nearer the lens than
+       the one the frame is about, or taller. Any spell, any board. Kill switch: window.EW_NO_SHOT_SPREAD = true. */
+    const SS_SPREAD_K = 7, SS_SPREAD_MIN_W = 0.26, SS_FRONT_K = 2.5;
+    const _ssSpX = new Float64Array(12), _ssSpW = new Float64Array(12), _ssSpY = new Float64Array(12), _ssSpH = new Float64Array(12);
+    function _shotSpreadOn() { return !(typeof window !== 'undefined' && window.EW_NO_SHOT_SPREAD); }
+    /* how much the hit bodies of pose o share columns of the screen: 0 = every one stands in its own, 1 = one pile */
+    function _ssStack(o, S, tv, th) {
+        let n = 0;
+        for (let i = 0; i < o.hardN + o.softN && n < 12; i++) {
+            const b = i < o.hardN ? S.hard[i] : S.soft[i - o.hardN];
+            if (b.role !== 'h') continue;
+            const vx = b.x - o.ex, vz = b.z - o.ez, vy = (b.foot + b.top) / 2 - o.ey;
+            const zc = vx * o.dx + vy * o.dy + vz * o.dz;
+            if (zc < tileSize * 0.15) continue;
+            _ssSpX[n] = (vx * o.rx + vz * o.rz) / zc / th; _ssSpW[n] = b.r / zc / th;
+            _ssSpY[n] = (vx * o.ux + vy * o.uy + vz * o.uz) / zc / tv; _ssSpH[n] = (b.top - b.foot) * Math.max(o.uy, 0.3) / zc / tv;
+            n++;
+        }
+        if (n < 2) return 0;
+        let sum = 0, worst = 0;
+        for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+            const need = Math.max(SS_SPREAD_MIN_W, _ssSpW[i] + _ssSpW[j]);   // (a number is about SS_SPREAD_MIN_W wide)
+            const ox = Math.max(0, 1 - Math.abs(_ssSpX[i] - _ssSpX[j]) / need);
+            if (ox <= 0) continue;
+            const oy = Math.max(0, 1 - Math.abs(_ssSpY[i] - _ssSpY[j]) / (Math.max(_ssSpH[i], _ssSpH[j]) + 0.2));   // (+ the number's own height)
+            const v = ox * (0.45 + 0.55 * oy);
+            sum += v; if (v > worst) worst = v;
+        }
+        return 0.5 * worst + 0.5 * sum / (n * (n - 1) / 2);
+    }
     const SS_N = 160;
     const _ssA = new Float64Array(SS_N), _ssB = new Float64Array(SS_N), _ssC = new Float64Array(SS_N);
     const _ssX0 = new Float64Array(SS_N), _ssX1 = new Float64Array(SS_N), _ssY0 = new Float64Array(SS_N), _ssY1 = new Float64Array(SS_N);
@@ -1859,6 +1893,8 @@ const ThreeCamera = (function () {
                         side = v > ts * 0.35 ? 1 : v < -ts * 0.35 ? -1 : 0;
                         if (mem && side && side !== mem) c += memW;   // the 180 degree rule
                     }
+                    const spread = _shotSpreadOn();
+                    if (spread) c += SS_SPREAD_K * _ssStack(o, S, tv, th);
                     /* a body the frame is not about, standing big in it or cut by its edge */
                     for (let k = 0; k < bodies.length; k++) {
                         const b = bodies[k];
@@ -1874,7 +1910,13 @@ const ThreeCamera = (function () {
                         const ix = Math.min(1, xc + hw) - Math.max(-1, xc - hw), iy = Math.min(0.82, Math.max(ya, yb)) - Math.max(-0.82, Math.min(ya, yb));
                         if (ix <= 0 || iy <= 0) continue;
                         const share = ix * iy / 3.28;
-                        c += 7 * share + ((xc - hw < -1 || xc + hw > 1) && share > 0.01 ? 0.4 : 0);
+                        let frontK = 1;
+                        if (spread && b.id !== S.casterId && S.prim) {   // THE SPREAD: an onlooker in front of the action, or taller than it
+                            if (zc < o.D * 0.95) frontK = SS_FRONT_K;
+                            const tall = (b.top - b.foot) * o.D / (zc * Math.max(1, S.extStd));
+                            if (tall > 1.25) c += Math.min(3, 2 * (tall - 1.25)) * Math.min(1, share / 0.02);
+                        }
+                        c += 7 * frontK * share + ((xc - hw < -1 || xc + hw > 1) && share > 0.01 ? 0.4 : 0);
                         if (zc < ts * 1.3 && share > 0.002) c += 1.5;   // …right at the lens: a shoulder across the corner of the picture
                     }
                     /* a cut onto nearly the frame it leaves is a jump cut: the same frame (no cut at all) or a clear change */

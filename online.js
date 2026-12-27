@@ -7746,9 +7746,11 @@
                                         /* and the resting angle, like the host's own CPU activations (a low hand angle never carries into the turn) */
                                         var _rt1 = (typeof camera !== 'undefined' && camera && !st._userPanning && !st._userOrbiting && Number.isFinite(camera._restTilt))
                                             ? Math.min(camera._restTilt, (typeof REST_TILT_MAX === 'number') ? REST_TILT_MAX : 62) : undefined;
+                                        /* THE TURN OPENS ON ITS UNIT (battle.js _turnGlide): a unit off this seat's screen gets the quicker glide */
+                                        var _tg1 = typeof window._ewTurnGlide === 'function' ? window._ewTurnGlide(hostUnit, 750) : { ms: 750, easing: 'easeInOut' };
                                         focusBoardCameraOnTiles([{ x: hostUnit.x, y: hostUnit.y }], {
                                             zoom: _z1, _applyZoom: _cl1, _bypassCap: _cl1, tilt: _rt1,
-                                            holdMs: 99999, persist: true, transitionMs: 750, _fogAllowed: true
+                                            holdMs: 99999, persist: true, transitionMs: _tg1.ms, easing: _tg1.easing, _fogAllowed: true
                                         });
                                     }
                                 }
