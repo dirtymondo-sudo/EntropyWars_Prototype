@@ -7383,11 +7383,12 @@
                 list = list.filter(c => !/^(INPUT|TEXTAREA)$/.test(c.el.tagName) || /^(range|checkbox|radio)$/.test(c.el.type));   // a search box is no place to start
                 if (!list.length) return all[0];
                 for (const q of ['[data-pad-first]', '.hq-pause-cmd.cur', '.hq-pause-cmd.sel', '.hq-btn-primary, [autofocus]']) { const c = list.find(c => c.el.matches(q)); if (c) return c; }
-                const a = list.find(c => c.el === document.activeElement);
+                const inner = c => !c.el.hasAttribute('data-close') && !/^\s*(✕|×|[←‹◂◀<]?\s*back)\s*$/i.test(c.el.textContent || '');   // never on the way out
+                const a = list.find(c => c.el === document.activeElement && inner(c));
                 if (a) return a;
                 const picked = list.find(c => c.el.matches('.sel, .selected, [aria-selected="true"]:not([role="tab"])'));   // a list opens on its own pick
                 if (picked) return picked;
-                const rows = list.filter(c => !c.el.hasAttribute('data-close') && !/^\s*(✕|×|[←‹◂◀<]?\s*back)\s*$/i.test(c.el.textContent || ''));   // never on the way out
+                const rows = list.filter(inner);
                 return (rows.length ? rows : list).slice().sort((p, q) => (p.r.top - q.r.top) || (p.r.left - q.r.left))[0];
             }
             /* the ring's element still stands and is still on top; a redrawn page gives it the element now in its place */
