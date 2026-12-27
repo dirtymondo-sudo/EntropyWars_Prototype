@@ -4701,6 +4701,7 @@ const ThreeRenderer = (function () {
     var css2dRenderer = null;
 
     var _nexusBarObjs = new Map();
+    var _nexusBarLastUp = {};     /* key → how far up the counter had stepped (px) */
     var _nexusBarLastProg = {};   /* key → last progress drawn (the pop trigger) */
     var _nexusBarGroup = null;
     var _lastNexusBarSerial = '';
@@ -4988,6 +4989,14 @@ const ThreeRenderer = (function () {
     var FLOAT_MIN_TAG_H = 0.027;
     var FLOAT_MAX_HERO_H = 0.15;
     var FLOAT_MAX_TAG_H = 0.07;     // a word's ink up close (playtest 2026-11-05 E6): a caption under the number's 0.15
+    /* THE SMALLER NUMBERS (2026-12-27, mondo: "Will probably need to make the default floating numbers size smaller"): the
+       game's own size, under every look (the UI Maker's Size sliders and % limits still ride on it, 1 = as the game). A pop
+       that is already small (the zoomed-out board) is not shrunk under FLOAT_READ_*, a share of the screen height; and a
+       big hit's swell stops at the look's Biggest number (it used to be added after that limit, up to 2×). */
+    var FLOAT_NUM_K = 0.65, FLOAT_WORD_K = 0.75;
+    var FLOAT_READ_NUM = 0.034, FLOAT_READ_WORD = 0.02;
+    // EACH UNIT ITS OWN STACK (_layoutOwnStacks): the size of the earlier hits, how many a row, the "same moment" window
+    var FLOAT_PAST_K = 0.6, FLOAT_PAST_ROW = 2, FLOAT_SAME_MS = 250;
     // a stock damage number's ink height at scale 1 (_buildFloatTextCanvas: 47 px × 0.95 + its outline both sides):
     // THE BUNCH measures its spots and the drift in number heights, so they keep their size next to the pops at any zoom
     var FLOAT_HERO_INK = 47 * 0.95 + 8;
@@ -17467,7 +17476,7 @@ const ThreeRenderer = (function () {
         for (var entry of _nexusBarObjs) {
             var no = entry[1];
             if (no.css2d && no.css2d.parent) no.css2d.parent.remove(no.css2d);
-            if (no.world) _nexusPlateFree(no.world);
+            if (no.world) { _nexusBarLastUp[entry[0]] = no.world.up || 0; _nexusPlateFree(no.world); }
         }
         _nexusBarObjs.clear();
         if (_nexusBarGroup) { while (_nexusBarGroup.children.length > 0) _nexusBarGroup.remove(_nexusBarGroup.children[0]); }
@@ -17604,7 +17613,7 @@ const ThreeRenderer = (function () {
             g.add(sp);
             return sp;
         };
-        var W = { g: g, base: mk(paint, 20), pulse: null, w: w, h: h, popAt: 0 };
+        var W = { g: g, base: mk(paint, 20), pulse: null, w: w, h: h, popAt: 0, up: 0 };
         if (d.contested) {
             var pp = _paintNexusPlate(Object.assign({}, d, { pulse: true }));
             if (pp) { W.pulse = mk(pp, 21); W.pulse.material.opacity = 0; }
@@ -17627,6 +17636,7 @@ const ThreeRenderer = (function () {
         for (var e of _nexusBarObjs) {
             var W = e[1].world;
             if (!W || !W.g.visible) continue;
+            if (W.home) W.g.position.copy(W.home);   // (its own place over the zone; THE COUNTER CLEARS THE BODIES lifts it from there)
             W.g.getWorldPosition(_batWorldVec);
             var dist = Math.max(1, _batWorldVec.distanceTo(cam.position));
             var projW = (ts * screenH) / (2 * dist * halfTan);   // one tile's width on screen, px
@@ -17642,7 +17652,15 @@ const ThreeRenderer = (function () {
                 var sw = _pbx.w, wpp = _pmWpp(cam, _batWorldVec, screenH), sc = W.g.scale.x || 1;
                 var nx = (_nexusVec.x * 0.5 + 0.5) * sw, ny = (-_nexusVec.y * 0.5 + 0.5) * screenH;
                 var hw = W.w * sc / wpp / 2, hh = W.h * sc / wpp;
-                over = _wmOverMenu(nx - hw, nx + hw, ny - hh, ny, now)
+                var lift = _nexusLift(e[0], cam, sw, screenH, nx - hw, nx + hw, ny - hh, ny);
+                W.up += ((lift || 0) - W.up) * (W.upAt ? 1 - Math.exp(-Math.min(250, now - W.upAt) / 90) : 1);
+                W.upAt = now;
+                if (Math.abs(W.up) > 0.5 && W.home) {
+                    _nexusVec.setFromMatrixColumn(cam.matrixWorld, 1);
+                    W.g.position.addScaledVector(_nexusVec, W.up * wpp);
+                    ny -= W.up;
+                }
+                over = lift === null || _wmOverMenu(nx - hw, nx + hw, ny - hh, ny, now)
                     || (!window.EW_FC_PILE && _fcOver(nx - hw, nx + hw, ny - hh, ny));   // THE FORECAST COLUMN: the cast's numbers read first (Tsunami, playtest 2026-11-07 O)
                 /* and a unit's plate (the Rampart confirm: the Sidekick's plate sat across "P1 CONTROLLED ▢▢▢ 8/8"): the
                    unit's name reads first, like the Cube's plate steps aside for it */
@@ -17657,6 +17675,48 @@ const ThreeRenderer = (function () {
             W.mfAt = now;
             if (W.base.material.opacity !== W.mf) W.base.material.opacity = W.mf;
         }
+    }
+    /* THE COUNTER CLEARS THE BODIES (2026-12-27, mondo's playtest list: "Central Nexus. Capture progress indicators overlap the
+       active character"): it hangs over the zone's middle at about a body's height, so whoever took the zone stood behind it.
+       The screen px it goes up to stand clear of the acting unit, a spell's two and every unit standing in this zone, and of their
+       plates (minus = down, under their feet, when there is no room above); a place under the HUD's box is the second choice (it
+       fades there); null = no room either way (over NEXUS_LIFT_MAX of the screen, or off it): it stays and fades. Only bodies this viewer can see. window.EW_NEXUS_LOW = true → as before. */
+    var NEXUS_LIFT_MAX = 0.3;
+    var _nxLiftBodies = [];   // the bodies the last counter was laid clear of (the probe reads them)
+    function _nexusLift(key, cam, sw, sh, l, r, t, b) {
+        if (typeof state === 'undefined' || !state || !state.units) return 0;
+        var B = _floatUnitBodies(cam, sw, sh), boxes = [], i, shot = null, tgt = null;
+        _nxLiftBodies = B;
+        if (window.EW_NEXUS_LOW) return 0;
+        if (typeof camera !== 'undefined' && camera && camera._cineShotId != null) { shot = camera._cineShotUnitId; tgt = camera._cineShotTarget && camera._cineShotTarget.id; }
+        for (i = 0; i < B.length; i++) {
+            var id = B[i].uid, u = null;
+            for (var j = 0; j < state.units.length; j++) if (state.units[j].id === id) { u = state.units[j]; break; }
+            if (!u) continue;
+            if (id === state._blitzActiveUnitId || id === state.selectedUnitId || id === shot || id === tgt
+                || (typeof isInNexusZone === 'function' && isInNexusZone(u.x, u.y, key, u.z))) boxes.push(B[i].box);
+        }
+        if (!boxes.length) return 0;
+        var pad = 6, now = performance.now(), dir, y, hit, pass, next = null;
+        /* up first, then down (dir -1: the lens on a unit just behind the zone puts the scoreboard right above the counter) */
+        for (dir = 1; dir >= -1; dir -= 2) {
+            y = 0;
+            for (pass = 0; pass < 8; pass++) {
+                hit = false;
+                var clear = function (x0, y0, x1, y1) {
+                    if (r <= x0 || l >= x1 || b - y <= y0 || t - y >= y1) return;
+                    y = dir > 0 ? b - y0 + pad : t - y1 - pad; hit = true;
+                };
+                for (i = 0; i < boxes.length; i++) clear(boxes[i][0], boxes[i][1], boxes[i][2], boxes[i][3]);
+                if (y || hit) for (i = 0; i < _pmBoxes.length; i++) clear(_pmBoxes[i].l, _pmBoxes[i].t, _pmBoxes[i].r, _pmBoxes[i].b);
+                if (!hit) break;
+            }
+            if (!y) return 0;
+            if (hit || Math.abs(y) > sh * NEXUS_LIFT_MAX || t - y < 0 || b - y > sh) continue;
+            if (!_wmOverMenu(l, r, t - y, b - y, now)) return y;
+            if (next === null || Math.abs(y) < Math.abs(next)) next = y;   // under the HUD's box it fades, but off the body
+        }
+        return next;
     }
     var _nexusVec = new THREE.Vector3();
     var _nxBoxes = [];   // this frame's Nexus counters on screen, canvas css px
@@ -17793,6 +17853,11 @@ const ThreeRenderer = (function () {
         var cy = maxH * elevStep + 2.5 * elevStep;
 
         _obj.position.set(cx, cy, cz);
+        if (world) {
+            world.home = new THREE.Vector3(cx, cy, cz);
+            var _was = _nexusBarLastUp[key];   // a rebuilt counter (the count moved) stays where it had gone up to
+            if (_was) { world.up = _was; world.upAt = (typeof performance !== 'undefined' ? performance.now() : Date.now()); }
+        }
         if (_nexusBarGroup) _nexusBarGroup.add(_obj);
 
         _nexusBarObjs.set(key, { css2d: css2d, el: css2d ? wrap : null, world: world, obj: _obj });
@@ -45893,6 +45958,8 @@ const ThreeRenderer = (function () {
         // transparent margin around the inked glyphs (CSS px at scale 1) —
         // pops stack by what you can SEE, not by their padded boxes.
         c._ewHero = isNumber;
+        c._ewText = raw;
+        c._ewAmt = isNumber ? Math.abs(parseInt(raw.replace(/[^0-9]/g, ''), 10) || 0) : 0;   // which of two hits at once leads the stack
         c._ewLineW = lineK > 0 ? outlineW * lineK : 0;   // THE HIT SIDE part 3 (battle.js _hitReadSideEdge): the outline's width, 0 = no line
         var inkH = fontSize * 0.95 + outlineW * 2;
         var lineInk = outlineW * 1.2 * Math.max(1, lineK);
@@ -46015,6 +46082,7 @@ const ThreeRenderer = (function () {
             el: el,
             wx: wx,
             wz: wz,
+            tileKey: tileKey,
             startY: startY,
             riseY: FLOAT_RISE_PX * _floatNum(L.rise, 1, -1, 5),
             startTime: now,
@@ -46093,6 +46161,73 @@ const ThreeRenderer = (function () {
             else tw.layDy += (dy - tw.layDy) * relax;
             tw.laid = true;
             placed.push({ cx: tw._sx, halfW: halfW, top: top0 + tw.layDy, bot: bot0 + tw.layDy });
+        }
+    }
+
+    /* EACH UNIT ITS OWN STACK (2026-12-27, mondo's playtest list: "Five damage numbers stack directly over Bigfoot, obscuring
+       the target's portrait"; "Four targets ... Damage numbers and status effects make individual targets difficult to
+       distinguish"). Two causes: every pop on screen shared ONE pile (a pop over one unit was lifted over another unit's),
+       and the step off the bodies moved each POP alone (it was keyed by the pop's own jittered spot), so one unit's five hits
+       spread over a third of the screen. Now the pops of one unit are one block, laid out by itself, centred on its body: the
+       newest number at the bottom, full size (of two in the same FLOAT_SAME_MS, the bigger); the hits before it small
+       (FLOAT_PAST_K), FLOAT_PAST_ROW a row, just over it, each keeping its place; the words over those, the same word once.
+       _floatStep then sets each block down clear of the bodies, the plates, the HUD and the other blocks.
+       window.EW_OLD_NUMBERS = true → the one pile, at the old size. */
+    function _floatOwnStacks() { return !(typeof window !== 'undefined' && window.EW_OLD_NUMBERS); }
+    function _floatOwnerKey(tw) { return tw.follow != null ? 'u' + tw.follow : 't' + tw.tileKey; }
+    function _layoutOwnStacks(live, gapPx) {
+        var by = {}, i, j;
+        for (i = 0; i < live.length; i++) { live[i]._hush = false; var k0 = _floatOwnerKey(live[i]); (by[k0] || (by[k0] = [])).push(live[i]); }
+        var at = function (t) { return t.startTime + (t.delayMs || 0); };
+        for (var key in by) {
+            var L = by[key], nums = [], words = [], lead = null, newest = -Infinity;
+            for (i = 0; i < L.length; i++) (L[i].hero ? nums : words).push(L[i]);
+            nums.sort(function (a, b) { return at(a) - at(b) || a.id - b.id; });
+            words.sort(function (a, b) { return at(a) - at(b) || a.id - b.id; });
+            if (nums.length) newest = at(nums[nums.length - 1]);
+            for (i = nums.length - 1; i >= 0 && newest - at(nums[i]) <= FLOAT_SAME_MS; i--) {
+                if (!lead || (nums[i].el._ewAmt || 0) > (lead.el._ewAmt || 0)) lead = nums[i];
+            }
+            var base = lead || words[0], cx = base._sx, top;
+            // set one pop down: its ink's middle at x, its ink's bottom at y; returns its ink's top
+            var put = function (t, x, y) {
+                var b = _floatBox(t);
+                t.layDx = x - b.cx - t._sx; t.layDy = y - b.dn - t._sy; t.laid = true;
+                return y - b.up - b.dn;
+            };
+            var b0 = _floatBox(base);
+            top = put(base, cx, base._sy + b0.dn);
+            /* the hits before: a place each, kept while it lives (the lowest free one when the next hit lands) */
+            var taken = {}, past = [], rowH = {};
+            for (i = 0; i < nums.length; i++) if (nums[i] !== lead) { past.push(nums[i]); if (nums[i].pastAt != null) taken[nums[i].pastAt] = 1; }
+            var wMax = 1;
+            for (i = 0; i < past.length; i++) {
+                var t = past[i];
+                if (t.pastAt == null) { j = 0; while (taken[j]) j++; t.pastAt = j; taken[j] = 1; }
+                var sw = t._k / (t._kr || 1);
+                t._kr *= FLOAT_PAST_K; t._k = t._kr * Math.min(1, sw);
+                var bp = _floatBox(t), r = Math.floor(t.pastAt / FLOAT_PAST_ROW);
+                rowH[r] = Math.max(rowH[r] || 0, bp.up + bp.dn);
+                wMax = Math.max(wMax, bp.hw);
+            }
+            if (past.length) {
+                var y = top - gapPx, rowY = {};
+                Object.keys(rowH).sort(function (a, b) { return a - b; }).forEach(function (r2) { rowY[r2] = y; y -= rowH[r2] + gapPx; });
+                for (i = 0; i < past.length; i++) {
+                    var p = past[i], row = Math.floor(p.pastAt / FLOAT_PAST_ROW), col = p.pastAt % FLOAT_PAST_ROW, alone = past.length === 1;
+                    put(p, cx + (alone ? 0 : (col - (FLOAT_PAST_ROW - 1) / 2) * (2 * wMax + gapPx)), rowY[row]);
+                }
+                top = y + gapPx;
+            }
+            for (i = 0; i < words.length; i++) {
+                var wd = words[i];
+                if (wd === base) continue;
+                // the same word again (SUPER EFFECTIVE! once a hit): the newest says it
+                var again = false;
+                for (j = i + 1; j < words.length; j++) if (words[j].el._ewText === wd.el._ewText) { again = true; break; }
+                if (again) { wd._op = 0; put(wd, cx, top); wd._hush = true; continue; }
+                top = put(wd, cx, top - gapPx);
+            }
         }
     }
 
@@ -46366,6 +46501,112 @@ const ThreeRenderer = (function () {
         for (var j = 0; j < ids.length; j++) { var b = _floatBodyBox(ids[j], cam, viewW, viewH); if (b) out.push(b); }
         return out;
     }
+    /* EACH UNIT ITS OWN STACK, where a block stands: at its body, stepped the shortest way clear of what must stay readable: the
+       HUD (never under it), then the other units' blocks, the bodies (in a spell shot or not), the units' plates; and
+       nearer its own body than anybody else's, so four targets in a file each keep their own numbers beside them. A block
+       keeps the place it took while that place is still clear (looked for again at most every FLOAT_SEEK_MS), and glides to a
+       new one. cols = each block's box (_floatStep). Viewer-local (RULE #2: each end lays out its own pops). */
+    var FLOAT_SEEK_MS = 90, FLOAT_BLOCK_GAP = 6;
+    var _floatBlockMem = {};
+    function _floatPlaceBlocks(ctx, cols, SF, live, cam, viewW, viewH, dtMs) {
+        var now = performance.now(), key, i, G;
+        for (key in _floatBlockMem) if (!cols[key] && now - _floatBlockMem[key].at > 400) delete _floatBlockMem[key];
+        var born = {}, order = [];
+        for (i = 0; i < live.length; i++) { var k = live[i]._sfKey; if (k != null && !(born[k] <= live[i].startTime)) born[k] = live[i].startTime; }
+        for (key in cols) order.push(key);
+        order.sort(function (a, b) { return born[a] - born[b] || (a < b ? -1 : 1); });
+        var bodies = _floatUnitBodies(cam, viewW, viewH), blocks = [], hard = SF.walls || [];
+        var ease = 1 - Math.exp(-Math.max(0, dtMs) / 60);
+        for (var oi = 0; oi < order.length; oi++) {
+            key = order[oi]; G = cols[key];
+            var w = G.r - G.l, h = G.b - G.t;
+            // inside the frame, whole
+            G.bx = G.sr - G.sl > SF.r - SF.l ? 0 : Math.max(SF.l - G.sl, Math.min(SF.r - G.sr, 0));
+            G.dy = G.sb - G.st > SF.b - SF.t ? 0 : Math.max(SF.t - G.st, Math.min(SF.b - G.sb, 0));
+            var gl = G.l + G.bx, gr = G.r + G.bx, gt = G.t + G.dy, gb = G.b + G.dy;
+            var reachX = Math.max(w * 1.3, (SF.r - SF.l) * FLOAT_BODY_REACH), reachY = Math.max(h * 1.3, (SF.b - SF.t) * FLOAT_BODY_REACH);
+            var near = function (B) { return B[2] > gl - reachX && B[0] < gr + reachX && B[3] > gt - reachY && B[1] < gb + reachY; };
+            var mine = null, B0 = [], P0 = [], H0 = [], K0 = [];
+            for (i = 0; i < bodies.length; i++) { if ('u' + bodies[i].uid === key) mine = bodies[i].box; if (near(bodies[i].box)) B0.push(bodies[i].box); }
+            for (i = 0; i < _pmBoxes.length; i++) { var q = [_pmBoxes[i].l, _pmBoxes[i].t, _pmBoxes[i].r, _pmBoxes[i].b]; if (near(q)) P0.push(q); }
+            for (i = 0; i < hard.length; i++) if (near(hard[i])) H0.push(hard[i]);
+            for (i = 0; i < blocks.length; i++) if (near(blocks[i])) K0.push(blocks[i]);
+            var area = Math.max(1, w * h), far = (SF.r - SF.l) + (SF.b - SF.t);
+            var cover = function (list, ox, oy) {
+                var a = 0;
+                for (var n = 0; n < list.length; n++) {
+                    var B = list[n], ow = Math.min(gr + ox, B[2]) - Math.max(gl + ox, B[0]), oh = Math.min(gb + oy, B[3]) - Math.max(gt + oy, B[1]);
+                    if (ow > 0 && oh > 0) a += ow * oh;
+                }
+                return a / area;
+            };
+            // what a place costs beside its distance: 0 = clear of everything and plainly this unit's
+            var cost = function (ox, oy) {
+                if (gl + ox < SF.l - 0.5 || gr + ox > SF.r + 0.5 || gt + oy < SF.t - 0.5 || gb + oy > SF.b + 0.5) return Infinity;
+                var c = 0, v;
+                if ((v = cover(H0, ox, oy)) > 0) c += 4 + v * 4;
+                if ((v = cover(K0, ox, oy)) > 0) c += 1 + v * 3;
+                c += cover(B0, ox, oy) * 1.5 + cover(P0, ox, oy) * 0.6;
+                if (mine) {
+                    var x = (gl + gr) / 2 + ox, y = (gt + gb) / 2 + oy, own = _floatBoxDist(mine, x, y);
+                    for (var n = 0; n < B0.length; n++) if (B0[n] !== mine && _floatBoxDist(B0[n], x, y) < own) { c += 0.25; break; }
+                }
+                return c;
+            };
+            var M = _floatBlockMem[key], first = !M;
+            if (first) M = _floatBlockMem[key] = { ox: 0, oy: 0, dx: 0, dy: 0, seek: -1e9, at: now };
+            M.at = now;
+            var here = cost(M.ox, M.oy);
+            if (here > 0 && now - M.seek >= FLOAT_SEEK_MS) {
+                M.seek = now;
+                var xs = [0, M.ox], ys = [0, M.oy], gp = FLOAT_BLOCK_GAP, all = [H0, K0, B0, P0];
+                for (var li = 0; li < all.length; li++) for (i = 0; i < all[li].length; i++) {
+                    var S = all[li][i];
+                    xs.push(S[0] - gr - gp, S[2] - gl + gp); ys.push(S[1] - gb - gp, S[3] - gt + gp);
+                }
+                // beside its own body, level with its chest: the plain second choice of a crowd
+                if (mine) ys.push((mine[1] + (mine[3] - mine[1]) * 0.3) - (gt + gb) / 2);
+                var hardHere = cover(H0, 0, 0) > 0, bestC = Infinity, bx = M.ox, by = M.oy;
+                for (var xi = 0; xi < xs.length; xi++) {
+                    if (!hardHere && Math.abs(xs[xi]) > reachX) continue;
+                    for (var yi = 0; yi < ys.length; yi++) {
+                        var ox = xs[xi], oy = ys[yi];
+                        if (!hardHere && Math.abs(oy) > reachY) continue;
+                        var d = Math.sqrt(ox * ox + oy * oy) + (first ? 0 : 0.35 * Math.sqrt((ox - M.ox) * (ox - M.ox) + (oy - M.oy) * (oy - M.oy)));
+                        if (d >= bestC) continue;
+                        d += cost(ox, oy) * far;
+                        if (d < bestC) { bestC = d; bx = ox; by = oy; }
+                    }
+                }
+                if (bestC < Infinity) { M.ox = bx; M.oy = by; }
+            }
+            if (first) { M.dx = M.ox; M.dy = M.oy; }
+            else { M.dx += (M.ox - M.dx) * ease; M.dy += (M.oy - M.dy) * ease; }
+            G.wx = M.dx; G.wy = M.dy;
+            blocks.push([gl + M.ox - 3, gt + M.oy - 3, gr + M.ox + 3, gb + M.oy + 3]);
+        }
+    }
+    function _floatBoxDist(B, x, y) {
+        var dx = Math.max(B[0] - x, 0, x - B[2]), dy = Math.max(B[1] - y, 0, y - B[3]);
+        return Math.sqrt(dx * dx + dy * dy);
+    }
+    /* every body this viewer can see, { uid, box } on the float layer (fog-safe: a hidden enemy is never one) */
+    var _floatUnitOut = [];
+    function _floatUnitBodies(cam, viewW, viewH) {
+        var out = _floatUnitOut;
+        out.length = 0;
+        if (!cam || typeof state === 'undefined' || !state || !state.units) return out;
+        var vp = (typeof getViewerPlayer === 'function') ? getViewerPlayer() : (state.activePlayer || 1);
+        for (var u = 0; u < state.units.length; u++) {
+            var su = state.units[u];
+            if (!su || (su.dead && !su._dying)) continue;
+            if (su.player !== vp && ((state.fogOfWar && !(_fogVisibleSet && _fogVisibleSet.has(su.x + ',' + su.y)))
+                || (typeof unitHasStatus === 'function' && unitHasStatus(su, 'invisible')))) continue;
+            var b = _floatBodyBox(su.id, cam, viewW, viewH);
+            if (b) out.push({ uid: su.id, box: b });
+        }
+        return out;
+    }
     function _floatStep(ctx, cam, viewW, viewH, fullH, pane) {
         var L = _floatLook();
         var now = ctx.now();
@@ -46464,7 +46705,7 @@ const ThreeRenderer = (function () {
                     tw._sx = (_floatProjVec.x * 0.5 + 0.5) * viewW;
                     tw._sy = (-_floatProjVec.y * 0.5 + 0.5) * viewH;
                     // a number's height on screen at this depth: the yardstick of the bunch and the drift
-                    var U = Math.max(fullH * minHero, Math.min(fullH * maxHero, pxScale * worldToPx * FLOAT_HERO_SCALE * FLOAT_HERO_INK)) * numK;
+                    var U = Math.max(fullH * minHero, Math.min(fullH * maxHero, pxScale * worldToPx * FLOAT_HERO_SCALE * FLOAT_HERO_INK)) * numK * FLOAT_NUM_K;
                     tw._U = U;
                     var R = tw.rnd || _FLOAT_RND0;
                     var driftD = driftK > 0 ? (R[0] < 0.5 ? -1 : 1) * (0.6 + 0.4 * R[1]) * driftK * U : 0;
@@ -46503,7 +46744,15 @@ const ThreeRenderer = (function () {
                     }
                     // the look's size (and the kind's own) rides on top of the clamps, so it shows at every zoom;
                     // _kr = the resting size the bunch lays out by (the pop-in swell never moves a spot)
-                    tw._kr = settledK * (tw.hero ? numK : wordK) * (tw.el._ewKindK || 1);
+                    var krOwn = settledK * (tw.hero ? numK : wordK) * (tw.el._ewKindK || 1);
+                    tw._kr = krOwn * (tw.hero ? FLOAT_NUM_K : FLOAT_WORD_K);   // THE SMALLER NUMBERS
+                    if (!_floatOwnStacks()) tw._kr = krOwn;
+                    else if (ink0 > 0) {
+                        var readK = fullH * (tw.hero ? FLOAT_READ_NUM : FLOAT_READ_WORD) / ink0;
+                        if (tw._kr < readK) tw._kr = Math.min(krOwn, readK);
+                        var topK = fullH * maxHero / (ink0 * (tw.el._ewSwell || 1));
+                        if (tw.hero && tw._kr > topK) tw._kr = topK;
+                    }
                     tw._k = sc * tw._kr;
                     tw._op = Math.max(0, opacity);
                     live.push(tw);
@@ -46513,6 +46762,7 @@ const ThreeRenderer = (function () {
         if (live.length) {
             var gapPx = _floatNum(L.gap, FLOAT_LAYOUT_GAP, -20, 60);
             if (bunch) _floatBunch(live, lay, gapPx, _floatNum(L.gapX, 12, -20, 80), _floatNum(L.row, 3, 1, 8), _floatNum(L.bunch, 1, 0.2, 4), viewW, viewH);
+            else if (_floatOwnStacks()) _layoutOwnStacks(live, gapPx);
             else _layoutFloatTexts(live, realDt, gapPx);
         }
         /* THE SAFE FRAME (2026-10-29, mondo on the 10-28 playtest: "how do we make the floating text stay on screen?"):
@@ -46537,6 +46787,18 @@ const ThreeRenderer = (function () {
                 var scx = sw._sx + (sw.layDx || 0) + sb.cx, scy = sw._sy + sw.layDy + (sw._pathDy || 0);
                 var lo2 = SF.l + sb.hw - sb.cx, hi2 = SF.r - sb.hw - sb.cx, sx0 = scx - sb.cx;
                 sw._sfDx = lo2 > hi2 ? 0 : Math.max(lo2, Math.min(hi2, sx0)) - sx0;
+                if (_floatOwnStacks()) {   // the block moves whole (_floatPlaceBlocks): its boxes at rest, and with the pop-in swell for the frame's edge
+                    sw._sfDx = 0;
+                    if (!sw._hush) {
+                        var ok = _floatOwnerKey(sw), O = cols[ok] || (cols[ok] = { l: 1e9, t: 1e9, r: -1e9, b: -1e9, sl: 1e9, st: 1e9, sr: -1e9, sb: -1e9 });
+                        sw._sfKey = ok;
+                        O.l = Math.min(O.l, scx - sb.hw / swl); O.r = Math.max(O.r, scx + sb.hw / swl);
+                        O.t = Math.min(O.t, scy - sb.up / swl); O.b = Math.max(O.b, scy + sb.dn / swl);
+                        O.sl = Math.min(O.sl, scx - sb.hw); O.sr = Math.max(O.sr, scx + sb.hw);
+                        O.st = Math.min(O.st, scy - sb.up); O.sb = Math.max(O.sb, scy + sb.dn);
+                    } else sw._sfKey = null;
+                    continue;
+                }
                 var tTop = SF.t;
                 if (!SF.walls && SF.plate && scx + sw._sfDx + sb.hw > SF.plate[0] && scx + sw._sfDx - sb.hw < SF.plate[1]) tTop = Math.max(tTop, SF.plate[2]);   // an older battle.js
                 var down = Math.max(0, tTop - (scy - sb.up)), up = Math.min(0, SF.b - (scy + sb.dn));
@@ -46551,6 +46813,8 @@ const ThreeRenderer = (function () {
                 if (C.px == null && sw._sfWx != null) { C.px = sw._sfWx; C.py = sw._sfWy || 0; }
                 sw._sfKey = key;
             }
+            if (_floatOwnStacks()) _floatPlaceBlocks(ctx, cols, SF, live, cam, viewW, viewH, realDt);
+            else {
             var walls = SF.walls && SF.walls.length ? SF.walls : null;
             var soft = _floatShotBodies(live, cam, viewW, viewH);   // THE CLEAN READ: the shot's bodies
             if (!soft.length) soft = null;
@@ -46621,9 +46885,11 @@ const ThreeRenderer = (function () {
                 if (bestC < Infinity) { G.wx = bx2; G.wy = by2; }
                 if (soft) walls.push([gl + G.wx - 2, gt + G.wy - 2, gr + G.wx + 2, gb + G.wy + 2]);
             }
+            }
             for (var sj = 0; sj < live.length; sj++) {
                 var C2 = cols[live[sj]._sfKey];
                 live[sj]._sfDy = C2 ? C2.dy + C2.wy : 0;
+                if (C2 && C2.bx != null) live[sj]._sfDx = C2.bx;   // EACH UNIT ITS OWN STACK: the block moves whole
                 live[sj]._sfDx += C2 ? C2.wx : 0;
                 live[sj]._sfWx = C2 ? C2.wx : 0;
                 live[sj]._sfWy = C2 ? C2.wy : 0;
@@ -134280,6 +134546,8 @@ const ThreeRenderer = (function () {
         drawArrow3D, drawPathArrow3D, clearArrows3D, lookPreview, floatPreview,
         tileSwatch,   // THE TILE SWATCH (the tile info panel)
         floatShows: function (text, kind) { return _floatShows(text, kind); },
+        /* the Nexus counters on screen (playtest_numbers.js): their boxes, how far each stepped up, how faded */
+        nexusPlates: function () { var o = []; for (var e of _nexusBarObjs) { var W = e[1].world; if (W) o.push({ key: e[0], up: Math.round(W.up || 0), op: +(W.mf == null ? 1 : W.mf).toFixed(2), shown: W.g.visible }); } return { plates: o, boxes: _nxBoxes.map(function (b) { return [b.l, b.t, b.r, b.b].map(Math.round); }), bodies: _nxLiftBodies.map(function (b) { return { id: b.uid, box: b.box.map(Math.round) }; }) }; },
 
         showGhostUnit, clearGhostUnit,
 

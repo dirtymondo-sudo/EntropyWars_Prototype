@@ -65,6 +65,20 @@ function patchPage(page) {
   };
   return page;
 }
+const _npmDirs = {};
+function npmPackage(name, ver) {   // the unpacked package's folder (kept in node_modules/.ew-cdn), or null when npm has no answer
+  const id = name + '@' + ver; if (id in _npmDirs) return _npmDirs[id];
+  const dir = path.join(__dirname, 'node_modules', '.ew-cdn', id.replace(/[\/]/g, '+')), root = path.join(dir, 'package');
+  try {
+    if (!fs.existsSync(path.join(root, 'package.json'))) {
+      fs.mkdirSync(dir, { recursive: true });
+      const cp = require('child_process');
+      const tgz = cp.execFileSync('npm', ['pack', id, '--silent', '--ignore-scripts', '--pack-destination', dir], { encoding: 'utf8', timeout: 90000 }).trim().split('\n').pop();
+      cp.execFileSync('tar', ['-xzf', path.join(dir, tgz), '-C', dir]);
+    }
+    return (_npmDirs[id] = root);
+  } catch (e) { return (_npmDirs[id] = null); }
+}
 function patchContext(context) {
   if (!context || context.__ewFast) return context; context.__ewFast = true;
   context.on('page', patchPage);
@@ -75,6 +89,16 @@ function patchContext(context) {
     try {
       const base = decodeURIComponent(new URL(route.request().url()).pathname.slice(1)), abs = path.join(__dirname, base);
       if (fs.existsSync(abs)) return route.fulfill({ status: 200, contentType: /\.css$/.test(base) ? 'text/css' : 'application/javascript', headers: { 'access-control-allow-origin': '*' }, body: fs.readFileSync(abs) });
+    } catch (e) {}
+    return route.fallback();
+  }).catch(() => {});
+  /* THE LIBRARIES FROM NPM (2026-12-27): cdn.jsdelivr.net answers a headless browser with a bot challenge (403) now and
+     then, and the game stands without three.js. The same published packages come from the npm registry instead, once. */
+  context.route(/^https:\/\/cdn\.jsdelivr\.net\/npm\//, (route) => {
+    try {
+      const m = decodeURIComponent(new URL(route.request().url()).pathname).match(/^\/npm\/((?:@[\w.-]+\/)?[\w.-]+)@(\d[\w.-]*)\/(.+)$/);
+      const root = m && npmPackage(m[1], m[2]), abs = root && path.join(root, m[3]);
+      if (abs && abs.startsWith(root + path.sep) && fs.existsSync(abs)) return route.fulfill({ status: 200, contentType: /\.m?js$/.test(abs) ? 'application/javascript' : 'font/woff', headers: { 'access-control-allow-origin': '*' }, body: fs.readFileSync(abs) });
     } catch (e) {}
     return route.fallback();
   }).catch(() => {});
