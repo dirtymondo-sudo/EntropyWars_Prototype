@@ -4894,7 +4894,8 @@ ease-in-out and began only after the banner's delay; a CPU unit could act first.
 short glide that starts fast (`TURN_LEAD_MS` 460, ease-out); a unit already in view keeps the soft one. Your own unit's glide
 starts WITH its banner (`_turnStartCamera` then sees it is already on the way and does not start a second one), and an off-screen
 CPU unit waits for the lens (`glide + 140 ms`) before it acts. Still a glide, never a cut; his zoom is not touched; fog gates as before.
-Measured on Giza, 30 turns: started off screen 9 -> 3, median 396 -> 99 ms until seen, worst 759 -> 165 ms, none acted unseen.
+Measured on Giza, 30 turns: started off screen 9 -> 3, median 396 -> 99 ms until seen, worst 759 -> 165 ms, none acted unseen. Training
+Room, 19 turns: 7 off, worst 528 ms (The Hollow, up a level), none acted unseen.
 Probe: `TURNS=30 node playtest_shots.js` (PLAYTEST_NOTES.md "THE SHOT CHECK"). Kill switch `window.EW_NO_TURN_LEAD = true`.
 ## THE LAB AFTER THE STATUS + ELEMENT FIXES (2026-11-08, mondo: "After the status effect and element fixes you did, can you make sure the balance lab is still up to date and gives useful/relevant data")
 Audit: the lab plays the REAL engine (AI vs AI through doSpell / applyDamageToUnit / applyStatusPayload / the round-end
