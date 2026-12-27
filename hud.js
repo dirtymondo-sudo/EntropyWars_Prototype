@@ -3736,7 +3736,7 @@ function HorologeBlade({ b, idx, sel: atRow, step, active, muted, fireId, onFire
   if (endsTag && !b.subBelow) put('ends', endsTag);
   if (b.count) put('x1', h('span', { key: 'ct', className: 'hrlg-cfree' }, b.count));
   if (b.meta) put(b.meta.press ? 'press' : 'x1', h('span', { key: 'mt', className: 'hrlg-meta', title: b.meta.title || undefined, style: b.meta.color ? { color: b.meta.color } : undefined }, b.meta.text));
-  if (!dead && !b.sub && b.hint) put('x1', h('span', { key: 'hn', className: 'hrlg-cfree' }, b.hint));
+  if (!dead && !b.sub && b.hint) put('x1', h('span', { key: 'hn', className: 'hrlg-cfree' }, b.hintAct && window.EWInput && window.EWInput.device === 'pad' ? h(PadBtn, { action: b.hintAct }) : b.hint));
   if (!dead && b.note) put('note', h('span', { key: 'nt', className: 'hrlg-note', style: b.noteColor ? { color: b.noteColor } : undefined }, b.note));
   if (b.sub && !b.subBelow) put('reason', h('span', { key: 'sb', className: 'hrlg-tag' }, b.sub));
   // THE SHAPE TILES (2026-09-21): an AOE / cross / line spell shows its
@@ -6129,7 +6129,7 @@ function HorologeMenu({ view, panels, fc, roman, unitName, subLine, unitTypes, p
             h('span', { className: 'hrlg-backchip-arrow' }, '◀'),
             h('span', { className: 'hrlg-backchip-lbl' }, 'BACK'),
             inputDev === 'pad' && window.EWPad
-              ? h('span', { className: 'ew-padbtn ew-padbtn-face' }, _hintKey('cancel', ''))
+              ? h(PadBtn, { action: 'cancel' })
               : h(_HrlgRmbIcon),
           ),
           /* no mode line on a panel (mondo 2026-10-22: "Sprint - click a target" over the Sprint header was redundant — the
@@ -6186,7 +6186,7 @@ function HorologeMenu({ view, panels, fc, roman, unitName, subLine, unitTypes, p
           h('span', { className: 'hrlg-backchip-arrow' }, '◀'),
           h('span', { className: 'hrlg-backchip-lbl' }, 'BACK'),
           inputDev === 'pad' && window.EWPad
-            ? h('span', { className: 'ew-padbtn ew-padbtn-face' }, _hintKey('cancel', ''))
+            ? h(PadBtn, { action: 'cancel' })
             : h(_HrlgRmbIcon),
         ),
         h('div', { className: 'hrlg-mode lone' }, modeLabel),
@@ -8367,7 +8367,7 @@ function ActionMenu({ st, hidden }) {
   // third panel next to THAT — the spell list stays on screen while you
   // pick who to hit. Every list renders through the same HorologeBlade
   // rows: one instrument, one look, one interaction.
-  const cancelBlade = { id: 'cancel', label: 'CANCEL', icon: '‹', available: true, danger: true, hint: _hintKey('cancel', 'ESC') };
+  const cancelBlade = { id: 'cancel', label: 'CANCEL', icon: '‹', available: true, danger: true, hint: _hintKey('cancel', 'ESC'), hintAct: 'cancel' };
   // root verbs are short words → the root panel is narrow; the grey-out
   // reason renders UNDER the name (subBelow) instead of as a right-side tag
   let rootBlades = actions.map(a => ({ ...a, subBelow: true }));   // declared order IS the menu order
@@ -8384,7 +8384,7 @@ function ActionMenu({ st, hidden }) {
   const _tutOn = typeof window !== 'undefined' && window._tutActive && typeof window._tutVerbOk === 'function';
   const _tutEndOk = !_tutOn || window._tutVerbOk('end');
   rootBlades.push(_tutEndOk
-    ? { id: 'end', label: _endLabel, icon: '■', available: true, danger: true, hint: _hintKey('endTurn', 'SPACE') }
+    ? { id: 'end', label: _endLabel, icon: '■', available: true, danger: true, hint: _hintKey('endTurn', 'SPACE'), hintAct: 'endTurn' }
     : { id: 'end', label: _endLabel, icon: '■', available: false, sub: 'LATER', subBelow: true, tutOff: true });
   if (_tutOn && typeof window._tutToolOk === 'function') {
     if (!window._tutToolOk('build')) { buildBtn.available = false; buildBtn.active = false; buildBtn.sub = 'LATER'; }
@@ -8598,7 +8598,7 @@ function ActionMenu({ st, hidden }) {
     view = 'root';
     if (am) modeLabel = modeLabels[am] || null;
   }
-  if (modeLabel && window.EWPad && EWPad.words) modeLabel = EWPad.words(modeLabel);
+  if (modeLabel && window.EWPad && EWPad.words) modeLabel = EWPad.words(modeLabel, true);
 
   // ── the big green CONFIRM: armed whenever a target pick (✓) is pending in
   // any targeting view — sealing it is one unmissable click instead of
@@ -12951,9 +12951,7 @@ function _hintKey(action, kbLabel) {
 
 // One controller-button chip (glyph follows the live binding + pad vendor).
 function PadBtn({ action, text, kind }) {
-  const g = text ? { text, kind: kind || 'stick' }
-    : (window.EWPad ? window.EWPad.glyphForAction(action) : { text: '?', kind: 'face' });
-  return h('span', { className: 'ew-padbtn ew-padbtn-' + (g.kind || 'face') }, g.text);
+  return h('span', { className: 'ew-padico', dangerouslySetInnerHTML: { __html: window.EWPad ? window.EWPad.icon(text || action) : '' } });
 }
 function KeyCap({ k }) { return h('span', { className: 'ew-keycap' }, k); }
 
@@ -13417,7 +13415,7 @@ function _ewdCss() {
       color: #0b0b10; background: #d8d4c8; border-radius: 2px; padding: 3px 4px 2px; box-shadow: 0 2px 0 #6b6878; white-space: nowrap;
     }
     ${D} .ewd-kbd.dark { background: #2a2a38; color: #e8e4d8; box-shadow: 0 2px 0 #000; }
-    ${D} .ew-padbtn { flex: none; }
+    ${D} .ew-padico { flex: none; }
 
     /* ── 1 WHO ── */
     ${D} .ewd-actor { width: 336px; padding: 16px 12px 10px; display: flex; flex-direction: column; }
@@ -13870,18 +13868,6 @@ function _hudHideCss() {
     .float-action-menu { display: none !important; }
 
     /* ── Gamepad glyphs + input hints (device-aware controls) ── */
-    .ew-padbtn {
-      display: inline-flex; align-items: center; justify-content: center;
-      min-width: 16px; height: 16px; padding: 0 3px; border-radius: 50%;
-      font-family: Inter, system-ui, sans-serif; font-size: 10px; font-weight: 800;
-      color: #0b0d14; background: linear-gradient(180deg, #eef2fc, #b8c2dc);
-      border: 1px solid rgba(16, 20, 34, 0.9); line-height: 1;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.65), inset 0 -1px 0 rgba(0,0,0,0.28);
-    }
-    .ew-padbtn-shoulder, .ew-padbtn-stick { border-radius: 5px; padding: 0 5px; }
-    .ew-padbtn-sys  { border-radius: 4px; padding: 0 5px; }
-    .ew-padbtn-dpad { border-radius: 4px; }
-    .ew-padbtn-inline { margin-left: 7px; transform: scale(0.92); vertical-align: middle; }
     .ew-keycap {
       display: inline-flex; align-items: center; justify-content: center;
       min-width: 16px; height: 16px; padding: 0 5px; border-radius: 2px;
@@ -15296,7 +15282,7 @@ function _hudHideCss() {
     }
     .hrlg-backchip-lbl { line-height: 1; padding-top: 1px; }
     .hrlg-backchip svg { color: #ffb3a8; }
-    .hrlg-backchip .ew-padbtn { transform: scale(0.85); }
+    .hrlg-backchip .ew-padico { font-size: 13px; }
     .hrlg-backchip.lone { align-self: flex-start; margin: 0 0 4px 0; }
     /* panel-less aim states (move/jump): mode label + back chip column */
     .hrlg-lone { display: flex; flex-direction: column; align-items: stretch; pointer-events: auto; }
@@ -15469,7 +15455,6 @@ function _hudHideCss() {
     }
     .ew-hints-bar { border-radius: 999px; padding: 4px 16px; }
     .ew-keycap { border-radius: 5px; }
-    .ew-padbtn-shoulder, .ew-padbtn-stick, .ew-padbtn-sys, .ew-padbtn-dpad { border-radius: 7px; }
     .ew-weather-tip { border-radius: 12px; padding: 9px 12px; }
     .rhud-row, .rhud-back, .rhud-target { border-radius: 8px; }
     .md-tactic-chip, .md-descend-btn { border-radius: 999px; }

@@ -4745,9 +4745,8 @@
         }
         /* A CONTROLLER (2026-12-27): the walk's boxes name the pad's buttons while a pad is the last thing touched (state.js EWInput) */
         function _hqPadOn() { return !!(window.EWInput && window.EWInput.device === 'pad' && window.EWPad); }
-        function _hqPadChip(g) { return `<u class="ew-pad-chip k-${g.kind}">${_hqEsc(g.text)}</u>`; }
         function _hqPadLine(t) { return window.EWPad && EWPad.words ? EWPad.words(t) : t; }
-        function _hqUseTag() { return _hqPadOn() ? _hqPadChip(window.EWPad.useGlyph()) : '[E]'; }
+        function _hqUseTag() { return _hqPadOn() ? window.EWPad.useIcon() : '[E]'; }
         window.addEventListener('ew-input-device', () => { try { if (ThreeRenderer.hq.active() && !_hqSuspended && !_hqPanelTarget && !_hqPause && !_hqTerm) _hqSetPrompt(ThreeRenderer.hq.target()); } catch (e) {} });
         /* the walk is the player's this frame: the renderer's status (touch.status), else null (a panel, the pause, a load, a fight, an editor) */
         window._ewPadWalk = function () {
@@ -4773,7 +4772,7 @@
                        mouse click button like how the back button in the combat menu has a right mouse click icon"): the name, the level it
                        fights at, the actions with their inputs. No "A NATIVE", no board copy, no sub line. A phone names its own buttons. */
                     const lv = _hqAimLevel(aim), touch = document.documentElement.classList.contains('ew-hq-touch');
-                    el.innerHTML = `<b>▸ ${_hqEsc(aim.label || aim.race || 'THE NATIVE')}</b>${lv ? `<em>LV ${lv}</em>` : ''}<i>${touch ? '[ATTACK]' : (_hqPadOn() ? _hqPadChip(window.EWPad.glyphForAction('walkAttack')) : _hqLmbIcon()) + ' ATTACK'}</i>${t ? `<i>${touch ? '[USE]' : _hqUseTag()} TALK</i>` : ''}`;
+                    el.innerHTML = `<b>▸ ${_hqEsc(aim.label || aim.race || 'THE NATIVE')}</b>${lv ? `<em>LV ${lv}</em>` : ''}<i>${touch ? '[ATTACK]' : (_hqPadOn() ? window.EWPad.icon('walkAttack') : _hqLmbIcon()) + ' ATTACK'}</i>${t ? `<i>${touch ? '[USE]' : _hqUseTag()} TALK</i>` : ''}`;
                     el.style.display = '';
                     return;
                 }
@@ -5341,7 +5340,7 @@
         /* the keys a toast or a foot line names, said as the pad's buttons while a pad is in use */
         function _hqPadWords(s) {
             if (!_hqPadOn()) return s;
-            const g = id => window.EWPad.glyphForAction(id).text;
+            const g = id => window.EWPad.icon(id);
             return String(s).replace('HOLD A MOUSE BUTTON + FLICK = TRICKS', 'RIGHT STICK IN THE AIR = TRICKS')
                 .replace(/\bSPACE (?=UP\b)/g, g('walkJump') + ' ').replace(/\bC (?=DOWN\b|DIVES\b)/g, g('walkDash') + ' ')
                 .replace(/\bC OR W TWICE(?= = )/g, g('walkDash')).replace(/\bHOLD F\b/g, 'HOLD ' + g('walkGun')).replace(/\bF (?=DRAWS\b|HOLSTERS\b)/g, g('walkGun') + ' ')
@@ -10526,7 +10525,7 @@
             panel.classList.toggle('hq-panel-shop', _shop);
             body.innerHTML = (say || _shop) ? html : html + `<p class="hq-panel-foot">${_hqCloseWords(false)}</p>`;
             _hqPanelAt = performance.now();
-            if (!say && _hqPanelPlain()) { const ft = body.querySelector('.hq-panel-foot'); if (ft) ft.textContent = _hqCloseWords(true); }
+            if (!say && _hqPanelPlain()) { const ft = body.querySelector('.hq-panel-foot'); if (ft) ft.innerHTML = _hqCloseWords(true); }
             /* THE MAP is a FULL-SCREEN sheet (the user's rule, 2026-09-16): the
                stage fills the screen, the card + the register ride a side column
                (styles-base.css .hq-panel-map); every other target keeps the card */
@@ -10545,7 +10544,7 @@
         /* o.keepPaused (2026-09-08): close on the way to a screen / a launch
            without the unpause — unpausing re-grabs the pointer, and that grab
            landed on the next screen (the dead cursor on match-select) */
-        function _hqCloseWords(e) { return _hqPadOn() ? window.EWPad.glyphForAction('cancel').text + ' · CLOSE' : (e ? 'E · ' : '') + 'ESC · RIGHT CLICK · CLOSE'; }
+        function _hqCloseWords(e) { return _hqPadOn() ? window.EWPad.icon('cancel') + ' CLOSE' : (e ? 'E · ' : '') + 'ESC · RIGHT CLICK · CLOSE'; }
         function _hqPanelIsMap(t) {
             const a = t && t.counter && t.counter.action;
             return !!(a && a.overlay === 'directory');

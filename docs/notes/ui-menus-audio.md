@@ -3542,5 +3542,9 @@ rebind, domnav (any menu), dialog, scene, cine, talk, walk, title, menu (the bat
   pointer (`#ewPadPtr`) for what the ring can't name (maps, sliders). A screen opens on `[data-pad-first]`, else its current command, else its picked row (`.sel`), never on its CONFIRM.
 - **Battle**: the command list takes one step a press (`_navDir`: 360 ms, then 105 ms); B at the bare list does nothing (it used to end the turn); Y twice ends it.
 - **Words**: `EWPad.words(text)` turns the battle prompt's, the mode line's and the pause footers' key names into the pad's own; `ew-input-device` redraws the walking prompt. New text naming a key goes through it.
+- **The button pictures** (12-27, mondo: "the original colors ... for a playstation controller, it has green triangle, blue x"): `EWPad.icon(action | button number | 'LS' 'RS' '✚' '◀▶')`
+  returns an inline `<svg class="ew-pi">`; every prompt uses it (React: `PadBtn`). Art = Kenney's Input Prompts (CC0, the copy on opengameart.org/content/input-prompts), in state.js
+  `PAD_ART`; that copy has no PlayStation, so its symbols and L1-R2 are ours (`PAD_PS`). The set follows the pad's maker (`_look()`); Settings > Controls "Button Icons" overrides it,
+  for a PlayStation pad that reaches the PC as an Xbox one. `words(t, true)` = plain letters for a line that is not HTML.
 - Not covered: typing (names, search boxes), the cinematic camera, the editor, the dev screens.
 - Probe: `node playtest_pad.js menu|walk|battle` (needs `npm start`; a simulated Xbox pad, pictures in `shots/pad/`).
