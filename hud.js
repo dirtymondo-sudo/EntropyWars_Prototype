@@ -5524,8 +5524,13 @@ function HorologeMenu({ view, panels, fc, roman, unitName, subLine, unitTypes, p
     cycle: (d) => cycleRef.current(d),
     fire: () => { if (fireSelRef.current) fireSelRef.current(); },
     crown: () => { if (crownRef.current) crownRef.current(); },
+    backable: backable,
     tabs: _tabView && _tabView.tabs ? _tabView.tabs.length : 0,
     tab: (d) => !!(tabStepRef.current && tabStepRef.current(d)),
+    /* THE FACE-OFF on a pad (2026-12-27): ↑ ↓ and ← → step the target, L / R the action, as the arrows and Q / E do */
+    step: (d) => { if (foSideRef.current && !/^(enemy|ally)\|/.test(viewKeyRef.current)) foSideRef.current(d); else cycleRef.current(d); },
+    side: (d) => { if (!foSideRef.current) return false; foSideRef.current(d); return true; },
+    act: (d) => { if (!foActRef.current) return false; foActRef.current(d); return true; },
   };
   useEffect(() => () => { window._hrlgPad = null; }, []);
   /* THE NAME FITS: the unit's name in the panel shrinks to fit, never an ellipsis */
@@ -8593,6 +8598,7 @@ function ActionMenu({ st, hidden }) {
     view = 'root';
     if (am) modeLabel = modeLabels[am] || null;
   }
+  if (modeLabel && window.EWPad && EWPad.words) modeLabel = EWPad.words(modeLabel);
 
   // ── the big green CONFIRM: armed whenever a target pick (✓) is pending in
   // any targeting view — sealing it is one unmissable click instead of

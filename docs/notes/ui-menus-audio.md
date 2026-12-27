@@ -3180,7 +3180,7 @@ markers too". His picks on the mock-up: "definitely bottom right, north always u
 - The level (`_hqAimLevel`) is the level the unit FIGHTS at: its own set level (`aim.lvl`), else the lead level of data.js
   `hqEncounterLaunch` (seeded by room + id, so the prompt and the fight agree). Kept per unit + party level, not recomputed each tick.
 - The left mouse icon (`_hqLmbIcon`) is the twin of hud.js `_HrlgRmbIcon` (the combat menu's BACK chip), the left button lit.
-- A phone (`html.ew-hq-touch`) names its own buttons: `[ATTACK]`, `[USE] TALK`. Exploration has no gamepad path, so no pad glyphs.
+- A phone (`html.ew-hq-touch`) names its own buttons: `[ATTACK]`, `[USE] TALK`. On a controller the prompt shows the pad's button (see THE CONTROLLER, 12-27).
 - The other prompts (doors, counters, seats, story characters who only talk) are unchanged.
 
 ### THE SHORT PROMPT, pass 2: BOATS + THE REST (2026-11-22, mondo: "what about boats? anything else left that has similar unnecessary overexplanation?")
@@ -3527,3 +3527,20 @@ slip bottom left. The MAIN MENU keeps its own look (his word). The character cre
 - THE PARTY CARDS (12-24, mondo: "i really dont like the swap and relieve button on every unit's card ... 'sheet' should be 'info'"): a card on the
   story pause menu's Party page (map.js `_hqPauseCardQuickHtml`) carries INFO only, plus a heal spell / potion while it can be used right now. SWAP = drag
   a card onto another (an open slot = last in the order; `_hqPpDrag`, it runs the same `swapto`). SWAP + RELIEVE buttons live on the member's own page.
+
+## THE CONTROLLER (2026-12-27, mondo: "can we add controller support, if its not already")
+Before: `EWPad` (state.js) knew battle + the battle pause menu only; exploring had no pad input at all and the menus were dead (`titleScreenVisible`
+stays true in the main menu and in the HQ; ask `state.gameState === GS.TITLE` instead). Now one router, `_context()`, picks the layer each frame:
+rebind, domnav (any menu), dialog, scene, cine, talk, walk, title, menu (the battle's command list), aim, free.
+- **Bindings**: `PAD_ACTIONS` in two sets (`group: 'walk'` = exploring, the rest = battle and menus); a button swaps only inside its own set. Settings > CONTROLS
+  shows both lists. Positions, not letters: Nintendo pads swap A/B.
+- **Exploring** (`_walkFrame`): left stick walks, right stick looks, A = jump, or talk / use when something is in reach (`window._ewPadWalk`, map.js), Y use / get off, X attack, B dash,
+  RT attack / door gun A, LT door gun B, LB/RB = the party, D-pad up gun, down skateboard, left camera distance, right door wheel (hold), START pause, VIEW map, L3 run, R3 first
+  person. It goes through `ThreeRenderer.hq.touch` (the phone's own path) + the same
+  key presses the keyboard makes, so a new walking key needs a row here and nothing else.
+- **Menus** (THE MENUS ON A PAD): a ring (`#ewPadRing`) steps to the nearest visible button in the pressed direction; LB/RB = tabs, triggers scroll, B = back, right stick = a free
+  pointer (`#ewPadPtr`) for what the ring can't name (maps, sliders). A screen opens on `[data-pad-first]`, else its current command, else its picked row (`.sel`), never on its CONFIRM.
+- **Battle**: the command list takes one step a press (`_navDir`: 360 ms, then 105 ms); B at the bare list does nothing (it used to end the turn); Y twice ends it.
+- **Words**: `EWPad.words(text)` turns the battle prompt's, the mode line's and the pause footers' key names into the pad's own; `ew-input-device` redraws the walking prompt. New text naming a key goes through it.
+- Not covered: typing (names, search boxes), the cinematic camera, the editor, the dev screens.
+- Probe: `node playtest_pad.js menu|walk|battle` (needs `npm start`; a simulated Xbox pad, pictures in `shots/pad/`).

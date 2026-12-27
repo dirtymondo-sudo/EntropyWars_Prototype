@@ -51083,6 +51083,7 @@
         // picks, combo partner→target, confirm clicks…), else null so the bar
         // falls back to mirroring the combat log like before.
         function _promptBarHtml(text, hint) {
+            if (window.EWPad && EWPad.words) { text = EWPad.words(text); hint = EWPad.words(hint); }
             return '<span class="dlg-prompt-cursor">▶</span> <span class="dlg-prompt">' + text + '</span>'
                 + (hint ? ' <span class="dlg-prompt-hint">' + hint + '</span>' : '');
         }

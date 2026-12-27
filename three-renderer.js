@@ -132039,7 +132039,17 @@ const ThreeRenderer = (function () {
                 var H = _hq, pl = H && H.player; if (!H) return null;
                 return { paused: !!H.paused, edit: _hqEditing(H), drawn: !!(H.portal && H.portal.drawn), door: H.gun ? (H.gun.door || null) : null,
                          ride: !!(H.ride && H.ride.on), fp: !!H.fp, swim: !!(pl && pl.swim), helm: !!(H.vehicle && H.vehicle.on), climb: !!(pl && pl.climb),
-                         wheel: !!(H.gun && H.gun.wheel) };
+                         wheel: !!(H.gun && H.gun.wheel), air: !!(pl && pl.air) };
+            },
+            /* A CONTROLLER (state.js EWPad): the party cycle on its own button (E also talks), and the boom's three lengths in turn */
+            cycle: function (dir) {
+                var H = _hq; if (!H || H.paused || _hqEditing(H) || !H.opts.onHotkey) return false;
+                if (_hqCycleBusy(H)) return false;
+                H.opts.onHotkey(dir < 0 ? 'prev' : 'next'); return true;
+            },
+            zoomStep: function () {
+                var H = _hq; if (!H || H.paused || H.fp || _hqEditing(H)) return false;
+                var d = H.cam.dist; H.cam.dist = d < 2.9 ? 4.2 : d < 5 ? 6.5 : 2.4; return true;
             }
         },
         encounterAim: function () { return _hq ? _hqEncounterAim() : null; },
