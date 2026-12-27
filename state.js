@@ -7277,6 +7277,7 @@
                   sees: on the screen and on TOP (elementFromPoint), so a dialog over a page owns the ring by itself.
                2. THE POINTER: the right stick moves a cursor; A clicks, A held drags. For maps, sliders and anything with no rows.
                L / R step the page's tabs, the triggers scroll, B is ESC (map.js THE BACK). Nothing runs unless a pad is in use. */
+            let navMoved = false, navT0 = 0, navLooks = 0;   // the player has stepped the ring since this menu opened + when it opened
             let navEl = null, navAt = null;   // the thing under the ring + where it last stood (a redraw replaces the element)
             let ringEl = null, ptrEl = null, ptrOn = false, ptrX = 0, ptrY = 0, ptrOver = null, ptrDown = null, navScanT = 0, navTopT = 0;
             const NAV_NATIVE = 'button, select, input, textarea, a[href], summary, [role="button"], [role="tab"], [role="option"], [onclick], [tabindex]:not([tabindex="-1"])';
@@ -7378,10 +7379,12 @@
             /* where the ring starts on a fresh page: what the page itself focused, its main button, else the first thing on it */
             function _navFirst(list) {
                 if (!list.length) return null;
+                const all = list;
+                list = list.filter(c => !/^(INPUT|TEXTAREA)$/.test(c.el.tagName) || /^(range|checkbox|radio)$/.test(c.el.type));   // a search box is no place to start
+                if (!list.length) return all[0];
+                for (const q of ['[data-pad-first]', '.hq-pause-cmd.cur', '.hq-pause-cmd.sel', '.hq-btn-primary, [autofocus]']) { const c = list.find(c => c.el.matches(q)); if (c) return c; }
                 const a = list.find(c => c.el === document.activeElement);
                 if (a) return a;
-                const main = list.find(c => c.el.matches('[data-pad-first], .hq-pause-cmd.cur, .hq-pause-cmd.on, .hq-btn-primary, [autofocus]'));
-                if (main) return main;
                 const picked = list.find(c => c.el.matches('.sel, .selected, [aria-selected="true"]:not([role="tab"])'));   // a list opens on its own pick
                 if (picked) return picked;
                 const rows = list.filter(c => !c.el.hasAttribute('data-close') && !/^\s*(✕|×|[←‹◂◀<]?\s*back)\s*$/i.test(c.el.textContent || ''));   // never on the way out
@@ -7389,6 +7392,15 @@
             }
             /* the ring's element still stands and is still on top; a redrawn page gives it the element now in its place */
             function _navKeep(now) {
+                if (!navT0) navT0 = now;
+                /* a menu that is still fading in answers with what lies behind it: until the player steps, the start is picked again */
+                if (!navMoved && (now - navT0 < 900 || navLooks < 4)) {
+                    if (now - navScanT < 220) return !!navEl;
+                    navScanT = now; navLooks++;
+                    const f = _navFirst(_navList());
+                    if (f && f.el !== navEl) _navSet(f, true);
+                    return !!f;
+                }
                 if (navEl && navEl.isConnected && !navEl.disabled) {
                     const r = navEl.getBoundingClientRect();
                     if (r.width > 2 && r.height > 2) {
@@ -7400,7 +7412,7 @@
                 }
                 if (now - navScanT < 220) return false;
                 navScanT = now;
-                const list = _navList(), was = navAt;
+                const list = _navList(), was = navMoved ? navAt : null;
                 navEl = null;
                 if (!list.length) return false;
                 let c = null;
@@ -7412,6 +7424,7 @@
                 return true;
             }
             function _navStep(dx, dy) {
+                navMoved = true;
                 if (ptrOn) {   // back from the pointer: the ring takes up where the pointer stands
                     navAt = { left: ptrX - 1, right: ptrX + 1, top: ptrY - 1, bottom: ptrY + 1, width: 2, height: 2 }; navEl = null; _ptrHide();
                 }
@@ -7441,6 +7454,7 @@
                 if (typeof t.click === 'function' && t.closest('button, a, label, input, summary')) t.click(); else _mouse(t, 'click', x, y);
             }
             function _navFire() {
+                navMoved = true;
                 if (!navEl || !navEl.isConnected) return;
                 if (navEl.tagName === 'SELECT') { _navAdjust(1, true); return; }
                 if (navEl.tagName === 'INPUT' && navEl.type === 'range') return;
@@ -7482,7 +7496,7 @@
                 const row = tabs.filter(c => host(c) === h0);
                 let i = row.findIndex(c => c.el.getAttribute('aria-selected') === 'true' || c.el.classList.contains('on') || c.el.classList.contains('active'));
                 const c = row[((i < 0 ? 0 : i + dir) + row.length) % row.length];
-                _navSet(c, true); _navFire();
+                navMoved = true; _navSet(c, true); _navFire();
             }
             let wheelT = 0;
             function _navScroll(v, dt) {
@@ -7540,7 +7554,7 @@
             }
             function _ptrHide() { ptrOn = false; if (ptrDown) { const d = ptrDown; ptrDown = null; _mouse(d, 'mouseup', ptrX, ptrY); } if (ptrEl) ptrEl.style.display = 'none'; }
             function _navOff() {
-                navEl = null; navAt = null; _ptrHide();
+                navEl = null; navAt = null; navMoved = false; navT0 = 0; navLooks = 0; _ptrHide();
                 if (ptrOver) _hoverTo(null, 0, 0);
                 if (ringEl) ringEl.style.display = 'none';
             }
@@ -7765,12 +7779,13 @@
             }
 
             /* a direction from the D-pad / left stick with a key's repeat: the step at once, then again while held */
-            let navHeld = '', navNext = 0;
+            let navHeld = '', navNext = 0, navSeen = 0;
             function _navDir(gp, now) {
                 let d = _dirFromStick(gp.axes[0] ?? 0, gp.axes[1] ?? 0);
                 if (_action(gp, 'menuUp')) d = 'up'; else if (_action(gp, 'menuDown')) d = 'down'; else if (_action(gp, 'menuLeft')) d = 'left'; else if (_action(gp, 'menuRight')) d = 'right';
                 if (!d) { navHeld = ''; return null; }
-                if (d !== navHeld) { navHeld = d; navNext = now + 360; } else { if (now < navNext) return null; navNext = now + 105; }
+                if (d !== navHeld) { navHeld = d; navNext = now + 360; navSeen = 0; }
+                else { if (++navSeen < 5 || now < navNext) return null; navNext = now + 105; }   // five frames held as well: a slow frame must not turn one press into two steps
                 return { x: d === 'left' ? -1 : d === 'right' ? 1 : 0, y: d === 'up' ? -1 : d === 'down' ? 1 : 0 };
             }
             /* B: whatever ESC closes. `start` = the START button, which closes a pause menu whole */

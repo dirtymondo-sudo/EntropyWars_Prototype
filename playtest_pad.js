@@ -1,5 +1,5 @@
 // playtest_pad.js — A CONTROLLER, SIMULATED (2026-12-27). Repo-only dev tooling: a fake Gamepad-API pad drives the real page (state.js EWPad).
-//   node playtest_pad.js [menu,walk,battle]     ROOM=<hq room> · MAP=<pvp map> · PADID="Xbox ..." ; needs npm start. Pictures: shots/pad/.
+//   node playtest_pad.js [menu,walk,panels,battle]     ROOM=<hq room> · MAP=<pvp map> · PADID="Xbox ..." ; needs npm start. Pictures: shots/pad/.
 const REPO = __dirname, pw = require(REPO + '/node_modules/playwright'), fs = require('fs');
 const PARTS = (process.argv[2] || 'menu,walk,battle').split(','), OUT = REPO + '/shots/pad'; fs.mkdirSync(OUT, { recursive: true });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -25,7 +25,7 @@ const INIT = (id) => {
   for (let i = 0; i < 180; i++) { if (await page.evaluate(() => typeof window._goToVsCpu === 'function' && !!window.GAME && !!window.EWPad && (!window._titleReady || window._titleReady())).catch(() => false)) break; await sleep(1000); }
   await page.evaluate(() => { try { window.doorIdentSkip(); } catch (e) {} }); await sleep(2500);
   const H = { page, press, stick, st, shot, sleep, frames };
-  for (const p of PARTS) { console.log('=== ' + p); await require(REPO + '/playtest_pad.js').PART[p](H); }
+  for (const p of PARTS) { console.log('=== ' + p); await module.exports.PART[p](H); }
   await browser.close(); process.exit(0);
 })().catch(e => { console.error('PROBE FAIL', e); process.exit(1); });
 const A = 0, B = 1, X = 2, Y = 3, LB = 4, RB = 5, MAPB = 8, START = 9, UP = 12, DOWN = 13, LEFT = 14, RIGHT = 15;
@@ -56,6 +56,13 @@ exports.PART = {
     await press(MAPB); await sleep(1500); await st('MAP'); await shot('map'); await press(B); await sleep(600); await st('B'); await w('end');
     await press(RB); await sleep(1000); await w('RB'); await press(DOWN); await sleep(800); await w('board'); await shot('board');
     console.log('  ride', JSON.stringify(await page.evaluate(() => ThreeRenderer.hq.touch.status())));
+  },
+  async panels({ page, press, st, shot, sleep }) {   // the pause menu + the map only: where the ring starts, and that it moves
+    await page.evaluate(() => { window.EW_HQ_NO_SURVEY = true; try { if (GAME.state.gameState === GS.TITLE) window.enterGameFromTitle(); } catch (e) {} window._hqEnter({ from: 'play', room: 'central_egress' }); });
+    await require('./probe-fast.js').roomReady(page, { timeout: 240000 }); await sleep(2500);
+    await press(START); await sleep(3500); await st('START'); await shot('pause'); await press(DOWN); await st('down'); await press(A); await sleep(600); await st('A'); await shot('pause_page'); await press(B); await sleep(500); await st('B');
+    for (let i = 0; i < 3 && (await st('?')).ctx !== 'walk'; i++) { await press(B); await sleep(500); }
+    await press(MAPB); await sleep(3500); await st('MAP'); await shot('map_open'); await press(DOWN); await st('down'); await press(DOWN); await st('down'); await shot('map'); await press(B); await sleep(600); await st('B');
   },
   async battle({ page, press, stick, st, shot, sleep }) {
     await page.evaluate(() => { try { if (GAME.state.gameState === GS.TITLE) window.enterGameFromTitle(); } catch (e) {} window.EW_DISABLE_INTRO_CINE = true; window._goToVsCpu(); }); await sleep(2500);
