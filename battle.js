@@ -21333,6 +21333,7 @@
                 if (E && E.band) ctx.drawImage(E.band, padX, padY);
                 if (hr.glyph) _hitReadGlyph(ctx, hr, padX * 0.55, padY + h / 2, gs);
                 if (G) _hitReadStamp(ctx, padX + sCx, padY + sCy, sFs, S, G);
+                c._ewSwell = hr.scale;   // THE SMALLER NUMBERS: the swell stops at the look's Biggest number (three-renderer.js _floatStep)
                 c.style.width = Math.round(W * hr.scale) + 'px';
                 c.style.height = Math.round(H * hr.scale) + 'px';
                 c._ewMarginX = (gs || G ? 0 : mX) * hr.scale;   // glyph / stamp are ink at the edges

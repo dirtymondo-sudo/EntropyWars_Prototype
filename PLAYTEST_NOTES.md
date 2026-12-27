@@ -11278,3 +11278,11 @@ The cloud draws 4-5 pictures a second (llvmpipe), so the cap skips little there:
   covers itself with CODE MISMATCH (the numbers stay true, the pictures are lost).
 - A DOOR HQ -> city session (`playtest_perf.js central_egress --nodraw --eval="window._hqEnter({from:'walk',room:'site_prebuilt_downtown_streets'})" --settle=420000`,
   `EW_LIVE_LOG=1` for a timeline printed by a `setInterval` in the eval) dies about 300 s in: the page's own JS heap passes 5 GB.
+
+## THE NUMBERS PROBE (2026-12-27) — playtest_numbers.js
+`TAG=x SCENES=old:hybrid,hybrid,roots,file node playtest_numbers.js`: the floating numbers' worst cases in a real fight, photographed at their thickest and measured
+(sizes, overlaps, how much of a body is covered). `SCENES=nexus SWEEP=1` = the Nexus counter over the acting unit from the lenses that covered it, old and new
+(about 4 minutes); `CAMS='[{"zoom":1,"tilt":62,"yaw":225}]'` = your own lenses. Wait on drawn frames, not on time: with fixed naps the page had not drawn and the readings were stale.
+THE LIBRARIES FROM NPM (probe-fast.js, every probe): cdn.jsdelivr.net now and then answers a headless browser with a bot challenge (403, shown as a CORS error;
+then "MeshLine requires three.js" / "Cannot access 'ThreeRenderer' before initialization"). The launcher serves the same packages from the npm registry
+(kept in `node_modules/.ew-cdn/`).

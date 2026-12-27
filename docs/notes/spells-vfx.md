@@ -6769,3 +6769,20 @@ and lower jaw/teeth we can use". Never draw a mouth or a row of teeth on a flat 
   the nine squares. Gnaw: five small quick bites (its extra big jaws of THE SIGNATURES KEPT left). Plague Bite: its one `_sigJawsBite3D`.
 - `_BU_FANG_FAMS`: a race with a bite family streams the model first; while it streams no mouth is drawn.
 - Still drawn on purpose: puncture marks, ant mandibles, the lips of a kiss, the Spring Snare trap, the skull of Death Rattle, the raptor heads.
+
+## EACH UNIT ITS OWN STACK (2026-12-27)
+mondo (a playtest list): Hybrid Assault's five numbers lay all over Bigfoot, Entangling Roots' four targets could not be told apart, "Will probably
+need to make the default floating numbers size smaller", and the central Nexus counter lay on the active character.
+Causes: every pop on screen shared ONE pile; the pops of one unit were moved clear of the bodies one by one (their own jittered spots), so five hits
+spread over a third of the screen; a hit's swell came after the Biggest number limit.
+- THE SMALLER NUMBERS (three-renderer.js `FLOAT_NUM_K` .65, `FLOAT_WORD_K` .75, floors `FLOAT_READ_NUM` 3.4 % / `FLOAT_READ_WORD` 2 % of the screen height).
+  They multiply his UI Maker sizes, whose sliders still work. The swell (battle.js `_ewSwell`) now counts under Biggest number.
+- `_layoutOwnStacks`: one stack a unit: the newest number full size at the bottom, its earlier hits small (`FLOAT_PAST_K` .6), two a row, above it; words over
+  them, the same word once. `_floatPlaceBlocks` moves the stack WHOLE, nearest its own unit, clear of the bodies, plates, other stacks and the HUD.
+- Only the 'stack' layout; `side` / `scatter` are as before. Viewer-local, each player lays out his own screen; only units this viewer can see count.
+- THE COUNTER CLEARS THE BODIES (`_nexusLift`): the Nexus counter goes up, or down when there is no room above, off the acting unit, a spell's two and
+  whoever stands in the zone, and their plates. A free place under the HUD's box is the second choice (it fades there, as before).
+- Kill switches: `EW_OLD_NUMBERS`, `EW_NEXUS_LOW`. Probe: `playtest_numbers.js`. Read-out: `ThreeRenderer.nexusPlates()`.
+- Measured at 1280x720, WebGL: Hybrid Assault's numbers 9 % of the screen height each -> newest 5.8 %, earlier 3.4 %; four foes in a file 7 overlaps -> 0;
+  the counter on a unit just behind the zone covered 74 % of the body -> 0. NOT checked: WebGPU, an online guest, the UI Maker preview.
+  Left: with the lens very close on four in a file one overlap can remain.
