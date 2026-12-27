@@ -7409,7 +7409,8 @@
             const nav = cmds.map((c, i) => `<button class="hq-pause-cmd${_pauseTab === c.id ? ' sel' : ''}${i === _pauseCursor ? ' cur' : ''}${c.danger ? ' danger' : ''}" data-pause-cmd="${c.id}" role="menuitem"><b>${c.label}</b></button>`).join('');
             const headHtml = `<div class="hq-pause-title"><div><b>${_pauseOnline ? 'MENU' : 'PAUSED'}</b><span>${_inEditor ? 'THE MAP EDITOR' : _pauseOnline ? _pauseEsc(modeLabel) + ' · ONLINE · THE MATCH KEEPS GOING' : _pauseEsc(modeLabel)}</span></div></div>
                     ${vitals}`;
-            const footHtml = `<span>↑ ↓ COMMAND</span><span>ENTER SELECT</span>${_pauseTab === 'settings' ? '<span>← → PAGE</span>' : ''}<span>ESC / P RESUME</span>`;
+            const footLine = `<span>↑ ↓ COMMAND</span><span>ENTER SELECT</span>${_pauseTab === 'settings' ? '<span>← → PAGE</span>' : ''}<span>ESC / P RESUME</span>`;
+            const footHtml = window.EWPad && EWPad.words ? EWPad.words(footLine) : footLine;
 
             /* THE FRAME STAYS UP (mondo 11-05: "when i change a setting it will close and reopen the menu"): every setting
                re-renders the menu, and rebuilding the whole window replayed the UI Maker's window-open motion (hud.js: the
@@ -8591,13 +8592,14 @@
             const padOn = !!(pad && pad.isConnected());
             const padId = padOn ? _escCtl(pad.getPadId()).slice(0, 52) : '';
             const padMapping = padOn ? pad.getMapping() : '';
-            let bindRows = '';
+            let bindRows = '', walkRows = '';
             if (pad) {
                 for (const a of pad.ACTIONS) {
                     const g = pad.glyphForAction(a.id);
-                    bindRows += `<div class="pm-keybind"><span class="pm-keybind-action">${_escCtl(a.label)}</span>`
+                    const row = `<div class="pm-keybind"><span class="pm-keybind-action">${_escCtl(a.label)}</span>`
                         + `<button class="pm-kbd pm-bind-btn" title="Click, then press the controller button to bind"`
                         + ` onclick="window._ewPadRebind('${a.id}')">${_escCtl(g.text)}</button></div>`;
+                    if (a.group === 'walk') walkRows += row; else bindRows += row;
                 }
             }
             const opts = pad ? pad.getOpts() : { invertY: false, sensitivity: 1, vibration: true };
@@ -8618,6 +8620,9 @@
                             ? '🎮 ' + padId + (padMapping !== 'standard' ? ' · <b>non-standard mapping</b> — rebind below if buttons feel wrong' : '')
                             : '🎮 No controller detected — plug one in and press any button on it. (Works with Switch Pro, Xbox and PS pads.)'}
                     </div>
+                    <div style="font-size:10px;color:var(--muted);margin:2px 0 6px;line-height:1.5"><b>Exploring</b>: left stick walks (push it all the way to run), right stick looks. On the skateboard, flick the right stick in the air for tricks.</div>
+                    <div class="pm-keybinds-grid">${walkRows}</div>
+                    <div style="font-size:10px;color:var(--muted);margin:12px 0 6px;line-height:1.5"><b>Battle and menus</b>: in a menu the right stick moves a pointer, the shoulder buttons change tabs and the triggers scroll. In battle the right stick turns the camera.</div>
                     <div class="pm-keybinds-grid">${bindRows}</div>
                     <div class="pm-set-row" style="margin-top:8px;gap:6px;flex-wrap:wrap">
                         <button class="pm-set-btn${opts.invertY ? ' active' : ''}" onclick="window.EWPad&&window.EWPad.setOpt('invertY',${opts.invertY ? 'false' : 'true'});window._ewControlsRerender();">Invert Camera Y: ${opts.invertY ? 'ON' : 'OFF'}</button>

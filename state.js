@@ -7014,16 +7014,38 @@
             { id: 'menuDown',   label: 'Menu / Cursor Down' },
             { id: 'menuLeft',   label: 'Menu / Cursor Left' },
             { id: 'menuRight',  label: 'Menu / Cursor Right' },
+            { id: 'spellExtra', label: 'Turn Spell / Next Floor / Unit Info' },
+            /* THE WALK (2026-12-27): the exploration's own buttons. Its own group: a walk button may be a battle button too */
+            { id: 'walkJump',   label: 'Use What Is In Front / Jump', group: 'walk' },
+            { id: 'walkUse',    label: 'Use / Talk / Get Off', group: 'walk' },
+            { id: 'walkAttack', label: 'Attack', group: 'walk' },
+            { id: 'walkDash',   label: 'Dash / Dive', group: 'walk' },
+            { id: 'walkFire',   label: 'Attack / Door Gun A', group: 'walk' },
+            { id: 'walkAlt',    label: 'Door Gun B / Spin Tricks', group: 'walk' },
+            { id: 'walkPrev',   label: 'Previous Party Member', group: 'walk' },
+            { id: 'walkNext',   label: 'Next Party Member', group: 'walk' },
+            { id: 'walkMap',    label: 'Map', group: 'walk' },
+            { id: 'walkPause',  label: 'Pause Menu', group: 'walk' },
+            { id: 'walkRun',    label: 'Run', group: 'walk' },
+            { id: 'walkView',   label: 'First / Third Person', group: 'walk' },
+            { id: 'walkGun',    label: 'Door Gun (hold: recall)', group: 'walk' },
+            { id: 'walkBoard',  label: 'Skateboard', group: 'walk' },
+            { id: 'walkZoom',   label: 'Camera Distance', group: 'walk' },
+            { id: 'walkDoors',  label: 'Door Wheel (hold)', group: 'walk' },
         ];
         const PAD_DEFAULTS_NINTENDO = {
             confirm: 1, cancel: 0, endTurn: 3, cameraMode: 2,
             targetPrev: 4, targetNext: 5, zoomOut: 6, zoomIn: 7,
             overview: 8, pause: 9, recenter: 11,
-            menuUp: 12, menuDown: 13, menuLeft: 14, menuRight: 15,
+            menuUp: 12, menuDown: 13, menuLeft: 14, menuRight: 15, spellExtra: 10,
+            walkJump: 1, walkDash: 0, walkAttack: 2, walkUse: 3,
+            walkPrev: 4, walkNext: 5, walkAlt: 6, walkFire: 7,
+            walkMap: 8, walkPause: 9, walkRun: 10, walkView: 11,
+            walkGun: 12, walkBoard: 13, walkZoom: 14, walkDoors: 15,
         };
         const PAD_DEFAULTS_GENERIC = {
             ...PAD_DEFAULTS_NINTENDO,
-            confirm: 0, cancel: 1,
+            confirm: 0, cancel: 1, walkJump: 0, walkDash: 1,
         };
 
         const EWPad = (function () {
@@ -7042,6 +7064,10 @@
             let heldDirSince = 0;
             let menuRepeatT = 0;
             let everConnected = false;
+            let lastCtx = '';                 // the context of the last frame (a change lets go of what the old one held)
+            let warned = false;               // one console line for a frame that threw
+            let walkSt = null;                // ThreeRenderer.hq.touch.status() of this frame, while the walk runs
+            let sceneSkip = false;            // B held over a cutscene = ESC held (the scene's own skip)
 
             function _detectVendor(id) {
                 const s = String(id || '').toLowerCase();
@@ -7140,8 +7166,9 @@
                 // swap with whichever action already owns that button, so a
                 // rebind can never silently leave two actions on one button
                 const oldIdx = bindings[actionId];
+                const grp = PAD_ACTIONS.find(a => a.id === actionId).group;   // the walk and the battle never meet: each keeps its own set
                 for (const a of PAD_ACTIONS) {
-                    if (a.id !== actionId && bindings[a.id] === btnIdx) bindings[a.id] = oldIdx;
+                    if (a.group === grp && a.id !== actionId && bindings[a.id] === btnIdx) bindings[a.id] = oldIdx;
                 }
                 bindings[actionId] = btnIdx;
                 _saveBindings();
@@ -7225,8 +7252,13 @@
                 if (rebind) return 'rebind';
                 if (_pauseOpen()) return 'domnav';
                 if (state.uiDialog) return 'dialog';
+                if (document.body.classList.contains('ew-scene')) return 'scene';
+                if (window.EWCine && window.EWCine.on) return 'cine';
+                if (_dlgRoot()) return 'talk';
+                if (typeof window._ewPadWalk === 'function' && (walkSt = window._ewPadWalk())) return 'walk';
                 if (_mmSettingsOpen()) return 'domnav';
-                if (state.titleScreenVisible) return 'title';
+                /* the splash only: the main menu and the walk keep titleScreenVisible up too, and are menus (2026-12-27) */
+                if (state.titleScreenVisible) return (typeof GS !== 'undefined' && state.gameState === GS.TITLE) ? 'title' : 'domnav';
                 if (state.phase === 'battle' && !state.winner) {
                     const hook = window._hrlgPad;
                     const wasd = typeof window._isWasdActive === 'function' && window._isWasdActive();
@@ -7238,69 +7270,308 @@
                 return 'domnav';                   // menus outside battle
             }
 
-            /* ── generic DOM focus navigation (pause menu, dialogs, menus) ── */
-            function _domNavRoot() {
-                const pause = document.getElementById('pauseOverlay');
-                if (pause && pause.classList.contains('active')) return pause;
-                const dlg = document.getElementById('uiDialogOverlay');
-                if (dlg && dlg.offsetParent !== null) return dlg;
-                // Back is a sibling of the settings body, inside the full page.
-                if (_mmSettingsOpen()) return document.getElementById('settingsPage');
-                return document.body;
+            /* ══ THE MENUS ON A PAD (2026-12-27, mondo: "can we add controller support") ══
+               Every menu page is a mouse page, so the pad gets the mouse's two ways in, on any screen, with nothing to declare:
+               1. THE RING: the D-pad / left stick step from one thing you can click to the next one in that DIRECTION (its place on the
+                  screen, not its place in the page), and a list scrolls when the next row is out of view. What counts is what the eye
+                  sees: on the screen and on TOP (elementFromPoint), so a dialog over a page owns the ring by itself.
+               2. THE POINTER: the right stick moves a cursor; A clicks, A held drags. For maps, sliders and anything with no rows.
+               L / R step the page's tabs, the triggers scroll, B is ESC (map.js THE BACK). Nothing runs unless a pad is in use. */
+            let navMoved = false, navT0 = 0, navLooks = 0;   // the player has stepped the ring since this menu opened + when it opened
+            let navEl = null, navAt = null;   // the thing under the ring + where it last stood (a redraw replaces the element)
+            let ringEl = null, ptrEl = null, ptrOn = false, ptrX = 0, ptrY = 0, ptrOver = null, ptrDown = null, navScanT = 0, navTopT = 0;
+            const NAV_NATIVE = 'button, select, input, textarea, a[href], summary, [role="button"], [role="tab"], [role="option"], [onclick], [tabindex]:not([tabindex="-1"])';
+            function _dlgRoot() {
+                const all = document.getElementsByClassName('ew-dlg');
+                for (let i = all.length - 1; i >= 0; i--) if (all[i].getClientRects().length) return all[i];
+                return null;
             }
-            function _domNavEls() {
-                const root = _domNavRoot();
-                if (!root) return [];
-                const els = Array.from(root.querySelectorAll(
-                    'button, select, input, [role="button"], [tabindex]:not([tabindex="-1"])'
-                ));
-                return els.filter(el => {
-                    if (el.disabled) return false;
-                    const page = el.closest('.title-page');
-                    if (page && !page.classList.contains('active')) return false;
-                    if (el.closest('[inert], [aria-hidden="true"]') ||
-                        getComputedStyle(el).visibility !== 'visible') return false;
-                    if (el.offsetParent === null) return false;
+            /* a point of the element that is on the screen and not under something else, or null */
+            function _navPoint(el, r) {
+                const x0 = Math.max(0, r.left), x1 = Math.min(window.innerWidth, r.right), y0 = Math.max(0, r.top), y1 = Math.min(window.innerHeight, r.bottom);
+                if (x1 - x0 < 3 || y1 - y0 < 3) return null;
+                for (const f of [0.5, 0.12, 0.88]) {
+                    const x = x0 + (x1 - x0) * f, y = (y0 + y1) / 2, top = document.elementFromPoint(x, y);
+                    if (top && (top === el || el.contains(top))) return { x: x, y: y };
+                }
+                return null;
+            }
+            function _navList() {
+                const out = [], seen = new Set();
+                const add = el => {
+                    if (seen.has(el) || el.disabled || el.type === 'hidden') return;
+                    seen.add(el);
                     const r = el.getBoundingClientRect();
-                    return r.width > 2 && r.height > 2;
+                    if (r.width < 6 || r.height < 6 || r.bottom < 0 || r.right < 0 || r.top > window.innerHeight || r.left > window.innerWidth) return;
+                    if (r.width > window.innerWidth * 0.92 && r.height > window.innerHeight * 0.85) return;   // a click-anywhere backdrop is not a row
+                    const p = _navPoint(el, r);
+                    if (p) out.push({ el: el, r: r, x: p.x, y: p.y });
+                };
+                document.body.querySelectorAll(NAV_NATIVE).forEach(add);
+                /* rows, cards and map nodes that are plain boxes: the hand cursor starts on them */
+                document.body.querySelectorAll('div, li, label, img, tr, td, span, g, article, section').forEach(el => {
+                    if (seen.has(el) || !el.getClientRects().length) return;
+                    if (getComputedStyle(el).cursor.indexOf('pointer') < 0) return;
+                    const par = el.parentElement;
+                    if (par && getComputedStyle(par).cursor.indexOf('pointer') >= 0) return;
+                    add(el);
                 });
+                return out;
             }
-            function _domNavStep(dir) {
-                const els = _domNavEls();
-                if (!els.length) return;
-                let i = els.indexOf(document.activeElement);
-                if (i < 0) i = dir > 0 ? -1 : 0;
-                i = (i + dir + els.length) % els.length;
-                const el = els[i];
-                try { el.focus({ preventScroll: false }); } catch (e) { el.focus(); }
-                if (el.scrollIntoView) el.scrollIntoView({ block: 'nearest' });
-                if (typeof playSfx === 'function') playSfx('uiCursorMove');
+            function _scroller(el) {
+                for (let n = el; n && n !== document.body && n !== document.documentElement; n = n.parentElement) {
+                    if (n.scrollHeight > n.clientHeight + 6 && /(auto|scroll)/.test(getComputedStyle(n).overflowY)) return n;
+                }
+                return null;
             }
-            function _domNavActivate() {
-                const el = document.activeElement;
-                if (!_domNavEls().includes(el)) { _domNavStep(1); return; }
-                if (typeof playSfx === 'function') playSfx('uiButtonConfirm');
-                el.click();
+            /* the nearest one that way: the gap between the boxes counts once, being off to the side costs more */
+            function _navPick(list, from, dx, dy) {
+                let best = null, bestS = 1e9;
+                const cx = from.left + from.width / 2, cy = from.top + from.height / 2;
+                for (const c of list) {
+                    if (c.el === navEl) continue;
+                    const r = c.r, mx = r.left + r.width / 2, my = r.top + r.height / 2;
+                    const ahead = dx ? (mx - cx) * dx : (my - cy) * dy;
+                    if (ahead < 3) continue;
+                    const gap = Math.max(0, dx ? (dx > 0 ? r.left - from.right : from.left - r.right) : (dy > 0 ? r.top - from.bottom : from.top - r.bottom));
+                    const off = Math.max(0, dx ? Math.max(r.top - from.bottom, from.top - r.bottom) : Math.max(r.left - from.right, from.left - r.right));
+                    const side = Math.abs(dx ? my - cy : mx - cx);
+                    const sc = gap + off * 3 + side * 0.35 + ahead * 0.15;
+                    if (sc < bestS) { bestS = sc; best = c; }
+                }
+                return best;
             }
-            function _domNavAdjust(dir) {
-                const el = document.activeElement;
-                if (!_domNavEls().includes(el)) return false;
-                if (el && el.tagName === 'INPUT' && el.type === 'range') {
-                    const step = parseFloat(el.step) || 1;
-                    el.value = String(parseFloat(el.value || '0') + dir * step);
-                    el.dispatchEvent(new Event('input', { bubbles: true }));
-                    el.dispatchEvent(new Event('change', { bubbles: true }));
+            function _mouse(t, type, x, y, o) {
+                if (!t) return true;
+                o = o || {};
+                const C = /^pointer/.test(type) ? window.PointerEvent : window.MouseEvent;
+                const quiet = /enter$|leave$/.test(type);
+                try {
+                    return t.dispatchEvent(new C(type, { bubbles: !quiet, cancelable: !quiet, composed: true, view: window, clientX: x, clientY: y, screenX: x, screenY: y,
+                        button: 0, buttons: o.buttons || 0, detail: type === 'click' ? 1 : 0, relatedTarget: o.rel || null, movementX: o.mx || 0, movementY: o.my || 0,
+                        pointerId: 1, pointerType: 'mouse', isPrimary: true }));
+                } catch (e) { return true; }
+            }
+            /* what a mouse does to a page by arriving: the hover cards and previews answer the pad too */
+            function _hoverTo(el, x, y) {
+                const was = ptrOver; ptrOver = el;
+                if (was !== el) {
+                    if (was && was.isConnected) {
+                        _mouse(was, 'pointerout', x, y, { rel: el }); _mouse(was, 'mouseout', x, y, { rel: el });
+                        for (let n = was; n && !(el && n.contains(el)); n = n.parentElement) _mouse(n, 'mouseleave', x, y, { rel: el });
+                    }
+                    if (el) {
+                        _mouse(el, 'pointerover', x, y, { rel: was }); _mouse(el, 'mouseover', x, y, { rel: was });
+                        for (let n = el; n && !(was && was.isConnected && n.contains(was)); n = n.parentElement) _mouse(n, 'mouseenter', x, y, { rel: was });
+                    }
+                }
+            }
+            function _navSet(c, quiet) {
+                navEl = c.el; navAt = c.el.getBoundingClientRect(); navTopT = performance.now();
+                if (typeof navEl.focus === 'function' && navEl.matches(NAV_NATIVE) && !/^(text|search|number|password|email)$/.test(navEl.type || '') && navEl.tagName !== 'TEXTAREA') { try { navEl.focus({ preventScroll: true }); } catch (e) {} }
+                else if (document.activeElement && document.activeElement !== document.body && document.activeElement.blur) document.activeElement.blur();
+                const sc = _scroller(navEl);
+                if (sc) { navEl.scrollIntoView({ block: 'nearest', inline: 'nearest' }); navAt = navEl.getBoundingClientRect(); }
+                const p = _navPoint(navEl, navAt) || c;
+                _hoverTo(document.elementFromPoint(p.x, p.y) || navEl, p.x, p.y);
+                if (!quiet && typeof playSfx === 'function') playSfx('uiCursorMove');
+            }
+            /* where the ring starts on a fresh page: what the page itself focused, its main button, else the first thing on it */
+            function _navFirst(list) {
+                if (!list.length) return null;
+                const all = list;
+                list = list.filter(c => !/^(INPUT|TEXTAREA)$/.test(c.el.tagName) || /^(range|checkbox|radio)$/.test(c.el.type));   // a search box is no place to start
+                if (!list.length) return all[0];
+                for (const q of ['[data-pad-first]', '.hq-pause-cmd.cur', '.hq-pause-cmd.sel', '.hq-btn-primary, [autofocus]']) { const c = list.find(c => c.el.matches(q)); if (c) return c; }
+                const inner = c => !c.el.hasAttribute('data-close') && !/^\s*(✕|×|[←‹◂◀<]?\s*back)\s*$/i.test(c.el.textContent || '');   // never on the way out
+                const a = list.find(c => c.el === document.activeElement && inner(c));
+                if (a) return a;
+                const picked = list.find(c => c.el.matches('.sel, .selected, [aria-selected="true"]:not([role="tab"])'));   // a list opens on its own pick
+                if (picked) return picked;
+                const rows = list.filter(inner);
+                return (rows.length ? rows : list).slice().sort((p, q) => (p.r.top - q.r.top) || (p.r.left - q.r.left))[0];
+            }
+            /* the ring's element still stands and is still on top; a redrawn page gives it the element now in its place */
+            function _navKeep(now) {
+                if (!navT0) navT0 = now;
+                /* a menu that is still fading in answers with what lies behind it: until the player steps, the start is picked again */
+                if (!navMoved && (now - navT0 < 900 || navLooks < 4)) {
+                    if (now - navScanT < 220) return !!navEl;
+                    navScanT = now; navLooks++;
+                    const f = _navFirst(_navList());
+                    if (f && f.el !== navEl) _navSet(f, true);
+                    return !!f;
+                }
+                if (navEl && navEl.isConnected && !navEl.disabled) {
+                    const r = navEl.getBoundingClientRect();
+                    if (r.width > 2 && r.height > 2) {
+                        navAt = r;
+                        if (now - navTopT < 250) return true;
+                        navTopT = now;
+                        if (_navPoint(navEl, r)) return true;
+                    }
+                }
+                if (now - navScanT < 220) return false;
+                navScanT = now;
+                const list = _navList(), was = navMoved ? navAt : null;
+                navEl = null;
+                if (!list.length) return false;
+                let c = null;
+                if (was) {
+                    const x = was.left + was.width / 2, y = was.top + was.height / 2;
+                    c = list.filter(q => x >= q.r.left && x <= q.r.right && y >= q.r.top && y <= q.r.bottom).sort((p, q) => p.r.width * p.r.height - q.r.width * q.r.height)[0] || null;
+                }
+                _navSet(c || _navFirst(list), true);
+                return true;
+            }
+            function _navStep(dx, dy) {
+                navMoved = true;
+                if (ptrOn) {   // back from the pointer: the ring takes up where the pointer stands
+                    navAt = { left: ptrX - 1, right: ptrX + 1, top: ptrY - 1, bottom: ptrY + 1, width: 2, height: 2 }; navEl = null; _ptrHide();
+                }
+                let list = _navList();
+                if (!list.length) return;
+                if (!navEl && !navAt) { _navSet(_navFirst(list)); return; }
+                const from = navAt, sc = navEl && dy ? _scroller(navEl) : null;
+                if (sc) {
+                    /* inside a list first: its next row, scrolled into view when it is below the edge; the page around it after its end */
+                    let c = _navPick(list.filter(q => sc.contains(q.el) && q.el !== sc), from, dx, dy);
+                    if (!c && (dy > 0 ? sc.scrollTop + sc.clientHeight < sc.scrollHeight - 3 : sc.scrollTop > 2)) {
+                        const t0 = sc.scrollTop; sc.scrollTop += dy * Math.max(60, sc.clientHeight * 0.5);
+                        const mv = sc.scrollTop - t0; list = _navList();
+                        c = _navPick(list.filter(q => sc.contains(q.el) && q.el !== sc), { left: from.left, right: from.right, top: from.top - mv, bottom: from.bottom - mv, width: from.width, height: from.height }, dx, dy);
+                        if (!c) { navAt = navEl.getBoundingClientRect(); return; }
+                    }
+                    if (c) { _navSet(c); return; }
+                }
+                const c = _navPick(list, from, dx, dy);
+                if (c) _navSet(c);
+            }
+            function _click(el, x, y) {
+                _mouse(el, 'pointerdown', x, y, { buttons: 1 }); _mouse(el, 'mousedown', x, y, { buttons: 1 });
+                _mouse(el, 'pointerup', x, y); _mouse(el, 'mouseup', x, y);
+                const t = el.isConnected ? el : document.elementFromPoint(x, y);
+                if (!t) return;
+                if (typeof t.click === 'function' && t.closest('button, a, label, input, summary')) t.click(); else _mouse(t, 'click', x, y);
+            }
+            function _navFire() {
+                navMoved = true;
+                if (!navEl || !navEl.isConnected) return;
+                if (navEl.tagName === 'SELECT') { _navAdjust(1, true); return; }
+                if (navEl.tagName === 'INPUT' && navEl.type === 'range') return;
+                if (navEl.tagName === 'TEXTAREA' || (navEl.tagName === 'INPUT' && !/^(button|checkbox|radio|submit|color|file)$/.test(navEl.type))) { navEl.focus(); return; }
+                const p = _navPoint(navEl, navEl.getBoundingClientRect());
+                if (p) _click(navEl, p.x, p.y);
+                navTopT = 0;
+            }
+            /* ← → on a slider / a drop-down change it */
+            function _navAdjust(dir, wrap) {
+                const el = navEl;
+                if (!el || ptrOn) return false;
+                if (el.tagName === 'INPUT' && el.type === 'range') {
+                    const lo = parseFloat(el.min || '0'), hi = parseFloat(el.max || '100');
+                    const step = Math.max(parseFloat(el.step) || 0, (hi - lo) / 40) || 1, st = parseFloat(el.step) || 0;
+                    let v = parseFloat(el.value || '0') + dir * (st ? Math.max(st, Math.round(step / st) * st) : step);
+                    v = Math.max(lo, Math.min(hi, v));
+                    /* React reads a value through its own setter */
+                    const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(el, String(v));
+                    el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true }));
                     return true;
                 }
-                if (el && el.tagName === 'SELECT') {
-                    const n = el.selectedIndex + dir;
-                    if (n >= 0 && n < el.options.length) {
-                        el.selectedIndex = n;
-                        el.dispatchEvent(new Event('change', { bubbles: true }));
+                if (el.tagName === 'SELECT') {
+                    const n = el.options.length; let i = el.selectedIndex + dir;
+                    if (wrap) i = (i + n) % n;
+                    if (i >= 0 && i < n && i !== el.selectedIndex) {
+                        const set = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set; set.call(el, el.options[i].value);
+                        el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true }));
                     }
                     return true;
                 }
                 return false;
+            }
+            function _navTab(dir) {
+                const tabs = _navList().filter(c => c.el.matches('[role="tab"], .bp-subtab'));
+                if (!tabs.length) return;
+                const host = c => c.el.closest('[role="tablist"]') || c.el.parentElement;
+                const own = navEl && navEl.closest('[role="tablist"]'), h0 = own && tabs.some(c => host(c) === own) ? own : host(tabs[0]);
+                const row = tabs.filter(c => host(c) === h0);
+                let i = row.findIndex(c => c.el.getAttribute('aria-selected') === 'true' || c.el.classList.contains('on') || c.el.classList.contains('active'));
+                const c = row[((i < 0 ? 0 : i + dir) + row.length) % row.length];
+                navMoved = true; _navSet(c, true); _navFire();
+            }
+            let wheelT = 0;
+            function _navScroll(v, dt) {
+                /* the pointer over a map / a preview: the trigger is the mouse wheel (the map's zoom: RT in, LT out) */
+                const u = ptrOn ? document.elementFromPoint(ptrX, ptrY) : null, pic = u && u.closest('svg, canvas');
+                if (pic && pic.getBoundingClientRect().width > 160) {
+                    const now = performance.now(); if (now - wheelT < 70) return; wheelT = now;
+                    u.dispatchEvent(new WheelEvent('wheel', { bubbles: true, cancelable: true, deltaY: -v * 100, clientX: ptrX, clientY: ptrY, view: window }));
+                    return;
+                }
+                let sc = _scroller(ptrOn ? document.elementFromPoint(ptrX, ptrY) : navEl);
+                if (!sc) {
+                    const mid = document.elementFromPoint(window.innerWidth / 2, window.innerHeight / 2);
+                    sc = _scroller(mid);
+                }
+                if (sc) sc.scrollTop += v * 1500 * dt;
+            }
+            /* ── the pointer ── */
+            function _ptrMove(rx, ry, dt) {
+                if (!ptrOn) {
+                    ptrOn = true;
+                    const r = navEl && navEl.isConnected ? navEl.getBoundingClientRect() : null;
+                    ptrX = r ? r.left + r.width / 2 : window.innerWidth / 2; ptrY = r ? r.top + r.height / 2 : window.innerHeight / 2;
+                }
+                const sp = window.innerHeight * 1.15 * opts.sensitivity * dt, ox = ptrX, oy = ptrY;
+                ptrX = Math.max(1, Math.min(window.innerWidth - 2, ptrX + rx * sp)); ptrY = Math.max(1, Math.min(window.innerHeight - 2, ptrY + ry * sp));
+                const o = { buttons: ptrDown ? 1 : 0, mx: ptrX - ox, my: ptrY - oy };
+                const under = document.elementFromPoint(ptrX, ptrY);
+                _hoverTo(under, ptrX, ptrY);
+                const t = ptrDown && ptrDown.isConnected ? ptrDown : under;
+                _mouse(t, 'pointermove', ptrX, ptrY, o); _mouse(t, 'mousemove', ptrX, ptrY, o);
+                if (ptrDown && ptrDown.tagName === 'INPUT' && ptrDown.type === 'range') _rangeAt(ptrDown);
+            }
+            function _rangeAt(el) {
+                const r = el.getBoundingClientRect(), lo = parseFloat(el.min || '0'), hi = parseFloat(el.max || '100');
+                Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, String(lo + (hi - lo) * Math.max(0, Math.min(1, (ptrX - r.left) / r.width))));
+                el.dispatchEvent(new Event('input', { bubbles: true }));
+            }
+            function _ptrPress(down) {
+                if (down) {
+                    ptrDown = document.elementFromPoint(ptrX, ptrY); if (!ptrDown) return;
+                    _mouse(ptrDown, 'pointerdown', ptrX, ptrY, { buttons: 1 }); _mouse(ptrDown, 'mousedown', ptrX, ptrY, { buttons: 1 });
+                    if (ptrDown.tagName === 'INPUT' && ptrDown.type === 'range') _rangeAt(ptrDown);
+                    return;
+                }
+                const d = ptrDown; ptrDown = null; if (!d) return;
+                const t = document.elementFromPoint(ptrX, ptrY);
+                _mouse(d.isConnected ? d : t, 'pointerup', ptrX, ptrY); _mouse(d.isConnected ? d : t, 'mouseup', ptrX, ptrY);
+                if (d.tagName === 'INPUT' && d.type === 'range') { d.dispatchEvent(new Event('change', { bubbles: true })); return; }
+                if (!t || !(t === d || d.contains(t) || t.contains(d))) return;
+                const f = t.closest('button, a, label, input, summary, select, textarea');
+                if (f && f.tagName === 'SELECT') { _ptrHide(); navEl = f; navAt = f.getBoundingClientRect(); _navAdjust(1, true); return; }
+                if (f && /^(INPUT|TEXTAREA)$/.test(f.tagName) && typeof f.focus === 'function') f.focus();
+                if (f) f.click(); else _mouse(t, 'click', ptrX, ptrY);
+            }
+            function _ptrHide() { ptrOn = false; if (ptrDown) { const d = ptrDown; ptrDown = null; _mouse(d, 'mouseup', ptrX, ptrY); } if (ptrEl) ptrEl.style.display = 'none'; }
+            function _navOff() {
+                navEl = null; navAt = null; navMoved = false; navT0 = 0; navLooks = 0; _ptrHide();
+                if (ptrOver) _hoverTo(null, 0, 0);
+                if (ringEl) ringEl.style.display = 'none';
+            }
+            function _navDraw() {
+                if (!ringEl) {
+                    ringEl = document.createElement('div'); ringEl.id = 'ewPadRing'; ringEl.setAttribute('aria-hidden', 'true');
+                    ringEl.innerHTML = '<i></i><i></i><i></i><i></i>';
+                    ptrEl = document.createElement('div'); ptrEl.id = 'ewPadPtr'; ptrEl.setAttribute('aria-hidden', 'true');
+                    ptrEl.innerHTML = '<svg width="26" height="30" viewBox="0 0 13 15" shape-rendering="crispEdges"><path d="M1 1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1H7v1h1v2H6v-2H5v-1H4v1H3v1H1z" fill="#0b0d14"/><path d="M2 3h1v1h1v1h1v1h1v1h1v1h1v1H6v1H4v1H3v1H2z" fill="#f2ead2"/></svg>';
+                    document.body.appendChild(ringEl); document.body.appendChild(ptrEl);
+                }
+                const ring = !ptrOn && navEl && navAt && EWInput.device === 'pad';
+                ringEl.style.display = ring ? 'block' : 'none';
+                if (ring) { const r = navAt, st = ringEl.style; st.left = (r.left - 4) + 'px'; st.top = (r.top - 4) + 'px'; st.width = (r.width + 8) + 'px'; st.height = (r.height + 8) + 'px'; }
+                ptrEl.style.display = ptrOn && EWInput.device === 'pad' ? 'block' : 'none';
+                if (ptrOn) { ptrEl.style.left = (ptrX - 2) + 'px'; ptrEl.style.top = (ptrY - 2) + 'px'; }
             }
 
             /* ── synthetic keys: reuse ui.js WASD walking + board kb-cursor ── */
@@ -7308,6 +7579,15 @@
                 try {
                     document.dispatchEvent(new KeyboardEvent('keydown', { key: key, bubbles: true, cancelable: true }));
                 } catch (e) {}
+            }
+            /* a whole press (down + up): ESC in the building is "held" until its key-up */
+            function _tapKey(key) {
+                const t = (document.activeElement && document.activeElement !== document.body) ? document.activeElement : document.body;
+                _key(t, 'keydown', key); _key(t, 'keyup', key);
+            }
+            function _key(t, type, key) {
+                const code = key === ' ' ? 'Space' : key.length === 1 ? 'Key' + key.toUpperCase() : key;
+                try { t.dispatchEvent(new KeyboardEvent(type, { key: key, code: code, bubbles: true, cancelable: true, composed: true })); } catch (e) {}
             }
             const DIR_KEYS = { up: 'w', down: 's', left: 'a', right: 'd' };
             function _dirFromStick(x, y) {
@@ -7420,6 +7700,103 @@
                 }
             }
 
+            /* ══ THE WALK ON A PAD (2026-12-27) ══ the exploration takes the pad through the doors the phone's buttons already use
+               (ThreeRenderer.hq.touch: the stick, the look, the two mouse buttons) and the keyboard's own key presses for the rest, so
+               every rule behind a key stays in one place. Left stick walks (pushed to the rim, or L3, runs), right stick looks.
+               A uses what is in front of you, and jumps when there is nothing; on a board / at a wheel / in the water A is SPACE and
+               the USE button gets you off. Map.js _ewPadWalk says when the walk is the player's. */
+            const walkHeld = {};              // action id → the key it holds down
+            let walkRunOn = false, trickArmed = true, wheelOpen = false;
+            function _walkBusy(st) { return !!(st.ride || st.swim || st.helm || st.climb); }
+            function _walkHold(pressed, id, key) {
+                if (_just(pressed, id)) { walkHeld[id] = key; _key(document.body, 'keydown', key); }
+                else if (walkHeld[id] && !pressed[bindings[id]]) { const k = walkHeld[id]; delete walkHeld[id]; _key(document.body, 'keyup', k); }
+            }
+            function _walkRelease() {
+                for (const id in walkHeld) { const k = walkHeld[id]; delete walkHeld[id]; _key(document.body, 'keyup', k); }
+                walkRunOn = false; walkSt = null;
+                try {
+                    const H = ThreeRenderer.hq;
+                    if (wheelOpen) { wheelOpen = false; H.gunWheelClose(false); }
+                    H.touch.pad(0, 0, false); H.touch.stick('up');
+                } catch (e) {}
+            }
+            function _walkFrame(gp, pressed, dt, now) {
+                const H = ThreeRenderer.hq, T = H.touch, st = walkSt;
+                /* the walk: the stick's own direction, any angle */
+                const ax = gp.axes[0] ?? 0, ay = gp.axes[1] ?? 0, mag = Math.min(1, Math.hypot(ax, ay));
+                if (_just(pressed, 'walkRun')) walkRunOn = !walkRunOn;
+                if (mag <= opts.deadzone) { walkRunOn = walkRunOn && pressed[bindings.walkRun]; T.pad(0, 0, false); }
+                else T.pad(ax, ay, walkRunOn || mag > 0.92);
+                /* the look */
+                const rx = _curve((opts.invertX ? -1 : 1) * (gp.axes[2] ?? 0)), ry = _curve((opts.invertY ? -1 : 1) * (gp.axes[3] ?? 0));
+                const rm = Math.hypot(gp.axes[2] ?? 0, gp.axes[3] ?? 0);
+                let look = rx || ry;
+                /* in the air on the board a flick of the right stick is a trick (the held LT / its button makes it a spin) */
+                if (st.ride && st.air) {
+                    look = false;
+                    if (rm < 0.35) trickArmed = true;
+                    else if (rm > 0.7 && trickArmed) { trickArmed = false; _flick(T, gp.axes[2], gp.axes[3], pressed[bindings.walkAlt]); }
+                } else trickArmed = rm < 0.35;
+                if (look) T.look(rx * 2.7 * opts.sensitivity * dt / 0.0062, ry * 1.9 * opts.sensitivity * dt / 0.0045);
+                /* A */
+                if (_just(pressed, 'walkJump')) {
+                    let t = null; if (!_walkBusy(st)) { try { t = H.target(); } catch (e) {} }
+                    if (t && t.kind === 'door' && t.walkThrough) t = null;   // a door you walk through needs no button
+                    if (t) { _tapKey('Enter'); rumble(0.15, 0.25, 40); }
+                    else _walkHold(pressed, 'walkJump', ' ');
+                } else _walkHold(pressed, 'walkJump', ' ');
+                if (_just(pressed, 'walkUse')) _tapKey('Enter');
+                _walkHold(pressed, 'walkDash', 'c');
+                _walkHold(pressed, 'walkGun', 'f');
+                if (_just(pressed, 'walkBoard')) _tapKey('b');
+                if (_just(pressed, 'walkView')) _tapKey('v');
+                if (_just(pressed, 'walkZoom')) T.zoomStep();
+                if (_just(pressed, 'walkPrev')) T.cycle(-1);
+                if (_just(pressed, 'walkNext')) T.cycle(1);
+                /* the two triggers of the door gun; put away, the attack; on the board, a trick the way the left stick points */
+                const a = _just(pressed, 'walkFire') || _just(pressed, 'walkAttack'), b = _just(pressed, 'walkAlt');
+                if (st.ride && !st.drawn) { if (_just(pressed, 'walkAttack')) _flick(T, mag > 0.4 ? ax : 0, mag > 0.4 ? ay : -1, pressed[bindings.walkAlt]); }
+                else if (a || b) { T.fire(a ? 'a' : 'b'); if (st.drawn) rumble(0.35, 0.5, 80); }
+                /* the door wheel: held, the right stick picks, letting go takes it */
+                if (_just(pressed, 'walkDoors') && st.drawn) { H.gunWheelOpen(); wheelOpen = true; }
+                else if (wheelOpen && !pressed[bindings.walkDoors]) { wheelOpen = false; H.gunWheelClose(true); }
+                /* last: these two take the walk away */
+                if (_just(pressed, 'walkMap')) _tapKey('m');
+                else if (_just(pressed, 'walkPause')) _tapKey('p');
+            }
+            function _flick(T, x, y, spin) {
+                const m = Math.hypot(x, y) || 1;
+                if (T.stick('down', spin ? 2 : 0)) { T.stick('move', 0, x / m * 90, y / m * 90); T.stick('up'); }
+            }
+            /* the battle's R / F / I on one button: whichever of them the moment has */
+            function _spellExtraKey() {
+                if (state.actionMode === 'spell' && state.selectedTool) {
+                    const u = typeof getSelectedUnit === 'function' ? getSelectedUnit() : null;
+                    const sp = u && (u.spells || []).concat(u._raceAbilities || []).find(s => s && s.name === state.selectedTool);
+                    if (sp && sp.orientable) return 'r';
+                }
+                return state.actionMode && window._ewStackPick ? 'f' : 'i';
+            }
+
+            /* a direction from the D-pad / left stick with a key's repeat: the step at once, then again while held */
+            let navHeld = '', navNext = 0, navSeen = 0;
+            function _navDir(gp, now) {
+                let d = _dirFromStick(gp.axes[0] ?? 0, gp.axes[1] ?? 0);
+                if (_action(gp, 'menuUp')) d = 'up'; else if (_action(gp, 'menuDown')) d = 'down'; else if (_action(gp, 'menuLeft')) d = 'left'; else if (_action(gp, 'menuRight')) d = 'right';
+                if (!d) { navHeld = ''; return null; }
+                if (d !== navHeld) { navHeld = d; navNext = now + 360; navSeen = 0; }
+                else { if (++navSeen < 5 || now < navNext) return null; navNext = now + 105; }   // five frames held as well: a slow frame must not turn one press into two steps
+                return { x: d === 'left' ? -1 : d === 'right' ? 1 : 0, y: d === 'up' ? -1 : d === 'down' ? 1 : 0 };
+            }
+            /* B: whatever ESC closes. `start` = the START button, which closes a pause menu whole */
+            function _back(start) {
+                if (_pauseOpen() && typeof closePauseMenu === 'function') { closePauseMenu(); return; }
+                const ae = document.activeElement;
+                if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) ae.blur();   // ESC in a text box is the box's own
+                if (typeof window._hqBackHasTarget === 'function' && window._hqBackHasTarget() && window._hqBack({ step: !start, open: false })) return;
+                _tapKey('Escape');
+            }
             /* ── per-frame router ─────────────────────────────────────────── */
             function _frame(gp, dt, now) {
                 const pressed = [];
@@ -7454,6 +7831,13 @@
                 }
 
                 const ctx = _context();
+                if (ctx !== lastCtx) {
+                    if (lastCtx === 'walk') _walkRelease();
+                    if (sceneSkip) { sceneSkip = false; _key(document.body, 'keyup', 'Escape'); }
+                    lastCtx = ctx;
+                }
+                if (ctx !== 'domnav' && (navEl || ptrOn)) _navOff();
+                if (ctx === 'walk') { _walkFrame(gp, pressed, dt, now); prevPressed = pressed; return; }
 
                 /* camera first — the sticks stay live in every battle context
                    except while the drum owns the left stick (menu nav). */
@@ -7475,28 +7859,22 @@
                         if (_just(pressed, 'targetPrev')) cycleSpellTarget(-1);
                         if (_just(pressed, 'targetNext')) cycleSpellTarget(1);
                     } else if (hook && hook.blades > 0) {
-                        if (_just(pressed, 'targetPrev')) hook.cycle(-1);
-                        if (_just(pressed, 'targetNext')) hook.cycle(1);
+                        /* THE FACE-OFF (hud.js): L / R switch the action, as Q / E do; elsewhere they step the list */
+                        if (_just(pressed, 'targetPrev')) { if (!(hook.act && hook.act(-1))) hook.cycle(-1); }
+                        if (_just(pressed, 'targetNext')) { if (!(hook.act && hook.act(1))) hook.cycle(1); }
                     }
+                    if (_just(pressed, 'spellExtra')) _tapKey(_spellExtraKey());
                 }
 
                 if (ctx === 'menu') {
                     // drum navigation: D-pad or left stick, A fires, B backs out
-                    const lx = _curve(gp.axes[0] ?? 0);
-                    const ly = _curve(gp.axes[1] ?? 0);
-                    let nav = 0;
-                    if (_action(gp, 'menuUp') || ly < -0.55) nav = -1;
-                    else if (_action(gp, 'menuDown') || ly > 0.55) nav = 1;
-                    if (nav !== 0) {
-                        if (now - menuRepeatT > 170) { menuRepeatT = now; hook.cycle(nav); }
-                    } else menuRepeatT = 0;
+                    const dir = _navDir(gp, now);   // one step a press, then a held key's repeat
+                    if (dir && dir.y) { if (hook.step) hook.step(dir.y); else hook.cycle(dir.y); }
                     if (_just(pressed, 'confirm')) { hook.fire(); rumble(0.25, 0.35, 60); }
-                    if (_just(pressed, 'cancel')) hook.crown();
-                    /* THE TILE INFO PANEL's tabs (hud.js): D-pad ← / → step them */
-                    if (hook.tabs > 1 && typeof hook.tab === 'function') {
-                        if (_just(pressed, 'menuLeft')) hook.tab(-1);
-                        else if (_just(pressed, 'menuRight')) hook.tab(1);
-                    }
+                    /* B at the bare command list has nothing to back out of: it must never end the turn (Y twice does) */
+                    if (_just(pressed, 'cancel') && hook.backable !== false) hook.crown();
+                    /* ← / →: the face-off's target, else THE TILE INFO PANEL's tabs (hud.js) */
+                    if (dir && dir.x && !(hook.side && hook.side(dir.x)) && hook.tabs > 1 && typeof hook.tab === 'function') hook.tab(dir.x);
                 } else if (ctx === 'aim') {
                     // board aiming: left stick / D-pad drive the SAME WASD +
                     // kb-cursor pipeline the keyboard uses; A = ENTER, B = back
@@ -7541,28 +7919,38 @@
                 } else if (ctx === 'title') {
                     if ((_just(pressed, 'confirm') || _just(pressed, 'pause'))
                         && typeof enterGameFromTitle === 'function') enterGameFromTitle();
+                } else if (ctx === 'talk' || ctx === 'scene') {
+                    /* THE DIALOGUE BOX + the cutscenes (map.js EWDlg, three-camera.js EWScene): their own keys. Answers up = ENTER takes the
+                       marked one; a plain line = E, the key that turns it and the key that closes it */
+                    const dir = _navDir(gp, now);
+                    if (dir) _tapKey(dir.x > 0 || dir.y > 0 ? 'ArrowDown' : 'ArrowUp');
+                    if (_just(pressed, 'confirm')) {
+                        const root = ctx === 'talk' ? _dlgRoot() : null;
+                        _tapKey(ctx === 'scene' || (root && root.classList.contains('has-opts')) ? 'Enter' : 'e');
+                    }
+                    if (ctx === 'scene') {
+                        const hold = _action(gp, 'cancel') || _action(gp, 'pause');
+                        if (hold !== sceneSkip) { sceneSkip = hold; _key(document.body, hold ? 'keydown' : 'keyup', 'Escape'); }
+                    } else if (_just(pressed, 'cancel')) _back();
+                } else if (ctx === 'cine') {
+                    if (_just(pressed, 'cancel')) _tapKey('Escape');
                 } else if (ctx === 'domnav') {
-                    // pause menu / dialogs / front-end menus: focus-order nav
-                    const ly = _curve(gp.axes[1] ?? 0);
-                    const lx = _curve(gp.axes[0] ?? 0);
-                    let nav = 0;
-                    if (_action(gp, 'menuUp') || ly < -0.55) nav = -1;
-                    else if (_action(gp, 'menuDown') || ly > 0.55) nav = 1;
-                    if (nav !== 0) {
-                        if (now - menuRepeatT > 180) { menuRepeatT = now; _domNavStep(nav); }
-                    } else menuRepeatT = 0;
-                    let adj = 0;
-                    if (_action(gp, 'menuLeft') || lx < -0.55) adj = -1;
-                    else if (_action(gp, 'menuRight') || lx > 0.55) adj = 1;
-                    if (adj !== 0) {
-                        if (now - lastCursorStepT > 160) { lastCursorStepT = now; if (!_domNavAdjust(adj)) _domNavStep(adj); }
-                    }
-                    if (_just(pressed, 'confirm')) _domNavActivate();
-                    if (_just(pressed, 'cancel') || _just(pressed, 'pause')) {
-                        if (_pauseOpen() && typeof closePauseMenu === 'function') closePauseMenu();
-                        else if (state.uiDialog && typeof handleUiDialogSecondary === 'function') handleUiDialogSecondary();
-                        else _sendKey('Escape');
-                    }
+                    const rx = _curve(gp.axes[2] ?? 0), ry = _curve(gp.axes[3] ?? 0);
+                    if (rx || ry) _ptrMove(rx, ry, dt);
+                    const dir = _navDir(gp, now);
+                    if (dir && !(dir.x && _navAdjust(dir.x))) _navStep(dir.x, dir.y);
+                    else if (!ptrOn && EWInput.device === 'pad') _navKeep(now);
+                    if (ptrOn) {
+                        if (_just(pressed, 'confirm')) _ptrPress(true);
+                        else if (ptrDown && !pressed[bindings.confirm]) _ptrPress(false);
+                    } else if (_just(pressed, 'confirm')) _navFire();
+                    const sc = _btnVal(gp, bindings.zoomIn) - _btnVal(gp, bindings.zoomOut);
+                    if (Math.abs(sc) > 0.08) _navScroll(sc, dt);
+                    if (_just(pressed, 'targetPrev')) _navTab(-1);
+                    if (_just(pressed, 'targetNext')) _navTab(1);
+                    if (_just(pressed, 'cancel')) _back();
+                    else if (_just(pressed, 'pause')) _back(true);
+                    _navDraw();
                 }
 
                 prevPressed = pressed;
@@ -7575,11 +7963,11 @@
                 if (padIndex == null && !everConnected && now - idleCheckT < 500) return;
                 idleCheckT = now;
                 const gp = getPad();
-                if (!gp) { prevPressed = []; if (stickPanning) { stickPanning = false; state._userPanning = false; } return; }
+                if (!gp) { if (lastCtx) { if (lastCtx === 'walk') _walkRelease(); _navOff(); lastCtx = ''; } prevPressed = []; if (stickPanning) { stickPanning = false; state._userPanning = false; } return; }
                 everConnected = true;
                 const dt = lastLoopT ? Math.min((now - lastLoopT) / 1000, 0.05) : 0.016;
                 lastLoopT = now;
-                try { _frame(gp, dt, now); } catch (e) { /* never wedge input on a UI error */ }
+                try { _frame(gp, dt, now); } catch (e) { /* never wedge input on a UI error */ if (!warned) { warned = true; console.warn('[PAD]', e); } }
             }
 
             window.addEventListener('gamepadconnected', (e) => {
@@ -7618,6 +8006,19 @@
                 setBinding, resetBindings, beginRebind, cancelRebind,
                 isRebinding() { return !!rebind; },
                 glyphForAction, glyphForButton,
+                /* the button that uses what is in front: on foot the one that also jumps, on a ride / in the water its own */
+                /* the battle's key + mouse words, said for the pad while the pad is the device in use (battle.js _promptBarHtml, hud.js the mode line) */
+                words(t) {
+                    if (!t || !window.EWInput || window.EWInput.device !== 'pad') return t;
+                    const ok = glyphForAction('confirm').text, no = glyphForAction('cancel').text, end = glyphForAction('endTurn').text;
+                    const pause = glyphForAction('pause').text;
+                    return String(t).replace('ESC / P RESUME', pause + ' RESUME').replace('BACKSPACE BACK', no + ' BACK').replace('↑ ↓ COMMAND', 'D-PAD COMMAND').replace('← → PAGE', 'LB RB PAGE').replace('← → MEMBER', '◀ ▶ MEMBER')   // the two pause menus' footers
+                        .replace(/\bENTER\b/g, ok).replace(/\bright-click\b/g, no).replace(/\bESC\b/g, no).replace(/\bSPACE ends turn\b/g, end + ' ends turn')
+                        .replace(/\bWASD \/ arrow keys\b/g, 'the left stick').replace(/\bpress CONFIRM\b/g, 'press ' + ok)
+                        .replace(/\bCLICK (THE BOARD)\b/g, 'AIM ON $1').replace(/\bCLICK (AN? )/g, 'PICK $1').replace(/\bclick (an? )/g, 'pick $1')
+                        .replace(/\bclick to\b/g, ok + ' to').replace(/\bclick the target to\b/g, ok + ' to');
+                },
+                useGlyph() { const st = walkSt; return glyphForAction(st && _walkBusy(st) ? 'walkUse' : 'walkJump'); },
                 getOpts() { return { ...opts }; },
                 setOpt(k, v) {
                     if (!(k in opts)) return;

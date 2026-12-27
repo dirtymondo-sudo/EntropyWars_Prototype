@@ -4348,7 +4348,7 @@
                 else _hqLoUnmount();
             }
             if (foot && P.cmd === 'party' && P.member != null) foot.innerHTML = `<span>← → MEMBER</span><span>DRAG TO TURN</span><span>BACKSPACE ROSTER</span><span>ESC BACK</span>`;
-            else if (foot) foot.innerHTML = `<span>↑ ↓ COMMAND</span><span>ENTER SELECT</span>${P.cmd === 'settings' ? '<span>← → PAGE</span>' : '<span>← → MEMBER</span>'}<span>BACKSPACE BACK</span><span>ESC / P RESUME</span>`;
+            else if (foot) foot.innerHTML = _hqPadLine(`<span>↑ ↓ COMMAND</span><span>ENTER SELECT</span>${P.cmd === 'settings' ? '<span>← → PAGE</span>' : '<span>← → MEMBER</span>'}<span>BACKSPACE BACK</span><span>ESC / P RESUME</span>`);
         }
         function _hqPauseSelect(id) {
             const P = _hqPause; if (!P) return;
@@ -4743,6 +4743,21 @@
                 return lv;
             } catch (e) { return 0; }
         }
+        /* A CONTROLLER (2026-12-27): the walk's boxes name the pad's buttons while a pad is the last thing touched (state.js EWInput) */
+        function _hqPadOn() { return !!(window.EWInput && window.EWInput.device === 'pad' && window.EWPad); }
+        function _hqPadChip(g) { return `<u class="ew-pad-chip k-${g.kind}">${_hqEsc(g.text)}</u>`; }
+        function _hqPadLine(t) { return window.EWPad && EWPad.words ? EWPad.words(t) : t; }
+        function _hqUseTag() { return _hqPadOn() ? _hqPadChip(window.EWPad.useGlyph()) : '[E]'; }
+        window.addEventListener('ew-input-device', () => { try { if (ThreeRenderer.hq.active() && !_hqSuspended && !_hqPanelTarget && !_hqPause && !_hqTerm) _hqSetPrompt(ThreeRenderer.hq.target()); } catch (e) {} });
+        /* the walk is the player's this frame: the renderer's status (touch.status), else null (a panel, the pause, a load, a fight, an editor) */
+        window._ewPadWalk = function () {
+            if (state.gameState !== GS.HQ || state.phase === 'battle' || _hqSuspended || _hqPanelTarget || _hqPause || _hqTerm) return null;
+            const st = ThreeRenderer.hq.touch.status();
+            if (!st || st.paused || st.edit) return null;
+            const page = document.getElementById('hqPage'), load = document.getElementById('hqLoad');
+            if (!page || !page.classList.contains('active') || (load && !load.classList.contains('done') && load.style.display !== 'none')) return null;
+            return st;
+        };
         function _hqSetPrompt(t) {
             const el = _hqEl('hqPrompt');
             if (!el) return;
@@ -4758,7 +4773,7 @@
                        mouse click button like how the back button in the combat menu has a right mouse click icon"): the name, the level it
                        fights at, the actions with their inputs. No "A NATIVE", no board copy, no sub line. A phone names its own buttons. */
                     const lv = _hqAimLevel(aim), touch = document.documentElement.classList.contains('ew-hq-touch');
-                    el.innerHTML = `<b>▸ ${_hqEsc(aim.label || aim.race || 'THE NATIVE')}</b>${lv ? `<em>LV ${lv}</em>` : ''}<i>${touch ? '[ATTACK]' : _hqLmbIcon() + ' ATTACK'}</i>${t ? `<i>${touch ? '[USE]' : '[E]'} TALK</i>` : ''}`;
+                    el.innerHTML = `<b>▸ ${_hqEsc(aim.label || aim.race || 'THE NATIVE')}</b>${lv ? `<em>LV ${lv}</em>` : ''}<i>${touch ? '[ATTACK]' : (_hqPadOn() ? _hqPadChip(window.EWPad.glyphForAction('walkAttack')) : _hqLmbIcon()) + ' ATTACK'}</i>${t ? `<i>${touch ? '[USE]' : _hqUseTag()} TALK</i>` : ''}`;
                     el.style.display = '';
                     return;
                 }
@@ -4768,7 +4783,7 @@
                — CLIMB IN, CLIMB DOWN — unless the END names its own (the well
                room's heads read CLIMB UP: the same rope, the other way) */
             /* THE SUSPICIOUS ANGLE (2026-09-21): an unmeasured draught — E pulls out the protractor */
-            if (t.kind === 'door' && t.angle) { el.innerHTML = `<b>▸ SUSPICIOUS ANGLE</b><span>THAT CORNER IS NOT SQUARE</span><i>[E] MEASURE IT</i>`; el.style.display = ''; return; }
+            if (t.kind === 'door' && t.angle) { el.innerHTML = `<b>▸ SUSPICIOUS ANGLE</b><span>THAT CORNER IS NOT SQUARE</span><i>${_hqUseTag()} MEASURE IT</i>`; el.style.display = ''; return; }
             const wayVerb = (t.kind === 'door' && t.door && t.door.way) ? ((t.door.verb) || _hqWayCat(t.door.way).verb) : null;
             const verb = wayVerb || (t.kind === 'vehicle' ? (t.verb || 'BOARD') : (t.kind === 'door' && t.door && t.door.portal) ? 'STEP THROUGH' : t.kind === 'find' ? 'TAKE' : t.kind === 'seat' ? (t.verb || 'SIT') : t.kind === 'door' ? ((t.door && t.door.action && t.door.action.mission && !_hqRoomExists(_hqSiteRoomId(t.door.action.mission))) ? 'OPEN' : 'ENTER') : (t.kind === 'counter' ? ((t.counter && t.counter.verb) || 'USE') : 'TALK'));
             /* THE UNDISCOVERED DOOR (2026-09-21): a door reads its PLATE (data.js hqDoorPlateFor — the room's name once stood in,
@@ -4779,7 +4794,7 @@
             const sub = (t.kind === 'door') ? '' : (t.sub || '');
             /* THE WALK-THROUGH DOOR (2026-09-19): a door the press-in owns says so — no [E] to press */
             const walkIn = t.kind === 'door' && t.walkThrough && !(t.door && t.door.portal) && !!_hqDoorDirectAction(t);
-            el.innerHTML = `<b>▸ ${pNo ? 'ROOM ' + _hqEsc(pNo) + ' · ' : ''}${_hqEsc(label)}</b><span>${_hqEsc(sub)}</span><i>${walkIn ? '[WALK IN]' : '[E]'} ${verb}</i>`;
+            el.innerHTML = `<b>▸ ${pNo ? 'ROOM ' + _hqEsc(pNo) + ' · ' : ''}${_hqEsc(label)}</b><span>${_hqEsc(sub)}</span><i>${walkIn ? '[WALK IN]' : _hqUseTag()} ${verb}</i>`;
             el.style.display = '';
         }
         /* THE UNDISCOVERED DOOR (2026-09-21): data.js hqDoorPlateFor on the active profile — { known, label, no, room } */
@@ -5317,10 +5332,20 @@
         let _hqTapeSel = null;
         function _hqToast(html, ms) {
             const el = _hqEl('hqToast'); if (!el) return;
+            html = _hqPadWords(html);
             el.innerHTML = html; el.style.display = ''; el.classList.remove('show');
             void el.offsetWidth; el.classList.add('show');
             clearTimeout(_hqToast._t);
             _hqToast._t = setTimeout(() => { el.classList.remove('show'); setTimeout(() => { if (!el.classList.contains('show')) el.style.display = 'none'; }, 400); }, ms || 3200);
+        }
+        /* the keys a toast or a foot line names, said as the pad's buttons while a pad is in use */
+        function _hqPadWords(s) {
+            if (!_hqPadOn()) return s;
+            const g = id => window.EWPad.glyphForAction(id).text;
+            return String(s).replace('HOLD A MOUSE BUTTON + FLICK = TRICKS', 'RIGHT STICK IN THE AIR = TRICKS')
+                .replace(/\bSPACE (?=UP\b)/g, g('walkJump') + ' ').replace(/\bC (?=DOWN\b|DIVES\b)/g, g('walkDash') + ' ')
+                .replace(/\bC OR W TWICE(?= = )/g, g('walkDash')).replace(/\bHOLD F\b/g, 'HOLD ' + g('walkGun')).replace(/\bF (?=DRAWS\b|HOLSTERS\b)/g, g('walkGun') + ' ')
+                .replace(/\bLEFT CLICK\b/g, g('walkFire')).replace(/\bRIGHT CLICK\b/g, g('walkAlt'));
         }
         /* ══ THE QUESTS (2026-11-12, mondo: "implement a quest system in the story mode") ══════════════════════════════════
            data.js STORY_QUESTS / QUEST_FIGHTS + questEvent (the one writer) are the system; this is the building's side:
@@ -9156,7 +9181,7 @@
         /* a re-render of the directory in place (a node picked, a zoom button) */
         function _hqMapRerender() {
             const body = _hqEl('hqPanelBody'); if (!body) return;
-            body.innerHTML = _hqDirectoryHtml() + '<p class="hq-panel-foot">ESC · RIGHT CLICK · CLOSE</p>';
+            body.innerHTML = _hqDirectoryHtml() + `<p class="hq-panel-foot">${_hqCloseWords(false)}</p>`;
             _hqMapAfterRender(body);
         }
         window._hqMapDev = function () { return { model: _hqMap.model, shown: _hqMapShown(), view: _hqMap.view, fit: _hqMap.fit, mode: _hqMap.mode, area: _hqMap.area, wsel: _hqMap.wsel, ptr: !!_hqMap.ptr, zm: { layer: _zm.layer, sel: _zm.sel } }; };
@@ -10499,9 +10524,9 @@
             if (_shop && (!t.counter.action.shelf || _hqShopShelf !== t.counter.action.shelf)) { _hqShopShelf = t.counter.action.shelf || null; _hqShopSel = null; _hqShopQty = 1; }
             if (_shop) html = _hqPharmacyHtml(t.counter.action.shelf, t.counter.label);
             panel.classList.toggle('hq-panel-shop', _shop);
-            body.innerHTML = (say || _shop) ? html : html + '<p class="hq-panel-foot">ESC · RIGHT CLICK · CLOSE</p>';
+            body.innerHTML = (say || _shop) ? html : html + `<p class="hq-panel-foot">${_hqCloseWords(false)}</p>`;
             _hqPanelAt = performance.now();
-            if (!say && _hqPanelPlain()) { const ft = body.querySelector('.hq-panel-foot'); if (ft) ft.textContent = 'E · ESC · RIGHT CLICK · CLOSE'; }
+            if (!say && _hqPanelPlain()) { const ft = body.querySelector('.hq-panel-foot'); if (ft) ft.textContent = _hqCloseWords(true); }
             /* THE MAP is a FULL-SCREEN sheet (the user's rule, 2026-09-16): the
                stage fills the screen, the card + the register ride a side column
                (styles-base.css .hq-panel-map); every other target keeps the card */
@@ -10520,6 +10545,7 @@
         /* o.keepPaused (2026-09-08): close on the way to a screen / a launch
            without the unpause — unpausing re-grabs the pointer, and that grab
            landed on the next screen (the dead cursor on match-select) */
+        function _hqCloseWords(e) { return _hqPadOn() ? window.EWPad.glyphForAction('cancel').text + ' · CLOSE' : (e ? 'E · ' : '') + 'ESC · RIGHT CLICK · CLOSE'; }
         function _hqPanelIsMap(t) {
             const a = t && t.counter && t.counter.action;
             return !!(a && a.overlay === 'directory');

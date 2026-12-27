@@ -4128,6 +4128,17 @@ html.ew-hq-cover #startOverlay > .title-page:not(.active):not(#hqPage) * { anima
 .hq-prompt span:empty { display: none; }
 .hq-prompt i { font-style: normal; font-size: 10px; letter-spacing: 0.18em; color: #7fd9dd; }
 .hq-prompt em { font-style: normal; font-size: 12px; font-weight: 700; letter-spacing: 0.14em; color: #ffe08a; }
+.ew-pad-chip { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 4px; box-sizing: border-box; border-radius: 9px; background: #ece7d8; color: #0b0d14; border: 1px solid #0b0d14; box-shadow: 0 0 0 1px rgba(236,231,216,0.5); font: 800 11px/1 Inter, system-ui, sans-serif; letter-spacing: 0; text-decoration: none; text-shadow: none; vertical-align: middle; margin-right: 3px; }
+.ew-pad-chip.k-shoulder, .ew-pad-chip.k-sys, .ew-pad-chip.k-dpad, .ew-pad-chip.k-stick { border-radius: 4px; }
+/* THE MENUS ON A PAD (state.js EWPad, 2026-12-27): the ring on the picked thing + the right stick's pointer */
+#ewPadRing, #ewPadPtr { position: fixed; display: none; pointer-events: none; z-index: 2147483000; }
+#ewPadRing { box-sizing: border-box; border: 1px solid rgba(255,224,138,0.55); animation: ewPadRing 1.1s steps(6) infinite alternate; }
+#ewPadRing i { position: absolute; width: 11px; height: 11px; border: 0 solid #ffe08a; filter: drop-shadow(0 0 1px #000) drop-shadow(0 1px 0 #000); }
+#ewPadRing i:nth-child(1) { left: -3px; top: -3px; border-width: 3px 0 0 3px; }
+#ewPadRing i:nth-child(2) { right: -3px; top: -3px; border-width: 3px 3px 0 0; }
+#ewPadRing i:nth-child(3) { left: -3px; bottom: -3px; border-width: 0 0 3px 3px; }
+#ewPadRing i:nth-child(4) { right: -3px; bottom: -3px; border-width: 0 3px 3px 0; }
+@keyframes ewPadRing { from { opacity: 1; } to { opacity: 0.62; } }
 .hq-prompt i .hq-mouse { display: inline-block; vertical-align: -3px; margin-right: 2px; }
 @keyframes hqPromptIn { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
 .hq-debug { position: absolute; right: 16px; bottom: 14px; font: 10px 'IBM Plex Mono', monospace; color: #7fd9dd; letter-spacing: 0.1em; z-index: 20; pointer-events: none; }
