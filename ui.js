@@ -8595,14 +8595,15 @@
             let bindRows = '', walkRows = '';
             if (pad) {
                 for (const a of pad.ACTIONS) {
-                    const g = pad.glyphForAction(a.id);
                     const row = `<div class="pm-keybind"><span class="pm-keybind-action">${_escCtl(a.label)}</span>`
                         + `<button class="pm-kbd pm-bind-btn" title="Click, then press the controller button to bind"`
-                        + ` onclick="window._ewPadRebind('${a.id}')">${_escCtl(g.text)}</button></div>`;
+                        + ` onclick="window._ewPadRebind('${a.id}')">${pad.icon(a.id)}</button></div>`;
                     if (a.group === 'walk') walkRows += row; else bindRows += row;
                 }
             }
             const opts = pad ? pad.getOpts() : { invertY: false, sensitivity: 1, vibration: true };
+            const iconNames = { auto: 'AUTO', xbox: 'XBOX', playstation: 'PLAYSTATION', nintendo: 'NINTENDO' }, iconIds = Object.keys(iconNames);
+            const iconNow = iconNames[opts.icons] ? opts.icons : 'auto', iconNext = iconIds[(iconIds.indexOf(iconNow) + 1) % iconIds.length];
             // THE MENU CAMERA switch (battle.js _menuTargetShot reads ew_menu_cam)
             const menuCamOn = (function () { try { return localStorage.getItem('ew_menu_cam') !== 'off'; } catch (e) { return true; } })();
             return `
@@ -8627,6 +8628,7 @@
                     <div class="pm-set-row" style="margin-top:8px;gap:6px;flex-wrap:wrap">
                         <button class="pm-set-btn${opts.invertY ? ' active' : ''}" onclick="window.EWPad&&window.EWPad.setOpt('invertY',${opts.invertY ? 'false' : 'true'});window._ewControlsRerender();">Invert Camera Y: ${opts.invertY ? 'ON' : 'OFF'}</button>
                         <button class="pm-set-btn${opts.vibration ? ' active' : ''}" onclick="window.EWPad&&window.EWPad.setOpt('vibration',${opts.vibration ? 'false' : 'true'});window._ewControlsRerender();">Rumble: ${opts.vibration ? 'ON' : 'OFF'}</button>
+                        <button class="pm-set-btn" title="Auto follows the controller. Pick one if a PlayStation controller shows Xbox buttons." onclick="window.EWPad&&window.EWPad.setOpt('icons','${iconNext}');window._ewControlsRerender();">Button Icons: ${iconNames[iconNow]}</button>
                         <button class="pm-set-btn" onclick="window.EWPad&&window.EWPad.resetBindings();window._ewControlsRerender();">Reset Bindings</button>
                     </div>
                     <div class="pm-set-row" style="margin-top:8px;align-items:center;gap:8px">
