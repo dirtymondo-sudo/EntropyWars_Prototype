@@ -34897,7 +34897,7 @@
                     ...(opts.tilt !== undefined ? { tilt: opts.tilt } : {}),
                     ...(opts.yaw  !== undefined ? { yaw:  opts.yaw  } : {}),
                     duration: opts.transitionMs ?? 600,
-                    easing: 'easeInOut',
+                    easing: opts.easing || 'easeInOut',
                     elevZ: focusElevZ,
                     _fogAllowed: opts._fogAllowed,
                     _bypassCap: opts._bypassCap
@@ -68383,6 +68383,10 @@
 
                 const allAliveHaveAp = state.units.filter(u => !u.dead && !u._skippedTurn).every(u => (u.ap || 0) > 0 || u.id === nextUnit.id);
                 const isNewRound = allAliveHaveAp;
+                /* THE TURN OPENS ON ITS UNIT: the player's own turn leaves for its unit with the banner, not after it (a CPU or a
+                   remote unit's glide starts in its own branch below, in this same tick) */
+                if (!_mdSilent && !state.devAutoSim && state.controllers?.[nextUnit.player] === CTRL.LOCAL && sideController(nextUnit.player) !== CTRL.AI
+                    && !nextUnit._climb && !(typeof _mdUnitAuto === 'function' && _mdUnitAuto(nextUnit))) _turnLeadCamera(nextUnit);
                 if (!_mdSilent) showTurnBanner(nextUnit.player, state.round, isNewRound, nextUnit);
 
                 // Announce the handoff back to the local player ONLY when an enemy
@@ -68472,7 +68476,7 @@
                 // has registered", not the whole pan. (650/280/900 read as a
                 // hitch on every single handoff — the #1 "the game feels
                 // laggy even at 120fps" complaint.)
-                const delay = (state.devAutoSim || state._aiTurbo) ? scaleDevSimDelay(400, 4) : (_mdSilent ? 60 : 500);
+                let delay = (state.devAutoSim || state._aiTurbo) ? scaleDevSimDelay(400, 4) : (_mdSilent ? 60 : 500);
 
                 const _tookDmgRecently = !state.devAutoSim && !state.autoPlayers?.[nextUnit.player] && nextUnit._tookDamageThisRound;
                 const humanDelay = state.devAutoSim ? scaleDevSimDelay(400, 4) : (_tookDmgRecently ? 500 : 140);
@@ -68557,6 +68561,8 @@
                         // _applyZoom, which left the AI turn opening at the
                         // previous action's close-up magnification.
                         const _aiCineActive = camera._preCineView != null || camera._cineShotId != null;
+                        const _tg = _turnGlide(nextUnit, 750);   // THE TURN OPENS ON ITS UNIT
+                        if (_tg.off && !state.devAutoSim && !state._aiTurbo) delay = Math.max(delay, _tg.ms + 140);   // …and it acts once the lens is there
                         camera._preCineView = null;
                         camera._releaseCineSubject(actionMs(850));
                         focusBoardCameraOnTiles([{ x: nextUnit.x, y: nextUnit.y }], {
@@ -68567,7 +68573,7 @@
                             yaw: _retYaw,
                             holdMs: 99999,
                             persist: true,
-                            transitionMs: 750,
+                            transitionMs: _tg.ms, easing: _tg.easing,
                             _fogAllowed: true
                         });
                     }
@@ -68630,6 +68636,7 @@
                         const _retYaw  = getTurnStartCamYaw(nextUnit,
                             camera._preCineView ? camera._preCineView.yaw : camera._restYaw);
                         const _rmCineActive = camera._preCineView != null || camera._cineShotId != null;
+                        const _tg = _turnGlide(nextUnit, 750);   // THE TURN OPENS ON ITS UNIT
                         camera._preCineView = null;
                         camera._releaseCineSubject(actionMs(850));
                         focusBoardCameraOnTiles([{ x: nextUnit.x, y: nextUnit.y }], {
@@ -68640,7 +68647,7 @@
                             yaw: _retYaw,
                             holdMs: 99999,
                             persist: true,
-                            transitionMs: 750,
+                            transitionMs: _tg.ms, easing: _tg.easing,
                             _fogAllowed: true
                         });
                     }
@@ -73255,8 +73262,31 @@
            the screen ... Low and near to the ground"): a hand zoom is honoured only as close as getTurnFrameZoomCap allows
            (the lens never nearer the unit's body than TURN_FRAME_MIN_DIST squares, the whole body in frame), and the deferred
            pan takes the same resting angle as the activation pan instead of whatever low angle the hand drag left. */
+        /* THE TURN OPENS ON ITS UNIT (2026-12-27, mondo's playtest list: "The Hollow began its turn completely outside the camera's
+           projected view before the camera caught up"): the banner named the unit, then the player's own turn waited 140 to 500 ms
+           before the lens even left the last unit, and a CPU unit was told to act 500 ms into a 750 ms glide. Now the glide leaves
+           with the banner (_turnLeadCamera), a unit that stands off the screen gets a quicker one that starts fast (still one glide,
+           never a cut), and a CPU unit waits for it before it acts. Viewer-local camera; the online guest's follow asks
+           _ewTurnGlide too. Kill switch: window.EW_NO_TURN_LEAD = true. */
+        const TURN_LEAD_MS = 460;
+        function _turnGlide(unit, ms) {
+            if (window.EW_NO_TURN_LEAD || !unit || _shotGBodyInFrame(unit.x, unit.y, unit.id)) return { ms, easing: 'easeInOut', off: false };
+            return { ms: Math.min(ms, TURN_LEAD_MS), easing: 'easeOut', off: true };
+        }
+        window._ewTurnGlide = _turnGlide;
+        let _turnLed = null;   // { id, x, y, gen }: the activation glide already under way for this unit
+        function _turnLeadCamera(unit) {
+            _turnLed = null;
+            if (window.EW_NO_TURN_LEAD || !unit || unit.dead || state.cameraDisabled || _skipVisuals()) return;
+            if (state._userPanning || state._userOrbiting) return;   // the hand has the camera: selectUnit defers the pan as before
+            if (camera._cineShotId != null && camera._cineShotUnitId === unit.id) return;
+            _turnStartCamera(unit);
+            _turnLed = { id: unit.id, x: unit.x, y: unit.y, gen: camera._moveGen };
+        }
         function _turnStartCamera(unit) {
             if (!unit || state.cameraDisabled || state.phase !== 'battle') return;
+            const _led = _turnLed; _turnLed = null;
+            if (_led && _led.id === unit.id && _led.x === unit.x && _led.y === unit.y && _led.gen === camera._moveGen) return;   // the banner's glide is this one
             // Captured BEFORE the shot bookkeeping is dropped: was a
             // cinematic action shot's framing (close-up zoom) still
             // live when this activation took over? If so the zoom must
@@ -73319,7 +73349,8 @@
                     yaw: _retYaw,
                     holdMs: 99999,
                     persist: true,
-                    transitionMs: 380
+                    transitionMs: 380,
+                    easing: _turnGlide(unit, 380).easing
                 });
             } else {
                 // A human side's turn begins: this is the single
@@ -73340,11 +73371,12 @@
                 // fallback) keeps the tactical framing.
                 if (!(_localActiveTurn && _tpsUnitShot(unit, { duration: 600 }))) {
                     camera._tpsHold = false;
+                    const _tg = _turnGlide(unit, 600);
                     camera.moveTo({
                         x: unit.x, y: unit.y, zoom,
                         tilt: Math.min(camera._restTilt ?? DEFAULT_BOARD_TILT, REST_TILT_MAX),
                         yaw: getTurnStartCamYaw(unit, camera._restYaw),
-                        duration: 600, easing: 'easeInOut',
+                        duration: _tg.ms, easing: _tg.easing,
                         _allowZoomChange: true, _bypassCap: true
                     });
                 }

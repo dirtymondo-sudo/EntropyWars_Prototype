@@ -6674,6 +6674,19 @@ Check: the paired shot check with `ABFLAG=EW_SCENERY_FLOOR` (PvP arena cuts, `SP
 Shasta slope cut (the tool's `MAP` deal), so the walked-room story fights were not measured: the cloud's walked-room fight probe
 (`playtest_perf.js --fight`) stayed in `setup` on 12-05 afternoon in three rooms (and Disaster City's full room crashes the
 page), so that is open.
+### THE SPREAD (2026-12-27, thread "Fix camera framing on spells and turns"; three-camera.js `_ssStack`, `_shotSpreadOn`)
+A playtest list (mondo 12-27): Vehicular Manslaughter looked straight down the lane (three targets behind each other, an idle
+Bigfoot filling the foreground), Entangling Roots and Depth Charge squeezed their targets into one column, Depth Charge left the
+caster cut in half at the left edge. The solver had no idea that several targets share one place on the screen: it only asked
+"is each one inside and seen". Two costs, for every spell shot, no row per spell:
+- **Targets stand apart.** `_ssStack` = how much the bodies being HIT share the same screen columns, pair by pair (each body's
+  width counted at least 0.26 of its height; a pair one over the other still counts 45 %, because the numbers, statuses and bars
+  stack in that column); half the worst pair + half the mean. Weight `SS_SPREAD_K` 7. One target = no change at all.
+- **Nobody idle in front.** The old cost of an uninvolved body went by the share of the frame it covers; now an onlooker NEARER
+  than the focus counts `SS_FRONT_K` 2.5x, plus a little when it stands taller than 1.25 of the frame. The caster is no onlooker.
+Measured by the shot check (`LAYOUT=lane` / `LAYOUT=square`, paired, `ABFLAG=EW_NO_SHOT_SPREAD`): the `pile` number in the report.
+Kill switch: `window.EW_NO_SHOT_SPREAD = true`. Viewer-local (every client solves its own shot): nothing to relay.
+Judge it only with real bodies: a server on a port the CDN refuses (CORS: anything but 3000) draws cards with other sizes.
 ### LOVE BITE KEEPS ITS JAWS + THE SIGNATURES KEPT (2026-12-05)
 mondo: "why does love bite not have the jaw/teeth biting down anymore???" THE BEASTS AND THE UNDEAD (PR #2904) put 24 rows in
 `_BU_MUTE`, which switched off each row's whole old look (geometry, `_GO_SIG`, and the impact/aura set to the pzOwn quiet def: a pzOwn

@@ -15,6 +15,7 @@
 //   not spells: LIST=knight:@attack (the basic attack) · LIST=knight:@strike:human (an Entropy Strike)
 //   FLAGS=EW_NO_SHOT_SOLVER (the A side: the camera as it was) · SPOT=open|clutter|slope · DRAW=1 (real draws; PICS=1 saves
 //   pictures at the cast, the hit and after it, with the measured boxes drawn on them) · NOROWS=1 (no samples in the line)
+//   LAYOUT=lane|square (several foes hit at once: one behind the other in the lane / in one 3x3) · ACTIONCAM=0 (the Action Cam off, the shipped default)
 //   VIDEO=1 (an MP4 a cast, 30 FPS, the HUD hidden, each act rehearsed once first: OUT/<TAG>_<spell>.mp4; VW / VH its size)
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
@@ -329,12 +330,14 @@ const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h
   if (!todo.length) return;
   const browser = await require(path.join(REPO, 'probe-fast.js')).launch(chromium, { headless: !process.env.EW_PROBE_HEADFUL, args: ['--no-sandbox', '--disable-dev-shm-usage'] });
   const ctx = await browser.newContext({ viewport: { width: VW, height: VH }, ignoreHTTPSErrors: true });
-  await ctx.addInitScript((flags) => { try { localStorage.setItem('ew_cinematicActionCam', '1'); localStorage.setItem('ew_tutorialDone', '1'); } catch (e) {} window.EW_DISABLE_INTRO_CINE = true; for (const f of flags) window[f] = true; }, FLAGS);
+  await ctx.addInitScript(([flags, layout, cam]) => { window.__scLayout = layout; try { localStorage.setItem('ew_cinematicActionCam', cam); localStorage.setItem('ew_tutorialDone', '1'); } catch (e) {} window.EW_DISABLE_INTRO_CINE = true; for (const f of flags) window[f] = true; }, [FLAGS, process.env.LAYOUT || '', process.env.ACTIONCAM || '1']);
   const page = await ctx.newPage();
   const errs = [];
   page.on('pageerror', e => { errs.push(String(e.message).slice(0, 160)); if (errs.length < 12) console.log('PAGEERR', String(e.stack || e.message).slice(0, 500)); });
   await page.clock.install();
   await page.goto('http://localhost:' + (process.env.PORT || 3000) + '/?nomenu3d&ew_gpu=' + GPU, { waitUntil: 'load', timeout: 180000 });
+  // a script the CDN dropped leaves the page dead (THREE missing): load it again, twice at most
+  for (let r = 0; r < 2 && !(await page.evaluate(() => typeof THREE !== 'undefined' && typeof ThreeRenderer !== 'undefined').catch(() => false)); r++) { console.log('three.js did not load, reloading'); await sleep(3000); await page.reload({ waitUntil: 'load', timeout: 180000 }); }
   for (let i = 0; i < 180; i++) { if (await page.evaluate(() => typeof window._goToVsCpu === 'function' && !!window.GAME).catch(() => false)) break; await sleep(1000); }
   await sleep(4000);
   console.log('build', await page.evaluate(() => (window.EW_BUILD && window.EW_BUILD.line) || null));
@@ -362,6 +365,7 @@ const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h
   for (let i = 0; i < 600; i++) { if (!(await page.evaluate(LOADING).catch(() => true))) break; if (i % 30 === 0) console.log('loading…'); await sleep(1000); }
   await sleep(6000);
   lap('match on: ' + await page.evaluate(() => GAME.state.units.map(u => 'P' + u.player + ' ' + u.race + '/' + u.gender).join(', ')));
+  for (let i = 0; i < 90 && !(await page.evaluate(() => typeof THREE !== 'undefined').catch(() => false)); i++) { if (i % 15 === 0) console.log('waiting for THREE, phase ' + await page.evaluate(() => GAME.state.phase).catch(() => '?')); await sleep(1000); }
   console.log('init', await page.evaluate(PAGE_INIT));
   /* THE SPOTS: open = the flattest clear ground; clutter = the ground with the most standing things round it (props, walls,
      columns) that still has room for both sides; slope = the most uneven ground both sides can stand on */
@@ -386,6 +390,34 @@ const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h
     }
     window.__scSpots = out; return JSON.stringify(out) + ' of ' + bw + 'x' + bh + ', ' + (B ? B.length / 7 : 0) + ' blocker boxes';
   }));
+  /* TURNS=<n>: no spells, n turn starts of the real match (Player 1 ends each turn at once, the CPU plays): from the frame a unit
+     becomes the active one, when the lens has it on screen, and whether it had already acted by then -> OUT/<TAG>_turns.json.
+     HANDZOOM=<z> = the player's own wheel zoom, engaged (a close one leaves more units off the screen) */
+  if (process.env.TURNS) {
+    const N = +process.env.TURNS, rec = [];
+    await page.evaluate((z) => { GAME.state.controllers = { 1: 'local', 2: 'ai' }; if (z > 0) { GAME.state.userZoomScale = z; } window.EW_PROBE_NO_DRAW = true; }, +(process.env.HANDZOOM || 0));
+    for (let k = 1; k <= 12; k++) { try { await page.clock.pauseAt(new Date((await page.evaluate(() => Date.now())) + 300 * k * k)); break; } catch (e) {} }
+    await page.evaluate(() => { const st = GAME.state; let v = st.aiThinking; window.__aiWho = null; Object.defineProperty(st, 'aiThinking', { configurable: true, enumerable: true, get: () => v, set: (n) => { if (n && !v) window.__aiWho = (new Error().stack || '').split('\n').slice(2, 7).map(l => l.trim().replace(/https?:\S*\//, '').slice(0, 70)).join(' < '); v = n; } }); });   // who told the CPU to act
+    let cur = null, first = true; const t0 = Date.now();
+    for (let i = 0; rec.length < N && Date.now() - t0 < +(process.env.TURNS_MS || 420000); i++) {
+      await page.clock.runFor(33);
+      const r = await page.evaluate(() => { const st = GAME.state, id = st._blitzActiveUnitId, u = id && st.units.find(q => q.id === id); if (!u) return null;
+        const cam = ThreeCamera.getCamera(), b = window.__sc.unitBox(u); if (!b) return null; cam.updateMatrixWorld(true);
+        const v = new THREE.Vector3(b.x, b.y + b.h / 2, b.z).project(cam);
+        return { id, race: u.race, pl: u.player, x: +v.x.toFixed(2), y: +v.y.toFixed(2), in: Math.abs(v.x) < 0.94 && Math.abs(v.y) < 0.78 && v.z < 1 ? 1 : 0, busy: st._actionExecuting ? 1 : 0, sel: st.selectedUnitId === id ? 1 : 0, shot: camera._cineShotId != null ? 1 : 0, ux: u.x, uy: u.y }; });
+      if (!r) continue;
+      if (!cur || cur.id !== r.id) { if (cur && !first) rec.push(cur); first = !cur; cur = { id: r.id, race: r.race, pl: r.pl, i0: i, at0: [r.x, r.y], inAt: null, actAt: null, ux: r.ux, uy: r.uy }; }
+      const t = (i - cur.i0) * 33;
+      if (r.in && cur.inAt == null) cur.inAt = t;
+      if ((r.busy || r.ux !== cur.ux || r.uy !== cur.uy) && cur.actAt == null) { cur.actAt = t; if (cur.inAt == null) cur.who = await page.evaluate(() => window.__aiWho); }
+      if (r.pl === 1 && t > 1500 && !cur.ended) { cur.ended = 1; await page.evaluate(() => { try { triggerEndTurn(); } catch (e) {} }); }
+    }
+    fs.writeFileSync(path.join(OUT, TAG + '_turns.json'), JSON.stringify(rec));
+    const off = rec.filter(r => r.inAt !== 0), mm = (a) => a.length ? a.slice().sort((x, y) => x - y)[a.length >> 1] : null;
+    lap('TURNS ' + rec.length + ', started off screen ' + off.length + ', ms until on screen: median ' + mm(off.map(r => r.inAt == null ? 9999 : r.inAt)) + ' worst ' + Math.max(0, ...off.map(r => r.inAt == null ? 9999 : r.inAt)) + ', acted while off screen ' + off.filter(r => r.actAt != null && (r.inAt == null || r.actAt < r.inAt)).length);
+    for (const r of rec) console.log('  P' + r.pl + ' ' + r.race + ' at ' + r.at0 + ' in ' + r.inAt + ' act ' + r.actAt + (r.who ? ' by ' + r.who : ''));
+    await browser.close(); process.exit(0);
+  }
   /* TALLDBG=1: what the lens floor reads round the staging spot (ground, solid ground, tall scenery with and without trees), then stop */
   if (process.env.TALLDBG) { console.log('TALL ' + await page.evaluate((spot) => { const P = window.__scSpots[spot] || window.__scSpots.open, ts = CONFIG.tileSize, out = [];
       for (const [dx, dy] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [2, 0], [-2, 0], [0, 2], [0, -2], [1.5, 1.5], [-1.5, -1.5], [3, 0], [0, 3]]) { const wx = (P.x + 0.5 + dx) * ts, wz = (P.y + 0.5 + dy) * ts; let a = null, b = null, g = null, sg = null;
@@ -430,8 +462,11 @@ const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h
     const ok = (x, y) => GAME.isInside(x, y) && !taken.has(key(x, y)) && !getObjectAt(x, y) && !(typeof isWaterTile === 'function' && isWaterTile(x, y));
     const place = (u, wants) => { for (const [a, b] of wants) { const x = P.x + D[0] * a + Q[0] * b, y = P.y + D[1] * a + Q[1] * b; if (ok(x, y)) { put(u, x, y); taken.add(key(x, y)); return true; } } return false; };
     put(pg, P.x, P.y); taken.add(key(P.x, P.y));
-    const fo = foes.slice(); if (fo.length) { const k = lead % fo.length; fo.unshift(fo.splice(k, 1)[0]); }
-    const fs0 = [[gap, 0], [gap + 1, -1], [gap + 1, 1], [gap + 2, 0], [gap, -2], [gap, 2]];
+    const fo = foes.slice(); if (fo.length) { const k = window.__scLayout ? 0 : lead % fo.length; fo.unshift(fo.splice(k, 1)[0]); }
+    /* LAYOUT=lane (three foes one behind the other in the lane, the spell aimed at the last; the fourth stands beside the caster, no
+       part of it) | square (four foes in the 3x3 round the aimed one) : where several bodies are hit at once */
+    const fs0 = window.__scLayout === 'lane' ? [[3, 0], [2, 0], [1, 0], [0, 1]] : window.__scLayout === 'square' ? [[3, 0], [2, 0], [4, 0], [3, 1]]
+      : [[gap, 0], [gap + 1, -1], [gap + 1, 1], [gap + 2, 0], [gap, -2], [gap, 2]];
     const spare = []; for (let a = 1; a <= 6; a++) for (let b = -3; b <= 3; b++) spare.push([a, b]);
     fo.forEach((u, i) => { if (!place(u, [fs0[i] || [gap + 3, i - 6]].concat(spare))) put(u, P.x, P.y); });
     const ms0 = [[-1, -1], [-1, 1], [-2, 0], [-1, -2], [-1, 2]], spare2 = []; for (let a = -1; a >= -5; a--) for (let b = -3; b <= 3; b++) spare2.push([a, b]);
@@ -511,6 +546,7 @@ const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h
     st0 = await page.evaluate(STAGE, stArg);
     await run(900);   // the bodies stand in their idles where they were put, the lens is home
     let vdir = null;
+    if (PICS && process.env.NOBOX) await page.evaluate(HIDE_HUD);   // clean pictures: no boxes, no match HUD
     if (VIDEO) { vdir = path.join(OUT, TAG + sfx + '_frames', A.id); fs.rmSync(vdir, { recursive: true, force: true }); fs.mkdirSync(vdir, { recursive: true }); await page.evaluate(HIDE_HUD); }
     const soup = await page.evaluate(([cx, cz]) => window.__sc.begin(cx, cz), [st0.cx, st0.cz]);
     if (process.env.SOUPDIFF) { const who = await page.evaluate(() => [window.__sc.soupWho(), window.__scBoardFix || []]); { const nm = await page.evaluate(() => window.__sc.soupNew()); if (nm.length) console.log('  changed meshes: ' + nm.map(b => b.tris + ' tris (was ' + JSON.stringify(b.was) + ' now ' + JSON.stringify(b.now) + ') box ' + b.box.join(',') + ' mat ' + b.mat + ' [' + b.flags + '] parent ' + b.pflags).join('\n       ')); }
@@ -524,12 +560,13 @@ const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h
       const want = Math.round((f + 1) * 1000 / 60); await run(want - prev); prev = want;
       if (VIDEO) { await page.evaluate(CSS_SYNC, want).catch(() => 0); await page.screenshot({ path: path.join(vdir, 'f' + String(it).padStart(5, '0') + '.jpg'), type: 'jpeg', quality: 92, timeout: 60000 }).catch(e => console.log('  shot', String(e.message).slice(0, 80))); }
       const hitNow = await page.evaluate(([t, deep]) => { const r = window.__sc.sample(t, deep); return r.hitNow ? 1 : 0; }, [want, it % 2 === 0]).catch(e => { if (!errs.includes('sample')) { errs.push('sample'); console.log('  sample', String(e.message).slice(0, 200)); } return 0; });
-      if (PICS && DRAW) { if (hitNow && hitF == null) hitF = f; if (f === 35 || (hitF != null && (f === hitF + 6 || f === hitF + 40))) { try {
+      if (PICS) { if (hitNow && hitF == null) hitF = f; if (f === 35 || (hitF != null && (f === hitF + 6 || f === hitF + 40))) { try {
+        if (!DRAW) { await page.evaluate(() => { window.EW_PROBE_NO_DRAW = false; }); await run(34); await sleep(1500); }   // PICS without DRAW: only the pictured frames are drawn
         if (!process.env.NOBOX) await page.evaluate(() => window.__sc.overlay(window.__sc.rows[window.__sc.rows.length - 1]));
         await page.screenshot({ path: path.join(OUT, TAG + sfx + '_' + A.id + '_' + (f === 35 ? 'a' : f === hitF + 6 ? 'b' : 'c') + '.jpg'), type: 'jpeg', quality: 80 });
-        await page.evaluate(() => window.__sc.overlay(null)); } catch (e) {} } }
+        await page.evaluate((nd) => { window.__sc.overlay(null); window.EW_PROBE_NO_DRAW = nd; }, !DRAW); } catch (e) {} } }
       if (it % 3 === 2 && f > 30) { const busy = await page.evaluate(BUSY).catch(() => false); if (!busy && doneAt == null) doneAt = f; if (busy) doneAt = null; }
-      if (doneAt != null && (f - doneAt) * 1000 / 60 >= (VIDEO ? 700 : 300)) break;
+      if (doneAt != null && (f - doneAt) * 1000 / 60 >= (VIDEO ? 700 : 300) && f >= +(process.env.MINS || 0) * 60) break;   // MINS=<s>: with ACTIONCAM=0 nothing reads busy, so the take needs a floor
       if (f >= MAXS * 60) { capped = true; break; }
     }
     const res = await page.evaluate(() => ({ rows: window.__sc.rows, hits: window.__sc.hits, by: window.__sc.by, dir: (window.SpellDirector && SpellDirector.log && SpellDirector.log.length) ? (function (L) { return { d: L.director || L.dir || null, rig: L.rig || null, fam: L.family || null }; })(SpellDirector.log[SpellDirector.log.length - 1]) : null, solver: (typeof ThreeCamera !== 'undefined' && ThreeCamera.shotSolverState) ? ThreeCamera.shotSolverState() : null }));

@@ -11117,6 +11117,11 @@ casts. Design notes: docs/notes/spells-vfx.md "THE SHOT SOLVER".
   `node playtest_shots_report.js <files>` = the summary + the worst; `--ab <old files> <new files>` = cast by cast; `--md` /
   `--csv` = the table. A line with `rows` is scored again when read: a scoring change needs no new run.
 - **`ABFLAG=<window flag>`** (12-05): the paired run's old side is that one switch on instead of the solver off (`ABFLAG=EW_SCENERY_FLOOR`).
+- **Several targets, the Action Cam off, turn starts** (12-27): `LAYOUT=lane` (three foes behind each other) / `LAYOUT=square` (four
+  in one 3x3) stages multi-target spells (report number `pile`: 0 = all apart, 1 = one column); `ACTIONCAM=0 MINS=4` = the board
+  camera path new profiles get (no spell shots; MINS = the least seconds filmed); `TURNS=30` = no spells, how long each unit is
+  active before the lens has it (`<TAG>_turns.json`). `PICS=1` without `DRAW` draws only the pictured frames. Keep the server on port 3000
+  (the CDN refuses other ports: bodies come out as cards with other sizes, and the numbers are wrong).
 - **`AB=1` = THE PAIRED RUN, the only fair comparison.** Each act is cast three times in the SAME page and match: a rehearsal
   (its files load), then the old camera (`<TAG>_old.jsonl`), then the solver (`<TAG>_new.jsonl`). Two separate runs do NOT
   compare: every page load deals other teams and props, and a cold cast times differently from a warm one. Half of the first
