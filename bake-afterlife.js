@@ -68,7 +68,7 @@ const SET = {
         pal: ['dungeon', 'bricks_3', 'cobblestone'], paint: { f: 1, s: 3, X: 2, w: 1 },
         /* THE CATACOMBS are the Sewers' kind of room: every square that is not a `space` is brick to the roof (upright walls), the floors' levels are plateaus */
         terrain: "res: 0.875, floor: 'dungeon', cliff: 'bricks_3', path: 'cobblestone', noise: { amp: 0.02, scale: 8 }, crag: false, gen: { kind: 'plan', look: 'walls', wallKey: 'bricks_3', rim: 0, forceGrow: -0.3 },",
-        shell: R => "{ w: " + R.WM + ", d: " + R.DM + ", h: 7, wallH: 7, dadoH: 1, floor: 'dungeon', wall: 'bricks_3', dado: 'bricks_2', trim: 'marble', ceiling: 'bricks_3', floorColor: 0x8a8078, wallColor: 0x8a7a68, dadoColor: 0x6a5e52, ceilColor: 0x4a4038, pipes: false, strips: false, lights: [], mood: { light: 0xffc890, ambient: 0.5 }, plate: " + J(R.plate) + ", fog: { color: 0x0c0a08, density: 0.02 }, look: HQ_ROOM_LOOKS.catacombs" + R.atmos() + " }",
+        shell: R => "{ w: " + R.WM + ", d: " + R.DM + ", h: 10.5, wallH: 10.5, dadoH: 1, floor: 'dungeon', wall: 'bricks_3', dado: 'bricks_2', trim: 'marble', ceiling: 'bricks_3', floorColor: 0x8a8078, wallColor: 0x8a7a68, dadoColor: 0x6a5e52, ceilColor: 0x4a4038, pipes: false, strips: false, lights: [], mood: { light: 0xffc890, ambient: 0.5 }, plate: " + J(R.plate) + ", fog: { color: 0x0c0a08, density: 0.02 }, look: HQ_ROOM_LOOKS.catacombs" + R.atmos() + " }",
         parti: 'The dungeon under the Basilica: the crypt under the altar, two flights down to galleries of graves, a font, the foot of the cistern, and a hall whose far wall is warm.' },
     hell: { site: 'prebuilt_hell', part: 'plots', mark: 'HELL', air: { kind: 'ash', color: 0x8a6a5a }, sub: 'THE RIM · THE DESCENT · THE BOWL · THE WALKWAYS', solid: 'R', wet: '', hole: '', lava: 'L',
         pal: ['scorched', 'rocks_3', 'obsidian', 'rocks_5', 'rubble_3', 'lava'], paint: { r: 1, p: 2, o: 3, R: 4, a: 5, s: 2, L: 6 },
@@ -190,7 +190,7 @@ function finish(R) {
         /* THE CATACOMBS: the open squares as `space` rows, every floor over 0 a plateau (0.3 m into its neighbours: two plateaus that only touch leave a notch), one brick slab for the roof */
         rects((x, y) => walk(x, y) || stairSq.has(x + ':' + y), () => true).forEach(q => T.unshift({ k: 'space', x: gx((q[0] + q[2]) / 2), z: gz((q[1] + q[3]) / 2), w: (q[2] - q[0]) * C, d: (q[3] - q[1]) * C }));
         rects((x, y) => walk(x, y) && !stairSq.has(x + ':' + y) && hh[y][x] > 0.1 && S.wet.indexOf(cell[y][x]) < 0, (a, b, c, d) => hh[b][a] === hh[d][c]).forEach(q => T.push({ k: 'plateau', x: gx((q[0] + q[2]) / 2), z: gz((q[1] + q[3]) / 2), w: r2((q[2] - q[0]) * C + 0.6), d: r2((q[3] - q[1]) * C + 0.6), h: hh[q[1]][q[0]], edge: 0.15 }));
-        R.look('roof', 0, 0, 0, 0, a => a.quad(0, 7, 0, R.WM, R.DM, 'bricks_3', 0x8a7a68, { flat: true, ds: true, uv: 3.5 }));
+        R.look('roof', 0, 0, 0, 0, a => a.quad(0, 10.5, 0, R.WM, R.DM, 'bricks_3', 0x8a7a68, { flat: true, ds: true, uv: 3.5 }));
         paint = new Uint8Array(W * H); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) paint[y * W + x] = S.paint[cell[y][x]];
     } else {
         /* THE HEIGHTS: four corners a square (cm). A stair's / a slope's squares carry its grade */

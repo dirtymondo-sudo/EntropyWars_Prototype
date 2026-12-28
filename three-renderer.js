@@ -3965,7 +3965,7 @@ const ThreeRenderer = (function () {
         var tex = new THREE.Texture();
         tex._ew_src = u; _ewLiqTex(tex, String(url));   // THE ONE PIXEL DENSITY: _hqOneDensity knows a terrain sheet by where it came from (a bitmap has no src)
         var isJPEG = /\.jpe?g($|\?)/i.test(u) || u.indexOf('data:image/jpeg') === 0;
-        if (THREE.RGBFormat !== undefined) tex.format = (isJPEG && !_ewGpu) ? THREE.RGBFormat : THREE.RGBAFormat;   // (11-22) the node renderer has no 8-bit RGB: _ewGpuSafeTextures
+        if (THREE.RGBFormat !== undefined) tex.format = (isJPEG && !_ewGpu && !_EW_CS) ? THREE.RGBFormat : THREE.RGBAFormat;   // (11-22) the node renderer has no 8-bit RGB: _ewGpuSafeTextures (12-28) nor has the current WebGL renderer: every .jpg sheet drew black there
         var rec = _alTrack('texture', u);   // THE ASSET LEDGER: a gate waits for this sheet
         tex._ew_alRec = rec;
         /* THE SHEET COPIES: the sheet's GPU-compressed twin is asked for beside the .png; the sheet lands when both are in */
@@ -55009,7 +55009,7 @@ const ThreeRenderer = (function () {
         var g = c.getContext('2d');
         g.fillStyle = '#d9b23a'; g.fillRect(0, 0, 64, 64);
         g.fillStyle = '#17171a';
-        for (var i = -2; i < 4; i++) { g.beginPath(); g.moveTo(i * 32, 64); g.lineTo(i * 32 + 32, 64); g.lineTo(i * 32 + 96, 0); g.lineTo(i * 32 + 64, 0); g.closePath(); g.fill(); }
+        for (var i = -2; i < 2; i++) { g.beginPath(); g.moveTo(i * 64, 64); g.lineTo(i * 64 + 32, 64); g.lineTo(i * 64 + 96, 0); g.lineTo(i * 64 + 64, 0); g.closePath(); g.fill(); }   // (12-28) a stripe every 64 px: every 32 they covered the whole sheet and the hazard stripes drew black
         var t = new THREE.CanvasTexture(c);
         t.wrapS = t.wrapT = THREE.RepeatWrapping;
         t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter;
@@ -87655,7 +87655,7 @@ const ThreeRenderer = (function () {
         /* THE PAINTED LIGHT (2026-12-24, inside the giant tree): a material named `ewbaked_*` carries its lamplight in the model's own corner colours (bake-bug-nest.py lit()):
            drawn as it stands, no lamp works on it, so a hundred lamps on 80,000 triangles cost nothing and read the same on every machine */
         if (tex && /^ewbaked_/.test(sm.name || '')) { var bk = new THREE.MeshBasicMaterial({ map: tex, vertexColors: true, side: sm.side || THREE.FrontSide }); bk.color.setScalar(1.9); bk.name = sm.name; bk._ew_shared = true; _hqPropMatCache.set(sm.uuid, bk); _hqPropDropPbr(sm); return bk; }
-        var lm = new THREE.MeshLambertMaterial({ map: tex, color: (!tex && sm.userData && sm.userData._ewFlat && sm.color) ? sm.color.clone() : 0xffffff, transparent: !!sm.transparent, opacity: (sm.opacity != null) ? sm.opacity : 1, side: sm.side || THREE.FrontSide, alphaTest: sm.alphaTest || 0 });   // THE OCEAN PACK: a sheetless flat-colour file keeps its colour
+        var lm = new THREE.MeshLambertMaterial({ map: tex, color: (!tex && sm.color && (sm.isMeshStandardMaterial || (sm.userData && sm.userData._ewFlat))) ? sm.color.clone() : 0xffffff, transparent: !!sm.transparent, opacity: (sm.opacity != null) ? sm.opacity : 1, side: sm.side || THREE.FrontSide, alphaTest: sm.alphaTest || 0 });   // THE OCEAN PACK: a sheetless flat-colour file keeps its colour (2026-12-28: so does a GLB's sheetless part, the grey seat of the office chair was drawn white)
         if (sm.emissiveMap) { lm.emissive = new THREE.Color(0xffffff); lm.emissiveMap = sm.emissiveMap; lm.emissiveIntensity = 0.8; }
         else if (!tex && sm.userData && sm.userData._ewFlat && sm.color) lm.emissive = sm.color.clone().multiplyScalar(0.3);   // THE OCEAN PACK (the on-screen check): the sea life read as black cut-outs in the abyss's dark — their own colour, lit a little from within like the fish schools and the spells' creatures
         if (!tex && sm.userData && sm.userData._ewSurf) { var sfT = _hqTex(sm.userData._ewSurf); if (sfT) { lm.map = lm.emissiveMap = sfT; lm.color.multiplyScalar(1 / _SURF_MEAN); } }   // THE SURFACES: the ocean pack's rocks, fish and corals wear a grain in their own colour
@@ -87689,6 +87689,17 @@ const ThreeRenderer = (function () {
             var lm = _hqPropMatPick(node, sm); if (!lm || !sm) return lm;
             var k = sm.uuid + '|' + tk0, t = _hqPropTintCache.get(k);
             if (!t) { t = lm.clone(); if (Array.isArray(tint)) { t.color.r *= tint[0]; t.color.g *= tint[1]; t.color.b *= tint[2]; } else t.color.multiply(new THREE.Color(tint)); t.onBeforeCompile = lm.onBeforeCompile; t._ew_shared = true; _hqPropTintCache.set(k, t); }
+            return t;
+        });
+    }
+    /* a coloured hearth (2026-12-28): its embers burn in the flame's hue */
+    var _hqEmberPicks = {}, _hqEmberMats = new Map();
+    function _hqPropEmberPick(col) {
+        var k0 = col.getHex();
+        return _hqEmberPicks[k0] || (_hqEmberPicks[k0] = function (node, sm) {
+            var lm = _hqPropMatPick(node, sm); if (!lm || !lm.emissiveMap) return lm;
+            var k = sm.uuid + '|' + k0, t = _hqEmberMats.get(k);
+            if (!t) { t = lm.clone(); t.onBeforeCompile = lm.onBeforeCompile; t.emissive = new THREE.Color(k0).multiplyScalar(1.2); t._ew_shared = true; _hqEmberMats.set(k, t); }
             return t;
         });
     }
@@ -87850,7 +87861,7 @@ const ThreeRenderer = (function () {
           box ([x0, y0, z0, x1, y1, z1] metres, default the pieces' box) · fit ('contain' default: inside the box; 'height';
           'width'; 'stretch': each axis to the box) · turn (degrees) · wall (the back flush on the box's back) · top (hung
           from the box's top) · h (the fitted height, metres) · at ([x, y, z] metres: the base centre) · repeat (n side by
-          side) · onDone(inst, { w, h, d } metres as fitted).
+          side) · matPick (default the room's lit pick; `_hqPropTintPick(colour)` = dyed) · onDone(inst, { w, h, d } metres as fitted).
        Kill switch: window.EW_NO_DECOR_GLB = true (every proc draws its code shape again). */
     var _HQ_DECOR_BASE = 'https://cdn.entropywars.net/Assets/world/props/meshy_decor/';
     var _HQ_DECOR_GLB = {
@@ -87874,7 +87885,11 @@ const ThreeRenderer = (function () {
         /* THE CODED SHAPES OUT (2026-11-03, round 2, concepts approved by mondo): the horizon / monument / proc pieces that replaced code shapes */
         obelisk: 'obelisk.glb', greek_column: 'greek_column.glb', stone_arch: 'stone_arch.glb', effigy_figure: 'effigy_figure.glb', effigy_bier: 'effigy_bier.glb',
         windpump_tower: 'windpump_tower.glb', windpump_wheel: 'windpump_wheel.glb', grow_lamp: 'grow_lamp.glb', submarine: 'submarine.glb',
-        lava_lamp_base: 'lava_lamp_base.glb', lava_lamp_cap: 'lava_lamp_cap.glb', lava_lamp_floor_base: 'lava_lamp_floor_base.glb', lava_lamp_floor_cap: 'lava_lamp_floor_cap.glb'
+        lava_lamp_base: 'lava_lamp_base.glb', lava_lamp_cap: 'lava_lamp_cap.glb', lava_lamp_floor_base: 'lava_lamp_floor_base.glb', lava_lamp_floor_cap: 'lava_lamp_floor_cap.glb',
+        /* THE PLAIN SHAPES OUT (2026-12-28, the weakest visuals pass, batch 5; docs/notes/models-assets.md): Meshy smart-topology, concepts in project files plain-props-20261228/ */
+        wall_padding: 'wall_padding.glb', hearth_logs: 'hearth_logs.glb', cubicle_panel: 'cubicle_panel.glb', door_trellis: 'door_trellis.glb', evac_button: 'evac_button.glb',
+        garbage_chute: 'garbage_chute.glb', heal_machine: 'heal_machine.glb', nurse_module: 'nurse_module.glb', orb_pedestal: 'orb_pedestal.glb', price_stand: 'price_stand.glb',
+        serving_line: 'serving_line.glb', carcass: 'carcass.glb', card_rack: 'card_rack.glb'
     };
     /* THE PACK WEAR (2026-11-04, THE MESHY AUDIT, mondo: "You are supposed to document every single model and try to not use meshy
        models"): the §10A stand-ins whose PACK piece was named in the 11-03 decor list (status `pack: …`) but never wired. Same
@@ -87903,6 +87918,20 @@ const ThreeRenderer = (function () {
         });
         return all;
     }
+    /* THE PLAIN SHAPES' SHEETS (2026-12-28): one material a visit for every copy of a prop (137 racks, 70 tape shelves), so the copies join into the same draws */
+    function _hqVisitMat(key, make) {
+        if (!_hq) return make();
+        var M = _hq.visitMats || (_hq.visitMats = {});
+        return M[key] || (M[key] = make());
+    }
+    /* a pack prop stood in a builder: `key` a catalogue key, `at` metres, `o` = _hqCatGlb's (+ rx / rz degrees) */
+    function _hqPackStand(g, U, key, at, o) {
+        o = o || {};
+        var m = _hqCatGlb(key, U, o); if (!m) return null;
+        var w = new THREE.Group(); w._ew_decor = key; w.add(m); w.position.set(at[0] * U, at[1] * U, at[2] * U);
+        w.rotation.set(_hqRad(o.rx || 0), _hqRad(o.ry || 0), _hqRad(o.rz || 0)); g.add(w);
+        return w;
+    }
     function _hqDecorHide(m) { if (!m) return; if (m.visible !== false) m._ew_mcKeep = true; m.visible = false; }
     function _hqDecorWear(name, U, g, o) {
         o = o || {};
@@ -87921,7 +87950,7 @@ const ThreeRenderer = (function () {
         else outer.position.set((box.min.x + box.max.x) / 2, box.min.y, (box.min.z + box.max.z) / 2);
         var cz = outer.position.z;
         var inst = _miscModelInstance(base + file, true, H, {
-            fit: 'height', repeat: rep, matPick: (typeof _hqPropMatPick === 'function') ? _hqPropMatPick : undefined,
+            fit: 'height', repeat: rep, matPick: o.matPick || ((typeof _hqPropMatPick === 'function') ? _hqPropMatPick : undefined),
             onDone: function (grp, s, bb) {
                 var ex = (bb.max.x - bb.min.x) * s, ez = (bb.max.z - bb.min.z) * s;
                 if (ez >= ex) ez *= rep; else ex *= rep;                       // _miscModelInstance lays the copies along the longer side
@@ -99185,7 +99214,7 @@ const ThreeRenderer = (function () {
             });
             /* the sneeze guard: two chrome posts, a glass pane leaning over the wells, a warm-lamp bar under its lip */
             var glass = new THREE.MeshPhongMaterial({ color: 0xdfeeff, transparent: true, opacity: 0.28, shininess: 140, specular: 0xffffff, side: THREE.DoubleSide, depthWrite: false });
-            [-1, 1].forEach(function (s) { var post = new THREE.Mesh(new THREE.CylinderGeometry(0.018 * U, 0.018 * U, 0.5 * U, 10), chrome); post.position.set(s * (W / 2 - 0.12) * U, (TOP + 0.25) * U, (z0 + BD - 0.06) * U); g.add(post); });
+            var posts = []; [-1, 1].forEach(function (s) { var post = new THREE.Mesh(new THREE.CylinderGeometry(0.018 * U, 0.018 * U, 0.5 * U, 10), chrome); posts.push(post); post.position.set(s * (W / 2 - 0.12) * U, (TOP + 0.25) * U, (z0 + BD - 0.06) * U); g.add(post); });
             var pane = _hqBox(W - 0.1, 0.42, 0.012, glass); pane.rotation.x = 0.55; pane.position.set(0, (TOP + 0.4) * U, (z0 + BD - 0.16) * U); g.add(pane);
             var bar = _hqBox(W - 0.2, 0.03, 0.06, chrome); bar.position.set(0, (TOP + 0.5) * U, (z0 + BD - 0.06) * U); g.add(bar);
             var lamp = _hqBox(W - 0.3, 0.012, 0.03, new THREE.MeshBasicMaterial({ color: 0xffc070 })); lamp.position.set(0, (TOP + 0.485) * U, (z0 + BD - 0.04) * U); g.add(lamp);
@@ -99195,6 +99224,9 @@ const ThreeRenderer = (function () {
             [0.08, 0.2, 0.32].forEach(function (d) { var tube = new THREE.Mesh(new THREE.CylinderGeometry(0.012 * U, 0.012 * U, W * U, 8), chrome); tube.rotation.z = Math.PI / 2; tube.position.set(0, (SY + 0.012) * U, (z0 + BD + d) * U); g.add(tube); });
             [-1, 0, 1].forEach(function (i) { var br = _hqBox(0.05, 0.06, SLIDE - 0.05, dark); br.position.set(i * (W / 2 - 0.2) * U, (SY - 0.06) * U, zs * U); g.add(br); });
             var lip = _hqBox(W, 0.05, 0.02, chrome); lip.position.set(0, (SY + 0.01) * U, (z0 + DEP - 0.01) * U); g.add(lip);
+            /* THE PLAIN SHAPES OUT (2026-12-28): the canteen counter with its food in the wells and its rails; the glass and the warm lamp over it stay */
+            var keepG = [pane, bar, lamp].concat(posts);
+            _hqDecorWear('serving_line', U, g, { hide: g.children.filter(function (n) { return n.isMesh && keepG.indexOf(n) < 0; }), box: [-W / 2, 0, z0, W / 2, TOP + 0.02, z0 + DEP], fit: 'stretch', repeat: 2 });
             return g;
         },
         floor_drain: function (U) {
@@ -99317,6 +99349,7 @@ const ThreeRenderer = (function () {
             var board = _hqBox(0.23, 0.32, 0.012, _hqMat(null, 1, 1, { color: 0x6a4a30, shininess: 10 })); board.position.set(0, 0.16 * U, 0.006 * U); g.add(board);
             var paper = _hqBox(0.2, 0.27, 0.004, _hqMat(null, 1, 1, { color: 0xe8e2d0, shininess: 2 })); paper.position.set(0, 0.145 * U, 0.014 * U); g.add(paper);
             var clip = _hqBox(0.08, 0.035, 0.02, _hqMat(null, 1, 1, { color: 0xb9bec4, shininess: 80, specular: 0x999999 })); clip.position.set(0, 0.3 * U, 0.02 * U); g.add(clip);
+            var real = _hqPackStand(g, U, 'clipboard_flat', [0, 0.16, 0.004], { fit: 'span', h: 0.34, rx: 90 }); if (real) [board, paper, clip].forEach(_hqDecorHide);   // THE PLAIN SHAPES OUT (2026-12-28): the office clipboard, hung up
             return g;
         },
         /* ── ROOM 86 (2026-09-11, HQ plan 7.4 / 5.1) ── */
@@ -99434,32 +99467,17 @@ const ThreeRenderer = (function () {
         server_rack: function (U) {
             var g = new THREE.Group();
             var W = 0.7, H = 2.1, D = 0.8;
-            var shell = _hqMat(null, 1, 1, { color: 0x1f2328, shininess: 40, specular: 0x444a52 });
-            var frame = _hqMat(null, 1, 1, { color: 0x30353c, shininess: 30 });
-            var unit = _hqMat(null, 1, 1, { color: 0x3a3f46, shininess: 55, specular: 0x666e78 });
-            var bezel = _hqMat(null, 1, 1, { color: 0x2a2e34, shininess: 20 });
-            var green = _hqBasic(0x5cf0a8), amber = _hqBasic(0xffb347), off = _hqBasic(0x1a3a2a);
-            var body = _hqBox(W, H, D - 0.06, shell); body.position.set(0, (H / 2) * U, ((D - 0.06) / 2) * U); g.add(body);
-            var rails = [[-1, 0], [1, 0]];
-            rails.forEach(function (s) { var rl = _hqBox(0.03, H - 0.1, 0.03, frame); rl.position.set(s[0] * (W / 2 - 0.05) * U, (H / 2) * U, (D - 0.05) * U); g.add(rl); });
-            var n = 0;
-            for (var y = 0.14; y < H - 0.2; y += 0.135) {
-                var full = (n % 5 !== 3);
-                var u = _hqBox(W - 0.14, full ? 0.11 : 0.05, 0.05, full ? unit : bezel); u.position.set(0, (y + 0.06) * U, (D - 0.035) * U); g.add(u);
-                if (full) {
-                    for (var k = 0; k < 3; k++) {
-                        var lit = ((n * 7 + k * 3) % 11) !== 0;
-                        var led = _hqBox(0.012, 0.012, 0.004, lit ? (((n + k) % 9) === 4 ? amber : green) : off);
-                        led.position.set((-W / 2 + 0.11 + k * 0.03) * U, (y + 0.085) * U, (D - 0.007) * U); g.add(led);
-                    }
-                    var grille = _hqBox(W - 0.34, 0.06, 0.004, bezel); grille.position.set(0.07 * U, (y + 0.06) * U, (D - 0.007) * U); g.add(grille);
-                }
-                n++;
-            }
-            var top = _hqBox(W + 0.02, 0.03, D, frame); top.position.set(0, (H - 0.015) * U, (D / 2) * U); g.add(top);
-            var base = _hqBox(W + 0.02, 0.06, D, frame); base.position.set(0, 0.03 * U, (D / 2) * U); g.add(base);
+            var shell = _hqVisitMat('rack_shell', function () { return _hqMat('surf_metal', 1, 2, { color: 0x2b3036, shininess: 40, specular: 0x444a52 }); });
+            /* THE PLAIN SHAPES OUT (2026-12-28): the same old rack (mondo's pick over the Meshy one), its front a real sheet: units, drives, patch leads; the lamps in it light themselves */
+            var face = _hqVisitMat('rack_face', function () { var m = _hqMat('prop_rack', 1, 1, { shininess: 25, specular: 0x333333 }); m.emissiveMap = _hqTex('prop_rack_lights'); if (m.emissiveMap) { m.emissive = new THREE.Color(0xffffff); m.emissiveIntensity = 1.5; } return m; });
+            var body = _hqBox(W, H, D - 0.02, shell); body.position.set(0, (H / 2) * U, ((D - 0.02) / 2) * U); g.add(body);
+            var front = new THREE.Mesh(new THREE.PlaneGeometry((W - 0.01) * U, (H - 0.09) * U), face); front.position.set(0, (H / 2 + 0.015) * U, (D - 0.012) * U); g.add(front);
+            var top = _hqBox(W + 0.02, 0.03, D, shell); top.position.set(0, (H - 0.015) * U, (D / 2) * U); g.add(top);
+            var base = _hqBox(W + 0.02, 0.06, D, shell); base.position.set(0, 0.03 * U, (D / 2) * U); g.add(base);
+            [-1, 1].forEach(function (s) { var lipR = _hqBox(0.03, H - 0.09, 0.03, shell); lipR.position.set(s * (W / 2 - 0.005) * U, (H / 2 + 0.015) * U, (D - 0.012) * U); g.add(lipR); });
             /* the cable loom out the top, into the tray */
-            var loom = new THREE.Mesh(new THREE.CylinderGeometry(0.03 * U, 0.03 * U, 0.5 * U, 8), bezel); loom.rotation.x = Math.PI / 2; loom.position.set(0.2 * U, (H + 0.02) * U, 0.3 * U); g.add(loom);
+            var loom = new THREE.Mesh(new THREE.CylinderGeometry(0.03 * U, 0.03 * U, 0.5 * U, 8), shell); loom.rotation.x = Math.PI / 2; loom.position.set(0.2 * U, (H + 0.02) * U, 0.3 * U); g.add(loom);
+            _hqJoinParts(g);
             return g;
         },
         /* the door's keypad: twelve keys, a green LED, and the sticky note with the code on it */
@@ -99474,6 +99492,8 @@ const ThreeRenderer = (function () {
             var led = _hqBox(0.012, 0.008, 0.004, _hqBasic(0x5cf0a8)); led.position.set(0.035 * U, (H - 0.018) * U, (D + 0.002) * U); g.add(led);
             var note = _hqBox(0.075, 0.075, 0.003, _hqBasic(0xf3e17a)); note.position.set((W / 2 + 0.06) * U, (H * 0.55) * U, 0.004 * U); note.rotation.z = _hqRad(-7); g.add(note);
             var ink = _hqBox(0.045, 0.006, 0.002, _hqBasic(0x2a2c30)); ink.position.set((W / 2 + 0.06) * U, (H * 0.55) * U, 0.007 * U); ink.rotation.z = _hqRad(-7); g.add(ink);
+            var kpHide = g.children.filter(function (n) { return n !== note && n !== ink; });
+            var kp = _hqCatGlb('psx_keypad_2', U, { h: 0.19, hide: kpHide }); if (kp) g.add(kp);   // THE PLAIN SHAPES OUT (2026-12-28): the mega pack's keypad
             return g;
         },
         /* ROOM 5150 · THE PADDED ROOM (2026-09-13 rev 3, plan 7.4): a wall of
@@ -99493,6 +99513,7 @@ const ThreeRenderer = (function () {
                 var crown = _hqBox(cw - 0.12, ch - 0.12, 0.04, vinyl); crown.position.set(cx * U, cy * U, (D - 0.02) * U); g.add(crown);
                 var btn = new THREE.Mesh(new THREE.SphereGeometry(0.03 * U, 10, 8), seam); btn.position.set(cx * U, cy * U, (D - 0.035) * U); g.add(btn);
             }
+            _hqDecorWear('wall_padding', U, g, { fit: 'stretch', wall: true });   // THE PLAIN SHAPES OUT (2026-12-28)
             return g;
         },
         /* ROOM 1 · RECEPTION (plan 7.4, 2026-09-14). Two procs. NOW SERVING is a
@@ -99607,11 +99628,7 @@ const ThreeRenderer = (function () {
             var btn = _hqBox(0.07, 0.035, 0.025, red); btn.position.set(-0.22 * U, 0.1 * U, 0.21 * U); g.add(btn);
             _hqDecorWear('punch_clock', U, g, { hide: [body, lip, slot, dialRim, dial, hb, mb, btn], wall: true });   // THE MESHY DECOR (2026-11-03): the clock only; the card rack + the card in the slot stay
             var plate = _hqBox(0.4, 0.42, 0.02, _hqMat('teal', 1, 1, { shininess: 30 })); plate.position.set(0.2 * U, 0.21 * U, 0.01 * U); g.add(plate);
-            for (var r = 0; r < 2; r++) for (var c = 0; c < 4; c++) {
-                if (r === 1 && c === 2) continue;   // one card is in the machine
-                var tc = _hqBox(0.075, 0.15, 0.004, manila); tc.position.set((0.065 + c * 0.09) * U, (0.31 - r * 0.19) * U, 0.024 * U); tc.rotation.z = ((r * 4 + c) % 3 - 1) * 0.02; g.add(tc);
-                var ln = _hqBox(0.05, 0.004, 0.002, ink); ln.position.set((0.065 + c * 0.09) * U, (0.36 - r * 0.19) * U, 0.027 * U); g.add(ln);
-            }
+            _hqDecorWear('card_rack', U, g, { hide: [plate], box: [-0.01, 0, 0, 0.45, 0.44, 0.06], fit: 'stretch', wall: true });   // THE PLAIN SHAPES OUT (2026-12-28): the rack with its cards; two slots are empty, one card is in the machine
             return g;
         },
         /* FORM 365 on the wall: a clipboard board, the header, three ruled
@@ -100205,16 +100222,15 @@ const ThreeRenderer = (function () {
             [[0, H - 0.04, W, 0.08], [0, 0.04, W, 0.08], [-(W / 2 - 0.04), H / 2, 0.08, H], [(W / 2 - 0.04), H / 2, 0.08, H], [0, H / 2, 0.04, H]].forEach(function (f) {
                 var b = _hqBox(f[2], f[3], D, frameMat); b.position.set(f[0] * U, f[1] * U, (D / 2) * U); g.add(b);
             });
-            var tex = (typeof _hzTextTex === 'function') ? _hzTextTex('hq_false_window', [' '], { w: 64, h: 128, bg: '#cfe0f2', color: '#cfe0f2', pad: 0 }) : null;
-            var pane = new THREE.Mesh(new THREE.PlaneGeometry((W - 0.12) * U, (H - 0.12) * U), tex ? new THREE.MeshBasicMaterial({ map: tex }) : _hqBasic(0xcfe0f2));
+            /* THE PLAIN SHAPES OUT (2026-12-28): the painted view (a plain, a door standing on it, the ringed moon) in place of a flat blue pane, cropped to the window's own shape */
+            var pane = new THREE.Mesh(new THREE.PlaneGeometry((W - 0.12) * U, (H - 0.12) * U), _hqVisitMat('fw_view', function () { return new THREE.MeshBasicMaterial({ map: _hqTex('prop_view'), color: 0xe4e4e4 }); }));
             pane.position.set(0, (H / 2) * U, 0.02 * U); g.add(pane);
-            var hzH = 0.42 * H / 1.6;
-            var horizon = _hqBox(W - 0.12, hzH, 0.002, _hqBasic(0xb9c9a8)); horizon.position.set(0, (0.06 + hzH / 2) * U, 0.024 * U); g.add(horizon);   // a plain, the far side of nothing
-            var sun = new THREE.Mesh(new THREE.CircleGeometry(0.08 * Math.min(W / 1.2, H / 1.6) * U, 18), _hqBasic(0xfff4d0)); sun.position.set(0.25 * W * U, (H - 0.45 * H / 1.6) * U, 0.025 * U); g.add(sun);
+            var fwA = (W - 0.12) / (H - 0.12) / 1.34, fwU = Math.min(1, fwA), fwV = Math.min(1, 1 / fwA), fwC = Math.max(fwU / 2, Math.min(1 - fwU / 2, 0.37)), fwT = pane.geometry.attributes.uv;
+            for (var fi = 0; fi < fwT.count; fi++) fwT.setXY(fi, fwC + (fwT.getX(fi) - 0.5) * fwU, fwT.getY(fi) * fwV);
             var slat = _hqMat(null, 1, 1, { color: 0xe8e2d2, shininess: 20 });
             for (var i = 0, nS = Math.max(9, Math.round(9 * H / 1.6)); i < nS; i++) { var s = _hqBox(W - 0.14, 0.03, 0.02, slat); s.position.set(0, (H - 0.12 - i * 0.065) * U, 0.05 * U); s.rotation.x = 0.55; g.add(s); }
             var cord = _hqBox(0.006, 0.7, 0.006, _hqBasic(0xd8d0c0)); cord.position.set((W / 2 - 0.1) * U, (H - 0.45) * U, 0.06 * U); g.add(cord);
-            g._ew_fwPaint = [pane, horizon, sun];   // THE IMPOSSIBLE DOORS: a window row hides the painted view while the real one shows (_hqImpArm)
+            g._ew_fwPaint = [pane];   // THE IMPOSSIBLE DOORS: a window row hides the painted view while the real one shows (_hqImpArm)
             if (_hq) (_hq.falseWins || (_hq.falseWins = [])).push(g);
             return g;
         },
@@ -100447,30 +100463,40 @@ const ThreeRenderer = (function () {
             [-1, 1].forEach(function (sx) { var up = _hqBox(0.04, H, D, steel); up.position.set(sx * (W / 2 - 0.02) * U, (H / 2) * U, 0); g.add(up); });
             var back = _hqBox(W, H, 0.01, _hqMat(null, 1, 1, { color: 0x2a2d33, shininess: 6 })); back.position.set(0, (H / 2) * U, -(D / 2 - 0.005) * U); g.add(back);
             var sw = 0.025, sh = 0.103, sd = 0.187, gapMin = 0.003;
-            var spineGeo = new THREE.BoxGeometry(sw * U, sh * U, sd * U);
-            var labGeo = new THREE.BoxGeometry(sw * 0.7 * U, sh * 0.5 * U, 0.002 * U);
-            var perShelf = Math.floor((W - 0.16) / (sw + gapMin)) - 3, total = perShelf * shelves;
-            var spines = new THREE.InstancedMesh(spineGeo, _hqMat(null, 1, 1, { color: 0xffffff, shininess: 40, specular: 0x333333 }), total);
-            var labels = new THREE.InstancedMesh(labGeo, _hqBasic(0xe8e2cc), total);
-            var m4 = new THREE.Matrix4(), col = new THREE.Color(), palette = [0x101014, 0x16161c, 0x1c1e2a, 0x24262e, 0x2a2434, 0x1a2430, 0x30323a];
-            var n = 0, nl = 0, seed = 7;
+            /* THE PLAIN SHAPES OUT (2026-12-28): every tape wears a printed spine off one sheet of thirty (prop_spines: the spines over a strip of black plastic for the sides). One
+               geometry a visit for all the shelves: the same tapes stood out on every one of them, as before. */
+            var perShelf = Math.floor((W - 0.16) / (sw + gapMin)) - 3, seed = 7, sd2 = 3;
             function rnd() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
+            var tp = { p: [], n: [], u: [], i: [] };
+            function quad(a, b, c, d, nx, ny, nz, u0, v0, u1, v1) {
+                var k = tp.p.length / 3; [a, b, c, d].forEach(function (q) { tp.p.push(q[0] * U, q[1] * U, q[2] * U); tp.n.push(nx, ny, nz); });
+                tp.u.push(u0, v0, u1, v0, u1, v1, u0, v1); tp.i.push(k, k + 1, k + 2, k, k + 2, k + 3);
+            }
+            var tGeo = _hq && _hq.tapeGeo && _hq.tapeGeo.attributes ? _hq.tapeGeo : null;
             for (var s = 0; s < shelves; s++) {
                 var sy = 0.06 + s * ((H - 0.12) / shelves);
                 var shelf = _hqBox(W - 0.08, 0.02, D - 0.04, steel); shelf.position.set(0, (sy - 0.01) * U, 0); g.add(shelf);
+                if (tGeo) continue;
                 var x = -(W / 2) + 0.07;
                 for (var i = 0; i < perShelf; i++) {
                     if (rnd() < 0.14) { x += sw * 1.5; continue; }          // a gap: a tape somebody has out
-                    var lean = (rnd() < 0.08) ? 0.16 : 0;
-                    m4.makeRotationZ(lean); m4.setPosition((x + sw / 2) * U, (sy + sh / 2) * U, (D / 2 - sd / 2 - 0.02) * U);
-                    spines.setMatrixAt(n, m4); col.setHex(palette[Math.floor(rnd() * palette.length)]); spines.setColorAt(n, col); n++;
-                    if (rnd() < 0.55) { m4.makeRotationZ(lean); m4.setPosition((x + sw / 2) * U, (sy + sh * 0.55) * U, (D / 2 - 0.02 + 0.001) * U); labels.setMatrixAt(nl, m4); nl++; }
+                    var lean = (rnd() < 0.08) ? 0.16 : 0, c = Math.cos(lean), sn = Math.sin(lean), zf = D / 2 - 0.02, zb = zf - sd, hw = sw / 2, hh = sh / 2, cx = x + hw, cy = sy + hh;
+                    var R = function (px, py, z) { return [cx + px * c - py * sn, cy + px * sn + py * c, z]; };
+                    sd2 = (sd2 * 17 + 5) % 97; var su = (sd2 % 30) / 30, sv0 = 48 / 512;
+                    quad(R(-hw, -hh, zf), R(hw, -hh, zf), R(hw, hh, zf), R(-hw, hh, zf), 0, 0, 1, su + 0.001, sv0 + 0.004, su + 1 / 30 - 0.001, 0.998);
+                    quad(R(-hw, hh, zf), R(hw, hh, zf), R(hw, hh, zb), R(-hw, hh, zb), -sn, c, 0, su, 0.01, su + 0.03, 0.08);
+                    quad(R(-hw, -hh, zb), R(-hw, -hh, zf), R(-hw, hh, zf), R(-hw, hh, zb), -c, -sn, 0, su, 0.01, su + 0.03, 0.08);
+                    quad(R(hw, -hh, zf), R(hw, -hh, zb), R(hw, hh, zb), R(hw, hh, zf), c, sn, 0, su, 0.01, su + 0.03, 0.08);
                     x += sw + gapMin;
                     if (x > W / 2 - 0.09) break;
                 }
             }
-            spines.count = n; labels.count = nl; spines.instanceMatrix.needsUpdate = true; if (spines.instanceColor) spines.instanceColor.needsUpdate = true; labels.instanceMatrix.needsUpdate = true;
-            g.add(spines); g.add(labels);
+            if (!tGeo) {
+                tGeo = new THREE.BufferGeometry();
+                tGeo.setAttribute('position', new THREE.Float32BufferAttribute(tp.p, 3)); tGeo.setAttribute('normal', new THREE.Float32BufferAttribute(tp.n, 3)); tGeo.setAttribute('uv', new THREE.Float32BufferAttribute(tp.u, 2)); tGeo.setIndex(tp.i);
+                if (_hq) _hq.tapeGeo = tGeo;
+            }
+            var spines = new THREE.Mesh(tGeo, _hqVisitMat('tape_spines', function () { return _hqMat('prop_spines', 1, 1, { color: 0xc4c4c4, shininess: 30, specular: 0x111111 }); })); g.add(spines);
             var vcr = (typeof _hqCatGlb === 'function' ? _hqCatGlb : function () { return null; })('vhs_player', U, { fit: 'span', h: 0.42 }); if (vcr) { vcr.position.set(-0.3 * U, H * U, 0.02 * U); g.add(vcr); }   // THE 2026-09-22 BATCH: the VCR on top of the shelf
             var card = new THREE.Mesh(new THREE.PlaneGeometry(0.42 * U, 0.09 * U), (function () { var t = _hzTextTex('hq_tape_shelf_card', ['THE TAPES · 100 ON THE REGISTER', 'RETURN TO RECORDS. THEY ASKED.'], { w: 512, h: 112, bg: '#e8e2cc', color: '#1a1a1e', pad: 0.12 }); return t ? new THREE.MeshBasicMaterial({ map: t }) : _hqBasic(0xe8e2cc); })());
             card.position.set(0, (H + 0.02) * U, (D / 2 - 0.16) * U); g.add(card);
@@ -100483,15 +100509,19 @@ const ThreeRenderer = (function () {
             var plate = _hqBox(0.34, 1.1, 0.03, steel); plate.position.set(0, 0.55 * U, 0.015 * U); g.add(plate);
             var lit = { B: 1, G: 1, M: 1, '3': 1, PH: 1 };
             try { var stops = (typeof DOOR_HQ !== 'undefined' && DOOR_HQ.elevator && DOOR_HQ.elevator.stops) || null; if (stops && stops.length) { lit = {}; stops.forEach(function (st) { lit[st.id] = 1; }); } } catch (e) {}   // Phase 8 stage 2: the lit buttons are the stops
+            var bezel = _hqMat(null, 1, 1, { color: 0xd6dadf, shininess: 110, specular: 0xffffff }), bezels = new THREE.Group(); g.add(bezels);
+            [[0, 1.085, 0.36, 0.03], [0, 0.015, 0.36, 0.03], [-0.165, 0.55, 0.03, 1.04], [0.165, 0.55, 0.03, 1.04]].forEach(function (e) { var eb = _hqBox(e[2], e[3], 0.045, bezel); eb.position.set(e[0] * U, e[1] * U, 0.0225 * U); bezels.add(eb); });
             var floors = ['PH', '14', '12', '11', '10', '9', '8', '7', '6', '5', '4', '3', '2', 'M', 'G', 'B'];
             var on = _hqBasic(0xffb020), off = _hqMat(null, 1, 1, { color: 0x2a2d33, shininess: 60 });
             floors.forEach(function (f, i) {
                 var col = i % 2, row = Math.floor(i / 2);
                 var b = new THREE.Mesh(new THREE.CylinderGeometry(0.028 * U, 0.028 * U, 0.02 * U, 12), lit[f] ? on : off);
                 b.rotation.x = Math.PI / 2; b.position.set((col ? 0.08 : -0.08) * U, (1.0 - row * 0.115) * U, 0.04 * U); g.add(b);
+                var bz = new THREE.Mesh(new THREE.TorusGeometry(0.033 * U, 0.0055 * U, 6, 18), bezel); bz.position.set(b.position.x, b.position.y, 0.034 * U); bezels.add(bz);   // THE PLAIN SHAPES OUT (2026-12-28): a chrome ring round each button
                 if (lit[f]) { var tx = _hzTextTex('hq_carbtn_' + f, [f], { w: 64, h: 64, color: '#ffe8a0' }); if (tx) { var lb = new THREE.Mesh(new THREE.PlaneGeometry(0.05 * U, 0.05 * U), new THREE.MeshBasicMaterial({ map: tx, transparent: true })); lb.position.set(b.position.x, b.position.y, 0.052 * U); g.add(lb); } }
             });
             var ind = _hqBox(0.26, 0.05, 0.02, _hqBasic(0xff3a2a)); ind.position.set(0, 0.08 * U, 0.035 * U); g.add(ind);   // the alarm bar
+            _hqJoinParts(bezels);
             return g;
         },
         /* THE SHAFT WINDOW: the glass at the back of the car; the shaft wall
@@ -100585,14 +100615,15 @@ const ThreeRenderer = (function () {
             var g = new THREE.Group();
             var conc = _hqMat('concrete', 2, 3, { color: 0xa8a6a0, shininess: 4 });
             var L = 8.0, W = 5.0, RISE = 2.2;
+            var kerbM = _hqMat(null, 1, 1, { color: 0xd9b23a, shininess: 10 }), kst = _hzStripeTex(); if (kst) { kerbM.map = kst; kerbM.color.setHex(0xffffff); }   // THE PLAIN SHAPES OUT (2026-12-28): hazard stripes on the kerbs, concrete posts, a sky in the opening
             var slab = _hqBox(W, 0.3, L, conc);
             var ang = Math.atan2(RISE, L);
             slab.rotation.x = -ang; slab.position.set(0, (RISE / 2 + 0.15 * Math.cos(ang)) * U, -0.0 * U); g.add(slab);
-            [-1, 1].forEach(function (s) { var curb = _hqBox(0.25, 0.6, L, _hqMat(null, 1, 1, { color: 0xd9b23a, shininess: 10 })); curb.rotation.x = -ang; curb.position.set(s * (W / 2 - 0.125) * U, (RISE / 2 + 0.3 * Math.cos(ang)) * U, 0); g.add(curb); });
+            [-1, 1].forEach(function (s) { var curb = _hqBox(0.25, 0.6, L, kerbM); (function (uv) { for (var i = 0; i < uv.count; i++) { var a = uv.getX(i), b = uv.getY(i); if (i < 8) uv.setXY(i, a * 13, b); else if (i < 16) uv.setXY(i, b * 13, a * 0.5); } })(curb.geometry.attributes.uv); curb.rotation.x = -ang; curb.position.set(s * (W / 2 - 0.125) * U, (RISE / 2 + 0.3 * Math.cos(ang)) * U, 0); g.add(curb); });
             /* the opening at the top: a dark portal frame round a plane of daylight */
-            var portal = _hqBox(W + 0.6, 0.4, 0.4, _hqMat(null, 1, 1, { color: 0x2a2a2e, shininess: 10 })); portal.position.set(0, (RISE + 2.4) * U, -(L / 2 + 0.2) * U); g.add(portal);
-            [-1, 1].forEach(function (s) { var post = _hqBox(0.3, 2.6, 0.4, _hqMat(null, 1, 1, { color: 0x2a2a2e, shininess: 10 })); post.position.set(s * (W / 2 + 0.15) * U, (RISE + 1.1) * U, -(L / 2 + 0.2) * U); g.add(post); });
-            var day = new THREE.Mesh(new THREE.PlaneGeometry(W * U, 2.4 * U), _hqBasic(0xfff1c0, { fog: false })); day.position.set(0, (RISE + 1.0) * U, -(L / 2 + 0.05) * U); g.add(day);
+            var portal = _hqBox(W + 0.6, 0.4, 0.4, _hqMat('concrete', 2, 1, { color: 0x77757a, shininess: 6 })); portal.position.set(0, (RISE + 2.4) * U, -(L / 2 + 0.2) * U); g.add(portal);
+            [-1, 1].forEach(function (s) { var post = _hqBox(0.3, 2.6, 0.4, _hqMat('concrete', 2, 1, { color: 0x77757a, shininess: 6 })); post.position.set(s * (W / 2 + 0.15) * U, (RISE + 1.1) * U, -(L / 2 + 0.2) * U); g.add(post); });
+            var day = new THREE.Mesh(new THREE.PlaneGeometry(W * U, 2.4 * U), new THREE.MeshBasicMaterial({ map: _hqTex('prop_view'), color: 0xffffff, fog: false })); (function (uv) { for (var i = 0; i < uv.count; i++) uv.setY(i, 0.36 + uv.getY(i) * 0.64); })(day.geometry.attributes.uv); day.position.set(0, (RISE + 1.0) * U, -(L / 2 + 0.05) * U); g.add(day);
             var haze = _hzGlowSprite(6.5 * U, 0xfff1c0, 0.35, 0.05, 0.02, 0.3); haze.position.set(0, (RISE + 1.0) * U, -(L / 2 - 0.6) * U);   /* NO LIGHT BOX (mondo 2026-10-05): no haze glow in the opening */
             /* the barrier arm across the foot, a post at each end */
             var post2 = _hqMat(null, 1, 1, { color: 0x3b4147, shininess: 40 });
@@ -100663,7 +100694,7 @@ const ThreeRenderer = (function () {
             _hqDecorWear('meat_hook', U, g, { hide: [chain, hook], box: [-0.45, 1.15, -0.12, 0.45, 1.7, 0.12], fit: 'width', top: true });   // THE MESHY DECOR (2026-11-03): the carcass hangs under the Meshy rail
             var meat = _hqMat(null, 1, 1, { color: 0x8a3a3c, shininess: 30, specular: 0x553333 });
             var body = new THREE.Mesh(new THREE.CylinderGeometry(0.16 * U, 0.22 * U, 1.0 * U, 10), meat); body.position.y = 0.62 * U; g.add(body);
-            var frost = new THREE.Mesh(new THREE.CylinderGeometry(0.17 * U, 0.23 * U, 0.3 * U, 10), _hqMat(null, 1, 1, { color: 0xdfe8f0, shininess: 10 })); frost.position.y = 1.0 * U; g.add(frost);
+            _hqDecorWear('carcass', U, g, { hide: [body], box: [-0.3, 0.06, -0.2, 0.3, 1.42, 0.2], fit: 'height' });   // THE PLAIN SHAPES OUT (2026-12-28): a side of beef; it was a pink lampshade
             return g;
         },
         washer: function (U) { return _hqProcBuilders._laundry_machine(U, false); },
@@ -100942,8 +100973,10 @@ const ThreeRenderer = (function () {
         },
         floor_stain: function (U) {
             var g = new THREE.Group();
-            var m = new THREE.Mesh(new THREE.CircleGeometry(0.45 * U, 14), new THREE.MeshBasicMaterial({ color: 0x1a1214, transparent: true, opacity: 0.55, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1 }));
-            m.rotation.x = -Math.PI / 2; m.position.y = 0.004 * U; m.scale.set(1.3 + ((_hqProcSeed++) % 3) * 0.2, 1, 0.8); m.rotation.z = (_hqProcSeed % 7) * 0.5; g.add(m);
+            var sk = _hqProcSeed++, q = sk % 4, sz = 0.95 + (sk % 3) * 0.16;   // THE PLAIN SHAPES OUT (2026-12-28): four painted stains off one see-through sheet (oil, a cup's ring, rust, a wiped smear); it was a grey disc
+            var pg = new THREE.PlaneGeometry(sz * U, sz * U), uv = pg.attributes.uv; for (var i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 0.5 + (q % 2) * 0.5, uv.getY(i) * 0.5 + (q < 2 ? 0.5 : 0));
+            var m = new THREE.Mesh(pg, _hqVisitMat('stains', function () { return new THREE.MeshLambertMaterial({ map: _hqTex('prop_stains'), transparent: true, opacity: 0.85, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1 }); }));
+            m.rotation.x = -Math.PI / 2; m.rotation.z = (sk % 7) * 0.9; m.position.y = 0.006 * U; g.add(m);
             return g;
         },
         /* ROOM X: the object — a plinth, a ring, and the orb floating over it (ticker: it bobs and turns and breathes) */
@@ -100952,6 +100985,7 @@ const ThreeRenderer = (function () {
             var steel = _hqMat('metal_3', 2, 1, { color: 0x6e7880, shininess: 60 });
             var plinth = new THREE.Mesh(new THREE.CylinderGeometry(0.5 * U, 0.6 * U, 0.5 * U, 16), steel); plinth.position.y = 0.25 * U; g.add(plinth);
             var dish = new THREE.Mesh(new THREE.CylinderGeometry(0.45 * U, 0.35 * U, 0.08 * U, 16), _hqMat(null, 1, 1, { color: 0x2a3a48, shininess: 90 })); dish.position.y = 0.54 * U; g.add(dish);
+            _hqDecorWear('orb_pedestal', U, g, { fit: 'stretch' });   // THE PLAIN SHAPES OUT (2026-12-28)
             var orbMat = new THREE.MeshPhongMaterial({ color: 0x00d0ff, emissive: 0x3fb8ff, emissiveIntensity: 0.9, transparent: true, opacity: 0.85, shininess: 160, specular: 0xffffff });
             var orb = new THREE.Mesh(new THREE.SphereGeometry(0.28 * U, 24, 18), orbMat); orb.position.y = 1.35 * U; g.add(orb);
             var core = new THREE.Mesh(new THREE.IcosahedronGeometry(0.12 * U, 1), _hqBasic(0xffffff)); core.position.y = 1.35 * U; g.add(core);
@@ -101015,6 +101049,8 @@ const ThreeRenderer = (function () {
             var seat = _hqBox(0.42, 0.04, 0.4, _hqMat(null, 1, 1, { color: 0x4a6a8a, shininess: 20 })); seat.position.set(0, 0.45 * U, 0.55 * U); g.add(seat);
             var back = _hqBox(0.42, 0.35, 0.04, _hqMat(null, 1, 1, { color: 0x4a6a8a, shininess: 20 })); back.position.set(0, 0.65 * U, 0.75 * U); g.add(back);
             [[-0.18, 0.4], [0.18, 0.4], [-0.18, 0.72], [0.18, 0.72]].forEach(function (c) { var l = new THREE.Mesh(new THREE.CylinderGeometry(0.015 * U, 0.015 * U, 0.44 * U, 6), steel); l.position.set(c[0] * U, 0.22 * U, c[1] * U); g.add(l); });
+            var chairBits = g.children.slice(5);
+            if (_hqPackStand(g, U, 'jsch_chair', [0, 0, 0.55], { h: 0.84, ry: 180 })) chairBits.forEach(_hqDecorHide);   // THE PLAIN SHAPES OUT (2026-12-28): the Japanese School pack's chair
             _hqDecorWear('school_desk', U, g, { hide: g.children.slice(0, 5) });   // THE MESHY DECOR (2026-11-03): the desk only (the chair is a separate piece)
             return g;
         },
@@ -101067,6 +101103,7 @@ const ThreeRenderer = (function () {
             var brolly = new THREE.Mesh(new THREE.ConeGeometry(0.9 * U, 0.3 * U, 10, 1, true), _hqMat(null, 1, 1, { color: 0xd84a3a, shininess: 10, side: THREE.DoubleSide })); brolly.position.y = 2.5 * U; g.add(brolly);
             var pole = new THREE.Mesh(new THREE.CylinderGeometry(0.02 * U, 0.02 * U, 1.0 * U, 8), white); pole.position.set(0, 2.05 * U, -0.25 * U); g.add(pole);
             _hqDecorWear('lifeguard_chair', U, g, { hide: g.children.filter(function (c) { return c !== brolly && c !== pole; }), box: [-0.45, 0, -0.4, 0.45, 2.2, 0.4], fit: 'height' });   // THE MESHY DECOR (2026-11-03)
+            if (_hqPackStand(g, U, 'fl_beach_umbrella', [0, 0.55, -0.42], {})) [brolly, pole].forEach(_hqDecorHide);   // THE PLAIN SHAPES OUT (2026-12-28): the Florida pack's striped umbrella over the seat
             return g;
         },
         /* ROOM 1618: the gravel ring and the hedge round it, gaps at the four doors. Place at (0, 0) — the hedge registers its own
@@ -101158,7 +101195,7 @@ const ThreeRenderer = (function () {
                 var post = _hqBox(0.06, 1.62, 0.06, frame); post.position.set(x * U, 0.81 * U, 0.9 * U); g.add(post);
             });
             /* the desk: a slab across the back on two pedestals */
-            var top = _hqBox(1.9, 0.04, 0.7, lam); top.position.set(0, 0.74 * U, -0.55 * U); g.add(top);
+            var top = _hqBox(1.9, 0.04, 0.7, _hqMat('surf_wood', 2, 1, { color: 0xb98a58, shininess: 24 })); top.position.set(0, 0.74 * U, -0.55 * U); g.add(top);
             [-0.7, 0.7].forEach(function (x) { var ped = _hqBox(0.45, 0.72, 0.6, _hqMat(null, 1, 1, { color: 0x7a7266, shininess: 10 })); ped.position.set(x * U, 0.36 * U, -0.55 * U); g.add(ped); });
             /* the CRT: a beige box with a dark screen, a keyboard, the phone */
             var crt = _hqBox(0.42, 0.38, 0.4, _hqMat(null, 1, 1, { color: 0xd6cdb2, shininess: 18 })); crt.position.set(0.2 * U, 0.95 * U, -0.62 * U); g.add(crt);
@@ -101173,6 +101210,19 @@ const ThreeRenderer = (function () {
             var base = new THREE.Mesh(new THREE.CylinderGeometry(0.26 * U, 0.26 * U, 0.03 * U, 12), frame); base.position.set(0, 0.015 * U, 0.1 * U); g.add(base);
             /* a pinned sheet on the back partition (the only thing on it) */
             var sheet = _hqBox(0.21, 0.28, 0.005, _hqMat(null, 1, 1, { color: 0xf4f1e6, shininess: 2 })); sheet.position.set(-0.55 * U, 1.15 * U, -0.87 * U); g.add(sheet);
+            /* THE PLAIN SHAPES OUT (2026-12-28): a cloth office partition dyed the row's colour, the packs' monitor, keyboard and phone, the teal office chair; the desk top keeps its laminate */
+            if (!(typeof window !== 'undefined' && window.EW_NO_DECOR_GLB)) {
+                var dye = _hqPropTintPick((p && p.color != null) ? p.color : 0xd9a03a), walls = g.children.slice(0, 8);
+                _hqDecorWear('cubicle_panel', U, g, { hide: walls.slice(0, 2), box: [-1.02, 0, -1.0, 1.02, 1.62, -0.8], fit: 'stretch', matPick: dye });
+                [-1, 1].forEach(function (s, i) {
+                    var pg = new THREE.Group(); pg.position.set(s * 0.98 * U, 0, 0); pg.rotation.y = -s * Math.PI / 2; g.add(pg);
+                    _hqDecorWear('cubicle_panel', U, g, { into: pg, hide: walls.slice(2 + i * 3, 5 + i * 3), box: [-0.92, 0, -0.1, 0.92, 1.62, 0.1], fit: 'stretch', matPick: dye });
+                });
+                if (_hqPackStand(g, U, 'home_pc_monitor_02', [0.2, 0.76, -0.64], { h: 0.4 })) [crt, scr].forEach(_hqDecorHide);
+                if (_hqPackStand(g, U, 'home_pc_keyboard_01', [0.2, 0.762, -0.33], { fit: 'span', h: 0.42 })) _hqDecorHide(kb);
+                if (_hqPackStand(g, U, 'home_plastic_white_small_phone', [-0.6, 0.76, -0.58], { h: 0.11, ry: 20 })) _hqDecorHide(ph);
+                if (_hqPackStand(g, U, 'teal_chair', [0, 0, 0.1], { h: 0.98, ry: 180 })) [seat, cb, stem, base].forEach(_hqDecorHide);
+            }
             return g;
         },
         /* THE STAIRS THAT END AT THE CEILING (HOME): a domestic flight — two
@@ -101367,6 +101417,7 @@ const ThreeRenderer = (function () {
             var logM = _hqMat(null, 1, 1, { color: 0x2a1c14 }), emb = _hqMat(null, 1, 1, embC ? { color: embC.getHex(), emissive: embC.clone().multiplyScalar(0.8).getHex() } : { color: 0xff7a20, emissive: 0xff5a10 });
             for (var i = 0; i < 3; i++) { var lg = new THREE.Mesh(new THREE.CylinderGeometry(0.09 * U, 0.1 * U, w * 0.8 * U, 7), logM); lg.rotation.z = Math.PI / 2; lg.rotation.y = (i - 1) * 0.5; lg.position.set(0, (0.1 + (i === 1 ? 0.14 : 0)) * U, (i - 1) * 0.16 * U); g.add(lg); }
             var bed = new THREE.Mesh(new THREE.CylinderGeometry(w * 0.36 * U, w * 0.4 * U, 0.05 * U, 10), emb); bed.position.y = 0.03 * U; g.add(bed);
+            _hqDecorWear('hearth_logs', U, g, { box: [-w * 0.44, 0, -w * 0.34, w * 0.44, w * 0.3, w * 0.34], fit: 'stretch', matPick: embC ? _hqPropEmberPick(embC) : null });   // THE PLAIN SHAPES OUT (2026-12-28): charred logs on ash, the embers in their cracks light themselves (in the flame's own hue)
             /* the flame: the board torch's own (three of them across the logs, the middle one the tallest), flickering as it does everywhere.
                NOT YET the burning tile's ray-marched volume mondo asked for: ThreeVFXEffects.buildFlameVolume is exported for it, but placed
                here it drew nothing in three tries (uVig set, its clock run from its own draw call); to do, with the battle's scene set-up. */
@@ -101587,7 +101638,16 @@ const ThreeRenderer = (function () {
             var g = new THREE.Group();
             var pallet = _hqBox(1.5, 0.12, 0.9, _hqMat('wood', 2, 1, { color: 0xa88a5a })); pallet.position.y = 0.06 * U; g.add(pallet);
             for (var i = 0; i < 6; i++) { var d = _hqWorksLeaf(U, 0.76, 2.0, i + (_hqProcSeed++), (i % 2) ? -1 : 1); d.position.set((-0.35 + (i % 2) * 0.72) * U, 0.12 * U, (-0.28 + Math.floor(i / 2) * 0.24) * U); g.add(d); }
-            var strap = _hqBox(1.56, 0.03, 0.96, _hqBasic(0x1a1a1e)); strap.position.y = 1.1 * U; g.add(strap);
+            var pal = _hqPackStand(g, U, 'con_multi_pallet_01', [0, 0, -0.03], { fit: 'span', h: 1.64 }); if (pal) { pal.scale.z = 0.62; _hqDecorHide(pallet); g.children.forEach(function (n) { if (n._ew_leaf) n.position.y = 0.175 * U; }); }   // THE PLAIN SHAPES OUT (2026-12-28): a real pallet, two steel bands round the doors (it was one black board through the middle of them)
+            var band = _hqVisitMat('door_strap', function () { return _hqMat('surf_metal', 1, 1, { color: 0x8c939a, shininess: 60, specular: 0x666666 }); }), straps = new THREE.Group(); straps._ew_noSurf = true; g.add(straps);
+            [0.62, 1.66].forEach(function (y) {
+                [-1, 1].forEach(function (sd) {
+                    var f = _hqBox(1.5, 0.035, 0.006, band); f.position.set(0.01 * U, y * U, (sd < 0 ? -0.35 : 0.3) * U); straps.add(f);
+                    var e = _hqBox(0.006, 0.035, 0.65, band); e.position.set((sd < 0 ? -0.74 : 0.76) * U, y * U, -0.025 * U); straps.add(e);
+                });
+                var clip = _hqBox(0.07, 0.05, 0.012, band); clip.position.set(0.3 * U, y * U, 0.305 * U); straps.add(clip);
+            });
+            _hqJoinParts(straps);
             return g;
         },
         /* ROOM 000: the furnace — a brick mass with a DOOR-SHAPED mouth, the fire inside, leaves sliding in and flaring (ticker) */
@@ -101743,6 +101803,8 @@ const ThreeRenderer = (function () {
                 var tiny = _hqWorksLeaf(U, 0.11, 0.2, k, 1); tiny.position.set(0, 0.28 * U, 0.3 * U); stem.add(tiny);
                 stem.position.set(sx * U, sy * U, 0.03 * U); g.add(stem); doors.push({ s: stem, d: tiny, ph: k * 1.7 });
             }
+            /* THE PLAIN SHAPES OUT (2026-12-28): a garden trellis with a morning glory on it; the little doors still grow off the vine and swing */
+            if (_hqDecorWear('door_trellis', U, g, { hide: g.children.filter(function (n) { return n.isMesh; }), box: [-0.88, 0, -0.1, 0.88, 1.92, 0.2], fit: 'stretch' })) doors.forEach(function (o) { o.s.children.forEach(function (c) { if (c !== o.d) c.visible = false; }); o.d.position.set(0, 0.16 * U, 0.1 * U); });
             var seed = (_hqProcSeed++) * 0.9;
             if (_hq) _hq.tickers.push(function (dt, now) {
                 var t = now * 0.001 + seed;
@@ -101818,23 +101880,19 @@ const ThreeRenderer = (function () {
             var back = _hqBox(W, H, 0.03, wood); back.position.set(0, (H / 2) * U, 0.015 * U); g.add(back);
             var shelves = [0.45, 1.05, 1.65];
             shelves.forEach(function (sy) { var sh = _hqBox(W - 0.08, 0.03, D, wood); sh.position.set(0, sy * U, (D / 2) * U); g.add(sh); });
-            var brass = _hqMat(null, 1, 1, { color: 0xc8a850, shininess: 120, specular: 0xffffff });
             function at(x, sy, z) { return new THREE.Vector3(x * U, (sy + 0.015) * U, (D / 2 + (z || 0)) * U); }
-            /* shelf 1: a crown, a fishbowl, a teapot */
-            var crown = new THREE.Mesh(new THREE.CylinderGeometry(0.11 * U, 0.09 * U, 0.12 * U, 8, 1, true), brass); crown.material.side = THREE.DoubleSide; crown.position.copy(at(-0.7, 0.45)); crown.position.y += 0.06 * U; crown.rotation.z = 0.2; g.add(crown);
-            var bowl = new THREE.Mesh(new THREE.SphereGeometry(0.14 * U, 14, 10), new THREE.MeshPhongMaterial({ color: 0xbfe0ff, transparent: true, opacity: 0.45, shininess: 120 })); bowl.position.copy(at(-0.15, 0.45)); bowl.position.y += 0.14 * U; g.add(bowl);
-            var pot = new THREE.Mesh(new THREE.SphereGeometry(0.11 * U, 12, 10), _hqMat(null, 1, 1, { color: 0xe8e0d0, shininess: 60 })); pot.position.copy(at(0.45, 0.45)); pot.position.y += 0.11 * U; g.add(pot);
-            var spout = new THREE.Mesh(new THREE.CylinderGeometry(0.015 * U, 0.03 * U, 0.16 * U, 8), pot.material); spout.rotation.z = -0.9; spout.position.copy(at(0.58, 0.45)); spout.position.y += 0.16 * U; g.add(spout);
-            /* shelf 2: an umbrella, a football, a sock, a stack of files */
-            var umb = new THREE.Mesh(new THREE.ConeGeometry(0.2 * U, 0.12 * U, 10, 1, true), _hqMat(null, 1, 1, { color: 0x3a3a48 })); umb.material.side = THREE.DoubleSide; umb.position.copy(at(-0.65, 1.05)); umb.position.y += 0.06 * U; g.add(umb);
-            var ball = new THREE.Mesh(new THREE.SphereGeometry(0.1 * U, 12, 10), _hqMat(null, 1, 1, { color: 0x8a5a3a })); ball.scale.set(1.5, 1, 1); ball.position.copy(at(-0.1, 1.05)); ball.position.y += 0.1 * U; g.add(ball);
-            var sock = _hqBox(0.08, 0.05, 0.2, _hqMat(null, 1, 1, { color: 0xd8d0c0 })); sock.position.copy(at(0.35, 1.05)); sock.position.y += 0.025 * U; sock.rotation.y = 0.4; g.add(sock);
-            var files = _hqBox(0.3, 0.18, 0.24, _hqMat(null, 1, 1, { color: 0xc8b890 })); files.position.copy(at(0.72, 1.05)); files.position.y += 0.09 * U; g.add(files);
-            /* shelf 3: a small door, a jar, a ring on a cushion */
-            var small = _hqWorksLeaf(U, 0.14, 0.26, _hqProcSeed++, 1); small.position.copy(at(-0.6, 1.65, -0.1)); g.add(small);
-            var jar = new THREE.Mesh(new THREE.CylinderGeometry(0.06 * U, 0.06 * U, 0.16 * U, 12), new THREE.MeshPhongMaterial({ color: 0xa0ffc0, transparent: true, opacity: 0.5, shininess: 100 })); jar.position.copy(at(0.0, 1.65)); jar.position.y += 0.08 * U; g.add(jar);
-            var cushion = _hqBox(0.14, 0.04, 0.14, _hqMat(null, 1, 1, { color: 0x8a2a3a })); cushion.position.copy(at(0.55, 1.65)); cushion.position.y += 0.02 * U; g.add(cushion);
-            var ring = new THREE.Mesh(new THREE.TorusGeometry(0.025 * U, 0.006 * U, 8, 16), brass); ring.rotation.x = Math.PI / 2; ring.position.copy(at(0.55, 1.65)); ring.position.y += 0.05 * U; g.add(ring);
+            /* THE PLAIN SHAPES OUT (2026-12-28): what people lost, from the packs (it was spheres and boxes); two shelves out of three stand their things in another order */
+            var sd0 = _hqProcSeed++, LOST = [
+                ['home_dirty_football', { h: 0.2 }], ['home_teddy_bear', { h: 0.3 }], ['home_map_globe_base', { h: 0.42 }],
+                ['home_antique_doll', { h: 0.32 }], ['home_old_leather_bottom_chest_book', { h: 0.24 }], ['home_vase_02', { h: 0.24 }],
+                ['home_mask_03', { h: 0.36 }], ['home_plastic_red_toy_bucket', { h: 0.22 }], ['home_pack_book_03', { h: 0.27 }]];
+            for (var li = 0; li < 9; li++) {
+                var L = LOST[(li + (sd0 % 3) * 4) % 9], lx = [-0.62, 0.02, 0.62][li % 3] + ((sd0 + li * 5) % 5 - 2) * 0.03, mask = L[0] === 'home_mask_03';
+                _hqPackStand(g, U, L[0], [lx, shelves[Math.floor(li / 3)] + 0.016, mask ? 0.1 : 0.25], Object.assign({ ry: mask ? 0 : ((sd0 * 37 + li * 71) % 50 - 25), rx: mask ? -14 : 0 }, L[1]));
+            }
+            /* under the lowest shelf: the umbrellas; and the small door somebody handed in */
+            _hqPackStand(g, U, 'home_orange_closed_umbrella', [0.06, 0.05, 0.14], { h: 0.95, rz: 88, ry: 3 }); _hqPackStand(g, U, 'home_blue_closed_umbrella', [0.78, 0.05, 0.3], { h: 0.95, rz: 88, ry: -5 });
+            var small = _hqWorksLeaf(U, 0.14, 0.26, sd0, 1); small.position.copy(at(0.34, 1.65, -0.12)); g.add(small);
             /* the tags */
             var tagMat = _hqBasic(0xf0e8d0);
             shelves.forEach(function (sy) { for (var i = 0; i < 3; i++) { var tg = _hqBox(0.06, 0.03, 0.001, tagMat); tg.position.set((-0.7 + i * 0.6) * U, (sy - 0.02) * U, (D + 0.002) * U); g.add(tg); } });
@@ -102119,6 +102177,7 @@ const ThreeRenderer = (function () {
             var cover = _hqBox(0.22, 0.22, 0.02, new THREE.MeshPhongMaterial({ color: 0xc0e0ff, transparent: true, opacity: 0.35, shininess: 120 })); cover.position.set(0, 0.11 * U, 0.06 * U); cover.rotation.x = -0.9; g.add(cover);
             var tx = _hzTextTex('hq_evac_label', ['EVACUATE'], { w: 256, h: 48, color: '#111111' });
             if (tx) { var m = new THREE.Mesh(new THREE.PlaneGeometry(0.26 * U, 0.05 * U), new THREE.MeshBasicMaterial({ map: tx, transparent: true })); m.position.set(0, 0.025 * U, 0.032 * U); g.add(m); }
+            _hqDecorWear('evac_button', U, g, { hide: [plate, btn, cover], box: [-0.17, -0.02, 0, 0.17, 0.32, 0.3], wall: true, onDone: function (i, d) { if (m) { m.scale.set(0.62, 0.7, 1); m.position.set(0, (d.y + d.h * 0.148) * U, (d.z - d.d * 0.1 + 0.004) * U); } } });   // THE PLAIN SHAPES OUT (2026-12-28)
             return g;
         },
         /* HANGAR 18 (AREA 51, 2026-09-18): THE SAUCER ON ITS TEST RIG — a tripod cradle, the lens (two cones base to base + the
@@ -102267,8 +102326,9 @@ const ThreeRenderer = (function () {
             var hatch = _hqBox(0.62, 0.66, 0.04, _hqMat(null, 1, 1, { color: 0x6a7278, shininess: 60 })); hatch.position.set(0, 0.42 * U, 0.22 * U); hatch.rotation.x = 0.25; g.add(hatch);
             var handle = _hqBox(0.3, 0.03, 0.03, steel); handle.position.set(0, 0.2 * U, 0.3 * U); g.add(handle);
             var dark = _hqBox(0.6, 0.1, 0.02, _hqBasic(0x0a0a0c)); dark.position.set(0, 0.8 * U, 0.21 * U); g.add(dark);
-            var tx = _hzTextTex('hq_chute', ['DISPOSAL', 'FORM II · ONE OF YOU'], { w: 512, h: 128, color: '#f2d21a' });
-            if (tx) { var m = new THREE.Mesh(new THREE.PlaneGeometry(0.7 * U, 0.17 * U), new THREE.MeshBasicMaterial({ map: tx, transparent: true })); m.position.set(0, 0.08 * U, 0.205 * U); g.add(m); }
+            var tx = _hzTextTex('hq_chute', ['DISPOSAL', 'FORM II · ONE OF YOU'], { w: 512, h: 128, color: '#23201c' });
+            var m = null; if (tx) { m = new THREE.Mesh(new THREE.PlaneGeometry(0.7 * U, 0.17 * U), new THREE.MeshBasicMaterial({ map: tx, transparent: true })); m.position.set(0, 0.08 * U, 0.205 * U); g.add(m); }
+            _hqDecorWear('garbage_chute', U, g, { hide: [frame, hatch, handle, dark], box: [-0.44, 0, 0, 0.44, 0.94, 0.5], wall: true, onDone: function (i, d) { if (m) { m.scale.set(0.44, 0.55, 1); m.position.set(0, (d.y + d.h * 0.17) * U, (d.z + d.d * 0.066 + 0.005) * U); } } });   // THE PLAIN SHAPES OUT (2026-12-28)
             return g;
         },
         /* ── THE URBAN BLOCK (HQ plan 9.2 stage 4, 2026-09-16) ─────────────
@@ -105202,7 +105262,7 @@ const ThreeRenderer = (function () {
             var instO = {
                 anim: (p.anim != null) ? p.anim : cat.anim, nose: cat.turn || 0,
                 swim: swimM ? { r: (swimM.r || 2) * U * fs, v: (swimM.v || 1) * U * fs, bob: (swimM.bob || 0) * U, dir: swimM.dir || ((Math.round(((p.x || 0) + (p.z || 0)) * 4) & 1) ? -1 : 1) } : null,
-                fit: fitSpan ? 'span' : 'height', matPick: (cat.statue != null || p.statue != null) ? _hqStatuePick(p.statue != null ? p.statue : cat.statue, p.gain) : (cat.petal != null ? function (n, mm) { return _hqPetalMat(_hqPropMatPick(n, mm) || mm, cat.petal); } : (p.tint != null ? _hqPropTintPick(p.tint) : _hqPropMatPick)),   // THE PETAL COLOURS
+                fit: fitSpan ? 'span' : 'height', matPick: (cat.statue != null || p.statue != null) ? _hqStatuePick(p.statue != null ? p.statue : cat.statue, p.gain) : (cat.petal != null ? function (n, mm) { return _hqPetalMat(_hqPropMatPick(n, mm) || mm, cat.petal); } : ((p.tint != null || cat.tint != null) ? _hqPropTintPick(p.tint != null ? p.tint : cat.tint) : _hqPropMatPick)),   // THE PETAL COLOURS
                 still: !!(cat.statue != null || p.statue != null),   // THE STATUES (2026-11-15, Chicago): a cast animal holds its pose
                 onDone: function (g, s, bb) {
                     try { _hqLampBulb(g, cat, p.key); } catch (eLB) {}   // THE LAMPS LOSE THE HALO: the lamp's own sheet is lit
@@ -116828,11 +116888,12 @@ const ThreeRenderer = (function () {
             var post = new THREE.Mesh(new THREE.CylinderGeometry(0.008 * U, 0.008 * U, 1.1 * U, 6), steel); post.position.y = 0.55 * U; g.add(post);
             var foot = new THREE.Mesh(new THREE.CylinderGeometry(0.12 * U, 0.14 * U, 0.02 * U, 12), steel); foot.position.y = 0.01 * U; g.add(foot);
             var text = (p && Array.isArray(p.text) && p.text.length) ? p.text.map(String) : ['SOLD'];
-            var key = 'hq_pricetag_' + text.join('|').replace(/[^A-Za-z0-9]/g, '_');
-            var tex = (typeof _hzTextTex === 'function') ? _hzTextTex(key, ['$ ---'].concat(text), { w: 256, h: 192, bg: '#f4efe2', color: '#b8241e', border: '#8a1a14', pad: 0.12, sizes: [40, 64], font: '"Arial Narrow", Arial, sans-serif' }) : null;
-            var card = new THREE.Mesh(new THREE.PlaneGeometry(0.26 * U, 0.2 * U), tex ? new THREE.MeshLambertMaterial({ map: tex, emissive: 0x2a2620, emissiveIntensity: 0.3 }) : _hqBasic(0xf4efe2));
-            card.position.set(0, 1.2 * U, 0.01 * U); g.add(card);
-            var back = _hqBox(0.27, 0.21, 0.006, _hqMat(null, 1, 1, { color: 0xd8d0c0 })); back.position.set(0, 1.2 * U, -0.004 * U); g.add(back);
+            var key = 'hq_pricetag2_' + text.join('|').replace(/[^A-Za-z0-9]/g, '_');
+            var tex = (typeof _hzTextTex === 'function') ? _hzTextTex(key, ['$ ---'].concat(text), { w: 192, h: 272, bg: '#f4efe2', color: '#b8241e', border: '#8a1a14', pad: 0.12, sizes: [40, 64], font: '"Arial Narrow", Arial, sans-serif' }) : null;
+            var card = new THREE.Mesh(new THREE.PlaneGeometry(0.17 * U, 0.25 * U), tex ? new THREE.MeshLambertMaterial({ map: tex, emissive: 0x2a2620, emissiveIntensity: 0.3 }) : _hqBasic(0xf4efe2));
+            card.position.set(0, 1.18 * U, -0.063 * U); g.add(card);
+            var back = _hqBox(0.19, 0.27, 0.006, _hqMat(null, 1, 1, { color: 0xd8d0c0 })); back.position.set(0, 1.18 * U, -0.07 * U); g.add(back);
+            _hqDecorWear('price_stand', U, g, { hide: [post, foot, back], box: [-0.2, 0, -0.28, 0.2, 1.36, 0.12], fit: 'height' });   // THE PLAIN SHAPES OUT (2026-12-28): a brass-and-cream showroom stand holds the card
             return g;
         },
         /* THE SALE BANNER (wall, front +z): a red vinyl banner with white block
@@ -116886,7 +116947,7 @@ const ThreeRenderer = (function () {
             var jw = 0.11, lh = 0.14, pd = 0.2, PH = 0.28, PW = ow + jw * 2 + 0.7, PD = 1.05;
             /* the plinth */
             var PCOL = tuned ? 0x26262b : tier >= 3 ? 0x1e1e22 : tier === 2 ? 0xb8893a : tier === 1 ? 0x8c939a : 0x3a3a3e;
-            var plMat = _hqMat(null, 1, 1, { color: PCOL, shininess: tier === 2 ? 70 : 35, specular: tier === 2 ? 0x8a6a30 : 0x444448 });
+            var plMat = _hqMat('terrazzo', 2, 1, { color: new THREE.Color(PCOL).lerp(new THREE.Color(0xffffff), 0.28).getHex(), shininess: tier === 2 ? 70 : 35, specular: tier === 2 ? 0x8a6a30 : 0x444448 });
             var plinth = _hqBox(PW, PH, PD, plMat); plinth.position.y = (PH / 2) * U; g.add(plinth);
             var edge = _hqBox(PW + 0.04, 0.03, PD + 0.04, _hqMat(null, 1, 1, { color: 0xb8893a, shininess: 80, specular: 0x8a6a30 })); edge.position.y = (PH + 0.015) * U; g.add(edge);
             /* the frame: teal metal, as the battle's door wears it */
@@ -117181,8 +117242,8 @@ const ThreeRenderer = (function () {
             var glowAll = new THREE.MeshBasicMaterial({ color: 0xff7a30, transparent: true, opacity: 0.32, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.BackSide });
             var shaftGlow = new THREE.Mesh(new THREE.CylinderGeometry((PR - 0.45) * U, (PR - 0.45) * U, (PD - 0.1) * U, 64, 1, true), glowAll); shaftGlow.position.y = (-PD / 2 - 0.05) * U; base.add(shaftGlow);
             /* the fire bed: an orange floor, a white-hot heart, flames standing on it */
-            var bed = new THREE.Mesh(new THREE.CircleGeometry((PR - 0.3) * U, 64), _hqBasic(0xff6418)); bed.rotation.x = -Math.PI / 2; bed.position.y = (-PD + 0.25) * U; base.add(bed);
-            var heart = new THREE.Mesh(new THREE.CircleGeometry((PR * 0.5) * U, 48), _hqBasic(0xffe9b0)); heart.rotation.x = -Math.PI / 2; heart.position.y = (-PD + 0.3) * U; base.add(heart);
+            var bed = new THREE.Mesh(new THREE.CircleGeometry((PR - 0.3) * U, 64), new THREE.MeshBasicMaterial({ map: _hqTex('lava', PR * 0.7, PR * 0.7), color: 0xffb070 })); bed.rotation.x = -Math.PI / 2; bed.position.y = (-PD + 0.25) * U; base.add(bed);
+            var heart = new THREE.Mesh(new THREE.CircleGeometry((PR * 0.5) * U, 48), new THREE.MeshBasicMaterial({ map: _hqTex('lava', PR * 0.35, PR * 0.35), color: 0xfff0c0 })); heart.rotation.x = -Math.PI / 2; heart.position.y = (-PD + 0.3) * U; base.add(heart);
             var flames = [];
             for (var fi = 0; fi < 14; fi++) {
                 var fa = fi * 2.399, fr = (fi % 3 === 0) ? 1.2 : (PR * 0.35 + (fi * 0.37 % 1) * PR * 0.5);
@@ -117380,8 +117441,9 @@ const ThreeRenderer = (function () {
         shag_rug: function (U, p) {
             var g = new THREE.Group();
             var r = (p && (p.arcR || p.r)) || 1.6, c = (p && p.color != null) ? p.color : 0xd8632a;
-            var rug = new THREE.Mesh(new THREE.CylinderGeometry(r * U, r * U, 0.03 * U, 40), _hqMat('carpet', r * 1.2, r * 1.2, { color: c, shininess: 2 })); rug.position.y = 0.015 * U; g.add(rug);
-            var ring = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.62 * U, r * 0.62 * U, 0.032 * U, 36), _hqMat('carpet', r, r, { color: (p && p.color2 != null) ? p.color2 : 0xf0b64a, shininess: 2 })); ring.position.y = 0.016 * U; g.add(ring);
+            var pile = function (col, rr) { return _hqMat('prop_shag', Math.max(1, Math.round(rr / 0.55)), Math.max(1, Math.round(rr / 0.55)), { color: col, shininess: 1, specular: 0x000000 }); };   // THE PLAIN SHAPES OUT (2026-12-28): a real long pile, dyed (the old carpet sheet was so dark every rug read black)
+            var rug = new THREE.Mesh(new THREE.CylinderGeometry(r * U, r * U, 0.03 * U, 40), pile(c, r)); rug.position.y = 0.015 * U; g.add(rug);
+            var ring = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.62 * U, r * 0.62 * U, 0.032 * U, 36), pile((p && p.color2 != null) ? p.color2 : 0xf0b64a, r * 0.62)); ring.position.y = 0.016 * U; g.add(ring);
             return g;
         },
         /* THE SPACE DIVIDER: a screen of white rings you see through — floor, block (the catalogue rect) */
@@ -117427,7 +117489,7 @@ const ThreeRenderer = (function () {
             var plinth = _hqBox(2.0, 0.12, 0.95, mint); plinth.position.y = 0.06 * U; g.add(plinth);
             var body = _hqBox(1.9, 0.86, 0.85, white); body.position.y = 0.55 * U; g.add(body);
             var band = _hqBox(1.94, 0.1, 0.89, coral); band.position.y = 1.0 * U; g.add(band);
-            [-1, 1].forEach(function (s) { var side = _hqBox(0.04, 0.7, 0.7, mint); side.position.set(s * 0.97 * U, 0.55 * U, 0); g.add(side); });
+            var sides = []; [-1, 1].forEach(function (s) { var side = _hqBox(0.04, 0.7, 0.7, mint); side.position.set(s * 0.97 * U, 0.55 * U, 0); g.add(side); sides.push(side); });
             /* the tray: a steel slab tilted toward the counter, six slots in two rows */
             var tray = new THREE.Group(); tray.position.set(0, 1.1 * U, 0.05 * U); tray.rotation.x = 0.32; g.add(tray);
             var slab = _hqBox(1.7, 0.06, 0.7, steel); tray.add(slab);
@@ -117452,6 +117514,11 @@ const ThreeRenderer = (function () {
             var crossMat = new THREE.MeshPhongMaterial({ color: 0xd9473f, emissive: 0xd9473f, emissiveIntensity: 0.45 });
             var cv1 = _hqBox(0.12, 0.34, 0.03, crossMat); cv1.position.set(0, 1.9 * U, -0.31 * U); g.add(cv1);
             var ch1 = _hqBox(0.34, 0.12, 0.03, crossMat); ch1.position.set(0, 1.9 * U, -0.31 * U); g.add(ch1);
+            /* THE PLAIN SHAPES OUT (2026-12-28): one moulded machine; the six little doors stand on its tray and the pulse runs on its screen */
+            if (_hqDecorWear('heal_machine', U, g, { hide: [plinth, body, band, back, trim, cv1, ch1, slab].concat(sides), box: [-0.85, 0, -0.585, 0.85, 2.3, 0.585], fit: 'stretch' })) {
+                tray.position.set(0, 1.115 * U, 0.125 * U); tray.rotation.x = 0.196;
+                scr.scale.set(0.69, 1.1, 1); scr.position.set(0, 1.69 * U, -0.322 * U);
+            }
             var glow = _hzGlowSprite(1.6 * U, 0x9fffe8, 0.18, 0.06, 0.02, 0.6); glow.position.set(0, 1.25 * U, 0.2 * U); g.add(glow);
             /* the cycle: 0..3 s the slots light one by one, 3..4 s all six flash, then a beat of rest */
             var seed = (_hqProcSeed++) * 0.7, last = -1;
@@ -117482,6 +117549,8 @@ const ThreeRenderer = (function () {
             var desk = _hqBox(L, 0.05, 0.55, white); desk.position.set(0, 0.76 * U, -0.1 * U); g.add(desk);
             var body = _hqBox(L, 0.72, 0.5, white); body.position.set(0, 0.4 * U, -0.1 * U); g.add(body);
             [-1, 1].forEach(function (s) { var end = _hqBox(0.1, 1.1, 0.8, white); end.position.set(s * (L / 2) * U, 0.55 * U, 0); g.add(end); });
+            var nHide = g.children.filter(function (n) { return n !== desk && n !== body; });
+            [-1, 1, 0].forEach(function (s) { _hqDecorWear('nurse_module', U, g, { hide: nHide, box: [s * 2.36 - 1.29, 0, s ? 0.02 : 0.024, s * 2.36 + 1.29, s ? 1.13 : 1.135, s ? 0.5 : 0.504], fit: 'stretch' }); });   /* the tops overlap (each hangs over its own ends), so the ribs run on */   // THE PLAIN SHAPES OUT (2026-12-28): the ribbed front, three lengths of it
             return g;
         },
         /* THE GLASS WALL: one 3.5 m bay of a ward partition: a steel frame, clear glass, a frosted band at eye height so it
@@ -132833,6 +132902,7 @@ const ThreeRenderer = (function () {
             ladder: function () { var H = _hq; if (!H) return null; return H.chars.filter(function (c) { return c._run || c._awHold; }).map(function (c) { return { id: c.id, race: c.race, mode: c._run ? c._run.mode : null, why: (c._run && c._run.why) || null, left: c._run && c._run.left, x: +c.x.toFixed(1), z: +c.z.toFixed(1), hold: c._awHold ? Math.round(c._awHold - performance.now()) : 0 }; }); },
             come: function (id, why) { var c = _hq ? _hqLadderChar(id) : null; if (!c) return false; c._run = { mode: 'chase', why: why || null, stuck: 0, lost: 0, home: _hqLadderHome(c), ground: null }; _hq.dirty = true; return true; },   // step 4 probe: make one come ('sight' | 'mug' | 'ground' | none = a Guard)
             awareMark: function (id, on) { if (!_hq) return false; if (!_hq.aware) _hqTickAware(performance.now()); _hq.aware.forced[id] = on !== false; _hq.aware.next = 0; return true; },
+            propsOf: function (key) { return ((_hq && _hq.props) || []).filter(function (p) { return p.key === key; }).map(function (p) { return p.grp; }); },   // a probe's handle on every placed prop of one key (the prop pictures)
             /* aim the camera at a world point (metres) from where the walker stands */
             lookAt: function (x, z, pitch) {
                 if (!_hq || !_hq.player) return false;

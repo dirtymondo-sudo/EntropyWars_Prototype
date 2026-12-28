@@ -67,7 +67,7 @@ function building(id, q, h, o, parts) {
     const [sx0, sy0, sx1, sy1, side] = q, ew = side === 'E' || side === 'W', fw = (ew ? sy1 - sy0 : sx1 - sx0) * C, fd = (ew ? sx1 - sx0 : sy1 - sy0) * C, cx = gx((sx0 + sx1) / 2), cz = gx((sy0 + sy1) / 2), rot = ROT[side];
     const row = Object.assign({ k: 'texbuilding', id: 'ant:' + id, seed: 1, x: cx, z: cz, w: fw, d: fd, rot, storeys: Math.max(1, Math.floor(h / 3.5 + 0.01)), h, skin: false, hollow: true, leaf: 'leaf_bulkhead', leafDouble: false, keyIn: COR, floorIn: FLR }, o || {});
     Object.keys(row).forEach(k => { if (row[k] === undefined) delete row[k]; });
-    feat(row); setRect(sx0, sy0, sx1, sy1, 'B'); flats.push([sx0, sy0, sx1, sy1]);
+    feat(row); delete row.pad; setRect(sx0, sy0, sx1, sy1, 'B'); flats.push([sx0, sy0, sx1, sy1, o && o.pad]);   // `pad` = the floor's own level (none = the ground at its middle)
     for (let y = sy0; y < sy1; y++) for (let x = sx0; x < sx1; x++) taken.add(x + ':' + y);
     const a = sheet(), door = texbDoor(fw, row.door); parts(a, fw, fd, door);
     ARCH.push({ k: 'arch', id: 'ant:' + id + ':look', x: cx, z: cz, rot, parts: a.P });
@@ -212,9 +212,13 @@ for (let cy = 0; cy <= W; cy++) for (let cx = 0; cx <= W; cx++) {
     else if (massAll && n.r) h += Math.min(11, 4.5 * Math.min(dmin.r, 3)) * (0.55 + 0.9 * nz);   // a ridge
     Hc[cy * (W + 1) + cx] = h;
 }
-flats.forEach(([x0, y0, x1, y1]) => { const ref = ground(gx((x0 + x1) / 2), gx((y0 + y1) / 2));
+const padOf = ([x0, y0, x1, y1, pad]) => pad != null ? pad : ground(gx((x0 + x1) / 2), gx((y0 + y1) / 2));
+flats.forEach(q => { const [x0, y0, x1, y1] = q, ref = padOf(q);
     for (let y = Math.max(0, y0 - 3); y <= Math.min(W, y1 + 3); y++) for (let x = Math.max(0, x0 - 3); x <= Math.min(W, x1 + 3); x++) {
         const d = Math.max(x0 - 1 - x, x - x1 - 1, y0 - 1 - y, y - y1 - 1, 0), w = Math.max(0, 1 - d / 2), k = y * (W + 1) + x; Hc[k] = Hc[k] * (1 - w) + ref * w; } });
+/* (2026-12-28: two huts side by side pulled each other's pad: the Mess Hut's floor ran 5.8 m downhill, its lining stood 2.7 m over its walls and its tables were
+   under the boards. Every footprint is set level again once all the pads are laid.) */
+flats.forEach(q => { const ref = padOf(q); for (let y = q[1]; y <= q[3]; y++) for (let x = q[0]; x <= q[2]; x++) Hc[y * (W + 1) + x] = ref; });
 if (PIT) for (let cy = 0; cy <= W; cy++) for (let cx = 0; cx <= W; cx++) if (Math.hypot(cx - PIT.cx, cy - PIT.cy) <= RING) Hc[cy * (W + 1) + cx] = PIT.rim;   // the rim stays one level: a hut's levelled pad never pulls it down
 const slope = Buffer.alloc(W * W * 8);
 for (let cy = 0; cy < W; cy++) for (let cx = 0; cx < W; cx++) { const o = (cy * W + cx) * 8;
