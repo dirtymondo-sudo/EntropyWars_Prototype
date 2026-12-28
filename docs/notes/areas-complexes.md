@@ -17821,6 +17821,65 @@ game first". Six insides that were a plain floor between plain walls. Nothing wa
   arch part's `faces: ''` still draws both faces: `'-'` = the rim alone. A lamp nearer than 1 m to a pale wall burns a white hole in it.
 - **MODELS** `Assets/world/props/meshy/insides/` (8, Meshy; catalogue group `Meshy props · Insides`). Pictures: `/mnt/project-files/weakest-visuals-batch9/`.
 
+## DECKS + SEA (2026-12-28, weakest visuals batch F)
+mondo 12-27: "identify the weakest/simplest props or buildings or areas in the game and improve them ... retro nostalgic ethereal dreamy psychadelic esoteric cult classic". Eight rooms; no wall, floor height, door, post or fight square moved.
+- **The Spaceship's deck + the Dutchman's deck** (data.js literals, rows marked `DECKS + SEA (12-28)`): ship = airline stripes round the hatch, plates in three metals, the mirror-ball satellite on the bridge, two sofas with lava lamps, plants under
+  glass, jellyfish adrift. Dutchman = worn boards in drifts, a painted compass and star wheel, coral over the deck by the bulwarks, two lantern fish in the rigging, five tentacles over the rail. RULE kept: the old boards still use both decks
+  (ship z -21..21; Dutchman x -52.5..21, z -21..21), so inside those squares there is only paint, lamps and things overhead.
+- **The Bermuda Triangle** (`districts/T.js` `dress`): the liner going down in the middle (the hero from every shore), two sea arches, six television buoys, a giant conch on the Sandbar, pool floats; the black pillars are cliff stacks; the sea darkens over deep bed (`sea.shade`).
+- **Pirates' Cove**: `treasure_hoard` for the yellow heap; textured cliffs. **The Sea Floor** (`open-floor.js` floorDress): a diver's helmet the size of a house, a drowned carousel, coral in drifts. **Atlantis**: `stones()` in bake-deep.js gives a low or thin
+  wall the ashlar and a kerb / step / slab worn stone (`calm_marble` stays on round columns only); a conch, coral and jellyfish on the bare sand.
+- **The Coast Road** (R10.js): the giant conch on the beach, arches and buoys offshore, sand and dry grass painted into the brown middle, cactus belts, a TV statue. **The Delta Causeway** (R11.js): the sun barque afloat; the reeds stand IN the water (their pale roots showed).
+- `site_prebuilt_bermuda_island` was in the batch but NO door leads to it: left alone.
+- One dice for the whole coast: a new `dec()` / `sea()` (they throw `rnd`) in `districts/T.js` moves the Volcano Island's plants and `bake-katana.js` then refuses. A replaced `sea()` keeps its three throws (`old3()`); new rows are typed, not thrown. Any row with `y` under 0.4 also keeps its squares wet there (`wetKeep`), the cliff stack excepted. Four of the Maelstrom's stacks stand in the Volcano Island's room too, so they are the cliff stack there as well.
+
+
+
+## THE WOODLAND ROADS, DRESSED (2026-12-28, weakest visuals sweep 2, batch C)
+The forest roads (`site_ow_r1 r3 r4 r6 r12 l3 l4`) and the House Trail were flat grass, a bare way and green ball bushes. Every place, sign, resident and door stands where it stood.
+- **THE KIT** `docs/areas/routes/wood-kit.js`, called by a road's hook (`docs/areas/routes/<ID>.js`, `dress(ctx)`), so `node bake-route.js <ID>` lays it: scenes `tv`, `caravans`, `giant`, `balloon`,
+  `grotto`, `caps`, `geode`, `stones`, `parlour`, `piano` (asked for by square; the kit takes the nearest open ground, moves scatter and trees off it and keeps the line from it to the path free of
+  trees), `drift` (one colour of flowers in a long soft clump), `verges` (a clump every 11-17 m along both sides of the way), `grove`, `lanterns`, `bushes` (the 8,200-triangle ball bushes stand as ferns).
+  In a scene +z is toward the nearest path; `face: 0` looks that way.
+- **THE HOUSE TRAIL** (`docs/areas/estate/districts/trail-room.js` "THE SCENES", `node bake-estate.js`): the old camp's film camera has something to film, a front room looks at the Dead Oak, the giant sleeps at the pond.
+- **THE PIECES**: eight Meshy models `wood_*` (`Assets/world/props/meshy/woodroads/`, catalogue group `Meshy props · the woodland roads`).
+- `R3.json` + `L4.json` have `spawnOnPath: true` now: their arrivals had been set by hand in data.js and a rebake moved them.
+- **LEARNT**: `fae_bloom_tree_*` are giant flowers and `rf_willow_*_blue` has a trunk 4 m through: neither goes beside a big piece. `rf_flower_6` + `rf_flower_8` lie flat (0.1 m high), so an `h` of 0.5 makes one metres wide: scale the catalogue height.
+- Cost, same cameras: about 10-30 % more draws (R3 347 to 381, R4 1,186 to 1,361, the House Trail 670 to 711), under half a million triangles. No new soft lock; one older one is still on the River Road at x -145, z 198 (6 m2).
+
+## THE SIDE ROOMS (2026-12-28, batch E of the weakest visuals' second sweep)
+The eight old side rooms were brown, bare or near black. Each has one hero, a colour of real light (`lamp_light` rows: a lamp with no body, `light: { color,
+intensity, dist, y }`), a painted wall or ceiling, furniture in groups on rugs and one odd detail. All eight are reached by a door (checked); the audit's
+crash on the subway platform was a fight that starts on arrival with no battle in the probe (`EW_HQ_NO_ENCOUNTER`), not a game bug.
+- **Where**: lobby, showroom, closet, subway, the waiting room, the Lodge's chamber = data.js, the rows between `THE SIDE ROOMS (2026-12-28)` and `SIDE ROOMS END`
+  at the top of each room's `props` (+ its shell's colours and mood). Hangar 18 + the Great Pyramid = `docs/areas/desert/districts/A.js` / `G.js` "THE SIDE ROOMS",
+  then `node bake-desert-insides.js` (it runs again: the retired White Rooms' yard door stopped it).
+- **THE WALL MURAL** (three-renderer.js `wall_mural`, any box room): one sheet on a framed panel: `{ key: 'wall_mural', wall, x | z, mount, art, w, tall, frame,
+  frameColor, border, lit, tone }`. `art` = a DOOR_HQ.textures key; `tone` darkens the paint where a lamp stands close (a pale mural by a lamp goes white).
+- **Sheets** (`side_*` in DOOR_HQ.textures, each with its KTX2 twin): murals tower, sun, whale (mosaic), saucers, Nut; `side_frieze` (tiles sideways);
+  ceilings `side_stars`, `side_dream` (12 m a tile), `side_zodiac` (one picture across the Chamber, `ceilTile` = the room's width).
+- **Models** (`Assets/world/props/meshy/siderooms/`): `side_moon_waiting`, `side_show_hand`, `side_solar_barque`.
+- **Found + fixed: THE PYRAMID'S DRAWN PARTS HUNG 2 M HIGH.** Its `arch` row had no `y`, so it stood on the ground at the room's middle, which is the Descent's
+  ramp: every roof, granite band and gate top floated, with black gaps under them. The tool writes `y: 0` now. An `arch` row at a room's middle always wants a `y`.
+- The pyramid's cut stone leans out at its foot (the height grid's slope): a flat picture on such a wall stands 0.26 m off the square line.
+- The frieze lays itself: every edge between a walked square and stone in G.js `MAP`, one sheet, one draw.
+
+## OUTER SPACE, THE WILDS (2026-12-28, the weak visuals sweep, batch H)
+The open ground of the four balls, off the old flat maps, was bare to the horizon in nearly every view. It now has landmarks, drifts, hills and lamps. Nothing that stood there was moved.
+- **Where**: `docs/areas/space/wilds.js` (its header = the helpers), run by `bake-space.js` on every world after it is bent onto its ball. Change it, then `node bake-space.js`.
+  A named piece that cannot stand (a way, a unit, a seam, a neighbour) stops the bake; a drift piece is left out.
+- **The rule of a ball**: the ground ends 13 m off on the Moon, 19 m on Mars and the Singularity, 27 m on Saturn. Only a TALL thing is seen from far (about sqrt(2 x radius x height) further), so a
+  stretch is a hero of 10-27 m, a group before it, drifts, a patch of other ground, quiet between.
+- **The Moon**: the giant's helmet with a coral and flower garden (south of the berth, the first thing seen), the outdoor cinema with Barbarella's ship on the Limb, the monolith in the Dig, gems in the crater.
+  **Mars**: the king's head, the road of five gates over a canal, three tripods round a hole + one alone, the Martian ship in the great crater, a gate frozen in the north ice, red outcrops.
+  **Saturn**: the ringed clock with run-out hourglasses, falls of ring ice, whale bones with jellies over them, nine TV statues turned to the Cube. **The Singularity**: a bus-stop's worth of things under a
+  lamp with a train standing on its nose, black glass blades leaning into the pull, a parlour falling up into the sky, the sleeping head.
+- **THE GROUND ZONES in space**: each net is a `terrain.zones` box with its own floor, cliff, path and up to eight sheets (the room holds sixteen), so no sheet has to give way to another any more: Mars' and
+  Saturn's trails and ramps are red-brown (`mars_2`), not grey moon dust, and Mars' cliffs are its own rock.
+- **LEARNT**: `fae_flower_*` and `woods_healflower` stand in a wooden box (never on open ground). Coloured lamps light the bent ground rightly in WebGPU; over 2 beside a pale sheet they burn. A Firefox probe's first
+  views are half empty while its pipelines compile: shoot them twice.
+- **MODELS** `Assets/world/props/meshy/space/` (7, Meshy, catalogue group `Outer Space`; they carry `block: true`: a row stood on an absolute height (`sunk` + `y`) with `foot: 0` is taken for a table-top piece and blocks nothing). Pictures: `/mnt/project-files/space-ground-20261228/`.
+
 ## THE SNOW FIELDS (2026-12-28, batch D of the weakest visuals, second sweep)
 The empty white floors of seven rooms got something to walk to: the Polar Trail (`site_ow_r5`), the trail to the Ski Lodge (`site_ow_l6`), the Snowy Pines, the Long Descent, the Ski
 Mountain, the North Pole, the Frozen Sea. ONE FILE: `docs/areas/snow-dress.js`, one row a room in the room's own metres; each zone tool calls it at its end, so a rebake keeps it.

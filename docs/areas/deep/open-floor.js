@@ -165,6 +165,13 @@ function deepDress(X) {
     prop('deep_chimney', gx(90), gz(149), { y: -0.4, h: 24, vy: 1.27, face: 200, sunk: true, noSeat: true });
     [[87, 146], [92.6, 151.4], [87.2, 152], [93, 146]].forEach((q, i) => prop('sea_vent', gx(q[0]), gz(q[1]), { h: 3.4 + i % 2 * 1.6, face: i * 80, light: { intensity: 3.4, dist: 34, y: 4 } }));
     prop('deep_whale_bones', gx(82.7), gz(166), { h: 10, face: 180, noSeat: true, noBlock: true });
+    /* DECKS + SEA (2026-12-28): the bare sand west and east of the Long Road: a giant conch, a carousel horse's worth of coral round it, lamps in the coral, big slow jellyfish */
+    const glow = (x, y, up, color, intensity, dist) => prop('light_glow', cx(x), cz(y), { y: FL + up, noBlock: true, noSeat: true, light: { color, intensity, dist, y: 0 } });
+    prop('giant_conch', gx(21), gz(98), { y: FL - 0.4, h: 7, face: 60, sunk: true, noSeat: true }); X.out(20, 97, 3); X.out(21, 97, 3); X.out(20, 98, 3); X.out(21, 98, 3); glow(22, 99, 2.2, 0xff70b8, 2, 22);
+    [[21, 98, 2.2, 11], [45, 84, 0.6, 8], [70, 102, 0.6, 8], [42, 78, 0.5, 7]].forEach(([x, y, r, m], g) => { for (let i = 0; i < m; i++) { const a = i / m * 6.283 + R() * 0.6, d = r + R() * 1.3, px = gx(x) + Math.cos(a) * d * 3.5, pz = gz(y) + Math.sin(a) * d * 3.5, sq = (c[Math.floor((pz - gz(0)) / 3.5)] || [])[Math.floor((px - gx(0)) / 3.5)]; if (sq !== 's') continue;
+        prop(CORAL[(i * 3 + g) % 7], r2(px), r2(pz), { h: r2(1.2 + R() * (i % 3 ? 1.4 : 3.2)), face: Math.floor(R() * 360), tint: TINT[(i + g) % 7] }); } });
+    glow(45, 84, 1.8, 0x8a5cff, 1.8, 20); glow(70, 102, 1.8, 0x30ffd0, 1.8, 20); glow(42, 78, 1.8, 0xff8a3a, 1.6, 18);
+    [[24, 92, 8, 7], [44, 88, 11, 8], [40, 68, 9, 6], [70, 96, 10, 8]].forEach((q, i) => prop('ocean_bioluminescent_jelly', cx(q[0]), cz(q[1]), { y: q[2] - 3, h: q[3], hover: 0, swim: { r: 5, v: 0.3, bob: 1.4, dir: i % 2 ? 1 : -1 } }));
 }
 
 /* ══ THE SEA FLOOR (36 x 36 squares): the Station up on six legs, tall kelp with lanes three wide, the Spire as rock, the reef in colour ══ */
@@ -201,5 +208,14 @@ function floorDress(X) {
         if (big.every(q => Math.hypot(q[0] - x, q[1] - y) > 3.1)) { big.push([x, y]); const s = big.length % 2; prop(s ? 'deep_reef_dome' : 'deep_reef_shelf', gx(x + 0.6), gz(y + 0.6), { h: s ? 3.8 : 6.4, face: (n * 47) % 360 }); }
         else if (n % 2) { const i = (n * 5) % 7; prop(CORAL[i], r2(cx(x) + R() - 0.5), r2(cz(y) + R() - 0.5), { h: r2(1.6 + R() * 1.6), face: (n * 83) % 360, tint: TINT[i] }); } }
     X.note('reef heads', big.length);
+    /* DECKS + SEA (2026-12-28): THE DIVER'S HELMET, the size of a house, lit from inside, half sunk where you see it from the way in; a carousel that went down whole; coral, anemones and jellyfish in drifts round
+       both, lamps in the coral. Off every door, link, post and the Spire. */
+    const glow = (x, z, y, color, intensity, dist) => prop('light_glow', x, z, { y, noBlock: true, noSeat: true, light: { color, intensity, dist, y: 0 } });
+    prop('diver_helmet', 28, 21, { y: FL - 1.1, face: 300, sunk: true, noSeat: true }); glow(26, 19.6, FL + 3, 0xffa850, 2.2, 26); glow(34, 27, FL + 2, 0x30ffd0, 1.6, 22); X.out(26, 23, 3); X.out(25, 23, 3); X.out(26, 24, 3); X.out(25, 24, 3);
+    prop('carousel', -21, 26.25, { y: FL - 0.5, h: 6.2, face: 20, pose: [0.12, 0, 0.1], sunk: true, noSeat: true, light: { color: 0xff6ab4, intensity: 2, dist: 26, y: 4 } }); X.out(12, 25, 3); X.out(11, 25, 3);
+    [[28, 21, 7, 16], [-21, 26, 5.5, 12], [17, -14, 3, 7], [44, 12, 3.4, 7], [-28, 14, 3, 6]].forEach(([x, z, r, m], g) => { for (let i = 0; i < m; i++) { const a = i / m * 6.283 + R() * 0.5, d = r + R() * 2.6, k = (i * 3 + g) % 7; if (i % 5 === 4) { prop('anemone', r2(x + Math.cos(a) * d), r2(z + Math.sin(a) * d), { h: r2(0.9 + R() * 0.8) }); continue; }
+        prop(CORAL[k], r2(x + Math.cos(a) * d), r2(z + Math.sin(a) * d), { h: r2(1.0 + R() * (i % 4 === 0 ? 3.2 : 1.5)), face: Math.floor(R() * 360), tint: TINT[(k + g) % 7] }); } });
+    glow(17, -14, FL + 1.6, 0xff4a90, 1.5, 18); glow(44, 12, FL + 1.6, 0x8a5cff, 1.6, 18); glow(-28, 14, FL + 1.6, 0x40d8ff, 1.4, 18);
+    [[18, 12, 9, 6], [36, 30, 12, 8], [-14, 18, 8, 5], [-28, 34, 13, 7], [4, -26, 10, 6], [46, -18, 13, 7]].forEach((q, i) => prop(i % 3 === 2 ? 'ocean_moon_jelly_pulsing' : 'ocean_bioluminescent_jelly', q[0], q[1], { y: q[2] - 3, h: q[3], hover: 0, swim: { r: 4, v: 0.3, bob: 1.2, dir: i % 2 ? 1 : -1 } }));
 }
 module.exports = { deep: { squares: deepSquares, dress: deepDress }, floor: { squares: floorSquares, dress: floorDress } };

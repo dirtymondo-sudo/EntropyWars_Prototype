@@ -25,10 +25,10 @@ Where each model STANDS (which map, room, spell) is MODEL_INDEX.md; this file is
 | MakeHuman parts, baked by Claude in Blender | yes (parts) | 20 |
 | mondo's own model | yes | 1 |
 | mondo's own model, texture by Meshy AI (Retexture on his UVs) | yes (mesh) | 2 |
-| Meshy AI | no | 1604 |
+| Meshy AI | no | 1633 |
 | Meshy AI, reworked by Claude | no | 46 |
 | Claude in Blender | no | 107 |
-| Claude in code (three.js, no file) | no | 105 |
+| Claude in code (three.js, no file) | no | 106 |
 | Built by Claude in code (a bake tool writes the file) | no (pack bark picture) | 98 |
 | Motion capture (real actors), cut into loops by Claude | yes (motion) | 2 |
 | **UNSORTED** (no SOURCES row yet) | ? | 7 |
@@ -3782,6 +3782,22 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | projector_sheet | `Assets/world/props/meshy/classroom/projector_sheet.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3D; the six gate_poster_* = Meshy pictures on a flat board written by mkposter.py) for THE GATE CLASSROOM, Classroom 7 in the D.U.M.B. (mondo 2026-12-04: "use meshy to make the overhead projector and anything else that we dont have") |
 | school_pc_table | `Assets/world/props/meshy/classroom/school_pc_table.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3D; the six gate_poster_* = Meshy pictures on a flat board written by mkposter.py) for THE GATE CLASSROOM, Classroom 7 in the D.U.M.B. (mondo 2026-12-04: "use meshy to make the overhead projector and anything else that we dont have") |
 
+### Meshy AI, made by Claude through the Meshy API (concept image -> image-to-3D, 273 credits for eleven) for DECKS + SEA, weakest visuals batch F (2026-12-28) — Meshy AI (11)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| angler_lantern | `Assets/world/props/meshy/sea/sea_angler_lantern.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept image -> image-to-3D, 273 credits for eleven) for DECKS + SEA, weakest visuals batch F (2026-12-28) |
+| coral_binnacle | `Assets/world/props/meshy/sea/sea_deck_coral.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept image -> image-to-3D, 273 credits for eleven) for DECKS + SEA, weakest visuals batch F (2026-12-28) |
+| diver_helmet | `Assets/world/props/meshy/sea/sea_diver_helmet.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept image -> image-to-3D, 273 credits for eleven) for DECKS + SEA, weakest visuals batch F (2026-12-28) |
+| garden_pod | `Assets/world/props/meshy/sea/sea_garden_pod.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept image -> image-to-3D, 273 credits for eleven) for DECKS + SEA, weakest visuals batch F (2026-12-28) |
+| giant_conch | `Assets/world/props/meshy/sea/sea_giant_conch.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept image -> image-to-3D, 273 credits for eleven) for DECKS + SEA, weakest visuals batch F (2026-12-28) |
+| mirror_sputnik | `Assets/world/props/meshy/sea/sea_mirror_sputnik.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept image -> image-to-3D, 273 credits for eleven) for DECKS + SEA, weakest visuals batch F (2026-12-28) |
+| sea_arch | `Assets/world/props/meshy/sea/sea_sea_arch.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept image -> image-to-3D, 273 credits for eleven) for DECKS + SEA, weakest visuals batch F (2026-12-28) |
+| sinking_liner | `Assets/world/props/meshy/sea/sea_sinking_liner.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept image -> image-to-3D, 273 credits for eleven) for DECKS + SEA, weakest visuals batch F (2026-12-28) |
+| sun_barque | `Assets/world/props/meshy/sea/sea_sun_barque.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept image -> image-to-3D, 273 credits for eleven) for DECKS + SEA, weakest visuals batch F (2026-12-28) |
+| treasure_hoard | `Assets/world/props/meshy/sea/sea_treasure_hoard.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept image -> image-to-3D, 273 credits for eleven) for DECKS + SEA, weakest visuals batch F (2026-12-28) |
+| tv_buoy | `Assets/world/props/meshy/sea/sea_tv_buoy.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept image -> image-to-3D, 273 credits for eleven) for DECKS + SEA, weakest visuals batch F (2026-12-28) |
+
 ### Castle and Fort Builder Pack · McSteeg (itch.io) · free for games, credit given — Asset pack (11)
 
 | catalogue key | file (R2 bucket path) | made by | source |
@@ -4050,6 +4066,19 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | sw_storm_pillar | `Assets/world/props/meshy/sewers/sw_storm_pillar.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology low poly, then fitted to whole battle squares; THE SEWERS REBUILT, mondo 2026-12-24 "Build all of it"; originals in project files sewers-rebuild/models/) |
 | sw_tunnel_rib | `Assets/world/props/meshy/sewers/sw_tunnel_rib.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology low poly, then fitted to whole battle squares; THE SEWERS REBUILT, mondo 2026-12-24 "Build all of it"; originals in project files sewers-rebuild/models/) |
 
+### Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE WOODLAND ROADS, mondo 2026-12-28; originals in project files forest-roads-dressed/meshy/) — Meshy AI (8)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| wood_balloon | `Assets/world/props/meshy/woodroads/wood_balloon.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE WOODLAND ROADS, mondo 2026-12-28; originals in project files forest-roads-dressed/meshy/) |
+| wood_candle_grotto | `Assets/world/props/meshy/woodroads/wood_candle_grotto.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE WOODLAND ROADS, mondo 2026-12-28; originals in project files forest-roads-dressed/meshy/) |
+| wood_geode | `Assets/world/props/meshy/woodroads/wood_geode.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE WOODLAND ROADS, mondo 2026-12-28; originals in project files forest-roads-dressed/meshy/) |
+| wood_glow_caps | `Assets/world/props/meshy/woodroads/wood_glow_caps.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE WOODLAND ROADS, mondo 2026-12-28; originals in project files forest-roads-dressed/meshy/) |
+| wood_moss_giant | `Assets/world/props/meshy/woodroads/wood_moss_giant.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE WOODLAND ROADS, mondo 2026-12-28; originals in project files forest-roads-dressed/meshy/) |
+| wood_spiral_stone | `Assets/world/props/meshy/woodroads/wood_spiral_stone.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE WOODLAND ROADS, mondo 2026-12-28; originals in project files forest-roads-dressed/meshy/) |
+| wood_tv_shrine | `Assets/world/props/meshy/woodroads/wood_tv_shrine.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE WOODLAND ROADS, mondo 2026-12-28; originals in project files forest-roads-dressed/meshy/) |
+| wood_vardo | `Assets/world/props/meshy/woodroads/wood_vardo.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE WOODLAND ROADS, mondo 2026-12-28; originals in project files forest-roads-dressed/meshy/) |
+
 ### THE FROZEN SEA + PIRATES' COVE: the broken galleon's two halves, the cave, the clear ice (built in code from sheets already in the game), the two Great Berg halves (Meshy, cut to the squares) and the Kraken as it froze (the game's own, no bones); bake-cove-kit.py — Built by Claude in code (a bake tool writes the file) (7)
 
 | catalogue key | file (R2 bucket path) | made by | source |
@@ -4097,6 +4126,18 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | giant_tree | `Assets/world/nature/flora/giant_tree.glb` | Built by Claude in code (a bake tool writes the file) | THE GIANT TREE of the Bug Colony (2026-12-24), its hollow log, grass, fern and web: 180 m, trunk with the root gate, roots, boughs, leaf masses, vines, moss and its pictures all built by `python3 bake-giant-tree.py` (the pack oak gives its leaf green and the grain of its bark); `_far` = the light copy for horizons |
 | giant_tree_far | `Assets/world/nature/flora/giant_tree_far.glb` | Built by Claude in code (a bake tool writes the file) | THE GIANT TREE of the Bug Colony (2026-12-24), its hollow log, grass, fern and web: 180 m, trunk with the root gate, roots, boughs, leaf masses, vines, moss and its pictures all built by `python3 bake-giant-tree.py` (the pack oak gives its leaf green and the grain of its bark); `_far` = the light copy for horizons |
 | giant_web | `Assets/world/nature/flora/giant_web.glb` | Built by Claude in code (a bake tool writes the file) | THE GIANT TREE of the Bug Colony (2026-12-24), its hollow log, grass, fern and web: 180 m, trunk with the root gate, roots, boughs, leaf masses, vines, moss and its pictures all built by `python3 bake-giant-tree.py` (the pack oak gives its leaf green and the grain of its bark); `_far` = the light copy for horizons |
+
+### Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; OUTER SPACE, THE WILDS, mondo 2026-12-28: the giant helmet, the black monolith, the Mars king's head and gate, the ring ice, the ringed clock, the black glass blades) — Meshy AI (7)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| space_blackglass | `Assets/world/props/meshy/space/space_blackglass.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; OUTER SPACE, THE WILDS, mondo 2026-12-28: the giant helmet, the black monolith, the Mars king's head and gate, the ring ice, the ringed clock, the black glass blades) |
+| space_helmet | `Assets/world/props/meshy/space/space_helmet.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; OUTER SPACE, THE WILDS, mondo 2026-12-28: the giant helmet, the black monolith, the Mars king's head and gate, the ring ice, the ringed clock, the black glass blades) |
+| space_marsgate | `Assets/world/props/meshy/space/space_marsgate.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; OUTER SPACE, THE WILDS, mondo 2026-12-28: the giant helmet, the black monolith, the Mars king's head and gate, the ring ice, the ringed clock, the black glass blades) |
+| space_marshead | `Assets/world/props/meshy/space/space_marshead.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; OUTER SPACE, THE WILDS, mondo 2026-12-28: the giant helmet, the black monolith, the Mars king's head and gate, the ring ice, the ringed clock, the black glass blades) |
+| space_monolith | `Assets/world/props/meshy/space/space_monolith.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; OUTER SPACE, THE WILDS, mondo 2026-12-28: the giant helmet, the black monolith, the Mars king's head and gate, the ring ice, the ringed clock, the black glass blades) |
+| space_ringice | `Assets/world/props/meshy/space/space_ringice.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; OUTER SPACE, THE WILDS, mondo 2026-12-28: the giant helmet, the black monolith, the Mars king's head and gate, the ring ice, the ringed clock, the black glass blades) |
+| space_saturnclock | `Assets/world/props/meshy/space/space_saturnclock.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; OUTER SPACE, THE WILDS, mondo 2026-12-28: the giant helmet, the black monolith, the Mars king's head and gate, the ring ice, the ringed clock, the black glass blades) |
 
 ### Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d latest, standard topology ~83k triangles; THE RESURRECTION, the Basilica apse backdrop, mondo 2026-12-01; originals in project files resurrection-statue/) — Meshy AI (7)
 
@@ -4191,15 +4232,6 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | asteroid_b | `Assets/world/hq/models/asteroid_2.glb` | Asset pack (author not recorded yet) | D.O.O.R. kit upload (mondo, author not recorded) |
 | computer_chair_blue | `Assets/world/hq/models/computer_chair_blue.glb` | Asset pack (author not recorded yet) | D.O.O.R. kit upload (mondo, author not recorded) |
 | computer_chair_grey | `Assets/world/hq/models/computer_chair_grey.glb` | Asset pack (author not recorded yet) | D.O.O.R. kit upload (mondo, author not recorded) |
-
-### Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; THE FROZEN SEA + PIRATES' COVE, 2026-12-24) — Meshy AI (4)
-
-| catalogue key | file (R2 bucket path) | made by | source |
-| --- | --- | --- | --- |
-| cove_cliff_face | `Assets/world/props/meshy/cove/cliff_face.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; THE FROZEN SEA + PIRATES' COVE, 2026-12-24) |
-| cove_cliff_stack | `Assets/world/props/meshy/cove/cliff_stack.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; THE FROZEN SEA + PIRATES' COVE, 2026-12-24) |
-| cove_treasure | `Assets/world/props/meshy/cove/treasure_heap.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; THE FROZEN SEA + PIRATES' COVE, 2026-12-24) |
-| ice_ridge | `Assets/world/props/meshy/cove/ice_ridge.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; THE FROZEN SEA + PIRATES' COVE, 2026-12-24) |
 
 ### Meshy AI, made by Claude through the Meshy API (concept -> image-to-3D) for the Desert, mondo's OK 2026-11-15 — Meshy AI (4)
 
@@ -4368,6 +4400,14 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | play_slide | `Assets/world/packs/cursedlake_playground/cl_playground_slide.glb` | Asset pack | PS1 Playground · Cursedlake · from mondo's asset-packs folder (each piece cut out in Blender by bake-pack-pieces.py play_*; DOOR_HQ.catalogue play_*, Disaster City) |
 | play_swing | `Assets/world/packs/cursedlake_playground/cl_playground_swing.glb` | Asset pack | PS1 Playground · Cursedlake · from mondo's asset-packs folder (each piece cut out in Blender by bake-pack-pieces.py play_*; DOOR_HQ.catalogue play_*, Disaster City) |
 
+### Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; THE SIDE ROOMS, mondo 2026-12-28: the waiting room's sleeping moon, the showroom's show hand, the Queen's Chamber's sun boat; originals in project files side-rooms/models/) — Meshy AI (3)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| side_moon_waiting | `Assets/world/props/meshy/siderooms/side_moon_waiting.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; THE SIDE ROOMS, mondo 2026-12-28: the waiting room's sleeping moon, the showroom's show hand, the Queen's Chamber's sun boat; originals in project files side-rooms/models/) |
+| side_show_hand | `Assets/world/props/meshy/siderooms/side_show_hand.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; THE SIDE ROOMS, mondo 2026-12-28: the waiting room's sleeping moon, the showroom's show hand, the Queen's Chamber's sun boat; originals in project files side-rooms/models/) |
+| side_solar_barque | `Assets/world/props/meshy/siderooms/side_solar_barque.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; THE SIDE ROOMS, mondo 2026-12-28: the waiting room's sleeping moon, the showroom's show hand, the Queen's Chamber's sun boat; originals in project files side-rooms/models/) |
+
 ### Meshy AI (single wing, mirrored in code) — Meshy AI (3)
 
 | catalogue key | file (R2 bucket path) | made by | source |
@@ -4417,6 +4457,20 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | --- | --- | --- | --- |
 | coffee_maker | `Assets/world/packs/elbolilloduro/ebd_psx3_coffee_maker.glb` | Asset pack | Paquete de modelos psx 3 · Elbolilloduro · CC0 (piece cut out in Blender) |
 | microwave | `Assets/world/packs/elbolilloduro/ebd_psx3_microwave.glb` | Asset pack | Paquete de modelos psx 3 · Elbolilloduro · CC0 (piece cut out in Blender) |
+
+### Meshy AI (the cove cliffs of 2026-12-24) with THE CLIFF GRAIN laid over their flat grey picture: bake-cliff-grain.py, three of the game's own stone sheets (2026-12-28) — Meshy AI (2)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| cove_cliff_face | `Assets/world/props/meshy/cove/cliff_face_2.glb` | Meshy AI | Meshy AI (the cove cliffs of 2026-12-24) with THE CLIFF GRAIN laid over their flat grey picture: bake-cliff-grain.py, three of the game's own stone sheets (2026-12-28) |
+| cove_cliff_stack | `Assets/world/props/meshy/cove/cliff_stack_2.glb` | Meshy AI | Meshy AI (the cove cliffs of 2026-12-24) with THE CLIFF GRAIN laid over their flat grey picture: bake-cliff-grain.py, three of the game's own stone sheets (2026-12-28) |
+
+### Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; THE FROZEN SEA + PIRATES' COVE, 2026-12-24) — Meshy AI (2)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| cove_treasure | `Assets/world/props/meshy/cove/treasure_heap.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; THE FROZEN SEA + PIRATES' COVE, 2026-12-24) |
+| ice_ridge | `Assets/world/props/meshy/cove/ice_ridge.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; THE FROZEN SEA + PIRATES' COVE, 2026-12-24) |
 
 ### Crow + rabbit (mondo's upload) — Asset pack (author not recorded yet) (2)
 
@@ -5421,12 +5475,12 @@ Found by scanning the scripts for literal model URLs that no table above lists (
 | Street Lamp | `Assets/world/props/meshy/streetlamp/Street Lamp.obj` | Asset pack (author not recorded yet) | Authored OBJ / GLB (mondo's upload, author not recorded) | three-renderer.js |
 | UFO_Low_Poly | `Assets/world/props/meshy/UFO_Low_Poly.fbx` | Asset pack | 3D Game Ready UFO Spaceship · FlexUnit · CC0 | sprites.js |
 
-## 8. Made in code — procedural stand-ins still in the catalogue (105)
+## 8. Made in code — procedural stand-ins still in the catalogue (106)
 
 Catalogue rows with a `proc` and no file: Claude drew them from three.js primitives. These are the props that still
 want a real model; §10 ranks which ones are worth one. (Pack-backed procs — bats, traps — and the car pack are not here.)
 
-`arc_wall`, `barber_mirror`, `bigtop`, `black_cube`, `car_panel`, `cell_bars`, `chimney_smoke`, `clipboard`, `crib_mobile`, `crystal_cluster`, `curved_sofa`, `door_logo_wall`, `door_seal`, `door_stack`, `door_xray`, `doormat`, `dream_screen`, `ew_cube_piece`, `ew_rubiks_cube`, `false_window`, `festoon`, `find_pay`, `find_stash`, `fish_school`, `floor_panel`, `floor_seams`, `floor_stain`, `flue`, `form_sheet`, `garage_ramp`, `garden_ring`, `glass_partition`, `goo_tendril`, `graffiti_wall`, `house_stairs`, `impossible_stair`, `incinerator_furnace`, `infinity_pool`, `keypad`, `lamp_light`, `lap_pool`, `lesson_plaque`, `lesson_sign`, `light_glow`, `light_shaft`, `lighthouse_tall`, `lone_door`, `lost_shelf`, `maelstrom`, `med_cross`, `mobius_bar`, `monitor_stack`, `motto_plaque`, `mushroom_column`, `now_serving`, `office_glass`, `office_glass_door`, `parking_bay`, `penthouse_pool`, `planter`, `platform_edge`, `pod_bed`, `pod_window`, `pool_umbrella`, `porthole`, `quarter_pipe`, `radiation_sign`, `riser_1`, `riser_2`, `riser_3`, `ritual_circle`, `room_wall`, `sale_banner`, `saucer_lights`, `server_rack`, `shaft_window`, `shag_rug`, `ship_screen`, `ship_space`, `shop_counter`, `stair_landing`, `stair_landing_sq`, `stair_step`, `stair_step_x`, `star_chart`, `star_dome`, `station_sign`, `station_text`, `store_door`, `street_drain`, `sun_viewport`, `temple_dome`, `thoughtform`, `threshold_dais`, `threshold_dome`, `tiki_torch`, `track_bed`, `tube_map`, `wall_plaques`, `warning_tape`, `works_flue`, `world_clocks`, `zone_banner`, `zone_flag`, `zone_flag_hall`
+`arc_wall`, `barber_mirror`, `bigtop`, `black_cube`, `car_panel`, `cell_bars`, `chimney_smoke`, `clipboard`, `crib_mobile`, `crystal_cluster`, `curved_sofa`, `door_logo_wall`, `door_seal`, `door_stack`, `door_xray`, `doormat`, `dream_screen`, `ew_cube_piece`, `ew_rubiks_cube`, `false_window`, `festoon`, `find_pay`, `find_stash`, `fish_school`, `floor_panel`, `floor_seams`, `floor_stain`, `flue`, `form_sheet`, `garage_ramp`, `garden_ring`, `glass_partition`, `goo_tendril`, `graffiti_wall`, `house_stairs`, `impossible_stair`, `incinerator_furnace`, `infinity_pool`, `keypad`, `lamp_light`, `lap_pool`, `lesson_plaque`, `lesson_sign`, `light_glow`, `light_shaft`, `lighthouse_tall`, `lone_door`, `lost_shelf`, `maelstrom`, `med_cross`, `mobius_bar`, `monitor_stack`, `motto_plaque`, `mushroom_column`, `now_serving`, `office_glass`, `office_glass_door`, `parking_bay`, `penthouse_pool`, `planter`, `platform_edge`, `pod_bed`, `pod_window`, `pool_umbrella`, `porthole`, `quarter_pipe`, `radiation_sign`, `riser_1`, `riser_2`, `riser_3`, `ritual_circle`, `room_wall`, `sale_banner`, `saucer_lights`, `server_rack`, `shaft_window`, `shag_rug`, `ship_screen`, `ship_space`, `shop_counter`, `stair_landing`, `stair_landing_sq`, `stair_step`, `stair_step_x`, `star_chart`, `star_dome`, `station_sign`, `station_text`, `store_door`, `street_drain`, `sun_viewport`, `temple_dome`, `thoughtform`, `threshold_dais`, `threshold_dome`, `tiki_torch`, `track_bed`, `tube_map`, `wall_mural`, `wall_plaques`, `warning_tape`, `works_flue`, `world_clocks`, `zone_banner`, `zone_flag`, `zone_flag_hall`
 
 **Procs that already wear a real model** (108: the builder hangs a model file over its own pieces, which only
 show if the file fails) — counted under that model's maker, not as code:

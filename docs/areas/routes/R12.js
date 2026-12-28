@@ -58,5 +58,12 @@ module.exports = {
          [1.4, 32.6], [3.4, 33.4], [7.6, 32.8], [9.6, 33.6], [11.5, 32.4], [13.4, 33.2], [15.5, 32.2], [17.4, 31.0], [18.4, 28.6], [18.6, 33.4],                                 // the south shore, behind the tower
          [-1.2, 18], [-2.6, 20.6], [-1.4, 23], [-3.4, 24.6], [-1.6, 26.6], [-2.8, 29], [-1.2, 31], [-4.6, 21.6], [-5.2, 27.4], [-4.2, 31.6], [-6.6, 24], [-2.2, 15.4], [-3.6, 33.6],   // past the west line: the far bank
          [-7.6, 19.4], [-8.2, 29.6], [-9.6, 24.6]].forEach(([x, y]) => plant(x, y, n++, x < 0 ? 9 + rnd() * 5 : 0));
+        /* ── THE SCENES (2026-12-28, wood-kit.js; the path runs down column 6, across row 13 and down column 28). The ruin, the lake and the cube stay as they are. ── */
+        const S = require('./wood-kit.js')(ctx); S.bushes();
+        S.stones(12, 4, ['blue', 'white']); S.stones(3, 11, 'blue');                                                                          // the eye stones on the plain, by the standing stones
+        const G = S.giant(24, 24, ['violet', 'blue']); S.grove(G.sx, G.sy, ['autumn_gold', 'cherry_2'], 3, 11, 7);
+        const Cp = S.caps(32, 24, ['violet', 'pink'], 1); S.lanterns(Cp, 4); S.geode(31, 15, 'violet');
+        [[9, 7, 'blue', 90], [15, 10, 'white', 20], [18, 16, 'violet', 10], [25, 19, 'red', 85], [31, 29, 'gold', 90], [22, 31, 'violet', 0], [25, 33, 'red', 0]].forEach(q => S.drift(q[0], q[1], { mix: q[2], n: 78, len: 17, wid: 5, a: q[3] }));
+        S.verges({ mix: ['blue', 'violet', 'red'], gap: 13, off: 1 });
     },
 };
