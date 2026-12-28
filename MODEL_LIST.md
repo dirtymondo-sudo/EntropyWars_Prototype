@@ -29,7 +29,7 @@ Where each model STANDS (which map, room, spell) is MODEL_INDEX.md; this file is
 | Meshy AI, reworked by Claude | no | 46 |
 | Claude in Blender | no | 105 |
 | Claude in code (three.js, no file) | no | 105 |
-| Built by Claude in code (a bake tool writes the file) | no (pack bark picture) | 97 |
+| Built by Claude in code (a bake tool writes the file) | no (pack bark picture) | 98 |
 | Motion capture (real actors), cut into loops by Claude | yes (motion) | 2 |
 | **UNSORTED** (no SOURCES row yet) | ? | 7 |
 
@@ -4123,6 +4123,16 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | deep_statue | `Assets/world/props/meshy/deep/deep_statue.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; ATLANTIS + THE DEEP, REBUILT, 2026-12-24) |
 | deep_whale_bones | `Assets/world/props/meshy/deep/deep_whale_bones.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; ATLANTIS + THE DEEP, REBUILT, 2026-12-24) |
 
+### THE DUG CAVES (2026-12-24): the rock, floors and dripstone of the Cavern and the tunnels, built in code by bake-caves.py — Built by Claude in code (a bake tool writes the file) (5)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| cave_cavern | `Assets/world/landmarks/caves/cave_cavern.glb` | Built by Claude in code (a bake tool writes the file) | THE DUG CAVES (2026-12-24): the rock, floors and dripstone of the Cavern and the tunnels, built in code by bake-caves.py |
+| cave_long | `Assets/world/landmarks/caves/cave_long.glb` | Built by Claude in code (a bake tool writes the file) | THE DUG CAVES (2026-12-24): the rock, floors and dripstone of the Cavern and the tunnels, built in code by bake-caves.py |
+| cave_shaft | `Assets/world/landmarks/caves/cave_shaft.glb` | Built by Claude in code (a bake tool writes the file) | THE DUG CAVES (2026-12-24): the rock, floors and dripstone of the Cavern and the tunnels, built in code by bake-caves.py |
+| cave_tw | `Assets/world/landmarks/caves/cave_tw.glb` | Built by Claude in code (a bake tool writes the file) | THE DUG CAVES (2026-12-24): the rock, floors and dripstone of the Cavern and the tunnels, built in code by bake-caves.py |
+| cave_west | `Assets/world/landmarks/caves/cave_west.glb` | Built by Claude in code (a bake tool writes the file) | THE DUG CAVES (2026-12-24): the rock, floors and dripstone of the Cavern and the tunnels, built in code by bake-caves.py |
+
 ### DINER · Elbolilloduro · CC0 (piece cut out in Blender) — Asset pack (5)
 
 | catalogue key | file (R2 bucket path) | made by | source |
@@ -4150,15 +4160,6 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | asteroid_b | `Assets/world/hq/models/asteroid_2.glb` | Asset pack (author not recorded yet) | D.O.O.R. kit upload (mondo, author not recorded) |
 | computer_chair_blue | `Assets/world/hq/models/computer_chair_blue.glb` | Asset pack (author not recorded yet) | D.O.O.R. kit upload (mondo, author not recorded) |
 | computer_chair_grey | `Assets/world/hq/models/computer_chair_grey.glb` | Asset pack (author not recorded yet) | D.O.O.R. kit upload (mondo, author not recorded) |
-
-### THE DUG CAVES (2026-12-24): the rock, floors and dripstone of the Cavern and the tunnels, built in code by bake-caves.py — Built by Claude in code (a bake tool writes the file) (4)
-
-| catalogue key | file (R2 bucket path) | made by | source |
-| --- | --- | --- | --- |
-| cave_cavern | `Assets/world/landmarks/caves/cave_cavern.glb` | Built by Claude in code (a bake tool writes the file) | THE DUG CAVES (2026-12-24): the rock, floors and dripstone of the Cavern and the tunnels, built in code by bake-caves.py |
-| cave_long | `Assets/world/landmarks/caves/cave_long.glb` | Built by Claude in code (a bake tool writes the file) | THE DUG CAVES (2026-12-24): the rock, floors and dripstone of the Cavern and the tunnels, built in code by bake-caves.py |
-| cave_shaft | `Assets/world/landmarks/caves/cave_shaft.glb` | Built by Claude in code (a bake tool writes the file) | THE DUG CAVES (2026-12-24): the rock, floors and dripstone of the Cavern and the tunnels, built in code by bake-caves.py |
-| cave_west | `Assets/world/landmarks/caves/cave_west.glb` | Built by Claude in code (a bake tool writes the file) | THE DUG CAVES (2026-12-24): the rock, floors and dripstone of the Cavern and the tunnels, built in code by bake-caves.py |
 
 ### Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; THE FROZEN SEA + PIRATES' COVE, 2026-12-24) — Meshy AI (4)
 

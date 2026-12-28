@@ -11,11 +11,11 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage as nd
 from skimage import measure
-CDN = 'https://cdn.entropywars.net/Assets/world/terrain/horror/'
+CDN = 'https://cdn.entropywars.net/Assets/world/terrain/horror/'; CAVE_CDN = 'https://cdn.entropywars.net/Assets/world/terrain/cave/'   # cv_* = THE CAVE SHEETS (12-28), cvd_* = cut-out pictures (murals, loose stones)
 
 def sheet(name, cache='/tmp/ew_sheets'):
     os.makedirs(cache, exist_ok=True); p = os.path.join(cache, name + '.png')
-    if not os.path.exists(p): open(p, 'wb').write(urllib.request.urlopen(urllib.request.Request(CDN + name + '.png', headers={'User-Agent': 'curl/8'}), timeout=60).read())
+    if not os.path.exists(p): open(p, 'wb').write(urllib.request.urlopen(urllib.request.Request((CAVE_CDN if name.startswith('cv') else CDN) + name + '.png', headers={'User-Agent': 'curl/8'}), timeout=60).read())
     return open(p, 'rb').read()
 
 def small_model(key, name, tris):
@@ -27,7 +27,7 @@ def small_model(key, name, tris):
     def acc(i): a = J['accessors'][i]; v = J['bufferViews'][a['bufferView']]; c = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4}[a['type']]; t = {5126: np.float32, 5125: np.uint32, 5123: np.uint16}[a['componentType']]; return np.frombuffer(b, t, a['count'] * c, o + v.get('byteOffset', 0) + a.get('byteOffset', 0)).reshape(-1, c)
     q = J['meshes'][0]['primitives'][0]; P, U, I = acc(q['attributes']['POSITION']), acc(q['attributes']['TEXCOORD_0']), acc(q['indices']).reshape(-1, 3).astype(np.int64); im = J['images'][J['textures'][J['materials'][q['material']]['pbrMetallicRoughness']['baseColorTexture']['index']]['source']]; v = J['bufferViews'][im['bufferView']]
     Image.open(io.BytesIO(b[o + v.get('byteOffset', 0):o + v.get('byteOffset', 0) + v['byteLength']])).convert('RGB').resize((256, 256), Image.LANCZOS).save('/tmp/ew_sheets/' + name + '.png'); _, f, k = np.unique(np.round(P * 5000), axis=0, return_index=True, return_inverse=True); W = P[f]; T = k.reshape(-1)[I]; T = T[(T[:, 0] != T[:, 1]) & (T[:, 1] != T[:, 2]) & (T[:, 0] != T[:, 2])]
-    w, t = fs.simplify(W.astype(np.float32), T.astype(np.int32), target_count=tris); from_ = nd_tree(P).query(w)[1]; lo, hi = w.min(0), w.max(0); m = (lo + hi) / 2; return ((w - [m[0], lo[1], m[2]]) / (hi[1] - lo[1]), U[from_], t.astype(np.int64)), name
+    w, t = fs.simplify(W.astype(np.float32), T.astype(np.int32), target_count=tris) if len(T) > tris else (W.astype(np.float32), T); from_ = nd_tree(P).query(w)[1]; lo, hi = w.min(0), w.max(0); m = (lo + hi) / 2; return ((w - [m[0], lo[1], m[2]]) / (hi[1] - lo[1]), U[from_], t.astype(np.int64)), name
 def nd_tree(P):
     from scipy.spatial import cKDTree; return cKDTree(P)
 
@@ -42,19 +42,20 @@ class Kit:
     def __init__(s, mats, amb=(.05, .066, .105), gain=1.9):
         s.M, s.amb, s.gain, s.q, s.L, s.tag = mats, amb, gain, {}, [], None; s.ao = None; s.amb_in = (.16, .12, .09)
     def lamp(s, x, y, z, c, I, r, tag=None): s.L.append((x, y, z, *c, I, r, tag))
-    def tri(s, k, P, I, N=None, emit=None, smooth=False, uv=None):
-        """triangles of material k; `emit` = its own colour (a lit window), one or one a corner; smooth = round shading"""
-        P = np.asarray(P, float); I = np.asarray(I).reshape(-1, 3); fn = np.cross(P[I[:, 1]] - P[I[:, 0]], P[I[:, 2]] - P[I[:, 0]]); ok = np.linalg.norm(fn, axis=1) > 1e-9; I, fn = I[ok], fn[ok]
+    def tri(s, k, P, I, N=None, emit=None, smooth=False, uv=None, side=None, warp=0):
+        """triangles of material k; `emit` = its own colour (a lit window), one or one a corner; smooth = round shading; `side` = a direction a triangle that says which way its picture is laid (a calmer one than its own), `warp` = metres the picture wanders"""
+        P = np.asarray(P, float); I = np.asarray(I).reshape(-1, 3); fn = np.cross(P[I[:, 1]] - P[I[:, 0]], P[I[:, 2]] - P[I[:, 0]]); ok = np.linalg.norm(fn, axis=1) > 1e-9; I, fn = I[ok], fn[ok]; side = None if side is None else np.asarray(side)[ok]
         if N is not None: N = np.asarray(N, float)[I.reshape(-1)]
         elif smooth:
             N = np.zeros_like(P)
             for a in range(3): np.add.at(N, I[:, a], fn)
             N = N[I.reshape(-1)]
         else: N = np.repeat(fn, 3, 0)
-        N = N / (np.linalg.norm(N, axis=1, keepdims=True) + 1e-9); fn = fn / (np.linalg.norm(fn, axis=1, keepdims=True) + 1e-9); ax = np.repeat(np.argmax(np.abs(fn) * [1, 1.2, 1], 1), 3)
+        N = N / (np.linalg.norm(N, axis=1, keepdims=True) + 1e-9); fn = fn / (np.linalg.norm(fn, axis=1, keepdims=True) + 1e-9); ax = np.repeat(np.argmax(np.abs(fn) * [1, 1.2, 1] if side is None else np.abs(side) * [1, .85, 1], 1), 3)
         if emit is not None: emit = np.asarray(emit, float); emit = emit[I.reshape(-1)] if emit.ndim == 2 and len(emit) == len(P) else np.broadcast_to(emit, (len(I) * 3, 3))
-        uv = np.asarray(uv, float)[I.reshape(-1)] if uv is not None else None; P = P[I.reshape(-1)]; t = s.M[k][1]
-        if uv is None: uv = np.stack([np.where(ax == 0, P[:, 2], P[:, 0]) / t, np.where(ax == 1, P[:, 2], -P[:, 1]) / t], 1)
+        uv = np.asarray(uv, float)[I.reshape(-1)] if uv is not None else None; P = P[I.reshape(-1)]; t, t2 = s.M[k][1] if isinstance(s.M[k][1], tuple) else (s.M[k][1],) * 2   # (a sheet twice as wide as high: metres across, metres up)
+        if uv is None: uv = np.stack([np.where(ax == 0, P[:, 2], P[:, 0]) / t, np.where(ax == 1, P[:, 2], -P[:, 1]) / t2], 1)
+        if warp and uv is not None: uv = uv + np.stack([noise(P, 5, 31), noise(P, 5, 32)], 1) * (warp / t)
         s.q.setdefault((k, s.tag), []).append((P, N, uv, emit))
     def grid(s, k, f, nu, nv, flip=False, smooth=True, emit=None, uv=None):
         u, v = np.meshgrid(np.linspace(0, 1, nu + 1), np.linspace(0, 1, nv + 1)); u, v = u.ravel(), v.ravel(); w = nu + 1; a = (np.arange(nv)[:, None] * w + np.arange(nu)[None]).ravel()
@@ -73,7 +74,7 @@ class Kit:
         pr = np.array(prof, float); n = (len(pr) - 1) * sub
         def f(u, v):
             i = v * (len(pr) - 1); r = np.interp(i, range(len(pr)), pr[:, 0]); h = np.interp(i, range(len(pr)), pr[:, 1]); a = a0 + u * (a1 - a0); return np.stack([x + np.cos(a) * r * rx, y + h, z + np.sin(a) * r * rz], 1)
-        R = pr[:, 0].max(); t = s.M[k][1]; turns = max(1, round(R * (rx + rz) / 2 * abs(a1 - a0) / t)); ln = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(pr, axis=0).T))])
+        R = pr[:, 0].max(); t = s.M[k][1] if not isinstance(s.M[k][1], tuple) else s.M[k][1][0]; turns = max(1, round(R * (rx + rz) / 2 * abs(a1 - a0) / t)); ln = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(pr, axis=0).T))])
         s.grid(k, f, seg, n, flip=inside, smooth=smooth, emit=emit, uv=lambda u, v: np.stack([u * turns, -np.interp(v * (len(pr) - 1), range(len(pr)), ln) / t], 1))
     def dome(s, k, x, y, z, r, h, seg=20, rows=6, **o): s.lathe(k, x, y, z, [(r * math.cos(a), h * math.sin(a)) for a in np.linspace(0, math.pi / 2, rows)], seg, **o)
     def arch(s, x, y, z, n, w, h, rim='cream', lit=None, deep=.3, fill=True, seg=6):
@@ -127,7 +128,7 @@ class Kit:
             if gi == 0: a, z = np.array(box[0], np.float32), np.array(box[1], np.float32); P = np.concatenate([P, [a, a, a, z, z, z]]).astype(np.float32); N = np.concatenate([N, [[0, 1, 0]] * 6]).astype(np.float32); U = np.concatenate([U, [[0, 0]] * 6]).astype(np.float32); C = np.concatenate([C, [[0, 0, 0]] * 6]).astype(np.uint8)
             key = np.concatenate([np.round(P * 500), np.round(U * 2000), C], 1).astype(np.int64); key = np.ascontiguousarray(key).view([('', key.dtype)] * key.shape[1]).ravel(); _, first, inv = np.unique(key, return_index=True, return_inverse=True); i = inv.reshape(-1); p, n, u, c = P[first], N[first], U[first], C[first]; tot += len(i) // 3
             if sh not in mats:
-                J['images'].append({'bufferView': view(sheet(sh) if sh else png(Image.new('RGB', (8, 8), (255, 255, 255)))), 'mimeType': 'image/png', 'name': sh or 'white'}); J['textures'].append({'sampler': 0, 'source': len(J['images']) - 1}); J['materials'].append({'name': 'ewbaked_%s_%s' % (name, (sh or 'glow').lower()), 'doubleSided': False, 'pbrMetallicRoughness': {'baseColorTexture': {'index': len(J['textures']) - 1}, 'metallicFactor': 0}}); mats[sh] = len(J['materials']) - 1
+                J['images'].append({'bufferView': view(sheet(sh) if sh else png(Image.new('RGB', (8, 8), (255, 255, 255)))), 'mimeType': 'image/png', 'name': sh or 'white'}); J['textures'].append({'sampler': 0, 'source': len(J['images']) - 1}); J['materials'].append({'name': 'ewbaked_%s_%s' % (name, (sh or 'glow').lower()), 'doubleSided': False, 'pbrMetallicRoughness': {'baseColorTexture': {'index': len(J['textures']) - 1}, 'metallicFactor': 0}, **({'alphaMode': 'MASK', 'alphaCutoff': .5} if (sh or '').startswith('cvd_') else {})}); mats[sh] = len(J['materials']) - 1
             at = {}
             for nm, arr, ct, ty in (('POSITION', p, 5126, 'VEC3'), ('NORMAL', n, 5126, 'VEC3'), ('TEXCOORD_0', u, 5126, 'VEC2'), ('COLOR_0', np.concatenate([c, np.full((len(c), 1), 255, np.uint8)], 1), 5121, 'VEC4')):
                 d = {'bufferView': view(arr.tobytes(), 34962), 'componentType': ct, 'count': len(arr), 'type': ty}

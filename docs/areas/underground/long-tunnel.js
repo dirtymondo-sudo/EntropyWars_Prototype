@@ -34,7 +34,7 @@ module.exports = {
     cave: 'long',
     theme(ctx, x, y) {
         if (y <= 1) return 'agartha';                                          // the old road's marble, from the city's door
-        return { '1,0': y < 5 ? 'agartha' : 'flow', '0,0': 'slate', '2,0': 'slate', '0,1': 'grotto', '1,1': 'slate', '2,1': 'mine', '0,2': 'ants', '1,2': 'red', '2,2': 'flow',
+        return { '1,0': 'agartha', '0,0': 'bone', '2,0': 'slate', '0,1': 'fungus', '1,1': 'wave', '2,1': 'mine', '0,2': 'ants', '1,2': 'red', '2,2': 'flow',
             '0,3': 'grotto', '1,3': 'slate', '2,3': 'slate', '0,4': 'crystal', '1,4': 'flow', '2,4': 'basaltcold' }[Math.floor(x / 12) + ',' + Math.floor(y / 12)];
     },
     vault: 1.75,
@@ -73,6 +73,7 @@ module.exports = {
         d('psx_cobweb_1', 17, 2); d('psx_cobweb_2', 14, 5);
         [[16, 4], [19, 5], [20, 7]].forEach((q, i) => d(['bat_black', 'bat_brown', 'bat_grey'][i], q[0], q[1], { y: up(q[0], q[1], 7.5 + i) }));
         rubble(ctx.walls(14, 2, 21, 9), 6);
+        ctx.set('mural', 19, 7, { dx: 1.75, lift: 4.0, dir: [0, 1], w: 13, h: 6.5, pic: 'walk', glow: 0.75, col: [0.4, 0.85, 1] });   // THE WALKERS (12-28): an old painting on the chamber's south wall, what you see from the city's door
 
         /* ── THE BONE PIT (114, its pit 112): something drags what it kills down here ── */
         P('skull_pile', 2, 6, { h: 1.1 }); d('skull_pile', 3, 6, { h: 0.8 }); bones([[2, 5], [3, 6], [2, 6], [3, 5], [4, 6], [5, 7]], 6);
@@ -92,9 +93,13 @@ module.exports = {
         d('hw_body', 6, 14, { jit: 0.4, face: 10 }); d('meshy_rope', 5, 14, { face: 0 }); d('psx_fish_skeleton_mp_1', 8, 15);
         d('ocean_eel', 5, 12, { y: up(5, 12, 0.4) });
         rubble(ctx.walls(2, 14, 9, 21), 7);
+        /* THE GLOWING GROVE (12-28): great caps grown up round the black water, small ones at their feet; the hall's only light */
+        [[2, 15, 5.2, 0, 1], [9, 14, 4.2, 1, 1], [9, 21, 5.6, 2, 1], [2, 21, 4.4, 1, 2], [2, 18, 3.4, 2, 2]].forEach(q => ctx.set('caps', q[0], q[1], { h: q[2], c: q[3], kind: q[4], n: 9, r: 1.7, block: true }));
+        [[3, 14, -0.9, -1.1, 1.1, 0], [8, 14, 0.8, -1.2, 1.3, 1], [6, 21, 0.5, 1.2, 1.2, 2], [9, 18, 1.2, 0.4, 1.0, 0]].forEach(q => ctx.set('caps', q[0], q[1], { dx: q[2], dz: q[3], h: q[4], c: q[5], n: 6, r: 0.8 }));
 
         /* ── THE CROSSING (113): the team's cairn, their way-marker home ── */
         P('cairn', 19, 19); d('meshy_rope', 18, 18); rubble(ctx.walls(16, 16, 19, 19), 2);
+        ctx.set('mural', 18, 18, { dx: 1.75, lift: 2.3, dir: [0, 1], w: 4.6, h: 4.6, pic: 'herd', glow: 0.7, col: [1, 0.6, 0.35] });   // THE HERD (12-28)
 
         /* ── THE EAST HALL (110): an older mine came through here from the Tunnel-Way; its torch still burns at the side passage ── */
         P('cave_torch', 33, 16); P('mine_cart', 27, 20, { face: 90 }); P('psx_wooden_crate_1', 32, 20); d('psx_wooden_crate_2', 33, 21); d('pickaxe', 26, 19);
@@ -140,6 +145,7 @@ module.exports = {
         /* ── THE LOW HALL (105): the foot of the falls. One of the team fell; his flare still burns. The way down to the West Tunnel ── */
         d('hw_body', 19, 50, { jit: 0.3, face: 200 }); d('item_flare_gun', 20, 51); d('light_glow', 20, 51); d('ice_axe', 18, 50);
         P('cave_torch', 17, 57); P('lake_rock', 21, 50); rubble(ctx.walls(14, 50, 21, 57), 7);
+        ctx.set('mural', 16, 53, { lift: 3.6, dir: [0, -1], w: 6.4, h: 6.4, pic: 'eye', glow: 0.75, col: [1, 0.55, 0.75] });   // THE EYE (12-28): it looks down the hall at the way out
 
         /* ── THE LAST CHAMBER (108): the crawlers' den, the deep end ── */
         P('psxg_dead_bush_1', 32, 52); P('skull_pile', 33, 54, { h: 1.2 }); P('skull_pile', 31, 51); P('skull_pile', 27, 56, { h: 0.8 });

@@ -87654,7 +87654,7 @@ const ThreeRenderer = (function () {
         if (_ewTexSetSRGB(tex, false)) tex.needsUpdate = true;
         /* THE PAINTED LIGHT (2026-12-24, inside the giant tree): a material named `ewbaked_*` carries its lamplight in the model's own corner colours (bake-bug-nest.py lit()):
            drawn as it stands, no lamp works on it, so a hundred lamps on 80,000 triangles cost nothing and read the same on every machine */
-        if (tex && /^ewbaked_/.test(sm.name || '')) { var bk = new THREE.MeshBasicMaterial({ map: tex, vertexColors: true, side: sm.side || THREE.FrontSide }); bk.color.setScalar(1.9); bk.name = sm.name; bk._ew_shared = true; _hqPropMatCache.set(sm.uuid, bk); _hqPropDropPbr(sm); return bk; }
+        if (tex && /^ewbaked_/.test(sm.name || '')) { var bk = new THREE.MeshBasicMaterial({ map: tex, vertexColors: true, side: sm.side || THREE.FrontSide }); bk.color.setScalar(1.9); bk.alphaTest = sm.alphaTest || 0; bk.name = sm.name; bk._ew_shared = true; _hqPropMatCache.set(sm.uuid, bk); _hqPropDropPbr(sm); return bk; }
         var lm = new THREE.MeshLambertMaterial({ map: tex, color: (!tex && sm.color && (sm.isMeshStandardMaterial || (sm.userData && sm.userData._ewFlat))) ? sm.color.clone() : 0xffffff, transparent: !!sm.transparent, opacity: (sm.opacity != null) ? sm.opacity : 1, side: sm.side || THREE.FrontSide, alphaTest: sm.alphaTest || 0 });   // THE OCEAN PACK: a sheetless flat-colour file keeps its colour (2026-12-28: so does a GLB's sheetless part, the grey seat of the office chair was drawn white)
         if (sm.emissiveMap) { lm.emissive = new THREE.Color(0xffffff); lm.emissiveMap = sm.emissiveMap; lm.emissiveIntensity = 0.8; }
         else if (!tex && sm.userData && sm.userData._ewFlat && sm.color) lm.emissive = sm.color.clone().multiplyScalar(0.3);   // THE OCEAN PACK (the on-screen check): the sea life read as black cut-outs in the abyss's dark — their own colour, lit a little from within like the fish schools and the spells' creatures
@@ -93128,7 +93128,8 @@ const ThreeRenderer = (function () {
             };
             var lay = function (geo, mat, order, name) {
                 if (!geo || !mat) return;
-                var m = new THREE.Mesh(geo, mat); m.renderOrder = order; m.name = name; m._ew_hqWater = true; m.receiveShadow = true; G.add(m); made++;
+                var m = new THREE.Mesh(geo, mat); m.renderOrder = order; m.name = name; m._ew_hqWater = true; m.receiveShadow = true; if (mat.transparent) m._ew_bunOut = true;   /* THE WATER BESIDE THE RECORDING (12-28, WebGPU): the sheet writes no depth and was recorded with the shell; a bed that is a prop (a dug cave's floor) replayed after it and painted the river away. Drawn after every recording, as THE PAINT BESIDE THE RECORDING */
+                G.add(m); made++;
             };
             lay(build(false), _liqBlendMat(_hqWaterLook(info, B.key)), LIQ_BLEND_ORDER, 'hq:water:' + B.key);   // (THE ROOM'S OWN WATER LOOK)
             if (B.deep.length) lay(build(true), _liqBlendMat(_hqWaterLook(info, 'deep_water'), true), LIQ_BLEND_ORDER + 1, 'hq:water:deep_water');
@@ -104067,7 +104068,7 @@ const ThreeRenderer = (function () {
         uv.needsUpdate = true;
         var m = new THREE.Mesh(geo, mat); m.rotation.x = -Math.PI / 2;
         m.position.set(0, wy * U + 0.4 - 0.04 * U, -(len / 2 - IN) * U);   // the room's sheet is drawn at y * U + 0.4 (_hqWaterGeoms)
-        m.renderOrder = 2; m.receiveShadow = true; m.castShadow = false; m.name = 'hq:water:culvert'; m._ew_hqWater = true;
+        m.renderOrder = 2; m.receiveShadow = true; m.castShadow = false; m.name = 'hq:water:culvert'; m._ew_hqWater = true; if (m.material && m.material.transparent) m._ew_bunOut = true;   // (THE WATER BESIDE THE RECORDING)
         g.add(m);
     }
     /* where (x, z) stands in a passage: `depth` m out past its mouth (− = the room's side), `lat` m off its centre line */

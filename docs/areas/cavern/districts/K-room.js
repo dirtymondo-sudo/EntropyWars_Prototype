@@ -78,8 +78,8 @@ module.exports = {
         if (x >= 2 && x <= 23 && y >= 12 && y <= 23) return x >= 20 && y >= 16 && y <= 17 && x > 23 ? 'slate' : 'hall';
         for (const [px, py, what] of PITS) if (what === 'crystal' && Math.abs(x - px) <= 1 && Math.abs(y - py) <= 1 && ctx.lv(x, y) < ctx.lv(px, py) + 0.5) return 'crystal';
         const p = ctx.plotOf(x, y), k = p ? p.bx + ',' + p.by : '';
-        return { '0,0': 'crystal', '1,0': 'flow', '2,0': 'flow', '3,0': 'slate', '4,0': 'slate', '5,0': 'basalt', '0,1': 'hall', '1,1': 'hall', '2,1': 'slate', '3,1': 'flow', '4,1': 'slate', '5,1': 'basalt',
-            '0,2': 'grotto', '1,2': 'grotto', '2,2': 'red', '3,2': 'jungle', '4,2': 'brick', '5,2': 'flow' }[k] || 'slate';
+        return { '0,0': 'crystal', '1,0': 'flow', '2,0': 'flow', '3,0': 'slate', '4,0': 'slate', '5,0': 'basalt', '0,1': 'hall', '1,1': 'hall', '2,1': 'slate', '3,1': 'wave', '4,1': 'slate', '5,1': 'basalt',
+            '0,2': 'fungus', '1,2': 'grotto', '2,2': 'red', '3,2': 'jungle', '4,2': 'brick', '5,2': 'flow' }[k] || 'slate';
     },
     /* THE PAINT: 0 the cave floor · 1 obsidian (the hot side) · 2 dungeon stone (the Oubliette) · 3 dirt (the pits, the camp) · 4 crystal */
     paint(ctx, x, y) {
@@ -123,6 +123,12 @@ module.exports = {
         DEC('cnd_clump_5', 11, 20); DEC('cnd_clump_4', 15, 17); DEC('skull', 11, 20); DEC('skull', 18, 14); DEC('firewood_stack', 18, 21); DEC('sleeping_bag', 16, 21); DEC('backpack', 18, 19);
         PUT('menhir', 19, 13, { face: 30 }); PUT('cave_stone', 2, 16, { face: 300 }); PUT('cave_stone', 16, 23, { face: 10 }); PUT('ocean_rock_5', 21, 23, { face: 120 });
         PUT('cave_stone', 9, 9, { face: 30 }); PUT('ocean_rock_5', 2, 33, { face: 80 }); PUT('ore_heap', 45, 27, { face: 0 }); PUT('cave_stone', 57, 33, { face: 250 });
+        /* THE PAINTED WALLS (12-28): the herd over the Crossroads' north ledge, the eye where the Dead End ends */
+        const mural = (pic, x, y, dx, dz, up, dir, w, h, col) => ctx.extras.push({ t: 'mural', x: r2(ctx.gcx(x) + dx), y: r2(ctx.h(x, y) + up), z: r2(ctx.gcz(y) + dz), dir, w, h, pic, glow: 0.8, col });
+        mural('herd', 12, 13, 1.75, 0, 4.9, [0, -1], 9.5, 9.5, [1, 0.62, 0.35]);
+        mural('eye', 29, 29, 1.75, 0, 2.7, [0, -1], 4.4, 4.4, [1, 0.5, 0.7]);
+        /* THE GROTTO'S GROVE (12-28): great glowing caps in its corners, small ones along the walls */
+        [[2, 27, 5.4, 0, 1], [9, 28, 4.4, 1, 1], [3, 33, 5.0, 2, 1], [9, 33, 3.8, 3, 2]].forEach(([x, y, h, c, kind]) => { if (!ctx.free(x, y)) return; ctx.fill(x, y); ctx.extras.push({ t: 'caps', x: ctx.gcx(x), y: ctx.h(x, y), z: ctx.gcz(y), h, n: 9, r: 1.7, c, kind }); });
         /* ── THE LAST CAMP: the explorers' camp at the top, by the rope up; nobody in it ── */
         PUT('canvas_tent', 27, 3, { face: 160 }); PUT('canvas_tent', 32, 3, { face: 200 });
         PUT('campfire', 29, 6, { noLight: true }); DEC('firewood_stack', 31, 6); DEC('sleeping_bag', 28, 7); DEC('sleeping_bag', 30, 7, { face: 20 });
