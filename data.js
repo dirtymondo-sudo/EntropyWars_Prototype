@@ -106123,6 +106123,89 @@ function hqWorldDir(az, el, rot) {
     const a = (az + ((rot || 0) % 4) * 90) * Math.PI / 180, e = el * Math.PI / 180;
     return { x: Math.sin(a) * Math.cos(e), y: Math.sin(e), z: -Math.cos(a) * Math.cos(e) };
 }
+/* ══ THE ZONE MOODS (2026-12-28, mondo on the mock-ups: "softer") ══
+   Every outdoor zone has its own sky, clouds, fog colour, light tint and grade for day, sunset and night, laid over the game's own
+   picture at a share: the pause menu's Zone Mood slider (three-post.js, ew_mood; factory 50 = half). Nothing here is a texture and
+   nothing here says how THICK the fog is (THE ONE AIR). A row = [the colours, stars, cloud cover, big low sun, shadow lift,
+   saturation, gamma, one-colour shadows, sky light]; the colours, in order: the sky from the horizon up (4), cloud lit, cloud shade,
+   sun, fog, shadow tint, highlight tint, sky light, ground light, sun / moon light. `hq` = the building's insides: the grade alone. */
+const HQ_MOODS = {
+    desert: {
+        day: ['ffd9b8 a9e0d4 45b9c8 1f7fb8 fff0dc f08a9a ffe9a8 f2c3a4 5a3a86 fff0dc a8c8f0 b87868 ffe2b8', 0, 0.4, 0, 0.16, 1.08, 1, 0, 0.8],
+        dusk: ['ffc062 ff7858 b83e8e 34287a ffb27a 7a2f8c ff8a4a f08a6a 4a2a8a ffdcc0 9a5ac0 a0504a ff9450', 0.5, 0.45, 1, 0.16, 1.1, 1, 0, 0.75],
+        night: ['3a9a98 24608f 202f7c 0b0e36 4f98a8 1f2c6a ff8a4a 2f7f8c 20307a d8f4ff 5a8ac0 503a70 a8d8ff', 1, 0.2, 0, 0.12, 1.05, 1, 0, 0.75]
+    },
+    city: {
+        day: ['ffd2d8 b8dcf2 5cb4e8 2a78c8 fff4f0 c9a0d8 fff0c8 e8c4d8 4a3a90 fff4ea b0c8f0 b088a0 fff0d8', 0, 0.4, 0, 0.14, 1.08, 1, 0, 0.85],
+        dusk: ['ffb088 f0709a 8a4ab8 2a2a78 ffa8a0 5a3a98 ff7a5a d8789a 3a2a90 ffe0dc 8a6ad0 804a78 ff9470', 0.5, 0.45, 1, 0.18, 1.12, 1, 0, 0.8],
+        night: ['a03a8a 5a2a94 26206e 0a0a30 8a4aa8 2a1e60 ff7a5a 6a2f86 1c2a80 f0f0ff 6a68d8 70408a 90b0ff', 0.7, 0.35, 0, 0.2, 1.18, 1, 0, 1]
+    },
+    woods: {
+        day: ['d8e0b8 a0c8a8 6aa8a8 3a7a90 f0ecd0 88a8a0 fff0b8 b0c49a 24505a fff8dc b0d0c0 607050 fff0c0', 0, 0.45, 0, 0.14, 1, 1, 0, 0.85],
+        dusk: ['f0a868 c8707a 5a5088 1e2a58 e89a80 4a3a70 ff8a50 a8706a 2a3a70 ffe4c8 8070b0 5a4a50 ffa060', 0.5, 0.4, 1, 0.14, 1, 1, 0, 0.8],
+        night: ['86a88c 2f5a60 14203f 06081c 42646a 121c38 ff8a50 6a937f 241f52 ecffe8 6a9aa0 3a3050 b0e8ff', 0.8, 0.3, 0, 0.18, 0.95, 1, 0, 0.85]
+    },
+    kingdom: {
+        day: ['f0a0c0 7aa0f0 3a78e0 1c48b8 fffaf4 9068c8 fff4d0 8878c0 4a3a90 fff2e6 c0c8f8 a890a8 fff0d8', 0, 0.45, 0, 0.04, 1.18, 1, 0, 0.85],
+        dusk: ['ffd090 ff9a9a a868c8 3a3a98 ffc8b0 7a50b0 ffa060 e8a0a8 40308a ffe8d8 9a80d8 986080 ffb070', 0.5, 0.45, 1, 0.16, 1.1, 1, 0, 0.8],
+        night: ['d088c0 6a58c0 2a2a80 0a0c30 b088c8 26286a ffa060 6a5aa4 1e2a78 fff0e8 6070c0 4a3a70 b8c8ff', 1.1, 0.35, 0, 0.1, 1.08, 1, 0, 0.6]
+    },
+    empire: {
+        day: ['ffe8d8 ffc8d0 90d8e0 38a0d0 fff8f0 f0a0b8 fff0c0 f0c8cc 3a4a98 fff4ec b0d8f0 b08890 fff0d0', 0, 0.45, 0, 0.14, 1.1, 1, 0, 0.85],
+        dusk: ['ffc070 ff6a68 c03a78 30205a ff9a78 7a2a68 ff4a3a f0806a 3a2078 ffe0d0 9a58b0 984858 ff9060', 0.4, 0.45, 1, 0.16, 1.12, 1, 0, 0.75],
+        night: ['d06a90 5a4aa8 202a78 080c30 a868a8 26246a ff4a3a 705098 1a2a78 f4ecff 6070c8 503060 b0c8ff', 1, 0.3, 0, 0.12, 1.12, 1, 0, 0.8]
+    },
+    hq: {
+        day: ['8a6ad8 8a6ad8 8a6ad8 8a6ad8 ffffff ffffff ffffff 54709a 10508a ffc8c4 ff9ab8 2a70a0 ffffff', 0, 0.35, 0, 0.34, 1.2, 1.3, 0.25, 0.75]
+    },
+    snow: {
+        day: ['ffdfe8 b4d4f6 6aa8ec 3a6cc8 ffffff a8b0e8 fff4dc c0c8ec 3a4a98 fff4f0 b8d0f8 a8a0c8 fff4e4', 0, 0.35, 0, 0.08, 1.08, 1, 0, 0.8],
+        dusk: ['ffb89a f088b0 8a78d0 34408c ffb8c0 6a5ab0 ff9a78 d89ab8 3a3a90 ffe6e0 9a88d8 806898 ffb088', 0.5, 0.35, 1, 0.12, 1.08, 1, 0, 0.8],
+        night: ['4aa89a 3a6aa8 26348a 0a1038 6a9ac0 24306c ff9a78 4a7aa4 1c3080 eef4ff 6a8cd0 4a4a80 b8d4ff', 1.2, 0.2, 0, 0.1, 1.06, 1, 0, 0.8]
+    },
+    ancient: {
+        day: ['ffdcb0 b8dce0 5cb0cc 2a70a8 fff2dc d09a98 fff0b8 e0c4a4 4a3a7a fff2d8 b0ccec a88868 ffeac0', 0, 0.35, 0, 0.1, 1.06, 1, 0, 0.8],
+        dusk: ['ffc468 f0826a a04a94 2c2a70 ffb888 6a3a88 ff944a e0907c 402a84 ffe2c4 9464c4 98584c ffa05c', 0.6, 0.4, 1, 0.14, 1.08, 1, 0, 0.8],
+        night: ['b07a58 6a4a8c 2a2a78 0a0c30 a08098 2a2460 ff944a 6a5484 22286c fff0dc 6a78c4 54405c b8ccff', 1.2, 0.2, 0, 0.1, 1.06, 1, 0, 0.8]
+    },
+    haunted: {
+        day: ['f4dca0 c0c8a8 7aa4a8 446c90 f8ecc8 9a98a8 fff0b0 ccba8c 30405e fff4d0 b4c8c0 806c50 ffecb8', 0, 0.45, 0, 0.12, 1, 1, 0, 0.8],
+        dusk: ['ffa850 d86a58 703a78 201c50 f09868 4a2a60 ff7a38 b86e58 32225c ffdcb0 8058a8 704038 ff9048', 0.6, 0.45, 1, 0.14, 1.04, 1, 0, 0.8],
+        night: ['7a9a6a 3a5a62 201e4c 08081e 587468 161634 ff7a38 5a7a6c 22184c f0ffe0 6c90a0 3c2c4c b4dcf0', 1, 0.35, 0, 0.16, 0.98, 1, 0, 0.8]
+    },
+    road: {
+        day: ['ffdcc4 b4dce4 5cb4d8 2a76b4 fff6ea c4a0c0 fff0c0 dcc4b8 44408a fff4e4 b0ccf0 a08c80 fff0d0', 0, 0.4, 0, 0.12, 1.06, 1, 0, 0.8],
+        dusk: ['ffb870 f47868 9a4698 2c2a74 ffac8c 603488 ff8450 d8847e 402a88 ffe0c8 9060c4 905054 ff9c60', 0.5, 0.45, 1, 0.14, 1.08, 1, 0, 0.8],
+        night: ['7a5a94 44408c 22246c 090a2c 76609c 24225c ff8450 564c84 20286e f0f2ff 6474c8 4c3c68 b0c8ff', 1.1, 0.25, 0, 0.14, 1.06, 1, 0, 0.8]
+    }
+};
+/* which mood a room wears: the first row that matches its id; false = a place with a look of its own (Hell, the Internet, space, a dungeon) */
+const HQ_MOOD_ROOMS = [
+    [/internet|cube_dmt|lookingglass|derelict|spaceship|revenge_(below|gundeck|cabin|hold)|hell|heaven|atlantis|moon|mars_|_mars|saturn|singularity|hollow_earth(?!_ug_hyperbolea)|agartha|sewers|underworld|dumb|cern|^hwing|^pd_|^md_|_md_|hotel|hero_tower|hospital|bayside_mall|camelot_palace|lodge_(chamber|halls)|pvp_lodge|clash_temple|holosim|^intro_/, false],
+    [/shasta|olympus|north_?pole|antarctica|ski_lodge|ow_pines|frozen/, 'snow'],
+    [/camelot|pvp_fairy|^garden$/, 'kingdom'],
+    [/fairy_forest|bohemian|bug_colony/, 'woods'],
+    [/gobekli|stonehenge|babel|tenochtitlan|technoticlan|colosseum|vatican/, 'ancient'],
+    [/area51|giza|western|circus/, 'desert'],
+    [/skinwalker|haunted/, 'haunted'],
+    [/bermuda|katana|pirates|revenge|dutchman|hyperbolea/, 'empire'],
+    [/downtown|disaster|strip_|cyberpunk|stadium|^penthouse|^executive/, 'city'],
+    [/^site_ow_/, 'road']
+];
+const _hqMoodMemo = {};
+/* the mood of a room: its HQ_MOODS key, or null */
+function hqMoodKey(roomId) {
+    if (!roomId) return null;
+    if (_hqMoodMemo[roomId] !== undefined) return _hqMoodMemo[roomId];
+    const R = (DOOR_HQ.rooms || {})[roomId]; if (!R) return null;
+    let k = null, hit = false;
+    for (const row of HQ_MOOD_ROOMS) if (row[0].test(roomId)) { k = row[1] || null; hit = true; break; }
+    const open = !!(R.shell && R.shell.open), site = /^(site_|pvp_)/.test(roomId);
+    if (k && !hqRoomClock(roomId)) k = null;                 // no hour, no sky: an inside keeps its own light
+    if (!hit && !open && !site) k = 'hq';
+    else if (!hit && open && hqRoomClock(roomId)) k = 'road';
+    return (_hqMoodMemo[roomId] = k);
+}
 /* the room's place on the clock: null = no clock (an interior, a room without a sky, a HQ_WORLD_CLOCK.still room);
    else { zone, rot, locked, hour (the locked hour), dayLook } */
 function hqRoomClock(roomId) {
