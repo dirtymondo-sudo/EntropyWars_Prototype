@@ -20,7 +20,7 @@ module.exports = function (o) {
     LAMPS.forEach(m => { const l = T.gen.lamps.find(q => Math.hypot(q.x - m[0], q.z - m[1]) < 0.7); if (!l) { say.push('no lamp at ' + m[0] + ', ' + m[1]); return; } l.x = m[2]; l.z = m[3]; tally.lamps++; });
     /* `up` = metres over the ground there (the renderer's `liftY`: a `y` of 1 or more would be a height from the ROOM's floor) */
     const prop = (key, x, z, face, more) => { const p = Object.assign({ key, x: r3(x), z: r3(z), face: face || 0, floor: true }, more); if (p.up) { p.liftY = r3(p.up); p.floor = false; p.noSeat = true; } delete p.up; props.push(p); tally.props++; };
-    const light = (x, up, z, color, intensity, dist) => prop('light_glow', x, z, 0, { up, light: { color, intensity, dist, up: 0 } });
+    const light = (x, up, z, color, intensity, dist) => prop('light_glow', x, z, 0, { up, light: { color, intensity, dist, y: 0 } });
     const block = (g, x0, z0, x1, z1, t, h) => T.features.push({ k: 'wall', absY: true, x0: r3(x0), z0: r3(z0), x1: r3(x1), z1: r3(z1), t, ghost: true, rail: false, block: true, h, y: r3(g + h), y0: g });
     /* one drawn row a place: its middle, then its parts (a part's `ry` turns the other way round from three.js: 90 looks to -x) */
     const place = (id, cx, cz, fn) => { const P = [];
@@ -164,7 +164,7 @@ module.exports = function (o) {
 
     /* THE HAND (Psychology): marble, palm up, an eye in it, in a bed of flowers */
     place('U-hand', -189, 31.5, k => { k.ring(4.8, 4.5, 0.12, { key: S.pale, tint: 0xd8c8e8 }); k.ring(4.5, 0.05, 0.03, { key: S.pale, tint: 0xb8a0d0 }); });
-    prop('dc_hand', -189, 31.5, 90); for (let i = 0; i < 10; i++) { const a = (i * 36 + 14) * D2R; prop('wild_flowers', -189 + Math.cos(a) * 5.4, 31.5 + Math.sin(a) * 5.4, i * 71 % 360, { h: 0.5 }); }
+    prop('dc_hand', -189, 31.5, 90); for (let i = 0; i < 10; i++) { const a = (i * 36 + 14) * D2R; if (Math.cos(a) < -0.4) continue; /* the pavement */ prop('wild_flowers', -189 + Math.cos(a) * 5.4, 31.5 + Math.sin(a) * 5.4, i * 71 % 360, { h: 0.5 }); }
     light(-192.6, 0.9, 27.8, L.violet, 1.8, 13); light(-185.6, 0.9, 35, L.pink, 1.5, 13);
 
     /* THE CULTURES (Research annex): a microscope over the lawn, its glass dishes in the grass */
