@@ -129641,6 +129641,8 @@ function hotelMaze(N, seed, want, H, opt) {
         return L;
     };
     const L = corrDist(IN);
+    /* THE EVENT ROOM (2026-12-28): the biggest room that is not the suite stands open: its ways in are archways, nobody waits in it */
+    const evR = opt.event ? rooms.filter(r => !r.suite).reduce((b, r) => (!b || r.cells.length > b.cells.length) ? r : b, null) : null; if (evR) evR.event = true;
     /* THE WAYS IN: a door on one side of the room onto a corridor square; maybe a second (a door or a hole) onto a corridor far from the first */
     const ways = [];
     rooms.forEach(r => {
@@ -129648,7 +129650,7 @@ function hotelMaze(N, seed, want, H, opt) {
         r.cells.forEach(c => D.forEach(d => { const x = c[0] + d[0], y = c[1] + d[1]; if (inB(x, y) && RM[y][x] < 0) cand.push({ c, n: [x, y], d }); }));
         for (let i = cand.length - 1; i > 0; i--) { const j = ri(i + 1); const t = cand[i]; cand[i] = cand[j]; cand[j] = t; }
         if (!cand.length) return;
-        const add = (w, kind) => { O[w.c[1]][w.c[0]] |= w.d[2]; O[w.n[1]][w.n[0]] |= w.d[3]; const wy = { room: r.id, c: w.c, n: w.n, side: w.d[4], kind }; ways.push(wy); r.ways.push(wy); return wy; };
+        const add = (w, kind) => { O[w.c[1]][w.c[0]] |= w.d[2]; O[w.n[1]][w.n[0]] |= w.d[3]; const wy = { room: r.id, c: w.c, n: w.n, side: w.d[4], kind: r.event ? 'hole' : kind, arch: !!r.event }; ways.push(wy); r.ways.push(wy); return wy; };
         const first = add(cand[0], 'door');
         if (!r.suite && rng() < H.second) {
             const Lf = corrDist(first.n);
@@ -129750,21 +129752,311 @@ const MD_PAGES = {
     2: [['UNDER CONSTRUCTION', 'COME BACK SOON', 'LAST UPDATED 2009'], ['PLAY THE GAME', 'FLASH PLAYER REQUIRED', 'INSTALL?'], ['MY BLOG', 'TODAY I WANTED TO SAY', 'THAT I'], ['FORUM RULES', '1. NO DOUBLE POSTING', 'THREAD LOCKED'], ['FIRST!!!', 'RE: FIRST!!!', 'RE: RE: FIRST!!!'], ['DOWNLOAD NOW', 'FREE_MUSIC.EXE', '99% COMPLETE']],
     3: [['SIGN MY GUESTBOOK', '1 ENTRY', 'COOL SITE!!'], ['YOU ARE VISITOR', 'NUMBER 000451', 'BEST VIEWED AT 800X600'], ['CHAT ROOM 7', '1 USER ONLINE', 'ASL?'], ['WELCOME TO MY HOMEPAGE', 'UNDER CONSTRUCTION', 'EMAIL ME'], ['WEBRING', 'PREV · RANDOM · NEXT', 'JOIN THE RING'], ['THIS PAGE IS DATED', '1971', 'NOBODY KNOWS WHY']],
 };
+/* THE LOOKS (2026-12-28, the weakest-visuals pass, batch B: "Bare maze walls, bare floor, nothing on them ... Dress them by RULE in the
+   generator ... themes changing with depth"). Each building changes its look every five floors: one row = the floors up to `to`.
+     floor / wall / dado / ceil   a sheet key + its tint (`…C`); `wallUV` = metres one repeat of the wall sheet covers
+     rail, crown, skirt, frame    the trims' colours (the rail caps the dado, the crown runs under the ceiling, both along every wall)
+     run                          the corridor's carpet: [sheet, tint, border tint] (none = a bare floor)
+     lights                       the corridors' lamp colours, turn about; `room` = the rooms' colours, `i` / `dist` their strength and reach
+     amb                          the ambient share the lamps stand in; `lamp` = the corridor lamp: { key, wall: true (else it hangs), y, glow }
+     paper                        the rooms' own wallpapers [sheet, tint, uv]; `rfloor` = the rooms' own floors [sheet, tint, uv]; `rug` = the rug
+     art / dead / corner / sets   names in MD_DRESS: what hangs in the corridors, what ends a dead end, what fills a corner, what lines a room
+   Real pack props and the game's own sheets only; every light stands at a lamp you can see. Notes: areas-complexes.md "THE MYSTERY DUNGEONS, DRESSED". */
+const MD_LOOKS = {
+    hotel: [
+        { to: 4, floor: 'urban:CarpetPlain1b', floorC: 0x9a8074, wall: 'surf_plastic', wallUV: 1.2, wallC: 0xeac7a9, dado: 'teak60', dadoC: 0xffffff, rail: 0x5a2f1a, crown: 0xf6e6cc, skirt: 0x4a2618, frame: 0x5a2f1a, ceil: 'surf_plastic', ceilC: 0xe0d1bf,
+          run: ['orbit60', 0xffffff, 0x3a1c12], lights: [0xffa04a, 0xff6a5a], room: [0xffb060, 0xff7a6a, 0x5ad0d0], amb: 0.62, lamp: { key: 'ring_wall_lamp', wall: true, y: 1.75, glow: 0.3 },
+          paper: [['orbit60', 0xffffff, 1.4], ['floral', 0xffe0c0, 1.6], ['groovy60', 0xffffff, 1.4]], rfloor: ['prop_shag', 0xe0905a, 1.4], bed: 'meshy_couples_bed', rug: 'psx_carpet_mp_1',
+          art: ['picA', 'picB', 'picC', 'sea', 'land', 'mirror'], dead: ['lava', 'console', 'phone', 'slot'], corner: ['fern', 'plant', 'floorlamp'], sets: ['sofa', 'vanity', 'jukebox', 'records', 'lavas'] },
+        { to: 9, floor: 'urban:CarpetPlain1c', floorC: 0xd09aa0, wall: 'floral_2', wallC: 0xffd6e0, wallUV: 1.6, dado: 'urban:WoodPainted4a', dadoC: 0xc8f0dc, rail: 0xf4e6da, crown: 0xf4e6da, skirt: 0x2f4a3c, frame: 0xf0e2d4, ceil: 'surf_plastic', ceilC: 0xeacad1,
+          run: ['urban:CarpetDiamond1c', 0xffc8d0, 0x5a1c30], lights: [0xff6aa8, 0x58e0c8], room: [0xff7ab0, 0x70e0d0, 0xffb478], amb: 0.62, lamp: { key: 'paper_lantern', y: -0.75, glow: 0.33 },
+          paper: [['floral', 0xffffff, 1.6], ['surf_plastic', 0xe55c5d, 1.2], ['surf_plastic', 0x70bc7d, 1.2]], rfloor: ['urban:WoodFlooring1c', 0xffd8c0, 1.75], bed: 'meshy_couples_bed', rug: 'medallion',
+          art: ['portrait', 'land', 'plates', 'mirror', 'picB'], dead: ['vase', 'birds', 'chair', 'dollhouse'], corner: ['fern', 'plant', 'birdcage'], sets: ['tea', 'vanity', 'piano', 'sofa', 'records'] },
+        { to: 14, floor: 'urban:CarpetPlain1f', floorC: 0x8890b0, wall: 'surf_plastic', wallUV: 1.2, wallC: 0x657ef2, dado: 'urban:WoodGeneric2a', dadoC: 0xb0a0c0, rail: 0x241a30, crown: 0x8a94c8, skirt: 0x1a1424, frame: 0x2a2038, ceil: 'surf_plastic', ceilC: 0x595e7e,
+          run: ['urban:CarpetDiamond1f', 0xa8c8ff, 0x14182e], lights: [0x38c8ff, 0xe050d8], room: [0x40b8ff, 0xf060c8, 0xffa050], amb: 0.46, lamp: { key: 'saucer_pendant', glow: 0.05 },
+          paper: [['groovy60', 0xffffff, 1.4], ['surf_plastic', 0x7763a8, 1.2]], rfloor: ['urban:TileMarble1b', 0xc0c8ff, 1.75], bed: 'meshy_couples_bed', rug: 'medallion',
+          art: ['sea', 'mirror', 'window', 'picC'], dead: ['tvs', 'slot', 'claw', 'fishbowl'], corner: ['floorlamp', 'fern', 'lavaCorner'], sets: ['arcade', 'jukebox', 'sofa', 'tvwall', 'lavas'] },
+        { to: 19, floor: 'urban:CarpetPlain1b', floorC: 0x8a6aa8, wall: 'groovy60', wallC: 0xffffff, wallUV: 1.75, dado: 'orange60', dadoC: 0xd06a3a, rail: 0x2a1238, crown: 0xff9a4a, skirt: 0x2a1238, frame: 0x3a1a4a, ceil: 'surf_plastic', ceilC: 0x6d4f89,
+          run: ['orbit60', 0xffb0ff, 0x2a1238], lights: [0xa060ff, 0xff8a30], room: [0xb060ff, 0xff9040, 0x50e0c0], amb: 0.52, lamp: { key: 'sputnik_lamp', glow: 0.5 },
+          paper: [['orbit60', 0xffc0ff, 1.4], ['surf_plastic', 0x8a40c0, 1.2]], rfloor: ['prop_shag', 0xb070e0, 1.4], bed: 'meshy_couples_bed', rug: 'psx_carpet_mp_1',
+          art: ['picA', 'picB', 'picC', 'mirror', 'porthole'], dead: ['lava', 'balloons', 'eggchair', 'funhouse'], corner: ['lavaCorner', 'plant', 'mushroom'], sets: ['lavas', 'jukebox', 'sofa', 'funhouse', 'arcade'] },
+        { to: 24, floor: 'urban:CarpetPlain2e', floorC: 0xc8e0b8, wall: 'floral', wallC: 0xb8d8a8, wallUV: 1.75, dado: 'urban:WoodPainted4a', dadoC: 0xa8d0a0, rail: 0x203a24, crown: 0x9ac088, skirt: 0x182a1a, frame: 0x24402a, ceil: 'surf_plastic', ceilC: 0x67a562,
+          run: ['urban:CarpetPattern2e', 0xd8ffc8, 0x142a18], lights: [0x68ff90, 0xff70b0], room: [0x80ff98, 0xff80c0, 0xffd070], amb: 0.5, lamp: { key: 'paper_lantern', y: -0.75, glow: 0.33 },
+          paper: [['floral_2', 0xe8ffd8, 1.6], ['surf_plastic', 0x78bc74, 1.2]], rfloor: ['urban:WoodFlooring2c', 0xc8e8b8, 1.75], bed: 'meshy_couples_bed', rug: 'fur_rug',
+          art: ['land', 'vine', 'portrait', 'mirror'], dead: ['jungle', 'flamingos', 'fountain', 'birds'], corner: ['banana', 'bushes', 'flowers', 'fern'], sets: ['jungle', 'tea', 'piano', 'garden', 'sofa'] },
+        { to: 99, floor: 'urban:TileMarble1d', floorC: 0xffffff, wall: 'surf_velour', wallC: 0x9a1a2c, wallUV: 1.75, dado: 'surf_velour', dadoC: 0x240a12, rail: 0x0c0608, crown: 0x1a0a10, skirt: 0x0a0506, frame: 0x120608, ceil: 'surf_plastic', ceilC: 0x411a22,
+          run: null, lights: [0xff2a3a, 0xc8dcff], room: [0xff3040, 0xd0e0ff, 0xff70a0], amb: 0.6, lamp: { key: 'disc_cluster', glow: 0.4 },
+          paper: [['surf_velour', 0x1a1020, 1.75], ['surf_velour', 0xc02040, 1.75]], rfloor: ['urban:TileMarble1b', 0xffffff, 1.75], bed: 'meshy_couples_bed', rug: 'fur_rug',
+          art: ['mirror', 'portrait', 'window', 'mask'], dead: ['bust', 'chair', 'tvs', 'balloons'], corner: ['column', 'fern', 'floorlamp'], sets: ['piano', 'busts', 'sofa', 'mirrors', 'jukebox'] },
+    ],
+    office: [
+        { to: 4, floor: 'urban:CarpetPlain1a', floorC: 0xc89a78, wall: 'panel60', wallC: 0xffffff, wallUV: 1.75, dado: 'teak60', dadoC: 0xffffff, rail: 0xe0601c, crown: 0xf4ece0, skirt: 0x4a2618, frame: 0xe0601c, ceil: 'light60', ceilC: 0xfff4e4,
+          run: ['orange60', 0xe07038, 0x4a2010], lights: [0xffa860, 0xff7a40], room: [0xffb870, 0x60d0d0, 0xff8a50], amb: 0.66, lamp: { key: 'saucer_pendant', glow: 0.05 },
+          paper: [['orbit60', 0xffffff, 1.4], ['teak60', 0xffffff, 1.75]], rfloor: ['prop_shag', 0xd08850, 1.4], rug: 'psx_carpet_mp_1',
+          art: ['picA', 'picB', 'picC', 'clocks', 'plaques'], dead: ['cooler', 'eggchair', 'lava', 'chair'], corner: ['plant', 'fern', 'floorlamp'], sets: ['eggs', 'files', 'console60', 'reels', 'plants'] },
+        { to: 9, floor: 'urban:CarpetPattern1a', floorC: 0xb8a88c, wall: 'surf_plastic', wallC: 0xf4e2b4, wallUV: 2.2, dado: 'surf_plastic', dadoUV: 1.2, dadoC: 0x74ab70, rail: 0x6a5a40, crown: 0xe8dcc0, skirt: 0x3a3a30, frame: 0x8a7a58, ceil: 'urban:FibreCeilingTile1a', ceilC: 0xfff4dc,
+          run: ['urban:CarpetPlain1e', 0xb8d8a8, 0x2a3424], lights: [0xffc070, 0x70ff98], room: [0x70ffa0, 0xffc878, 0xffa050], amb: 0.62, lamp: { key: 'jsch_ceiling_light', glow: 0.05 },
+          paper: [['surf_plastic', 0x7dbc78, 1.2], ['teak60', 0xffe8d0, 1.75]], rfloor: ['urban:CarpetPattern1e', 0xd0e8c0, 1.75], rug: 'rug_office',
+          art: ['board', 'clocks', 'motto', 'map', 'gate'], dead: ['cooler', 'copier', 'vending', 'plantdesk'], corner: ['plant', 'boxes', 'coat'], sets: ['terminals', 'files', 'cooler', 'copier', 'reels'] },
+        { to: 14, floor: 'urban:CarpetPlain1f', floorC: 0x8898c0, wall: 'surf_plastic', wallUV: 1.2, wallC: 0x8da1ce, dado: 'surf_plastic', dadoUV: 1.2, dadoC: 0x3d50b6, rail: 0x20284a, crown: 0x5a6aa0, skirt: 0x141a30, frame: 0x2a3460, ceil: 'urban:FibreCeilingTile1b', ceilC: 0x8898c8,
+          run: null, lights: [0x4a90ff, 0xffa040], room: [0x5090ff, 0xffa848, 0x60e8ff], amb: 0.42, lamp: { key: 'jsch_ceiling_light', glow: 0.05 },
+          paper: [['surf_plastic', 0x6078f2, 1.2]], rfloor: ['urban:CarpetDiamond1f', 0xb0c8ff, 1.75], rug: 'rug_office',
+          art: ['window', 'board', 'clocks', 'evidence'], dead: ['vending', 'copier', 'sleeper', 'tvs'], corner: ['plant', 'boxes', 'floorlamp'], sets: ['terminals', 'vendings', 'files', 'monitors', 'cooler'] },
+        { to: 19, floor: 'urban:CarpetPlain2e', floorC: 0xc0d8b0, wall: 'panel60', wallC: 0xd8f0d0, wallUV: 1.75, dado: 'urban:WoodPainted4a', dadoC: 0xa8d0a0, rail: 0x2a4a2c, crown: 0xc8e0b8, skirt: 0x1a2c1c, frame: 0x2e5030, ceil: 'light60', ceilC: 0xd8f4d0,
+          run: ['urban:CarpetPattern2e', 0xd0ffc0, 0x142a18], lights: [0x70ff90, 0xffd070], room: [0x80ffa0, 0xffd878, 0xff80c0], amb: 0.54, lamp: { key: 'saucer_pendant', glow: 0.05 },
+          paper: [['floral', 0xc8e8b8, 1.6], ['surf_plastic', 0x74bc70, 1.2]], rfloor: ['urban:CarpetPattern2e', 0xe0ffd0, 1.75], rug: 'rug_office',
+          art: ['vine', 'board', 'clocks', 'picA'], dead: ['jungle', 'cooler', 'plantdesk', 'fountain'], corner: ['banana', 'bushes', 'flowers', 'plant'], sets: ['jungle', 'plants', 'terminals', 'garden', 'files'] },
+        { to: 24, floor: 'urban:CarpetPlain1b', floorC: 0x9a8a90, wall: 'surf_plastic', wallUV: 1.2, wallC: 0x8a777e, dado: 'surf_plastic', dadoUV: 1.2, dadoC: 0xbb2e2c, rail: 0xc02020, crown: 0x4a1a1a, skirt: 0x1a0c0e, frame: 0xb02020, ceil: 'urban:FibreCeilingTile2a', ceilC: 0xb08a8a,
+          run: null, lights: [0xff3030, 0x40d8ff], room: [0xff3838, 0x48d8ff, 0xffb060], amb: 0.44, lamp: { key: 'flicker_tube', glow: 0.03 },
+          paper: [['surf_plastic', 0xe54542, 1.2]], rfloor: ['urban:TileGeneric5b', 0xffd8d8, 1.75], rug: 'rug_office',
+          art: ['evidence', 'board', 'clocks', 'mugshots'], dead: ['tvs', 'safe', 'chair', 'boxesEnd'], corner: ['boxes', 'coat', 'plant'], sets: ['monitors', 'evidence', 'files', 'terminals', 'safes'] },
+        { to: 99, floor: 'urban:TileMarble2c', floorC: 0xffffff, wall: 'urban:WoodGeneric2b', wallC: 0xd8a888, wallUV: 1.75, dado: 'urban:WoodGeneric2a', dadoC: 0xc89a80, rail: 0x2a1810, crown: 0x1e3a2c, skirt: 0x140c08, frame: 0x1e3a2c, ceil: 'urban:PlasterMoulding1a', ceilC: 0xc8b090,
+          run: ['urban:CarpetPlain1e', 0x90c0a0, 0x10241a], lights: [0x50e090, 0xffb050], room: [0x58e098, 0xffb858, 0xff7050], amb: 0.6, lamp: { key: 'ring_wall_lamp', wall: true, y: 1.75, glow: 0.3 },
+          paper: [['surf_plastic', 0x599f62, 1.2], ['teak60', 0xc89878, 1.75]], rfloor: ['urban:WoodFlooring2c', 0xffd0b0, 1.75], rug: 'medallion',
+          art: ['portrait', 'sea', 'land', 'plaques'], dead: ['bust', 'safe', 'globe', 'ship'], corner: ['column', 'fern', 'floorlamp'], sets: ['library', 'busts', 'safes', 'sofa', 'chess'] },
+    ],
+    haunted: [
+        { to: 4, floor: 'urban:WoodFlooring2a', floorC: 0xc09a80, wall: 'teak60', wallC: 0xd8a880, wallUV: 1.75, dado: 'hz_brick_12', dadoC: 0xc8a890, rail: 0x2a1a10, crown: 0x2a1a10, skirt: 0x1a100a, frame: 0x3a2414, ceil: 'wood_planks', ceilC: 0x8a6a50,
+          run: ['urban:CarpetPattern2c', 0xffb8a0, 0x240c08], lights: [0xff9a40, 0x40d0b8], room: [0xffa048, 0x48c8b0, 0xff6040], li: 1.3, amb: 0.50, lamp: { key: 'ship_lantern', glow: -0.25 },
+          paper: [['floral', 0xc8a078, 1.6], ['teak60', 0xe0b088, 1.75]], rfloor: ['urban:WoodFlooring2c', 0xe0b090, 1.75], rug: 'medallion',
+          art: ['portrait', 'chains', 'sword', 'plates'], dead: ['winebarrels', 'shrine', 'chair', 'clockEnd'], corner: ['barrel', 'web', 'floorcandle'], sets: ['wines', 'library', 'candles', 'winetable', 'coffins'] },
+        { to: 9, floor: 'urban:TileGeneric6b', floorC: 0xc8e0e0, wall: 'urban:TileSubwayGen2', wallC: 0xb8e0dc, wallUV: 3.0, dado: 'urban:TileSubway3d', dadoC: 0x90c8d0, rail: 0x203a40, crown: 0x203a40, skirt: 0x101c20, frame: 0x2a4a50, ceil: 'surf_plastic', ceilC: 0x54686e,
+          run: null, lights: [0x40d8e8, 0xffa040], room: [0x48d8e0, 0xffa850, 0x90ff80], li: 1.3, amb: 0.53, lamp: { key: 'bare_bulb', glow: -0.2 },
+          paper: [['urban:TileSubway3c', 0xc8ffe0, 1.75]], rfloor: ['urban:TileGeneric5c', 0xd8f0f0, 1.75], rug: null,
+          art: ['mirror', 'hooks', 'phoneWall', 'plates'], dead: ['laundry', 'dollEnd', 'tvs', 'wheelchair'], corner: ['web', 'barrel', 'bucket'], sets: ['kitchen', 'laundry', 'candles', 'bathroom', 'winetable'] },
+        { to: 14, floor: 'dungeon_3', floorC: 0xb0a8b8, wall: 'hz_brick_11', wallC: 0xd8c8f0, dado: 'hz_brick_07', dadoC: 0xa898b8, rail: 0x2a2030, crown: 0x2a2030, skirt: 0x16101a, frame: 0x342840, ceil: 'hz_stone_02', ceilC: 0x9a8aa8,
+          run: null, lights: [0xa860ff, 0x60ff90], room: [0xb068ff, 0x68ff98, 0xff9a50], li: 1.3, amb: 0.45, lamp: { key: 'wall_torch', wall: true, y: 1.5, glow: 0.7, flame: 1 },
+          paper: null, rfloor: ['cobblestone_2', 0xb8a8c8, 1.75], rug: null,
+          art: ['bones', 'chains', 'plaque', 'bones'], dead: ['skulls', 'angelEnd', 'shrine', 'coffinEnd'], corner: ['web', 'urn', 'floorcandle'], sets: ['bones', 'coffins', 'candles', 'angels', 'skulls'] },
+        { to: 19, floor: 'urban:TileMarble1b', floorC: 0xe8d8e0, wall: 'hz_brick_11', wallC: 0xb0a0c8, dado: 'urban:WoodGeneric2a', dadoC: 0xa07868, rail: 0x3a1a1c, crown: 0x3a1a1c, skirt: 0x140a0c, frame: 0x4a1c20, ceil: 'hz_stone_02', ceilC: 0x8a7890,
+          run: ['carpet', 0xffb0b0, 0x240408], lights: [0xff3a30, 0x5070ff], room: [0xff4838, 0x5878ff, 0xffb050], li: 1.3, amb: 0.62, lamp: { key: 'wall_torch', wall: true, y: 1.5, glow: 0.7, flame: 1 },
+          paper: null, rfloor: ['urban:TileMarble1a', 0xe8d8e8, 1.75], rug: 'medallion',
+          art: ['portrait', 'sword', 'plaque', 'bones'], dead: ['pulpit', 'angelEnd', 'shrine', 'organ'], corner: ['floorcandle', 'web', 'urn'], sets: ['pews', 'candles', 'angels', 'organ', 'coffins'] },
+        { to: 24, floor: 'urban:WoodFlooring1a', floorC: 0xd8b8b0, wall: 'floral', wallC: 0xc8a8a8, wallUV: 1.6, dado: 'urban:WoodPainted1b', dadoC: 0xffc8d0, rail: 0xe8c8c8, crown: 0xc8a0a0, skirt: 0x4a3030, frame: 0xd8a8b0, ceil: 'urban:PlasterWallStucco2a', ceilC: 0xc0a0a0,
+          run: ['carpet_2', 0xffd8d8, 0x3a2028], lights: [0xff70a8, 0xa8ff50], room: [0xff78b0, 0xb0ff60, 0xffb060], li: 1.3, amb: 0.53, lamp: { key: 'bare_bulb', glow: -0.2 },
+          paper: [['floral_2', 0xe0b8c0, 1.6]], rfloor: ['carpet_3', 0xc8a8b0, 1.75], rug: 'rug_round',
+          art: ['portrait', 'mask', 'mirror', 'clockWall'], dead: ['dollEnd', 'rocker', 'balloons', 'tvs'], corner: ['web', 'toys', 'bucket'], sets: ['nursery', 'dolls', 'toyshelf', 'tea', 'candles'] },
+        { to: 99, floor: 'urban:WoodFlooring2c', floorC: 0xa06058, wall: 'surf_velour', wallC: 0x6a1018, wallUV: 1.75, dado: 'urban:WoodGeneric2a', dadoC: 0x7a4438, rail: 0x120606, crown: 0x120606, skirt: 0x0a0404, frame: 0x1c0a0a, ceil: 'wood_planks', ceilC: 0x5a3430,
+          run: ['carpet', 0xff9090, 0x140204], lights: [0xff2820, 0xff9a40], room: [0xff3028, 0xffa048, 0x8060ff], li: 1.3, amb: 0.45, lamp: { key: 'wall_torch', wall: true, y: 1.5, glow: 0.7, flame: 1 },
+          paper: null, rfloor: ['carpet', 0xc07070, 1.75], rug: 'medallion',
+          art: ['portrait', 'mask', 'sword', 'mirror'], dead: ['coffinEnd', 'chair', 'organ', 'skulls'], corner: ['floorcandle', 'column', 'web'], sets: ['coffins', 'busts', 'organ', 'candles', 'library'] },
+    ],
+    dumb: [
+        { to: 4, floor: 'urban:TileLinoleum1a', floorC: 0xe0f0f0, wall: 'urban:TileSubwayGen1', wallC: 0xe8ffff, wallUV: 3.0, dado: 'urban:TileSubway3c', dadoC: 0xa8ffe0, rail: 0x2a6a68, crown: 0x2a6a68, skirt: 0x1a3a3c, frame: 0xe0b020, ceil: 'urban:FibreCeilingTile1b', ceilC: 0xd8f0f0,
+          run: ['urban:RubberNonSlip4c', 0xa8e0d0, 0x123430], lights: [0x60f0d8, 0xfff0d0], room: [0x68f0e0, 0xffc070, 0x60a8ff], li: 1.45, amb: 0.72, lamp: { key: 'jsch_ceiling_light', glow: 0.05 },
+          paper: null, rfloor: ['urban:TileLinoleum1c', 0xe0f4f0, 1.75], rug: null,
+          art: ['radiation', 'gauges', 'xray', 'board'], dead: ['hazmat', 'drums', 'tank', 'skeleton'], corner: ['cylinders', 'drum', 'cone'], sets: ['glass', 'monitors', 'cryo', 'suits', 'eeg'] },
+        { to: 9, floor: 'urban:RubberNonSlip3b', floorC: 0xffc090, wall: 'urban:MetalPanelPainted1c', wallC: 0xffd8b0, dado: 'urban:MetalPanelPainted2c', dadoC: 0xd89050, rail: 0x1c1c1e, crown: 0x2a2a2c, skirt: 0x141416, frame: 0xff8a20, ceil: 'urban:MetalPanel2a', ceilC: 0xb0a090,
+          run: null, lights: [0xff9030, 0x70ffc8], room: [0xff9838, 0x78ffd0, 0xffe0a0], li: 1.45, amb: 0.66, lamp: { key: 'metro_light', glow: 0.1 },
+          paper: [['urban:MetalPanelPainted1d', 0xc8ffd8, 1.75]], rfloor: ['urban:RubberNonSlip3a', 0xffc8a0, 1.75], rug: null,
+          art: ['gauges', 'radiation', 'breaker', 'observe'], dead: ['pump', 'cart', 'suitsEnd', 'tank'], corner: ['cylinders', 'drum', 'cable'], sets: ['machines', 'suits', 'generators', 'monitors', 'glass'] },
+        { to: 14, floor: 'urban:RubberNonSlip5c', floorC: 0x90a0e0, wall: 'panel60', wallUV: 1.75, wallC: 0x8c9cd8, dado: 'urban:MetalPanel1a', dadoC: 0x8090b0, rail: 0x101624, crown: 0x101624, skirt: 0x0c1018, frame: 0xe040c0, ceil: 'urban:MetalPanel2b', ceilC: 0x8090b8,
+          run: null, lights: [0x4090ff, 0xff50d0], room: [0x4898ff, 0xff58d8, 0x60ffe8], li: 1.45, amb: 0.55, lamp: { key: 'metro_light', glow: 0.1 },
+          paper: null, rfloor: ['urban:TileGeneric3b', 0xa0b0ff, 1.75], rug: null,
+          art: ['observe', 'gauges', 'dreams', 'xray'], dead: ['tesla', 'tank', 'podEnd', 'tvs'], corner: ['cylinders', 'cable', 'drum'], sets: ['cryo', 'servers', 'monitors', 'eeg', 'orbs'] },
+        { to: 19, floor: 'urban:TileLinoleum2b', floorC: 0xb0d8a8, wall: 'urban:TileSubway3c', wallC: 0xb8ffc0, dado: 'urban:MetalPanelPainted2d', dadoC: 0xa0c890, rail: 0x1a2a18, crown: 0x1a2a18, skirt: 0x101a0e, frame: 0x90ff40, ceil: 'urban:FibreCeilingTile2b', ceilC: 0x98b890,
+          run: null, lights: [0x80ff50, 0xb060ff], room: [0x88ff60, 0xb868ff, 0xffb060], li: 1.45, amb: 0.58, lamp: { key: 'grow_lamp', glow: -0.02 },
+          paper: null, rfloor: ['urban:TileGeneric2b', 0xc0e8b8, 1.75], rug: null,
+          art: ['radiation', 'vine', 'xray', 'board'], dead: ['jungle', 'thorns', 'skeleton', 'drums'], corner: ['glowcaps', 'gasplants', 'drum'], sets: ['hydro', 'specimens', 'glass', 'jungle', 'cryo'] },
+        { to: 24, floor: 'urban:RubberNonSlip2b', floorC: 0xd08888, wall: 'urban:MetalPanelPainted1b', wallC: 0xd89090, dado: 'urban:MetalPanel1b', dadoC: 0x808898, rail: 0x140c0e, crown: 0x140c0e, skirt: 0x0c0809, frame: 0xff3020, ceil: 'urban:MetalPanel2a', ceilC: 0x907880,
+          run: null, lights: [0xff3028, 0x40a0ff], room: [0xff3830, 0x48a8ff, 0xffa040], li: 1.45, amb: 0.52, lamp: { key: 'metro_light', glow: 0.1 },
+          paper: null, rfloor: ['urban:RubberNonSlip1b', 0xd0a0a0, 1.75], rug: null,
+          art: ['radiation', 'observe', 'gauges', 'evac'], dead: ['strobe', 'hazmat', 'drums', 'tesla'], corner: ['cylinders', 'drum', 'cone'], sets: ['generators', 'specimens', 'monitors', 'suits', 'machines'] },
+        { to: 99, floor: 'urban:TileGeneric3a', floorC: 0xa8a0c0, wall: 'urban:TileGeneric3c', wallC: 0x9088b0, dado: 'panel60', dadoC: 0xffffff, rail: 0x8a50ff, crown: 0x2a2040, skirt: 0x0c0a14, frame: 0xffffff, ceil: 'light60', ceilC: 0x8a80a8,
+          run: ['urban:RubberNonSlip1c', 0x8068c0, 0x4a28a0], lights: [0x9050ff, 0xe8f0ff], room: [0x9858ff, 0xf0f4ff, 0x40ffe0], li: 1.45, amb: 0.58, lamp: { key: 'saucer_pendant', glow: 0.05 },
+          paper: [['panel60', 0xf0e8ff, 1.6]], rfloor: ['tilefloor', 0x9a88c8, 1.75], rug: null,
+          art: ['dreams', 'portholes', 'observe', 'xray'], dead: ['podEnd', 'orbEnd', 'chair', 'tank'], corner: ['lavaCorner', 'cylinders', 'mushroom'], sets: ['orbs', 'cryo', 'servers', 'eeg', 'eggs'] },
+    ],
+    archives: [
+        { to: 5, floor: 'tilefloor', floorC: 0xf0a0c8, wall: 'panel60', wallC: 0xffd0e4, wallUV: 1.75, dado: 'urban:NetPlast', dadoC: 0xffb0d0, rail: 0x60f0f0, crown: 0xffffff, skirt: 0x60f0f0, frame: 0xffffff, ceil: 'light60', ceilC: 0xffd8ec, trimGlow: 0.75,
+          run: null, lights: [0xff70c0, 0x50e8ff], room: [0xff78c8, 0x58e8ff, 0xc890ff], amb: 0.6, lamp: { key: 'saucer_pendant', glow: 0.05 },
+          paper: null, rfloor: ['prop_shag', 0xffa8d0, 1.4], rug: null,
+          art: ['win', 'win', 'icon'], dead: ['ringlight', 'carts', 'plush', 'phoneEnd'], corner: ['plant', 'balloonsC', 'icons'], sets: ['streamer', 'streamer2', 'carts', 'plushes', 'clothes'] },
+        { to: 10, floor: 'urban:RubberNonSlip1c', floorC: 0x8088c0, wall: 'surf_plastic', wallUV: 1.2, wallC: 0x554f89, dado: 'zl_hz_Metal_02__gunmetal', dadoC: 0x9090d0, rail: 0xff40c0, crown: 0x20e0ff, skirt: 0xff40c0, frame: 0x20e0ff, ceil: 'zl_hz_Metal_02__gunmetal', ceilC: 0x505078, trimGlow: 0.9,
+          run: null, lights: [0xff40c8, 0x30c8ff], room: [0xff48d0, 0x38d0ff, 0x9060ff], amb: 0.5, lamp: { key: 'flicker_tube', glow: 0.03 },
+          paper: null, rfloor: ['groovy60', 0xffffff, 1.4], rug: null,
+          art: ['win', 'win', 'icon'], dead: ['ringlight', 'arcadeEnd', 'tvs', 'carts'], corner: ['icons', 'speaker', 'plant'], sets: ['arcade', 'streamer', 'tvwall', 'servers', 'jukebox'] },
+        { to: 15, floor: 'urban:NetLawn', floorC: 0xffffff, wall: 'urban:NetWall', wallC: 0xffffff, wallUV: [7, 2.5], dado: 'urban:NetTile2', dadoC: 0xffffff, dadoUV: 0.5, rail: 0xe8e4d0, crown: 0x1858e0, skirt: 0x2a9a30, frame: 0x1858e0, ceil: 'light60', ceilC: 0xc8e8ff,
+          run: null, lights: [0xfff0c8, 0x80c8ff], room: [0xffe8b8, 0x80c8ff, 0x90ff90], amb: 0.8, lamp: { key: 'saucer_pendant', glow: 0.05 },
+          paper: null, rfloor: ['urban:NetTile1', 0xffffff, 0.875], rug: null,
+          art: ['win', 'win'], dead: ['folder', 'carts', 'binEnd', 'sunflowers'], corner: ['flowers', 'icons', 'bushes'], sets: ['desktop', 'pctable', 'servers', 'garden', 'tapes'] },
+        { to: 20, floor: 'urban:CarpetPattern1b', floorC: 0xa088d0, wall: 'urban:BrickPainted1f', wallC: 0xa898e8, dado: 'urban:NetPlast', dadoC: 0xb8b0a0, rail: 0xe09a30, crown: 0xe09a30, skirt: 0x201830, frame: 0xe09a30, ceil: 'urban:FibreCeilingTile1b', ceilC: 0x9088b8,
+          run: ['urban:CarpetDiamond1b', 0xc0a0ff, 0x181024], lights: [0xa060ff, 0xffb040], room: [0xa868ff, 0xffb848, 0x60ff90], amb: 0.44, lamp: { key: 'jsch_ceiling_light', glow: 0.05 },
+          paper: null, rfloor: ['urban:CarpetPattern1b', 0xc8a8ff, 1.75], rug: 'rug_office',
+          art: ['win', 'win', 'poster'], dead: ['tvs', 'arcadeEnd', 'boxesEnd', 'bigtape'], corner: ['boxes', 'speaker', 'icons'], sets: ['pctable', 'tapes', 'arcade', 'tvwall', 'servers'] },
+        { to: 25, floor: 'urban:TileGeneric3b', floorC: 0x7078c0, wall: 'void', wallC: 0xffffff, wallUV: 3.5, dado: 'urban:NetPlast', dadoC: 0x8088c8, rail: 0x40ff80, crown: 0xffe040, skirt: 0xff40a0, frame: 0x40ff80, ceil: 'void', ceilC: 0xffffff, trimGlow: 0.9,
+          run: ['holo', 0xffffff, 0x202060], lights: [0x5a7aff, 0x50ff90], room: [0x6080ff, 0x60ffa0, 0xff60c0], amb: 0.55, lamp: { key: 'ufoLamp', glow: 0 },
+          paper: null, rfloor: ['carpet_3', 0xb0a0ff, 1.75], rug: null,
+          art: ['win', 'page', 'icon'], dead: ['stars', 'modem', 'construction', 'tvs'], corner: ['icons', 'planets', 'cone'], sets: ['pctable', 'planetset', 'construct', 'tapes', 'tvwall'] },
+        { to: 99, floor: 'urban:TileGeneric3a', floorC: 0x507860, wall: 'urban:MetalPanel1a', wallC: 0x607868, dado: 'urban:MetalPanelPainted2d', dadoC: 0x70a078, rail: 0x40ff70, crown: 0x102014, skirt: 0x40ff70, frame: 0xffb030, ceil: 'urban:MetalPanel2a', ceilC: 0x405848, trimGlow: 0.8,
+          run: null, lights: [0x40ff78, 0xffa030], room: [0x48ff80, 0xffa838, 0xff4030], amb: 0.52, lamp: { key: 'metro_light', glow: 0.1 },
+          paper: null, rfloor: ['holo', 0x80ffb0, 1.75], rug: null,
+          art: ['term', 'page', 'term'], dead: ['reelsEnd', 'tvs', 'modem', 'monolith'], corner: ['cable', 'speaker', 'drum'], sets: ['mainframe', 'reels', 'servers', 'terminals', 'monitors'] },
+    ],
+};
+/* THE DRESSING'S PIECES. A group = rows [prop key, metres along the wall, metres out from it, height, turn, extra fields] stood against one
+   wall; `L` rows are lamps the group brings ([along, out, height]) in one of the look's own colours. All of it against the walls: a square's
+   middle (where a body stands and a battle seat is) is never touched. */
+const MD_DRESS = {
+    /* what hangs in the corridors */
+    art: {
+        picA: [['picture_round_a', 0, 0.02, 1.45]], picB: [['picture_round_b', -0.45, 0.02, 1.55], ['picture_round_a', 0.45, 0.02, 1.4]], picC: [['picture_round_c', 0, 0.02, 1.45]],
+        sea: [['painting_seascape', 0, 0.06, 1.25, 0, { span: 1.7 }]], land: [['painting_landscape', 0, 0.06, 1.3, 0, { span: 1.6 }]], portrait: [['painting_portrait', 0, 0.06, 1.2, 0, { span: 1.15 }]],
+        mirror: [['home_wall_mirror_06', 0, 0.05, 1.25]], plates: [['home_wall_plate_01', -0.5, 0.03, 1.6], ['home_wall_plate_04', 0, 0.03, 1.8], ['home_wall_plate_07', 0.5, 0.03, 1.55]], window: [['west_window_night', 0, 0.06, 1.2, 0, { h: 1.45 }]],
+        porthole: [['porthole', 0, 0.02, 1.35]], portholes: [['porthole', -0.7, 0.02, 1.35], ['porthole', 0.7, 0.02, 1.35]], vine: [['picture_round_b', -0.45, 0.02, 1.55], ['painting_landscape', 0.5, 0.06, 1.3, 0, { span: 1.1 }]], mask: [['home_mask_03', -0.4, 0.05, 1.6], ['home_mask_01', 0.1, 0.05, 1.8], ['home_mask_04', 0.5, 0.05, 1.5]],
+        clocks: [['wall_clock', 0, 0.02, 1.9]], plaques: [['picture_round_a', -0.5, 0.02, 1.5], ['picture_round_c', 0.3, 0.02, 1.4]], board: [['notice_board', 0, 0.02, 1.25]], motto: [['motto_plaque', 0, 0.02, 1.5]], map: [['tube_map', 0, 0.02, 1.25]], gate: [['gate_poster_solar', -0.6, 0.03, 1.3], ['gate_poster_pyramid', 0.6, 0.03, 1.3]],
+        evidence: [['evidence_board', 0, 0.32]], mugshots: [['mugshot_wall', 0, 0.06, 0.5]], chains: [['wall_chains', 0, 0.05, 1.3]], sword: [['arms_trophy', 0, 0.08, 1.4, 0, { span: 1.2 }]], hooks: [['hook_rail_long', 0, 0.03, 1.7]], phoneWall: [['home_rotatory_wall_dial_phone', 0, 0.08, 1.35]],
+        bones: [['bone_wall', 0, 0.12, 0.75, 0, { span: 1.9 }]], plaque: [['tomb_plaque', 0, 0.05, 1.2]], clockWall: [['home_old_wooden_dark_wall_clock', 0, 0.08, 1.3]],
+        radiation: [['radiation_sign', 0, 0.02, 1.6]], gauges: [['gauge_board', 0, 0.08, 1.2]], xray: [['door_xray', 0, 0.02, 1.2]], breaker: [['breaker_panel', 0, 0.02, 1.25]], observe: [['observation_window', 0, 0.02, 1.2]], dreams: [['dream_screen', 0, 0.02, 1.2]], evac: [['evac_button', 0, 0.02, 1.3]],
+        poster: [['metro_poster_3', -0.75, 0.02, 1.2], ['metro_poster_6', 0.75, 0.02, 1.2]],
+        icon: [['icon_heart', 0, 0.25, 1.5, 0, { h: 0.8 }]], win: 'win', page: 'page', term: 'term',
+    },
+    /* what a dead end keeps for whoever walks into it */
+    dead: {
+        lava: [['lava_lamp_floor', -0.95, 0.5], ['egg_chair', 0, 0.7], ['lava_lamp_floor', 0.95, 0.5], ['picture_round_c', 0, 0.02, 1.75], { L: [0, 1.0, 1.2] }],
+        console: [['psx_tv_table_4_1', 0, 0.35], ['home_vase_07', 0, 0.35, 0.97], ['home_wall_mirror_06', 0, 0.05, 1.35], ['home_floor_lamp_02', -1.15, 0.4], { L: [-0.9, 0.7, 1.6] }],
+        phone: [['public_phone', 0, 0.02, 0.05], { L: [0, 0.8, 2.2] }], slot: [['slot_machine', -0.45, 0.45], ['slot_machine', 0.45, 0.45], { L: [0, 1.1, 1.5] }],
+        vase: [['psx_coffee_table_1_2', 0, 0.45], ['home_vase_05', 0, 0.45, 0.66], ['painting_portrait', 0, 0.06, 1.3, 0, { span: 1.15 }], ['home_floor_lamp_01', 1.1, 0.4], { L: [0.9, 0.7, 1.4] }],
+        birds: [['bird_cage', -0.5, 0.5], ['parrot', 0.55, 0.5, 0.64], ['psx_bedside_table_1_2', 0.55, 0.4], { L: [0, 0.9, 1.8] }],
+        chair: [['wingback_chair', 0, 0.75, 0, 180], ['home_floor_lamp_02', 1.0, 0.45], { L: [0.7, 0.8, 1.6] }], dollhouse: [['home_antique_doll', 0, 0.45, 0.59], ['psx_chair_mp_1_2', 0, 0.45], ['home_teddy_bear', 0.6, 0.45], { L: [0, 0.9, 1.6] }],
+        tvs: [['psx_tv_mp_1', -0.65, 0.4], ['psx_tv_mp_1_1', 0.55, 0.42, 0, 12], ['psx_tv_mp_1_2', -0.1, 0.4, 0.79, -8], ['home_tv_08', 0, 0.95, 0, 200, { h: 0.6 }], { L: [0, 1.0, 0.9] }],
+        claw: [['claw_machine', 0, 0.55], { L: [0, 1.15, 1.6] }], fishbowl: [['aquarium_column', 0, 0.75, 0, 0, { h: 2.7 }]],
+        balloons: [['balloons', 0, 0.55], ['psx_chair_mp_4', 0, 0.5, 0, 180], { L: [0, 1.0, 1.7] }], eggchair: [['egg_chair', 0, 0.7, 0, 180], ['mushroom_lamp', 0.95, 0.4], { L: [0.7, 0.8, 1.2] }], funhouse: [['funhouse_mirror', -0.55, 0.4, 0, 8], ['funhouse_mirror', 0.55, 0.4, 0, -8], { L: [0, 1.1, 2.0] }],
+        jungle: [['tropical_bush', -0.6, 0.55, 0, 0, { h: 1.3 }], ['banana_plant', 0.5, 0.55, 0, 40, { h: 1.7 }], ['leafy_bush', 0, 0.4, 0, 0, { h: 0.8 }], ['rf_flower_5', -0.2, 0.9], { L: [0, 0.9, 1.7] }],
+        flamingos: [['flamingo', -0.6, 0.5, 0, 30], ['flamingo', 0.1, 0.75, 0, -20], ['tropical_bush', 0.75, 0.45, 0, 0, { h: 1.2 }], { L: [0, 0.9, 1.6] }], fountain: [['bird_bath', 0, 0.6], ['hp_purple_flower', -0.7, 0.45], ['hp_orange_flower', 0.7, 0.45], { L: [0, 0.8, 1.7] }],
+        bust: [['marble_bust', 0, 0.5], ['home_floor_lamp_02', 1.05, 0.4], { L: [0.6, 0.9, 1.7] }],
+        cooler: [['water_cooler', -0.45, 0.05], ['water_cooler', 0.05, 0.05], ['water_cooler', 0.55, 0.05], { L: [0, 0.9, 1.8] }], copier: [['photocopier', 0, 0.5], ['papers_a', 0.65, 0.6, 0.01], ['papers_b', -0.7, 0.8, 0.01], { L: [0, 0.8, 1.6] }],
+        vending: [['vending_machine', -0.55, 0.05], ['meshy_round_vending_machine', 0.6, 0.5], { L: [0, 1.1, 1.4] }], plantdesk: [['tanker_desk', 0, 0.1], ['banker_lamp', 0.45, 0.45, 0.76], ['office_plant', -1.1, 0.45], { L: [0.4, 0.7, 1.4] }],
+        sleeper: [['therapy_chaise', 0, 0.55, 0, 90], ['desk_lamp', 0.9, 0.35], { L: [0.7, 0.7, 1.1] }], safe: [['floor_safe', 0, 0.5], ['money_sacks', 0.8, 0.45], { L: [0, 0.9, 1.7] }], boxesEnd: [['cardboard_boxes', -0.5, 0.55], ['newspaper_bundles', 0.5, 0.5], ['big_vhs', 0.1, 0.12, 1.2, 0, { h: 0.6 }], { L: [0, 0.9, 1.7] }],
+        globe: [['brass_orrery', 0, 0.45, 0.66], ['psx_coffee_table_1', 0, 0.45], ['home_floor_lamp_02', 1.05, 0.4], { L: [0.6, 0.8, 1.6] }], ship: [['ship_model', 0, 0.45, 0.97], ['psx_tv_table_4', 0, 0.4], ['painting_seascape', 0, 0.06, 1.85, 0, { span: 1.6 }], { L: [0, 0.9, 1.9] }],
+        winebarrels: [['wooden_barrel', -0.6, 0.55], ['wooden_barrel', 0.45, 0.55], ['cnd_clump_5', 0.45, 0.55, 1.0], { L: [0.3, 0.8, 1.6] }], shrine: [['votive_stand', 0, 0.5], ['hooded_statue', -0.95, 0.5, 0, 15, { h: 1.9 }], { L: [0, 0.9, 1.6] }], clockEnd: [['home_old_wooden_dark_grandfather_clock', -0.45, 0.35], ['home_old_wooden_light_grandfather_clock', 0.45, 0.35], { L: [0, 1.0, 1.8] }],
+        laundry: [['washer', -0.5, 0.05], ['dryer', 0.4, 0.05], ['laundry_cart', 0.9, 1.0], { L: [0, 0.9, 1.6] }], dollEnd: [['rocking_chair', 0, 0.75, 0, 180], ['home_antique_doll', 0, 0.75, 0.42, 180], ['candelabra', 0.95, 0.45], { L: [0.6, 0.8, 1.6] }], wheelchair: [['wheelchair', 0, 0.7, 0, 180], ['iv_stand', 0.7, 0.45], { L: [0, 1.0, 1.7] }],
+        skulls: [['skull_pile', 0, 0.55], ['cnd_clump_4', -0.75, 0.5], ['cnd_clump_5', 0.75, 0.5], { L: [0, 0.9, 1.0] }], angelEnd: [['weeping_angel', 0, 0.55], ['cnd_floor_iron', 0.85, 0.45], { L: [0.6, 0.9, 1.4] }], coffinEnd: [['trap_coffin', 0, 0.45, 0, 90], ['candelabra', -1.15, 0.4], { L: [-0.6, 0.9, 1.7] }],
+        pulpit: [['church_podium', 0, 0.6], ['meshy_bible', 0, 0.6, 1.25], ['wooden_cross', 0, 0.05, 1.5, 0, { h: 1.2 }], { L: [0, 1.0, 1.8] }], organ: [['decor_piano', 0, 0.4], ['candelabra', 1.0, 0.45, 0, 0, { h: 1.5 }], { L: [0.7, 0.8, 1.6] }], rocker: [['rocking_chair', -0.3, 0.7, 0, 180], ['music_box', 0.7, 0.4, 0.59], ['psx_chair_mp_2_1', 0.7, 0.4], { L: [0.4, 0.8, 1.4] }],
+        hazmat: [['hazmat_suit', -0.45, 0.45], ['hazmat_suit', 0.45, 0.45, 0, 180], { L: [0, 1.0, 2.0] }], drums: [['radiation_drum', -0.45, 0.5], ['radiation_drum', 0.35, 0.5], ['strobe_lamp', 0, 0.12, 1.7], { L: [0, 0.9, 1.4] }], tank: [['meshy_molten_cryo_tube', 0, 0.6], { L: [0, 1.15, 1.3] }], skeleton: [['anatomy_skeleton', 0, 0.45], ['privacy_screen', -0.95, 0.4], { L: [0.2, 1.0, 1.9] }],
+        pump: [['centrifugal_pump', 0, 0.6, 0, 0, { span: 2.0 }], { L: [0, 1.0, 1.7] }], cart: [['mine_cart', 0, 0.65, 0, 90, { span: 1.8 }], { L: [0, 1.0, 1.7] }], suitsEnd: [['scba_rack', 0, 0.35], { L: [0, 1.0, 1.9] }], tesla: [['meshy_tesla_coil', 0, 0.6], { L: [0, 1.1, 2.1] }], podEnd: [['mlt_cryo_tube_on', 0, 0.75, 0, 0, { h: 2.7 }], { L: [0, 1.4, 1.5] }],
+        thorns: [['woods_thornvine', -0.5, 0.5], ['woods_gasplant', 0.4, 0.55], ['woods_glowcap', 0, 0.9], { L: [0.2, 0.9, 1.2] }], strobe: [['strobe_lamp', 0, 0.15, 1.9], ['privacy_screen', 0, 0.45], { L: [0, 0.8, 1.9] }], orbEnd: [['thoughtform', 0, 0.75, 0, 0, { h: 2.1 }]],
+        ringlight: [['ring_light', -0.8, 0.45, 0, 15], ['ring_light', 0.8, 0.45, 0, -15], ['gaming_chair', 0, 0.55], { L: [0, 0.8, 1.7] }], carts: [['shopping_cart', -0.4, 0.6, 0, 20], ['shopping_cart', 0.55, 0.65, 0, -35], { L: [0, 1.0, 1.6] }], plush: [['plush_prizes', 0, 0.45], ['home_teddy_bear', 0.95, 0.6], { L: [0, 0.9, 1.6] }], phoneEnd: [['public_phone', 0, 0.02, 0.05], ['icon_bell', 0.85, 0.4, 0, 0, { h: 0.9 }], { L: [0, 0.9, 2.0] }],
+        arcadeEnd: [['arcade_cabinet', -0.45, 0.45], ['pinball_machine', 0.65, 0.75], { L: [0, 1.1, 1.5] }], folder: [['icon_folder', 0, 0.45, 0, 0, { h: 1.4 }], ['icon_pointer', 0.8, 0.8, 0.5, 0, { h: 0.8 }], { L: [0, 1.0, 1.8] }], binEnd: [['metal_trash_can', 0, 0.5], ['icon_document', -0.6, 0.5, 0, 14, { h: 0.7 }], ['icon_picture', 0.65, 0.55, 0, -20, { h: 0.6 }], { L: [0, 0.9, 1.6] }],
+        sunflowers: [['hp_sunflower', -0.6, 0.45], ['hp_sunflower', 0, 0.35, 0, 60], ['hp_sunflower', 0.55, 0.5, 0, 120], ['hp_daisy_bunch', 0.2, 0.8], { L: [0, 0.9, 1.7] }], bigtape: [['big_vhs', 0, 0.45, 0, 0, { h: 1.3 }], { L: [0, 1.0, 1.7] }],
+        stars: [['moon', 0, 0.75, 0.7, 0, { h: 1.3 }], { L: [0, 1.2, 1.9] }], modem: [['school_pc_table', 0, 0.4], ['dialup_modem', -0.35, 0.4, 0.76], ['crt_terminal', 0.2, 0.4, 0.76], { L: [0.1, 0.9, 1.2] }], construction: [['traffic_barrel', -0.6, 0.55], ['traffic_barrel', 0.6, 0.55], ['traffic_cone', 0, 0.8], ['icon_document', 0, 0.35, 0.6, 0, { h: 0.9 }], { L: [0, 1.0, 1.7] }],
+        reelsEnd: [['reel_to_reel', -0.45, 0.4], ['reel_to_reel', 0.45, 0.4], { L: [0, 1.0, 1.4] }], monolith: [['server_rack', -0.5, 0.05], ['server_rack', 0.5, 0.05], ['cat', 0, 0.8], { L: [0, 1.0, 1.3] }],
+    },
+    /* what stands in the crook of a corner */
+    corner: {
+        fern: [['west_potted_fern', 0, 0]], plant: [['office_plant', 0, 0]], floorlamp: [['home_floor_lamp_02', 0, 0], { L: [0, 0, 1.55] }], birdcage: [['bird_cage', 0, 0]], lavaCorner: [['lava_lamp_floor', 0, 0]], mushroom: [['fae_toadstool', 0, 0, 0, 0, { h: 1.1 }]], banana: [['banana_plant', 0, 0, 0, 0, { h: 1.7 }]], bushes: [['leafy_bush', 0, 0, 0, 0, { h: 1.0 }]],
+        flowers: [['hp_daisy_bunch', -0.2, 0], ['hp_purple_flower', 0.15, 0.1], ['rf_flower_3', 0.1, -0.2]], column: [['greek_column', 0, 0, 0, 0, { h: 1.1 }], ['stone_urn', 0, 0, 1.1, 0, { h: 0.8 }]], boxes: [['cardboard_boxes', 0, 0, 0, 0, { h: 0.8 }]], coat: [['home_wooden_coat_rack', 0, 0]],
+        barrel: [['wooden_barrel', 0, 0]], web: [['psx_cobweb_1', 0, 0, 2.1]], floorcandle: [['cnd_floor_iron', 0, 0]], bucket: [['home_metal_bucket', 0, 0]], urn: [['stone_urn', 0, 0]], toys: [['home_teddy_bear', 0, 0], ['beach_ball', -0.3, 0.25]],
+        cylinders: [['gas_cylinder_rack', 0, 0]], drum: [['psx_metal_barrel_mp_1', 0, 0]], cone: [['traffic_cone', 0, 0]], cable: [['cable_drum', 0, 0, 0, 0, { h: 0.9 }]], glowcaps: [['woods_glowcap', 0, 0], ['woods_glowcap', 0.35, 0.1, 0, 0, { h: 0.45 }]], gasplants: [['woods_gasplant', 0, 0]],
+        icons: [['icon_like', 0, 0, 0, 0, { h: 0.8 }]], balloonsC: [['balloons', 0, 0]], speaker: [['pa_speaker', 0, 0]], planets: [['jupiter', 0, 0, 0.7, 0, { h: 0.75 }]],
+    },
+    /* what lines a room, a wall at a time */
+    sets: {
+        sofa: [['chesterfield_sofa', 0, 0.6], ['painting_landscape', 0, 0.06, 1.35, 0, { span: 1.6 }], ['home_floor_lamp_02', 1.4, 0.4]], vanity: [['makeup_vanity', 0, 0.45], ['tulip_chair', 0, 1.1, 0, 180]], jukebox: [['jukebox', 0, 0.45], ['bar_stool', 0.85, 0.5]], records: [['psx_tv_table_1_2', 0, 0.4], ['home_gramophone', 0, 0.4, 0.74], ['psx_armchair_2_1', 1.15, 0.65, 0, -20]],
+        lavas: [['lava_lamp_floor', -0.9, 0.45], ['psx_sofa_4_2', 0, 0.55], ['lava_lamp_floor', 1.2, 0.45], ['picture_round_c', 0, 0.02, 1.6]], tea: [['tulip_table', 0, 0.75], ['home_vase_06', 0, 0.75, 0.74], ['psx_chair_mp_4_1', -0.85, 0.7, 0, -90], ['psx_chair_mp_4_1', 0.85, 0.7, 0, 90], ['home_wall_plate_04', 0, 0.03, 1.7]],
+        piano: [['decor_piano', 0, 0.4], ['candelabra', 1.05, 0.4, 0, 0, { h: 1.5 }], ['painting_portrait', 0, 0.06, 1.75, 0, { span: 1.0 }]], arcade: [['arcade_cabinet', -0.85, 0.45], ['arcade_cabinet', 0, 0.45], ['claw_machine', 0.95, 0.55]], tvwall: [['psx_tv_mp_1', -0.8, 0.4], ['psx_tv_mp_1_1', 0, 0.4], ['psx_tv_mp_1_2', 0.8, 0.4], ['psx_tv_mp_1_1', -0.4, 0.4, 0.79], ['psx_tv_mp_1', 0.4, 0.4, 0.79], ['tube_tv', 0, 0.4, 1.58]],
+        funhouse: [['funhouse_mirror', -0.9, 0.4, 0, 6], ['funhouse_mirror', 0, 0.35], ['funhouse_mirror', 0.9, 0.4, 0, -6]], jungle: [['banana_plant', -0.8, 0.5, 0, 20, { h: 1.7 }], ['tropical_bush', 0.1, 0.5, 0, 0, { h: 1.4 }], ['fern', 0.9, 0.45], ['hp_orange_flower', 0.5, 0.8]], garden: [['iron_garden_bench', 0, 0.5], ['hp_sunflower', -1.15, 0.4], ['hp_purple_flower', 1.1, 0.45], ['wild_flowers', 0.9, 0.75]],
+        busts: [['marble_bust', -0.75, 0.45], ['marble_bust', 0.75, 0.45], ['painting_portrait', 0, 0.06, 1.3, 0, { span: 1.1 }]], mirrors: [['cheval_mirror', -0.8, 0.45], ['cheval_mirror', 0, 0.4], ['cheval_mirror', 0.8, 0.45]],
+        eggs: [['egg_chair', -0.8, 0.7], ['tulip_table', 0.05, 0.6], ['egg_chair', 0.9, 0.7], ['picture_round_a', 0, 0.02, 1.6]], files: [['filing_cabinet', -0.8, 0.02], ['filing_cabinet', -0.2, 0.02], ['meshy_filing_cabinet', 0.5, 0.4], ['cardboard_box', -0.5, 0.35, 1.32]], console60: [['reel_to_reel', 0, 0.45], ['picture_round_c', 0, 0.02, 1.7]], reels: [['reel_to_reel', -0.7, 0.4], ['reel_to_reel', 0, 0.4], ['radio_console', 0.9, 0.45]],
+        plants: [['office_plant', -0.9, 0.45], ['west_potted_sapling', -0.2, 0.45], ['potted_plant', 0.6, 0.45], ['west_potted_fern', 1.15, 0.5]], terminals: [['tanker_desk', 0, 0.1], ['crt_terminal', -0.35, 0.45, 0.76], ['papers_a', 0.4, 0.5, 0.77], ['computer_chair_blue', 0, 1.15, 0, 180], ['notice_board', 0, 0.02, 1.45]], cooler: [['water_cooler', -0.5, 0.02], ['coffee_maker', 0.5, 0.4, 0.64], ['psx_bedside_table_1', 0.5, 0.4], ['motto_plaque', 0.5, 0.02, 1.6]], copier: [['photocopier', 0, 0.5], ['trash_bin', 0.8, 0.4], ['papers_b', -0.7, 0.8, 0.01]],
+        vendings: [['vending_machine', -0.9, 0.02], ['vending_machine', 0, 0.02], ['meshy_round_vending_machine', 0.95, 0.5]], monitors: [['psx_tv_mp_1', -0.8, 0.42, 0, 10], ['psx_tv_mp_1_1', 0, 0.38], ['psx_tv_mp_1_2', 0.8, 0.42, 0, -10], ['psx_tv_mp_1_2', -0.42, 0.4, 0.79, 6], ['psx_tv_mp_1', 0.4, 0.4, 0.79, -6]], evidence: [['evidence_board', 0, 0.32], ['cardboard_boxes', -0.7, 0.5], ['steel_table', 0.4, 0.6]], safes: [['deposit_box_wall', 0, 0.3, 0, 0, { span: 1.9 }], ['money_sacks', 0.6, 0.9]], library: [['library_shelf', -0.65, 0.02], ['library_shelf', 0.65, 0.02]], chess: [['tulip_table', 0, 0.8], ['chess_set_game', 0, 0.8, 0.74], ['wingback_chair', -0.95, 0.75, 0, -90], ['wingback_chair', 0.95, 0.75, 0, 90], ['painting_seascape', 0, 0.06, 1.4, 0, { span: 1.6 }]],
+        wines: [['wooden_barrel', -0.9, 0.55], ['wooden_barrel', 0, 0.55], ['wooden_barrel', 0.9, 0.55], ['cnd_clump_4', 0, 0.55, 1.0]], candles: [['votive_stand', -0.5, 0.45], ['cnd_floor_brass', 0.5, 0.45], ['cnd_floor_iron', 0.9, 0.6]], winetable: [['west_table', 0, 0.75], ['cnd_stick_brass', 0, 0.75, 0.8], ['west_chair', -0.95, 0.75, 0, -90], ['west_chair', 0.95, 0.75, 0, 90]], coffins: [['trap_coffin', 0, 0.6, 0, 90], ['candelabra', -1.2, 0.4, 0, 0, { h: 1.5 }], ['tomb_plaque', 0, 0.05, 1.2]],
+        kitchen: [['kitchen_range', -0.5, 0.02], ['pot_rack', -0.5, 0.45, 2.0], ['meshy_sink', 0.8, 0.4]], laundry: [['washer', -0.8, 0.02], ['washer', -0.1, 0.02], ['dryer', 0.6, 0.02], ['laundry_cart', 0.9, 1.0]], bathroom: [['cheval_mirror', -0.8, 0.45], ['psx_toilet_mp_1', 0.1, 0.45], ['meshy_sink', 0.9, 0.35]],
+        bones: [['bone_wall', 0, 0.15, 0, 0, { span: 2.6 }], ['cnd_clump_5', -0.7, 0.6], ['skull_pile', 0.6, 0.7, 0, 0, { span: 0.8 }]], skulls: [['skull_pile', -0.5, 0.6], ['cnd_floor_iron', 0.6, 0.45]], angels: [['weeping_angel', -0.8, 0.5], ['weeping_angel', 0.8, 0.5], ['tomb_plaque', 0, 0.05, 1.2]], pews: [['catholic_pew', 0, 0.5, 0, 0, { span: 2.2 }], ['stone_urn', 1.35, 0.4]], organ: [['decor_organ_pipe_white', -0.6, 0.25, 0, 0, { h: 2.6 }], ['decor_organ_pipe_white', 0.6, 0.25, 0, 0, { h: 2.6 }], ['decor_piano', 0, 0.55]],
+        nursery: [['dorm_bed', 0, 0.6, 0, 90, { span: 1.5 }], ['home_teddy_bear', 0.2, 0.6, 0.5], ['music_box', 1.1, 0.4]], dolls: [['psx_shelf_mp_6_2', 0, 0.3], ['home_antique_doll', -0.35, 0.3, 1.29], ['home_antique_doll', 0.1, 0.3, 1.29, 20], ['home_teddy_bear', 0.8, 0.45]], toyshelf: [['decor_carousel_horse', -0.4, 0.55, 0, 90, { h: 1.3 }], ['plush_prizes', 0.75, 0.4, 0, 0, { span: 1.0 }]],
+        glass: [['steel_table', -0.4, 0.5], ['lab_glassware', -0.6, 0.5, 0.76], ['microscope', 0, 0.5, 0.76], ['fume_hood', 1.0, 0.5, 0, 0, { h: 2.0 }]], cryo: [['meshy_molten_cryo_tube', -0.75, 0.6], ['meshy_molten_cryo_tube', 0.75, 0.6]], suits: [['hazmat_suit', -0.8, 0.4], ['scba_rack', 0.4, 0.35]], eeg: [['eeg_rack', -0.6, 0.45], ['therapy_chaise', 0.4, 0.6, 0, 90]],
+        machines: [['drill_press', -0.9, 0.5], ['metal_lathe', 0.3, 0.55, 0, 0, { span: 1.8 }], ['tool_pegboard', 0.3, 0.05, 1.3]], generators: [['air_compressor', -0.6, 0.5], ['gas_cylinder_rack', 0.6, 0.45], ['gauge_board', 0, 0.08, 1.5, 0, { span: 1.3 }]], servers: [['server_rack', -0.75, 0.02], ['server_rack', 0, 0.02], ['server_rack', 0.75, 0.02]], orbs: [['thoughtform', 0, 0.8, 0, 0, { h: 1.9 }], ['porthole', -0.9, 0.02, 1.4], ['porthole', 0.9, 0.02, 1.4]],
+        hydro: [['mlt_hydroponics_full', 0, 0.5], ['woods_glowcap', -1.2, 0.5], ['woods_healflower', 1.2, 0.5]], specimens: [['specimen_shelf', -0.6, 0.35], ['anatomy_skeleton', 0.4, 0.4], ['iv_stand', 1.0, 0.45]],
+        streamer: [['school_pc_table', 0, 0.4], ['home_pc_monitor_01', -0.2, 0.4, 0.76], ['stream_mic', 0.35, 0.4, 0.76, 0, { h: 0.4 }], ['gaming_chair', 0, 1.15, 0, 180], ['ring_light', 0.95, 0.45, 0, 20]], streamer2: [['psx_sofa_4_1', 0, 0.55], ['icon_heart', 0, 0.2, 1.5, 0, { h: 0.7 }], ['studio_light', 1.25, 0.55, 0, -30]], carts: [['shopping_cart', -0.6, 0.6, 0, 10], ['shopping_cart', 0.3, 0.6, 0, -15], ['clothes_dummy', 1.1, 0.45]], plushes: [['plush_prizes', -0.4, 0.4], ['claw_machine', 0.9, 0.55]], clothes: [['costume_rack', -0.4, 0.45], ['clothes_dummy', 0.8, 0.45]],
+        desktop: [['icon_folder', -0.9, 0.35, 0, 0, { h: 1.0 }], ['icon_document', 0, 0.35, 0, 0, { h: 1.0 }], ['icon_picture', 0.9, 0.35, 0, 0, { h: 1.0 }]], pctable: [['school_pc_table', -0.6, 0.4], ['school_pc_table', 0.7, 0.4], ['home_pc_monitor_02', -0.6, 0.4, 0.76], ['crt_terminal', 0.7, 0.4, 0.76], ['computer_chair_blue', -0.6, 1.1, 0, 180]], tapes: [['tape_shelf', -0.5, 0.02], ['tape_shelf', 0.5, 0.02]],
+        planetset: [['saturn', 0, 0.75, 1.1, 0, { span: 1.8 }], ['astronaut', 0.95, 0.5, 0, 0, { h: 1.8 }]], construct: [['traffic_barrel', -0.8, 0.5], ['city_scale_model', 0.3, 0.7, 0, 0, { span: 1.6 }]], mainframe: [['reel_to_reel', -0.9, 0.4], ['server_rack', -0.15, 0.02], ['server_rack', 0.5, 0.02], ['reel_to_reel', 1.15, 0.4]],
+    },
+};
+/* THE LIT WINDOWS (the Archives' walls): pictures out of the Internet's own sheet NetOS1 (docs/areas/internet/art/windows.json, page 0):
+   [x, y, w, h] in its 2048 px */
+const MD_WINDOWS = {win: [[404, 0, 600, 452], [0, 484, 440, 344], [836, 484, 512, 340], [1008, 0, 420, 364], [1432, 0, 460, 356], [444, 484, 388, 344], [0, 832, 472, 316], [476, 832, 472, 316], [952, 832, 472, 316], [1428, 832, 472, 316], [0, 1152, 472, 316], [476, 1152, 472, 316], [952, 1152, 472, 316], [1428, 1152, 472, 316], [0, 1472, 652, 312], [656, 1472, 436, 312], [0, 1788, 376, 252], [1536, 1472, 424, 284], [1352, 484, 456, 336], [380, 1788, 316, 252], [700, 1788, 324, 248], [1028, 1788, 324, 248]], term: [[1432, 0, 460, 356], [1356, 1788, 324, 248], [1684, 1788, 304, 232]]};
+/* THE EVENT ROOMS: on every third floor one room stands open (an archway with a lit edge) with nobody in it and one thing in the middle that
+   has no business there. Rows: [prop key, x, z, y, face, extra] in the room's own frame, +z = the archway's side, face 0 = away from it;
+   x / z as 'l0.5' / 'r0.5' / 'b0.5' = that far in from the left, right or back wall. `floor` = the patch [sheet, tint, uv], `lights` =
+   [x, z, y, colour, strength, reach]. Anything that would stand in the way in is left out. */
+const _mdRing = (key, n, r, y, ex, turn) => Array.from({ length: n }, (_, i) => { const a = i / n * 2 * Math.PI; return [key, Math.round(Math.sin(a) * r * 100) / 100, Math.round(-Math.cos(a) * r * 100) / 100, y || 0, Math.round(a * 180 / Math.PI) + 180 + (turn || 0), ex || {}]; });
+const MD_EVENTS = {
+    hotel: [
+        { floor: ['urban:TileGeneric1c', 0xffc8dc, 1.75], lights: [[0, 0, 1.4, 0x40e8ff, 5, 8], ['l1', 'b1', 2.2, 0xff60b0, 4, 8]], rows: [['hot_tub', 0, 0], ['fl_pool_float_flamingo', 0.2, 0.1, 0.75, 30], ['palm_tree', 'l0.8', 'b0.8', 0, 0, { h: 2.9 }], ['palm_tree', 'r0.8', 'b0.8', 0, 120, { h: 2.6 }], ['flamingo', 'l0.8', 0.4, 0, 60], ['pool_lounger', 'r0.8', 0.5, 0, 270], ['flamingo', 0.4, 'b0.6', 0, 200]] },
+        { floor: ['urban:TileMarble1b', 0xffffff, 1.75], lights: [[0, 0, 2.3, 0xff50c0, 4, 9], ['l0.8', 0, 1.4, 0x40b0ff, 4, 7], ['r0.8', 0, 1.4, 0xffa040, 3, 7]], rows: [['mirror_ball', 0, 0, 2.55, 0, { glow: { y: 0.4, size: 1.8, color: 0xffb0f0 } }], ['grand_piano', 0, -0.9, 0, 180], ['balloons', 'l0.7', 'b0.7'], ['balloons', 'r0.7', 'b0.7', 0, 90], ['psx_chair_mp_4_2', 0, 0.5, 0, 0], ['pa_speaker', 'l0.6', 0.6, 0, 90], ['pa_speaker', 'r0.6', 0.6, 0, 270]] },
+        { floor: ['urban:WoodFlooring2c', 0xffd0a0, 1.75], lights: [[0, 0.6, 1.8, 0xffa040, 5, 9], [0, 'b0.8', 1.6, 0x8060ff, 4, 7]], rows: [['giant_hourglass', 0, 0], ['home_old_wooden_dark_grandfather_clock', 'l0.4', -1, 0, 90], ['home_old_wooden_light_grandfather_clock', 'l0.4', 0, 0, 90], ['home_old_wooden_dark_grandfather_clock', 'l0.4', 1, 0, 90], ['home_old_wooden_light_grandfather_clock', 'r0.4', -1, 0, 270], ['home_old_wooden_dark_grandfather_clock', 'r0.4', 0, 0, 270], ['home_old_wooden_light_grandfather_clock', 'r0.4', 1, 0, 270], ['home_old_wooden_dark_grandfather_clock', -0.6, 'b0.4', 0, 180], ['home_old_wooden_light_grandfather_clock', 0.6, 'b0.4', 0, 180]] },
+        { floor: ['urban:TileMarble1a', 0xffffff, 1.75], lights: [[0, 0.4, 2.2, 0xff70a0, 5, 9], [0, 'b0.7', 1.5, 0xfff0d0, 3, 6]], rows: [['tulip_table', 0, 0], ['wedding_cake', 0, 0, 0.74, 0, { h: 1.3 }]].concat(_mdRing('psx_chair_mp_4_1', 8, 1.7)).concat([['wedding_arch', 0, 'b0.6', 0, 180]]) },
+        { floor: ['orbit60', 0xffffff, 1.75], lights: [[0, 0, 2.2, 0xffb040, 5, 9], ['l0.7', 'b0.7', 1.5, 0xb050ff, 4, 7]], rows: [['decor_carousel_horse', 0, 0, 0, 20, { h: 2.1 }]].concat(_mdRing('funhouse_mirror', 6, 2.3).filter(r => r[2] < 1.5)).concat([['bigtop', 0, 0, 0, 0, { ceil: true }]]) },
+        { floor: ['urban:NetLawn', 0xc8ffc0, 1.75], lights: [[0, 0, 2.4, 0xff80e0, 5, 9], ['l1', 0, 1.2, 0x60ffb0, 4, 7]], rows: [['fae_flower_pink', 0, -0.2, 0, 0, { h: 2.9 }], ['fae_flower_blue', 'l0.8', 'b0.9', 0, 60, { h: 2.4 }], ['fae_flower_violet', 'r0.8', 'b0.8', 0, 200, { h: 2.7 }], ['fae_flower_gold', 'r0.7', 0.7, 0, 100, { h: 1.7 }], ['iron_garden_bench', 0, 1.0, 0, 0], ['hp_daisy_bunch', 'l0.7', 0.7], ['rabbit', 0.9, 0.6, 0, 210]] },
+    ],
+    office: [
+        { floor: ['prop_shag', 0xe08040, 1.4], lights: [[0, 0.8, 2.0, 0xffa24a, 5, 9], ['l0.7', 'b0.7', 1.6, 0x40c8d0, 4, 7]], rows: [['chair_heap', 0, -0.3, 0, 0, { h: 3.0 }], ['office_chair', 'l0.9', 0.7, 0, 60], ['office_chair', 'r0.9', 0.9, 0, 310]] },
+        { floor: ['urban:CarpetPlain1e', 0xb0d0a8, 1.75], lights: [[0, 0, 2.4, 0xffc070, 5, 8], ['r0.7', 'b0.7', 1.5, 0x5070ff, 4, 7]], rows: [['city_scale_model', 0, 0], ['meshy_giant_foot', 0.1, 0.05, 1.05, 0, { h: 1.4 }], ['directors_chair', 'l0.8', 0, 0, 90], ['directors_chair', 'r0.8', 0, 0, 270], ['studio_light', 'l0.7', 'b0.7', 0, 135], ['studio_light', 'r0.7', 'b0.7', 0, 225]] },
+        { floor: ['urban:TileGeneric5b', 0xc8f0ff, 1.75], lights: [[0, 0, 1.8, 0x40b8ff, 5, 9], [0, 'b0.7', 1.0, 0x60ffe0, 3, 6]], rows: _mdRing('water_cooler', 9, 1.7).concat([['wet_floor_sign', 0, 0], ['ocean_clownfish', 0, 0, 1.3, 40, { hover: 0 }]]) },
+        { floor: ['urban:CarpetPlain1c', 0xff9090, 1.75], lights: [[0, 0.9, 1.2, 0x70ff90, 6, 8], ['l0.6', 'b0.6', 1.5, 0xff5040, 3, 6], ['r0.6', 'b0.6', 1.5, 0xff5040, 3, 6]], rows: [['photocopier', 0, -0.4, 0, 180, { h: 1.5 }], ['candelabra', -1.1, -0.5], ['candelabra', 1.1, -0.5], ['papers_a', 0.6, 0.6, 0.01, 30], ['papers_b', -0.7, 0.7, 0.01, 80], ['folding_chair', -0.7, 1.5, 0, 0], ['folding_chair', 0.7, 1.5, 0, 0], ['motto_plaque', 0, 'b0.02', 1.9, 180]] },
+        { floor: ['prop_shag', 0xc060a0, 1.4], lights: [[0, 0.8, 2.0, 0xff7ac8, 5, 9], ['r0.8', 0, 1.2, 0x40d8ff, 3, 6]], rows: [['sleeping_head', 0, -0.4, 0, 180, { h: 2.4 }], ['desk_lamp', 'l0.7', 0.9], ['wall_clock', -1, 'b0.02', 2.2, 180], ['wall_clock', 0, 'b0.02', 2.4, 180], ['wall_clock', 1, 'b0.02', 2.2, 180]] },
+        { floor: ['urban:TileMarble2a', 0xffffff, 1.75], lights: [[0, 0.9, 1.7, 0x34dcd4, 5, 9], [0, 'b0.6', 1.6, 0xffa040, 3, 6]], rows: [['aquarium_column', 0, 0, 0, 0, { h: 3.1 }], ['curved_office_couch', 'l0.9', 0, 0, 90, { span: 2.2 }], ['curved_office_couch', 'r0.9', 0, 0, 270, { span: 2.2 }], ['office_plant', 'l0.6', 'b0.6'], ['office_plant', 'r0.6', 'b0.6']] },
+    ],
+    haunted: [
+        { floor: ['urban:WoodFlooring2c', 0xc09080, 1.75], lights: [[0, 0.7, 1.4, 0x50a0ff, 6, 9], ['l0.7', 'b0.7', 1.3, 0xff8030, 3, 6]], rows: [['ritual_circle', 0, 0, 0.02, 0, { span: 3 }], ['cursed_tv_set', 0, -0.2, 0, 180, { h: 1.5 }]].concat(_mdRing('cnd_clump_5', 7, 1.55, 0.03)).concat([['wingback_chair', 0, 1.9, 0, 0]]) },
+        { floor: ['carpet_3', 0xe0b8c8, 1.75], lights: [[0, 0, 2.0, 0xff70a8, 5, 8], ['r0.7', 'b0.7', 1.2, 0xb0ff50, 3, 6]], rows: [['west_table', 0, 0], ['home_antique_doll', -1.0, 0, 0.5, 90], ['home_antique_doll', 1.0, 0, 0.5, 270], ['home_teddy_bear', 0, -0.95, 0.5, 180], ['psx_chair_mp_1', -1.0, 0, 0, 90], ['psx_chair_mp_1', 1.0, 0, 0, 270], ['psx_chair_mp_1', 0, -0.95, 0, 180], ['psx_chair_mp_1', 0, 0.95, 0, 0], ['wedding_cake', 0, 0, 0.8, 0, { h: 0.5 }], ['decor_carousel_horse', 'l0.8', 'b0.8', 0, 135, { h: 1.6 }], ['rocking_chair', 'r0.8', 'b0.8', 0, 225]] },
+        { floor: ['cobblestone_2', 0xb0c0a8, 1.75], lights: [[0, 0, 1.3, 0x60ff80, 6, 9], ['l0.6', 'b0.6', 1.4, 0xb060ff, 3, 7]], rows: [['ancient_well', 0, 0, 0, 0, { h: 1.3 }]].concat(_mdRing('weeping_angel', 6, 2.35).filter(r => r[2] < 1.6)).concat([['crow', 0.5, 0.35, 1.05, 40]]) },
+        { floor: ['urban:TileMarble1b', 0xffd8d8, 1.75], lights: [[0, 0.2, 2.0, 0xffa040, 5, 9], ['r0.7', 'b0.6', 1.4, 0x6050ff, 4, 7]], rows: [['bone_chandelier', 0, 0, 1.85, 0, { h: 1.1 }], ['grand_piano', 0, -0.6, 0, 180, { h: 1.7 }], ['west_stool', 0, 0.75], ['halloween_character_ghost', 'l0.8', 'b0.8', 0, 135, { h: 1.6 }], ['candelabra', 'r0.7', 'b0.7'], ['double_bass', 'r0.6', 0.4, 0, 270]] },
+        { floor: ['urban:WoodFlooring1a', 0xc8a0a0, 1.75], lights: [[0, 0.9, 1.6, 0xff4030, 6, 9], ['l0.7', 'b0.7', 1.5, 0x40ffb0, 3, 6]], rows: [['big_eye', 0, -0.3, 0.5, 180, { h: 1.8 }], ['round_table', 0, -0.3, 0, 0, { h: 0.6 }], ['cnd_floor_iron', -1.1, 0], ['cnd_floor_iron', 1.1, 0], ['home_wall_mirror_06', 'l0.04', 0, 1.2, 90], ['home_wall_mirror_06', 'r0.04', 0, 1.2, 270], ['catholic_pew', 0, 1.6, 0, 0, { span: 1.8 }]] },
+        { floor: ['carpet', 0xe08080, 1.75], lights: [[0, 0.6, 1.8, 0xff3020, 5, 9], ['l0.6', 'b0.5', 1.6, 0xffb050, 3, 6], ['r0.6', 'b0.5', 1.6, 0xffb050, 3, 6]], rows: [['royal_throne', 0, 'b0.9', 0, 180], ['fur_rug', 0, 0.4, 0.02, 0], ['trap_coffin', 'l0.6', 0, 0, 0], ['trap_coffin', 'r0.6', 0, 0, 0], ['candelabra', -1.1, 'b0.6'], ['candelabra', 1.1, 'b0.6'], ['cat', 0, 0.3, 0.05, 20]] },
+    ],
+    dumb: [
+        { floor: ['urban:RubberNonSlip4b', 0xa0ffd8, 1.75], lights: [[0, 0.9, 1.6, 0x60ff70, 6, 9], ['l0.7', 'b0.7', 1.6, 0x40a0ff, 3, 6]], rows: [['dumb_vat', 0, 0, 0, 0, { h: 3.1 }], ['hazmat_suit', 'l0.7', 0.5, 0, 90], ['hazmat_suit', 'r0.7', -0.4, 0, 270], ['eeg_rack', 'l0.7', 'b0.7', 0, 135], ['computer_chair_blue', 1.4, 1.2, 0, 330]] },
+        { floor: ['urban:TileLinoleum1c', 0xffffff, 1.75], lights: [[0, 0, 2.6, 0xf0f8ff, 6, 6], ['r0.7', 'b0.7', 1.4, 0xff50c0, 4, 7]], rows: [['cow', 0, 0, 0.0, 60], ['surgical_lamp', 0, 0, 2.25, 0, { h: 1.2 }], ['privacy_screen', 'l0.6', 'b0.8', 0, 120], ['iv_stand', 1.1, 0.5], ['observation_window', 0, 'b0.02', 1.2, 180], ['folding_chair', 'r0.7', 0.5, 0, 270], ['folding_chair', 'r0.7', -0.3, 0, 270]] },
+        { floor: ['urban:RubberNonSlip5b', 0xa0b0ff, 1.75], lights: [[0, 0.8, 2.3, 0x50a0ff, 6, 9], ['l0.7', 'b0.7', 1.4, 0xff40d0, 4, 7]], rows: [['meshy_tesla_coil', 0, 0, 0, 0, { h: 2.9 }]].concat(_mdRing('meshy_ejection_seat', 5, 1.9).filter(r => r[2] < 1.3)) },
+        { floor: ['urban:TileGeneric3a', 0x9080c0, 1.75], lights: [[0, 0.8, 1.9, 0xc0d0ff, 6, 9], ['r0.7', 'b0.7', 1.3, 0xff9040, 3, 6]], rows: [['moon', 0, 0, 0.75, 0, { h: 1.9 }], ['dumb_console', 0, 'b0.7', 0, 180, { span: 2.2 }], ['astronaut', 'l0.8', 0, 0, 90, { h: 1.8 }], ['film_camera', 'r0.8', 0.3, 0, 270], ['studio_light', 'r0.7', 'b0.8', 0, 220]] },
+        { floor: ['urban:RubberNonSlip1b', 0xb0ffb0, 1.75], lights: [[0, 0, 2.0, 0x80ff40, 5, 9], ['l0.7', 'b0.7', 1.2, 0xc050ff, 4, 7]], rows: _mdRing('iso_tank', 5, 1.85).filter(r => r[2] < 1.4).concat([['nightmare_bloom', 0, 0, 0, 0, { h: 1.9 }]]) },
+        { floor: ['tilefloor', 0xb0a0d8, 1.75], lights: [[0, 0.9, 1.5, 0x9050ff, 6, 9], [0, 'b0.6', 1.6, 0x40ffe8, 3, 6]], rows: [['lone_door', 0, -0.2, 0, 180], ['wingback_chair', 0, 1.5, 0, 0], ['floating_orb', 'l0.9', 'b0.9', 0, 0, { h: 1.5 }], ['floating_orb', 'r0.9', 'b0.9', 0, 0, { h: 1.5 }]] },
+    ],
+    archives: [
+        { floor: ['prop_shag', 0xff90c8, 1.4], lights: [[0, 0.6, 2.0, 0xffd0f0, 5, 8], ['l0.7', 'b0.7', 1.4, 0x40e0ff, 4, 7]], rows: [['gaming_chair', 0, -0.3, 0.0, 180, { h: 1.6 }]].concat(_mdRing('ring_light', 7, 1.75).filter(r => r[2] < 1.4)).concat([['icon_heart', 0, 'b0.3', 1.9, 180, { h: 1.0 }]]) },
+        { floor: ['urban:TileLinoleum2c', 0xc0b0ff, 1.75], lights: [[0, 0, 2.4, 0xff50c0, 5, 9], ['r0.7', 0, 1.3, 0x40c0ff, 4, 7]], rows: [['shopping_cart', 0, 0, 0, 20], ['shopping_cart', 0.55, -0.5, 0, 140], ['shopping_cart', -0.6, -0.4, 0, 250], ['shopping_cart', 0.05, -0.2, 0.85, 80], ['shopping_cart', -0.1, -0.3, 1.6, 200], ['icon_like', 'l0.6', 'b0.6', 0, 135, { h: 1.2 }], ['icon_envelope', 'r0.6', 'b0.6', 0, 225, { h: 1.2 }]] },
+        { floor: ['urban:NetLawn', 0xffffff, 1.75], lights: [[0, 0.4, 2.4, 0xffe8b0, 5, 9], ['l0.8', 'b0.8', 1.4, 0x60b0ff, 3, 6]], rows: [['holo_projector', 0, 0, 0.02], ['earth', 0, 0, 0.7, 0, { h: 1.7 }], ['icon_pointer', 0.9, 0.4, 1.0, 0, { h: 1.0 }], ['icon_folder', 'l0.6', 'b0.6', 0, 135, { h: 1.2 }], ['white_cloud', 'r1.1', 'b1.0', 2.3, 0, { span: 1.8 }], ['cow', 'l0.9', 0.4, 0, 70]] },
+        { floor: ['urban:CarpetPattern1b', 0xb080ff, 1.75], lights: [[0, 0.8, 1.7, 0x70dcff, 6, 9], ['l0.7', 'b0.7', 1.0, 0xffa040, 3, 6]], rows: [['tv_statue', 0, -0.2, 0, 180, { h: 3.0 }], ['psx_tv_mp_1', -1.3, -0.5, 0, 140], ['psx_tv_mp_1_1', 1.3, -0.5, 0, 220], ['psx_tv_mp_1_2', -1.5, 0.5, 0, 90], ['tube_tv', 1.5, 0.5, 0, 270], ['bar_stool', 0, 1.7]] },
+        { floor: ['void', 0xffffff, 3.5], lights: [[0, 0.7, 1.9, 0x8090ff, 6, 9], ['r0.7', 'b0.7', 1.5, 0xff60c0, 4, 7]], rows: [['dream_eye', 0, 0, 0.6, 180, { h: 1.8 }], ['saturn', 'l1.1', 'b1.0', 1.4, 20, { span: 1.7 }], ['star', 'r0.9', 'b0.9', 1.5, 0, { h: 0.9 }], ['crt_terminal', 0, 1.5, 0.46], ['coffee_table', 0, 1.5, 0]] },
+        { floor: ['holo', 0x90ffc0, 1.75], lights: [[0, 0.8, 1.5, 0x40ff78, 6, 9], ['l0.6', 'b0.6', 1.6, 0xff5030, 3, 6]], rows: [['big_vhs', 0, 0, 0.45, 180, { h: 1.7 }], ['round_table', 0, 0, 0, 0, { h: 0.45 }], ['server_rack', 'l0.02', 0, 0, 90], ['server_rack', 'l0.02', -1, 0, 90], ['server_rack', 'r0.02', 0, 0, 270], ['server_rack', 'r0.02', -1, 0, 270], ['reel_to_reel', -0.6, 'b0.4', 0, 180], ['reel_to_reel', 0.6, 'b0.4', 0, 180]] },
+    ],
+};
+const MD_RUG = 'holy_carpet';   // THE MEDALLION RUG (bake-rug.py)
+const MD_ROOM_LAMP = { hotel: 'psx_ceiling_lamp_1_on', office: 'psx_ceiling_lamp_4_on', haunted: 'ship_lantern', dumb: 'psx_ceiling_lamp_4_on', archives: 'psx_ceiling_lamp_4_on' };   // the lamp over a room's middle
+/* the look of a floor (the building's row for its depth) */
+function mdLook(H, f) { const L = MD_LOOKS[H.key]; return L ? (L.find(r => f <= r.to) || L[L.length - 1]) : null; }
 /* one floor's room: the maze drawn on whole squares (walls on the lines, doors and holes into the rooms), its doors, lamps, furniture, guests */
 function hotelFloorRoom(f, seed, guests, base, H, cs) {
     H = H || HOTEL_MD;
+    const LK = mdLook(H, f), DR = MD_DRESS;   // THE LOOKS (2026-12-28): the building's sheets and colours at this depth, in place of its one look
+    if (LK) H = Object.assign({}, H, { floorKey: LK.floor, wallKey: LK.wall, wallTint: LK.wallC, skirt: LK.skirt, skirtGlow: LK.trimGlow || 0, frame: LK.frame, ceiling: LK.ceil,
+        shell: Object.assign({}, H.shell, { dado: LK.dado, dadoColor: LK.dadoC, floorColor: LK.floorC, ceilColor: LK.ceilC, mood: { light: LK.lights[0], lamp: LK.lights[0], ambient: LK.amb } }) });
     const N = H.size(f), SQ = H.sq, W = N * SQ, T = H.wallT, DW = H.doorW, DH = H.doorH, hh = H.h, top = f >= H.floors, roomId = H.room(f), Wd = H.words;
     const r2 = v => Math.round(v * 100) / 100, X = i => r2(-W / 2 + i * SQ), C = i => r2(-W / 2 + (i + 0.5) * SQ);
     const R0 = H.rooms[N] || H.rooms[8], order = [];
     ['fight', 'loot', 'rest'].forEach(k => { for (let i = 0; i < (R0[k] | 0); i++) order.push(k); });
+    const evOn = !!LK && f % 3 === 2, sets = LK ? MD_EVENTS[H.key] : null;   // THE EVENT ROOMS: every third floor, one more room
     const bS = H.key === 'hotel' ? 0 : Array.from(H.key).reduce((h, c) => (h * 33 + c.charCodeAt(0)) | 0, 5381);   // each building its own mazes from one seed (the Hotel keeps its old ones)
     const fb = (!top && H.floorBoss && H.floorBoss[f]) || null;
-    const M = hotelMaze(N, ((seed | 0) * 31 + f * 7919 + bS) | 0, order.length, H, { suite: !!fb }), rng = _mfRng(((seed | 0) * 131 + f * 104729 + bS) | 0), ri = n => Math.floor(rng() * n);
+    const M = hotelMaze(N, ((seed | 0) * 31 + f * 7919 + bS) | 0, order.length + (evOn ? 1 : 0), H, { suite: !!fb, event: evOn }), rng = _mfRng(((seed | 0) * 131 + f * 104729 + bS) | 0), ri = n => Math.floor(rng() * n);
     const F = [], P = [], props = [], counters = [], inner = [], npc = [], lights = [];
     const LVC = (typeof LEVEL_CAP !== 'undefined') ? LEVEL_CAP : 100, b0 = Math.max(1, (base | 0) || ((typeof HQ_LEVEL_RULES !== 'undefined' && HQ_LEVEL_RULES.start) | 0) || 1);
     const gLv = Math.max(1, Math.min(LVC, b0 + Math.round((f - 1) * H.lv.perFloor)));   // THE LEVELS: this floor's guests
     const FACE = { n: 0, e: 90, s: 180, w: 270 }, OPP = { n: 's', s: 'n', e: 'w', w: 'e' }, OFF = { n: [0, -1], s: [0, 1], e: [1, 0], w: [-1, 0] };
-    const wallPart = (x, z, sx, sz, y0, h) => { P.push({ s: 'box', p: [x, y0, z], size: [sx, h, sz], key: H.wallKey, tint: H.wallTint, uv: [3.5, 1.75] }); };
+    /* THE DRESSING's own seeded stream (the maze and what waits in it never move with the decor) and its parts: `TR` = trims and floor cloth,
+       drawn but never solid (a second arch row). The wall is two sheets, the dado to 1 m and the wall over it */
+    const rd = _mfRng(((seed | 0) * 173 + f * 15485863 + bS) | 0), dpick = a => a[Math.floor(rd() * a.length)], TR = [], DADO = 1.0;
+    const uvOf = (u, d) => Array.isArray(u) ? u : [u || d, u || d], wUV = LK ? uvOf(LK.wallUV, 1.75) : [3.5, 1.75], dUV = LK ? uvOf(LK.dadoUV, 1.75) : [3.5, 1.75];
+    const wallPart = (x, z, sx, sz, y0, h) => {
+        if (LK && y0 < DADO) P.push({ s: 'box', p: [x, y0, z], size: [sx, r2(Math.min(h, DADO - y0)), sz], key: LK.dado, tint: LK.dadoC, uv: dUV });
+        const a = LK ? Math.max(y0, DADO) : y0; if (y0 + h - a > 0.01) P.push({ s: 'box', p: [x, a, z], size: [sx, r2(y0 + h - a), sz], key: H.wallKey, tint: H.wallTint, uv: wUV });
+    };
+    const trimG = LK && LK.trimGlow ? { glow: LK.trimGlow } : {};
+    /* the rail on the dado and the crown under the ceiling along one stretch of wall */
+    const trims = (px, pz, sx, sz, low) => { if (!LK) return;
+        if (low) TR.push(Object.assign({ s: 'box', p: [px, DADO - 0.03, pz], size: [r2(sx + 0.05), 0.07, r2(sz + 0.05)], tint: LK.rail }, trimG));
+        TR.push(Object.assign({ s: 'box', p: [px, r2(hh - 0.14), pz], size: [r2(sx + 0.09), 0.13, r2(sz + 0.09)], tint: LK.crown }, trimG)); };
     const skirt = (x, z, sx, sz) => P.push(Object.assign({ s: 'box', p: [x, 0, z], size: [sx + 0.04, 0.14, sz + 0.04], tint: H.skirt }, H.skirtGlow ? { glow: H.skirtGlow } : {}));
     /* THE BOSS AT THE STAIRS (every tenth floor below the top): the first spot, so it is `hq-native-0` (hotelBossBeaten) */
     const su = (M.rooms[0] && M.rooms[0].suite) ? M.rooms[0] : null;   // THE BOSS SUITE: the boss in its middle square, facing its door
@@ -129780,7 +130072,7 @@ function hotelFloorRoom(f, seed, guests, base, H, cs) {
     /* a wall on a square line: axis 'u' runs west-east on line v = at (from square a to b); 'v' runs north-south on line u = at */
     const seg = (axis, at, s0, s1) => {
         if (s1 - s0 < 0.02) return; const m = (s0 + s1) / 2, Ln = (s1 - s0) * SQ, px = axis === 'u' ? r2(-W / 2 + m * SQ) : X(at), pz = axis === 'u' ? X(at) : r2(-W / 2 + m * SQ);
-        const sx = axis === 'u' ? r2(Ln) : T, sz = axis === 'u' ? T : r2(Ln); wallPart(px, pz, sx, sz, 0, hh); skirt(px, pz, sx, sz);
+        const sx = axis === 'u' ? r2(Ln) : T, sz = axis === 'u' ? T : r2(Ln); wallPart(px, pz, sx, sz, 0, hh); skirt(px, pz, sx, sz); trims(px, pz, sx, sz, true);
         const e = Math.min(0.15, Ln / 2 - 0.01);
         F.push(Object.assign({ k: 'wall' }, axis === 'u' ? { x0: r2(px - Ln / 2 + e), z0: pz, x1: r2(px + Ln / 2 - e), z1: pz } : { x0: px, z0: r2(pz - Ln / 2 + e), x1: px, z1: r2(pz + Ln / 2 - e) }, { t: T, ghost: true, rail: false, h: hh, y: hh }));
     };
@@ -129790,6 +130082,7 @@ function hotelFloorRoom(f, seed, guests, base, H, cs) {
         const m = s + 0.5, hw = DW / 2 / SQ; seg(axis, at, s, m - hw); seg(axis, at, m + hw, s + 1);
         const q = at2(axis, at, s), px = q[0], pz = q[1];
         wallPart(px, pz, axis === 'u' ? DW : T, axis === 'u' ? T : DW, DH, r2(hh - DH));   // the lintel
+        trims(px, pz, axis === 'u' ? DW : T, axis === 'u' ? T : DW, false);
         [-1, 1].forEach(sd => P.push({ s: 'box', p: axis === 'u' ? [r2(px + sd * (DW / 2 + 0.06)), 0, pz] : [px, 0, r2(pz + sd * (DW / 2 + 0.06))], size: axis === 'u' ? [0.12, DH + 0.1, T + 0.08] : [T + 0.08, DH + 0.1, 0.12], tint: H.frame }));
         P.push({ s: 'box', p: [px, DH, pz], size: axis === 'u' ? [DW + 0.24, 0.12, T + 0.08] : [T + 0.08, 0.12, DW + 0.24], tint: H.frame });
         inner.push({ x: px, z: pz, rot: axis === 'u' ? 0 : 90, w: DW - 0.2, leaf: H.leaf, shut: w.key });
@@ -129815,12 +130108,23 @@ function hotelFloorRoom(f, seed, guests, base, H, cs) {
             props.push({ key: 'psx_brick_1', x: r2(px + nrm[0] * sd * o + (axis === 'u' ? a2 : 0)), z: r2(pz + nrm[1] * sd * o + (axis === 'v' ? a2 : 0)), face: ri(360) });
         }
     };
+    /* an ARCHWAY into the event room: wide, cased, its edge lit in the look's second colour so it is seen from down the corridor */
+    const AW = 2.4, AH = 2.6 > hh - 0.35 ? r2(hh - 0.45) : 2.6;
+    const archway = (axis, at, s) => {
+        const m = s + 0.5, hw = AW / 2 / SQ; seg(axis, at, s, m - hw); seg(axis, at, m + hw, s + 1);
+        const q = at2(axis, at, s), px = q[0], pz = q[1], u = axis === 'u'; wallPart(px, pz, u ? AW : T, u ? T : AW, AH, r2(hh - AH)); trims(px, pz, u ? AW : T, u ? T : AW, false);
+        [-1, 1].forEach(sd => { P.push({ s: 'box', p: u ? [r2(px + sd * (AW / 2 - 0.07)), 0, pz] : [px, 0, r2(pz + sd * (AW / 2 - 0.07))], size: u ? [0.14, AH, T + 0.12] : [T + 0.12, AH, 0.14], tint: H.frame });
+            TR.push({ s: 'box', p: u ? [r2(px + sd * (AW / 2 - 0.16)), 0.02, pz] : [px, 0.02, r2(pz + sd * (AW / 2 - 0.16))], size: u ? [0.04, AH - 0.16, 0.06] : [0.06, AH - 0.16, 0.04], tint: LK.lights[1], glow: 1 }); });
+        P.push({ s: 'box', p: [px, r2(AH - 0.14), pz], size: u ? [AW, 0.14, T + 0.12] : [T + 0.12, 0.14, AW], tint: H.frame });
+        TR.push({ s: 'box', p: [px, r2(AH - 0.18), pz], size: u ? [AW - 0.28, 0.04, 0.06] : [0.06, 0.04, AW - 0.28], tint: LK.lights[1], glow: 1 });
+    };
+    const openWay = (axis, at, s, w) => w.arch ? archway(axis, at, s) : hole(axis, at, s);
     /* every line: closed stretches joined into runs; a way in breaks the run and draws itself */
     for (let y = 1; y < N; y++) {   // the west-east lines between row y-1 and row y
         let a = null;
         for (let x = 0; x <= N; x++) {
             const w = x < N ? wayAt['u' + y + ':' + x] : null, closed = x < N && !w && !(M.O[y][x] & 1);
-            if (w) { if (a != null) { seg('u', y, a, x); a = null; } if (w.kind === 'hole') hole('u', y, x); else doorway('u', y, x, w); continue; }
+            if (w) { if (a != null) { seg('u', y, a, x); a = null; } if (w.kind === 'hole') openWay('u', y, x, w); else doorway('u', y, x, w); continue; }
             if (closed && a == null) a = x;
             if (!closed && a != null) { seg('u', y, a, x); a = null; }
         }
@@ -129829,23 +130133,56 @@ function hotelFloorRoom(f, seed, guests, base, H, cs) {
         let a = null;
         for (let y = 0; y <= N; y++) {
             const w = y < N ? wayAt['v' + x + ':' + y] : null, closed = y < N && !w && !(M.O[y][x] & 8);
-            if (w) { if (a != null) { seg('v', x, a, y); a = null; } if (w.kind === 'hole') hole('v', x, y); else doorway('v', x, y, w); continue; }
+            if (w) { if (a != null) { seg('v', x, a, y); a = null; } if (w.kind === 'hole') openWay('v', x, y, w); else doorway('v', x, y, w); continue; }
             if (closed && a == null) a = y;
             if (!closed && a != null) { seg('v', x, a, y); a = null; }
         }
     }
     /* the box's own skirting (the shell draws its walls) */
     [['u', 0], ['u', N], ['v', 0], ['v', N]].forEach(q => { const al = q[0] === 'u', at = X(q[1]) + (q[1] ? -0.07 : 0.07); P.push(Object.assign({ s: 'box', p: al ? [0, 0, at] : [at, 0, 0], size: al ? [W, 0.14, 0.12] : [0.12, 0.14, W], tint: H.skirt }, H.skirtGlow ? { glow: H.skirtGlow } : {})); });
+    [['u', 0], ['u', N], ['v', 0], ['v', N]].forEach(q => { const al = q[0] === 'u', at = X(q[1]); trims(al ? 0 : at, al ? at : 0, al ? W : 0.16, al ? 0.16 : W, true); });
     /* a lit page on a wall (the Archives' kit): the white body, a title bar, three lines, ry facing into the room */
     const era = f <= 10 ? 1 : f <= 20 ? 2 : 3, txt = (s, fg, bg, w, h) => 'txt:' + s + '|' + fg + '|' + (bg || '') + '|' + r2(w / h) + '||dot';
     const page = (p, n) => {
-        const ry = (540 - p.face) % 360, t = p.face * Math.PI / 180, nx = Math.sin(t), nz = -Math.cos(t), pw = 2.6, ph = 1.9, y0 = 0.9;
+        const ry = (180 + p.face) % 360, t = p.face * Math.PI / 180, nx = Math.sin(t), nz = -Math.cos(t), pw = 2.6, ph = 1.9, y0 = 0.9;
         const L = MD_PAGES[era][n % MD_PAGES[era].length], bar = era === 1 ? '#3a3a3a' : era === 2 ? '#1a3a8a' : '#00007a', body = era === 3 ? '#c0c0c0' : '#f4f4f0';
         P.push({ s: 'box', p: [r2(p.x + nx * 0.12), y0, r2(p.z + nz * 0.12)], size: Math.abs(nx) > 0.5 ? [0.06, ph, pw] : [pw, ph, 0.06], tint: parseInt(body.slice(1), 16), glow: 0.8 });
-        const q = (s, y, h, fg, bg) => P.push({ s: 'quad', p: [r2(p.x + nx * 0.17), r2(y), r2(p.z + nz * 0.17)], size: [pw - 0.2, h], ry, key: txt(s, fg, bg, pw - 0.2, h), uv: 'fit', kind: 'wall' });
+        const q = (s, y, h, fg, bg) => P.push({ s: 'quad', p: [r2(p.x + nx * 0.17), r2(y), r2(p.z + nz * 0.17)], size: [pw - 0.2, h], ry, key: txt(s, fg, bg || body, pw - 0.2, h), uv: 'fit', kind: 'wall' });
         q(L[0], y0 + ph - 0.42, 0.36, '#ffffff', bar);
         q(L[1], y0 + ph - 0.95, 0.32, era === 3 ? '#0000ee' : '#202020');
         q(L[2], y0 + 0.25, 0.3, era === 3 ? '#a00000' : '#606060');
+    };
+    /* THE DRESSING: one group of MD_DRESS stood against a wall. at(inw, along) = the point `inw` m out from the wall, `along` m along it */
+    const win = (p, list) => { const w = dpick(list), hW = Math.min(1.5, 2.3 * w[3] / w[2]), wW = r2(hW * w[2] / w[3]), t = p.face * Math.PI / 180, ry = (180 + p.face) % 360, S = 2048;   // a lit window out of the Internet's sheet
+        TR.push({ s: 'quad', p: [r2(p.x + Math.sin(t) * 0.05), 1.25, r2(p.z - Math.cos(t) * 0.05)], size: [wW, r2(hW)], ry, key: 'urban:NetOS1', crop: [w[0] / S, 1 - (w[1] + w[3]) / S, (w[0] + w[2]) / S, 1 - w[1] / S], glow: 0.85 }); };
+    const stand = (atF, rows, col) => {
+        if (rows === 'win' || rows === 'term') { win(atF(0, 0), MD_WINDOWS[rows]); return; }
+        if (rows === 'page') { page(atF(-0.04, 0), Math.floor(rd() * 1048576)); return; }
+        (rows || []).forEach(q => {
+            if (!Array.isArray(q)) { const p = atF(q.L[1], q.L[0]); lights.push({ x: p.x, z: p.z, y: Math.min(q.L[2], hh - 0.4), color: col, i: 2.0 * (LK.li || 1), dist: 6.5 }); return; }
+            const m = DOOR_HQ.catalogue[q[0]] || {}, p = atF(q[2], q[1]), y = q[3] ? r2(q[3] - (m.mount || 0)) : 0;   // a wall piece brings its own height
+            props.push(Object.assign({ key: q[0], x: p.x, z: p.z, face: (p.face + (q[4] || 0) + 360) % 360 }, y ? { y } : {}, q[5] || {}));
+        });
+    };
+    /* a flat cloth on the floor over a room's squares, and a wallpaper on its walls from the dado up */
+    const cloth = (r, sh) => { if (sh) TR.push({ s: 'quad', flat: true, p: [r2(-W / 2 + (r.x + r.w / 2) * SQ), 0.012, r2(-W / 2 + (r.y + r.h / 2) * SQ)], size: [r2(r.w * SQ - 0.1), r2(r.h * SQ - 0.1)], key: sh[0], tint: sh[1], uv: sh[2] }); };
+    const paperRoom = (r, sh) => { if (sh) r.cells.forEach(c => ['n', 'e', 's', 'w'].forEach(s => {
+        const o = OFF[s], x = c[0] + o[0], y = c[1] + o[1], out = x < 0 || y < 0 || x >= N || y >= N; if (!out && M.RM[y][x] === r.id) return;
+        const wy = r.ways.find(w => w.c[0] === c[0] && w.c[1] === c[1] && w.side === s); if (wy && wy.kind === 'hole' && !wy.arch) return;
+        const g = SQ / 2 - (out ? 0.015 : T / 2 + 0.012), face = FACE[OPP[s]], hw = wy ? (wy.arch ? AW : DW + 0.2) : 0, hd = wy ? r2((wy.arch ? AH : DH + 0.1) - DADO) : 0;
+        TR.push(Object.assign({ s: 'quad', p: [r2(C(c[0]) + o[0] * g), DADO + 0.03, r2(C(c[1]) + o[1] * g)], size: [SQ, r2(hh - DADO - 0.06)], ry: (180 + face) % 360, key: sh[0], tint: sh[1], uv: sh[2] }, wy ? { hole: [0, hw, hd] } : {}));
+    })); };
+    /* an EVENT ROOM laid in its own frame, turned so its front is the archway (MD_EVENTS); what would stand in the way in is left out */
+    const eventRoom = (r, E) => {
+        const w0 = r.ways[0], sd = w0 ? w0.side : 's', th = { s: 0, w: 90, n: 180, e: 270 }[sd], c0 = Math.round(Math.cos(th * Math.PI / 180)), s0 = Math.round(Math.sin(th * Math.PI / 180));
+        const mx = -W / 2 + (r.x + r.w / 2) * SQ, mz = -W / 2 + (r.y + r.h / 2) * SQ, al = sd === 's' || sd === 'n', hw = (al ? r.w : r.h) * SQ / 2 - 0.16, hd = (al ? r.h : r.w) * SQ / 2 - 0.16;
+        const num = (v, h) => typeof v === 'number' ? v : (v[0] === 'r' ? 1 : -1) * (h - parseFloat(v.slice(1)));   // 'l' and 'b' = the low side of x / z
+        const put = (lx, lz) => ({ x: r2(mx + lx * c0 - lz * s0), z: r2(mz + lx * s0 + lz * c0) });
+        const ways = r.ways.map(w => ({ x: C(w.c[0]), z: C(w.c[1]), o: OFF[w.side] })), blocked = (p, wide) => ways.some(q => { const dx = p.x - q.x, dz = p.z - q.z, along = dx * q.o[0] + dz * q.o[1], off = Math.abs(dx * q.o[1]) + Math.abs(dz * q.o[0]); return along > -0.55 && off < 1.0 + wide; });
+        cloth(r, E.floor); paperRoom(r, LK.paper ? dpick(LK.paper) : null);
+        E.rows.forEach(q => { const p = put(num(q[1], hw), num(q[2], hd)), y = q[3] || 0; if (y < 1.7 && blocked(p, 0.25)) return;
+            props.push(Object.assign({ key: q[0], x: p.x, z: p.z, face: ((q[4] || 0) + th + 360) % 360 }, y ? { y } : {}, q[5] || {})); });
+        E.lights.forEach(q => { const p = put(num(q[0], hw), num(q[1], hd)); lights.push({ x: p.x, z: p.z, y: Math.min(q[2], hh - 0.3), color: q[3], i: q[4], dist: q[5] }); });
     };
     /* THE ROOMS: what is inside (the gamble), the furniture of the building's kit against the walls of the squares no way in touches */
     const kinds = order.slice(); for (let i = kinds.length - 1; i > 0; i--) { const j = ri(i + 1); const t = kinds[i]; kinds[i] = kinds[j]; kinds[j] = t; }
@@ -129854,12 +130191,14 @@ function hotelFloorRoom(f, seed, guests, base, H, cs) {
     const pickG = () => guests[(fights++ + ri(guests.length)) % guests.length];
     let kx = 0;
     M.rooms.forEach((r, ix) => {
+        if (r.event) { eventRoom(r, sets[Math.floor((f - 2) / 3) % sets.length]);
+            roomInfo.push({ no: Wd.roomNo(f, ix), kind: 'empty', event: true, gate: null, cells: r.cells, bed: null, safe: null, mid: { x: r2(-W / 2 + (r.x + r.w / 2) * SQ), z: r2(-W / 2 + (r.y + r.h / 2) * SQ) } }); return; }
         const kind = r.suite ? 'fight' : (kinds[kx++] || 'empty'), no = r.suite && fb ? fb.name : Wd.roomNo(f, ix);   // the suite is furnished as a fight room (its boss is npc 0)
         const doorCells = new Set(r.ways.map(w => w.c[0] + ',' + w.c[1]));
         const gate = r.ways.some(w => w.kind === 'hole') ? null : r.ways.filter(w => w.kind === 'door').map(w => w.key);
         /* the wall slots: a room square's side on the room's edge, in a square no way in touches */
         const slots = [];
-        r.cells.forEach(c => { if (doorCells.has(c[0] + ',' + c[1])) return; ['n', 'e', 's', 'w'].forEach(s => { const o = OFF[s], x = c[0] + o[0], y = c[1] + o[1]; if (x >= 0 && y >= 0 && x < N && y < N && M.RM[y][x] === r.id) return; slots.push({ c, s }); }); });
+        r.cells.forEach(c => { if (doorCells.has(c[0] + ',' + c[1]) || (c[0] === M.UP[0] && c[1] === M.UP[1])) return; ['n', 'e', 's', 'w'].forEach(s => { const o = OFF[s], x = c[0] + o[0], y = c[1] + o[1]; if (x >= 0 && y >= 0 && x < N && y < N && M.RM[y][x] === r.id) return; slots.push({ c, s }); }); });
         const d0 = r.ways[0] ? r.ways[0].c : r.cells[0];
         const s0 = r.ways[0] ? r.ways[0].side : null, score = sl => (Math.abs(sl.c[0] - d0[0]) + Math.abs(sl.c[1] - d0[1])) * 2 + (OPP[sl.s] === s0 ? 1 : 0);   // far from the first door, facing it
         slots.sort((a, b) => score(b) - score(a));
@@ -129875,8 +130214,37 @@ function hotelFloorRoom(f, seed, guests, base, H, cs) {
             own: sl => { usedCell[sl.c[0] + ',' + sl.c[1]] = 1; slots.forEach(q => { if (q.c === sl.c) q.used = true; }); },   // a square that holds the kit's big piece holds nothing else
             pick: a => a[ri(a.length)], page,
             corner: { x: r2(C(fc[0]) + (fc[0] > r.x ? 1 : -1) * (SQ / 2 - 0.45)), z: r2(C(fc[1]) + (fc[1] > r.y ? 1 : -1) * (SQ / 2 - 0.45)), face: 0 } };
-        const got = kit(K) || {}, info = { no, kind, gate, cells: r.cells, bed: got.anchor || null, safe: got.safe || null, mid: { x: mx, z: mz } };
-        if (H.lamp) props.push({ key: H.lamp, x: mx, z: mz, ceil: true });   // the ceiling lamp over the room's middle
+        const nP = props.length, got = kit(K) || {}, info = { no, kind, gate, cells: r.cells, bed: got.anchor || null, safe: got.safe || null, mid: { x: mx, z: mz } };
+        if (LK) {
+            for (let i = props.length - 1; i >= nP; i--) if (['psx_carpet_mp_1', 'rug_office'].indexOf(props[i].key) >= 0) props.splice(i, 1);   // the look's own rug lies below
+            cloth(r, LK.rfloor); paperRoom(r, LK.paper ? dpick(LK.paper) : null);
+            const rc = LK.room, k0 = Math.floor(rd() * rc.length), c1 = r.suite ? rc[0] : rc[k0 % rc.length], c2 = rc[(k0 + 1) % rc.length];
+            if (LK.rug) props.push(Object.assign({ x: mx, z: mz, y: 0.02, face: r.w >= r.h ? 90 : 0 }, LK.rug === 'medallion' ? { key: MD_RUG, span: 2.6 } : LK.rug === 'rug_round' ? { key: 'rug_round', span: 2.6 } : LK.rug === 'rug_office' ? { key: 'rug_office', span: 2.8 } : { key: LK.rug }));
+            if (LK.bed) for (let i = nP; i < props.length; i++) if (/^(couples_bed|psx_bed_.*)$/.test(props[i].key)) props[i] = Object.assign({}, props[i], { key: r.suite ? 'royal_bed' : LK.bed });
+            /* the walls that are still free: a group each (never the same twice in a room), quiet gaps left between */
+            const bag = LK.sets.slice(); let left = r.cells.length >= 6 ? 5 : 3, sl;
+            const busy = {}; slots.forEach(q => { if (q.used && !usedCell[q.c[0] + ',' + q.c[1]]) busy[q.c[0] + ',' + q.c[1]] = 1; });
+            while (left > 0 && bag.length && (sl = take())) { const ck = sl.c[0] + ',' + sl.c[1]; if (busy[ck]) continue; busy[ck] = 1; const nm = bag.splice(Math.floor(rd() * bag.length), 1)[0], sl1 = sl; stand((inw, al) => { const p = at(sl1, inw + T / 2, al); return p; }, DR.sets[nm], c2); left--; }
+            /* then the walls beside a door: only what is shallow, and a picture on every wall that is still bare */
+            const held = {}; slots.forEach(q => { if (q.used) held[q.c[0] + ',' + q.c[1] + q.s] = 1; });
+            const cat = k => DOOR_HQ.catalogue[k] || {}, onFloor = q => !q.ceil && !q.y && !/rug|carpet|papers/.test(q.key);
+            const freeAt = (p, k) => !props.some((q, i) => i >= nP && onFloor(q) && Math.hypot(q.x - p.x, q.z - p.z) < (cat(q.key).foot || 0.5) + Math.min(0.6, cat(k).foot || 0.4));
+            const low = p => !props.some((q, i) => i >= nP && onFloor(q) && Math.hypot(q.x - p.x, q.z - p.z) < 1.3 && (q.h || cat(q.key).h || 1) > 1.25);   // nothing tall stands before the picture
+            const bare = []; r.cells.forEach(c => { if (c[0] === M.UP[0] && c[1] === M.UP[1]) return; ['n', 'e', 's', 'w'].forEach(s => { const o = OFF[s], x = c[0] + o[0], y = c[1] + o[1]; if (x >= 0 && y >= 0 && x < N && y < N && M.RM[y][x] === r.id) return;
+                if (r.ways.some(w => w.c[0] === c[0] && w.c[1] === c[1] && w.side === s)) return; bare.push({ c, s, door: doorCells.has(c[0] + ',' + c[1]) }); }); });
+            const cellHas = {}, done = {}; let hung = 0; const want = r.cells.length >= 6 ? 7 : 4;
+            bare.slice().sort((a, b) => (b.door ? 1 : 0) - (a.door ? 1 : 0)).forEach(q => { const ck = q.c[0] + ',' + q.c[1], put = (inw, al) => at(q, inw + T / 2, al);
+                if (held[ck + q.s] || left <= 0 || cellHas[ck] || !bag.length) return;
+                const nm = bag.find(k => DR.sets[k].every(z => !Array.isArray(z) || (z[2] <= (q.door ? 0.5 : 0.8) && (z[2] < 0.1 || z[3] || freeAt(put(z[2], z[1]), z[0]))))); if (!nm) return;
+                bag.splice(bag.indexOf(nm), 1); cellHas[ck] = 1; done[ck + q.s] = 1; left--; stand(put, DR.sets[nm], c2); });
+            bare.slice().sort((a, b) => (a.door ? 1 : 0) - (b.door ? 1 : 0)).forEach(q => { const ck = q.c[0] + ',' + q.c[1] + q.s, put = (inw, al) => at(q, inw + T / 2, al);
+                if (done[ck] || hung >= want || !low(put(0.6, 0)) || rd() > 0.85) return; hung++; stand(put, DR.art[dpick(LK.art)], c2); });
+
+            /* the light: a warm pool over the middle in the room's colour, a second colour low by the bed or the desk */
+            lights.push({ x: mx, z: mz, y: r2(hh - 0.75), color: c1, i: 3.2 * (LK.li || 1), dist: r.cells.length >= 6 ? 9 : 7.5 });
+            if (got.anchor) lights.push({ x: r2(got.anchor.x), z: r2(got.anchor.z), y: 1.3, color: c2, i: 1.8, dist: 5 });
+        }
+        if (H.lamp || LK) props.push(LK ? Object.assign({ x: mx, z: mz, ceil: true, noLight: true }, { key: MD_ROOM_LAMP[H.key] }) : { key: H.lamp, x: mx, z: mz, ceil: true });   // the ceiling lamp over the room's middle
         if (kind === 'loot' && info.safe) counters.push({ id: 'hotel_loot_' + ix, x: info.safe.x, z: info.safe.z, face: info.safe.face, radius: 2.4, plateY: 1.5, label: Wd.loot, verb: 'OPEN', proc: 'hotel_act', shutGate: gate, hotel: { act: 'loot', cell: 'r' + ix } });
         if (kind === 'rest' && info.bed) counters.push({ id: 'hotel_rest_' + ix, x: info.bed.x, z: info.bed.z, face: info.bed.face, radius: 2.3, plateY: 1.6, label: Wd.rest, verb: 'REST', proc: 'hotel_act', shutGate: gate, hotel: { act: 'rest', cell: 'r' + ix } });
         if (r.suite) info.suite = true;
@@ -129900,6 +130268,51 @@ function hotelFloorRoom(f, seed, guests, base, H, cs) {
        stay shut until its boss is down (mdGate: map.js asks hotelTopGate) */
     const upAct = { room: top ? H.roof : H.room(f + 1), at: top ? 'stairs' : 'lift' }; if (fb) upAct.mdGate = roomId;
     doors.push(Object.assign({ id: 'up', leaf: H.stairLeaf, label: top ? Wd.top : Wd.floor(f + 1), sub: '', action: upAct }, boxDoor(outerSide(M.UP[0], M.UP[1]), M.UP[0], M.UP[1])));
+    /* THE CORRIDORS (2026-12-28): the carpet down their middle, a cased frame every few squares, a lamp of the look's two colours turn about
+       (each at a lamp you can see), pictures on the closed walls, a little scene at a dead end, a plant or a lamp in the crook of a corner. All of
+       it against the walls: 2.4 m of every square stays clear, and the lift's, the stairs', a door's and the case's squares hold nothing. */
+    function dressHalls() {
+        const isC = (x, y) => x >= 0 && y >= 0 && x < N && y < N && M.RM[y][x] < 0, same = (a, b) => a[0] === b[0] && a[1] === b[1];
+        const SD = ['n', 'e', 's', 'w'], BT = [1, 2, 4, 8], openS = c => SD.filter((s, j) => M.O[c[1]][c[0]] & BT[j]);
+        const wayS = {}; M.ways.forEach(w => { (wayS[w.n[0] + ',' + w.n[1]] = wayS[w.n[0] + ',' + w.n[1]] || {})[OPP[w.side]] = w; });
+        const wallAt = (c, s) => { const o = OFF[s], out = !(c[0] + o[0] >= 0 && c[1] + o[1] >= 0 && c[0] + o[0] < N && c[1] + o[1] < N), g = SQ / 2 - (out ? 0.02 : T / 2); return (inw, al) => ({ x: r2(C(c[0]) + o[0] * (g - inw) + (o[1] ? al : 0)), z: r2(C(c[1]) + o[1] * (g - inw) + (o[0] ? al : 0)), face: FACE[OPP[s]] }); };
+        const isCase = c => caseInfo && Math.abs(C(c[0]) - caseInfo.x) < SQ && Math.abs(C(c[1]) - caseInfo.z) < SQ;
+        const kept = c => same(c, M.IN) || same(c, M.UP) || isCase(c);
+        /* the carpet: a square of it in the middle of every square, one more over each open line, a darker edge under both */
+        if (LK.run) { const R = 1.75, E = 0.12, h = R / 2, flat = (x, z, w, d, key, tint, uv, y) => TR.push(Object.assign({ s: 'quad', flat: true, p: [r2(x), y || 0.014, r2(z)], size: [w, d], tint }, key ? { key, uv } : {}));
+            const put = (x, z, sides) => { flat(x, z, R, R, LK.run[0], LK.run[1], R); sides.forEach(s => { const o = OFF[s], al = o[1] !== 0; flat(x + o[0] * (h - E / 2), z + o[1] * (h - E / 2), al ? R : E, al ? E : R, null, LK.run[2], 0, 0.024); }); };
+            corr.forEach(c => { const op = openS(c).filter(s => isC(c[0] + OFF[s][0], c[1] + OFF[s][1])); put(C(c[0]), C(c[1]), SD.filter(s => op.indexOf(s) < 0));
+                if (op.indexOf('e') >= 0) put(X(c[0] + 1), C(c[1]), ['n', 's']); if (op.indexOf('s') >= 0) put(C(c[0]), X(c[1] + 1), ['e', 'w']); }); }
+        /* the frames: across a line between two corridor squares whose side walls run on */
+        corr.forEach(c => [['e', 1, 0], ['s', 0, 1]].forEach(d => {
+            const b = [c[0] + d[1], c[1] + d[2]]; if (!(M.O[c[1]][c[0]] & (d[1] ? 2 : 4)) || !isC(b[0], b[1]) || (c[0] + c[1] * 2) % 3 !== 0) return;
+            const sds = d[1] ? ['n', 's'] : ['e', 'w'], oa = openS(c), ob = openS(b); if (sds.some(s => oa.indexOf(s) >= 0 || ob.indexOf(s) >= 0)) return;
+            const px = d[1] ? X(c[0] + 1) : C(c[0]), pz = d[1] ? C(c[1]) : X(c[1] + 1), u = !d[1], g = SQ / 2 - T / 2;
+            [-1, 1].forEach(k => TR.push({ s: 'box', p: u ? [r2(px + k * (g - 0.05)), 0, pz] : [px, 0, r2(pz + k * (g - 0.05))], size: u ? [0.14, r2(hh - 0.14), 0.34] : [0.34, r2(hh - 0.14), 0.14], key: LK.dado, tint: LK.dadoC, uv: 1.75 }));
+            TR.push({ s: 'box', p: [px, r2(hh - 0.3), pz], size: u ? [2 * g, 0.3, 0.34] : [0.34, 0.3, 2 * g], key: LK.dado, tint: LK.dadoC, uv: 1.75 });
+        }));
+        /* the lamps, spread: a square takes one when none stands within two and a half squares of it */
+        const lit = [], L0 = LK.lamp, usedS = {}, use = (c, s) => { usedS[c[0] + ',' + c[1] + s] = 1; }, free = (c, s) => !usedS[c[0] + ',' + c[1] + s] && openS(c).indexOf(s) < 0;
+        corr.slice().sort((a, b) => M.L[a[1]][a[0]] - M.L[b[1]][b[0]] || a[0] - b[0] || a[1] - b[1]).forEach(c => {
+            if (isCase(c) || lit.some(q => Math.hypot(q[0] - c[0], q[1] - c[1]) < 2.5)) return;
+            const col = LK.lights[lit.length % LK.lights.length], cl = SD.filter(s => free(c, s)), x = C(c[0]), z = C(c[1]), g = L0.glow ? { glow: { y: L0.glow, size: 1.5, color: col } } : {};
+            if (L0.wall && cl.length) { const s = cl[Math.floor(rd() * cl.length)], p = wallAt(c, s)(L0.flame ? 0.02 : 0.02, 0), q = wallAt(c, s)(0.75, 0); use(c, s); props.push(Object.assign({ key: L0.key, x: p.x, z: p.z, y: L0.y, face: p.face, noLight: true }, g)); lights.push({ x: q.x, z: q.z, y: Math.min(2.3, hh - 0.6), color: col, i: 2.8 * (LK.li || 1), dist: 8.5 }); }
+            else if (L0.wall) { props.push({ key: MD_ROOM_LAMP[H.key], x, z, ceil: true, noLight: true }); lights.push({ x, z, y: r2(hh - 0.8), color: col, i: 3.0 * (LK.li || 1), dist: 8.5 }); }
+            else { if (L0.key !== 'ufoLamp') props.push(Object.assign({ key: L0.key, x, z, noLight: true }, L0.y ? { y: r2(hh + L0.y) } : { ceil: true }, L0.key === 'white_cloud' ? { span: 1.5 } : {}, g)); else props.push({ key: 'star', x, z, y: r2(hh - 0.75), h: 0.55, noLight: true, glow: { y: 0.27, size: 1.4, color: col } });
+                lights.push({ x, z, y: r2(hh - 0.85), color: col, i: 3.0 * (LK.li || 1), dist: 8.5 }); }
+            lit.push(c);
+        });
+        /* the walls, the dead ends, the corners */
+        let nd = Math.floor(rd() * 9);
+        corr.forEach(c => {
+            if (kept(c)) return; const op = openS(c), ways = wayS[c[0] + ',' + c[1]], col = LK.room[(c[0] + c[1]) % LK.room.length];
+            if (op.length === 1 && !ways && free(c, OPP[op[0]])) { const s = OPP[op[0]]; use(c, s); stand(wallAt(c, s), DR.dead[LK.dead[nd++ % LK.dead.length]], col); return; }
+            const cl = SD.filter(s => free(c, s)); if (!cl.length) return;
+            if (cl.length >= 2 && !ways && rd() < 0.6) { const s1 = cl.find((s, i) => cl.some(t => t !== s && t !== OPP[s])); if (s1) { const s2 = cl.find(t => t !== s1 && t !== OPP[s1]), o1 = OFF[s1], o2 = OFF[s2], k = SQ / 2 - T / 2 - 0.42;
+                const bx = C(c[0]) + (o1[0] + o2[0]) * k, bz = C(c[1]) + (o1[1] + o2[1]) * k, face = FACE[OPP[s1]]; stand((inw, al) => ({ x: r2(bx + al * 0.7), z: r2(bz + inw * 0.7), face }), DR.corner[dpick(LK.corner)], col); return; } }
+            if (rd() < 0.62) { const s = dpick(cl); use(c, s); stand(wallAt(c, s), DR.art[dpick(LK.art)], col); }
+        });
+    }
     /* THE HALL GUESTS: a few stand in the corridors, never near the lift */
     const corr = []; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (M.RM[y][x] < 0) corr.push([x, y]);
     const hallC = corr.filter(c => M.L[c[1]][c[0]] >= 4 && !(c[0] === M.UP[0] && c[1] === M.UP[1]));
@@ -129932,14 +130345,15 @@ function hotelFloorRoom(f, seed, guests, base, H, cs) {
         }
     }
     /* the lamps: the corridors first (spread evenly), then the rooms over their middles */
-    const nCorr = Math.min(6, H.lamps), step = Math.max(1, Math.floor(corr.length / nCorr));
+    if (!LK) { const nCorr = Math.min(6, H.lamps), step = Math.max(1, Math.floor(corr.length / nCorr));
     for (let i = Math.floor(step / 2); i < corr.length && lights.length < nCorr; i += step) { const c = corr[i]; lights.push({ x: C(c[0]), z: C(c[1]) }); if (H.lamp) props.push({ key: H.lamp, x: C(c[0]), z: C(c[1]), ceil: true }); }
-    roomInfo.forEach(ri0 => { if (lights.length < H.lamps) lights.push({ x: ri0.mid.x, z: ri0.mid.z }); });
+    roomInfo.forEach(ri0 => { if (lights.length < H.lamps) lights.push({ x: ri0.mid.x, z: ri0.mid.z }); }); }
+    if (LK) dressHalls();
     /* the corridors' walls: the building's own (pictures in the hotel, clocks and notices in the offices, chains in the cellar, signs in the labs,
        glowing strips in the archives) */
     const hallDecor = { hotel: ['painting_landscape', 'painting_portrait', 'painting_seascape'], office: ['wall_clock', 'notice_board', 'psx_painting_1'], cellar: ['wall_chains', 'psx_cobweb_1', 'psx_cobweb_4'],
         lab: ['radiation_sign', 'exit_sign', 'notice_board'], archive: null }[H.kit];
-    corr.forEach(c => { if (rng() > 0.1) return; const o = M.O[c[1]][c[0]], sides = ['n', 'e', 's', 'w'].filter((s, j) => !(o & [1, 2, 4, 8][j])); if (!sides.length) return;
+    if (!LK) corr.forEach(c => { if (rng() > 0.1) return; const o = M.O[c[1]][c[0]], sides = ['n', 'e', 's', 'w'].filter((s, j) => !(o & [1, 2, 4, 8][j])); if (!sides.length) return;
         const s = sides[ri(sides.length)], q = OFF[s], inn = (c[0] === M.IN[0] && c[1] === M.IN[1]) || (c[0] === M.UP[0] && c[1] === M.UP[1]); if (inn) return;
         if (caseInfo && Math.abs(C(c[0]) - caseInfo.x) < SQ && Math.abs(C(c[1]) - caseInfo.z) < SQ) return;
         const wx = r2(C(c[0]) + q[0] * (SQ / 2 - 0.2)), wz = r2(C(c[1]) + q[1] * (SQ / 2 - 0.2));
@@ -129950,6 +130364,7 @@ function hotelFloorRoom(f, seed, guests, base, H, cs) {
     if (H.scout && f <= (H.scout.upTo || H.floors)) { const sc = H.scout; npc.push({ x: r2(C(M.IN[0]) + 1.0), z: r2(C(M.IN[1]) - 1.0), face: 180, race: sc.race, label: sc.name, stay: true, fixed: true, friend: true, talk: { name: sc.name }, line: sc.line(f) }); }
     const tag = H.key === 'hotel' ? 'hotel' : 'md:' + H.key;
     const F2 = F.concat([{ k: 'arch', id: tag + ':f' + f + ':maze', x: 0, z: 0, y: 0, rot: 0, parts: P }]);
+    if (TR.length) F2.push({ k: 'arch', id: tag + ':f' + f + ':trim', x: 0, z: 0, y: 0, rot: 0, solid: false, parts: TR });
     if (inner.length) F2.push({ k: 'texbuilding', id: tag + ':f' + f + ':doors', x: 0, z: 0, y: 0, w: 2, d: 2, rot: 0, storeys: 1, skin: false, doorsOnly: true, leaf: H.leaf, inner });
     const sh = H.shell, look = sh.lookFrom && DOOR_HQ.rooms[sh.lookFrom] && DOOR_HQ.rooms[sh.lookFrom].shell ? DOOR_HQ.rooms[sh.lookFrom].shell.look : null;
     const hostShell = (DOOR_HQ.rooms[ent.room || H.city] || {}).shell || {};
@@ -130271,7 +130686,7 @@ function hotelTopGate(profile, act) {
     return { ok: true, reward: got, title: fb ? fb.name + "'S SAFE" : H.words.cleared };
 }
 /* a floor's beaten guests are beaten for THIS run only (hqEncounterCleared / hqEncounterRecord): a new run, a new building, new guests */
-function hotelRunKey(roomId) { const b = (roomId && hotelIsFloor(roomId)) ? mdOfRoom(roomId) : null; return b ? (_mdSeed[b] | 0) : null; }
+function hotelRunKey(roomId) { const b = (roomId && hotelIsFloor(roomId)) ? mdOfRoom(roomId) : null; return b ? ((_mdSeed[b] | 0) ^ 0x1228) : null; }   // (^ = the version of the floors: the event rooms of 2026-12-28 moved some walls)
 /* ══ THE DOOR CASES (the doc's "Door Cases: endless generated quests", 11-25): "Unauthorized door on floor N of a building. Go in, deal with
    what came through, close it." One case a game day for the save, drawn from five lists with the day and the save as the seed:
    the building and floor (deeper = higher level), what came through (a race of the encounter table of the reality on the other side),
