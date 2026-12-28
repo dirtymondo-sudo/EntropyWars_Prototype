@@ -117,12 +117,25 @@ function whole(src) {
         ['hot_tub', -11.6, 6.6, 0], ['wooden_barrel', -10.4, 7.2, 0], ['axe_chopping_block', -11.2, -1.4, 0], ['firewood_stack', -12.4, -1.8, 10], ['ski_rack', -11.4, 3.8, 280], ['park_bench', -10.8, 0.0, 285], ['xmas_snowman_2', -9.8, 5.6, 130], ['snow_gun', -9.6, -5.2, 135], ['snow_sled', -8.6, 6.0, 40], ['snow_sled', 8.0, 3.2, 220], ['dog', 7.8, 1.6, 270], ['xmas_tree_plain', -12.4, -3.4, 0, { h: 4.8 }],
         ['snow_heap', 8.2, 0.8, 30], ['snow_heap', -8.2, -0.8, 210], ['snow_heap', -3.2, 8.2, 80], ['snow_heap', 3.4, -8.4, 10], ['snow_heap', 10.2, -10.8, 140], ['snow_heap', -11.6, 8.8, 60]].forEach(([k, u, v, f, o]) => out(k, u, v, Object.assign({ face: f }, o || {})));
 
+    /* ── THE DRESSING (2026-12-28): a pink evening and a village with its lights on: every other lantern burns, the hot tubs glow from below, the fire is a real one, and
+       something with very big feet has walked round the back of the snow guns and up into the trees ── */
+    { const M = require('../pvp-dress.js').kit('pvp:ski', F, props), lamp = (u, v, y, c, k, d, s) => M.lamp(X(u), Z(v), y, c, k, d, s), WARM = 0xffa04a, TEAL = 0x2fe0d8, PINK = 0xff5aa8;
+      LAMPS.forEach(([u, v], i) => { if (i % 2 === 0) lamp(u, v, 2.6, WARM, 2.0, 15, 2.2); });
+      lamp(6, -1, 1.5, TEAL, 1.7, 9, 2.6); lamp(-6, 1, 1.5, TEAL, 1.7, 9, 2.6); lamp(-11.6, 6.6, 1.5, PINK, 1.8, 10, 2.6); lamp(-8.8, 10.2, 1.3, 0xff7a2a, 2.8, 18, 3.4);
+      lamp(3.0, -11.4, 3.2, WARM, 2.4, 18, 0); lamp(-11.8, 2.0, 2.8, WARM, 2.2, 15, 0); lamp(-2.6, 11.4, 2.8, 0xff6a8a, 2.0, 14, 0);
+      const G = curve([[-17.4, 15.6], [-14.2, 12.6], [-11.4, 9.2], [-10.2, 6.6], [-9.7, 4.6], [-10.2, -2.6], [-10.0, -6.4], [-13.4, -10.4], [-17.8, -12.8]], 40).map(q => [X(q[0]), Z(q[1])]), rows = []; let run = 0, side = 1;   // a stride of 2.6 m
+      for (let i = 1; i < G.length; i++) { const a = G[i - 1], b = G[i]; run += hyp(b[0] - a[0], b[1] - a[1]); if (run < 2.6) continue; run = 0; side = -side; const l = hyp(b[0] - a[0], b[1] - a[1]), d = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], at2 = (f, s) => [r2(b[0] + d[0] * f - d[1] * (s + side * 0.5)), r2(b[1] + d[1] * f + d[0] * (s + side * 0.5))];
+          const bit = (f0, f1, s, w) => rows.push({ pts: [at2(f0, s), at2(f1, s)], w, tint: 0x56749c, key: 'marble_light', y: 0.04, step: 0.6 });
+          bit(-0.62, -0.5, 0, 0.3); bit(-0.5, -0.2, 0, 0.46); bit(-0.2, 0.1, 0, 0.54); bit(0.1, 0.36, 0, 0.68); [-0.27, -0.09, 0.09, 0.27].forEach((s, k) => bit(0.42, [0.62, 0.7, 0.72, 0.66][side > 0 ? k : 3 - k], s, 0.13)); }
+      M.lines('feet', rows); }
+
     /* ── the pines: tree lines down both sides of each run, a wood behind the village; none on a run, a walk, a house or under the lift ── */
     const taken = HOUSE.map(h => [h[1], h[2], h[4]]); let rnd = 11, n = 0; const R = () => (rnd = (rnd * 16807) % 2147483647) / 2147483647;
     for (let i = 0; i < 2600 && n < 150; i++) { const u = (R() * 2 - 1) * 28, v = (R() * 2 - 1) * 28, r = hyp(u, v), [s, w] = sw(u, v), e = s > 0 ? 1 : -1, ww = Math.abs(w - mid(s)); if (r < 10.8 || ww < 3.6 || (s > 8 && w > 1.5 && w < 8.8) || (s > 28 && Math.abs(w) < 7) || offWalk(u, v) < 2 || taken.some(t => hyp(t[0] - u, t[1] - v) < t[2])) continue;
         if (r < (Math.abs(w) > 7 ? 21 : 14)) continue; if (u < -5 && v > 5 && r < 13) continue; taken.push([u, v, 1.0 + R() * 0.5]); F.push({ k: 'tree', x: X(u), z: Z(v), kind: 'rf_fir_' + (1 + n % 4) + (n % 6 === 5 ? '' : '_winter'), h: r2(6.5 + R() * 6), r: 0.8 }); n++; }
 
     const shell = Object.assign(JSON.parse(JSON.stringify(src.shell)), { w: W * C, d: D * C, openLight: 1.7, plate: { x: 0, z: -HZ, y: 5 }, lights: [], atmos: { kind: 'snow', tier: 'open', n: 260, wind: 0.4 } });
+    Object.assign(shell.sky, { dayHour: 18.75, tint: 0xd07a98, tintAmt: 0.5 }); shell.sky.fog.color = 0xd8a4b4;
     const edges = JSON.parse(JSON.stringify(T.edges)); delete edges.ways;
     return { label: 'THE SKI LODGE', sub: 'THE PVP BOARD · THE VILLAGE GREEN', kind: 'box', noWalkers: true, of: { room: from, x: -250.25, z: 64.75 }, typology: 'grid', shell,
         terrain: { res: 1.75, floor: 'ice', plays: 'marble_light', cliff: 'calm_glacier', path: T.path, noise: { amp: 0, scale: 8 }, backdrop: false, edges,

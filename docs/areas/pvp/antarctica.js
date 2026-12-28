@@ -116,12 +116,24 @@ function whole(src) {
     [[-72, 62, 15, 1.4], [-50, 84, 12, 1.2], [58, 70, 14, 1.3], [84, 52, 11, 1.5]].forEach((q, i) => P('ant_black_peak', q[0], q[1], { y: r2(-0.24 * q[2] * q[3]), h: q[2], vy: q[3], face: i * 90, sunk: true, noSeat: true, noBlock: true }));
     [[-62, 36], [60, 44], [22, 74], [-18, 66]].forEach((q, i) => P('ant_serac', q[0], q[1], { y: r2(snow(q[0], q[1]) - 0.9), h: 8.4, vy: [1, 0.8, 1.2, 0.9][i], face: i * 90, sunk: true, noSeat: true, noBlock: true }));
 
+    /* ── THE DRESSING (2026-12-28) ── a pink polar evening: cold light in the dig, the camp's own warm light, a great beast half out of the ice east of the ship, blue veins in the old ice */
+    { const D = require('../pvp-dress.js').kit('pvp:ant', F, props), TEAL = 0x3ce8e0, WARM = 0xff9440;
+      [[-31, -9], [-42, -26], [-22, -8]].forEach(([x, z], i) => D.lamp(x, z, 1.4, TEAL, 2.4, 22, i < 2 ? 4 : 0)); D.lamp(31, 10, 1.4, TEAL, 2.2, 20, 4);
+      [[33, 31, 0], [38, 24.4, 0], [26, 35.6, 0]].forEach(([x, z]) => D.lamp(x, z, 1.5, WARM, 2.0, 13, 2.6)); D.lamp(31, 25.6, 1.4, WARM, 2.6, 19, 3.4); D.lamp(-36, 22, 6.6, WARM, 1.6, 20, 3);
+      P('string_lights', 29.6, 33.4, { span: 7, face: 28 }); P('string_lights', 35.6, 27.8, { span: 7, face: 118 });
+      const BX = 43, BZ = -23; P('dinosaur_skeleton', BX, BZ, { y: r2(snow(BX, BZ) - 2.1), span: 19, face: 236, pose: [0.1, 0, -0.16], mid: 3, sunk: true, noBlock: true, noSeat: true }); D.lamp(BX - 4, BZ + 5, 3, 0xff5a9a, 2.2, 24, 0); D.lamp(BX + 3, BZ - 5, 2, TEAL, 1.8, 20, 0);
+      [[35.6, -15.6, 40], [50.5, -17.4, 300]].forEach(q => P('flood_mast', q[0], q[1], { light: DIM, face: q[2] })); P('timber_lookout', 54, -31, { face: 250 }); P('wheelbarrow', 38, -14.4, { face: 60 }); P('pickaxe', 39.4, -15.2); P('ice_block', 51, -27, { h: 2.6, face: 20 }); P('ice_block', 36.4, -31, { h: 3.4, face: 110 });
+      const vein = (x, z, a, n, s) => { const o = [[x, z]]; for (let i = 0; i < n; i++) { a += (rnd(i + s, s) - 0.5) * 1.5; x += Math.cos(a) * 3.2; z += Math.sin(a) * 3.2; o.push([r2(x), r2(z)]); } return o; }, L = [];
+      [[-26, 25, 2.2, 9], [-29, 33, 3.4, 7], [27, -26, 5.6, 8], [6, 30, 1.2, 8], [18, 32, 0.9, 6], [-6, -28, 4.4, 6], [40, 2, 0.2, 8], [-34, 6, 2.9, 8]].forEach(([x, z, a, n], i) => L.push({ pts: vein(x, z, a, n, i + 3), w: 0.34, tint: 0x2f9fc8, glow: 0.12, y: 0.07, step: 0.8 }, { pts: vein(x, z, a + 0.9, n - 3, i + 21), w: 0.16, tint: 0x56c8e4, glow: 0.12, y: 0.07, step: 0.8 }));
+      D.lines('vein', L); }
+
     /* ── THE SHEETS ── the story's snow, wind-polished ice in patches, blue ice in the dig */
     const PAL = ['ice', 'ice_1', 'calm_glacier'], n2 = 2 * W, paint = new Uint8Array(n2 * n2);
-    for (let j = 0; j < n2; j++) for (let i = 0; i < n2; i++) { const u = i >> 1, v = j >> 1, x = -HALF + (i + 0.5) * C / 2, z = -HALF + (j + 0.5) * C / 2; paint[j * n2 + i] = KIND[v * W + u] === 'dig' ? 3 : vn(x / 9 + 20, z / 9) + 0.25 * vn(x / 3, z / 3 + 9) > 0.86 ? 2 : 1; }
+    for (let j = 0; j < n2; j++) for (let i = 0; i < n2; i++) { const u = i >> 1, v = j >> 1, x = -HALF + (i + 0.5) * C / 2, z = -HALF + (j + 0.5) * C / 2; paint[j * n2 + i] = KIND[v * W + u] === 'dig' ? 3 : vn(x / 9 + 20, z / 9) + 0.25 * vn(x / 3, z / 3 + 9) > (Math.max(Math.abs(x), Math.abs(z)) > S * C / 2 ? 0.74 : 0.86) ? 2 : 1; }
     const out = Buffer.alloc(W * W, 3), top = Buffer.alloc(W * W); BOARD.forEach((r, y) => [...r].forEach((c, x) => { const k = (y + B0) * W + x + B0; out[k] = TALL[c] ? 3 : 0; if (TALL[c]) top[k] = Math.round(TALL[c] * 4); }));
     F.unshift({ k: 'space', x: 0, z: 0, w: W * C, d: W * C });
     const shell = Object.assign(JSON.parse(JSON.stringify(src.shell)), { w: W * C, d: W * C, floor: 'ice', apron: 'ice', plate: { x: 0, z: r2(-HALF), y: 5 }, lights: [], openLight: 1.3 });
+    Object.assign(shell.sky, { dayHour: 18.7, tint: 0xb878b0, tintAmt: 0.5 }); shell.sky.fog.color = 0xd0a8cc;
     shell.atmos = { kind: 'snow', wind: 1.6, zones: [{ kind: 'drift', n: 420, x0: -60, z0: -50, x1: 60, z1: 50 }, { x0: -HALF, z0: -HALF, x1: HALF, z1: HALF, kind: 'snow', wind: 1.6 }] };
     const grid = d => ({ nx: W, nz: W, x0: -HALF, z0: -HALF, C, d: d.toString('base64') });
     return { label: 'ANTARCTICA', sub: 'THE PVP BOARD · THE DIG CAMP', kind: 'box', noWalkers: true, of: { room: from, x: AT.x, z: AT.z }, typology: 'grid', shell,

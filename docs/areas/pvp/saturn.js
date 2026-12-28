@@ -49,7 +49,7 @@ function whole(src) {
     const PAL = ['cloud_thick', 'mars_2', 'moon_3', 'storm'], n = 2 * W, paint = Buffer.alloc(n * n);
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const x = (i + 0.5) * C / 2 - H2, z = (j + 0.5) * C / 2 - H2, m = Math.hypot(x, z) / C;
         const d = Math.hypot(x + 150, z - 150) - 212 + 6 * (noise(x * 0.03, z * 0.03) - 0.5), b = ((d % 62) + 62) % 62;
-        let c = b > 52 && b < 56 ? 2 : b > 24 && b < 31 ? 2 : 0; if (ledge(x, z) > 0.5) c = 3; paint[j * n + i] = c; }
+        let c = b > 52 && b < 54.4 ? 2 : b > 24 && b < 28 ? 2 : b > 38 && b < 41 ? 3 : 0; if (ledge(x, z) > 0.5) c = 3; paint[j * n + i] = c; }
     /* ── props: a square of the board (its middle), room metres worked out here ── */
     const P = (key, x, y, o) => { const q = sq(x + 0.5, y + 0.5), p = Object.assign({ key, x: q[0], z: q[1], face: 0 }, o || {}); props.push(p); return p; };
     /* the fallen ring: pale rock and dark, each filling its square; the arcs run on past the board and close behind the two ledges */
@@ -63,16 +63,25 @@ function whole(src) {
     P('spaceship_fly', -7, 19, { face: 40, span: 17, floor: true });
     P('flood_mast', -2.4, 14.5, { light: { intensity: 0.5 } }); P('flood_mast', 15.2, -2.2, { light: { intensity: 0.5 } }); P('camping_tent', -4.6, 11, { face: 80 }); P('campfire', -2.8, 9.6); P('folding_chair', -3.4, 8.7, { face: 150 }); P('steel_table', -4.8, 8.6, { face: 90 }); P('psx_supply_crate_1_2', -2, 12.6); P('psx_supply_crate_1', -2.2, 13.5); P('cable_drum', 0.4, 14.6);
     P('nacelle', 8, -6, { face: 75, floor: true }); P('hullplate', 4.6, -4, { face: 200, floor: true }); P('dockring', 12.4, -7, { face: 200, h: 7, floor: true }); P('lunar_lander', 19, 3, { face: 250, h: 5, floor: true }); P('dish', 16.4, 1.4, { face: 220 }); P('escapepod', 15.6, 5.6, { face: 40, floor: true });
-    props.push({ key: 'ship_space', open: true, x: 0, z: 0, y: 0, face: 0, sunk: true, far: 400, rings: { R: 125, r0: 172, r1: 290, lat: 58, az: 45, tint: 0xb48c54 }, sun: [190, 34, 150, 1.6] });
+    props.push({ key: 'ship_space', open: true, x: 0, z: 0, y: 0, face: 0, sunk: true, far: 400, rings: { R: 125, r0: 172, r1: 290, lat: 58, az: 45, tint: 0xb48c54 }, sun: [190, 34, 150, 1.6], sky: 'saturn', skyGain: 1.6, skyTurn: 180 });
+    /* ── THE STORM'S LIGHT (2026-12-28, the visual pass): the hexagon that turns over Saturn's pole burns up through the sand round the board; bones of something that swam
+       in the clouds, a black ship over the high ledge, crystals in the fallen ring ── */
+    { const D = require('../pvp-dress.js').kit('pvp:sat', F, props), TEAL = 0x2fe0c8, VIO = 0x9a5cff, AMB = 0xffa24e, hex = (r, a0) => { const o = []; for (let k = 0; k <= 6; k++) { const a = (k * 60 + a0) * Math.PI / 180; o.push([Math.sin(a) * r, Math.cos(a) * r]); } return o; };
+      const rows = []; for (const [r, w, g] of [[44, 0.2, 1], [45.2, 0.08, 0.8], [58, 0.2, 0.9], [59.4, 0.08, 0.7], [74, 0.24, 0.9]]) rows.push({ pts: hex(r, 15), w, tint: 0x0c9c88, glow: g, y: 0.09, step: 0.9 });
+      D.lines('storm', rows);
+      const bone = sq(-10, 1.5); P('deep_whale_bones', -10.5, 1, { h: 12, sunk: true, y: r2(ground(bone[0], bone[1]) - 1.4), face: 35 }); D.lamp(bone[0] + 6, bone[1] + 4, 3.5, TEAL, 2.4, 32);
+      P('ship_cosmic_wraith', 1, -9, { y: 17, sunk: true, face: 215, span: 19 }); const sh = sq(1.5, -8.5); D.lamp(sh[0], sh[1], 14, VIO, 2.6, 46, 9);
+      [[-1.9, 4.6, 2.6, 'amethyst'], [-2.7, 5.4, 1.6, 'amethyst'], [13.9, 7.4, 2.6, 'amethyst'], [14.7, 6.6, 1.6, 'amethyst'], [4.4, -2.2, 2.4, 'aquamarine'], [7.6, 14.2, 2.4, 'aquamarine'], [-7, -4, 4, 'aquamarine'], [19, 16, 4, 'amethyst'], [-9, 6.4, 2, 'aquamarine']].forEach((q, i) => { const g = sq(q[0] + 0.5, q[1] + 0.5); P('crystal_cluster', q[0], q[1], { h: q[2], gem: q[3], face: i * 77 % 360, sunk: true, y: foot(q[0], q[1], 0.1) }); });
+      { const g = sq(-2.4, 9.4); D.lamp(g[0], g[1], 2.6, AMB, 2, 24); } { const g = sq(14.4, 3); D.lamp(g[0], g[1], 3, VIO, 2, 28); } D.lamp(0, 0, 3.6, TEAL, 1.5, 16); }
     /* the landing pad, the middle: a round deck one level up, the storm's hexagon in light on it, sand drifted up against its foot */
     { const parts = [], R = 9.15, cyl = (r, y, h, key, tint, x) => parts.push(Object.assign({ s: 'cyl', p: [0, r2(y), 0], r, h, seg: 72, key, tint, uv: 3.5, gain: 1.5 }, x || {}));
       cyl(R + 0.35, -0.6, 1.7, 'urban:MetalPanel2a', 0x8a8478, { r2: R + 0.05 }); cyl(R + 0.12, 1.1, 0.5, 'panel60', 0xd8cfba); cyl(R + 0.2, 1.38, 0.14, null, 0xffc866, { glow: 0.9 }); cyl(R, 1.6, 0.17, 'panel60', 0xcfc4ac);
       cyl(R - 0.25, 1.772, 0.006, null, 0x3a3630, { ri: R - 0.6 }); cyl(R - 1.0, 1.772, 0.006, null, 0xc89a48, { ri: R - 1.2 });
       const hx = (r, t, col, glow) => { for (let k = 0; k < 6; k++) { const a = (k * 60 + 45) * Math.PI / 180, q = r * Math.cos(Math.PI / 6); parts.push({ s: 'box', p: [r2(Math.sin(a) * q), 1.775, r2(Math.cos(a) * q)], ry: -(k * 60 + 45), size: [r2(r + t * 0.58), 0.02, t], tint: col, glow, sides: false }); } };
-      hx(7.2, 0.5, 0x3a3630, 0); hx(6.3, 0.16, 0xffd68a, 0.9); hx(3.4, 0.16, 0xffd68a, 0.9);
+      hx(7.2, 0.5, 0x3a3630, 0); hx(6.3, 0.16, 0xffd68a, 0.9); hx(3.4, 0.16, 0x0c9c88, 1.1); hx(4.9, 0.08, 0x0c9c88, 0.9);
       F.push({ k: 'arch', id: 'pvp:sat:pad', x: 0, z: 0, rot: 0, y: 0, parts }); }
     F.push({ k: 'space', x: 0, z: 0, w: W * C, d: W * C });
-    const shell = Object.assign(JSON.parse(JSON.stringify(src.shell)), { w: W * C, d: W * C, h: 60, wallH: 60, floor: 'desert', lights: [], plate: { x: 0, z: -H2, y: 5 }, openLight: 1.5 });
+    const shell = Object.assign(JSON.parse(JSON.stringify(src.shell)), { w: W * C, d: W * C, h: 60, wallH: 60, floor: 'desert', lights: [], plate: { x: 0, z: -H2, y: 5 }, openLight: 1.2 });
     delete shell.apronColor; delete shell.floorColor; shell.mood = Object.assign({}, shell.mood, { ambient: 0.8, light: 0xffe8c0 }); shell.atmos = { kind: 'dust', tier: 'open', zones: [{ kind: 'dust', color: 0xe8d0a0, speed: 1.2, n: 90, x0: -40, z0: -40, x1: 40, z1: 40 }] };
     shell.sky = Object.assign({}, shell.sky, { night: 1, lock: true, scenery: 'none', tint: 0x02030a, tintAmt: 1, nebula: 0.4, doors: false });
     const grid = b => ({ res: C, x0: -H2, z0: -H2, nx: W, nz: W, d: b.toString('base64') });
