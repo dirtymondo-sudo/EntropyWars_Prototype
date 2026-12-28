@@ -330,6 +330,7 @@ function finish(R, e) {
    columns east (8 plots, district H = docs/areas/mountains/districts/H.js, its squares and heights = hole.js). The village does not move. */
 const SIGNS = require('./docs/areas/mountains/signs.js');   // THE MOUNTAIN SIGNS (12-25)
 const HOLE = require('./docs/areas/mountains/districts/hole.js'); PLAN.districts.H = 'The North Hole';
+const SNOWF = require('./docs/areas/snow-dress.js');   // THE SNOW FIELDS
 const NROOM = require('./docs/areas/mountains/districts/N-room.js'), POLE_PAL = ['ice_1', 'igloo', 'wood_planks', 'rocks_dark_fantasy'].concat(NROOM.pal);
 const NP = makeRoom({ id: POLE, tag: 'pole', files: ['N', 'H'], streams: { N: 16, H: 1201 }, px0: 0, py0: 0, pw: 6, ph: 4, base: 9, seed: 16, deadLevel: () => 9, rockCap: 12, east: HOLE,
     extraPorts: [['P03-02', 'E']] });   // the road to the gate leaves the Sleigh Road, east
@@ -682,6 +683,8 @@ STAND.forEach(S => {
     if (S.id === R_LODGE) { const all = S.wayLines ? [].concat(...S.wayLines.map(w => Object.keys(w.member))) : []; R2.anchorsO = {};
         const bare = heightsOf({ o: ho, W: Wn, H: Dn, cell: c2.map(r => r.map(ch => MASS[ch] ? 's' : ch)), byXY, flats: [], inR });
         OROOM.build({ R2, MASS, CAT: vm.runInContext('DOOR_HQ.catalogue', D), OK: DISTRICTS.O.kit, base: bare, ways: all, pal: LODGE_PAL }); }
+    /* THE SNOW FIELDS (2026-12-28): what stands in the open snow off the runs and the ways: docs/areas/snow-dress.js */
+    if (SNOWF.rooms.includes(S.id)) { const HOLD = { x0: R2.gx(0), z0: R2.gz(0) }, n = SNOWF.dress(S.id, { prop: q => R2.props.push(q), props: R2.props, free: (x, z) => { const a = Math.floor((x - HOLD.x0) / C), b = Math.floor((z - HOLD.z0) / C), ch = c2[b] && c2[b][a]; return !!ch && !MASS[ch] && !'iowBxapdhl'.includes(ch); } }); R2.count.snowField = n; }
     ROOMS_OW.push({ S, R, R2, air, ways, sp });
 });
 if (STRAYS.length) console.log('STRAYS (a piece across two plots that no longer stand the same way: areas-complexes.md "THE MOUNTAINS, THE ONE WORLD MOVE"):\n  ' + STRAYS.join('\n  '));
