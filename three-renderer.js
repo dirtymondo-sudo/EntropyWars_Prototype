@@ -93785,7 +93785,7 @@ const ThreeRenderer = (function () {
                 var Hrec = _hq, cblk = { obj: null, y: t.y, top: null, rad: t.r || 0.72, tree: true };
                 var cg = _hqChessStatue(CK.chess, !!CK.dark, (t.h || CK.h || 2) * info.tile, U, info.tile * (t.h ? 1.8 : 1), function (sg, real) {
                     /* THE MARBLE PIECE (2026-12-28, Disaster City's chess court): a row with `marble` wears the marble sheet, laid in metres, in place of the set's flat colour */
-                    if (real && t.marble) { sg.updateWorldMatrix(true, true); sg.traverse(function (n) { if (n.isMesh && n.material && n.material.userData && n.material.userData._ewFlat && _surfUV(n, 1.5, U)) n.material = _hqChessMats[CK.dark ? 'b' : 'w']; }); }
+                    if (real && t.marble) { sg.updateWorldMatrix(true, true); sg.traverse(function (n) { if (n.isMesh && n.material && n.material.userData && n.material.userData._ewFlat && _surfUV(n, 1.5, U)) n.material = _hqChessMats[CK.dark ? 'b' : 'w']; }); var pli = sg.children[0] && sg.children[0].children[0]; if (pli && pli.isMesh) { pli.castShadow = false; pli._ew_shadowFlagged = true; } }   // (its 16 cm plinth throws no shadow: three draws a piece)
                     if (real) setTimeout(function () { if (Hrec && Hrec.blockers && sg.children[0]) _mcFor(sg, sg.children[0], cblk, { H: Hrec, y: t.y }); }, 0);
                 });
                 cg.position.set(t.x * U, t.y * U + 0.3, t.z * U); cg.rotation.y = (t.face != null && isFinite(t.face)) ? -t.face * Math.PI / 180 : 0; cg._ew_hqTree = true; cg._ew_occNoTree = true; G.add(cg);
