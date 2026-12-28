@@ -64611,7 +64611,7 @@ const ThreeRenderer = (function () {
         var st = H.stage;
         if (st && st.parts) for (var id in st.parts) { var E = st.parts[id]; if (E && E.attached && E.P) { var PN = NM.parts[id] || (NM.parts[id] = [id + ' shell', id + ' props', id + ' doors']); add(E.P.shellGroup, PN[0]); add(E.P.propGroup, PN[1]); add(E.P.doorGroup, PN[2]); } }
         if (H.inst && H.inst.cells) { for (var ic in H.inst.cells) add(H.inst.cells[ic], 'instance pass'); }   // THE CHUNKS: a cell of the pass, a bundle of its own
-        else if (H.inst && H.inst.group) add(H.inst.group, 'instance pass');
+        else if (H.inst && H.inst.group) { add(H.inst.group, 'instance pass'); if (H.inst.groupT && H.inst.groupT.children.length) add(H.inst.groupT, 'instance pass, clear'); }
         if (_ckf && _ckf.H === H && !window.EW_CHUNKS_NO_BUNDLE) { for (var cfi = 0; cfi < _ckf.bun.length; cfi++) add(_ckf.bun[cfi], 'chunk files'); }   // THE CITY FROM CHUNK FILES: each file's group a recording of its own
         if (H.cover) { for (var cvk in H.cover.cells) add(H.cover.cells[cvk], 'ground cover'); }   // THE GROUND COVER RECORDED: a holder of grass / plant / litter / stone cells, a bundle of its own
         return out;
@@ -65045,7 +65045,7 @@ const ThreeRenderer = (function () {
                walk, and a piece the walk sees move is drawn outside the recording from that frame on (`_ew_bunOut`, THE MOVERS OUT)
                and comes back (a tree change, so a re-record) once it rests. Its pieces' matrices are not hashed then; the group's own
                matrix is. Off: window.EW_BUN_HASH_MATRICES. */
-            var noM = gW && !st.dyn && !!g._ew_fz && !_hqStillOff() && !(typeof window !== 'undefined' && window.EW_BUN_HASH_MATRICES);
+            var noM = gW && !st.dyn && !!g._ew_fz && !g._ew_fz.st && !_hqStillOff() && !(typeof window !== 'undefined' && window.EW_BUN_HASH_MATRICES);
             var S = { hs: 17, hv: 0, hf: 0, n: 0, dyn: false, lit: false, noV: !!st.dyn, noM: noM };
             _ewBun.now = now;
             var twk = (_lens && _lens.cur) ? performance.now() : 0;
@@ -65094,7 +65094,7 @@ const ThreeRenderer = (function () {
                        changing ends there). The big shell keeps 5 s. Old rule: window.EW_BUN_REST_5S */
                     /* (2026-11-30) IN A FIGHT IN THE WALKED ROOM every group takes the 24: a rest draws the group piece by piece every frame
                        (the Haunted House's shell: 2,097 pieces, 1 FPS for seconds on mondo's Mac), a new recording costs that once. */
-                    else if (st.times.length >= ((walk && !(typeof window !== 'undefined' && window.EW_BUN_REST_AT_5) && ((g._ew_fz && g.children.length > 1000) || (_fw !== null && _fw.on))) ? 24 : 5)) {
+                    else if (st.times.length >= ((walk && !(typeof window !== 'undefined' && window.EW_BUN_REST_AT_5) && ((g._ew_fz && !g._ew_fz.st && g.children.length > 1000) || (_fw !== null && _fw.on))) ? 24 : 5)) {
                         var rsN = (now - (st.restAt || 0) < 20000) ? (st.restN | 0) + 1 : 1; st.restN = rsN; st.restAt = now;
                         var rsMs = (g.children.length > 1000 || (typeof window !== 'undefined' && window.EW_BUN_REST_5S)) ? 5000 : Math.min(5000, 700 * Math.pow(2, rsN - 1));
                         st.until = now + rsMs; st.times = []; st.why.rests++; W.rests++; _ewBunRelease(g); continue;   // the tree itself churns: classic for a while
@@ -103985,7 +103985,7 @@ const ThreeRenderer = (function () {
         var box = function (w, h, d, m, x, y, z, ry, rx) {
             var geo = new THREE.BoxGeometry(w * U, h * U, d * U); _nrBoxUV(geo, w * U, h * U, d * U, TS);
             var me = new THREE.Mesh(geo, m); me.position.set(x * U, y * U, z * U); if (ry) me.rotation.y = ry; if (rx) me.rotation.x = rx;
-            me.castShadow = true; me.receiveShadow = true; g.add(me); return me;
+            me.castShadow = true; me.receiveShadow = true; me._ew_dFrame = true; g.add(me); return me;   // THE DOOR FRAMES, JOINED: a passage's boxes never move
         };
         var scaleUV = function (geo, su, sv) { var uv = geo.attributes && geo.attributes.uv; if (!uv) return; for (var i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * su, uv.getY(i) * sv); uv.needsUpdate = true; };
         var wallKey = P.wall || (look === 'hall' ? (S.wall || 'marble_2') : (T.cliff || S.wall || 'rock_wall_1'));
@@ -104002,12 +104002,12 @@ const ThreeRenderer = (function () {
             if (P.rise !== 0) {
                 var treadM = mat(P.tread || floorKey, 0xffffff, 0x141414), runM = null, runW = (P.runner && P.runner.w) ? Math.min(W - 0.4, P.runner.w) : 0;
                 if (runW > 0) { runM = new THREE.MeshPhongMaterial({ color: (P.runner.color != null) ? P.runner.color : 0x2f58d0, shininess: 6 }); runM.emissive = new THREE.Color(runM.color).multiplyScalar(0.12); }
-                if (P.rise > 0) { box(W, 0.8, 0.62, treadM, 0, 0.02 - 0.4, 0.29); if (runM) { var r0 = new THREE.Mesh(new THREE.BoxGeometry(runW * U, 0.03 * U, 0.62 * U), runM); r0.position.set(0, 0.035 * U, 0.29 * U); r0.renderOrder = 2; g.add(r0); } }   // the sill over the room's last cell (its floor key showed as a strip)
+                if (P.rise > 0) { box(W, 0.8, 0.62, treadM, 0, 0.02 - 0.4, 0.29); if (runM) { var r0 = new THREE.Mesh(new THREE.BoxGeometry(runW * U, 0.03 * U, 0.62 * U), runM); r0.position.set(0, 0.035 * U, 0.29 * U); r0.renderOrder = 2; r0._ew_dFrame = true; g.add(r0); } }   // the sill over the room's last cell (its floor key showed as a strip)
                 var treads = [];
                 for (var s = 0; s < L; s += SEG) {
                     var top = fy(s + SEG / 2), hh = (P.rise > 0) ? top + 0.8 : 0.8;   // a rising tread down to the mouth's floor (the wall hides the rest), a falling one 0.8 m deep
                     treads.push(box(W, hh, SEG + 0.02, treadM, 0, top - hh / 2, -(s + SEG / 2)));
-                    if (runM) { var rt = new THREE.Mesh(new THREE.BoxGeometry(runW * U, 0.03 * U, (SEG + 0.02) * U), runM); rt.position.set(0, (top + 0.015) * U, -(s + SEG / 2) * U); rt.renderOrder = 2; g.add(rt); }
+                    if (runM) { var rt = new THREE.Mesh(new THREE.BoxGeometry(runW * U, 0.03 * U, (SEG + 0.02) * U), runM); rt.position.set(0, (top + 0.015) * U, -(s + SEG / 2) * U); rt.renderOrder = 2; rt._ew_dFrame = true; g.add(rt); }
                 }
                 /* THE METRO PACK's STAIR (2026-10-04): `model: '<catalogue key>'` lays a modelled flight over the treads (the kit's
                    Stairs_01: its run along the file's +x climbs to its high end), stretched to the passage's width, run and drop; the
@@ -104473,6 +104473,7 @@ const ThreeRenderer = (function () {
             var frameR = _hqBox(0.07, oh + 0.06, 0.09, capM); frameR.position.set((ow / 2 + 0.035) * U, (oh / 2) * U, (pd / 2 - 0.025) * U);
             var frameT = _hqBox(ow + 0.14, 0.07, 0.09, capM); frameT.position.set(0, (oh + 0.035) * U, (pd / 2 - 0.025) * U);
             grp.add(jL, jR, lin, back, dL, dR, cap, sill, frameL, frameR, frameT);
+            [jL, jR, lin, dL, dR, cap, sill, frameL, frameR, frameT, surround].forEach(function (m) { if (m) m._ew_dFrame = true; });   // THE DOOR FRAMES, JOINED: what never moves on a door (never the back plate, the leaf, the lamp's lens)
             /* A BARE DOOR (2026-11-20, the Bayside Mall; mondo: "fix all of those" = the door block standing out of the glass like a kiosk): a door
                row's `bare: true` hangs only its leaf in a thin frame, in a doorway the room draws itself (a shopfront, a glass wall): no jambs, no
                lintel, no cap, no sill, no dado bands, no lamp. */
@@ -104484,7 +104485,7 @@ const ThreeRenderer = (function () {
             lens.position.set(0, lampY * U, (pd / 2 + 0.11) * U);
             var glow = _hzGlowSprite(1.15 * U, 0xffffff, 0.55, 0.0, 0.0, 0.0);
             glow.position.set(0, lampY * U, (pd / 2 + 0.22) * U);
-            grp.add(housing, lens, glow);
+            grp.add(housing, lens, glow); housing._ew_dFrame = true;
             if (secret) { housing.visible = lens.visible = glow.visible = false; cap.visible = sill.visible = frameL.visible = frameR.visible = frameT.visible = false; }
             if (bareDoor) { housing.visible = lens.visible = glow.visible = false; }
             if (openF) { jL.visible = jR.visible = lin.visible = dL.visible = dR.visible = cap.visible = sill.visible = frameL.visible = frameR.visible = frameT.visible = false; housing.visible = lens.visible = glow.visible = false; }
@@ -118741,7 +118742,7 @@ const ThreeRenderer = (function () {
         var jl = _hqBox(0.04, oh + 0.04, dep, wallMat); jl.position.set(-(ow / 2 + 0.02) * U, ((oh + 0.04) / 2) * U, zc);
         var jr = _hqBox(0.04, oh + 0.04, dep, wallMat); jr.position.set((ow / 2 + 0.02) * U, ((oh + 0.04) / 2) * U, zc);
         var hd = _hqBox(ow + 0.08, 0.04, dep, wallMat); hd.position.set(0, (oh + 0.02) * U, zc);
-        [fl, jl, jr, hd].forEach(function (m) { m._ew_hqPart = 'door'; grp.add(m); });
+        [fl, jl, jr, hd].forEach(function (m) { m._ew_hqPart = 'door'; m._ew_dFrame = true; grp.add(m); });   // `_ew_dFrame`: THE DOOR FRAMES, JOINED
     }
     /* THE OPEN FRONT'S FILL (DOOR HQ 2.0, 2026-11-26): a wide doorway cut through the round drum meets the joined room's FLAT front
        `dj.gap` past the drum at its middle and much farther at its edges. Fill that crescent in the hall's own frame: the floor and the
@@ -120658,6 +120659,7 @@ const ThreeRenderer = (function () {
         _lightMatchWalk(H);   // THE SAME LIGHT COUNT: the walk carries the board's dark lights
         _lt = _lensMark('tick: lights + shadow + far', _lt);
         try { _ewPlTick(H); } catch (e) { if (!H._plWarned) { H._plWarned = true; console.warn('[HQ] the round worlds tick', e); } }   // THE ROUND WORLDS: the balls + the anchor at the feet
+        try { _hqFzStageTick(H, now); } catch (eFs) { if (!H._fzStWarned) { H._fzStWarned = true; console.warn('[FREEZE] the joined rooms could not be frozen: they walk as before', eFs); } window.EW_HQ_STAGE_WALKED = true; try { _hqFzStageRelease(); } catch (e) {} }
         try { _hqFreezeTick(H, now); } catch (eFz) { if (!H._fzWarned) { H._fzWarned = true; console.warn('[FREEZE] the freeze failed — the room walks as before', eFz); } try { _hqFzRelease('failed'); } catch (eFz2) {} }   // THE FREEZE
         _lt = _lensMark('tick: freeze', _lt);
         var fogHold = _hqFogHold(H);   // THE FOG SETTING: Scene Fog off = a fog-free draw (the mirrors' too)
@@ -120791,6 +120793,7 @@ const ThreeRenderer = (function () {
             try { if (rec.im.parent) rec.im.parent.remove(rec.im); rec.im.dispose(); } catch (e) {}
         });
         if (I.group && I.group.parent) I.group.parent.remove(I.group);
+        if (I.groupT && I.groupT.parent) I.groupT.parent.remove(I.groupT);
         if (I.cells && H.ckList) H.ckList = H.ckList.filter(function (g) { return g._ew_instCell == null; });   // THE CHUNKS: the cells go with the pass
     }
     function _hqInstBuild(H) {
@@ -120802,10 +120805,44 @@ const ThreeRenderer = (function () {
         var I = { group: grp, recs: [], copies: 0, batches: 0, left: 0, adds: 0, per: {}, at: performance.now(), scanAt: performance.now(), hook: null };
         H.inst = I;
         H.scene.add(grp);
+        /* THE COPIES GO FIRST (2026-12-28, the wood stairs' brazier glows gone under the owls' batch): each recording is replayed whole, in the
+           scene's order, and the pass stood last, so a batch of solid copies painted over every glow the props' recording had already
+           drawn (a glow writes no depth). In a room that is not cut in chunks the solid copies are replayed first now and the see-through ones
+           last, in a group of their own. Off: window.EW_HQ_INST_LAST before the room. */
+        if (!H.field && !_hqChunkBig(H) && !(typeof window !== 'undefined' && window.EW_HQ_INST_LAST)) {
+            var sch = H.scene.children, sat = sch.indexOf(grp); if (sat > 0) { sch.splice(sat, 1); sch.unshift(grp); }
+            I.groupT = new THREE.Group(); I.groupT.name = 'hq_instances_clear'; I.groupT.updateMatrixWorld = _hqInstGroupMW; H.scene.add(I.groupT);
+        }
         I.hook = function () { _hqInstSync(H); };
         H.scene.onBeforeRender = I.hook;
         _hqInstAdd(H, I);
         return I;
+    }
+    /* ONE ROOM, ONE BATCH (2026-12-28, after the visual pass doubled what a DOOR HQ room draws): the cells were laid from the world's middle,
+       and every hall stands around that middle, so each kind of prop was cut in four: three ceiling lamps in a row drew as three
+       singles. In a room under chunkMinSpanM the cells start at the kind's own corner now, so a kind that fits in one cell is one batch,
+       and a copy left alone in its cell joins the nearest batch of its kind. A heavy kind (over _HQ_INST_HEAVY triangles in all)
+       keeps the old cells, which let the camera drop the ones behind it. Same pieces, same places. Off: window.EW_HQ_INST_OLD_CELLS before the room. */
+    var _HQ_INST_HEAVY = 60000;
+    function _hqInstOldCells() { return typeof window !== 'undefined' && !!window.EW_HQ_INST_OLD_CELLS; }
+    function _hqInstOrigin(H, all, cellU) {
+        if (_hqInstOldCells() || !(cellU < 1e11)) return null;
+        var g = all[0].geometry._ew_lodBase || all[0].geometry, tri = (g.index ? g.index.count : g.attributes.position.count) / 3;
+        if (tri * all.length > _HQ_INST_HEAVY) return null;
+        var v = new THREE.Vector3(), x = Infinity, z = Infinity;
+        for (var i = 0; i < all.length; i++) { all[i].getWorldPosition(v); if (v.x < x) x = v.x; if (v.z < z) z = v.z; }
+        return { x: x, z: z };
+    }
+    function _hqInstPool(cells) {
+        if (_hqInstOldCells()) return;
+        var ks = Object.keys(cells), lone = ks.filter(function (k) { return cells[k].length < 2; }); if (!lone.length || ks.length < 2) return;
+        var full = ks.filter(function (k) { return cells[k].length > 1; }), v = new THREE.Vector3(), w = new THREE.Vector3();
+        if (!full.length) { var to = lone.shift(); lone.forEach(function (k) { cells[to].push(cells[k][0]); delete cells[k]; }); return; }
+        lone.forEach(function (k) {
+            var o = cells[k][0], best = null, bd = Infinity; o.getWorldPosition(v);
+            full.forEach(function (f) { cells[f][0].getWorldPosition(w); var d = v.distanceToSquared(w); if (d < bd) { bd = d; best = f; } });
+            cells[best].push(o); delete cells[k];
+        });
     }
     /* batch what is drawing itself now (the first pass, then every file that lands after the gate): a kind counts its
        copies already batched toward instanceMin, so three late bins join the five already batched as a batch of their own */
@@ -120857,13 +120894,14 @@ const ThreeRenderer = (function () {
         Object.keys(sc.byKey).forEach(function (key) {
             var all = sc.byKey[key];
             if (all.length + (I.per[key] || 0) < RU.min) { I.left += all.length; all.forEach(function (o) { o._ew_instK = key; LS.add(o); }); return; }
-            var cells = {};
+            var cells = {}, at0 = big ? null : _hqInstOrigin(H, all, cellU);
             all.forEach(function (o) {
-                o.getWorldPosition(wp);
+                o.getWorldPosition(wp); if (at0) { wp.x -= at0.x; wp.z -= at0.z; }
                 var bk = big ? _hqPropChunkBldOf(o) : null;   // THE CLOSED ROOMS: a building's inside batches on its own (drawn near it only)
                 var ck = bk ? 'b|' + bk : Math.floor(wp.x / cellU) + ',' + Math.floor(wp.z / cellU) + ((big && _hqChunkSmall(H, o)) ? '|s' : '');
                 (cells[ck] || (cells[ck] = [])).push(o);
             });
+            if (!big) _hqInstPool(cells);
             Object.keys(cells).forEach(function (ck) {
                 var list = cells[ck];
                 if (list.length < 2) { I.left += list.length; list.forEach(function (o) { o._ew_instK = key; LS.add(o); }); return; }
@@ -120880,7 +120918,7 @@ const ThreeRenderer = (function () {
                             inv: new THREE.Matrix4(), C: new THREE.Vector3(), R: 0, cache: new Float64Array(list.length * 16), rel: new Uint8Array(list.length) };   // Float64: see THE STILL BATCHES in _hqInstSync
                 _hqInstFit(rec);
                 _hqInstHoldN++; list.forEach(function (o) { o.visible = false; o._ew_instHidden = true; if (o.geometry._ew_lodBase) { o.geometry = o.geometry._ew_lodBase; o._ew_lodL = 0; } });   // a hidden original keeps its full mesh (the seat ray, the gun)
-                var host = I.group;
+                var host = (I.groupT && (Array.isArray(m0.material) ? m0.material : [m0.material]).some(function (mm) { return mm && mm.transparent; })) ? I.groupT : I.group;   // THE COPIES GO FIRST
                 if (big) {
                     I.cells = I.cells || {};
                     host = I.cells[ck];
@@ -121209,7 +121247,7 @@ const ThreeRenderer = (function () {
            console ("[FREEZE] a mover found late") so its builder can be flagged.
          · the static batch's watchdog is not run over a frozen room (nothing it holds moves); a late mover that it holds asks
            for one check round. On WebGPU a frozen group's pieces' matrices are not hashed by the bundle check (THE STILL CHECK).
-       Not for (they stay as they were): a joined DOOR HQ room (the stage), the battle's own room, a round world, a vessel under
+       Not for (they stay as they were): a joined DOOR HQ room (the stage; since 12-28 THE JOINED ROOMS STAND, below), the battle's own room, a round world, a vessel under
        way, the editor (it sets EW_NO_FREEZE while open). Rooms: HQ_ENGINE_RULES.freeze.rooms (window.EW_FREEZE_ALL = every
        room). Off: window.EW_NO_FREEZE (live: every group is handed back to three's own walk). Counts: ThreeRenderer.hq.dev.freeze()
        and the perf lens line "Freeze". */
@@ -121477,7 +121515,7 @@ const ThreeRenderer = (function () {
                 if (!F.noOut && !_hqFzOneStrike) { var lt0 = c._ew_fzL; c._ew_fzL = now; if (!(lt0 > 0 && now - lt0 < swMs * 3 + 2000)) { _hqFzMovedOnce(c, true); try { _hqSeatMoved(c); } catch (eSm) {} if (_hqFz) { _hqFz.onceN = (_hqFz.onceN | 0) + 1; if (_hqFz.onceN <= 16) (_hqFz.onceL || (_hqFz.onceL = [])).push(String(c.name || c.type).slice(0, 30) + (c.userData && c.userData.key ? ' ' + c.userData.key : '') + ' in ' + (this.name || this.type)); } continue; } }
                 c.updateMatrixWorld(true); _hqFzAddMover(this, F, c, 'late');
                 if (c._ew_bRec && _hqFz) _hqFz.ckOnce = true;
-                if (F.noOut) { if ((F.lateN = (F.lateN | 0) + 1) <= 12) { try { console.log('[FREEZE] the fight\'s room: ' + _fbPieceName(c) + ' started to move (walked from now on)'); } catch (eLf) {} } }
+                if (F.noOut) { if ((F.lateN = (F.lateN | 0) + 1) <= 12) { try { console.log((F.st ? '[FREEZE] joined rooms, ' + (this.name || this.type) + ': ' : '[FREEZE] the fight\'s room: ') + _fbPieceName(c) + ' started to move (walked from now on)'); } catch (eLf) {} } }
                 else if (_hqFz && (_hqFz.lateN = (_hqFz.lateN | 0) + 1) <= 12) { try { console.log('[FREEZE] a mover found late in ' + (this.name || this.type) + ': "' + String(c.name || c.type).slice(0, 40) + '"' + (c.userData && c.userData.key ? ' ' + c.userData.key : '') + ' (flag it where it is built: _ew_mover)'); } catch (eL) {} }
             }
         }
@@ -121555,7 +121593,7 @@ const ThreeRenderer = (function () {
     }
     function _hqFzArm(Z, g, now) {
         if (!g || g._ew_fz) return;
-        var F = { own: NaN, stale: true, n: -1, mv: new Set(), mvA: null, fresh: new Set(), wake: new Map(), known: new Set(), sum: new Map(), i: 0, at: now, sweepMs: Z.noOut ? FB_FZ_SWEEP_MS : _hqFreezeRules().sweepMs, why: Z.why, noOut: !!Z.noOut };
+        var F = { own: NaN, stale: true, n: -1, mv: new Set(), mvA: null, fresh: new Set(), wake: new Map(), known: new Set(), sum: new Map(), i: 0, at: now, sweepMs: Z.st ? HQ_FZ_STAGE_MS : Z.noOut ? FB_FZ_SWEEP_MS : _hqFreezeRules().sweepMs, why: Z.why, noOut: !!Z.noOut, st: !!Z.st };
         var ch = g.children;
         for (var i = 0; i < ch.length; i++) {
             var c = ch[i]; F.known.add(c);
@@ -121567,8 +121605,52 @@ const ThreeRenderer = (function () {
         g._ew_fz = F; g.updateMatrixWorld = _hqFzUMW; _hqFzN++; _ewAddCount();   // (the add hook tells a frozen group what landed under it)
         Z.list.push(g);
     }
+    /* ══ THE JOINED ROOMS STAND (2026-12-28, the cost check of the 12-27 visual pass) ══════════════════════════════════════════
+       THE FREEZE leaves a joined DOOR HQ room out (its records change hands at a crossing), so every picture of a walk in the
+       building composed and multiplied the matrix of every piece of the room you stand in and of every room joined to it:
+       11,700 a picture beside the Continuity office (the same room alone, frozen: 130), 40 % of the page's time on the cloud's
+       probe, and each prop the visual pass stood anywhere in the ring made it dearer. The still groups of the room and of each
+       attached, built neighbour (the shell, the props, the doors) are frozen the way THE FIGHT'S ROOM is: inside the frame's one
+       matrix walk only the movers are walked, what was just added once, a swinging door while it swings (_hqStillWake), a whole
+       group once when it moves (a crossing turns the frame: its pieces are carried) or its count changes. Every other piece is
+       asked for its pose every HQ_FZ_STAGE_MS; one that moved is a mover from then on. ONLY the walk changes: nothing is marked
+       out of its recording, the recordings still read every matrix (THE STILL CHECK is not for these), the merge still walks its
+       root and its watchdog still runs. A room taken off the stage is handed back. Off: window.EW_HQ_STAGE_WALKED = true (live),
+       or EW_NO_FREEZE. Counts: ThreeRenderer.hq.dev.freeze() */
+    var _hqFzSt = null, HQ_FZ_STAGE_MS = 400;
+    function _hqFzStageHand(g) {   // one group back to three's own walk
+        if (!g || !g._ew_fz || !g._ew_fz.st) return;
+        g._ew_fz = null;
+        if (Object.prototype.hasOwnProperty.call(g, 'updateMatrixWorld') && g.updateMatrixWorld === _hqFzUMW) delete g.updateMatrixWorld;
+        _hqFzN = Math.max(0, _hqFzN - 1);
+        g.updateMatrixWorld(true);
+    }
+    function _hqFzStageRelease() {
+        var Z = _hqFzSt; if (!Z) return;
+        _hqFzSt = null;
+        Z.list.forEach(_hqFzStageHand);
+    }
+    function _hqFzStageTick(H, now) {
+        var Z = _hqFzSt, want = !!(H && H === _hq && H.stage && !H.field && !H.ghost && H.ready && H.partRoot) && !_hqFreezeOff() && !(typeof window !== 'undefined' && window.EW_HQ_STAGE_WALKED);
+        if (Z && (!want || Z.H !== H)) { _hqFzStageRelease(); Z = null; }
+        if (!want) return;
+        if (!Z) Z = _hqFzSt = { H: H, list: [], why: {}, noOut: true, st: true, k: 0, at: '' };
+        var key = H.stage.id; for (var id in H.stage.parts) { var E = H.stage.parts[id]; if (E.attached && E.built && E.P) key += '|' + id; }
+        if (key === Z.at && ++Z.k % 60) return;   // the same rooms stand: a group made since is looked for once a second
+        Z.at = key;
+        var on = new Set(_hqFzGroups(H));
+        for (var id2 in H.stage.parts) { var E2 = H.stage.parts[id2]; if (E2.attached && E2.built && E2.P) _hqFzGroups(E2.P).forEach(function (g) { on.add(g); }); }
+        Z.list = Z.list.filter(function (g) { if (on.has(g)) return true; _hqFzStageHand(g); return false; });
+        on.forEach(function (g) { if (!g._ew_fz) _hqFzArm(Z, g, now); });
+    }
+    function _hqFzStageStats() {
+        var Z = _hqFzSt; if (!Z) return null;
+        var o = { room: 'joined rooms', on: true, groups: Z.list.length, still: 0, movers: 0, why: Object.assign({}, Z.why), late: 0, once: 0, list: [], last: _hqFzStat ? Object.assign({}, _hqFzStat) : null };
+        Z.list.forEach(function (g) { var F = g._ew_fz; if (F) { o.still += F.n - F.mv.size; o.movers += F.mv.size; } });
+        return o;
+    }
     function _hqFreezeStats() {
-        var Z = _hqFz; if (!Z) return null;
+        var Z = _hqFz; if (!Z) return _hqFzStageStats();   // (THE JOINED ROOMS STAND: the same shape)
         var o = { room: Z.room, on: Z.on, pieces: Z.pieces ? Z.pieces.length : 0, rounds: Z.rounds | 0, pi: Z.pi | 0, age: Math.round(performance.now() - Z.t0), groups: Z.list.length, still: 0, movers: 0, why: Object.assign({}, Z.why), late: Z.lateN | 0, once: Z.onceN | 0, onceL: Z.onceL ? Z.onceL.slice() : [], early: !!Z.early, fast: Math.max(0, Math.round(_hqFzFastTo - performance.now())), watchMs: Math.round(Z.ms), armMs: Z.armMs ? +Z.armMs.toFixed(1) : 0, last: _hqFzStat ? Object.assign({}, _hqFzStat) : null };
         o.list = [];
         for (var i = 0; i < Z.list.length; i++) { var g = Z.list[i], F = g._ew_fz; if (F) { o.still += F.n - F.mv.size; o.movers += F.mv.size; o.list.push({ name: g.name || g.type, n: F.n, movers: F.mv.size, whole: Object.assign({}, F.fw || {}) }); } }
@@ -122894,7 +122976,7 @@ const ThreeRenderer = (function () {
     function _fieldBatchDrop(H) {
         if (!H) return;
         try { _hqBatchDrop(H); } catch (e) {}
-        H.batch = null; H.batchP = null;
+        H.batch = null; H.batchP = null; H.batchD = null;
         var g = H._fbHost; H._fbHost = null;
         if (H.propGroup && H.propGroup._ew_fbHost === g) H.propGroup._ew_fbHost = null;
         if (g) { if (g.parent) g.parent.remove(g); try { _disposeR(g); } catch (e) {} }
@@ -123195,7 +123277,7 @@ const ThreeRenderer = (function () {
         for (var r = 0; r < recs.length; r++) {
             var R = recs[r];
             if (!R.batch) return false;
-            var BB = [R.batch, R.batchP];
+            var BB = [R.batch, R.batchP, R.batchD];
             for (var i = 0; i < BB.length; i++) { var B = BB[i]; if (B && B.phase !== 'off' && !B.lived) return false; }
         }
         return true;
@@ -123270,7 +123352,7 @@ const ThreeRenderer = (function () {
         if (why !== S.why && (why === 'props' || why === 'shaders')) S.capAt = now;   // (a step that begins has moved)
         if (why === 'props') {   // the merge's own progress (the settle's cap never drops the cover on a merge that still moves)
             var ps = (H._instTried ? 'i' : '') + _hqStk.fills + '/' + _hqStk.sheets + '/' + (_hqSeatSG ? _hqSeatSG.rays : 0) + (_ckf ? '/ck' + _ckf.prog : '');
-            for (var pb = 0; pb < 2; pb++) { var PB = pb ? H.batchP : H.batch; ps += PB ? '|' + PB.phase + '.' + PB.batches.length + '.' + PB.cands.length + '.' + PB.stats.scanned + '.' + PB.stats.pieces + '.' + (PB.work | 0) : '|-'; }
+            for (var pb = 0; pb < 3; pb++) { var PB = pb === 2 ? H.batchD : pb ? H.batchP : H.batch; ps += PB ? '|' + PB.phase + '.' + PB.batches.length + '.' + PB.cands.length + '.' + PB.stats.scanned + '.' + PB.stats.pieces + '.' + (PB.work | 0) : '|-'; }
             if (ps !== S.propSig) { S.propSig = ps; S.capAt = now; }
         } else if (why === 'shaders') {   // a look that landed is progress too (the cap dropped the card the moment a long warm-up ended, its looks still compiling)
             var fl = 0; try { fl = (_ewLate.flying | 0) + ((S.warm && S.warm.flying) | 0) + ((_glL.q && _glL.q.length) | 0); } catch (eF) {}
@@ -123349,7 +123431,7 @@ const ThreeRenderer = (function () {
                 H._gtGaps = (H._gtGaps | 0) + 1; H._gtGapMs = (H._gtGapMs || 0) + gGap;
             }
             if (H.landed && !_hqSettleOff(H) && _hqMergeFirst(H) && !_hqBatchesLive(H)) {
-                var mw = ((H.batch && H.batch.work) | 0) + ((H.batchP && H.batchP.work) | 0);
+                var mw = ((H.batch && H.batch.work) | 0) + ((H.batchP && H.batchP.work) | 0) + ((H.batchD && H.batchD.work) | 0);
                 if (mw !== H._mwN) { H._mwN = mw; H._mwAt = now; }
                 if (H._gtLast != null) H._mwMs = (H._mwMs || 0) + Math.min(100, Math.max(0, now - H._gtLast));
                 mergeBusy = !!H._mwAt && now - H._mwAt < HQ_SETTLE_MOVE_MS && (H._mwMs || 0) < HQ_MERGE_HOLD_MS;
@@ -126948,9 +127030,11 @@ const ThreeRenderer = (function () {
         try { if (_hqCB && _hqCB.H === H) { var b0 = new THREE.Vector3(0, 0, 0).applyMatrix4(F.inv), b1 = new THREE.Vector3(R.T.W * ts, 0, R.T.H * ts).applyMatrix4(F.inv); _hqBedsCut(H, [Math.min(b0.x, b1.x) / U, Math.min(b0.z, b1.z) / U, Math.max(b0.x, b1.x) / U, Math.max(b0.z, b1.z) / U]); } } catch (eBc) { console.warn('[HQ] the crop beds cut', eBc); }   // THE CROP BEDS: the board's own squares lie down
         F.jobBox = new THREE.Vector3(R.T.W * ts / 2, _hqBattleRoomFloorY(R, ts), R.T.H * ts / 2);   // the board's middle (the sun shadow's aim)
         try { _fwWrapRender(renderer); } catch (eW) {}
+        if (H.inst && H.inst.groupT) _fwMove(H.inst.group, holder, F.moved);   // THE COPIES GO FIRST: in the fight too
         _fwMove(H.partRoot, holder, F.moved);
         try { _cutArm(holder, R, ts); } catch (eCut) {}   // THE CUT: a covered room's cover over the board
-        if (H.inst && H.inst.group) _fwMove(H.inst.group, holder, F.moved);
+        if (H.inst && H.inst.group && H.inst.group.parent !== holder) _fwMove(H.inst.group, holder, F.moved);
+        if (H.inst && H.inst.groupT) _fwMove(H.inst.groupT, holder, F.moved);
         /* the walk's lights that light the fight: the ones under the room (lit or not as the walk left them) */
         try {
             var RL = HS._ew_rigList; F.lights = [];
@@ -128949,6 +129033,7 @@ const ThreeRenderer = (function () {
             var o = list[j];
             if (o.isSprite) { if (_hqGlowOk(o, glows)) B.cands.push({ o: o, m: o.material, g: o.geometry, gv: o.geometry.attributes.position.version, snap: _hqBatchMatSnap(o.material), M: _hqBatchRel(o, inv, new THREE.Matrix4()), sig: 'glow', parent: o.parent, glow: true }); if ((++n & 63) === 0 && _hqSliceDue()) yield; continue; }
             var ter = loose && !!o._ew_hqTerrain && !_hqGroundMergeOff();   // THE GROUND MERGES
+            if (B.grp === 'doorGroup' && !o._ew_dFrame) continue;   // THE DOOR FRAMES, JOINED
             if (_hqBatchPieceOk(o, ter) && !(B.grp === 'propGroup' && (o._ew_noInstance || o._ew_instHidden || _hqInstKey(o)))) {   // a prop the instance pass can take is its
                 var sig = _hqBatchGeoSig(o.geometry);
                 if (sig) B.cands.push({ o: o, m: o.material, g: o.geometry, gv: o.geometry.attributes.position.version, snap: _hqBatchMatSnap(o.material), M: _hqBatchRel(o, inv, new THREE.Matrix4()), sig: sig, parent: o.parent, ter: ter });
@@ -129064,7 +129149,7 @@ const ThreeRenderer = (function () {
         var host = _hqBatchHost(o0, root);   // THE PROP CHUNKS: the merged mesh lives in its pieces' chunk (culled and bundled with them)
         if (host === root) { var shc = null; try { shc = _hqShellCell(root, geo, single ? c0.M : null); } catch (eSC) { shc = null; } if (shc) host = shc; }   // THE SHELL CELLS
         if ((single || glow) && !host._ew_sCell) { if (glow) { try { geo.dispose(); } catch (eG) {} } return null; }   // a stand-in is only worth its square's cull
-        var rec = { mesh: mesh, cs: cs, root: root, host: host, B: B, anc: [], live: true, single: single };
+        var rec = { mesh: mesh, cs: cs, root: root, host: host, B: B, anc: [], live: true, single: single, paint: !!vcm && !glow };
         _hqBatchWrap();
         host.add(mesh);
         cs.forEach(function (c) {
@@ -129089,7 +129174,21 @@ const ThreeRenderer = (function () {
        merged mesh wears a copy of the look with a white colour that reads the points' (`vertexColors`). colour x sheet is the
        same product, so the picture is the same. One copy per look for the whole room (B.vcMats), freed with the batch.
        Off: window.EW_HQ_NO_ONE_PAINT (before the room is entered). */
-    function _hqBatchVcOk(m) { return !!(m && m.color && m.color.isColor && (m.isMeshPhongMaterial || m.isMeshLambertMaterial || m.isMeshStandardMaterial || m.isMeshBasicMaterial) && !m.gradientMap && !m._ewNode); }   // (a node-dressed look — the ground, a fluid — is never copied for the paint: the copy would lose its dress)
+    function _hqSmallPaint(R) { return !!(_hq && !_hqChunkBig(_hq) && !(typeof window !== 'undefined' && window.EW_HQ_NO_SMALL_PAINT)); }
+    /* THE PAINT'S WATCH (2026-12-28): a painted merge wears a COPY of its pieces' looks, so a look the game changes later (a screen that
+       blinks, a lamp switched, a swapped sheet) would stand still in it, and a frozen room's merge is not checked any more. Every frame
+       a few of the painted pieces are asked whether their look is still what was merged (the merge's own list, never the room). One that
+       changed hands its batch back and is never painted again: it merges by its own look, which the game goes on changing. */
+    function _hqPaintWatch(B) {
+        var L = B.batches, n = L.length; if (!n) return;
+        for (var k = 0, seen = 0; k < 24 && seen <= n;) {
+            var i = (B.pwI | 0) % n, rec = L[i], j = B.pwJ | 0;
+            if (!rec.paint || j >= rec.cs.length) { B.pwI = i + 1; B.pwJ = 0; seen++; continue; }
+            var c = rec.cs[j]; B.pwJ = j + 1; k++;
+            if (c.o.material !== c.m || _hqBatchSnapOf(c.m) !== c.snap) { c.m._ew_noPaint = true; _hqBatchBreak(rec, 'paint'); B.pwN = (B.pwN | 0) + 1; return; }
+        }
+    }
+    function _hqBatchVcOk(m) { return !!(m && !m._ew_noPaint && m.color && m.color.isColor && (m.isMeshPhongMaterial || m.isMeshLambertMaterial || m.isMeshStandardMaterial || m.isMeshBasicMaterial) && !m.gradientMap && !m._ewNode); }   // (a node-dressed look — the ground, a fluid — is never copied for the paint: the copy would lose its dress)
     function _hqBatchVcMat(B, m) {
         var k = _hqBatchMatKey(m, true), L = B.vcMats || (B.vcMats = {}), c = L[k];
         if (c) return c;
@@ -129217,7 +129316,7 @@ const ThreeRenderer = (function () {
                 if (!err || arr._ew_dead) return;
                 arr._ew_dead = true; _hqStk.skipped.refused = (_hqStk.skipped.refused | 0) + L.length;
                 console.warn('[HQ batch] the card refused a sheet stack (' + arr.name + '), its sheets stay their own', err && err.message);
-                try { if (_hq) { _hqBatchDrop(_hq); _hq.batch = null; _hq.batchP = null; } } catch (eB) {}
+                try { if (_hq) { _hqBatchDrop(_hq); _hq.batch = null; _hq.batchP = null; _hq.batchD = null; } } catch (eB) {}
                 _hqStackForget(arr);   // THE REFUSED STACK LOOP (3): never stacked again, the dead stack freed (after its pieces were handed back)
             }, function () {}); } catch (eP) {} }
             arr._ew_gpu = gt; _hqStk.fills++;
@@ -129492,13 +129591,21 @@ const ThreeRenderer = (function () {
         if (_hq && root === _hq.shellGroup) { yield* _hqZSep(B.cands, U); yield* _hqZSep(B.cands, U, { decals: true }); }
         else if (_hq && !R.field) yield* _hqZSep(B.cands, U, { noModels: true });   // THE ZSEP, THE REST: paint on paint; the other merges (furniture built in code)
           // THE ZSEP: faces sharing a plane, the smaller lifted (once, before the merge reads them)
-        B.vc = !!(((_hq && root === _hq.shellGroup && _hqChunkBig(_hq)) || R.field) && !(typeof window !== 'undefined' && (window.EW_HQ_NO_SHELL_CELLS || window.EW_HQ_NO_ONE_PAINT)));   // THE ONE PAINT (+ THE FIELD MERGE: the fight's pieces merge as the walk's did)
+        /* ONE ROOM, ONE BATCH (2026-12-28): the same cut in four, in the merge's own squares: a room no wider than a square and a half starts its
+           squares at its own corner (kept for the late pieces). Off: window.EW_HQ_BATCH_OLD_CELLS. And THE ONE PAINT in every room and on
+           the furniture: until now only a big room's shell and the fight's room merged pieces that differ by colour. Off: window.EW_HQ_NO_SMALL_PAINT. */
+        if (!B.org) { B.org = { x: 0, z: 0 }; if (B.cands.length && !(typeof window !== 'undefined' && window.EW_HQ_BATCH_OLD_CELLS)) {
+            var bx0 = Infinity, bx1 = -Infinity, bz0 = Infinity, bz1 = -Infinity;
+            B.cands.forEach(function (c) { sph.setFromMatrixPosition(c.M); if (!c.glow) { if (!c.g.boundingSphere) c.g.computeBoundingSphere(); sph.copy(c.g.boundingSphere.center).applyMatrix4(c.M); } bx0 = Math.min(bx0, sph.x); bx1 = Math.max(bx1, sph.x); bz0 = Math.min(bz0, sph.z); bz1 = Math.max(bz1, sph.z); });
+            if (Math.max(bx1 - bx0, bz1 - bz0) <= T * 1.5) { B.org.x = bx0 - 1; B.org.z = bz0 - 1; } } }
+        var OX = B.org.x, OZ = B.org.z;
+        B.vc = !!(((_hq && root === _hq.shellGroup && _hqChunkBig(_hq)) || R.field || _hqSmallPaint(R)) && !(typeof window !== 'undefined' && (window.EW_HQ_NO_SHELL_CELLS || window.EW_HQ_NO_ONE_PAINT)));   // THE ONE PAINT (+ THE FIELD MERGE: the fight's pieces merge as the walk's did)
         for (var i = 0; i < B.cands.length; i++) {
             var c = B.cands[i];
             if (c.glow) {   // THE JOINED GLOWS: the square's glows that share a picture and a blend, one mesh
                 if (_hqBatchStill(c, root, inv, tmp) && _hqGlowOk(c.o, null)) {
                     sph.setFromMatrixPosition(c.M);
-                    var gkey = 'glow|' + _hqGlowKey(c.m) + '#' + c.o.renderOrder + '#' + c.o.layers.mask + '#' + Math.floor(sph.x / T) + ':' + Math.floor(sph.z / T) + '#' + _hqBatchHost(c.o, root).id;
+                    var gkey = 'glow|' + _hqGlowKey(c.m) + '#' + c.o.renderOrder + '#' + c.o.layers.mask + '#' + Math.floor((sph.x - OX) / T) + ':' + Math.floor((sph.z - OZ) / T) + '#' + _hqBatchHost(c.o, root).id;
                     if (!groups[gkey]) { groups[gkey] = []; keys.push(gkey); } groups[gkey].push(c);
                 }
             }
@@ -129512,7 +129619,7 @@ const ThreeRenderer = (function () {
                 if (!c.g.boundingSphere) c.g.computeBoundingSphere();
                 sph.copy(c.g.boundingSphere.center).applyMatrix4(c.M);
                 var mkey = c.ter ? (mk['T' + c.m.uuid] || (mk['T' + c.m.uuid] = 'ground|' + _hqBatchMatKey(c.m, false, null))) : (mk[c.m.uuid] || (mk[c.m.uuid] = _hqBatchMatKey(c.m, B.vc && _hqBatchVcOk(c.m), B.vc ? _hqStackOf(c.m) : null)));   // THE GROUND MERGES: the ground's own look, never the paint or a stack
-                var key = mkey + '#' + c.sig + '#' + c.o.castShadow + c.o.receiveShadow + '#' + c.o.renderOrder + '#' + c.o.layers.mask + '#' + Math.floor(sph.x / T) + ':' + Math.floor(sph.z / T) + '#' + _hqBatchHost(c.o, root).id;   // THE PROP CHUNKS: one chunk per batch
+                var key = mkey + '#' + c.sig + '#' + c.o.castShadow + c.o.receiveShadow + '#' + c.o.renderOrder + '#' + c.o.layers.mask + '#' + Math.floor((sph.x - OX) / T) + ':' + Math.floor((sph.z - OZ) / T) + '#' + _hqBatchHost(c.o, root).id;   // THE PROP CHUNKS: one chunk per batch
                 if (!groups[key]) { groups[key] = []; keys.push(key); }
                 groups[key].push(c);
             }
@@ -129557,7 +129664,7 @@ const ThreeRenderer = (function () {
         if (!B.ck) {
             /* THE STILL WALK: a chunked room's groups keep their own matrices current (a moved piece at once, a moved inner part within
                its sweep) — the forced walk of the whole city twice a second is three's own only where nothing else walks */
-            if (!_hqStillOff() && (root._ew_fz || (R.pChunks && root === R.propGroup && R.ckList && R.ckList.length))) root.updateWorldMatrix(true, false);
+            if (!_hqStillOff() && ((root._ew_fz && !root._ew_fz.st) || (R.pChunks && root === R.propGroup && R.ckList && R.ckList.length))) root.updateWorldMatrix(true, false);
             else root.updateMatrixWorld(true);
             B.ck = { list: B.batches.slice(), i: 0, j: 0 };
         }
@@ -129610,7 +129717,13 @@ const ThreeRenderer = (function () {
             var R = recs[r];
             if (!R.batch) R.batch = _hqBatchNew('shellGroup', now);
             if (!R.batchP && HQ_BATCH.props && !(typeof window !== 'undefined' && window.EW_HQ_NO_PROP_BATCH)) R.batchP = _hqBatchNew('propGroup', now);
-            var BB = [R.batch, R.batchP];
+            /* THE DOOR FRAMES, JOINED (2026-12-28): every door hangs in its own block of wall (jambs, lintel, dado bands, cap, sill, frame,
+               surround, the sleeve to the joined room), 12 to 17 boxes on the same three or four looks, and no merge ever read them: 146 of the
+               Labs' single draws were door blocks. A room under chunkMinSpanM merges them like its shell; only pieces marked `_ew_dFrame` where the
+               door is built are taken, so the leaf, its back plate, the lamp and the plate stay the door's own. A door taken away or
+               hidden hands its batch back (the merge's own rule). Off: window.EW_HQ_NO_DOOR_BATCH before the room. */
+            if (!R.batchD && _hqSmallPaint(R) && !R.field && R.doorGroup && !(typeof window !== 'undefined' && window.EW_HQ_NO_DOOR_BATCH)) R.batchD = _hqBatchNew('doorGroup', now);
+            var BB = [R.batch, R.batchP, R.batchD];
             /* THE SLOWER WATCHDOG (2026-11-19, spikes thread: his F3 "batch: check 1.35 ms" every frame in the city): 2,000 merged pieces' check
                rounds ran back to back (0.35 ms a frame each, the next round 0.5 s after). In a chunked room a round now starts 4 s after the
                last; a merged piece that moves or is hidden is handed back within ~4 s. Off: window.EW_HQ_BATCH_CHECK_FAST. */
@@ -129621,6 +129734,7 @@ const ThreeRenderer = (function () {
             var _bt = _lensOn() ? performance.now() : 0;   // THE INNER SPLIT (lens): which step of the merge
             var fzSkip = R === H && _hqFz && _hqFz.on && _hqFz.H === H && !_hqFz.ckOnce && !B.ck;   // THE FREEZE: nothing a frozen room's batch holds moves (a late mover asks for one round)
             if (!fzSkip && B.batches.length && (B.ck || now - B.checkAt >= ckGap)) { try { if (_hqBatchCheck(R, B, (typeof window !== 'undefined' && window.EW_HQ_BATCH_CHECK_WHOLE) ? 0 : HQ_BATCH.rollMs)) { B.checkAt = now; if (_hqFz && _hqFz.H === H && bi === BB.length - 1) _hqFz.ckOnce = false; } } catch (e) { B.ck = null; console.warn('[HQ batch] the check failed — every piece handed back', e); _hqBatchDrop(R); continue; } }
+            if (fzSkip && B.vc && _hqSmallPaint(R)) _hqPaintWatch(B);   // THE PAINT'S WATCH
             _bt = _lensSub('batch: check', _bt);
             if (B.phase === 'live') {
                 if (now - B.at < HQ_BATCH.rescanMs) continue;
@@ -129662,7 +129776,7 @@ const ThreeRenderer = (function () {
     function _hqBatchNew(grp, now) { return { grp: grp, phase: 'wait', at: now, cands: [], batches: [], it: null, checkAt: 0, stats: { batches: 0, pieces: 0, verts: 0, broken: 0, scanned: 0 } }; }
     function _hqBatchDrop(R) {
         if (!R) return;
-        [R.batch, R.batchP].forEach(function (B) {
+        [R.batch, R.batchP, R.batchD].forEach(function (B) {
             if (!B) return;
             B.batches.slice().forEach(function (rec) { _hqBatchBreak(rec, null); });
             if (B.vcMats) { for (var vk in B.vcMats) { try { B.vcMats[vk].dispose(); } catch (e) {} } B.vcMats = null; }   // THE ONE PAINT
@@ -129678,7 +129792,7 @@ const ThreeRenderer = (function () {
     function _hqBatchStats(H) {
         H = H || _hq; if (!H) return null;
         var out = {}, add = function (id, R) {
-            [R && R.batch, R && R.batchP].forEach(function (B) { if (B) out[id + (B.grp === 'propGroup' ? ' props' : '')] = { phase: B.phase, batches: B.stats.batches, pieces: B.stats.pieces, verts: B.stats.verts, broken: B.stats.broken, scanned: B.stats.scanned, loose: B.stats.loose | 0 }; });
+            [R && R.batch, R && R.batchP, R && R.batchD].forEach(function (B) { if (B) out[id + (B.grp === 'propGroup' ? ' props' : B.grp === 'doorGroup' ? ' doors' : '')] = { phase: B.phase, batches: B.stats.batches, pieces: B.stats.pieces, verts: B.stats.verts, broken: B.stats.broken, scanned: B.stats.scanned, loose: B.stats.loose | 0 }; });
         };
         add((H.opts && H.opts.room) || 'room', H);
         if (H.stage) for (var id in H.stage.parts) add(id, H.stage.parts[id].P);
