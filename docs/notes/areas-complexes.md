@@ -17961,5 +17961,5 @@ What bit, for the next city pass:
 - A tree row of a chess piece takes `marble: true` (three-renderer.js treeOne): the piece wears the marble sheet, not the set's flat colour.
 Draws before -> after, same cameras, cloud WebGL2 (one district drawn at a time): Financial 2295 -> 2420, 2637 -> 2769, 3953 -> 4045, 2841 -> 2928, 1382 -> 1466 (then the chess plinths'
 shadows taken out), 1788 -> 1858; Civic 2463 -> 2558, 1452 -> 1539, 2366 -> 2419, 2247 -> 2291, 4621 -> 4664, 1328 -> 1357, 2303 -> 2390, 3899 -> 3955. +1 to +6 %, textures +12 to +27.
-Walking checks after the bake: no trap, no crevice, no doorway changed; the urn in the Lost Temple is listed by find-cramped.js on purpose (3.6 m free either side). Nothing in it repeats per frame.
+Walking checks after the bake: no trap, no crevice, no doorway changed (find-collision.js runs the cloud browser out of memory on the whole city: not checked by it); the urn in the Lost Temple is listed by find-cramped.js on purpose (3.6 m free either side). Nothing in it repeats per frame.
 The city's chunk files (`?chunks=1`, off by default) are stale until the next `bake-city-chunks.js --cells=all`.
