@@ -25,7 +25,7 @@ Where each model STANDS (which map, room, spell) is MODEL_INDEX.md; this file is
 | MakeHuman parts, baked by Claude in Blender | yes (parts) | 20 |
 | mondo's own model | yes | 1 |
 | mondo's own model, texture by Meshy AI (Retexture on his UVs) | yes (mesh) | 2 |
-| Meshy AI | no | 1585 |
+| Meshy AI | no | 1592 |
 | Meshy AI, reworked by Claude | no | 46 |
 | Claude in Blender | no | 107 |
 | Claude in code (three.js, no file) | no | 105 |
@@ -4082,6 +4082,18 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | giant_tree | `Assets/world/nature/flora/giant_tree.glb` | Built by Claude in code (a bake tool writes the file) | THE GIANT TREE of the Bug Colony (2026-12-24), its hollow log, grass, fern and web: 180 m, trunk with the root gate, roots, boughs, leaf masses, vines, moss and its pictures all built by `python3 bake-giant-tree.py` (the pack oak gives its leaf green and the grain of its bark); `_far` = the light copy for horizons |
 | giant_tree_far | `Assets/world/nature/flora/giant_tree_far.glb` | Built by Claude in code (a bake tool writes the file) | THE GIANT TREE of the Bug Colony (2026-12-24), its hollow log, grass, fern and web: 180 m, trunk with the root gate, roots, boughs, leaf masses, vines, moss and its pictures all built by `python3 bake-giant-tree.py` (the pack oak gives its leaf green and the grain of its bark); `_far` = the light copy for horizons |
 | giant_web | `Assets/world/nature/flora/giant_web.glb` | Built by Claude in code (a bake tool writes the file) | THE GIANT TREE of the Bug Colony (2026-12-24), its hollow log, grass, fern and web: 180 m, trunk with the root gate, roots, boughs, leaf masses, vines, moss and its pictures all built by `python3 bake-giant-tree.py` (the pack oak gives its leaf green and the grain of its bark); `_far` = the light copy for horizons |
+
+### Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; OUTER SPACE, THE WILDS, mondo 2026-12-28: the giant helmet, the black monolith, the Mars king's head and gate, the ring ice, the ringed clock, the black glass blades) — Meshy AI (7)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| space_blackglass | `Assets/world/props/meshy/space/space_blackglass.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; OUTER SPACE, THE WILDS, mondo 2026-12-28: the giant helmet, the black monolith, the Mars king's head and gate, the ring ice, the ringed clock, the black glass blades) |
+| space_helmet | `Assets/world/props/meshy/space/space_helmet.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; OUTER SPACE, THE WILDS, mondo 2026-12-28: the giant helmet, the black monolith, the Mars king's head and gate, the ring ice, the ringed clock, the black glass blades) |
+| space_marsgate | `Assets/world/props/meshy/space/space_marsgate.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; OUTER SPACE, THE WILDS, mondo 2026-12-28: the giant helmet, the black monolith, the Mars king's head and gate, the ring ice, the ringed clock, the black glass blades) |
+| space_marshead | `Assets/world/props/meshy/space/space_marshead.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; OUTER SPACE, THE WILDS, mondo 2026-12-28: the giant helmet, the black monolith, the Mars king's head and gate, the ring ice, the ringed clock, the black glass blades) |
+| space_monolith | `Assets/world/props/meshy/space/space_monolith.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; OUTER SPACE, THE WILDS, mondo 2026-12-28: the giant helmet, the black monolith, the Mars king's head and gate, the ring ice, the ringed clock, the black glass blades) |
+| space_ringice | `Assets/world/props/meshy/space/space_ringice.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; OUTER SPACE, THE WILDS, mondo 2026-12-28: the giant helmet, the black monolith, the Mars king's head and gate, the ring ice, the ringed clock, the black glass blades) |
+| space_saturnclock | `Assets/world/props/meshy/space/space_saturnclock.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; OUTER SPACE, THE WILDS, mondo 2026-12-28: the giant helmet, the black monolith, the Mars king's head and gate, the ring ice, the ringed clock, the black glass blades) |
 
 ### Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d latest, standard topology ~83k triangles; THE RESURRECTION, the Basilica apse backdrop, mondo 2026-12-01; originals in project files resurrection-statue/) — Meshy AI (7)
 

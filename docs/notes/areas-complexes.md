@@ -17820,3 +17820,19 @@ game first". Six insides that were a plain floor between plain walls. Nothing wa
 - **LEARNT**: a WALL piece placed free on a north wall faces 180, on a south wall 0 (a poster the other way round draws black). A sheet with gain over ~1.5 beside a real lamp goes white. An
   arch part's `faces: ''` still draws both faces: `'-'` = the rim alone. A lamp nearer than 1 m to a pale wall burns a white hole in it.
 - **MODELS** `Assets/world/props/meshy/insides/` (8, Meshy; catalogue group `Meshy props · Insides`). Pictures: `/mnt/project-files/weakest-visuals-batch9/`.
+
+## OUTER SPACE, THE WILDS (2026-12-28, the weak visuals sweep, batch H)
+The open ground of the four balls, off the old flat maps, was bare to the horizon in nearly every view. It now has landmarks, drifts, hills and lamps. Nothing that stood there was moved.
+- **Where**: `docs/areas/space/wilds.js` (its header = the helpers), run by `bake-space.js` on every world after it is bent onto its ball. Change it, then `node bake-space.js`.
+  A named piece that cannot stand (a way, a unit, a seam, a neighbour) stops the bake; a drift piece is left out.
+- **The rule of a ball**: the ground ends 13 m off on the Moon, 19 m on Mars and the Singularity, 27 m on Saturn. Only a TALL thing is seen from far (about sqrt(2 x radius x height) further), so a
+  stretch is a hero of 10-27 m, a group before it, drifts, a patch of other ground, quiet between.
+- **The Moon**: the giant's helmet with a coral and flower garden (south of the berth, the first thing seen), the outdoor cinema with Barbarella's ship on the Limb, the monolith in the Dig, gems in the crater.
+  **Mars**: the king's head, the road of five gates over a canal, three tripods round a hole + one alone, the Martian ship in the great crater, a gate frozen in the north ice, red outcrops.
+  **Saturn**: the ringed clock with run-out hourglasses, falls of ring ice, whale bones with jellies over them, nine TV statues turned to the Cube. **The Singularity**: a bus-stop's worth of things under a
+  lamp with a train standing on its nose, black glass blades leaning into the pull, a parlour falling up into the sky, the sleeping head.
+- **THE GROUND ZONES in space**: each net is a `terrain.zones` box with its own floor, cliff, path and up to eight sheets (the room holds sixteen), so no sheet has to give way to another any more: Mars' and
+  Saturn's trails and ramps are red-brown (`mars_2`), not grey moon dust, and Mars' cliffs are its own rock.
+- **LEARNT**: `fae_flower_*` and `woods_healflower` stand in a wooden box (never on open ground). Coloured lamps light the bent ground rightly in WebGPU; over 2 beside a pale sheet they burn. A Firefox probe's first
+  views are half empty while its pipelines compile: shoot them twice.
+- **MODELS** `Assets/world/props/meshy/space/` (7, Meshy, catalogue group `Outer Space`, `foot: 0` = solid as drawn). Pictures: `/mnt/project-files/space-ground-20261228/`.

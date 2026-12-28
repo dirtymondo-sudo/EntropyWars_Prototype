@@ -41,11 +41,12 @@ const WEAR = {
     moon: { label: 'THE MOON', sub: 'THE MARE · THE CRATER · THE FAR SIDE · 20 PLOTS', floor: 'moon', cliff: 'moon_3', path: 'moon_2', wallH: 4.2, noise: 0.12,
         pal: { d: 'moon_3', p: 'moon_3', c: 'moon_3', e: 'moon_2', m: 'moon_3', r: 'moon_2', l: 'urban:MetalDiamondPlate1a', B: 'urban:MetalDiamondPlate1a' },   // pilot pass 1: the tracks are the darker sheet (obsidian on the crater floors was tried: black squares with stepped edges; out)
         parti: 'A sea of dust with one lander on it, one big crater north of that with the ship\'s collar on a terrace over it, and a ridge to the west with two passes through to the side nobody is shown.' },
-    mars: { label: 'MARS', sub: 'CYDONIA · THE CANYON · THE ROVER BAY · 20 PLOTS', floor: 'mars', cliff: 'mars_2', path: 'moon_2', wallH: 5, noise: 0.14,
-        pal: { d: 'mars_2', w: 'ice', p: 'moon_2', c: 'mars_2', e: 'desert', m: 'mars_2', r: 'moon_2', t: 'mars_2', l: 'urban:MetalDiamondPlate1a', B: 'urban:MetalDiamondPlate1a' },
+    mars: { label: 'MARS', sub: 'CYDONIA · THE CANYON · THE ROVER BAY · 20 PLOTS', floor: 'mars', cliff: 'mars_2', path: 'mars_2', wallH: 5, noise: 0.14,
+        pal: { d: 'mars_2', w: 'ice', p: 'mars_2', c: 'mars_2', e: 'desert', m: 'mars_2', r: 'mars_2', t: 'mars_2',   // (2026-12-28: its trails and ramps were grey moon dust)
+            l: 'urban:MetalDiamondPlate1a', B: 'urban:MetalDiamondPlate1a' },
         parti: 'The Face and the Pyramid stand on the north plain, a canyon cuts the map in two under an arch between two mesas, and the rover\'s tracks end at a bay on the south plain.' },
-    saturn: { label: 'SATURN', sub: 'THE HEXAGON · THE RING SHARD · 16 PLOTS', floor: 'desert', cliff: 'storm', path: 'moon_3', wallH: 7, noise: 0.1,   // (2026-11-17: the deck was mars_2, a brown ball; now sand gold with pale cloud belts, `b`)
-        pal: { b: 'cloud_thick', d: 'mars_2', k: 'storm', p: 'moon_3', c: 'storm', h: 'void', m: 'cloud_thick', r: 'moon_3', i: 'ice' },
+    saturn: { label: 'SATURN', sub: 'THE HEXAGON · THE RING SHARD · 16 PLOTS', floor: 'desert', cliff: 'storm', path: 'mars_2', wallH: 7, noise: 0.1,   // (2026-11-17: the deck was mars_2, a brown ball; now sand gold with pale cloud belts, `b`)
+        pal: { b: 'cloud_thick', d: 'mars_2', k: 'storm', p: 'mars_2', c: 'storm', h: 'void', m: 'cloud_thick', r: 'mars_2', i: 'ice' },
         parti: 'A six-sided plateau inside six walls of storm: a rim walk round it, the storm\'s eye sunk in its middle, a splinter of ring ice across the east rim.' },
     singularity: { label: 'THE SINGULARITY', sub: 'THE DROP · THE ACCRETION RIM · 16 PLOTS', floor: 'moon_3', cliff: 'obsidian', path: 'crystal', wallH: 6, noise: 0.1,
         pal: { p: 'crystal', c: 'obsidian', h: 'void', e: 'lava', r: 'obsidian', m: 'crystal' },
@@ -320,6 +321,8 @@ function plBend(p, x, y, z) {
 }
 const BAY = { moon: 'bay', mars: 'bay_mars', saturn: 'bay_saturn', singularity: 'bay_singularity' };
 const PIECES = PLAN.rooms.map(R => R.flat ? toBall(bakeWorld(Object.assign({}, R, R.flat)), R) : bakeWorld(R));
+/* THE WILDS (2026-12-28): the open ground of each ball gets its landmarks, drifts, hills and lamps, after everything that was built is down (docs/areas/space/wilds.js) */
+PIECES.forEach(P => console.log('the wilds, ' + P.R.id + ': ' + JSON.stringify(require('./docs/areas/space/wilds.js')(P, { BALL, C, CAT, r2 }))));
 {
     const BW = SYS.cols * N, BH = SYS.rows * N, BHX = BW * C / 2, BHZ = BH * C / 2;
     const bgx = c => r2(-BHX + c * C), bgz = c => r2(-BHZ + c * C), bgcx = c => r2(-BHX + (c + 0.5) * C), bgcz = c => r2(-BHZ + (c + 0.5) * C);
@@ -395,14 +398,18 @@ const PIECES = PLAN.rooms.map(R => R.flat ? toBall(bakeWorld(Object.assign({}, R
     const PAL = [], palOf = k => { let i = PAL.indexOf(k); if (i < 0) { PAL.push(k); i = PAL.length - 1; } return i + 1; }, paint = new Uint8Array(BW * BH);
     /* the walk's ground draws EIGHT sheets at most (three-renderer.js: paint.pal.slice(0, 8); a ninth falls back to the floor, so the
        round Singularity drew as moon dust): the room's floor and the void take 0, and four rare sheets give way to a near one */
-    const MERGE = { moon: null, void: null, moon_2: 'moon_3', ice: 'cloud_thick', storm: 'obsidian', lava: 'crystal' };   // (2026-11-17: desert is its own sheet again, Saturn's gold deck and Mars' dunes; the two grey dusts share one)
+    /* (2026-12-28, THE GROUND ZONES: each net is a zone with its own floor, cliff and up to eight sheets, so the room may hold sixteen and nothing has to give way but the void) */
+    const MERGE = { moon: null, void: null, lava: 'crystal' };   // (2026-11-17: desert is its own sheet again, Saturn's gold deck and Mars' dunes; the two grey dusts share one)
     /* THE NETS' EDGES (2026-11-17): the void square beside a net wears its neighbour's sheet (it is never drawn; the paint blends half a
        square across a line, so every cut seam of a ball showed a pale line of the room's floor sheet, moon dust, over black glass or gold cloud) */
     { const k2 = key.slice(); for (let y = 0; y < BH; y++) for (let x = 0; x < BW; x++) { const i = y * BW + x; if (key[i] != null || cell[y][x] !== 'v') continue;
         for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) { const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= BW || Y >= BH || cell[Y][X] === 'v' || key[Y * BW + X] == null) continue; k2[i] = key[Y * BW + X]; break; } }
       for (let i = 0; i < BW * BH; i++) key[i] = k2[i]; }
     for (let i = 0; i < BW * BH; i++) { let k = key[i]; if (k && k in MERGE) k = MERGE[k]; paint[i] = k ? palOf(k) : 0; }
-    if (PAL.length > 8) throw new Error('compose: the ground has ' + PAL.length + ' sheets, the renderer draws 8: ' + PAL.join(' '));
+    if (PAL.length > 16) throw new Error('compose: the ground has ' + PAL.length + ' sheets, a room holds 16: ' + PAL.join(' '));
+    const ZONES = PIECES.map(P => { const [pc, pr] = SYS.place[P.R.id], W = P.WR, pal = [...new Set(Object.values(W.pal).map(k => k in MERGE ? MERGE[k] : k))].filter(k => k && k !== W.floor);
+        if (pal.length > 8) throw new Error('compose: ' + P.R.id + ' wears ' + pal.length + ' painted sheets, a zone draws 8');
+        return { x0: bgx(pc * N - 1), z0: bgz(pr * N - 1), x1: bgx(pc * N + P.W + 1), z1: bgz(pr * N + P.Hh + 1), floor: W.floor, cliff: W.cliff, path: W.path, pal }; });
     const slope = Buffer.alloc(BW * BH * 8); H4.forEach((q, i) => q.forEach((h, k) => slope.writeInt16LE(Math.round(h * 100), i * 8 + k * 2)));
     if (!CAT.spaceship_fly) throw new Error('catalogue: spaceship_fly (the flown ship) is missing');
     const sing = PIECES.find(P => P.R.id === 'singularity'), moon = PIECES.find(P => P.R.id === 'moon');
@@ -444,6 +451,7 @@ const PIECES = PLAN.rooms.map(R => R.flat ? toBall(bakeWorld(Object.assign({}, R
     L.push("                /* THE VOID: every square between the worlds is open space (its ground lies at " + SYS.VOID + " m, under the lip); a fall puts the walker back on the last ground */");
     L.push("                void: { lip: -20, fall: -24, rock: 'moon_3', glow: 0x0a0c18, glowY: -90, sharp: true },");
     L.push("                slope: { cells: { res: " + C + ", x0: " + bgx(0) + ", z0: " + bgz(0) + ", nx: " + BW + ", nz: " + BH + ", d: '" + slope.toString('base64') + "' } },");
+    L.push("                zones: " + J(ZONES) + ",");
     if (MARKS.length) L.push("                marks: " + J(MARKS) + ",");
     L.push("                paint: { pal: " + J(PAL) + ", t: 'u8', res: " + C + ", x0: " + bgcx(0) + ", z0: " + bgcz(0) + ", nx: " + BW + ", nz: " + BH + ", d: '" + Buffer.from(paint).toString('base64') + "' },");
     L.push("                /* every square that is not a `space` is rock (the worlds' rims, ridges and storm walls) */");
