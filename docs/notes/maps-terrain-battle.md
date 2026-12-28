@@ -2296,6 +2296,28 @@ counting sort now take any corner / index count (were fixed at 7 / 15). Fewer, b
 (`site_ow_l3`) + Fairy Forest board, /mnt/project-files/grass-realistic-mockup-20261118/. Not seen: his Mac / real WebGPU, frame cost on a weak PC.
 
 
+## THE HORIZON MODELS (2026-12-28, the weakest visuals pass, batch 6)
+mondo 12-27: "there are objects or props or even buildings that are just straight geometry or rectangles with no texture ... work on the
+weakest areas of the game first" (retro, dreamy, psychedelic, cult classic). What still draws in a live room: the rosters `city`, `divine`,
+`sea`, `dark`, `deepspace`, `wreckage`, the three lone doors + three rings every open sky hangs, and the landmarks. Every battle field deletes
+its near setting, so `_NR_BUILDERS`, and the rosters ruins / infernal / pyramids / crystals / orbs / eyes / islands / holosim / wonder, are not
+seen; their own shapes (`_hzZiggurat`, `_hzVoidSolid`, `_hzPlayingCard`, `_hzHolo*`) were left alone.
+- **`_hzFar(key or url, tiles, o)`** hangs one model in the sky with one unlit material made BEFORE the file lands (`g._ew_farMat`), so the grade
+  and the haze stamp find it. `lum` = how bright, `mid` = turns about its middle, `sink`, `yaw`, `fit`. `mat._ew_hzLift` (0.6) keeps that share of
+  the sheet's own colour whatever the hour: a room graded as night used to turn every sky body into a black cut-out under a blue sky (the
+  obelisk, the arch, the clocks and the greek columns too: they go through it now).
+- **`_hqFarModel(key or url, metres, U, o)`** = the same for a landmark: lit, with a share of its own sheet (`lift`).
+- Files: `Assets/world/horizon/hz_<key>.glb`, 16 Meshy models (4-15 K triangles, one 1024 px sheet, unlit use): door_checker / door_lawn /
+  door_night (the lone doors, each on its torn-out ground), armillary (the rings), monolith_face (woods and graveyards), monolith_tower (the
+  city skies' block of flats), stairway, rose_window, sea_stack, sea_arch, temple_base + temple_beam (the greek ruin), fuselage, solar_wreck,
+  skyline (landmark `tower`), basilica (landmark `dome`, his own dome GLB on its drum). Older models put to work: the pearly gate (no gold),
+  the astral book, the broken column, the wooden cross, the skull (it used to show only if a grave had loaded it first).
+- The landmark `stairway` = four of the marble stair from cloud to cloud and the pearl gate. `waterspout` = a thin rope of wound water in two
+  skins whose drawn sheets slide round (`_hqSpoutTex`); it was a grey goblet.
+- The seeds hold: `_hzBurn` takes the draws the old shapes took, so each sky keeps its places.
+- Cost (pvp_stadium's sky, before / after): 32 / 11 meshes, 23 / 11 materials, 5 / 4 sheets, 6 K / 96 K triangles; draws 321 / 319.
+- Originals, `gen.py` (Meshy), `shrink.js`: project files `horizon-shapes/`.
+
 ## THE VISTAS — the far mountains, made the way a studio makes them (2026-11-29)
 mondo 11-29: "there need to be these mountains and hills in the distance and outside the boundary of the map ... Find a way to make mountains look
 good, im still not satisifed with the one overlooking disaster city. How do AAA games make mountains? Why dont ours look good and how can we make

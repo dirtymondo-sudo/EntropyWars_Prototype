@@ -13,6 +13,16 @@ const ORANGE = 0xff8a30, RED = 0xb23a2e, GREEN = 0x3f7a5a, BLUE = 0x3a6a9a, YELL
 const SNOW = 0xf4f8ff, TIMBER = 0x6a5a48;
 /* a station hut: corrugated walls on a timber sill, a barrel roof along its depth (a Quonset) with snow lying on its crown, a name board over the
    door, lit panes, a drift against its back and its west wall. `x` = what makes this hut its own: porch, stack(s), vents, tall, wide door */
+/* THE HUTS' OWN INSIDES (2026-12-28): the lining's sheet + colour, the boards at its foot, the painted bands, and the real lamps [across, out, height, colour, strength, reach] */
+const HUT_IN = {
+    bunk: { key: 'urban:WoodCladding2a', wall: 0xc89a6a, dado: 0x7a4a34, bands: [0xb8443a, 0xf0a04a, 0xf4dca0], lamps: [[8.4, 2.6, 1.3, 0xff7a30, 3.1, 10], [3.6, 2.2, 2.4, 0xffc070, 2.1, 9], [-5.5, -1, 2.4, 0xff9a60, 2.2, 11], [-8.6, -2.6, 1.2, 0x7090ff, 2.0, 7]] },
+    mess: { wall: 0x5aa89c, dado: 0x7a5038, bands: [0xf08a4a, 0xf4cc70, 0xe8604a], lamps: [[-6.5, -2, 2.4, 0xffd090, 2.5, 10], [1.8, -2.2, 2.2, 0xffa050, 2.7, 10], [8.2, -2.4, 1.3, 0xff7038, 2.8, 9], [4, 3, 2.4, 0x70e8d8, 1.8, 9]] },
+    radio: { wall: 0x3a5a54, dado: 0x4a3a30, bands: [0x58e0a0, 0x2a8a70, 0xf0b050], lamps: [[-3.6, -2.4, 1.7, 0x60ffa0, 2.8, 9], [2.6, -2.4, 1.8, 0x50d0ff, 2.4, 9], [5, 2.6, 1.8, 0xffb060, 2.5, 8], [-4.8, 2.2, 1.6, 0xff5080, 1.8, 7]] },
+    garage: { key: 'urban:MetalCorrugatedPainted1a', wall: 0xc8a050, dado: 0x5a5048, bands: [0x2a2c30, 0xf0c040, 0x2a2c30], lamps: [[-5.2, 1, 2.6, 0xffa840, 3.1, 13], [5.2, 1.4, 2.6, 0xfff0c0, 2.5, 13], [8, -4.8, 1.8, 0xff5030, 2.2, 8], [-2, -4.8, 2.0, 0x60d0ff, 2.0, 8]] },
+    core: { wall: 0xa8c4d8, dado: 0x4a6a88, bands: [0x50d8f0, 0xffffff, 0xc070ff], lamps: [[0.4, -0.6, 2.2, 0x50e0ff, 1.8, 9], [-3, 1.8, 1.8, 0x9080ff, 1.8, 8], [3, 2.4, 2.2, 0xffc890, 1.7, 8]] },
+    power: { key: 'urban:MetalCorrugatedPainted1a', wall: 0x9a5a48, dado: 0x3a3c42, bands: [0xf0c040, 0x2a2c30, 0xf0c040], lamps: [[3.2, -2, 1.4, 0xff5028, 3.4, 10], [-2, -2, 2.4, 0xffb050, 2.4, 9], [2.6, 1.6, 1.8, 0x60ff90, 1.5, 6]] },
+    balloon: { wall: 0x6a5a98, dado: 0x3a3458, bands: [0xff8a60, 0xffc880, 0xff70a0], lamps: [[-2.6, 0, 1.8, 0xff80c0, 2.7, 10], [3, 0.6, 2.4, 0xffc080, 2.4, 9], [0, -2.6, 2.6, 0x70a0ff, 2.2, 9]] },
+};
 function hut(ctx, id, q, tint, name, x, o) {
     const { building, COR, WD2 } = ctx; x = x || {}; const wallH = x.wallH || 3.5, rh = x.rh || 1.5;   // the walls stand as high as the building itself (3.5 m): lower, and the building's own flat roof came out through the vault at the eaves (seen 11-16)
     return building(id, q, 3.5, o || {}, (a, w, d, door) => {
@@ -36,20 +46,22 @@ function hut(ctx, id, q, tint, name, x, o) {
         if (x.more) x.more(a, w, d, door, wallH, rh);
         /* THE INSIDE (pass 2): the building's own inside takes no light, so the walls are lined 0.3 m in with a lit board dado + a pale wall, and a
            lit ceiling with ribs closes it (the Mountains' kit: thin boxes, `glow` + `gain`; a quad there loses to the building's own wall) */
-        { const i = 0.3, t = 0.04, e = w / 2 - i, x0 = door.lx - door.cw / 2, x1 = door.lx + door.cw / 2, WALLC = x.wallIn || 0xd8d4c8, top = 3.14;
-          const band = (y0, y1, key, tn, g) => { const q = { glow: g, gain: 1.7 }, hh = y1 - y0;
+        { const i = 0.3, t = 0.04, e = w / 2 - i, x0 = door.lx - door.cw / 2, x1 = door.lx + door.cw / 2, IN9 = HUT_IN[id] || {}, WALLC = IN9.wall || 0xd8d4c8, WK = IN9.key || 'urban:PlasterWallPainted1a', top = 3.14;
+          const band = (y0, y1, key, tn, g) => { const q = { glow: g, gain: 1.4 }, hh = y1 - y0;
               a.box(0, y0, -(d / 2 - i), w - 2 * i, hh, t, key, tn, q); for (const sd of [-1, 1]) a.box(sd * (w / 2 - i), y0, 0, t, hh, d - 2 * i, key, tn, q);
               a.box((-e + x0) / 2, y0, d / 2 - i, x0 + e, hh, t, key, tn, q); a.box((x1 + e) / 2, y0, d / 2 - i, e - x1, hh, t, key, tn, q); };
-          band(0, 0.9, ctx.WD, 0x8a6a48, 0.7); band(0.9, top, 'marble_light', WALLC, 0.8); a.box(door.lx, 2.2, d / 2 - i, door.cw, top - 2.2, t, 'marble_light', WALLC, { glow: 0.8, gain: 1.7 });
-          a.box(0, top - 0.1, 0, w - 2 * i, 0.02, d - 2 * i, COR, 0xc8ccd0, { sides: false, top: false, under: true, glow: 0.75, gain: 1.6 });          // the lit ceiling
-          for (let lx = -w / 2 + 1.75; lx < w / 2 - 1; lx += 3.5) a.box(lx, top - 0.24, 0, 0.14, 0.14, d - 2 * i, COR, 0x5a5e64, { glow: 0.6 });                  // its ribs
-          a.box(0, 0, 0, w - 2 * i, 0.03, d - 2 * i, x.floorIn || ctx.FLR, x.floorIn ? 0xa8a8a8 : 0xb89a74, { sides: false, glow: 0.6, gain: 1.5 }); }                                                // the lit floor (the inside's own floor lay half black)
+          band(0, 0.9, ctx.WD, IN9.dado || 0x8a6a48, 0.16); band(0.9, top, WK, WALLC, 0.16); a.box(door.lx, 2.2, d / 2 - i, door.cw, top - 2.2, t, WK, WALLC, { glow: 0.16, gain: 1.4 });
+          /* THE BARE INSIDES PASS (2026-12-28): three painted bands round each hut in its own colours, so no two huts are the same room */
+          (IN9.bands || []).forEach((c, k) => { const y = 1.02 + k * 0.17, q = { glow: 0.14, gain: 1.4 }; a.box(0, y, -(d / 2 - i) + 0.04, w - 2 * i - 0.1, 0.15, t, 'urban:PlasterWallPainted1a', c, q); for (const sd of [-1, 1]) a.box(sd * (w / 2 - i - 0.04), y, 0, t, 0.15, d - 2 * i - 0.1, 'urban:PlasterWallPainted1a', c, q); });
+          a.box(0, top - 0.1, 0, w - 2 * i, 0.02, d - 2 * i, COR, 0xc8ccd0, { sides: false, top: false, under: true, glow: 0.14, gain: 1.2 });          // the lit ceiling
+          for (let lx = -w / 2 + 1.75; lx < w / 2 - 1; lx += 3.5) a.box(lx, top - 0.24, 0, 0.14, 0.14, d - 2 * i, COR, 0x5a5e64, { glow: 0.1 });                  // its ribs
+          a.box(0, 0, 0, w - 2 * i, 0.03, d - 2 * i, x.floorIn || ctx.FLR, x.floorIn ? 0xa8a8a8 : 0xb89a74, { sides: false, glow: 0.12, gain: 1.3 }); }                                                // the lit floor (the inside's own floor lay half black)
     });
 }
 exports.houses = ctx => {
     const { COR } = ctx;
     hut(ctx, 'bunk', [21, 38, 24, 44, 'E'], ORANGE, 'BUNK HUT', { porch: true, stacks: [[0, -6, 0.14, 1.4], [0, 4, 0.14, 1.4]] });
-    hut(ctx, 'mess', [62, 37, 68, 40, 'S'], RED, 'MESS HUT', { porch: true, stacks: [[1.5, -5, 0.22, 2.2]], vents: [[-1.2, 3], [-1.2, 6]] });
+    hut(ctx, 'mess', [62, 37, 68, 40, 'S'], RED, 'MESS HUT', { porch: true, stacks: [[1.5, -5, 0.22, 2.2]], vents: [[-1.2, 3], [-1.2, 6]] }, { pad: 12.25 });
     hut(ctx, 'radio', [61, 42, 65, 45, 'S'], GREEN, 'RADIO', { aerial: [4.5, -2], vents: [[-4, 0]] });
     /* THE GARAGE: wide and low, a roller door painted beside the walked one, an apron lamp */
     hut(ctx, 'garage', [48, 38, 54, 42, 'S'], YELLOW, 'GARAGE', { floorIn: 'concrete', rh: 2.2, vents: [[-6, 0], [6, 0]], more: (a, w, d, door) => {
@@ -98,37 +110,46 @@ exports.pieces = ctx => {
    Every inside prop is `floor: true` (without it a prop within a body's reach of a wall stands on the wall's top). ── */
 function insides(ctx) {
     const { put, BUILT, groundAt } = ctx;
+    /* what the bare insides pass stood in each hut: things to lie on, look at and wonder about, none of them in the way */
+    const more9 = {
+        bunk: [['shag_rug', 5.2, 2.2, 20], ['lava_lamp_floor', -9.6, -1.6], ['metro_poster_3', -3.5, -4.85, 180, { mount: 1.7 }], ['metro_poster_6', 3.5, -4.85, 180, { mount: 1.7 }], ['home_guitar_01', 9.7, -1.8, 270], ['retro_radio', 5.4, 3.5, 200, { y: 0.8 }]],
+        mess: [['rug_round', 3.5, 0.4], ['tube_tv', 8.75, 3.4, 200, { y: 1.0 }], ['metro_poster_2', 0, -4.85, 180, { mount: 1.7 }], ['metro_poster_8', 3.5, -4.85, 180, { mount: 1.7 }], ['potted_plant', 9.6, 0.8]],
+        radio: [['rug_office', 1.2, 0.8], ['lava_lamp_floor', 6.5, -1.9], ['home_map_globe_base', -1.2, 2.2], ['tube_tv', -5.2, 3.5, 170, { y: 1.35 }]],
+        core: [['crystal_cluster', 1.7, -1.9, 0, { h: 0.8 }]],
+        balloon: [['rug_round', 0.4, 0.8], ['lava_lamp_floor', 4.5, -1.8], ['metro_poster_5', 1.75, -4.85, 180, { mount: 1.8 }]]
+    };
     const IN = id => { const B = BUILT[id]; return { B, on: (key, lx, lz, o) => put(B, key, lx, lz, Object.assign({ floor: true }, o || {})),
+        mood: g => { (HUT_IN[id].lamps || []).forEach(q => put(B, 'lamp_light', q[0], q[1], { y: Math.round((g + q[2]) * 100) / 100, sunk: true, noBlock: true, light: { color: q[3], intensity: q[4], dist: q[5], y: 0 } })); more9[id] && more9[id].forEach(q => put(B, q[0], q[1], q[2], Object.assign({ floor: true, noBlock: true, face: q[3] || 0 }, q[4] || {}))); },
         lamp: (lx, lz, g) => put(B, 'psx_ceiling_lamp_1_on', lx, lz, { y: g + 2.95, mount: 0, noLight: true }) }; };
     /* BUNK HUT (6 x 3 squares; the door's square is x -1.75 on the front row): six cots along the back wall, the stove and the table in front */
     { const h = IN('bunk'), g = groundAt(22, 41); [-8.75, -5.25, -1.75, 1.75, 5.25, 8.75].forEach((x, i) => { h.on('cot', x, -3.5, { face: 0 }); h.on(i % 2 ? 'footlocker' : 'sea_chest', x + 1.2, -2.2, { face: 0 }); });
       h.on('wood_stove', 8.75, 3.5, { face: 180 }); h.on('psx_dinner_table_1', 5.25, 3.5); h.on('psx_chair_mp_3', 4.1, 2.5, { face: 40 }); h.on('psx_chair_mp_3', 6.3, 2.6, { face: 320 });
       h.on('office_locker', -8.75, 3.5, { face: 180 }); h.on('office_locker', -5.25, 3.5, { face: 180 }); h.on('fur_rug', 1.75, 1.2); h.on('backpack', -6.6, 1.8, { face: 60 }); h.on('sleeping_bag', 3.2, -1.6, { face: 90 }); h.on('firewood_stack', 9.3, 1.3, { h: 0.7 });
-      h.lamp(-5.25, 0, g); h.lamp(5.25, 0, g); }
+      h.lamp(-5.25, 0, g); h.lamp(5.25, 0, g); h.mood(g); }
     /* MESS HUT (6 x 3): the galley at one end (range, steel table, fridge), three tables down the back wall, the coffee by the door */
-    { const h = IN('mess'), g = groundAt(65, 38); h.on('kitchen_range', -8.75, -3.5, { face: 0 }); h.on('steel_table', -5.25, -3.5, { face: 0 }); h.on('mini_fridge', -9.3, -0.9, { face: 90 }); h.on('stock_pots', -7.3, -3.9, { h: 0.5 });
+    { const h = IN('mess'), g = 12.25; h.on('kitchen_range', -8.75, -3.5, { face: 0 }); h.on('steel_table', -5.25, -3.5, { face: 0 }); h.on('mini_fridge', -9.3, -0.9, { face: 90 }); h.on('stock_pots', -7.3, -3.9, { h: 0.5 });
       [-1.75, 1.75, 5.25].forEach((x, i) => { h.on('psx_dinner_table_1' + (i ? '_' + i : ''), x, -3.5); h.on('psx_chair_mp_1', x - 1.1, -2.3, { face: 200 }); h.on('psx_chair_mp_1', x + 1.0, -2.2, { face: 160 }); });
       h.on('wood_stove', 8.75, -3.5, { face: 0 }); h.on('psx_shelf_mp_3', 8.75, 3.5, { face: 180 }); h.on('water_cooler', 5.25, 3.5, { face: 180 }); h.on('coffee_maker', -5.6, 4.3, { y: 0, h: 0.5 }); h.on('trash_bin', 2.9, 4.2);
       h.on('psx_supply_crate_1', -8.75, 3.5); h.on('psx_canned_food_mp_1', -7.4, 3.9); h.on('psx_canned_food_mp_3', -7.1, 3.3); h.on('notice_board', 0.9, 4.6, { face: 180 });
-      h.lamp(-5.25, 0, g); h.lamp(5.25, 0, g); }
+      h.lamp(-5.25, 0, g); h.lamp(5.25, 0, g); h.mood(g); }
     /* RADIO (4 x 3; door square x -1.75 front): the sets along the back wall, the chart table, the operator's desk */
     { const h = IN('radio'), g = groundAt(63, 43); h.on('radio_console', -5.25, -3.5, { face: 0 }); h.on('reel_to_reel', -1.75, -3.5, { face: 0 }); h.on('server_rack', 1.75, -3.5, { face: 0 }); h.on('field_radio', 5.25, -3.5, { face: 0 });
       h.on('map_table', 5.25, 0); h.on('tanker_desk', 5.25, 3.5, { face: 180 }); h.on('crt_terminal', 4.4, 3.6, { y: 0.78, face: 180 }); h.on('computer_chair_grey', 5.0, 2.2, { face: 0 }); h.on('folding_chair', -4.2, -2.1, { face: 190 });
-      h.on('filing_cabinet', -5.25, 3.5, { face: 180 }); h.on('retro_radio', -4.6, 2.2, { h: 0.4 }); h.on('evidence_board', -6.4, 0.4, { face: 90 }); h.lamp(0, 0, g); }
+      h.on('filing_cabinet', -5.25, 3.5, { face: 180 }); h.on('retro_radio', -4.6, 2.2, { h: 0.4 }); h.on('evidence_board', -6.4, 0.4, { face: 90 }); h.lamp(0, 0, g); h.mood(g); }
     /* GARAGE (6 x 4; door square x -1.75 front): the tractor on the west bay, the lift and the hoist, the benches along the back */
     { const h = IN('garage'), g = groundAt(51, 40); h.on('aircraft_tug', -5.25, -1.75, { face: 180 }); h.on('car_lift', 5.25, -1.75, { face: 0 }); h.on('engine_hoist', 8.75, 1.75, { face: 200 });
       h.on('tool_chest', -8.75, -5.25, { face: 0 }); h.on('metal_shelving', -5.25, -5.25, { face: 0 }); h.on('air_compressor', -1.75, -5.25, { face: 0 }); h.on('tire_stack', 1.75, -5.25); h.on('welding_cart', 8.75, -5.25, { face: 0 });
       h.on('psx_jerrycan_1', 3.0, -4.6); h.on('psx_metal_barrel_mp_2', 9.4, 5.6); h.on('psx_car_battery_1', -7.5, -4.4); h.on('tool_pegboard', 5.4, -6.4, { face: 0 }); h.on('snow_sled', -8.6, 4.2, { face: 80 });
-      h.lamp(-5.25, 1, g); h.lamp(5.25, 1, g); }
+      h.lamp(-5.25, 1, g); h.lamp(5.25, 1, g); h.mood(g); }
     /* CORE STORE (3 x 3; door square x 0 front): the cores' rack, the casket the tape speaks of, the bench */
     { const h = IN('core'), g = groundAt(15, 39); h.on('specimen_shelf', -3.5, -3.5, { face: 0 }); h.on('iso_tank', 0, -3.5, { face: 0 }); h.on('fume_hood', 3.5, -3.5, { face: 0 });
-      h.on('steel_table', -3.5, 0, { face: 90 }); h.on('microscope', -3.6, 0.3, { y: 0.92 }); h.on('lab_glassware', -3.4, -0.6, { y: 0.92 }); h.on('metal_shelving', 3.5, 3.5, { face: 180 }); h.on('psx_supply_crate_1_1', -3.9, 3.9); h.on('folding_chair', -2.2, 0.5, { face: 270 }); h.lamp(0, 0, g); }
+      h.on('steel_table', -3.5, 0, { face: 90 }); h.on('microscope', -3.6, 0.3, { y: 0.92 }); h.on('lab_glassware', -3.4, -0.6, { y: 0.92 }); h.on('metal_shelving', 3.5, 3.5, { face: 180 }); h.on('psx_supply_crate_1_1', -3.9, 3.9); h.on('folding_chair', -2.2, 0.5, { face: 270 }); h.lamp(0, 0, g); h.mood(g); }
     /* POWER (3 x 3): two sets and the boiler along the back, the gauges, the bottles */
     { const h = IN('power'), g = groundAt(15, 52); h.on('generator', -3.5, -3.5, { face: 0 }); h.on('generator', 0, -3.5, { face: 0 }); h.on('boiler', 3.5, -3.5, { face: 0 });
-      h.on('gauge_board', 3.5, 0, { face: 270 }); h.on('utility_box', -4.4, 0.6, { face: 90 }); h.on('psx_jerrycan_1_1', -3.9, 3.8); h.on('psx_metal_barrel_mp_1', -3.5, 3.5); h.on('fire_extinguisher', 2.2, 4.4); h.lamp(0, 0, g); }
+      h.on('gauge_board', 3.5, 0, { face: 270 }); h.on('utility_box', -4.4, 0.6, { face: 90 }); h.on('psx_jerrycan_1_1', -3.9, 3.8); h.on('psx_metal_barrel_mp_1', -3.5, 3.5); h.on('fire_extinguisher', 2.2, 4.4); h.lamp(0, 0, g); h.mood(g); }
     /* BALLOON SHED (3 x 3): the gas, the filling bench, the charts */
     { const h = IN('balloon'), g = groundAt(63, 52); h.on('gas_cylinder_rack', -3.5, -3.5, { face: 0 }); h.on('steel_table', 0, -3.5, { face: 0 }); h.on('gas_cylinder_rack', 3.5, -3.5, { face: 0 });
-      h.on('map_table', 3.5, 0); h.on('star_chart', -4.5, 0.2, { face: 90 }); h.on('psx_supply_crate_1_2', -3.5, 3.5); h.on('meshy_rope', 3.6, 3.7); h.on('telescope', -3.2, 0.6, { face: 30 }); h.lamp(0, 0, g); }
+      h.on('map_table', 3.5, 0); h.on('star_chart', -4.5, 0.2, { face: 90 }); h.on('psx_supply_crate_1_2', -3.5, 3.5); h.on('meshy_rope', 3.6, 3.7); h.on('telescope', -3.2, 0.6, { face: 30 }); h.lamp(0, 0, g); h.mood(g); }
 }
 /* ── PASS 3, THE DRESSING + THE NIGHT: what lies between the huts (blockers on square middles, small things off them), the instrument screens,
    smoke over the stacks, three more flood masts (the only real lights; everything else that shines is a drawn part with `glow`). ── */

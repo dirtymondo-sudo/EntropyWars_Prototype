@@ -142,6 +142,10 @@ function mkRoom(tag, u0, v0, NU, NV, B) {
     R.hung = (key, u, v, face, y) => R.dec(key, u, v, face, { y });
     R.bulb = (u, v, y) => props.push({ key: 'bare_bulb', x: X(u), z: Z(v), ceil: true, y: r2(B + y) });
     R.who = (race, u, v, face, say) => native(race, u0 + Math.floor(u), v0 + Math.floor(v), face, say, { x: X(u), z: Z(v) });
+    /* R.stripes(axis, at, a, b, side, rows, off): painted bands on one face of a wall line (side: +1 looks south / east, -1 north / west); rows [[foot, height, tint], …] */
+    R.stripes = (axis, at, a, b, side, rows, off) => { const L = r2((b - a) * C), m = (a + b) / 2, o = side * (off || T / 2 + 0.02); for (const q of rows) part({ s: 'box', p: axis === 'u' ? [X(m), q[0], r2(Z(at) + o)] : [r2(X(at) + o), q[0], Z(m)], size: axis === 'u' ? [L, q[1], 0.03] : [0.03, q[1], L], key: 'urban:PlasterWallPainted1a', tint: q[2], gain: 1.3, uv: 3.5, top: false }); };
+    /* R.rings(u, v, [[radius, tint], …]) big to small: a painted target on the floor, each ring a finger over the last (drawn only) */
+    R.rings = (u, v, rows) => rows.forEach((q, i) => part({ s: 'cyl', p: [X(u), r2(0.01 + i * 0.01), Z(v)], r: q[0], h: 0.01, seg: 40, key: 'urban:PlasterWallPainted1a', tint: q[1], gain: 1.1 }));
     R.light = (u, v, y, color, i, dist) => LIGHT(X(u), r2(B + y), Z(v), color, i, dist);
     R.strip = (u, v, y, axis, tint, x) => { x = x || {}; part({ s: 'box', p: [X(u), r2(y - 0.1), Z(v)], size: axis === 'v' ? [0.5, 0.12, 1.9] : [1.9, 0.12, 0.5], tint: 0x2a2c30 }); part({ s: 'box', p: [X(u), r2(y - 0.15), Z(v)], size: axis === 'v' ? [0.3, 0.07, 1.7] : [1.7, 0.07, 0.3], tint: tint != null ? tint : 0xe8f0ff, glow: 1 }); if (x.i !== 0) R.light(u, v, y - 0.5, tint != null ? tint : 0xe8f0ff, x.i, x.dist); };
     R.lamp = (u, v, y, tint, x) => { x = x || {}; if (x.i !== 0) R.light(u, v, y - 1.0, tint != null ? tint : 0xfff0d0, x.i, x.dist); part({ s: 'box', p: [X(u), r2(y - 0.5), Z(v)], size: [0.04, 0.5, 0.04], tint: 0x2a2c30 }); part({ s: 'cyl', p: [X(u), r2(y - 0.72), Z(v)], r: 0.42, r2: 0.16, h: 0.22, seg: 10, tint: 0x2a2c30 }); part({ s: 'cyl', p: [X(u), r2(y - 0.78), Z(v)], r: 0.3, h: 0.06, seg: 10, tint: tint != null ? tint : 0xfff4d8, glow: 1 }); };
@@ -301,6 +305,8 @@ PLAN.plots.forEach(p => { const L = lookOf(p), top = TOPS[p.id], H = r2(top - p.
             if (L.dado && !cut) { const dd = L.dado; add({ s: 'box', p: at3(0.09, p.base), size: sz(0.1, dd.h || 1.05), key: dd.key, tint: dd.tint, gain: dd.gain || 1.8, uv: dd.uv || 1.75, top: true }); }
             if (L.ribs) { const rb = L.ribs; for (let q = Math.ceil((p.x * N + p.y * N + s0) / 2) * 2 - (p.x * N + p.y * N); q <= i; q += 2) { if (q < s0) continue; const c0 = horiz ? gx(p.sx + q) : gz(p.sy + q); if (cut && Math.abs(c0 - cut.at) < 2.2) continue;
                 add({ s: 'box', p: horiz ? [r2(c0), p.base, r2(edge + inw * 0.12)] : [r2(edge + inw * 0.12), p.base, r2(c0)], size: horiz ? [rb.w || 0.4, H, rb.t || 0.24] : [rb.t || 0.24, H, rb.w || 0.4], key: rb.key || L.wall, tint: rb.tint != null ? rb.tint : L.tint, gain: rb.gain || L.gain, uv: [1.75, 1.75], top: false }); } }
+            /* `stripes` (2026-12-28, the bare insides pass): painted supergraphic bands along the lining, [[foot, height, tint], …] over the floor */
+            if (L.stripes && !cut) for (const q of L.stripes) add({ s: 'box', p: at3(0.08, r2(p.base + q[0])), size: sz(0.03, q[1]), key: U('PlasterWallPainted1a'), tint: q[2], gain: 1.3, uv: 3.5, top: false });
             if (L.band != null) add({ s: 'box', p: at3(0.08, r2(p.base + 1.05)), size: sz(L.dado ? 0.14 : 0.03, 0.16), tint: L.band, top: false });
             count.lining = (count.lining || 0) + 1; run = 0; } };
     for (let ly = 0; ly < N; ly++) { face(true, ly, 0, -1); face(true, ly, 0, 1); }

@@ -1991,3 +1991,58 @@ Area queue #15 (AREA_REBUILD_BRIEF.md section 6). DOOR HQ is handmade: no room o
 - **ONE DRAW A MATERIAL** (`_hqJoinParts(g)`): a builder's boxes joined into one mesh a material; used by `room_wall` (a panel's repeat is baked into its uv) and
   `curved_sofa`. The Gantry: 2,029 drawn pieces to 769 (612 before the four laboratories). Use it in any new many-box builder.
 - **Cost, cloud WebGPU, before to now** (graphics memory the renderer counts, the same first room): Lobby 1,182 to 1,245 MB; 1,769 to about 1,900 pieces with the rooms beside it.
+
+## THE STRANGE ROOMS (2026-12-28, the weakest visuals audit, batch 3)
+
+mondo 12-27: "another visual pass ... Identify the weakest/simplest props or buildings or areas in the game and improve them ... any screenshot
+in the game should look like something that would be in an adult swim commercial or some lofi futurefunk playlist". The 32 rooms under and behind
+DOOR HQ (Works, Garage, Gantry, Hold, Cells, Interrogation, Ritual, Sacrifice, Antechamber, both stairs, Incinerator, Server Room, Room X, Tank, Clone
+Disposal, 4B + its closet, Subway, service corridors, Dungeon, thirteenth floor, pool, crawlspace, bathroom, Mandela, Upside-Down) were near black or
+bare. Every room now has ONE thing you remember, one coloured light, furniture in groups on rugs, something on the big walls, one odd detail.
+
+- **Data only.** All of it is data.js rows, the last block of each room's `props` marked `THE STRANGE ROOMS`, plus a `mood` (light + ambient) and in
+  Services / the Annex the sixties sheets (panel60, teak60, light60). Nothing removed or moved; doors, posts, counters, story spots as they were. No new model.
+- **The heroes:** Hold = the eye on its stalk; Cells = the moon in the empty cell (each of the other nine is one small life with its own lamp);
+  Ritual = rose window + organ; Sacrifice = the moon over the altar; Antechamber = the great bell; Annex = the orrery; thirteenth = the hourglass
+  among thirteen clocks; pool = the moon over the water; closet behind 4B = one toilet roll on a column; Subway = a spacesuit waiting for the train.
+- **The lamps:** `lamp_light` rows (a light with no body) beside the lamp or thing that would throw it, each with its own `light: { color, intensity,
+  dist, y }`. On WebGPU (THE LAMP GRID) all of them burn. On WebGL a room lights only ten prop lights, ceiling lamps first, so the Works, Garage
+  and Gantry look plain there: judge those in `EW_PROBE_GL=firefox`.
+- **Lessons.** `mlt_large_monitor_*` and `mlt_wall_display_*` draw as blank white boards: use `monitor_stack` / `dream_screen`. In a terrain room a wall
+  piece set on the drum wall itself seats on TOP of the wall (24 m up): keep it 0.8 m inside and give it `noSeat: true`. `string_lights` brings a wooden
+  post. A row `noBlock` still counts for THE DOORWAY CHECK while its mesh collider is on: add `mesh: false`.
+
+## THE TOP FLOORS + H-WING, THE VISUAL PASS — added 2026-12-28 (mondo 12-27: "any screenshot in the game should look like something that would be in an adult swim commercial or some lofi futurefunk playlist")
+Weakest visuals, batch 4 (`/mnt/project-files/weakest-visuals-20261227/BRIEF.md`). Penthouse, its city, Lecture Hall, Cubicles, Garden, Holo Sim, Temple and every H-Wing
+room but the Threshold (his PvP board, left alone). No room, door, post, quest spot or board square moved. Rule used everywhere: one hero object a room, one coloured mood, each light at something that stands there.
+- **Seven Meshy models** (`Assets/world/props/meshy/doorhq/`): `sun_relief`, `aquarium_column`, `chair_heap`, `motel_arrow_sign` (blank face, no words), `tv_statue`, `sleeping_head`, `planet_mobile`. Originals + prep: project files `door-hq-top-hwing/`.
+- **Floors by a `room_wall` row with `floor:`** laid 15 mm up (a patch of another floor, `orbit60`, `groovy60`, `urban:CarpetPattern1d`...). Always `noBlock: true, mesh: false`, or find-doorways counts it as a thing in the door.
+- **A coloured light** = a `light_glow` row with its own `light: { color, intensity, dist, y }`. 2 to 5 is plenty on WebGPU; 8+ blows out to white.
+- **THE LAMPS IN PROBES**: on WebGL the game draws rooms with a flat fill and NO lamps unless `?lamps=on` (and then 10 at most). A coloured room judged on the cloud's WebGL picture looks unlit.
+  Judge light with a WebGPU probe (`?ew_gpu=webgpu`, about 50 s a room), which is what mondo sees.
+- **H-Wing is WRITTEN by `node docs/plans/door-hq-2/hwing.js --write`** (Home is by hand in data.js): change the tool, not the rows. It now keeps the PvP rooms that stand after its block; before 12-28 a rerun deleted them.
+- `sky.hold: 19.3` holds dusk (Desert, Garden). `string_lights` has its own posts: give it no `y`. A prop wider than a runner's gap is moved by `offSand` / `offRooms` / `offSpots` in the tool.
+- The car pack's saloons (`car_pack_1..5`, `car_cadillac`) wear body paint on their tyres and a tyre picture on a wing: the Desert has the burnt wreck `car_pack_6`. The pack's own sheets were not touched.
+- **Cost, cloud WebGPU, before to now** (textures held / pieces drawn from the same spot): Penthouse 181 to 226 / 44 to 24; H-Wing halls 179 to 226; Cubicles 178 to 188; Garden 181 to 193;
+  Lecture Hall 175 to 187; Holo Sim 151 to 174; Temple 158 to 173; Desert 143 to 161; Moon 142 to 164; Deep Halls 146 to 165; Home 155 to 179. Pictures: project files `door-hq-top-hwing/before_now_*.jpg`.
+- Found on the way, fixed for every room: rendering-loading-perf.md "THE FIRST COPY LOST".
+
+## THE DRESSING — added 2026-12-28 (weakest visuals, batch 2; mondo: "any screenshot in the game should look like something that would be in an adult swim commercial or some lofi futurefunk playlist")
+Sixteen DOOR HQ rooms dressed over THE POLISH: one hero, one light mood, furniture in close groups, something on every big wall, one odd detail.
+Rows are marked `THE DRESSING (2026-12-28)` at the end of each room's props; the rooms, doors, counters and story posts did not move.
+- **THE ROOM'S COLOURED LAMPS** (three-renderer.js `_hqBoxRoomLamps`): a `shell.lights` row may name `color`, `i` (strength), `dist` and `y`
+  (metres over the floor: the lamp, fire or sign it stands for; a row with `y` draws no ceiling strip). A bare row is the fluorescent it was.
+  The mood is made by these plus darker wall / floor / ceiling tints; hall-joined rooms keep the hall's one rig.
+- **LOOK AT THEM ON THE NODE RENDERER.** The classic WebGL renderer lights no lamps at all in a walk (THE LAMPS OFF: one flat fill), so a classic
+  probe shows every room without its mood. Use `?ew_gpu=webgl2` (fast on llvmpipe) or `webgpu`.
+- **The heroes** (Meshy, `Assets/world/props/meshy/doorhq/`): `hq_timeline_loom` (Bureau), `hq_giant_keyhole` (Door Store), six wall murals
+  `hq_mural_contact | cryptid | spirit | medic | diner | dojo`. A mural's picture was laid straight on the flattened relief, so its lines are clean.
+- **Room by room:** Bureau = CRT green, the loom behind ropes; Cryptid = a lodge by firelight, the foot in a roped piece of forest, a canoe hung over the
+  map; Spirit = violet and pink, the moon's phases over the table, a lit tent, cushions round the pipe; Extraterrestrial = orange ring of seats
+  under a saucer; Medical = blush and mint, jellyfish over the seats; Door Store = the keyhole in pink light, doors hung to the ceiling; Cafeteria = the cosmic
+  breakfast over the hatch, tree seats, a games corner; Observatory = planets low over the couches; Barbershop = coral and mint; Lockers = sea-green
+  showers; Records = green lamps between the stacks; IT = blue racks, a wall of screens; Lost and Found = umbrellas under the ceiling; Clock Room = midnight and brass;
+  Your Office = one warm lamp in the store half (it stays the closet; the desk corner, a scene's set, was not touched).
+- **The Training Room** (`training_hall`): only the margins. The pit, its marks and gaps are the same; the barriers wear riveted red plate (`urban:MetalPanelPainted2b`).
+  Nothing hangs from its ceiling (the board's camera would show it). The old unlinked `training_pit`'s barriers got the same plate (`_hqBuildTrainingPit`).
+- An `ocean_*` prop indoors needs `hover: 0`, or it floats 2.4 m over its `y` (through the ceiling). `floating_orb` brings its own dark base: not for hanging.

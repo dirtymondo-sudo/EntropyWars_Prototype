@@ -38,10 +38,10 @@ const flight = (u0, u1, vLow, vHigh, h0, h1) => F.push({ k: 'ramp', x0: X((u0 + 
 flight(0, 2, 4, 5, LV, 2 * LV); flight(6, 8, 4, 5, LV, 2 * LV); flight(1, 3, 17, 15, 0, 2 * LV); flight(0, 1, 22, 20, 0, 2 * LV);
 floor(0, 1, 8, 4, 1, PLATE, 0xc0c6cc, 1.75); floor(2, 2, 6, 4, 1, U('CarpetPlain1a'), 0x6f9fc8, 3.5, 0.01);
 floor(0, 5, 8, 9, 2, PANEL2, 0xc9ccd0, 3.5); floor(2, 4, 6, 9, 2, U('CarpetPlain1a'), 0xff8a4c, 3.5, 0.01);
-floor(0, 9, 8, 14, 2, PANEL2, 0xc0c4c8, 3.5); floor(1, 9, 2, 14, 2, P60, 0xe6e8ea, 1.75, 0.01); floor(6, 9, 7, 14, 2, P60, 0xe6e8ea, 1.75, 0.01);
+floor(0, 9, 8, 14, 2, PANEL2, 0xc0c4c8, 3.5); floor(1, 9, 2, 14, 2, P60, 0x8c98a4, 1.75, 0.01); floor(6, 9, 7, 14, 2, P60, 0x8c98a4, 1.75, 0.01);
 floor(0, 14, 8, 15, 2, PLATE, 0xb4b8bc, 1.75); floor(0, 15, 1, 20, 2, GRATE, 0xb4b8bc, 1.75);
 floor(1, 17, 8, 22, 0, PLATE, 0x9aa0a6, 1.75); floor(3, 15, 8, 17, 0, PLATE, 0x9aa0a6, 1.75);
-floor(3, 15, 5, 22, 0, PANEL2, 0xb8bcc0, 3.5, 0.01); floor(2, 22, 6, 25, 0, P60, 0xdfe2e4, 1.75);
+floor(3, 15, 5, 22, 0, PANEL2, 0xb8bcc0, 3.5, 0.01); floor(2, 22, 6, 25, 0, P60, 0x9a9490, 1.75);
 [3, 5].forEach(u => P.push({ s: 'quad', flat: true, p: [X(u), 0.04, Z(18.5)], size: [0.25, 7 * C], key: HAZ, uv: [0.5, 1] }));
 
 /* ── the hull: a vault swept along the ship, ribs under it ── */
@@ -53,7 +53,7 @@ const rib = (hw, y0, spring, crown, v, t, d, tint) => { const o = vault(hw, y0, 
 /* the cheek of a rib: a flat ring drawn as an end wall polygon strip (quads) */
 const bulkhead = (hw, y0, spring, crown, v, doorU, dw, dh, tint, L0, bk) => { /* a wall across the ship with a hatch: strips from the hatch head to the vault */
     const zz = Z(v), N = 8, top = x => { const q = Math.min(1, Math.abs(x) / hw); return y0 + spring + (crown - spring) * Math.sqrt(1 - q * q); };
-    const xd = X(doorU), head = L0 + dh, foot = Math.min(L0, y0), sp = Math.min(y0 + spring, head), put = (x0, x1, f, h, tex) => { if (h - f > 0.01) P.push(Object.assign({ s: 'box', p: [r2((x0 + x1) / 2), r2(f), zz], size: [r2(x1 - x0 + 0.01), r2(h - f), 0.5], tint: tex ? tint : 0xdcdad2, glow: tex ? 0.3 : 0.12, under: true }, tex ? { key: P60, uv: 3.5, gain: 1.2 } : {})); };
+    const xd = X(doorU), head = L0 + dh, foot = Math.min(L0, y0), sp = Math.min(y0 + spring, head), put = (x0, x1, f, h, tex) => { if (h - f > 0.01) P.push(Object.assign({ s: 'box', p: [r2((x0 + x1) / 2), r2(f), zz], size: [r2(x1 - x0 + 0.01), r2(h - f), 0.5], tint: tex ? 0xb4b0c0 : 0x9c98ac, glow: 0.05, under: true }, { key: P60, uv: tex ? 3.5 : 1.75, gain: 1 })); };
     put(-hw, xd - dw / 2, foot, sp, true); put(xd + dw / 2, hw, foot, sp, true);   // big panels to the spring; plain above (a sheet restarts on every strip and draws seams)
     if (L0 > foot) put(xd - dw / 2, xd + dw / 2, foot, L0, true);
     for (let i = 0; i < N; i++) { const a = -hw + 2 * hw * i / N, b = a + 2 * hw / N, t = (a < 0 && b > 0 ? top(0) : Math.max(top(a), top(b))) + 0.1, d0 = xd - dw / 2, d1 = xd + dw / 2;   // eight plates, their joints behind the posts, their corners behind the vault
@@ -65,13 +65,13 @@ const bulkhead = (hw, y0, spring, crown, v, doorU, dw, dh, tint, L0, bk) => { /*
     P.push({ s: 'box', p: [xd, r2(L0 + dh - 0.08), zz], size: [dw - 0.3, 0.08, 0.2], tint: ICE, glow: 1, under: true }); };
 const HW = NU * C / 2;
 /* bridge vault */
-sweep(vault(HW, LV, 3.2, 9.0), 0.9, 9, P60, WHITE, { gain: 1.25, glow: 0.3 }); [2, 3.5, 5, 6.5, 8].forEach(v => rib(HW, LV, 3.2, 9.0, v, 0.5, 0.5, 0xd8d4c8));
+sweep(vault(HW, LV, 3.2, 9.0), 0.9, 9, P60, 0xc8c4d4, { gain: 1.05, glow: 0.08 }); [2, 3.5, 5, 6.5, 8].forEach(v => rib(HW, LV, 3.2, 9.0, v, 0.5, 0.5, 0xd8d4c8));
 /* crew vault, lower */
-sweep(vault(HW, 2 * LV, 2.6, 4.6), 9, 14, P60, WHITE, { gain: 1.25, glow: 0.3 }); [10, 11, 12, 13].forEach(v => rib(HW, 2 * LV, 2.6, 4.6, v, 0.3, 0.4, ORANGE));
+sweep(vault(HW, 2 * LV, 2.6, 4.6), 9, 14, P60, 0xb8bcc4, { gain: 1, glow: 0.08 }); [10, 11, 12, 13].forEach(v => rib(HW, 2 * LV, 2.6, 4.6, v, 0.3, 0.4, ORANGE));
 /* hold vault */
-sweep(vault(HW, 0, 5.4, 10.4), 14, 22, RIB, 0xdfe2de, { gain: 2.6, glow: 0.3 }); [15, 16.5, 18, 19.5, 21].forEach(v => rib(HW, 0, 5.4, 10.4, v, 0.55, 0.5, 0x8a9098));
+sweep(vault(HW, 0, 5.4, 10.4), 14, 22, RIB, 0xdfe2de, { gain: 2.4, glow: 0.12 }); [15, 16.5, 18, 19.5, 21].forEach(v => rib(HW, 0, 5.4, 10.4, v, 0.55, 0.5, 0x8a9098));
 /* airlock: narrow, padded white */
-sweep(vault(2 * C, 0, 2.6, 4.2), 22, 25, PAD, WHITE, { uv: 1.75, gain: 1.1, glow: 0.24 }); [23, 24].forEach(v => rib(2 * C, 0, 2.6, 4.2, v, 0.3, 0.4, 0xd8d4c8));
+sweep(vault(2 * C, 0, 2.6, 4.2), 22, 25, PAD, 0xd0c4bc, { uv: 1.75, gain: 1, glow: 0.08 }); [23, 24].forEach(v => rib(2 * C, 0, 2.6, 4.2, v, 0.3, 0.4, 0xd8d4c8));
 bulkhead(HW, LV, 3.2, 9.0, 9, 4, 6.4, 3.0, WHITE, 2 * LV, P60); bulkhead(HW, 0, 5.4, 10.4, 14, 4, 6.4, 3.0, WHITE, 2 * LV, P60); bulkhead(HW, 0, 5.4, 10.4, 22, 4, 6.4, 3.0, WHITE, 0, P60); bulkhead(2 * C, 0, 2.6, 4.2, 25, 4, 2.3, 2.9, WHITE, 0, P60);
 /* collision: the hull and the bulkheads */
 line(0, 0, 0, 25, 0, 10); line(8, 0, 8, 25, 0, 10); line(0, 1, 8, 1, 0, 10); [9, 14].forEach(v => { line(0, v, 3, v, 0, 9); line(5, v, 8, v, 0, 9); });
@@ -89,7 +89,7 @@ for (let i = 0; i < 8; i++) { const a0 = -0.96 + i * 0.24, a1 = a0 + 0.24, p = a
     mk(LV - 1.75, 2.35, 0.4, { key: PANEL, tint: WHITE, gain: 2.0 }); mk(LV + 0.6, 0.18, 0.7, { key: P60, gain: 1.35, glow: 0.12, uv: 1.75, tint: ORANGE }); mk(LV + 0.8, [4, 5.6, 6.6, 7, 7, 6.6, 5.6, 4][i], 0.04, { tint: 0x30506a, kind: 'clear' }); mk(LV + 4.6, 0.16, 0.3, { key: PANEL2, tint: DARK });
     if (i > 0) P.push({ s: 'box', p: [p[0], LV, p[1]], size: [0.26, [0, 5.6, 7.4, 8.4, 8.8, 8.4, 7.4, 5.6][i], 0.4], ry, key: PANEL2, tint: 0xb8bcc0 }); }
 /* the gap between the glass head and the vault */
-sweep(vault(HW, LV, 3.2, 9.0), -0.9, 0.9, P60, WHITE, { gain: 1.25, glow: 0.3 });
+sweep(vault(HW, LV, 3.2, 9.0), -0.9, 0.9, P60, 0xc8c4d4, { gain: 1.05, glow: 0.08 });
 /* space outside, and the world the course is set to: three-renderer.js _hqProcBuilders.ship_space (it re-reads the course) */
 P.push({ s: 'quad', flat: true, p: [0, 0.03, Z(-1.05)], size: [W, 3.9 * C], tint: 0x010206, glow: 1 });
 props.push({ key: 'ship_space', x: 0, z: Z(0.9), y: 0, face: 180, sunk: true });
@@ -117,13 +117,13 @@ dec('shag_rug', 4, 5.5, 0, 2 * LV, { r: 2.2, color: 0x2a3a55, color2: 0xdce8ff }
 dec('porthole', 0.03, 3.5, 90, LV, { y: 1.5, size: 1.2, round: true, view: 'stars' }); dec('porthole', 7.97, 3.5, 270, LV, { y: 1.5, size: 1.2, round: true, view: 'space' });
 dec('keypad', 5.12, 8.92, 0, 2 * LV, { y: 1.3 }); dec('security_camera', 6.4, 8.92, 0, 2 * LV, { y: 2.7 }); dec('exit_sign', 4, 8.86, 0, 2 * LV, { y: 3.5 });
 /* ── THE CREW DECK: the reactor core between two tight halls ── */
-[2, 6].forEach(u => { [10, 11, 12].forEach(v => { box(u, 2 * LV, v + 0.5, 0.3, 0.9, C, P60, WHITE, { gain: 1.3, uv: 1.75 }); box(u, 2 * LV + 0.9, v + 0.5, 0.05, 1.7, C - 0.3, null, 0xffd8a8, { kind: 'clear', glow: 0.1 }); box(u, 2 * LV + 2.6, v + 0.5, 0.3, 1.8, C, P60, WHITE, { gain: 1.3 }); box(u, 2 * LV + 2.55, v + 0.5, 0.36, 0.1, C, P60, ORANGE, { gain: 1.35, glow: 0.12 }); }); [10, 11, 12, 13].forEach(v => box(u, 2 * LV, v, 0.36, 4.0, 0.3, PANEL2, 0xb8bcc0)); line(u, 10, u, 13, 2 * LV, 3); });
+[2, 6].forEach(u => { [10, 11, 12].forEach(v => { box(u, 2 * LV, v + 0.5, 0.3, 0.9, C, P60, 0xb4bcc4, { gain: 1, uv: 1.75 }); box(u, 2 * LV + 0.9, v + 0.5, 0.05, 1.7, C - 0.3, null, 0xffd8a8, { kind: 'clear', glow: 0.1 }); box(u, 2 * LV + 2.6, v + 0.5, 0.3, 1.8, C, P60, 0xb4bcc4, { gain: 1 }); box(u, 2 * LV + 2.55, v + 0.5, 0.36, 0.1, C, P60, ORANGE, { gain: 1.35, glow: 0.12 }); }); [10, 11, 12, 13].forEach(v => box(u, 2 * LV, v, 0.36, 4.0, 0.3, PANEL2, 0xb8bcc0)); line(u, 10, u, 13, 2 * LV, 3); });
 cyl(4, 2 * LV, 11, 2.9, 0.7, P60, WHITE, { seg: 28, gain: 1.4 }); cyl(4, 2 * LV + 0.7, 11, 2.3, 0.35, PANEL2, 0x707880, { seg: 28 }); cyl(4, 2 * LV + 0.7, 11, 0.75, 3.2, null, 0x7fe0ff, { glow: 1, seg: 20 }); cyl(4, 2 * LV + 0.9, 11, 1.7, 2.7, null, 0x2a5a78, { kind: 'clear', seg: 28, cap: false });
 [1.35, 2.0, 2.65].forEach(y => cyl(4, 2 * LV + y, 11, 1.85, 0.16, P60, ORANGE, { ri: 1.6, seg: 28, gain: 1.35 })); cyl(4, 2 * LV + 3.5, 11, 2.3, 1.0, P60, WHITE, { seg: 28, gain: 1.3 }); [[2.5, 10.5], [2.5, 11.5], [5.5, 10.5], [5.5, 11.5]].forEach(q => dec('mlt_generator_pile_chonky', q[0], q[1], 0, 2 * LV));
 ghost(2, 10, 6, 11, 2 * LV, 3); ghost(2, 11, 6, 12, 2 * LV, 3); ghost(2, 12, 6, 13, 2 * LV, 1.2);
 [2.5, 3.5, 4.5, 5.5].forEach(u => dec('mlt_hydroponics_full', u, 12.5, 0, 2 * LV));
 [10.5, 11.5, 12.5].forEach((v, i) => { dec(i === 1 ? 'mlt_cryo_tube_on' : 'mlt_cryo_tube_off', 0.45, v, 90, 2 * LV); ghost(0, v - 0.5, 1, v + 0.5, 2 * LV, 3); dec('mlt_bunk_double_' + ['orange', 'blue', 'green'][i], 7.5, v, 90, 2 * LV); ghost(7, v - 0.5, 8, v + 0.5, 2 * LV, 1.6); });
-[10, 11, 12, 13].forEach(v => { [0.5, 7.5].forEach(u => { box(u, 2 * LV, v, C, 3.2, 0.18, P60, WHITE, { gain: 1.4, glow: 0.3 }); box(u < 4 ? 0.98 : 7.02, 2 * LV, v, 0.16, 3.24, 0.26, P60, ORANGE, { gain: 1.35, glow: 0.15 }); box(u, 2 * LV + 1.5, v, C - 0.1, 0.22, 0.2, null, [0x2f86a8, 0xe0702f][u < 4 ? 0 : 1], { glow: 0.2 }); }); });
+[10, 11, 12, 13].forEach(v => { [0.5, 7.5].forEach(u => { box(u, 2 * LV, v, C, 3.2, 0.18, P60, 0xa8b0b8, { gain: 1, glow: 0.06 }); box(u < 4 ? 0.98 : 7.02, 2 * LV, v, 0.16, 3.24, 0.26, P60, ORANGE, { gain: 1.35, glow: 0.15 }); box(u, 2 * LV + 1.5, v, C - 0.1, 0.22, 0.2, null, [0x2f86a8, 0xe0702f][u < 4 ? 0 : 1], { glow: 0.2 }); }); });
 dec('iso_tank', 0.5, 9.5, 90, 2 * LV); ghost(0, 9, 1, 10, 2 * LV, 1.6); disp('green', 'power', 7.9, 9.5, 270, 2 * LV); disp('blue', 'vitals', 0.1, 13.5, 90, 2 * LV); disp('green', 'vitals', 0.8, 9.09, 180, 2 * LV); disp('blue', 'power', 7.2, 13.91, 0, 2 * LV);
 [0.9, 1.6, 2.2].forEach((dx, i) => [0, 1].forEach(sd => P.push({ s: 'box', p: [r2(sd ? HW - 1.2 - dx : -HW + 1.2 + dx), r2(2 * LV + 3.7), Z(11.5)], size: [0.2, 0.2, 5 * C], key: PANEL2, tint: [0xc8ccd0, ORANGE, 0x4a86b0][i], under: true })));
 /* ── THE HOLD ── */
@@ -155,6 +155,25 @@ const hatch = (v, L, side) => [-1, 1].forEach(sd => { const x = r2(sd * (3.35 + 
 hatch(9, 2 * LV, 1); hatch(14, 2 * LV, -1); hatch(22, 0, -1);
 /* who is here now, kept */
 [['ai', 6.4, 3.4, 0, 1], ['grey', 4.6, 23.4, 90, 0], ['symbiote', 6.4, 19.6, 270, 0], ['black goo', 3.4, 20.4, 30, 0]].forEach(n => { const o = { x: X(n[1]), z: Z(n[2]), face: n[3], race: n[0], stay: true }; if (n[4]) o.y = n[4] * LV; npc.push(o); });
+/* ══ THE BARE INSIDES PASS (2026-12-28): the white shell had one white light and nothing on it. Five painted stripes run the length of the ship and arch
+   over its hatches (1975's idea of tomorrow), and every part has its own lamps: the bridge violet under the sun's orange, the crew deck cyan and rose, the
+   hold sodium, the airlock red. The panels, the stations and the people are as they were ══ */
+const STRIPE = [0x7a2440, 0xe0502c, 0xf0a030, 0xf4e2b0, 0x2f8f96];
+const band = (v0, v1, y, h, sd, hw) => STRIPE.forEach((t, i) => { const L = (v1 - v0) * C; P.push({ s: 'box', p: [r2(sd * (hw - 0.05)), r2(y - i * h), Z((v0 + v1) / 2)], size: [0.14, r2(h - 0.02), r2(L)], key: P60, uv: 1.75, gain: 1.15, glow: 0.12, tint: t, under: true }); });
+[-1, 1].forEach(sd => { band(1.2, 5, LV + 2.75, 0.24, sd, HW); band(5, 6.05, 2 * LV + 2.6, 0.24, sd, HW); band(7.95, 9, 2 * LV + 2.6, 0.24, sd, HW); band(14, 22, 4.75, 0.3, sd, HW); });
+/* the painted arches: over the bridge's aft hatch and the hold's two */
+const sunrise = (v, side, spring, a0, w) => STRIPE.forEach((t, i) => P.push({ s: 'archw', p: [0, 0, r2(Z(v) + side * (0.262 + i * 0.002))], size: [22, 11.2, 0.02], ry: side > 0 ? 0 : 180, hole: [r2(2 * (a0 + (4 - i) * w)), spring, 0], rise: r2(0.35 + (4 - i) * w), seg: 20, faces: '-', inside: false, rim: [r2(w - 0.03), 0.03], keyRim: P60, tintRim: t, uv: 1.75, gain: 1.15, glow: 0.14 },
+    ...[-1, 1].map(sd => ({ s: 'box', p: [r2(sd * (a0 + (4.5 - i) * w)), r2(spring - 6.4 < 0 ? 0.6 : spring - 2.7), r2(Z(v) + side * 0.27)], size: [r2(w - 0.03), r2(spring - (spring - 6.4 < 0 ? 0.6 : spring - 2.7)), 0.05], key: P60, uv: 1.75, gain: 1.15, glow: 0.14, tint: t }))));
+sunrise(9, -1, 7.0, 3.62, 0.42); sunrise(14, 1, 7.0, 3.62, 0.42);
+/* lived in: posters by the bunks, plants, a lounge with a television nobody turned off */
+[[7.94, 10.13, 270, 'gate_poster_solar'], [0.06, 9.1, 90, 'gate_poster_map']].forEach(q => dec(q[3], q[0], q[1], q[2], 2 * LV, { y: 1.5 }));
+dec('lava_lamp_floor', 2.75, 5.35, 0, 2 * LV, { color: 0xff7ad0, wax: 0xff3a90 }); dec('lava_lamp_floor', 5.25, 5.35, 0, 2 * LV, { color: 0xffa050, wax: 0xff5a20 }); dec('tube_tv', 4, 5.82, 0, 2 * LV, { light: { color: 0x70ffd0, intensity: 0.9, dist: 6, y: 0.4 } });
+[[0.3, 5.3], [7.7, 5.3], [0.3, 13.7], [7.7, 13.15]].forEach((q, i) => dec(i % 2 ? 'potted_plant' : 'office_plant', q[0], q[1], i * 80, 2 * LV));
+const glow = (u, v, y, color, intensity, dist) => props.push({ key: 'lamp_light', x: X(u), z: Z(v), y: r2(y), sunk: true, noBlock: true, light: { color, intensity, dist, y: 0 } });
+[[0.7, 2, 3.4], [7.3, 2, 3.4]].forEach(q => glow(q[0], q[1], q[2], 0xff8a3c, 1.8, 14)); [[0.7, 6, 7.2], [7.3, 6, 7.2], [0.7, 8.4, 7.4], [7.3, 8.4, 7.4]].forEach(q => glow(q[0], q[1], q[2], 0x9a50ff, 1.9, 14)); glow(4, 8.3, 8.6, 0xff5aa8, 1.7, 13); glow(4, 5.4, 5.4, 0xff70b0, 1.0, 9);
+[[1.5, 10.2], [1.5, 12.8]].forEach(q => glow(q[0], q[1], 2 * LV + 2.6, 0x30d8ff, 1.7, 10)); [[6.5, 10.2], [6.5, 12.8]].forEach(q => glow(q[0], q[1], 2 * LV + 2.6, 0xff6a90, 1.6, 10)); glow(4, 9.4, 2 * LV + 2, 0x50e0ff, 1.8, 11); glow(4, 13.5, 2 * LV + 2.4, 0x58ff9a, 1.4, 10);
+[[2, 15.6, 6.6], [6, 16, 6.8], [1.2, 19, 5.6], [6.8, 19, 5.6], [2, 21.4, 6.2], [6, 21.4, 6.2]].forEach((q, i) => glow(q[0], q[1], q[2], i % 3 === 2 ? 0x38c0d0 : 0xffa040, 2.0, 15)); glow(4, 18, 2.4, 0xffb050, 1.2, 12);
+[[2.6, 23.5], [5.4, 23.5]].forEach(q => glow(q[0], q[1], 1.6, 0xff3a30, 1.7, 9)); glow(4, 22.6, 3.4, 0xff7a50, 1.0, 8);
 /* real lamps */
 [[2.5, 3, LV + 9], [5.5, 3, LV + 9], [1.5, 11.5, 2 * LV + 4.9], [6.5, 11.5, 2 * LV + 4.9], [4, 11, 2 * LV + 5], [4, 16, 10.8], [4, 20, 10.8]].forEach(q => props.push({ key: 'ship_lamp', x: X(q[0]), z: Z(q[1]), ceil: true, y: q[2] }));
 
@@ -180,7 +199,7 @@ const lines = [
     '“The sun is bigger.” “Every crossing.” “How many crossings are left?” “Records has the number.” “And?” “It is going down.”',
     '“The chair is warm.” “Then sit somewhere else.”'];
 const room = { label: 'THE SPACESHIP', sub: 'THE BRIDGE · THE CREW DECK · THE HOLD · THE AIRLOCK', kind: 'box', site: 'prebuilt_derelict', part: 'airlock',
-    shell: { w: W, d: DD, h: 24, wallH: 24, dadoH: 1, open: true, hull: true, cutAt: 3.65, keyLamp: 0.3, edge: 'open', matte: true, floor: 'metal', wall: 'metal', dado: 'metal', trim: 'metal', ceiling: 'ceiling', apron: 'metal', skirt: 'metal', apronColor: 0x020204, floorColor: 0x50565c, wallColor: 0x808890, dadoColor: 0x808890, ceilColor: 0xf4f4f0, pipes: false, strips: false, lights: [], sunShadow: false, mood: { light: 0xe6eeff, ambient: 1.0, night: 0 }, sky: { night: 1, tint: 0x02030a, tintAmt: 1, stars: 0, nebula: 0, scenery: 'none' }, plate: { x: 0, z: 0, y: 4 }, look: '@LOOK@' },
+    shell: { w: W, d: DD, h: 24, wallH: 24, dadoH: 1, open: true, hull: true, cutAt: 3.65, keyLamp: 0.3, edge: 'open', matte: true, floor: 'metal', wall: 'metal', dado: 'metal', trim: 'metal', ceiling: 'ceiling', apron: 'metal', skirt: 'metal', apronColor: 0x020204, floorColor: 0x50565c, wallColor: 0x808890, dadoColor: 0x808890, ceilColor: 0xf4f4f0, pipes: false, strips: false, lights: [], sunShadow: false, mood: { light: 0xd0ccf4, ambient: 0.62, night: 0 }, sky: { night: 1, tint: 0x02030a, tintAmt: 1, stars: 0, nebula: 0, scenery: 'none' }, plate: { x: 0, z: 0, y: 4 }, look: '@LOOK@' },
     terrain: { res: 0.875, floor: 'metal', cliff: RIB, path: 'metal', noise: { amp: 0, scale: 6 }, outer: false, features: F.concat([{ k: 'arch', id: 'ship:in', x: 0, z: 0, y: 0, parts: P }]) },
     doors, counters, props, agents: [], npcSpots: npc, onlineSpots: [], lines, spawn: { x: X(4), z: Z(23.2), face: 0 } };
 const block = '        /* SPACESHIP-BEGIN (bake-spaceship.js writes this; never by hand) */\n        ' + ID + ': ' + J(room).replace("'@LOOK@'", 'HQ_ROOM_LOOKS.spaceship') + ',\n        /* SPACESHIP-END */\n';

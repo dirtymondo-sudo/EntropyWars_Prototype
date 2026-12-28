@@ -60,13 +60,18 @@ const ladderSq = new Set(); STAIRS.forEach(s => { ladderSq.add(s.lo + ''); ladde
 /* ── THE CTX the design dresses with ── */
 const F = [], ARCH = [], props = [], npc = [], taken = new Set(), errs = [];
 const rnd = mkRnd(DES.seed || 7);
-const isFree = (x, y) => open(x, y) && !taken.has(x + ',' + y) && !ladderSq.has(x + ',' + y) && T[y][x] !== 'k';
+/* THE UNDERGROUND RIVER (12-28): a design's `river` = open squares under wading water in a dug cave: still walked, fought on (water) and part of the walk; the model draws their bed */
+const RIVER = new Set((DES.river || []).map(q => q[0] + ',' + q[1]));
+const isFree = (x, y) => open(x, y) && !RIVER.has(x + ',' + y) && !taken.has(x + ',' + y) && !ladderSq.has(x + ',' + y) && T[y][x] !== 'k';
 const ctx = {
     W, H, N, T, L, LO, C, LV, CEIL, rnd, plan: PLAN, gcx, gcz, gx, gz, open, room, free: isFree,
     lvl: (x, y) => L[y][x], y: yAt,
     P(key, x, y, o) { if (!open(x, y)) { errs.push(key + ' on a closed square ' + x + ',' + y); return; } if (taken.has(x + ',' + y)) errs.push(key + ': two blockers on ' + x + ',' + y); taken.add(x + ',' + y);
+        const st = CAVE && SHELLJS.stone(key, gcx(x), yAt(x, y), gcz(y), o, true); if (st) { EXTRAS.push(st); return; }
         props.push(Object.assign({ key, x: gcx(x), z: gcz(y) }, o || {})); },
-    dec(key, x, y, o) { if (!room(x, y)) { errs.push(key + ' on a closed square ' + x + ',' + y); return; } const j = (o && o.jit != null) ? o.jit : 1.4; const q = Object.assign({ key, x: r2(gcx(x) + (rnd() - 0.5) * j), z: r2(gcz(y) + (rnd() - 0.5) * j), face: Math.round(rnd() * 360), noBlock: true }, o || {}); delete q.jit; props.push(q); },
+    dec(key, x, y, o) { if (!room(x, y)) { errs.push(key + ' on a closed square ' + x + ',' + y); return; } const j = (o && o.jit != null) ? o.jit : 1.4; const q = Object.assign({ key, x: r2(gcx(x) + (rnd() - 0.5) * j), z: r2(gcz(y) + (rnd() - 0.5) * j), face: Math.round(rnd() * 360), noBlock: true }, o || {}); delete q.jit; const st = CAVE && SHELLJS.stone(key, q.x, yAt(x, y), q.z, o, false); if (st) { st.x = r2(st.x + 0.01); EXTRAS.push(st); return; } props.push(q); },
+    /* a set piece the cave's model draws (bake-caves.py deco): a mural on the wall `dir` looks at, a clump of glowing caps ('caps', beside a wall; `block` = it fills its square) */
+    set(t, x, y, o) { const e = Object.assign({ t, x: gcx(x), y: yAt(x, y), z: gcz(y) }, o || {}); if (e.dx || e.dz) { e.x = r2(e.x + (e.dx || 0)); e.z = r2(e.z + (e.dz || 0)); } if (e.lift) e.y = r2(e.y + e.lift); if (e.block) { if (!isFree(x, y)) errs.push(t + ' on a square that is not free: ' + x + ',' + y); taken.add(x + ',' + y); } else if (e.x === gcx(x) && e.z === gcz(y)) e.x = r2(e.x + 0.02); delete e.dx; delete e.dz; delete e.lift; delete e.block; EXTRAS.push(e); },
     native(race, x, y, face, say) { if (!open(x, y)) { errs.push(race + ' on a closed square ' + x + ',' + y); return; } taken.add(x + ',' + y); const n = { x: gcx(x), z: gcz(y), face: face || 0, race }; if (say) n.say = say; npc.push(n); },
     arch(id, x, y, parts, o) { if (CAVE && parts.every(p => p.s === 'cyl')) { EXTRAS.push({ t: 'mite', x: gcx(x), z: gcz(y), y: yAt(x, y), h: r2(Math.max(...parts.map(p => p.p[1] + p.h))), r: r2(Math.max(...parts.map(p => p.r)) + 0.15) }); return; }   /* (a dug cave draws its dripstone itself) */
         ARCH.push(Object.assign({ k: 'arch', id: DES.part + ':' + id, x: gcx(x), z: gcz(y), rot: 0, y: yAt(x, y), parts }, o || {})); },
@@ -99,6 +104,7 @@ STAIRS.forEach((s, i) => { const lx = s.dx ? gx(Math.max(s.lo[0], s.hi[0])) : gc
     F.push({ k: 'climb', id: DES.part + ':ladder:' + i, x: r2(lx - s.dx * LADDER_OFF), z: r2(lz - s.dy * LADDER_OFF), y0: s.y0, y1: s.y1, face: s.dx > 0 ? 90 : s.dx < 0 ? 270 : s.dy > 0 ? 180 : 0, look: DES.ladderLook || 'ladder', ...(CAVE ? { head: 0.9 } : {}) }); });
 
 /* ── THE WATER: every run of `w` squares is a sump (deep, black, never entered), its surface under the floor beside it ── */
+if (CAVE && RIVER.size) SHELLJS.pools({ W, H, C, gx, gz, open: room, wet: (x, y) => RIVER.has(x + ',' + y), level: (x, y) => L[y][x], rim: (x, y) => yAt(x, y) }).forEach(f => F.push(Object.assign(f, { depth: 0.4, look: 'water' })));
 if (CAVE) SHELLJS.pools({ W, H, C, gx, gz, open: room, wet: (x, y) => inG(x, y) && T[y][x] === 'w', level: (x, y) => L[y][x], rim: (x, y) => RIM.get(x + ',' + y) }).forEach(f => F.push(f));
 else { const used = new Set();
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { if (T[y][x] !== 'w' || used.has(x + ',' + y)) continue;
@@ -175,7 +181,7 @@ if (!CAVE) for (let by = 0; by < H / N; by++) for (let bx = 0; bx < W / N; bx++)
 let SHELL = null;
 if (CAVE) { const inner = (x, y) => { let e = 0; while (e < 8 && D4.every(([dx, dy]) => inG(x + dx * (e + 1), y + dy * (e + 1)) && T[y + dy * (e + 1)][x + dx * (e + 1)] === 'c')) e++; return e; };
     const roofAt = (x, y) => { let v = roofY[y][x]; if (T[y][x] === 'c') { v = -Infinity; for (let b = y - 7; b <= y + 7; b++) for (let a = x - 7; a <= x + 7; a++) if (inG(a, b) && T[b][a] === 'c' && Math.floor(a / N) === Math.floor(x / N) && Math.floor(b / N) === Math.floor(y / N)) v = Math.max(v, roofY[b][a]); } return v; };   /* (a chamber: one vault, its highest square's) */
-    SHELL = SHELLJS({ key: DES.cave, W, H, C, gx, gz, open: room, wet: (x, y) => inG(x, y) && T[y][x] === 'w' ? 'water' : null, blocked: (x, y) => EXTRAS.some(e => e.x === gcx(x) && e.z === gcz(y)), floor: (x, y) => T[y][x] === 'w' ? WETBED.get(x + ',' + y) : yAt(x, y),
+    SHELL = SHELLJS({ key: DES.cave, W, H, C, gx, gz, open: room, wet: (x, y) => inG(x, y) && (T[y][x] === 'w' || RIVER.has(x + ',' + y)) ? 'water' : null, blocked: (x, y) => EXTRAS.some(e => e.x === gcx(x) && e.z === gcz(y)), floor: (x, y) => T[y][x] === 'w' ? WETBED.get(x + ',' + y) : r2(yAt(x, y) - (RIVER.has(x + ',' + y) ? 1.5 : 0)),
         ceil: roofAt, high: (x, y) => T[y][x] === 'c' ? r2(roofAt(x, y) - yAt(x, y)) : CEIL, wide: (x, y) => T[y][x] === 'c' ? 4 * C : C, theme: (x, y) => DES.theme(ctx, x, y), props, extras: EXTRAS, climbs: F.filter(f => f.k === 'climb').map(f => [f.x, f.z]), sh: SH, doors: (PLAN.doors || []).filter((d, i) => !(DES.doors[i] || DES.doors[d[2]] || {}).link).map(d => [d[0], d[1]]) });
     if (CELLS) { SHELL.cells(); process.exit(0); }
     SHELL.rows().forEach(p => props.push(p)); SHELL.springs().forEach(f => F.push(f)); }

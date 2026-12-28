@@ -17183,6 +17183,17 @@ The Cavern's box walls are gone: the rock, floors, cliffs and roof are ONE drawn
   (`link_nest_long`, the giant tree's bottom) keeps its square. The old `cyl` rock pillars are drawn dripstones on their squares.
 - **THE SOUTH SHAFT** (`node bake-ug.js shaft --cells`, `python3 bake-caves.py shaft <out dir>`, `node bake-ug.js shaft`): only its rock and light are new. `room.cave` there says `sky` (no roof: a well, open at the top),
   `ownFloor` (the room keeps drawing its own floors, stages and ledges) and `bands` (stone by height: red basalt at the warm foot, dark slate over it, ice at the top).
+- **THE NEW LOOK (2026-12-28, weakest-visuals batch 7; mondo: "AAA quality, but also ... retro nostalgic ethereal dreamy psychadelic")**: no square, level, door, person or find moved; the rock, floors and light are new.
+  - Sheets (R2 `Assets/world/terrain/cave/`, one 512 px sheet each, shared by the five rooms, drawn at 4 to 6 m a tile): `cv_flow cv_moss cv_red cv_slate cv_basalt cv_crys cv_ice cv_marble cv_root` rock, `cv_sand cv_gravel cv_slab cv_bed`
+    ground, `cv_cap` (mushroom cap + gills), see-through patches `cvd_*` and four murals (walk, herd, eye, moon). MATS + THEMES at the top of bake-caves.py say who wears what.
+  - Extras a design may set (`ctx.set(t, x, y, {…})`): `mural` (on a wall, `dir`), `caps` (glowing mushrooms: the great one fills its square and is bumped into, the small ones are not), `boulder`, `stone`, `shards`, `glow`, `spring` with
+    `up` of 8 or less = a small waterfall. `cave-shell.js` `stone()` turns the old loose rock props into cave stone.
+  - WEST TUNNEL: an underground river (`DES.river`, squares waded; the drawn bed lies about 1.6 m under the banks because the game draws a square water 0.5 m under its row's `y`). LONG TUNNEL: the glowing grove at the Black Pool.
+    SOUTH SHAFT: five bands of stone and crystal clusters.
+  - **THE TUNNEL-WAY IS A DUG CAVE NOW TOO** (`cave_tw`): `node bake-ug-tunnelway.js --cells`, `python3 bake-caves.py tw <out dir>`, `node bake-ug-tunnelway.js`. THE STRANDED TRAIN = `metro_car_open` + `metro_car` in the Low Hall.
+  - **WATER ON WEBGPU**: a room's see-through water was recorded with the shell, and a floor that is a PROP (a dug cave) replayed over it, so rivers and pools here were invisible on WebGPU. The sheet is now `_ew_bunOut`
+    (three-renderer.js "THE WATER BESIDE THE RECORDING"). Judge water in Firefox WebGPU, never only in WebGL.
+  - find-collision.js reads the top surface only, so under a roof its `hole` rows are the roof (its header says so): checked by hand with `hq.surface`.
 
 ## ATLANTIS + THE DEEP, REBUILT (2026-12-24, area 16 of the story area brief; mondo: "Build all of it")
 - **The plan is one file, `docs/areas/deep/open-floor.js`** (room frame, `{deep, floor}` each with `squares()` = heights + paint and `dress()` = props), called by `bake-deep.js`; `node bake-deep.js` writes both rooms. The district files C / R / S / T keep the city, station crew and Trench content.
@@ -17790,3 +17801,23 @@ File `docs/areas/pvp/colosseum.js` (`node bake-pvp-map.js docs/areas/pvp/colosse
   `hq:crowd_af … crowd_cb`. A row of seats = one `sweep` ribbon with `kind: 'over'` (cut-out), its back = the same ribbon with `flip`. Two traps: `uv` v must be a
   little more than the ribbon's height (else the sheet wraps and a dotted line runs over the heads), and rows through a box or gate platform are cut there.
 - The boxes have no canopy here: from the seat behind it, a canopy stood between the camera and the board.
+
+## THE BARE INSIDES (2026-12-28, batch 9 of the weakest visuals pass)
+mondo 12-27: "there are objects or props or even buildings that are just straight geometry or rectangles with no texture ... work on the weakest areas of the
+game first". Six insides that were a plain floor between plain walls. Nothing was moved or taken away: doors, ways, people, finds and gates are as they were.
+- **THE CATACOMBS** (`docs/areas/afterlife/districts/K.js`, tool `bake-afterlife.js`): stone skins and barrel vaults from a new kit, `docs/interiors/vaults.js`
+  (`skin`, `barrel`, `arch`), burial niches (`loculus`) and bone walls (`bone_wall`) along the galleries, bone chandeliers, tiled pool rims, a light of its own a room.
+- **THE TEMPLE OF THE DEEP** (`docs/areas/deep/districts/C.js` `inside`): the pearl clam in the pool, mosaic rings, frescoes in arched bays.
+- **THE SPACESHIP** (`bake-spaceship.js`): five painted stripes along the hull that rise as arches over the hatches; a colour of light a deck.
+- **THE BAYSIDE MALL** (`bake-mall.js`, the block at the end of the south shops): `paint(u0, v0, u1, v1, sides, sheet, tint, tubes, y0, o)` gives a shop its own walls, neon tubes
+  and the tubes' real lamps; `hang(...)` = the big thing on two wires. TAPE WORLD: purple, pink and cyan, `big_vhs`, four hand-made signs. THE VIEW OUT had lost most of
+  the street outside since the placed street (12-25) marked its props `floor: true`: only a `floor` row with its own height is skipped now.
+- **THE D.U.M.B.** (`bareInsides` in R.js, blocks "THE BARE INSIDES PASS" in S.js + C.js): Corridor Five's stripes, the Projection Booth as a cinema, the Comms Room round one console, the
+  Dayroom's sunrise wall, coloured lamps in the labs and on Level -6's rock. New words of the tool: a look's `stripes: [[foot, height, tint], …]`, `R.stripes(...)` on a wall
+  line, `R.rings(u, v, [[radius, tint], …])` = a painted target on the floor. The White Rooms stay white.
+- **THE STATION'S HUTS** (`docs/areas/antarctica/districts/S.js` `HUT_IN`): lining, bands and lamps of its own a hut; real lamps instead of a glowing lining. FIXED: the Mess Hut and the
+  Radio Hut pulled each other's pad, so the Mess floor ran 5.8 m downhill, its lining stood 2.7 m over its walls and its tables were under the boards. A hut's footprint is
+  now set level after all the pads are laid, and a hut may name its floor (`pad`).
+- **LEARNT**: a WALL piece placed free on a north wall faces 180, on a south wall 0 (a poster the other way round draws black). A sheet with gain over ~1.5 beside a real lamp goes white. An
+  arch part's `faces: ''` still draws both faces: `'-'` = the rim alone. A lamp nearer than 1 m to a pale wall burns a white hole in it.
+- **MODELS** `Assets/world/props/meshy/insides/` (8, Meshy; catalogue group `Meshy props · Insides`). Pictures: `/mnt/project-files/weakest-visuals-batch9/`.

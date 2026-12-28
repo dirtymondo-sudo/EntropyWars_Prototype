@@ -363,11 +363,11 @@
   "id": "site_prebuilt_hollow_earth_ow_tunnelway",
   "nx": 60,
   "nz": 60,
-  "h0": -0.02,
-  "hs": 0.25,
-  "v": "28d4a737e8",
-  "bytes": 1208,
-  "s": "2.4"
+  "h0": 0,
+  "hs": 0.4,
+  "v": "8f83610106",
+  "bytes": 1042,
+  "s": "0.7"
  },
  "site_prebuilt_hollow_earth_ow_agartha": {
   "id": "site_prebuilt_hollow_earth_ow_agartha",
@@ -645,9 +645,9 @@
   "nz": 60,
   "h0": 0,
   "hs": 0.4,
-  "v": "04237f09fb",
-  "bytes": 446,
-  "s": "0.3"
+  "v": "42b043f446",
+  "bytes": 474,
+  "s": "0.4"
  },
  "site_prebuilt_hollow_earth_ug_west": {
   "id": "site_prebuilt_hollow_earth_ug_west",
@@ -655,8 +655,8 @@
   "nz": 36,
   "h0": 0.95,
   "hs": 0.39,
-  "v": "91bd3541e2",
-  "bytes": 421,
+  "v": "51608cf5bf",
+  "bytes": 458,
   "s": "0.3"
  },
  "site_prebuilt_hollow_earth_ug_cavern": {
@@ -665,8 +665,8 @@
   "nz": 36,
   "h0": 2.7,
   "hs": 0.39,
-  "v": "658ac6c831",
-  "bytes": 596,
+  "v": "48dbd847c5",
+  "bytes": 609,
   "s": "0.5"
  },
  "site_prebuilt_hollow_earth_ug_hollow": {
@@ -705,8 +705,8 @@
   "nz": 24,
   "h0": 0,
   "hs": 0.44,
-  "v": "e75e8f68ef",
-  "bytes": 163,
+  "v": "353804e2f3",
+  "bytes": 128,
   "s": "0.1"
  },
  "site_prebuilt_fairy_forest_bugs": {
