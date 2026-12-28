@@ -65,11 +65,14 @@ function sheet() {
 /* THE THREE CLEAN STONES (2026-12-24, ATLANTIS REBUILT): the pieces were all one blotchy marble sheet. By what a piece IS: wall blocks = pale ashlar, columns and
    trim = the clean pale marble, roofs and domes = the city's tiled roofs (sea green, terracotta where a file asks for the dark one). Lifted (`gain`, `glow`):
    a stone under twenty metres of water reads black. The Temple's dry inside keeps its own marble (it builds its sheets itself). */
-const ASHLAR = 'urban:BrickMasonry1a', SMOOTH = 'calm_marble', TILES = 'urban:MetalRoofTiles3a', TERRA = 'urban:MetalRoofTiles2a';
+const ASHLAR = 'urban:BrickMasonry1a', WORN = 'urban:ConcreteSlab3a', SMOOTH = 'calm_marble', TILES = 'urban:MetalRoofTiles3a', TERRA = 'urban:MetalRoofTiles2a';
 function stones(P) { P.forEach(p => { ['keyTop', 'keyEnd'].forEach(k => { if (p[k] === MB) p[k] = SMOOTH; }); if (p.key !== MB) return;
     const s = p.size || [], big = p.s === 'box' && s[1] >= 2.4 && Math.max(s[0], s[2]) >= 2.4 || p.s === 'cyl' && p.r >= 2.4 && p.h >= 2;
     if (p.s === 'roof' && p.form !== 'barrel' || p.s === 'dome' && p.r > 1) { p.key = p.tint === 0x6f8f98 || p.tint === 0xd08a66 ? TERRA : TILES; p.tint = p.key === TERRA ? 0xffc8a8 : 0xc8fff0; p.gain = 1.9; p.glow = Math.max(p.glow || 0, 0.16); }
     else if (big) { p.key = ASHLAR; p.gain = 1.9; p.glow = Math.max(0.16, Math.min(p.glow || 0, 0.2)); }
+    /* DECKS + SEA (2026-12-28, the blank grey blocks): the clean marble reads as a bare box on anything with a flat face: a low or thin wall is the same ashlar, a kerb, step or slab is worn stone; only round columns keep the marble */
+    else if (p.s === 'box' && s[1] >= 1.4 && Math.max(s[0], s[2]) >= 1.2) { p.key = ASHLAR; p.gain = 1.9; p.glow = Math.max(0.16, Math.min(p.glow || 0, 0.2)); }
+    else if (p.s === 'box') { p.key = WORN; p.gain = 1.5; p.glow = Math.max(0.1, Math.min(p.glow || 0, 0.2)); }
     else { p.key = SMOOTH; p.gain = 1.55; p.glow = Math.max(0.16, Math.min(p.glow || 0, 0.2)); } }); return P; }
 function look(id, x, z, rot, fn, y) { const a = sheet(); fn(a); stones(a.P); const row = { k: 'arch', id: 'deep:' + id + ':look', x: r2(x), z: r2(z), rot: rot || 0, parts: a.P }; if (y != null) row.y = r2(y); ARCH.push(row); return row; }
 

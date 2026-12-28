@@ -142,6 +142,7 @@ Never deliver patches, diffs or loose files in place of the merged PR + upload (
 - `bake-sculpt-head.py` (2026-12-22): a Meshy head sculpt -> an MPFB head shape + face skin + hair pick (the Music Producer). Notes: character-creator.md "THE SCULPTED LIKENESS".
 - `bake-custom-shape.js` (2026-11-11): custom head shapes into mpfb_shapes.glb. Notes: character-creator.md "THE CUSTOM SHAPES".
 - `bake-surfaces.py` (2026-12-27): THE SURFACES, ten grey grain sheets every plain-coloured code prop and ocean model wears. Notes: models-assets.md "THE SURFACES".
+- `bake-cliff-grain.py` (2026-12-28): real rock over a Meshy rock whose picture is one flat grey (the cove cliffs of the Cove, Atlantis, the Sea Floor). Notes: models-assets.md "THE CLIFF GRAIN".
 - `bake-lash-mesh.py` (2026-12-21): the MakeHuman mesh lashes as real hairs for the creator (`lash_mesh.json`). Notes: character-creator.md "THE REAL LASHES".
 - `bake-outfit.py` (2026-11-12): a Meshy T2 a-pose remake of a unit -> its clothes as creator pieces on the MPFB bodies (`ewm_t2<unit>_outfit/_hat.glb`;
   sprites.js RACE_REMADE_LOOKS). Notes: models-assets.md "THE MESHY OUTFITS".

@@ -37,10 +37,14 @@ module.exports = { dress(ctx) {
     at(ctx, 'pharaoh_statue', 14.5, 5.5, { face: 270, y: LV, h: 6 }); at(ctx, 'pharaoh_statue', 19.5, 13.5, { face: 270, y: LV, h: 6 });
     at(ctx, 'jackal_statue', 20.5, 5.5, { face: 90, h: 2.6 }); at(ctx, 'jackal_statue', 20.5, 10.5, { face: 90, h: 2.6 });
     /* the flats: reeds round the water in beds, lotus on it, canoes, herons */
-    const bed = (cx, cy, rx, ry, n, gap) => { for (let i = 0; i < n; i++) { const a = i / n * 6.283; if (gap && gap(a)) continue; for (let k = 0; k < 3; k++) at(ctx, 'reeds', cx + Math.cos(a) * rx + Math.cos(k * 2.1 + i) * 0.6, cy + Math.sin(a) * ry + Math.sin(k * 2.1 + i) * 0.6, { face: (i * 67 + k * 110) % 360, h: ctx.r2(1.9 + (i + k) % 3 * 0.4), noBlock: true }); } };
+    const bed = (cx, cy, rx, ry, n, gap) => { for (let i = 0; i < n; i++) { const a = i / n * 6.283; if (gap && gap(a)) continue; for (let k = 0; k < 3; k++) at(ctx, 'reeds', cx + Math.cos(a) * rx + Math.cos(k * 2.1 + i) * 0.6, cy + Math.sin(a) * ry + Math.sin(k * 2.1 + i) * 0.6, { face: (i * 67 + k * 110) % 360, h: ctx.r2(2.5 + (i + k) % 3 * 0.45), y: -0.75, sunk: true, noSeat: true, noBlock: true }); } };
     bed(9, 4.4, 5.4, 3.2, 12, a => Math.sin(a) > 0.6); bed(11, 19.4, 8.4, 3, 16, a => Math.sin(a) < -0.5); bed(35.5, 23.5, 9.2, 8.6, 26, a => Math.abs(a - 3.14) < 0.25);
     [[7, 4], [10, 3], [12, 5], [7, 19], [10, 20], [14, 18.4], [30, 19], [32, 29], [41, 21], [42, 27], [36, 30], [31.5, 26.5]].forEach((q, i) => { for (let k = 0; k < 3; k++) at(ctx, 'fl_lotus', q[0] + k * 0.35, q[1] + (k % 2) * 0.4, { y: -0.28, face: i * 50 + k * 100 }); });
     at(ctx, 'dugout_canoe', 11.4, 17.4, { y: -0.25, face: 70 }); at(ctx, 'dugout_canoe', 11.4, 7.2, { y: -0.25, face: 100 }); at(ctx, 'heron', 8, 21, { face: 40 }); at(ctx, 'heron', 30.6, 20.6, { face: 200 });
+    /* DECKS + SEA (2026-12-28): THE SUN BARQUE afloat on the south flats, on its way to nowhere, a lamp under its canopy; lotus in rafts round it; lamps at the king's feet and in the reeds */
+    at(ctx, 'sun_barque', 36.4, 30, { y: -1.25, face: 8, sunk: true, noSeat: true });
+    [[36.4, 29.6, 3.2, 0xffa040, 1.8, 20], [34.4, 23, 3.4, 0x40e0d0, 1.5, 16], [17, 9.5, 4.6, 0xffb060, 1.4, 18], [10, 19.4, 1.4, 0x8a6cff, 1.2, 14]].forEach(q => at(ctx, 'light_glow', q[0], q[1], { y: q[2], noBlock: true, noSeat: true, light: { color: q[3], intensity: q[4], dist: q[5], y: 0 } }));
+    [[32.4, 30.6], [40.2, 29.4], [38, 31.4], [34, 28.6], [42.4, 19], [9, 19.6], [8, 5]].forEach((q, i) => { for (let k = 0; k < 6; k++) { const a = k * 2.4, d = 0.18 * Math.sqrt(k + 1) * 1.6; at(ctx, 'fl_lotus', q[0] + Math.cos(a) * d, q[1] + Math.sin(a) * d, { y: -0.28, face: i * 50 + k * 71 }); } });
     /* the room's eight places on the way, set down where the water leaves them room */
     K.place(ctx, 'bench', 16, 5, { y: LV }); [['wreck', 3, 22], ['tower', 21, 19], ['scarecrow', 26, 14], ['minecart', 22, 22], ['reedbed', 24, 17], ['cross', 25, 31], ['totem', 45, 34]].forEach(q => K.place(ctx, q[0], q[1], q[2]));
 } };

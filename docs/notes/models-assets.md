@@ -3382,3 +3382,11 @@ from a photo taken at a slant: 0.67 wide at the top, 0.92 at the foot. It is no 
   folds), `medallion_rug_laid.glb` = the `holy_carpet` row (lies flat, long side along z, span 4.2). A true 3:4 rectangle, wool tassels, no writing in the border.
 - Same keys, so all 38 placements in 15 rooms changed at once; at the same height the new one is about a quarter narrower than the old one's foot.
 - `holy_carpet` used to stand upright; the two rooms that lay one (the Temple of the Deep's altar, the Serpent Temple) now have a rug on the floor.
+
+## THE CLIFF GRAIN + THE SEA MODELS (2026-12-28, weakest visuals batch F)
+- **The cliff grain**: the cove's Meshy cliffs (`cove_cliff_face`, `cove_cliff_stack`; 930 rows in Pirates' Cove, Atlantis + the Trench, the Sea Floor and `pvp_pirates_cove`) wore one flat grey picture, so every wall, side and
+  back read as a blank block. `python3 -I bake-cliff-grain.py <in.glb> <out.glb> <crack sheet> <grain sheet> <stain sheet> --height <m>` finds every texel on the model and lays three of the game's own grey sheets through it from the
+  three axes in metres (rocks_5 cracks, ConcreteStucco1a grain, surf_rock stains); ivy keeps its green, shape and seams unchanged. New files `cliff_face_2.glb` / `cliff_stack_2.glb`, same keys, so every room got them. The old GLBs stay on R2.
+- **Eleven Meshy models** (`Assets/world/props/meshy/sea/`, catalogue group `Meshy props · Decks + sea`, 273 credits): `mirror_sputnik`, `angler_lantern`, `coral_binnacle`, `sinking_liner` (66 m, tilt it with `pose: [0, 0, 0.26]`, its stern is
+  cut level so it must be under water), `treasure_hoard`, `giant_conch`, `sun_barque`, `tv_buoy`, `diver_helmet`, `garden_pod`, `sea_arch`. Afloat or half buried = `sunk: true` with a typed `y`; a big model with no `y` can seat itself on its own collider and hang in the air.
+- The same tool suits any other Meshy rock with a flat picture.
