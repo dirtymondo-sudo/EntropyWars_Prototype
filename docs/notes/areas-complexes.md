@@ -17834,6 +17834,7 @@ mondo 12-27: "identify the weakest/simplest props or buildings or areas in the g
 - One dice for the whole coast: a new `dec()` / `sea()` (they throw `rnd`) in `districts/T.js` moves the Volcano Island's plants and `bake-katana.js` then refuses. A replaced `sea()` keeps its three throws (`old3()`); new rows are typed, not thrown. Any row with `y` under 0.4 also keeps its squares wet there (`wetKeep`), the cliff stack excepted. Four of the Maelstrom's stacks stand in the Volcano Island's room too, so they are the cliff stack there as well.
 
 
+
 ## THE WOODLAND ROADS, DRESSED (2026-12-28, weakest visuals sweep 2, batch C)
 The forest roads (`site_ow_r1 r3 r4 r6 r12 l3 l4`) and the House Trail were flat grass, a bare way and green ball bushes. Every place, sign, resident and door stands where it stood.
 - **THE KIT** `docs/areas/routes/wood-kit.js`, called by a road's hook (`docs/areas/routes/<ID>.js`, `dress(ctx)`), so `node bake-route.js <ID>` lays it: scenes `tv`, `caravans`, `giant`, `balloon`,
