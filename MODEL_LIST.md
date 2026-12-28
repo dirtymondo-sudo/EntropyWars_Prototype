@@ -25,7 +25,7 @@ Where each model STANDS (which map, room, spell) is MODEL_INDEX.md; this file is
 | MakeHuman parts, baked by Claude in Blender | yes (parts) | 20 |
 | mondo's own model | yes | 1 |
 | mondo's own model, texture by Meshy AI (Retexture on his UVs) | yes (mesh) | 2 |
-| Meshy AI | no | 1563 |
+| Meshy AI | no | 1571 |
 | Meshy AI, reworked by Claude | no | 46 |
 | Claude in Blender | no | 105 |
 | Claude in code (three.js, no file) | no | 105 |
@@ -3923,6 +3923,19 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | babel_house_stair_shut | `Assets/world/props/meshy/meshy_babel_house_stair.glb` | Meshy AI | Meshy image-to-3D from Claude's concept, mondo OK'd 11-05 (DOOR_HQ.catalogue babel_house_*, the Babel room) |
 | babel_house_yard | `Assets/world/props/meshy/meshy_babel_house_yard_open.glb` | Meshy AI | Meshy image-to-3D from Claude's concept, mondo OK'd 11-05 (DOOR_HQ.catalogue babel_house_*, the Babel room) |
 | babel_house_yard_shut | `Assets/world/props/meshy/meshy_babel_house_yard.glb` | Meshy AI | Meshy image-to-3D from Claude's concept, mondo OK'd 11-05 (DOOR_HQ.catalogue babel_house_*, the Babel room) |
+
+### Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BARE INSIDES, mondo 2026-12-28: the Catacombs' burial niche, bone wall and bone chandelier, the Temple's pearl clam, the mall's giant tape, sneaker, eye and pretzel; originals in project files weakest-visuals-batch9/models/) — Meshy AI (8)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| big_eye | `Assets/world/props/meshy/insides/big_eye.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BARE INSIDES, mondo 2026-12-28: the Catacombs' burial niche, bone wall and bone chandelier, the Temple's pearl clam, the mall's giant tape, sneaker, eye and pretzel; originals in project files weakest-visuals-batch9/models/) |
+| big_pretzel | `Assets/world/props/meshy/insides/big_pretzel.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BARE INSIDES, mondo 2026-12-28: the Catacombs' burial niche, bone wall and bone chandelier, the Temple's pearl clam, the mall's giant tape, sneaker, eye and pretzel; originals in project files weakest-visuals-batch9/models/) |
+| big_sneaker | `Assets/world/props/meshy/insides/big_sneaker.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BARE INSIDES, mondo 2026-12-28: the Catacombs' burial niche, bone wall and bone chandelier, the Temple's pearl clam, the mall's giant tape, sneaker, eye and pretzel; originals in project files weakest-visuals-batch9/models/) |
+| big_vhs | `Assets/world/props/meshy/insides/big_vhs.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BARE INSIDES, mondo 2026-12-28: the Catacombs' burial niche, bone wall and bone chandelier, the Temple's pearl clam, the mall's giant tape, sneaker, eye and pretzel; originals in project files weakest-visuals-batch9/models/) |
+| bone_chandelier | `Assets/world/props/meshy/insides/bone_chandelier.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BARE INSIDES, mondo 2026-12-28: the Catacombs' burial niche, bone wall and bone chandelier, the Temple's pearl clam, the mall's giant tape, sneaker, eye and pretzel; originals in project files weakest-visuals-batch9/models/) |
+| bone_wall | `Assets/world/props/meshy/insides/bone_wall.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BARE INSIDES, mondo 2026-12-28: the Catacombs' burial niche, bone wall and bone chandelier, the Temple's pearl clam, the mall's giant tape, sneaker, eye and pretzel; originals in project files weakest-visuals-batch9/models/) |
+| loculus | `Assets/world/props/meshy/insides/loculus.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BARE INSIDES, mondo 2026-12-28: the Catacombs' burial niche, bone wall and bone chandelier, the Temple's pearl clam, the mall's giant tape, sneaker, eye and pretzel; originals in project files weakest-visuals-batch9/models/) |
+| pearl_clam | `Assets/world/props/meshy/insides/pearl_clam.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BARE INSIDES, mondo 2026-12-28: the Catacombs' burial niche, bone wall and bone chandelier, the Temple's pearl clam, the mall's giant tape, sneaker, eye and pretzel; originals in project files weakest-visuals-batch9/models/) |
 
 ### Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE D.U.M.B. REBUILT: the detector, the ring magnet, the war console, the vat, the tram, the blast door, the freight lift, the jet under a sheet; seated + the detector put together from two of them by bake-dumb-models.py; raw files in project files dumb-rebuild/models/) — Meshy AI (8)
 

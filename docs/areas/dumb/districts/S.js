@@ -269,12 +269,19 @@ function air(ctx) {
       R.done(); }
     /* ── CORRIDOR FIVE ── */
     { const R = ctx.room('P03-02', 3, 0, 6, 12, 'five3');
+      /* THE BARE INSIDES PASS (2026-12-28): five stripes down Corridor Five, and a colour of light behind every open door */
+      { const FV = [[0.5, 0.22, 0x8a2a3a], [0.8, 0.22, 0xc8503a], [1.1, 0.22, 0xf08a3a], [1.4, 0.22, 0xf8c860], [1.7, 0.22, 0x3a8a8a]];
+        for (const g of [[0, 2.1], [2.9, 5], [8, 9.6], [10.4, 12]]) R.stripes('v', 2, g[0], g[1], 1, FV); for (const g of [[0, 1.1], [1.9, 3.6], [4.4, 5], [8, 8.6], [9.4, 10.6], [11.4, 12]]) R.stripes('v', 5, g[0], g[1], -1, FV);
+        for (const v of [0.8, 3.2, 9.4, 11.4]) R.light(3.5, v, 3.4, v < 6 ? 0xffa050 : 0xff6a50, 1.6, 10); R.light(3.5, 6.5, 3.6, 0x50e8d8, 1.8, 12); R.light(1.1, 2.2, 2.4, 0x60ffd0, 1.7, 8); R.light(1.1, 10, 2.4, 0xff4030, 1.7, 8); R.light(5.5, 1.4, 2.4, 0xffc060, 1.2, 6); R.light(5.5, 4, 2.2, 0x60a0ff, 1.4, 6); R.light(5.5, 9, 2.4, 0xc080ff, 1.2, 6); R.light(5.5, 11, 2.4, 0xfff090, 1.2, 6); }
       services(R, 'v', 3.5, 0, 12, 5.1);
       ctx.grime('puddle', 'P03-02', 4, 1, 1.2); ctx.grime('puddle', 'P03-02', 3, 3, 0.9); ctx.grime('grime', 'P03-02', 6, 4, 1.3); ctx.grime('grime', 'P03-02', 7, 10, 1.1);
       R.done(); }
     /* ── LEVEL -6: steam off the Vent, a pool of light before the blast door, scorch on its sill ── */
     { const R = ctx.room('P03-01', 2, 2, 8, 8, 'minus6c'), B = plot['P03-01'].base;
       R.bulb(1.6, 4.5, 4.6);
+      /* THE BARE INSIDES PASS (2026-12-28): the rock lit from its own foot, violet to rose; the guard's fire; what came up out of the Cavern, crated and still glowing */
+      for (const q of [[0.5, 0.5, 0x8050ff], [7.4, 0.6, 0xff50a0], [7.4, 7.4, 0x8050ff], [0.5, 7.4, 0xff50a0], [4, 7.6, 0xb050ff]]) R.light(q[0], q[1], 0.8, q[2], 2.2, 12); R.light(4.5, 4.6, 1.6, 0xffa040, 2.0, 10); R.light(4.5, -1.2, 3.0, 0x50e0ff, 2.0, 14);
+      for (const q of [[5.4, 7.4, 20, 1.5], [7.5, 3.6, 270, 1.9], [7.5, 5.2, 300, 1.2]]) R.dec('crystal_cluster', q[0], q[1], q[2], { h: q[3] });
       for (const q of [[3.6, -1.4, 4, 9], [5.2, -1.0, 9, 9]]) ctx.props.push({ key: 'chimney_smoke', x: R.X(q[0]), z: R.Z(q[1]), y: r2(B + q[2]), rise: q[3] });
       for (const y of [6, 10, 14]) R.box(4.5, -1.96, y, 3.4, 0.12, 0.06, null, AMBER, { glow: 1 });                  // the shaft's rungs of light, going up
       ctx.grime('scorch', 'P03-01', 3, 6, 1.4); ctx.grime('puddle', 'P03-01', 7, 8, 1.2); ctx.grime('grime', 'P03-01', 6, 4, 1.5);

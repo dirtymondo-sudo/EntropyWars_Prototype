@@ -15,12 +15,12 @@
    gurneys; the dream screen is the old prop: no model of a screen you walk into). */
 'use strict';
 const U = n => 'urban:' + n, PLAS = U('PlasterWallPainted1a'), TILE = U('TileGeneric1a'), FIB = U('FibreCeilingTile1a');
-const WHITE = { wall: PLAS, tint: 0xffffff, gain: 2.1, band: null, ceil: FIB, ceilTint: 0xf4f4f6, light: null };
+const WHITE = { wall: PLAS, tint: 0xffffff, gain: 1.5, band: null, ceil: FIB, ceilTint: 0xf4f4f6, light: null };
 const CLONE = { wall: U('MetalWallRibbed1a'), tint: 0x9aa8b0, gain: 1.6, band: 0x40e0a0, ceil: U('MetalConduit2a'), ceilTint: 0x6a747c, light: 0x60a0ff, every: 6, litN: 1, dado: { key: U('VentWalls1a'), tint: 0xa8b4b8, h: 1.75 }, beams: { step: 2, w: 0.45, h: 0.8, key: U('MetalBeams1a'), tint: 0x7a868c } };
 
 /* ════ THE WHITE ROOMS (16 x 12 squares; the Desert's own builder, its squares unchanged) ════ */
 function whiteRooms(ctx) {
-    const R = ctx.room('P01-01', 2, 0, 16, 12, 'white'), WH = 0xffffff, wh = { key: PLAS, tint: WH, frame: 0xd0d2d6, glow: 0.45, gain: 2.1 }, gl = { tint: 0xd8ecf2, frame: 0xd0d2d6 };
+    const R = ctx.room('P01-01', 2, 0, 16, 12, 'white'), WH = 0xffffff, wh = { key: PLAS, tint: WH, frame: 0xd0d2d6, glow: 0.3, gain: 1.8 }, gl = { tint: 0xd8ecf2, frame: 0xd0d2d6 };
     for (let u = 0; u < 16; u++) for (let v = 0; v < 12; v++) ctx.paint('P01-01', 2 + u, v, 3 + u, v + 1, TILE);
     for (const k of [[15, 10], [10, 0], [11, 0], [15, 7], [14, 11], [7, 11]]) R.keep(k[0], k[1]);
     /* THE CELL ROW: eight padded cells down the west wall (3.5 x 7 m each), one standing open; the row's own hall beside them */
@@ -378,11 +378,28 @@ function classroom(ctx) {
     P.done();
 }
 
+/* ════ THE BARE INSIDES PASS (2026-12-28) ════ colour and a middle for the rooms that were a grey floor with a chair on it. The White Rooms stay
+   white; only their lamps and one painted wall in the Dayroom changed. No wall, door, person or way moved. */
+function bareInsides(ctx) {
+    const SUN = [[0.9, 0.34, 0x1f7a86], [1.24, 0.34, 0x58c4b0], [1.58, 0.34, 0xffd27a], [1.92, 0.34, 0xff8f5a], [2.26, 0.34, 0xd84a72]], TWO = [[0.95, 0.3, 0x3aa890], [1.3, 0.12, 0xff9a60]], nb = { noBlock: true };
+    /* THE DAYROOM: a painted sunrise to look at, the set on, the chairs turned to it */
+    { const R = ctx.room('P01-01', 2, 0, 16, 12, 'white9');
+      R.stripes('v', 5, 8, 12, 1, SUN); R.stripes('v', 12, 8, 10, -1, SUN); R.stripes('v', 12, 11, 12, -1, SUN); R.stripes('u', 8, 5, 8, 1, SUN); R.stripes('u', 8, 9, 12, 1, SUN);
+      R.rings(10.4, 10.4, [[4.4, 0x1f7a86], [3.7, 0x58c4b0], [3.0, 0xffd27a], [2.3, 0xff8f5a], [1.6, 0xd84a72]]); R.light(10.5, 11.2, 1.6, 0x60e0ff, 1.5, 9); R.light(7, 10.4, 3.0, 0xff9a50, 1.8, 12); R.light(9, 9, 3.0, 0xff70a0, 1.3, 11); R.dec('lava_lamp_floor', 5.35, 10.6, 0, nb); R.dec('mushroom_lamp', 11.6, 8.5, 0, nb); R.dec('shag_rug', 7, 9.6, 0, nb); R.dec('board_game_stack', 8.5, 9.5, 20, Object.assign({ y: 0.74 }, nb));
+      /* the cells' hall in the red of its status lamps, the quiet room in violet, the station in the green of its screens */
+      for (const v of [1.5, 4.5, 7.2]) R.light(3.2, v, 2.6, 0xff5040, 0.9, 8); R.light(3.2, 9.6, 1.6, 0xb070ff, 1.7, 10); R.light(8, 5.4, 1.6, 0x60ffb0, 1.2, 9); R.light(14, 4.4, 2.0, 0x5090ff, 1.4, 9); R.light(13, 7.2, 2.4, 0x50e0d0, 1.2, 9); R.light(14.4, 10.3, 1.6, 0xffb060, 1.6, 9);
+      R.dec('home_floor_lamp_02', 15.6, 9.4, 0, nb); R.dec('rug_office', 13.6, 10.6, 0, nb); R.done(); }
+    /* THE LABS: a teal and orange line round the walls, green over the benches, blood red over the table, ice blue in the cold store */
+    { const R = ctx.room('P01-02', 0, 0, 24, 24, 'labs9');
+      R.stripes('v', 8, 12, 14, 1, TWO); R.stripes('v', 8, 15, 17, 1, TWO); R.stripes('v', 4, 12, 14, 1, TWO); R.stripes('v', 4, 15, 17, 1, TWO); R.stripes('v', 7, 20, 21, 1, TWO); R.stripes('v', 7, 22, 24, 1, TWO);
+      R.light(6, 14.6, 2.6, 0x60ffa0, 1.6, 10); R.light(2.6, 14.6, 2.2, 0xa0ff50, 1.5, 9); R.light(9.5, 22.2, 2.6, 0xff4a40, 2.0, 10); R.light(2.5, 21.5, 2.0, 0x60b0ff, 2.0, 9); R.light(10, 18.6, 3.0, 0xffa860, 1.6, 13); R.light(5.5, 18.6, 3.0, 0x50d8d0, 1.5, 12); R.done(); }
+}
+
 module.exports = {
     look: { wall: U('TileSubway1a'), wallUv: [3.5, 3.5], tint: 0xd0d4d8, gain: 1.36, band: null, ceil: U('FibreCeilingTile1a'), ceilTint: 0xb8bcc0, light: 0xd8fff0, every: 8, litN: 1, lit: 0.35, beams: { step: 2, w: 0.3, h: 0.35, key: U('MetalPanelPainted1a'), tint: 0xa8b0b4 } },
     looks: { 'P01-01': WHITE, 'P02-01': WHITE, 'P01-04': Object.assign({}, CLONE, { light: null }), 'P02-04': CLONE, 'P02-02': { wall: U('MetalPanelPainted1a'), tint: 0xeef0f2, gain: 1.30, band: 0x50c0a0, ceil: U('FibreCeilingTile2a'), ceilTint: 0xc8ccd0, light: 0xf0fff8, every: 7, litN: 1, lit: 0.4, dado: { key: U('RubberNonSlip4a'), tint: 0xd0ffe8, h: 1.75 }, beams: { step: 2, w: 0.35, h: 0.5, key: U('MetalPanelPainted1a'), tint: 0xb0b8bc } } },
     build(ctx) {
                 whiteRooms(ctx);
-        research(ctx); polishResearch(ctx); classroom(ctx);
+        research(ctx); polishResearch(ctx); classroom(ctx); bareInsides(ctx);
     },
 };
