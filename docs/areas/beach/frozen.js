@@ -116,6 +116,8 @@ exports.dress = (R, X) => {
     [[16, 26], [17, 27], [19, 26], [18, 24], [33, 22], [34, 23]].forEach(q => near('ocean_penguin', q[0], q[1]));
     [[62, 20], [47, 26], [43, 2]].forEach(q => near('ocean_seal_resting', q[0], q[1]));
     P.push({ key: 'ocean_humpback', x: mx(6), z: mz(10), y: -2.2, hover: 0, swim: { r: 11, v: 1.1, bob: 0.8 } });
+    /* THE SNOW FIELDS (2026-12-28): the stopped breaker, what lies under the clear floes: docs/areas/snow-dress.js */
+    require('../snow-dress.js').dress('site_prebuilt_bermuda_ow_frozen', { prop: q => P.push(q), props: P, free: (x, z) => 'si'.includes(at(Math.floor((x - gx(0)) / 3.5), Math.floor((z - gz(0)) / 3.5))) });
     [[40, 11, 270], [31, 32, 200]].forEach(q => R.npc.push({ x: mx(q[0]), z: mz(q[1]), face: q[2], race: 'yeti' }));
 };
 /* THE AIR: snow falling on all of it, loose snow blown low over the open floes and down the Crack */

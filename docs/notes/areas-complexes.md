@@ -17820,3 +17820,31 @@ game first". Six insides that were a plain floor between plain walls. Nothing wa
 - **LEARNT**: a WALL piece placed free on a north wall faces 180, on a south wall 0 (a poster the other way round draws black). A sheet with gain over ~1.5 beside a real lamp goes white. An
   arch part's `faces: ''` still draws both faces: `'-'` = the rim alone. A lamp nearer than 1 m to a pale wall burns a white hole in it.
 - **MODELS** `Assets/world/props/meshy/insides/` (8, Meshy; catalogue group `Meshy props · Insides`). Pictures: `/mnt/project-files/weakest-visuals-batch9/`.
+
+## THE SNOW FIELDS (2026-12-28, batch D of the weakest visuals, second sweep)
+The empty white floors of seven rooms got something to walk to: the Polar Trail (`site_ow_r5`), the trail to the Ski Lodge (`site_ow_l6`), the Snowy Pines, the Long Descent, the Ski
+Mountain, the North Pole, the Frozen Sea. ONE FILE: `docs/areas/snow-dress.js`, one row a room in the room's own metres; each zone tool calls it at its end, so a rebake keeps it.
+- A field = a big piece (`snw_*`, models-assets.md "THE SNOW FIELD MODELS"), a `belt` of heaps, stones, brush and frost in its lee (thick beside it, thinning out), bare ice (`pool`), a `spire`
+  of the zones' own ice (`ant_serac`) with a coloured lamp at its foot, and open snow left alone. `free(x, z)` keeps a belt off ways, runs, walls and water.
+- What stands where: the night train beside the Polar Trail's east leg, its passengers' camps = the trail's own two camps; a city under the trail's lake; the ice organ + four snowmen in the Drift
+  Field; the sleeper under the Frozen Tarn; the breaker with a surfboard on the Long Descent and the Frozen Sea; a saucer in the Ski Mountain's west glade, a phone box on the High Pass; the whale
+  under the North Pole's lake; a carousel in the ground past the North Hole. Nothing old was taken away.
+- The Polar Trail's packed way wears `ice_1` again (it was `dirt_4`, which read as brown blots on the snow). The snow itself is not touched: no second snow.
+- A model's +Z looks along the compass `face` (0 north, 90 east, 180 south, 270 west). The panes lie flat (`y` 0.05 to 0.14, `noSeat`): level ground only.
+- Bake order after a change: `bake-route.js R5`, `bake-route.js L6`, `bake-camelot.js`, `bake-mountains.js`, `bake-beach.js`, `bake-katana.js`.
+
+## THE DESERT HIGHWAYS, THE SIGHTS (2026-12-28, the weak-visuals sweep, batch A)
+
+mondo: "any screenshot in the game should look like something that would be in an adult swim commercial or some lofi futurefunk playlist". The sweep photographed the story rooms the first audit skipped; the
+highways were the emptiest: flat sand, a cactus, a road. Each leg now has sights that read from the deck and can be walked to. Which sight stands where is Claude's pick, not mondo's words.
+- **DH1** (Circus to Western Town): six painted convertibles nose down in a row, a starburst sign by the gas station, hoodoos on the bend, a ring of funhouse mirrors at the Circus' end.
+- **DH2** (Western Town to Area 51): the neon palm with an eye by the trailers, a saucer on its side in the sand, the television-headed statue at ten metres with dead sets half sunk round it.
+- **DH3** (Area 51 to Giza): a pink concrete dinosaur, the great stone head asleep in the dunes, two rows of obelisks (one down).
+- **DH4** (Giza to the Circus): a stone arch 38 m high over the whole road, the hoodoo garden with a grand piano in it, the dead fairground (wheel, horses, carousel), a small arch in the west field.
+- **R9** (the Badlands): a giant skeleton hand by the deck, a starburst and flamingos at the motel, hoodoos before the Circus.
+HOW: `docs/areas/routes/desert-dress.js`, called at the end of each hook: `patch` (red ground, sheet `mars_2`: `wasteland` reads near black beside the banded rock), `hoodoos`, `scrub` (plants in drifts, one kind leading; never
+within 4.6 m of a car line, laid last). Every place, sign, resident and door that stood there stays: `begin` holds the made things (water tower, pump, wagon) a `ctx.clear` lifts and `settle` sets
+each group down on the nearest free sand; only loose rocks, dead bushes and cacti gave way (PR #3252 first shipped without this and lost them for an hour).
+TRAPS: the exit ramps of a raised highway run on the "empty" strip beside the deck (DH1 rows 17-19 east of column 38): look at the picture, not at the square map. A catalogue row with `block` + `rect` over the road fails the
+bake ("the path is cut"): the arch has neither, the walker reads its triangles. `sleeping_head` looks NORTH at `face: 0`. `pose` turns about the model's middle and `y` is then the middle's height.
+The Ranch Road (R8) was ranked with these but its 12-24 sights already carry it: left alone.

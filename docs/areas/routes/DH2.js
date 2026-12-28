@@ -3,7 +3,7 @@
    who sits outside them and watches who takes the turn-off (his lines as they were); the wreck on the shoulder.
    Squares: the room is 48 x 60; the highway runs south on square x 12, then east on row 48.5 (the cars at row 46.5 west, 50.5 east). */
 'use strict';
-const K = require('./south-kit.js');
+const K = require('./south-kit.js'), DD = require('./desert-dress.js');
 module.exports = { dress(ctx) {
     const { gantry, at } = K;
     /* THE FLYOVER (2026-11-22, mondo: the Badlands Highway "should be the standard for how the rest of the highways get built"; DH2.json `raised`, ow-raised.js):
@@ -33,4 +33,18 @@ module.exports = { dress(ctx) {
     cityBoard(ctx, 1.4, 33, 'S', 'MID RECORDS', { lift: 9 }); cityBoard(ctx, 1.4, 11, 'N', 'PHOENIX RECONSTRUCTION', { lift: 9 });
     [6, 18, 30, 42].forEach((y, k) => { const up = y > R.U0 && y < R.D1; if (up) mileMarker(ctx, R.XC - R.E / ctx.C, y, 19 + k, { y: ctx.r2(R.hMain(y) + 0.9) }); else mileMarker(ctx, R.XC - 5.1, y, 19 + k); });
     mileMarker(ctx, 24, 53.6, 23, { rot: 90 }); mileMarker(ctx, 36, 53.6, 24, { rot: 90 });
+    /* ── THE SIGHTS (2026-12-28, the weak-visuals sweep; desert-dress.js) ── */
+    DD.begin(ctx);
+    /* THE PALM READER'S SIGN by the trailers: neon, nine metres, lit day and night */
+    ctx.clear(23, 41, 26, 43); at(ctx, 'hwy_palm_eye', 24.8, 42.6, { face: 0 });
+    /* THE SAUCER, down in the corner where the highway turns for the base: on its side in the sand, the scar it cut behind it */
+    ctx.clear(2, 50, 19, 58); for (let x = 9; x <= 20; x++) for (let y = 53; y <= 55; y++) if (!(x > 17 && y !== 54)) ctx.setPaint(x, y, 'mars_2'); DD.patch(ctx, 7, 54.2, 4.2, 'mars_2');
+    at(ctx, 'saucer_big', 6.4, 54.2, { face: 0, pose: [0.12, 0.6, 0.42], mid: 2, y: 0.1 });
+    [[10.6, 52.6, 30], [11.4, 56.2, 200], [14.8, 52.7, 95], [3.2, 51.4, 10]].forEach((q, i) => at(ctx, i % 2 ? 'wdes_rock_1_red' : 'wdes_rock_3_red', q[0], q[1], { face: q[2] }));
+    /* THE SCREENS: the broadcast statue at ten metres, dead sets half sunk in a ring round it, all looking up */
+    ctx.clear(17, 15, 22, 21); DD.patch(ctx, 19.6, 18, 3, 'mars_2'); at(ctx, 'tv_statue', 19.6, 18, { face: 270, h: 10 });
+    for (let i = 0; i < 9; i++) { const a = i * 0.698 + 0.2; at(ctx, i % 3 === 1 ? 'cursed_tv_set' : 'meshy_tube_tv', 19.6 + Math.sin(a) * 1.7, 18 + Math.cos(a) * 1.7, Object.assign({ face: Math.round(a * 57.296 + 180) % 360, y: -0.12 }, i % 3 === 1 ? { h: 1.7 } : { h: 0.95 })); }
+    /* the stones of the canyon mouth */
+    ctx.clear(1, 36, 6, 46); DD.patch(ctx, 3.4, 41, 4.5, 'mars_2'); DD.hoodoos(ctx, [[2.6, 37.6, 13, 60], [5.2, 40.6, 8, 200], [2.4, 44, 10, 310]]);
+    DD.scrub(ctx, { keep: [[22, 36, 47, 44], [22, 53, 47, 59], [2, 18, 7, 24], [0, 25, 7, 34], [2, 50, 17, 58]] });
 } };
