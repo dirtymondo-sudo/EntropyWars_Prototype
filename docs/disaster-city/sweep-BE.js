@@ -18,7 +18,7 @@ const MOVES = [
     ['planter', 117.25, -211.75, 113.6, -211.6], ['planter', 120.75, -215.25, 121, -219],
     ['dumpster', 176.75, 33.25, 187.4, 34.4], ['garbage_bag', 174.9, 33.1, 185.4, 33.4],
     ['dumpster', 187.25, -134.75, 180.6, -135.2], ['garbage_bag', 185.4, -134.9, 182.6, -135.4], ['cardboard_boxes', 115.99, 33.25, 113.4, 41.1],
-    ['psx_shelf_mp_7', 187.313, -250.95, 195.55, -242.4, 270], ['psx_shelf_mp_7', 190.688, -250.95, 195.55, -250.6, 270]
+    ['home_old_wooden_dark_wall_clock', 182.33, -243.25, 182.33, -237.7], ['psx_shelf_mp_7', 187.313, -250.95, 195.55, -242.4, 270], ['psx_shelf_mp_7', 190.688, -250.95, 195.55, -250.6, 270]
 ];
 
 module.exports = function (o) {
@@ -48,17 +48,17 @@ module.exports = function (o) {
             /* a poster light box: a deep metal case, its lit face */
             poster: (words, u, y, w, h, fg, bg, font, art) => { const look = BOX; W.box(u, y - 0.09, w + 0.18, h + 0.18, 0.16, { key: K.metal, tint: T.ink });
                 /* its picture: a lit plate over the words, one plain figure in tube colours (a sinking sun, a door in a door, a skyline, a moon, a stair) */
-                if (art) { const H = h, ah = h * 0.56; h = H - ah; const y1 = y + h + 0.02, H1 = ah - 0.06, bar = (x, yy, bw, bh, tint, z) => W.quad(u + (f === 'S' || f === 'W' ? 1 : -1) * x, y1 + yy, bw, bh, z || 0.2, { tint, glow: 0.85 });
+                if (art) { const H = h, ah = h * 0.56; h = H - ah; const y1 = y + h + 0.02, H1 = ah - 0.06, bar = (x, yy, bw, bh, tint, z) => W.quad(u + (f === 'S' || f === 'W' ? 1 : -1) * x, y1 + yy, bw, bh, z || 0.2, { tint, glow: 1 });
                     W.quad(u, y1, w, ah - 0.02, 0.185, { key: K.plaster, tint: T.plum, glow: 0.6 });
                     if (art === 'sun' || art === 'moon') for (let i = 0; i < 7; i++) { const rr = Math.min(H1 * 0.86, w * 0.45), yy = rr * (i + 0.15) / 7, bw = 2 * Math.sqrt(rr * rr - yy * yy); bar(art === 'moon' ? w * 0.12 : 0, yy + 0.04, art === 'moon' ? bw * 0.62 : bw, rr / 7 * (0.45 + i * 0.07), i < 3 ? T.pink : T.amber); }
-                    if (art === 'door') for (let i = 0; i < 4; i++) bar(0, 0.03, H1 * (0.95 - i * 0.22), H1 * (0.96 - i * 0.2), [T.cyan, T.plum, T.pink, T.amber][i], 0.19 + i * 0.025);
+                    if (art === 'door') for (let i = 0; i < 4; i++) bar(0, 0.03, H1 * (0.95 - i * 0.22), H1 * (0.96 - i * 0.2), [T.cyan, T.violet, T.pink, T.amber][i], 0.19 + i * 0.025);
                     if (art === 'city') for (let i = 0; i < 9; i++) bar(w * (i - 4) / 9.6, 0, w / 11, H1 * (0.3 + 0.62 * Math.abs(Math.sin(i * 1.9 + 0.7))), [T.cyan, T.pink, T.violet][i % 3]);
                     if (art === 'stair') for (let i = 0; i < 6; i++) bar(w * (i - 2.5) / 6.6, 0, w / 7.4, H1 * (0.15 + i * 0.15), i % 2 ? T.amber : T.pink); } return W.quad(u, y, w, h, 0.18, { key: sign(words, w, h, fg, bg, font, look || BOX), uv: 'fit', kind: 'over', glow: 0.75 }); },
             awning: (u0, u1, y, dep, a, b) => { const L = u1 - u0, n = Math.max(3, Math.round(L / 0.7) | 1); for (let i = 0; i < n; i++) { const p = at(u0 + L * (i + 0.5) / n, dep / 2); part(R, p[0], y0 + y, p[1], { s: 'roof', form: 'shed', size: [r3(L / n), r3(dep * 0.4), dep], ry: RY[f], key: K.plaster, tint: i % 2 ? b : a, ds: true }); }
                 return W.box((u0 + u1) / 2, y - 0.18, L, 0.2, 0.04, { key: K.plaster, tint: a }, dep - 0.03); },
-            /* THE SHOW CASE: a tiled foot, a lit back, a hood with a tube under its lip, glass, and real things inside: [key, along, height off the shelf, {h | span}, turn] */
+            /* THE SHOW CASE: a metal foot, a lit back, a hood with a tube under its lip, glass, and real things inside: [key, along, height off the shelf, {h | span}, turn] */
             vitrine: (u, w, h, back, tube, things) => { const D = 0.95;
-                W.box(u, 0, w, 0.55, D, { key: K.tile, tint: T.plum, uv: [0.6, 0.6] }).box(u, h, w + 0.16, 0.3, D + 0.12, { key: K.metal, tint: T.ink }).box(u - w / 2 + 0.05, 0.55, 0.1, h - 0.55, D, { key: K.metal, tint: T.ink }).box(u + w / 2 - 0.05, 0.55, 0.1, h - 0.55, D, { key: K.metal, tint: T.ink });
+                W.box(u, 0, w, 0.55, D, { key: K.metal, tint: T.ink }).box(u, h, w + 0.16, 0.3, D + 0.12, { key: K.metal, tint: T.ink }).box(u - w / 2 + 0.05, 0.55, 0.1, h - 0.55, D, { key: K.metal, tint: T.ink }).box(u + w / 2 - 0.05, 0.55, 0.1, h - 0.55, D, { key: K.metal, tint: T.ink });
                 W.quad(u, 0.55, w - 0.2, h - 0.55, 0.2, { key: K.plaster, tint: back, glow: 1 }).quad(u, 0.55, w - 0.2, h - 0.55, D - 0.03, { kind: 'clear', tint: 0xbfe8ff });
                 W.tube(u - w / 2, u + w / 2, h + 0.1, tube, D + 0.13);
                 (things || []).forEach(t => { const p = at(u + t[1], D * 0.56); prop(t[0], p[0], p[1], (HEAD[f] + (t[4] || 0)) % 360, Object.assign({ y: r3(y0 + 0.56 + t[2]) }, t[3])); });
@@ -173,7 +173,7 @@ module.exports = function (o) {
     /* ═══ CENTRAL MISCASTING, the hall itself: it was a bare chequered floor. Racks in rows to walk between, booths along the back, a mirror ball ═══ */
     { const y = 12.27, R = row('e-costume', 189, -243);
       [[185.4, -241.6], [185.4, -244.9], [189.2, -241.6], [189.2, -244.9]].forEach((p, i) => { prop('costume_rack', p[0], p[1], i % 2 ? 180 : 0, { y }); prop('costume_rack', p[0], p[1] + 0.95, i % 2 ? 0 : 180, { y }); });
-      [184.2, 186.6, 189, 191.4].forEach((x, i) => { part(R, x - 1.15, y, -250.8, { s: 'box', size: [0.08, 2.3, 1.9], key: K.wood, tint: 0x6a4630 }); if (i === 3) part(R, x + 1.15, y, -250.8, { s: 'box', size: [0.08, 2.3, 1.9], key: K.wood, tint: 0x6a4630 }); part(R, x, y + 2.2, -249.85, { s: 'box', size: [2.3, 0.1, 0.1], key: K.metal, tint: 0xc89b52 });
+      [184.2, 186.6, 189, 191.4].forEach((x, i) => { part(R, x - 1.15, y, -250.8, { s: 'box', size: [0.08, 2.3, 1.9], key: K.metal, tint: T.ink }); if (i === 3) part(R, x + 1.15, y, -250.8, { s: 'box', size: [0.08, 2.3, 1.9], key: K.metal, tint: T.ink }); part(R, x, y + 2.2, -249.85, { s: 'box', size: [2.3, 0.1, 0.1], key: K.metal, tint: T.ink });
           for (let k = 0; k < 5; k++) part(R, x - 1.02 + k * 0.2 * (i % 2 ? 1 : 1.9), y + 0.08, -249.84 + (k % 2) * 0.07, { s: 'box', size: [i % 2 ? 0.21 : 0.39, 2.12, 0.05], key: K.plaster, tint: i % 2 ? 0x2f8f98 : 0xb82a50 }); glow(x, y + 1.9, -250.6, i % 2 ? T.cyan : T.pink, 0.7, 4); });
       prop('makeup_vanity', 194.9, -245.6, 270, { y }); prop('makeup_vanity', 194.9, -248, 270, { y }); prop('privacy_screen', 192.2, -236.6, 20, { y }); prop('chesterfield_sofa', 187.4, -238.4, 0, { y, span: 2 }); prop('marble_bust', 183, -236.3, 130, { y }); prop('marble_bust', 183.2, -243.4, 90, { y });
       { const V = wall(R, 'E', 182.12, y); V.neon('be somebody else', -243.2, 2.42, 3.8, 0.62, '#ff8ad0', 'yellow', 0.16); V.lamp(-240.6, 2.7, T.amber); V.lamp(-245.6, 2.7, T.amber); const U = wall(R, 'W', 195.88, y); U.poster('CASTING TODAY · ~bring a face', -237, 1.2, 2, 2.3, '#fff0d8', '#7a1f4a', 'limelight', 'door').poster('NO SMALL PARTS · ~small wages', -239.9 - 4.2, 1.6, 2, 2.3, '#20142a', '#6fe0d0', 'righteous', 'sun'); }
