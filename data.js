@@ -36156,6 +36156,8 @@ const DOOR_HQ = {
         dumb_world: 'dumb_world.png', dumb_left: 'dumb_left.png', dumb_right: 'dumb_right.png', dumb_sky: 'dumb_sky.png', dumb_skytop: 'dumb_skytop.png',
         /* THE COLOSSEUM'S CROWD (2026-12-25): the units' own pictures, a row of people from the front (f) and from behind (b); docs/areas/pvp/art/crowd.py */
         crowd_af: 'colosseum_crowd_a_f.png', crowd_ab: 'colosseum_crowd_a_b.png', crowd_bf: 'colosseum_crowd_b_f.png', crowd_bb: 'colosseum_crowd_b_b.png', crowd_cf: 'colosseum_crowd_c_f.png', crowd_cb: 'colosseum_crowd_c_b.png',
+        /* THE SURFACES (2026-12-27): ten grey grain sheets for things that had a colour and no sheet (bake-surfaces.py; three-renderer.js _surfDress) */
+        surf_metal: 'surf_metal.png', surf_paint: 'surf_paint.png', surf_cloth: 'surf_cloth.png', surf_velour: 'surf_velour.png', surf_leather: 'surf_leather.png', surf_wood: 'surf_wood.png', surf_plaster: 'surf_plaster.png', surf_plastic: 'surf_plastic.png', surf_rock: 'surf_rock.png', surf_scale: 'surf_scale.png',
         terrazzo: 'mid_century_terrazzo_floor.png',
         stone:    'seamless_speckled_hallway_stone.png',
         oxblood:  'aged_oxblood_plaster_wall.png',
