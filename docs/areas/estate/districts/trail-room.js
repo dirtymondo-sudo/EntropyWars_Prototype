@@ -51,5 +51,32 @@ module.exports = {
         /* ── THE LOW WOODS and THE BOTTOM: the thin path to the Graveyard's back gate ── */
         P('hw_tree_3', 22, 20, { pocket: true }); P('hw_web', 13, 15, { pocket: true }); P('hw_scarecrow', 16, 13, { pocket: true, face: 90 }); P('lantern_post', 9, 18, { pocket: true });
         P('psxg_wall_pillar', 1, 16, { pocket: true }); P('psxg_wall_pillar', 1, 18, { pocket: true });
+        /* ── THE SCENES (2026-12-28, weakest visuals sweep 2, batch C; pieces of docs/areas/routes/wood-kit.js's roads). One big thing an open place, red and white flowers in drifts, lamps in the oak. ── */
+        { let seed = 90210; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+          /* a drift: n flowers of one colour in a long soft clump round (sx, sy), kept inside a level open place [x0, y0, x1, y1] */
+          const RED = ['rf_flower_10', 'rf_flower_10', 'rf_flower_10', 'hp_orange_flower'], WHITE = ['hp_daisy', 'hp_daisy', 'rf_flower_6'], VIOLET = ['hp_purple_flower', 'hp_violet', 'rf_flower_8'], H = { rf_flower_10: 0.55, hp_orange_flower: 0.5, hp_daisy: 0.4, rf_flower_6: 0.5, hp_purple_flower: 0.6, hp_violet: 0.45, rf_flower_8: 0.5 };
+          const drift = (sx, sy, len, wid, ang, n, keys, box) => { const ca = Math.cos(ang * Math.PI / 180), sa = Math.sin(ang * Math.PI / 180);
+              for (let i = 0; i < n; i++) { const u = (rnd() + rnd() - 1) * len / 2, v = (rnd() + rnd() - 1) * wid / 2, x = sx + 0.5 + u * ca - v * sa, y = sy + 0.5 + u * sa + v * ca, X = Math.floor(x), Y = Math.floor(y), k = keys[Math.floor(rnd() * keys.length)], big = 0.95 + rnd() * 0.6;
+                  if (X < box[0] || Y < box[1] || X > box[2] || Y > box[3] || (box[4] && X >= box[4][0] && Y >= box[4][1] && X <= box[4][2] && Y <= box[4][3])) continue;
+                  P(k, X, Y, { dx: Math.round((x - X - 0.5) * 350) / 100, dz: Math.round((y - Y - 0.5) * 350) / 100, face: Math.floor(rnd() * 360), h: Math.round(H[k] * big * 100) / 100 }); } };
+          const hang = (x, y, o) => P('mh_kerosene_lantern_lit', x, y, Object.assign({ h: 0.6, noBlock: true, floor: false }, o));
+          /* the old camp: what they were filming */
+          P('wood_tv_shrine', 38, 29, { face: 90, dx: -0.4 }); P('meshy_tube_tv', 38, 31, { face: 60, dz: -0.6, h: 0.8 }); P('home_tv_01', 38, 27, { face: 120, dx: -0.6, dz: 0.4, h: 0.8 }); P('home_tv_05', 39, 31, { face: 40, dx: -0.6, dz: 0.8, h: 0.6 });
+          drift(40, 27, 5, 2.4, 100, 40, WHITE, [38, 26, 43, 31]);
+          /* the Dead Oak: lanterns in its boughs, poppies running from its foot, somebody's front room at the top's edge, turned to look at it */
+          [[50, 14, 1.2, 0.3, 4.3], [51, 13, 0.6, -0.4, 5.1], [49, 15, 0.4, 0.9, 4.7], [50, 16, -0.6, 0.4, 5.6], [52, 14, 0.2, 0.5, 5.9]].forEach(q => hang(q[0], q[1], { dx: q[2], dz: q[3], liftY: q[4] }));
+          drift(51, 16, 9, 2.6, 42, 90, RED, [49, 14, 56, 20]); drift(54, 14, 5, 1.6, 10, 34, RED, [49, 13, 56, 20, [49, 13, 49, 13]]);
+          P('wingback_chair', 55, 20, { face: 318, dx: -0.4 }); P('home_floor_lamp_02', 56, 20, { dx: -1.0, dz: -0.3, h: 1.8 }); P('light_glow', 56, 20, { dx: -1.0, dz: -0.3, light: { color: 0xffb050, intensity: 1.3, dist: 10, y: 1.6 }, glow: { y: 1.6, size: 1.4, color: 0xffb050 } });
+          P('meshy_tube_tv', 54, 19, { face: 140, dx: 1.0, dz: -0.9, h: 0.75 }); P('home_gramophone', 56, 19, { face: 290, dx: 0.6 }); P('lone_door', 56, 17, { face: 280, dx: 0.6 });
+          /* the pond: the giant asleep at its head */
+          P('wood_moss_giant', 63, 13, { face: 180, dx: 1.75, dz: 0.2 }); P('giant_fern', 61, 13, { dx: 0.8, h: 1.4 }); P('giant_fern', 66, 14, { dx: 0.4, h: 1.2, face: 90 });
+          drift(61, 19, 5, 1.6, 20, 36, WHITE, [60, 13, 67, 20, [62, 15, 65, 18]]); drift(66, 15, 6, 1.6, 80, 36, VIOLET, [60, 13, 67, 20, [62, 15, 65, 18]]);
+          /* the Back Gate's yard: the candle grotto, two that kneel by it */
+          P('wood_candle_grotto', 14, 1, { face: 180, dx: 1.2, dz: 0.5 }); P('hooded_statue', 13, 2, { face: 130, dx: 0.4, dz: 0.6 }); P('hooded_statue', 16, 2, { face: 220, dx: -0.2, dz: 0.6 });
+          for (let i = 0; i < 4; i++) for (const sx of [-1, 1]) P('candle', 14, i < 2 ? 2 : 3, { dx: Math.round((1.2 + sx * (1.0 + (i % 2) * 0.2)) * 100) / 100, dz: i % 2 ? 1.2 : -0.4 });
+          drift(17, 5, 7, 2.2, 75, 60, RED, [13, 3, 20, 8]); drift(14, 6, 5, 1.4, 90, 26, WHITE, [14, 3, 20, 8]);
+          /* the fence gap: the first stones, seen from the lake */
+          P('wood_spiral_stone', 76, 33, { face: 45, h: 4.6 }); P('wood_spiral_stone', 77, 35, { face: 20, h: 3.4 });
+          drift(77, 33, 6, 2.2, 45, 50, RED, [75, 28, 82, 35]); drift(80, 34, 4, 1.6, 0, 26, WHITE, [75, 28, 82, 35]); }
     },
 };
