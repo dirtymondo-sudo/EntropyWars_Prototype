@@ -17956,3 +17956,24 @@ without it). It only adds and recolours; every number is a place in the finished
 - What bit: a prop's `y` of 1 or more is a height in the ROOM, under 1 a lift over its ground (a `light_glow` with y 2.6 in Southside sat on the ground at 8.75); a prop on a shelf that is an
   `arch` part needs `noSeat: true`; a sign key's fifth field `v` is the swallow-tailed street banner, not a tall board; `string_lights` brings its own posts, so it stands on the ground.
 - The city's chunk files (`?chunks=1`, off) are stale until the next `bake-city-chunks.js --cells=all`.
+
+## DISASTER CITY, THE BARE SQUARES (F + C) (2026-12-28, batch J of the second weakest visuals pass)
+mondo 12-27: find the weakest areas and improve them; 12-28 "start all 3". Financial (F) and Civic Center (C) had good buildings round empty grey squares and blank walls.
+One pass file, `docs/disaster-city/sweep-FC.js`, called by the city bake on the FINISHED room after THE PLACED STREET and before THE CLEAR WALK. It only ADDS; ten yard lamps
+that stood in the middle of a square moved to its edge. `DC_NO_SWEEP_FC=1` = the room without it, `DC_SWEEP_LOG=1` prints every wall it dressed.
+- FINANCIAL: the Bull court (a bronze Apis bull, brass sun rays and the twelve houses in the paving), the Chess court (the square is the board, five marble pieces), the Little
+  market + the Garage square (a news kiosk, picnic tables under umbrellas), The Eye (the all-seeing pyramid in a clipped hedge), the Archive court (a marble bust, a hedge knot).
+- CIVIC: the Fallen Head (a colossal marble head with gold in its crack), the Lost Temple (eight columns, three lintels left), the Great Clock (the square is the dial, an orrery
+  where the hands meet), the Last Hour (the giant hourglass), the Peace garden (the old rocket stood up in roses), the Transit terrace (kiosk), marble bands along the avenue.
+- THE WALLS: every blank stretch over 3.7 m wide at eye level is found with sign-check.js's own rays; it gets lit windows, climbing ivy (`dcj_ivy`), and in Financial a few brand
+  light boxes and stock tickers. NO murals: mondo's OK on Financial's walls is still open.
+What bit, for the next city pass:
+- The city's ground already wears 8 painted sheets, all the shader holds: a ninth paint code draws as dark asphalt. Paving goes in `terrain.marks` rects with a `tex` (marble): one draw a
+  tint for the WHOLE room, so keep the tints few.
+- A prop's `y` of 1 m or more in a terrain room is the room's own height, under 1 m it is over the ground. Add the ground's height for anything on a plinth over a metre.
+- Every arch row is drawn again three times for the sun's shadows. `cast: false` on flat wall dressing, and one row a 84 m block, took the cost from +10 % draws to under +5 %.
+- A tree row of a chess piece takes `marble: true` (three-renderer.js treeOne): the piece wears the marble sheet, not the set's flat colour.
+Draws before -> after, same cameras, cloud WebGL2 (one district drawn at a time): Financial 2295 -> 2420, 2637 -> 2769, 3953 -> 4045, 2841 -> 2928, 1382 -> 1466 (then the chess plinths'
+shadows taken out), 1788 -> 1858; Civic 2463 -> 2558, 1452 -> 1539, 2366 -> 2419, 2247 -> 2291, 4621 -> 4664, 1328 -> 1357, 2303 -> 2390, 3899 -> 3955. +1 to +6 %, textures +12 to +27.
+Walking checks after the bake: no trap, no crevice, no doorway changed (find-collision.js runs the cloud browser out of memory on the whole city: not checked by it); the urn in the Lost Temple is listed by find-cramped.js on purpose (3.6 m free either side). Nothing in it repeats per frame.
+The city's chunk files (`?chunks=1`, off by default) are stale until the next `bake-city-chunks.js --cells=all`.

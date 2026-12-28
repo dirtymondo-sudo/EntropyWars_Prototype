@@ -25,7 +25,7 @@ Where each model STANDS (which map, room, spell) is MODEL_INDEX.md; this file is
 | MakeHuman parts, baked by Claude in Blender | yes (parts) | 20 |
 | mondo's own model | yes | 1 |
 | mondo's own model, texture by Meshy AI (Retexture on his UVs) | yes (mesh) | 2 |
-| Meshy AI | no | 1636 |
+| Meshy AI | no | 1639 |
 | Meshy AI, reworked by Claude | no | 46 |
 | Claude in Blender | no | 107 |
 | Claude in code (three.js, no file) | no | 106 |
@@ -4327,6 +4327,14 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | dc_dot_car | `Assets/world/props/meshy/city-ir/dc_dot_car.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; THE SWEEP, Disaster City's Industrial + Southside: the scrap giant's head, the dot car, the TV tree, mondo 2026-12-28) |
 | dc_scrap_head | `Assets/world/props/meshy/city-ir/dc_scrap_head.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; THE SWEEP, Disaster City's Industrial + Southside: the scrap giant's head, the dot car, the TV tree, mondo 2026-12-28) |
 | dc_tv_tree | `Assets/world/props/meshy/city-ir/dc_tv_tree.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; THE SWEEP, Disaster City's Industrial + Southside: the scrap giant's head, the dot car, the TV tree, mondo 2026-12-28) |
+
+### Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BARE SQUARES, Disaster City Financial + Civic Center, 2026-12-28; originals in project files weakest-visuals-sweep2/batch-j/models/) — Meshy AI (3)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| dcj_apis_bull | `Assets/world/props/meshy/dc_squares/dcj_apis_bull.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BARE SQUARES, Disaster City Financial + Civic Center, 2026-12-28; originals in project files weakest-visuals-sweep2/batch-j/models/) |
+| dcj_marble_head | `Assets/world/props/meshy/dc_squares/dcj_marble_head.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BARE SQUARES, Disaster City Financial + Civic Center, 2026-12-28; originals in project files weakest-visuals-sweep2/batch-j/models/) |
+| dcj_news_kiosk | `Assets/world/props/meshy/dc_squares/dcj_news_kiosk.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BARE SQUARES, Disaster City Financial + Civic Center, 2026-12-28; originals in project files weakest-visuals-sweep2/batch-j/models/) |
 
 ### Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology; Stonehenge's fallen sarsen + lintel, Hollow Earth's dinosaur nest; mondo 2026-12-25; originals + gen.py in project files polish-hollow-henge/models/) — Meshy AI (3)
 
