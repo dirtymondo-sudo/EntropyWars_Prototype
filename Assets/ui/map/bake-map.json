@@ -115,9 +115,9 @@
   "nz": 228,
   "h0": -6.36,
   "hs": 0.25,
-  "v": "1c0a4bfce0",
-  "bytes": 20545,
-  "s": "24.1"
+  "v": "15623aaceb",
+  "bytes": 27065,
+  "s": "37.9"
  },
  "site_prebuilt_dumb_base": {
   "id": "site_prebuilt_dumb_base",
@@ -457,7 +457,7 @@
   "hs": 0.25,
   "v": "aaeb63863e",
   "bytes": 1352,
-  "s": "2.2"
+  "s": "1.9"
  },
  "site_ow_r8": {
   "id": "site_ow_r8",
@@ -477,7 +477,7 @@
   "hs": 0.25,
   "v": "d443903ffc",
   "bytes": 1869,
-  "s": "2.2"
+  "s": "2.3"
  },
  "site_ow_r6": {
   "id": "site_ow_r6",
@@ -497,7 +497,7 @@
   "hs": 0.25,
   "v": "75d20d5dbf",
   "bytes": 816,
-  "s": "1.4"
+  "s": "1.2"
  },
  "site_ow_dh3": {
   "id": "site_ow_dh3",
@@ -507,7 +507,7 @@
   "hs": 0.25,
   "v": "458bc1f4b1",
   "bytes": 1072,
-  "s": "1.0"
+  "s": "0.8"
  },
  "site_ow_dh4": {
   "id": "site_ow_dh4",
