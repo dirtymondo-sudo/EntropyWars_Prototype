@@ -25,7 +25,7 @@ Where each model STANDS (which map, room, spell) is MODEL_INDEX.md; this file is
 | MakeHuman parts, baked by Claude in Blender | yes (parts) | 20 |
 | mondo's own model | yes | 1 |
 | mondo's own model, texture by Meshy AI (Retexture on his UVs) | yes (mesh) | 2 |
-| Meshy AI | no | 1571 |
+| Meshy AI | no | 1579 |
 | Meshy AI, reworked by Claude | no | 46 |
 | Claude in Blender | no | 105 |
 | Claude in code (three.js, no file) | no | 105 |
@@ -3839,6 +3839,21 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | ebd_buildings_bld_08 | `Assets/world/packs/elbolilloduro/ebd_buildings_bld_08.glb` | Asset pack | Buildings · Elbolilloduro · CC0 (one shop block cut out in Blender; HQ_PACK_BUILDINGS) |
 | ebd_buildings_bld_09 | `Assets/world/packs/elbolilloduro/ebd_buildings_bld_09.glb` | Asset pack | Buildings · Elbolilloduro · CC0 (one shop block cut out in Blender; HQ_PACK_BUILDINGS) |
 
+### Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; the DOOR HQ dressing, weakest visuals batch 2, 2026-12-28; originals in project files door-hq-dressing/meshy/) — Meshy AI (10)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| hq_giant_keyhole | `Assets/world/props/meshy/doorhq/hq_giant_keyhole.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; the DOOR HQ dressing, weakest visuals batch 2, 2026-12-28; originals in project files door-hq-dressing/meshy/) |
+| hq_mural_contact | `Assets/world/props/meshy/doorhq/hq_mural_contact.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; the DOOR HQ dressing, weakest visuals batch 2, 2026-12-28; originals in project files door-hq-dressing/meshy/) |
+| hq_mural_cryptid | `Assets/world/props/meshy/doorhq/hq_mural_cryptid.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; the DOOR HQ dressing, weakest visuals batch 2, 2026-12-28; originals in project files door-hq-dressing/meshy/) |
+| hq_mural_diner | `Assets/world/props/meshy/doorhq/hq_mural_diner.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; the DOOR HQ dressing, weakest visuals batch 2, 2026-12-28; originals in project files door-hq-dressing/meshy/) |
+| hq_mural_dojo | `Assets/world/props/meshy/doorhq/hq_mural_dojo.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; the DOOR HQ dressing, weakest visuals batch 2, 2026-12-28; originals in project files door-hq-dressing/meshy/) |
+| hq_mural_medic | `Assets/world/props/meshy/doorhq/hq_mural_medic.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; the DOOR HQ dressing, weakest visuals batch 2, 2026-12-28; originals in project files door-hq-dressing/meshy/) |
+| hq_mural_spirit | `Assets/world/props/meshy/doorhq/hq_mural_spirit.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; the DOOR HQ dressing, weakest visuals batch 2, 2026-12-28; originals in project files door-hq-dressing/meshy/) |
+| hq_timeline_loom | `Assets/world/props/meshy/doorhq/hq_timeline_loom.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; the DOOR HQ dressing, weakest visuals batch 2, 2026-12-28; originals in project files door-hq-dressing/meshy/) |
+| lobby_world_map | `Assets/world/props/meshy/doorhq/lobby_world_map.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; the DOOR HQ dressing, weakest visuals batch 2, 2026-12-28; originals in project files door-hq-dressing/meshy/) |
+| ring_wall_lamp | `Assets/world/props/meshy/doorhq/ring_wall_lamp.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; the DOOR HQ dressing, weakest visuals batch 2, 2026-12-28; originals in project files door-hq-dressing/meshy/) |
+
 ### Door leaves (mondo's upload, author not recorded) — Asset pack (author not recorded yet) (10)
 
 | catalogue key | file (R2 bucket path) | made by | source |
@@ -4432,13 +4447,6 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | --- | --- | --- | --- |
 | iso_tank | `Assets/world/props/meshy/molten_sleeper_casket.glb` | Asset pack | Molten Maps SciFi Asset Pack · Moltenbolt · CC0 |
 | meshy_molten_cryo_tube | `Assets/world/props/meshy/molten_cryo_tube.glb` | Asset pack | Molten Maps SciFi Asset Pack · Moltenbolt · CC0 |
-
-### Meshy AI, made by Claude through the Meshy API (image-to-3d meshy-t2.5; THE DOOR HQ POLISH, 2026-12-25; originals in project files door-hq-polish/meshy/; the map from Natural Earth coastlines, public domain) — Meshy AI (2)
-
-| catalogue key | file (R2 bucket path) | made by | source |
-| --- | --- | --- | --- |
-| lobby_world_map | `Assets/world/props/meshy/doorhq/lobby_world_map.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (image-to-3d meshy-t2.5; THE DOOR HQ POLISH, 2026-12-25; originals in project files door-hq-polish/meshy/; the map from Natural Earth coastlines, public domain) |
-| ring_wall_lamp | `Assets/world/props/meshy/doorhq/ring_wall_lamp.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (image-to-3d meshy-t2.5; THE DOOR HQ POLISH, 2026-12-25; originals in project files door-hq-polish/meshy/; the map from Natural Earth coastlines, public domain) |
 
 ### Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; MOUNT OLYMPUS REBUILT: the 52 m colossus, the marble throne; mondo 2026-12-25; originals in project files olympus-pole-rebuild/meshy/) — Meshy AI (2)
 

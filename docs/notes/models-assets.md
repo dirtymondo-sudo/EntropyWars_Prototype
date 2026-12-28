@@ -3346,6 +3346,10 @@ The audit (every prop key drawn and measured, `area with no sheet / area`) found
   materials shared. A trough the city already gave a hedge or a tree keeps it (`_plHedged`); `bare: true` = soil only.
 - **The curved sofa**: `_hqArcBox`'s end caps stood a quarter turn off, so sofas and curved counters showed their hollow insides; fixed, and the sofa got padded rolls and welts.
 
+## THE DOOR HQ HERO PIECES (2026-12-28)
+Eight Meshy pieces in `Assets/world/props/meshy/doorhq/`: `hq_timeline_loom`, `hq_giant_keyhole`, `hq_mural_contact | cryptid | spirit | medic | diner | dojo`
+(catalogue group `Meshy props · DOOR HQ`). The murals: one concept picture each, Meshy image to 3D, then the relief pressed nearly flat, the concept picture projected
+straight on and a backing sheet behind. Scripts + originals: `/mnt/project-files/door-hq-dressing/`. Placed: hq-building-rooms.md "THE DRESSING".
 ## THE PLAIN SHAPES OUT (2026-12-28, the weakest visuals pass, batch 5)
 mondo 12-27: "there are objects or props or even buildings that are just straight geometry or rectangles with no texture ... work on the weakest areas of the game first".
 Batch 5 of the brief (project files `weakest-visuals-20261227/BRIEF.md`) = the props still drawn as code boxes. Models only: no placement moved. Every swap goes through
