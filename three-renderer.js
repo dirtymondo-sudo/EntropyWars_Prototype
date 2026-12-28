@@ -120818,7 +120818,7 @@ const ThreeRenderer = (function () {
        batches the same way). The cache is now a Float64Array, so a batch uploads only on the frame a copy really moved. */
     function _hqInstSync(H, force) {
         var fwS = !!(_fw && _fw.on && _fw.H === H);   // THE FIGHT IN THE WALKED ROOM: the walk's pass, synced in the walk's own frame while the fight draws it
-        var I = H.inst; if (!I || (!H.field && _hq !== H && !fwS)) return;   // H.field: THE PERF PASS's battle record (_fieldInst*)
+        var I = H.inst; if (!I || H.warmOne || (!H.field && _hq !== H && !fwS)) return;   // H.field: THE PERF PASS's battle record (_fieldInst*)
         if (!force && I.stamp === _hqInstStamp) return;
         I.stamp = _hqInstStamp;
         var M = _hqInstM, Z = _hqInstZero.elements, sc = fwS ? _fw.holder : H.scene, ST = _hqInstStamp, rest = !force && !_hqInstSyncEvery(), syncHid = _hqInstSyncHidden();   // (the flag read once a sync, not once a batch: a window lookup is slow on Firefox — his profile, 0.42 ms a frame)
@@ -128607,7 +128607,11 @@ const ThreeRenderer = (function () {
                 /* THE WARM THAT MISSED: three's compile drops a piece outside the camera's view or switched off (its own walk's
                    tests), so the walk's camera at the card built only what it faced and the rest built the first time it was turned
                    to. For the one call the piece counts as shown and inside the view. */
-                var _wVis = o.visible, _wFc = o.frustumCulled; o.visible = true; o.frustumCulled = false;
+                /* THE FIRST COPY LOST (2026-12-28, DOOR HQ's Penthouse: one of two aquariums never drawn, its light on the wall): that compile
+                   calls the scene's onBeforeRender = the instance pass's sync, which read "shown" as "its owner took this copy back",
+                   dropped it from its batch, and the line below hid it again: the first copy of a repeated prop was gone for good.
+                   H.warmOne tells the sync to sit that one call out. */
+                var _wVis = o.visible, _wFc = o.frustumCulled; o.visible = true; o.frustumCulled = false; H.warmOne = true;
                 /* THE WARM'S OWN DRAW CONTEXT (same day, same probe, after the lights matched: still 0 of the warmed looks found by a frame).
                    three keys every look on the RENDER CONTEXT it is drawn in (its id is part of the material key), and compileAsync asks
                    for the context of call depth 0, while the walk's scene pass draws one call deep inside the post chain (and through the
@@ -128615,7 +128619,7 @@ const ThreeRenderer = (function () {
                    (and its MRT) a real scene-pass draw of this room used (the shader cache's note of it). */
                 var _wRC = (ctxW && renderer._renderContexts) ? renderer._renderContexts : null, _wRCg = null, _wMrt0 = null, _wMrtSet = false;
                 if (_wRC) { _wRCg = _wRC.get; _wRC.get = function () { return ctxW.context; }; if (renderer.setMRT && renderer.getMRT && (ctxW.context.mrt || null) !== renderer.getMRT()) { _wMrt0 = renderer.getMRT(); renderer.setMRT(ctxW.context.mrt || null); _wMrtSet = true; } }
-                try { var _wpr = renderer.compile(_wHS || W.fake, H.camera); if (_wpr && typeof _wpr.then === 'function') { W.flying = (W.flying || 0) + 1; var _wland = function () { W.flying--; }; _wpr.then(_wland, _wland); } } finally { o.visible = _wVis; o.frustumCulled = _wFc; if (_wRC) _wRC.get = _wRCg; if (_wMrtSet) renderer.setMRT(_wMrt0); if (_wKids) _wHS.children = _wKids; if (_wt) renderer.setRenderTarget(_wp); }   // the node renderer's compile is a promise: a failure never goes uncaught
+                try { var _wpr = renderer.compile(_wHS || W.fake, H.camera); if (_wpr && typeof _wpr.then === 'function') { W.flying = (W.flying || 0) + 1; var _wland = function () { W.flying--; }; _wpr.then(_wland, _wland); } } finally { o.visible = _wVis; o.frustumCulled = _wFc; H.warmOne = false; if (_wRC) _wRC.get = _wRCg; if (_wMrtSet) renderer.setMRT(_wMrt0); if (_wKids) _wHS.children = _wKids; if (_wt) renderer.setRenderTarget(_wp); }   // the node renderer's compile is a promise: a failure never goes uncaught
                 n++;
                 if (_alNow() >= end || _hqWarmFull(H, W)) break;
             }

@@ -3346,6 +3346,9 @@ The audit (every prop key drawn and measured, `area with no sheet / area`) found
   materials shared. A trough the city already gave a hedge or a tree keeps it (`_plHedged`); `bare: true` = soil only.
 - **The curved sofa**: `_hqArcBox`'s end caps stood a quarter turn off, so sofas and curved counters showed their hollow insides; fixed, and the sofa got padded rolls and welts.
 
+## THE TOP FLOORS + H-WING, SEVEN MODELS (2026-12-28, weakest visuals batch 4)
+`sun_relief`, `aquarium_column`, `chair_heap`, `motel_arrow_sign`, `tv_statue`, `sleeping_head`, `planet_mobile` (`Assets/world/props/meshy/doorhq/`, Meshy, concept picture then image-to-3d). Lit parts are their own emissive map. Where they stand: hq-building-rooms.md "THE TOP FLOORS + H-WING".
+
 ## THE DOOR HQ HERO PIECES (2026-12-28)
 Eight Meshy pieces in `Assets/world/props/meshy/doorhq/`: `hq_timeline_loom`, `hq_giant_keyhole`, `hq_mural_contact | cryptid | spirit | medic | diner | dojo`
 (catalogue group `Meshy props · DOOR HQ`). The murals: one concept picture each, Meshy image to 3D, then the relief pressed nearly flat, the concept picture projected

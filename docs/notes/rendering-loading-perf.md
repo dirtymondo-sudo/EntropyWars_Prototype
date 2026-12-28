@@ -6689,3 +6689,9 @@ One match in cloud Firefox, a new browser, old list against new: ready when aske
 ## THE CITY'S COMPILE, HALVED (2026-12-25)
 `hqTerrainInfo` of Disaster City took 308 s of a cloud core (296 s on the 12-24 data, two running side by side): `_hqTReturnJump` asked all 475 bridges of the room at every step whether a cell had a node there. The nodes are
 listed per cell once now: 160 s, heights and mask byte for byte the same (sha1). Every bake of the city and THE SURVEY worker gain; the load on his PC was not measured. Next in the profile: `_hqTEllipse`, `hBefore`, `hqFluidGridDin`.
+
+## THE FIRST COPY LOST (2026-12-28, WebGPU, every room)
+Seen as one of the Penthouse's two aquariums missing, its light still on the wall, in about 8 of 10 loads. The warm-up behind the loading card (`_hqWarmRun`) shows a hidden piece for
+one `renderer.compile`; that call runs the scene's `onBeforeRender` = `_hqInstSync`, which took the shown piece for one its owner had claimed back and dropped it from its batch
+(`rel = 1`); the warm-up then hid it again. So the FIRST copy of any repeated prop could vanish for the whole visit. Now `H.warmOne` makes the sync sit that call out.
+How to spot it: a mesh with `visible false`, `_ew_noInstance true`, `_ew_instHidden false`. Probably also why three chalkboards once drew one slate (hq-building-rooms.md, 12-25).

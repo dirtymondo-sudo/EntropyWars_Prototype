@@ -1992,6 +1992,21 @@ Area queue #15 (AREA_REBUILD_BRIEF.md section 6). DOOR HQ is handmade: no room o
   `curved_sofa`. The Gantry: 2,029 drawn pieces to 769 (612 before the four laboratories). Use it in any new many-box builder.
 - **Cost, cloud WebGPU, before to now** (graphics memory the renderer counts, the same first room): Lobby 1,182 to 1,245 MB; 1,769 to about 1,900 pieces with the rooms beside it.
 
+## THE TOP FLOORS + H-WING, THE VISUAL PASS — added 2026-12-28 (mondo 12-27: "any screenshot in the game should look like something that would be in an adult swim commercial or some lofi futurefunk playlist")
+Weakest visuals, batch 4 (`/mnt/project-files/weakest-visuals-20261227/BRIEF.md`). Penthouse, its city, Lecture Hall, Cubicles, Garden, Holo Sim, Temple and every H-Wing
+room but the Threshold (his PvP board, left alone). No room, door, post, quest spot or board square moved. Rule used everywhere: one hero object a room, one coloured mood, each light at something that stands there.
+- **Seven Meshy models** (`Assets/world/props/meshy/doorhq/`): `sun_relief`, `aquarium_column`, `chair_heap`, `motel_arrow_sign` (blank face, no words), `tv_statue`, `sleeping_head`, `planet_mobile`. Originals + prep: project files `door-hq-top-hwing/`.
+- **Floors by a `room_wall` row with `floor:`** laid 15 mm up (a patch of another floor, `orbit60`, `groovy60`, `urban:CarpetPattern1d`...). Always `noBlock: true, mesh: false`, or find-doorways counts it as a thing in the door.
+- **A coloured light** = a `light_glow` row with its own `light: { color, intensity, dist, y }`. 2 to 5 is plenty on WebGPU; 8+ blows out to white.
+- **THE LAMPS IN PROBES**: on WebGL the game draws rooms with a flat fill and NO lamps unless `?lamps=on` (and then 10 at most). A coloured room judged on the cloud's WebGL picture looks unlit.
+  Judge light with a WebGPU probe (`?ew_gpu=webgpu`, about 50 s a room), which is what mondo sees.
+- **H-Wing is WRITTEN by `node docs/plans/door-hq-2/hwing.js --write`** (Home is by hand in data.js): change the tool, not the rows. It now keeps the PvP rooms that stand after its block; before 12-28 a rerun deleted them.
+- `sky.hold: 19.3` holds dusk (Desert, Garden). `string_lights` has its own posts: give it no `y`. A prop wider than a runner's gap is moved by `offSand` / `offRooms` / `offSpots` in the tool.
+- The car pack's saloons (`car_pack_1..5`, `car_cadillac`) wear body paint on their tyres and a tyre picture on a wing: the Desert has the burnt wreck `car_pack_6`. The pack's own sheets were not touched.
+- **Cost, cloud WebGPU, before to now** (textures held / pieces drawn from the same spot): Penthouse 181 to 226 / 44 to 24; H-Wing halls 179 to 226; Cubicles 178 to 188; Garden 181 to 193;
+  Lecture Hall 175 to 187; Holo Sim 151 to 174; Temple 158 to 173; Desert 143 to 161; Moon 142 to 164; Deep Halls 146 to 165; Home 155 to 179. Pictures: project files `door-hq-top-hwing/before_now_*.jpg`.
+- Found on the way, fixed for every room: rendering-loading-perf.md "THE FIRST COPY LOST".
+
 ## THE DRESSING — added 2026-12-28 (weakest visuals, batch 2; mondo: "any screenshot in the game should look like something that would be in an adult swim commercial or some lofi futurefunk playlist")
 Sixteen DOOR HQ rooms dressed over THE POLISH: one hero, one light mood, furniture in close groups, something on every big wall, one odd detail.
 Rows are marked `THE DRESSING (2026-12-28)` at the end of each room's props; the rooms, doors, counters and story posts did not move.
