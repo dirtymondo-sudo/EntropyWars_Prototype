@@ -127,6 +127,63 @@ P('psx_vending_machine_1', 66.5, 75.0, { face: 0 });
 P('square_cubicle', 91, 61.2, { face: 180 }); P('office_chair', 91.5, 64.4, { face: 20 });
 P('psx_cobweb_1', 55.0, 69.0, { y: 2.9, face: 45 }); P('psx_cobweb_1', 97.2, 76.2, { y: 2.9, face: 315 }); P('psx_cobweb_1', 0.7, 55.4, { y: 2.9, face: 135 });
 
+/* ══ 12-28, THE HALLS AS PICTURES (mondo: "any screenshot in the game should look like something that would be in an adult swim commercial"):
+   an office carpet under a runner of 1970s rings, the SAME painting every seven metres, a globe lamp between them; each door on the blocks leaks its
+   own place's light into the yellow (glow()). One thing to find in every room: the Cubicles have grown over, the Break Room's party is still lit,
+   THE CHAIR HEAP fills the Typing Pool, a statue with a television for a head stands where the middle halls cross, a swing hangs still, an arrow
+   points at nothing. ══ */
+const glowRow = (x, z, y, color, intensity, dist) => ({ key: 'light_glow', x, z, y, light: { color, intensity, dist, y: 0 } });
+const glow = (x, z, y, color, intensity, dist) => props.push(glowRow(X(x), Z(z), y, color, intensity, dist));
+const rugRow = (x, z, len, t, floor, floorColor, tile, y) => Object.assign({ key: 'room_wall', x, z, face: 0, len, t, floor, floorColor, tile, noBlock: true, mesh: false }, y ? { y } : {});
+const rug = (x0, x1, z0, z1, sheet, col, tile, y) => props.push(rugRow(X((x0 + x1) / 2), Z((z0 + z1) / 2), r2(x1 - x0), r2(z1 - z0), sheet, col, tile, y));
+[3.5, 28, 52.5].forEach(z => rug(2.2, 109.8, z - 1.3, z + 1.3, 'orbit60', 0xffe8c0, 2.6));
+[3.5, 38.5, 73.5, 108.5].forEach(x => { rug(x - 1.3, x + 1.3, 4.8, 26.7, 'orbit60', 0xffe8c0, 2.6); rug(x - 1.3, x + 1.3, 29.3, 51.2, 'orbit60', 0xffe8c0, 2.6); });
+const nearDoor = (x, z, r) => doors.some(d => { const dx = d.wall === 'w' ? -OX : d.wall === 'e' ? OX : d.x, dz = d.wall === 'n' ? -OZ : d.wall === 's' ? OZ : d.z; return Math.hypot(dx - X(x), dz - Z(z)) < r; });
+/* the same picture, again and again: the outer walls of the top hall and the two outer halls, and the blocks' faces on the middle and bottom halls */
+for (let x = 10.5; x <= 101.5; x += 7) {
+    if (!nearDoor(x, 0, 2.6)) P('painting_seascape', x, 0.07, { y: 1.35, face: 180 });
+    if (!nearDoor(x + 3.5, 0, 2.2)) P('ring_wall_lamp', x + 3.5, 0.02, { y: 1.7, face: 180 });
+}
+for (let z = 10.5; z <= 45.5; z += 7) {
+    if (!nearDoor(0, z, 2.6)) P('painting_seascape', 0.07, z, { y: 1.35, face: 90 });
+    if (!nearDoor(112, z, 2.6)) P('painting_seascape', 111.93, z, { y: 1.35, face: 270 });
+    if (!nearDoor(0, z + 3.5, 2.2)) P('ring_wall_lamp', 0.02, z + 3.5, { y: 1.7, face: 90 });
+    if (!nearDoor(112, z + 3.5, 2.2)) P('ring_wall_lamp', 111.98, z + 3.5, { y: 1.7, face: 270 });
+}
+/* what leaks under each door */
+glow(31.5, 5.6, 1.2, 0xff7a30, 6, 8); glow(10.5, 25.9, 1.2, 0xff7a30, 6, 8);          // the desert
+glow(101.5, 5.6, 1.2, 0x50b8ff, 6, 8); glow(80.5, 25.9, 1.2, 0x50b8ff, 6, 8);         // the snow
+glow(47.25, 25.9, 1.2, 0xa050ff, 6, 8); glow(64.75, 5.6, 1.2, 0xff40b0, 6, 8);        // the Mandela Room, the Upside-Down Room
+glow(56, 30.1, 1.2, 0x28e0d8, 6, 8); glow(82.25, 50.4, 1.2, 0xff70b0, 6, 8);          // the pool, the garden
+glow(99.75, 30.1, 1.2, 0x90a8ff, 6, 8); glow(106.4, 43.75, 1.2, 0x90a8ff, 6, 8);      // the moon
+glow(14, 54.6, 1.2, 0x60ff90, 5, 8); glow(28, 54.6, 1.2, 0x60ff90, 5, 8);             // the corn
+glow(5.6, 40.25, 1.2, 0xffa050, 5, 8); glow(36.4, 40.25, 1.2, 0xff3030, 5, 8);        // home, the thirteenth floor
+/* THE CUBICLES have grown over */
+rug(10.7, 27.8, 10.7, 20.8, 'grass_2', 0xa8d890, 3);
+[[11.6, 15.7, 3.1], [19.8, 12.2, 3.2], [24.2, 19.6, 3.0], [15.3, 19.9, 2.8], [24.3, 11.7, 3.1]].forEach(([x, z, h]) => P('banana_plant', x, z, { h, face: Math.round(x * 57) % 360 }));
+[[20.0, 19.9], [27.1, 13.9]].forEach(([x, z]) => P('tropical_bush', x, z, { face: Math.round(z * 83) % 360 }));
+[[13.4, 14.2], [17.8, 17.2], [22.6, 14.4], [25.6, 17.0], [19.2, 14.0], [12.4, 17.0]].forEach(([x, z]) => P('west_potted_fern', x, z, { face: Math.round(x * 31) % 360 }));
+P('flamingo', 21.2, 16.6, { face: 250 }); P('cursed_tv_set', 15.2, 11.9, { face: 160 });
+glow(14, 15.8, 2.6, 0xff40b0, 7, 9); glow(24, 15.8, 2.6, 0x30ffa0, 6, 9);
+/* THE BREAK ROOM: the party nobody came to */
+rug(84.2, 101.3, 10.7, 20.8, 'checkerboard', 0xffffff, 3.5);
+for (let i = 0; i < 3; i++) P('vending_machine', 95.0 + i * 2.1, 11.25, { face: 180 });
+P('mirror_ball', 92.75, 16.5, { y: 2.35, h: 0.95 }); P('wedding_cake', 93.3, 16.5, { y: 0.78, h: 0.5 }); P('jukebox', 84.8, 16.0, { face: 90 }); P('arcade_cabinet', 84.8, 18.0, { face: 90 }); P('arcade_cabinet', 84.8, 19.2, { face: 90 });
+P('curved_sofa', 98.0, 18.6, { r: 2.1, color: 0xe85a9a, face: 0 }); P('lava_lamp_floor', 100.7, 19.9); P('potted_plant', 89.6, 11.3, { h: 1.7 });
+glow(97.2, 13.6, 1.6, 0x40e8ff, 3.5, 9); glow(92.75, 16.5, 2.0, 0xff50b0, 6, 9); glow(86, 18, 1.8, 0x9a50ff, 5, 8);
+/* THE TYPING POOL: the chair heap */
+P('chair_heap', 56, 39.6, { h: 3.3, face: 200 }); glow(56, 41.8, 2.6, 0xffa040, 6, 10); glow(48, 44, 1.6, 0x30c8d0, 4, 9); glow(64, 44, 1.6, 0x30c8d0, 4, 9);
+/* the crossings and the ends */
+P('tv_statue', 38.5, 28, { h: 3.2, face: 270 }); glow(40.4, 28, 2.4, 0x60e0ff, 6, 9);
+P('play_swing', 91, 52.5, { face: 90 }); glow(91, 52.5, 2.9, 0xffd890, 4, 8);
+P('cinema_seat_row', 3.5, 35.6, { face: 180 }); P('cinema_seat_row', 3.5, 36.9, { face: 180 }); P('cursed_tv_set', 3.5, 33.2, { face: 0 }); glow(3.5, 34.2, 1.3, 0x70c0ff, 5, 7);
+P('xmas_tree', 110.2, 20.2); glow(109.6, 20.2, 1.4, 0xff5040, 4, 7);
+P('public_phone', 110.6, 38.6, { face: 270 }); glow(109.8, 38.6, 2.1, 0xfff0c0, 3, 6);
+P('motel_arrow_sign', 93.6, 64.4, { h: 3.2, face: 275 }); glow(91.8, 64.2, 2.0, 0xff6a60, 7, 9);
+P('egg_chair', 76.2, 10.4, { face: 270 }); P('egg_chair', 76.2, 12.4, { face: 270 }); P('mushroom_lamp', 76.4, 11.4); glow(75.6, 11.4, 1.2, 0xff8a30, 4, 7);
+[[16.0, 6.4], [44.8, 6.4], [87.2, 6.4], [30.0, 31.0], [61.8, 31.0], [47.8, 49.6], [96.6, 55.4]].forEach(([x, z]) => P('potted_plant', x, z, { h: 1.7 }));
+glow(77, 70, 2.2, 0xff3060, 5, 10); glow(45.5, 74.5, 1.6, 0x3040ff, 6, 8); glow(66.5, 73.8, 1.4, 0x40ffb0, 4, 6);
+
 /* the point lights (the tubes are fixtures; these light the floor), at the crossings */
 const lights = [[3.5, 3.5], [38.5, 3.5], [73.5, 3.5], [108.5, 3.5], [3.5, 28], [38.5, 28], [73.5, 28], [108.5, 28], [3.5, 52.5], [38.5, 52.5], [73.5, 52.5], [108.5, 52.5],
     [19, 16], [93, 16], [56, 40], [56, 63], [91, 63]].map(([x, z]) => ({ x: X(x), z: Z(z) }));
@@ -145,18 +202,18 @@ const halls = `        hwing_floor: {
             shell: {
                 w: ${W}, d: ${D}, h: ${H},
                 wallH: ${H}, dadoH: 0.85,
-                floor: 'carpet_4', wall: 'wallpaper', dado: 'drywall_2', trim: 'drywall_3', ceiling: 'ceiling',
-                floorColor: 0x9c8e5e, wallColor: 0xd8c78a, dadoColor: 0xc8b878, ceilColor: 0xf0ece2,
+                floor: 'urban:CarpetPattern1d', wall: 'wallpaper', dado: 'drywall_2', trim: 'drywall_3', ceiling: 'ceiling',
+                floorColor: 0xffe2a0, wallColor: 0xf2d878, dadoColor: 0xc8b878, ceilColor: 0xf0ece2,
                 pipes: false, strips: false, keyLamp: 0,
                 lights: ${fmtV(lights)},
-                mood: { light: 0xf1ebc0, ambient: 0.65 },
+                mood: { light: 0xffe6a0, ambient: 0.42 },
                 fog: { color: 0x2a2612, density: 0.016 },
                 look: HQ_ROOM_LOOKS.faded,
                 plate: { x: ${X(3.5)}, z: ${Z(0) + 0.25}, y: 2.9 },
             },
             terrain: {
                 res: 0.875,
-                floor: 'carpet_4', cliff: 'wallpaper', path: 'carpet_4',
+                floor: 'urban:CarpetPattern1d', cliff: 'wallpaper', path: 'urban:CarpetPattern1d',
                 noise: { amp: 0, scale: 5 }, crag: false,
                 gen: { kind: 'plan', look: 'walls', wallKey: 'wallpaper', rim: 0, forceGrow: -0.3 },
                 features: [
@@ -197,18 +254,24 @@ function scatter(seed, nItems, lane, mk) {
     return out;
 }
 
+const offSand = t => { [[-6.2, 5.6, 4.4], [6.0, -5.5, 5.0], [5.0, 3.0, 4.2]].forEach(([x, z, r]) => { if (Math.hypot(t.x - x, t.z - z) < r) t.z = r2(t.z >= z ? z + r : z - r); }); if (t.z > -8 && t.z < 7 && t.x > 3 && t.x < 9) t.x = r2(t.x + 7); return t; };   // nothing grows through the sofa, the car or the sign
 const desertProps = [
-    ...scatter(7, 7, 4.5, (x, z, f, rnd) => ({ key: 'saguaro_cactus', x, z, face: f, h: r2(3.8 + rnd() * 2.6) })),
-    ...scatter(11, 6, 3.5, (x, z, f) => ({ key: 'prickly_pear', x, z, face: f })),
+    ...scatter(7, 7, 4.5, (x, z, f, rnd) => offSand({ key: 'saguaro_cactus', x, z, face: f, h: r2(3.8 + rnd() * 2.6) })),
+    ...scatter(11, 6, 3.5, (x, z, f) => offSand({ key: 'prickly_pear', x, z, face: f })),
     ...scatter(19, 4, 2.5, (x, z, f) => ({ key: 'tumbleweed', x, z, face: f })),
     { key: 'power_pole', x: -9.5, z: -4, face: 90 }, { key: 'power_pole', x: 9.5, z: -4, face: 90 },
+    /* 12-28: the arrow by the road, its bulbs still lit, pointing at a car nobody came back to; a sofa and a set in the sand, the telephone */
+    { key: 'motel_arrow_sign', x: 6.4, z: -8.4, face: 200, h: 6.2 }, { key: 'car_pack_6', x: 5.4, z: -3.6, face: 262 },
+    { key: 'public_phone', x: -4.6, z: -7.6, face: 160 }, { key: 'shag_rug', x: -6.2, z: 5.6, y: 0.03, r: 2.5, color: 0xb4431c, color2: 0xf0c890 },
+    { key: 'chesterfield_sofa', x: -7.3, z: 6.6, face: 50 }, { key: 'cursed_tv_set', x: -4.8, z: 4.2, face: 235 }, { key: 'lava_lamp_floor', x: -8.4, z: 4.9 }, { key: 'flamingo', x: 5.0, z: 7.2, face: 300, h: 1.4 }, { key: 'flamingo', x: 6.1, z: 7.9, face: 250 },
+    glowRow(5.6, -6.6, 3.4, 0xff4a7a, 9, 14), glowRow(-4.2, -6.8, 2.1, 0x9ff0ff, 4, 6), glowRow(-5.6, 5.2, 1.4, 0x60a0ff, 5, 7), glowRow(-8, 5.4, 1.6, 0xff8a30, 4, 7),
 ];
 const desert = `        hwing_desert: {
             label: 'DESERT AT DUSK',
             kind: 'box', noWalkers: true,
             shell: hqAncientShell({ w: ${VW}, d: ${VD}, h: 20, wallH: 20, floor: 'desert', apron: 'desert', skirt: 'dirt_2', apronColor: 0xffffff, floorColor: 0xffffff, plate: { x: 0, z: ${-VD / 2 + 0.4}, y: 5.0 },
-                                    mood: { lamp: 0xff9a50, glow: 0xff7a30, strip: 0xffc080, light: 0xffb878, ambient: 0.5 },
-                                    sky: { night: 0, hold: 19.3, tint: 0xe08a50, tintAmt: 0.65, stars: 0.5, nebula: 0.4, day: 1, clouds: 0.08, fog: { color: 0xe29a60, amount: 0.55, top: 0.05, band: 0.45, density: 0.02 }, scenery: 'none' },
+                                    mood: { lamp: 0xff9a50, glow: 0xff7a30, strip: 0xffc080, light: 0xffa078, ambient: 0.46 },
+                                    sky: { night: 0, hold: 19.3, tint: 0xf0607a, tintAmt: 0.65, stars: 0.5, nebula: 0.4, day: 1, clouds: 0.08, fog: { color: 0xe29a60, amount: 0.55, top: 0.05, band: 0.45, density: 0.02 }, scenery: 'none' },
                                     atmos: { kind: 'dust', color: 0xd8c0a0, n: 40 },
                                     look: HQ_ROOM_LOOKS.plateau }),
             terrain: { res: 1.75, floor: 'desert', cliff: 'bricks_1', path: 'urban_street', noise: { amp: 0.12, scale: 9 }, crag: false,
@@ -219,9 +282,18 @@ ${pr(desertProps)}
             ],
 ${vEnd}`;
 
-const pinesTrees = scatter(23, 16, 3.5, (x, z, f, rnd) => ({ k: 'tree', x, z, kind: ['xmas_snow_pine', 'xmas_snow_pine_2', 'xmas_snow_pine_3', 'xmas_pine'][Math.floor(rnd() * 4)], h: r2(5.5 + rnd() * 3) }));
+/* 12-28: a drawing room in the snow (a grand, a sofa, its lamps still warm) and a hot tub steaming under the trees; the trees stand off both */
+const offSpots = (spots, t) => { spots.forEach(([x, z, r]) => { if (Math.hypot(t.x - x, t.z - z) < r) t.z = r2(t.z >= z ? z + r : z - r); }); if (t.z > -8 && t.z < 7 && t.x > 3 && t.x < 9) t.x = r2(t.x + 7); return t; };   // out of a furnished spot, north or south
+const PINE_ROOMS = [[-6.6, 1.0, 9.0], [7.2, -7.4, 5.0]];
+const offRooms = t => offSpots(PINE_ROOMS, t);
+const pinesTrees = scatter(23, 16, 3.5, (x, z, f, rnd) => offRooms({ k: 'tree', x, z, kind: ['xmas_snow_pine', 'xmas_snow_pine_2', 'xmas_snow_pine_3', 'xmas_pine'][Math.floor(rnd() * 4)], h: r2(5.5 + rnd() * 3) }));
 const pinesProps = [
-    ...scatter(29, 6, 2.5, (x, z, f) => ({ key: 'snow_heap', x, z, face: f })),
+    ...scatter(29, 6, 2.5, (x, z, f) => offRooms({ key: 'snow_heap', x, z, face: f })),
+    { key: 'shag_rug', x: -6.6, z: 1.0, y: 0.05, r: 3.3, color: 0x8a1430, color2: 0xd86a70 }, { key: 'grand_piano', x: -7.8, z: -0.4, face: 60 }, { key: 'chesterfield_sofa', x: -5.6, z: 2.9, face: 335 },
+    { key: 'home_floor_lamp_02', x: -8.9, z: 2.4, face: 60 }, { key: 'home_floor_lamp_01', x: -4.4, z: -1.0, face: 200 }, { key: 'cnd_floor_brass', x: -9.4, z: 0.2 }, { key: 'painting_portrait', x: -9.9, z: 1.2, y: 1.5, face: 90 },
+    { key: 'hot_tub', x: 7.2, z: -7.4, span: 2.8 }, { key: 'xmas_tree', x: 4.6, z: -11.2 }, { key: 'xmas_snowman', x: 4.2, z: 5.2, face: 250 }, { key: 'campfire', x: 6.6, z: 6.4 },
+    { key: 'string_lights', x: -6.6, z: -2.9, span: 7, face: 0 },
+    glowRow(-7.6, 1.2, 2.0, 0xff8a3a, 4.5, 11), glowRow(-4.6, -0.6, 1.8, 0xffa050, 3.5, 8), glowRow(7.2, -7.4, 1.6, 0x30e0f0, 6, 11), glowRow(4.6, -11.2, 1.6, 0xff4a60, 5, 8),
     { key: 'lantern_post', x: 2.2, z: r2(-VD / 2 + 3.2), face: 180 },
 ];
 const pines = `        hwing_pines: {
@@ -247,6 +319,10 @@ ${vEnd}`;
 const cornProps = [];
 for (let z = -VD / 2 + 3; z <= VD / 2 - 4; z += 1.75) for (let x = -VW / 2 + 1.75; x <= VW / 2 - 1.75; x += 3.5) { if (Math.abs(x) < 2.6) continue; cornProps.push({ key: 'corn_row', x: r2(x), z: r2(z), face: 0 }); }
 cornProps.push({ key: 'hay_bale', x: 2.6, z: 6.5, face: 20 }, { key: 'lantern_post', x: -2.2, z: r2(-VD / 2 + 3.2), face: 180 });
+/* 12-28: the light over the corn: a saucer hanging where it is not supposed to, its beam on a circle nobody cut */
+cornProps.push({ key: 'saucer_big', x: -8.6, z: -7.5, y: 11, face: 30, span: 13, noBlock: true }, { key: 'ley_beam', x: -8.6, z: -7.5, h: 11.5, noBlock: true },
+    { key: 'hw_scarecrow', x: 2.5, z: -6.4, face: 200 }, { key: 'hw_pumpkin', x: 2.3, z: 7.6, face: 40 }, { key: 'hw_pumpkin_3', x: -2.3, z: 1.4, face: 200 }, { key: 'cursed_tv_set', x: -2.4, z: 10.2, face: 120 },
+    glowRow(-8.6, -7.5, 5.5, 0x50ffb0, 14, 18), glowRow(-3, -9, 3.0, 0x40ffc0, 5, 12), glowRow(-1.8, 10.2, 1.3, 0x70a8ff, 5, 7), glowRow(2.2, 6.6, 1.2, 0xff8a30, 4, 6), glowRow(8, 2, 3.4, 0xc040ff, 6, 14));
 const corn = `        hwing_corn: {
             label: 'CORN FIELD',
             kind: 'box', noWalkers: true,
@@ -260,10 +336,16 @@ ${pr(cornProps)}
             ],
 ${vEnd}`;
 
+const offMoon = t => { [[6.4, 2.0, 6.0], [-8.6, 4.6, 6.0]].forEach(([x, z, r]) => { if (Math.hypot(t.x - x, t.z - z) < r) t.z = r2(z - 8.5 - (t.x - x) * 0.4); }); return t; };
 const moonProps = [
-    ...scatter(31, 10, 3, (x, z, f, rnd) => ({ key: rnd() < 0.5 ? 'psxg_rock_1' : 'psxg_rock_4', x, z, face: f, h: r2(0.3 + rnd() * 0.7) })),
-    ...scatter(37, 4, 4, (x, z, f) => ({ key: 'asteroid_b', x, z, face: f })),
+    ...scatter(31, 10, 3, (x, z, f, rnd) => offMoon({ key: rnd() < 0.5 ? 'psxg_rock_1' : 'psxg_rock_4', x, z, face: f, h: r2(0.3 + rnd() * 0.7) })),
+    ...scatter(37, 4, 4, (x, z, f) => offMoon({ key: 'asteroid_b', x, z, face: f })),
     { key: 'flag_pole', x: -5.5, z: -6, face: 30 },
+    /* 12-28: somebody's living room, set down facing the Earth; the lander behind it, one suit still up */
+    { key: 'shag_rug', x: 6.4, z: 2.0, y: 0.06, r: 2.9, color: 0xc8501c, color2: 0xf0c070 }, { key: 'psx_sofa_5', x: 6.0, z: 3.6, face: 10, tint: 0xffc0a0 }, { key: 'egg_chair', x: 8.4, z: 2.2, face: 320 },
+    { key: 'coffee_table', x: 6.2, z: 1.9 }, { key: 'lava_lamp', x: 6.3, z: 1.9, y: 0.46 }, { key: 'lava_lamp_floor', x: 3.9, z: 3.4 }, { key: 'cursed_tv_set', x: 5.6, z: -0.5, face: 175 }, { key: 'home_floor_lamp_02', x: 8.2, z: 4.0, face: 220 },
+    { key: 'lunar_lander_full', x: -8.6, z: 4.6, face: 60, h: 6.4 }, { key: 'astronaut', x: -4.4, z: 1.6, face: 60 }, { key: 'mars_rover', x: -7.6, z: -11.2, face: 130 }, { key: 'flamingo', x: 9.6, z: -1.2, face: 200, h: 1.4 },
+    glowRow(6.2, 2.6, 1.9, 0xff8a30, 9, 9), glowRow(5.6, 0.2, 1.3, 0x50b0ff, 6, 7), glowRow(-7.2, 4.0, 2.4, 0x7a60ff, 8, 11), glowRow(0, -14.5, 2.4, 0xff50b0, 6, 9),
     { key: 'earth', x: 14, z: -70, y: 26, h: 14 },
 ];
 const moon = `        hwing_moon: {
@@ -313,6 +395,12 @@ DP('filing_cabinet', 8.3, 9.5, { face: 270 }); DP('filing_cabinet', 40.7, 18.5, 
 DP('paper_sheet', 18.0, 14.6, { y: 0.01, face: 40 }); DP('paper_sheet', 42.4, 25.0, { y: 0.01, face: 200 }); DP('paper_sheet', 21.4, 30.5, { y: 0.01, face: 110 });
 DP('office_chair', 29.0, 8.2, { face: 230 });
 DP('psx_cobweb_1', 43.2, 6.0, { y: 2.9, face: 45 }); DP('psx_cobweb_1', 5.8, 13.2, { y: 2.9, face: 225 }); DP('psx_cobweb_1', 29.2, 25.6, { y: 2.9, face: 135 });
+/* 12-28: the runner goes on, worn through; one red light, one blue; the set at the dead end is on; a door that only leads to its other side */
+[[7, 7.2, 2.4, 13.2, 0], [18, 14, 20.4, 2.4, 0], [35, 7, 13, 2.4, 0], [42, 17.5, 2.4, 20, 0], [31, 28, 20.4, 2.4, 0], [28, 19.8, 2.4, 9.6, 0]].forEach(([x, z, w, t]) => dProps.push(rugRow(DX(x), DZ(z), w, t, 'orbit60', 0xc8a078, 2.4)));
+DP('cursed_tv_set', 33.6, 25.5, { face: 260 }); DP('lone_door', 42, 16.0, { face: 180, ajar: 50 }); DP('west_potted_fern', 26.8, 15.2); DP('egg_chair', 40.9, 27.0, { face: 315 }); DP('lava_lamp_floor', 22.2, 26.8);
+[10.5, 17.5, 24.5].forEach(x => DP('painting_seascape', x, 12.32, { y: 1.35, face: 180 })); [24.5, 31.5, 38.5].forEach(x => DP('painting_seascape', x, 26.32, { y: 1.35, face: 180 }));
+[[7, 8, 0xffa040, 4], [18, 14, 0xffb050, 4], [28, 8.5, 0xff2850, 8], [36, 7, 0xff2850, 5], [42, 14.4, 0x3060ff, 8], [42, 21, 0x3060ff, 6], [40.5, 27.4, 0xff8a30, 6], [31, 28, 0xc030ff, 6], [21, 31.5, 0x20d8d0, 8], [33, 24.8, 0x70c0ff, 7]]
+    .forEach(([x, z, c, i]) => dProps.push(glowRow(DX(x), DZ(z), 1.9, c, i, 8)));
 const dLights = [[7, 7], [28, 14], [42, 17.5], [21, 28]].map(([x, z]) => ({ x: DX(x), z: DZ(z) }));
 const deep = `        hwing_deep: {
             label: 'THE DEEP HALLS',
@@ -320,18 +408,18 @@ const deep = `        hwing_deep: {
             shell: {
                 w: ${DW}, d: ${DD}, h: ${H},
                 wallH: ${H}, dadoH: 0.85,
-                floor: 'carpet_4', wall: 'wallpaper', dado: 'drywall_2', trim: 'drywall_3', ceiling: 'ceiling',
-                floorColor: 0x8a7c50, wallColor: 0xc4b37a, dadoColor: 0xb0a068, ceilColor: 0xd8d2c4,
+                floor: 'urban:CarpetPattern2d', wall: 'wallpaper', dado: 'drywall_2', trim: 'drywall_3', ceiling: 'ceiling',
+                floorColor: 0xe0c088, wallColor: 0xe0c670, dadoColor: 0xb0a068, ceilColor: 0xd8d2c4,
                 pipes: false, strips: false, keyLamp: 0,
                 lights: ${fmtV(dLights)},
-                mood: { light: 0xe6dcb0, ambient: 0.4 },
+                mood: { light: 0xe6dcb0, ambient: 0.3 },
                 fog: { color: 0x1c180c, density: 0.03 },
                 look: HQ_ROOM_LOOKS.faded,
                 plate: { x: ${DX(7)}, z: ${DZ(0) + 0.25}, y: 2.9 },
             },
             terrain: {
                 res: 0.875,
-                floor: 'carpet_4', cliff: 'wallpaper', path: 'carpet_4',
+                floor: 'urban:CarpetPattern2d', cliff: 'wallpaper', path: 'urban:CarpetPattern2d',
                 noise: { amp: 0, scale: 5 }, crag: false,
                 gen: { kind: 'plan', look: 'walls', wallKey: 'wallpaper', rim: 0, forceGrow: -0.3 },
                 features: [
@@ -391,6 +479,13 @@ const deeper = `        hwing_deeper: {
                 { key: 'office_chair', x: 2.6, z: 15.5, face: 160 },
                 { key: 'paper_sheet', x: -1.4, z: 6.0, y: 0.01, face: 30 }, { key: 'paper_sheet', x: 2.2, z: 18.5, y: 0.01, face: 140 },
                 { key: 'psx_cobweb_1', x: -4.9, z: 23.9, y: 9.9, face: 135 }, { key: 'psx_cobweb_1', x: 4.9, z: -24.0, y: 9.9, face: 315 },
+                /* 12-28: THE SLEEPING HEAD on a chessboard of marble, a colonnade too tall for the hall down both walls, rose light from its cracks, the dark past it blue */
+                { key: 'room_wall', x: 0, z: 10.2, face: 0, len: 10.4, t: 27, floor: 'checkerboard_3', floorColor: 0xf0e8e8, tile: 5.25 },
+                { key: 'sleeping_head', x: -0.6, z: 9.6, face: 335 },
+${pr([-1.2, 5, 11.2, 17.4].flatMap(z => [-1, 1].map(sd => ({ key: 'greek_column', x: sd * 4.45, z, h: 7.6, foot: 0.7 }))))}
+                { key: 'rose_bed', x: 3.4, z: 8.4, face: 80, span: 1.6 }, { key: 'wild_flowers', x: -3.2, z: 11.6, face: 20 }, { key: 'wild_flowers', x: 2.4, z: 11.9, face: 140 }, { key: 'wild_flowers', x: 1.6, z: 7.1, face: 260 },
+                { key: 'tripod_bowl', x: -3.0, z: -3.6, h: 1.5 }, { key: 'tripod_bowl', x: 3.0, z: -3.6, h: 1.5 }, { key: 'crystal_chandelier', x: 0, z: 3.6, y: 6.2, h: 2.4 },
+${pr([glowRow(1.4, 6.6, 1.6, 0xff4a9a, 7, 12), glowRow(-1.6, 12.6, 1.4, 0xff70c0, 7, 9), glowRow(0, 3.6, 6.0, 0xffc070, 5, 12), glowRow(0, 21.6, 3.4, 0x3060ff, 12, 13), glowRow(0, -19.5, 5.6, 0xffb050, 5, 10), glowRow(-3, -3.6, 1.9, 0xff8a30, 5, 8), glowRow(3, -3.6, 1.9, 0xff8a30, 5, 8)])}
             ],
             agents: [], npcSpots: [], onlineSpots: [], lines: [],
             spawn: { x: 0, z: -21.5, face: 180 },
@@ -414,6 +509,12 @@ const lastProps = [
     { key: 'paper_sheet', x: 1.2, z: 6.0, y: LY + 0.01, face: 70 }, { key: 'paper_sheet', x: -0.8, z: -8.5, y: LY + 0.01, face: 200 },
     { key: 'fluorescent', x: -3.3, z: -3.0, y: LY + 5.7, face: 0 },   // a dead tube still hanging off the tallest piece
 ];
+/* 12-28: what the building let go of hangs either side of the walk: doors, a piano, chairs, sets still on; chandeliers over the runner with no ceiling to hold them */
+lastProps.push(rugRow(0, 0, 2.4, 50, 'orbit60', 0xffd8b0, 2.4, LY + 0.01));
+[-19, -7, 5, 17].forEach((z, i) => { lastProps.push({ key: 'crystal_chandelier', x: 0, z, y: LY + 5.4, h: 2 }, glowRow(0, z, LY + 4.2, i % 2 ? 0xff5ab0 : 0xffa850, 7, 12)); });
+[['lone_door', -9, -20, 3, 40], ['grand_piano', 9.6, -13, 1.5, 210], ['egg_chair', -8.2, -9, 5.5, 80], ['cursed_tv_set', 8.4, -3, 5, 265], ['lone_door', 10.2, 4, 8, 300], ['chesterfield_sofa', -9.4, 2, 2, 110],
+ ['tv_statue', -8.8, 10.5, 3.2, 100], ['lone_door', -10.4, 18, 7, 60], ['vending_machine', 8.8, 12, 3.4, 250], ['jukebox', 9.4, 21, 5.8, 240], ['home_floor_lamp_02', -7.6, -14.4, 7, 20], ['play_swing', 10.4, -22, 6.2, 70]]
+    .forEach(([key, x, z, dy, face], i) => lastProps.push(Object.assign({ key, x, z, y: r2(LY - 4 + dy), face, noBlock: true }, key === 'lone_door' ? { ajar: 40 } : {}), glowRow(r2(x * 0.86), z, r2(LY - 3 + dy), [0x40d8ff, 0xff50b0, 0x8a60ff][i % 3], 6, 8)));
 const lastHall = `        hwing_lasthall: {
             label: 'THE LAST HALL',
             kind: 'box', noWalkers: true,
@@ -534,6 +635,9 @@ if (process.argv.includes('--write')) {
     const src = fs.readFileSync(f, 'utf8');
     const a = src.indexOf('        /* <H-WING>'), b = src.indexOf('        /* </H-WING> */');
     if (a < 0 || b < 0) { console.error('the H-WING markers are not in data.js'); process.exit(1); }
-    fs.writeFileSync(f, src.slice(0, a) + block + src.slice(b + '        /* </H-WING> */'.length));
+    /* THE PVP MAPS' ROOMS (12-25, bake-pvp-map.js) stand between THE LAST HALL and THE THRESHOLD: not ours, they stay word for word */
+    const mine = src.slice(a, b), k = mine.indexOf('        /* PVP-MAPS'), e = mine.lastIndexOf('        /* PVP-MAP-END'), T0 = '        hwing_threshold: {';
+    const pvp = (k >= 0 && e >= 0) ? mine.slice(k, mine.indexOf('\n', e) + 1) : '';
+    fs.writeFileSync(f, src.slice(0, a) + block.replace(T0, () => pvp + T0) + src.slice(b + '        /* </H-WING> */'.length));
     console.log('wrote', props.length, 'props,', doors.length, 'doors,', feats.length, 'hall rows into data.js');
 } else console.log(block);

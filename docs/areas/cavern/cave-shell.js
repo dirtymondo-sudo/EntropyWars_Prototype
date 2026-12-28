@@ -52,3 +52,7 @@ module.exports.pools = S => {
             y: r2(S.rim(x, y) - (lava ? 0 : 0.3)), depth: lava ? 0.1 : 0.55, bank: 0, rects, ...(lava ? {} : { look: 'deep_water' }) }); }
     return out;
 };
+/* THE CAVE'S OWN STONE (12-28): a loose rock prop asked for in a dug cave is drawn by the model in the stone of the place it lies in (black sea rocks stood on red sandstone):
+   `block` = a boulder that fills its square, else a loose stone no higher than a step. Returns the set piece, or null for any other prop */
+module.exports.stone = (key, x, y, z, o, block) => { if (!/^(ocean_rock_\d+|lake_rock|cave_stone|rf_rock_\d+|psxg_rock_\d+|hw_stone_2)$/.test(key)) return null; const h = (o && o.h) || (block ? 1.5 : 0.5);
+    return { t: block ? 'boulder' : 'stone', x, y, z, h: r2(block ? Math.max(1.1, Math.min(h, 2.4)) : Math.min(h, 0.6)) }; };

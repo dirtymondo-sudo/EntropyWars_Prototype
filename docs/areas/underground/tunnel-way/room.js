@@ -36,6 +36,17 @@ module.exports = {
         for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) if (a.water(x + dx, y + dy)) return 2;   // wet rock round a sump
         return ((x * 7 + y * 13) % 5 === 0) ? 1 : 0;
     },
+    /* the Black Water's pit: wading water */
+    wade: [[26, 41], [26, 42]],
+    /* THE PLACES (12-28, mondo: "work on the weakest areas of the game first"): each plot its own rock, floor and light (bake-caves.py THEMES) */
+    theme(a, x, y) {
+        if (x >= 26 && x <= 33 && y <= 15) return 'bone';                                                // the Ossuary Gate + the Bone Passage
+        if ((x >= 55 && y >= 16 && y <= 19) || (x >= 20 && x <= 21 && y >= 29 && y <= 30)) return 'crystal';   // the two crystal pockets
+        if ((x <= 4 && y >= 52) || (x >= 40 && x <= 43 && y >= 49 && y <= 52)) return 'ants';              // the two nests
+        return { '0,0': 'grotto', '1,0': 'ants', '2,0': 'bone', '3,0': 'station', '4,0': 'ice', '0,1': 'fungus', '1,1': 'slate', '2,1': 'bone', '3,1': 'wave', '4,1': 'wave',
+            '0,2': 'hall', '1,2': 'flow', '2,2': 'red', '3,2': 'slate', '4,2': 'well', '0,3': 'grotto', '1,3': 'basalt', '2,3': 'grotto', '3,3': 'basaltcold', '4,3': 'red',
+            '0,4': 'flow', '1,4': 'flow', '2,4': 'wave', '3,4': 'basaltcold', '4,4': 'slate' }[Math.floor(x / 12) + ',' + Math.floor(y / 12)];
+    },
     lines: [],
     airZones(a) {
         return [{ sx0: 14, sy0: 2, sx1: 22, sy1: 10, kind: 'dust', color: 0x8a6a5a, n: 30, speed: 0.15 },   // the Nest: spores in the air
@@ -56,13 +67,7 @@ module.exports = {
         const scatterWall = (x0, y0, x1, y1, keys, n, o) => { const E = edges(x0, y0, x1, y1); for (let i = 0; i < n && E.length; i++) { const q = E.splice(Math.floor(R() * E.length), 1)[0]; atWall(pick(keys), q[0], q[1], Object.assign({ noBlock: true }, o)); } };
         const torch = (x, y, lit) => atWall('cave_torch', x, y, lit ? {} : { noLight: true });
         /* a low slab of rock hung over a passage: the squeeze (drawn only; you stoop under it) */
-        const lowRock = (id, x0, y0, x1, y1, over) => { const h = a.floor(x0, y0) + over, w = (x1 - x0 + 1) * a.C, d = (y1 - y0 + 1) * a.C, parts = [];
-            /* the rock comes down in lumps: a ceiling 0.9 m over the stoop line, and cones hanging from it to the line itself */
-            parts.push({ s: 'box', p: [0, 0.9, 0], size: [a.r2(w), a.r2(Math.max(2.6, a.roofAt(x0, y0) - h - 0.6)), a.r2(d)], key: 'hz_stone_10', tint: 0xd6d2ca, uv: 3.5, top: false, under: true });
-            const n = Math.max(6, Math.round(w * d / 3));
-            for (let i = 0; i < n; i++) { const len = a.r2(0.5 + R() * 0.45), r = a.r2(0.35 + R() * 0.5);
-                parts.push({ s: 'cyl', p: [a.r2((R() - 0.5) * (w - 0.6)), a.r2(0.92 - len), a.r2((R() - 0.5) * (d - 0.6))], r: a.r2(r * 0.25), r2: r, h: len, seg: 7, key: 'hz_stone_02', tint: 0xe4e0d8, uv: 2 }); }
-            a.feat({ k: 'arch', id: 'ugt:squeeze:' + id, x: a.r2(a.gx(x0) + w / 2), z: a.r2(a.gz(y0) + d / 2), y: a.r2(h), rot: 0, parts }); };
+        const lowRock = (id, x0, y0, x1, y1, over) => a.lowRoof(x0, y0, x1, y1, Math.max(3, over + 1.2));   // (12-28: the cave's own roof comes down there)
 
         /* ══ THE PILOT: THE NORTH THIRD ══ */
 
@@ -97,6 +102,7 @@ module.exports = {
         /* THE WEEPING HALL (chamber 0,0, level 125): water runs down its north wall into a sump; glowcaps where it is wet. Its east passage to the
            Nest is THE SQUEEZE: a boulder on one side and the roof down to stooping height */
         for (const [x, y] of [[4, 2], [7, 2], [3, 3], [8, 3]]) loose('woods_glowcap', x, y, { noBlock: true });
+        a.set('caps', 2, 2, { h: 3.6, c: 0, n: 8, r: 1.5, block: true }); a.set('caps', 9, 2, { h: 2.8, c: 1, n: 7, r: 1.3, block: true });
         a.P('moss_clump', 5, 2, { noBlock: true }); a.P('moss_clump', 6, 3, { noBlock: true });
         scatterWall(2, 4, 9, 9, ['rf_rock_1', 'psxg_rock_1', 'cave_stone', 'psxg_rock_2'], 7);
         a.P('rf_rock_2', 11, 3, { dx: 0.5, dz: -0.6, face: 30 });
@@ -120,9 +126,20 @@ module.exports = {
         loose('rope_coils', 31, 18); loose('psx_canned_food_mp_5_rusty', 28, 17);
 
         /* THE LOW HALL (chamber 3,0, level 123) and the cliff down into it from the north-east passage: rubble, one torch */
-        torch(38, 6, false);
+        torch(45, 3, false);
         scatterWall(38, 2, 45, 9, ['rf_rock_1', 'rf_rock_2', 'ocean_rock_4', 'psxg_rock_1', 'cave_stone'], 9);
         loose('skull', 42, 7); loose('hw_part_6', 40, 4); a.P('rat', 44, 3, { noBlock: true, face: 90 });
+        /* THE STRANDED TRAIN (12-28): two cars of a line nobody has a map of, come through the north rock and stopped along the hall's west wall. The doors
+           stand open and its lights are still on */
+        for (let y = 2; y <= 9; y++) a.take(38, y, 'the train');
+        const tx = a.gcx(38), tz = y => a.r2(a.gz(y)), ty = a.r2(a.floor(39, 5) - 0.25);
+        a.raw({ key: 'metro_car_open', x: tx, z: tz(7.42), y: ty, face: 180 }); a.raw({ key: 'metro_car', x: tx, z: tz(2.72), y: ty, face: 180 });
+        for (const y of [3.4, 5.8, 7.4, 9]) a.raw({ key: 'metro_light', x: tx, z: tz(y), y: a.r2(ty + 3.3), face: 90, noBlock: true });
+        a.raw({ key: 'lamp_light', x: a.r2(tx + 0.6), y: a.r2(ty + 2.6), z: tz(7.4), sunk: true, noBlock: true, light: { color: 0xc8fff0, intensity: 1.5, dist: 15, y: 0 } });
+        for (const [y, I] of [[3.6, 1.0], [5.6, 1.2], [7.6, 1.5], [9.2, 1.0]]) a.set('glow', 39, Math.floor(y), { dx: -0.6, dz: a.r2((y - Math.floor(y) - 0.5) * a.C), lift: 2.2, col: [0.62, 1, 0.9], I, r: 13 });
+        a.set('boulder', 39, 2, { h: 2.2, block: true }); a.set('stone', 39, 3, { h: 0.6, dx: -0.8 }); a.set('stone', 40, 2, { h: 0.5, dz: -0.7 });
+        a.P('metro_bench', 45, 8, { face: 270 }); loose('backpack', 45, 7); loose('psx_flashlight_1', 44, 8);
+        a.set('mural', 43, 5, { dx: 0, lift: 3.6, dir: [0, -1], w: 7.6, h: 7.6, pic: 'eye', glow: 0.8, col: [1, 0.55, 0.75] });
         /* THE CRAWL (junctions 3,1 / 4,1, level 127): long and low, a second squeeze */
         lowRock('crawl', 40, 16, 43, 17, 2.25);
         scatterWall(40, 13, 47, 23, ['psxg_rock_1', 'psxg_rock_2', 'cave_stone'], 8);
@@ -136,6 +153,8 @@ module.exports = {
         scatterWall(50, 2, 57, 9, ['rf_rock_1', 'psxg_rock_1', 'ocean_rock_3', 'cave_stone'], 7);
         for (const [x, y] of [[53, 2], [54, 3]]) loose('woods_glowcap', x, y);
         torch(2, 19, false);
+        /* THE GROVE (12-28): great glowing caps round the black sump */
+        for (const [x, y, h, c, kind] of [[2, 14, 5.2, 1, 1], [9, 14, 4.2, 0, 1], [9, 21, 5.4, 2, 1], [2, 21, 4.4, 3, 2]]) a.set('caps', x, y, { h, c, kind, n: 9, r: 1.7, block: true });
         for (const [x, y] of [[4, 14], [7, 14], [5, 15]]) loose('woods_glowcap', x, y);
         scatterWall(2, 15, 9, 21, ['rf_rock_1', 'psxg_rock_1', 'psxg_rock_2', 'cave_stone', 'skull'], 8);
         loose('hw_body', 8, 20, { face: 170 }); loose('psx_flashlight_1', 7, 20);
@@ -145,13 +164,8 @@ module.exports = {
         /* THE GREAT CHAMBER (chamber 0,2, level 121): the district's landmark, THE STALAGMITE (the plan's `k` square, two levels tall: drawn here, no
            model exists), seen from THE EDGE (the plan's lookout, its north-west corner). The Long Tunnel goes west out of it, eleven levels down. An old
            fire somebody keeps alight; the CLIFF from the Crystal Bend drops four levels into its east passage */
-        { const sx = 6, sy = 30, ox = a.gcx(sx), oz = a.gcz(sy), parts = [], tint = [0xf0ece6, 0xe4e0d8, 0xffffff];
-          parts.push({ s: 'cyl', p: [0, 0, 0], r: 1.25, r2: 0.12, h: 7.4, seg: 9, key: 'hz_stone_07', tint: tint[0], uv: 2.5 });
-          for (const [dx, dz, h, r] of [[1.2, 0.6, 3.6, 0.6], [-1.0, 0.9, 2.6, 0.5], [0.4, -1.2, 4.4, 0.7], [-0.9, -0.7, 1.8, 0.45], [1.5, -0.6, 1.4, 0.35]])
-              parts.push({ s: 'cyl', p: [dx, 0, dz], r, r2: 0.06, h, seg: 7, key: 'hz_stone_07', tint: tint[Math.floor(R() * 3)], uv: 2 });
-          parts.push({ s: 'cyl', p: [0, a.roofAt(sx, sy) - a.floor(sx, sy) - 3.2, 0], r: 0.1, r2: 1.1, h: 3.2, seg: 8, key: 'hz_stone_02', tint: 0xe4e0d8, uv: 2 });   // its stalactite, nearly meeting it
-          a.feat({ k: 'arch', id: 'ugt:stalagmite', x: ox, z: oz, y: a.floor(sx, sy), rot: 0, parts });
-          a.P('sarsen', sx, sy, { h: 3.0, face: 20 }); }   // (its body, inside the drawn column: so you walk round it)
+        a.set('mite', 6, 30, { h: 7.6, r: 1.45 }); a.take(6, 30, 'the stalagmite');   // (12-28: drawn with the rock)
+        a.set('mural', 5, 29, { lift: 4.6, dir: [0, -1], w: 14, h: 7, pic: 'moon', glow: 0.8, col: [0.66, 0.6, 1] });   // THE MOONS (12-28)
         a.P('brazier', 4, 28, { face: 30 }); a.P('firewood_stack', 3, 27, { dx: -0.5, dz: -0.6 });
         loose('skull', 2, 26); a.P('rope_coils', 2, 26, { noBlock: true, dx: 0.6, dz: 0.5 });   // THE EDGE: somebody stood here and looked
         scatterWall(2, 26, 9, 33, ['rf_rock_1', 'rf_rock_2', 'psxg_rock_1', 'cave_stone', 'skull', 'ocean_rock_4'], 12);
@@ -194,7 +208,7 @@ module.exports = {
         scatterWall(14, 38, 21, 45, ['skull', 'hw_part_2', 'psxg_rock_1'], 8);
 
         /* THE BLACK WATER (junction 2,3, 122): its pit (120) holds still black water you wade in, against its west wall; something lies under it */
-        a.feat({ k: 'stream', pts: [[a.gcx(26), a.r2(a.gz(41) + 0.6)], [a.gcx(26), a.r2(a.gz(43) - 0.6)]], w: 3.5, y: 0.3, depth: 0.3 });   // one square wide, beside the ladder's foot (a swimmer never climbs: the ladder stays dry)
+        /* (the water: `wade` above, 12-28) */
         loose('skull', 27, 42, { y: a.floor(27, 42) + 0.05 });
         scatterWall(28, 36, 35, 43, ['psxg_rock_1', 'cave_stone', 'psxg_rock_3'], 6);
 
@@ -222,6 +236,7 @@ module.exports = {
         /* THE WAY DOWN (chamber 2,4, level 117): the bottom of the Tunnel-Way; the passage south goes on down twelve levels to the Cavern's Last Camp.
            Warm air comes up it. The rope the camp came down on starts here */
         torch(26, 51, true);
+        a.set('mural', 30, 53, { dx: 1.75, lift: 4.2, dir: [1, 0], w: 9, h: 9, pic: 'herd', glow: 0.8, col: [1, 0.62, 0.35] });   // THE HERD (12-28), on the wall you pass on the way down
         a.P('rope_coils', 28, 57, { noBlock: true, dx: -0.5, face: 80 }); loose('pickaxe', 30, 56); loose('ice_axe', 31, 55);
         a.P('psx_supply_crate_1', 33, 56, { noBlock: true, face: 25 }); a.P('psx_supply_crate_1', 33, 55, { noBlock: true, face: 300 });
         scatterWall(26, 50, 33, 57, ['rf_rock_1', 'rf_rock_2', 'psxg_rock_1', 'cave_stone', 'skull'], 11);

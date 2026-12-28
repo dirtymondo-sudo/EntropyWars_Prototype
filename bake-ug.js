@@ -181,7 +181,7 @@ D = require('./load-data.js').loadGameData(); CAT = vm.runInContext('DOOR_HQ.cat
 const spot = (x, y, what, shared) => { if (!inG(x, y)) { errs.push(what + ' off the map at ' + x + ',' + y); return false; } if (!dry(x, y)) { errs.push(what + ' stands in the rock or the water at ' + x + ',' + y); return false; }
     if (!shared) { if (taken.has(x + ',' + y)) errs.push(what + ': square ' + x + ',' + y + ' is taken'); taken.add(x + ',' + y); } return true; };
 const drnd = (s => () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; })(0xc0ffee ^ KEY.charCodeAt(0));
-const filled = new Set(), EXTRAS = [];   // THE DUG CAVES: squares a dripstone fills, the set pieces bake-caves.py draws
+const CAVESH = require('./docs/areas/cavern/cave-shell.js'), filled = new Set(), EXTRAS = [];   // THE DUG CAVES: squares a dripstone fills, the set pieces bake-caves.py draws
 const ctx = {
     KEY, extras: EXTRAS, filled,
     /* a square the model fills: off the walk and out of a fight */
@@ -189,8 +189,8 @@ const ctx = {
     lv: (x, y) => LV[y][x], h: hOf, open: dry, wet: isW, tile: (x, y) => T[y][x], plotOf, ceil: (x, y) => r2((CEILV[y * W + x] - BASE) * LEVEL),
     free: (x, y) => dry(x, y) && !taken.has(x + ',' + y),
     /* a blocker on a square's middle; decor off it (shared: several on one square); a person */
-    P: (key, x, y, o) => { if (!CAT[key]) throw new Error('not in the catalogue: ' + key); if (spot(x, y, key)) props.push(Object.assign({ key, x: gcx(x), z: gcz(y), y: hOf(x, y) }, o || {})); },
-    dec: (key, x, y, o) => { if (!CAT[key]) throw new Error('not in the catalogue: ' + key); if (spot(x, y, key, true)) props.push(Object.assign({ key, x: r2(gcx(x) + (drnd() - 0.5) * 1.6), z: r2(gcz(y) + (drnd() - 0.5) * 1.6), y: hOf(x, y), face: Math.round(drnd() * 360), noBlock: true }, o || {})); },
+    P: (key, x, y, o) => { if (!CAT[key]) throw new Error('not in the catalogue: ' + key); if (!spot(x, y, key)) return; const st = CAVE && !CAVE.ownFloor && CAVESH.stone(key, gcx(x), hOf(x, y), gcz(y), o, true); if (st) { EXTRAS.push(st); filled.add(x + ',' + y); return; } props.push(Object.assign({ key, x: gcx(x), z: gcz(y), y: hOf(x, y) }, o || {})); },
+    dec: (key, x, y, o) => { if (!CAT[key]) throw new Error('not in the catalogue: ' + key); if (!spot(x, y, key, true)) return; const st = CAVE && !CAVE.ownFloor && CAVESH.stone(key, r2(gcx(x) + (drnd() - 0.5) * 1.6), hOf(x, y), r2(gcz(y) + (drnd() - 0.5) * 1.6), o, false); if (st) { EXTRAS.push(st); return; } props.push(Object.assign({ key, x: r2(gcx(x) + (drnd() - 0.5) * 1.6), z: r2(gcz(y) + (drnd() - 0.5) * 1.6), y: hOf(x, y), face: Math.round(drnd() * 360), noBlock: true }, o || {})); },
     npc: (race, x, y, face, say) => { if (RACES.indexOf(race) < 0) throw new Error('not a unit: ' + race); if (spot(x, y, race)) { const n = { x: gcx(x), z: gcz(y), face: face || 0, race }; if (say) n.say = say; npc.push(n); } },
     /* the open squares of a rect (inclusive), dry, in reading order */
     squares: (x0, y0, x1, y1) => { const o = []; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (dry(x, y)) o.push([x, y]); return o; },

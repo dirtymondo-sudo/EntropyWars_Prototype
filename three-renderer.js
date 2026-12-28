@@ -87654,7 +87654,7 @@ const ThreeRenderer = (function () {
         if (_ewTexSetSRGB(tex, false)) tex.needsUpdate = true;
         /* THE PAINTED LIGHT (2026-12-24, inside the giant tree): a material named `ewbaked_*` carries its lamplight in the model's own corner colours (bake-bug-nest.py lit()):
            drawn as it stands, no lamp works on it, so a hundred lamps on 80,000 triangles cost nothing and read the same on every machine */
-        if (tex && /^ewbaked_/.test(sm.name || '')) { var bk = new THREE.MeshBasicMaterial({ map: tex, vertexColors: true, side: sm.side || THREE.FrontSide }); bk.color.setScalar(1.9); bk.name = sm.name; bk._ew_shared = true; _hqPropMatCache.set(sm.uuid, bk); _hqPropDropPbr(sm); return bk; }
+        if (tex && /^ewbaked_/.test(sm.name || '')) { var bk = new THREE.MeshBasicMaterial({ map: tex, vertexColors: true, side: sm.side || THREE.FrontSide }); bk.color.setScalar(1.9); bk.alphaTest = sm.alphaTest || 0; bk.name = sm.name; bk._ew_shared = true; _hqPropMatCache.set(sm.uuid, bk); _hqPropDropPbr(sm); return bk; }
         var lm = new THREE.MeshLambertMaterial({ map: tex, color: (!tex && sm.color && (sm.isMeshStandardMaterial || (sm.userData && sm.userData._ewFlat))) ? sm.color.clone() : 0xffffff, transparent: !!sm.transparent, opacity: (sm.opacity != null) ? sm.opacity : 1, side: sm.side || THREE.FrontSide, alphaTest: sm.alphaTest || 0 });   // THE OCEAN PACK: a sheetless flat-colour file keeps its colour (2026-12-28: so does a GLB's sheetless part, the grey seat of the office chair was drawn white)
         if (sm.emissiveMap) { lm.emissive = new THREE.Color(0xffffff); lm.emissiveMap = sm.emissiveMap; lm.emissiveIntensity = 0.8; }
         else if (!tex && sm.userData && sm.userData._ewFlat && sm.color) lm.emissive = sm.color.clone().multiplyScalar(0.3);   // THE OCEAN PACK (the on-screen check): the sea life read as black cut-outs in the abyss's dark — their own colour, lit a little from within like the fish schools and the spells' creatures
@@ -88908,6 +88908,7 @@ const ThreeRenderer = (function () {
         var lightC = (S.mood && S.mood.light != null) ? S.mood.light : null;   // a site room's mood tints its fluorescents
         if (open || S.strips === false) lightsAt = [];                         // an outdoor room has no ceiling strips; `strips: false` = a torch / bulb room (Phase 8)
         lightsAt.forEach(function (L) {
+            if (L.y != null) return;   // THE ROOM'S COLOURED LAMPS: a lamp that stands in the room, no strip
             var strip = new THREE.Mesh(new THREE.BoxGeometry(1.3 * U, 0.08 * U, 0.3 * U), _hqBasic(lightC != null ? lightC : 0xeef3ff));
             strip.position.set(L.x * U, (H - 0.05) * U, L.z * U);
             strip._ew_hqPart = 'strip';
@@ -89288,7 +89289,6 @@ const ThreeRenderer = (function () {
 
         /* the maroon pit barriers: yellow lip, posts + red lamps at the
            ends, gaps at the N + S doors; each segment is one RECT blocker */
-        var barMat = mat(null, 0x6a2430, { sh: 18 });
         var lipMat = mat(null, 0xd8b03c, { sh: 30 });
         var postMat = mat(null, 0x7d838c, { sh: 40, sp: 0x555555 });
         var BH = 0.74, BD = 0.46, BR = half + BD / 2;
@@ -89296,7 +89296,7 @@ const ThreeRenderer = (function () {
             var horiz = Math.abs(z1 - z0) < 1e-6;
             var len = horiz ? (x1 - x0) : (z1 - z0);
             var cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
-            var b = _hqBox(horiz ? len : BD, BH, horiz ? BD : len, barMat);
+            var b = _hqBox(horiz ? len : BD, BH, horiz ? BD : len, _hqMat('urban:MetalPanelPainted2b', Math.max(1, Math.round(len / 1.5)), 1, { shininess: 18 }));   // riveted red plate (2026-12-28): it was a bare colour
             b.position.set(cx * U, BH / 2 * U, cz * U);
             G.add(b);
             var inward = horiz ? (z0 < 0 ? 1 : -1) : (x0 < 0 ? 1 : -1);
@@ -93128,7 +93128,8 @@ const ThreeRenderer = (function () {
             };
             var lay = function (geo, mat, order, name) {
                 if (!geo || !mat) return;
-                var m = new THREE.Mesh(geo, mat); m.renderOrder = order; m.name = name; m._ew_hqWater = true; m.receiveShadow = true; G.add(m); made++;
+                var m = new THREE.Mesh(geo, mat); m.renderOrder = order; m.name = name; m._ew_hqWater = true; m.receiveShadow = true; if (mat.transparent) m._ew_bunOut = true;   /* THE WATER BESIDE THE RECORDING (12-28, WebGPU): the sheet writes no depth and was recorded with the shell; a bed that is a prop (a dug cave's floor) replayed after it and painted the river away. Drawn after every recording, as THE PAINT BESIDE THE RECORDING */
+                G.add(m); made++;
             };
             lay(build(false), _liqBlendMat(_hqWaterLook(info, B.key)), LIQ_BLEND_ORDER, 'hq:water:' + B.key);   // (THE ROOM'S OWN WATER LOOK)
             if (B.deep.length) lay(build(true), _liqBlendMat(_hqWaterLook(info, 'deep_water'), true), LIQ_BLEND_ORDER + 1, 'hq:water:deep_water');
@@ -104067,7 +104068,7 @@ const ThreeRenderer = (function () {
         uv.needsUpdate = true;
         var m = new THREE.Mesh(geo, mat); m.rotation.x = -Math.PI / 2;
         m.position.set(0, wy * U + 0.4 - 0.04 * U, -(len / 2 - IN) * U);   // the room's sheet is drawn at y * U + 0.4 (_hqWaterGeoms)
-        m.renderOrder = 2; m.receiveShadow = true; m.castShadow = false; m.name = 'hq:water:culvert'; m._ew_hqWater = true;
+        m.renderOrder = 2; m.receiveShadow = true; m.castShadow = false; m.name = 'hq:water:culvert'; m._ew_hqWater = true; if (m.material && m.material.transparent) m._ew_bunOut = true;   // (THE WATER BESIDE THE RECORDING)
         g.add(m);
     }
     /* where (x, z) stands in a passage: `depth` m out past its mouth (− = the room's side), `lat` m off its centre line */
@@ -120817,7 +120818,7 @@ const ThreeRenderer = (function () {
        batches the same way). The cache is now a Float64Array, so a batch uploads only on the frame a copy really moved. */
     function _hqInstSync(H, force) {
         var fwS = !!(_fw && _fw.on && _fw.H === H);   // THE FIGHT IN THE WALKED ROOM: the walk's pass, synced in the walk's own frame while the fight draws it
-        var I = H.inst; if (!I || (!H.field && _hq !== H && !fwS)) return;   // H.field: THE PERF PASS's battle record (_fieldInst*)
+        var I = H.inst; if (!I || H.warmOne || (!H.field && _hq !== H && !fwS)) return;   // H.field: THE PERF PASS's battle record (_fieldInst*)
         if (!force && I.stamp === _hqInstStamp) return;
         I.stamp = _hqInstStamp;
         var M = _hqInstM, Z = _hqInstZero.elements, sc = fwS ? _fw.holder : H.scene, ST = _hqInstStamp, rest = !force && !_hqInstSyncEvery(), syncHid = _hqInstSyncHidden();   // (the flag read once a sync, not once a batch: a window lookup is slow on Firefox — his profile, 0.42 ms a frame)
@@ -128106,8 +128107,10 @@ const ThreeRenderer = (function () {
         var lightsAt = (S.lights && S.lights.length) ? S.lights : [S.light || { x: 0, z: 0 }];
         var plC = (S.mood && S.mood.light != null) ? S.mood.light : 0xe6eeff;   // a site room's mood (blue under the collider)
         var lmK = _hqLampK(room);   // THE ROOM'S OWN LAMPS
+        /* THE ROOM'S COLOURED LAMPS (2026-12-28, the DOOR HQ dressing): a `shell.lights` row may name its own `color`, `i` (strength), `dist` and
+           `y` (metres over the floor: the lamp, fire or sign it stands for; such a row draws no ceiling strip). A bare row = the fluorescent it was */
         lightsAt.forEach(function (Lt) {
-            var fl1 = new THREE.PointLight(plC, (lightsAt.length > 1 ? 0.5 : 0.55) * lmK, (lightsAt.length > 1 ? 12 : 9) * U, 2); fl1.position.set(Lt.x * U, (S.h - 0.35) * U, Lt.z * U); sc.add(fl1);
+            var fl1 = new THREE.PointLight(Lt.color != null ? Lt.color : plC, (Lt.i != null ? +Lt.i : (lightsAt.length > 1 ? 0.5 : 0.55)) * lmK, (+Lt.dist || (lightsAt.length > 1 ? 12 : 9)) * U, 2); fl1.position.set(Lt.x * U, (Lt.y != null ? +Lt.y : S.h - 0.35) * U, Lt.z * U); sc.add(fl1);
         });
         /* THE BIG LIGHTS (2026-11-16, THE CAVERN ON PLOTS: "underground, light is the look"): shell.suns = [{ x, y, z, color, intensity,
            dist, decay }], four at most: a light that reaches a whole district (the Inner Sun over Hollow Earth, Agartha's Spire, a lava
@@ -128604,7 +128607,11 @@ const ThreeRenderer = (function () {
                 /* THE WARM THAT MISSED: three's compile drops a piece outside the camera's view or switched off (its own walk's
                    tests), so the walk's camera at the card built only what it faced and the rest built the first time it was turned
                    to. For the one call the piece counts as shown and inside the view. */
-                var _wVis = o.visible, _wFc = o.frustumCulled; o.visible = true; o.frustumCulled = false;
+                /* THE FIRST COPY LOST (2026-12-28, DOOR HQ's Penthouse: one of two aquariums never drawn, its light on the wall): that compile
+                   calls the scene's onBeforeRender = the instance pass's sync, which read "shown" as "its owner took this copy back",
+                   dropped it from its batch, and the line below hid it again: the first copy of a repeated prop was gone for good.
+                   H.warmOne tells the sync to sit that one call out. */
+                var _wVis = o.visible, _wFc = o.frustumCulled; o.visible = true; o.frustumCulled = false; H.warmOne = true;
                 /* THE WARM'S OWN DRAW CONTEXT (same day, same probe, after the lights matched: still 0 of the warmed looks found by a frame).
                    three keys every look on the RENDER CONTEXT it is drawn in (its id is part of the material key), and compileAsync asks
                    for the context of call depth 0, while the walk's scene pass draws one call deep inside the post chain (and through the
@@ -128612,7 +128619,7 @@ const ThreeRenderer = (function () {
                    (and its MRT) a real scene-pass draw of this room used (the shader cache's note of it). */
                 var _wRC = (ctxW && renderer._renderContexts) ? renderer._renderContexts : null, _wRCg = null, _wMrt0 = null, _wMrtSet = false;
                 if (_wRC) { _wRCg = _wRC.get; _wRC.get = function () { return ctxW.context; }; if (renderer.setMRT && renderer.getMRT && (ctxW.context.mrt || null) !== renderer.getMRT()) { _wMrt0 = renderer.getMRT(); renderer.setMRT(ctxW.context.mrt || null); _wMrtSet = true; } }
-                try { var _wpr = renderer.compile(_wHS || W.fake, H.camera); if (_wpr && typeof _wpr.then === 'function') { W.flying = (W.flying || 0) + 1; var _wland = function () { W.flying--; }; _wpr.then(_wland, _wland); } } finally { o.visible = _wVis; o.frustumCulled = _wFc; if (_wRC) _wRC.get = _wRCg; if (_wMrtSet) renderer.setMRT(_wMrt0); if (_wKids) _wHS.children = _wKids; if (_wt) renderer.setRenderTarget(_wp); }   // the node renderer's compile is a promise: a failure never goes uncaught
+                try { var _wpr = renderer.compile(_wHS || W.fake, H.camera); if (_wpr && typeof _wpr.then === 'function') { W.flying = (W.flying || 0) + 1; var _wland = function () { W.flying--; }; _wpr.then(_wland, _wland); } } finally { o.visible = _wVis; o.frustumCulled = _wFc; H.warmOne = false; if (_wRC) _wRC.get = _wRCg; if (_wMrtSet) renderer.setMRT(_wMrt0); if (_wKids) _wHS.children = _wKids; if (_wt) renderer.setRenderTarget(_wp); }   // the node renderer's compile is a promise: a failure never goes uncaught
                 n++;
                 if (_alNow() >= end || _hqWarmFull(H, W)) break;
             }

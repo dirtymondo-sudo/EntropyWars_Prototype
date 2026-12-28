@@ -25,11 +25,11 @@ Where each model STANDS (which map, room, spell) is MODEL_INDEX.md; this file is
 | MakeHuman parts, baked by Claude in Blender | yes (parts) | 20 |
 | mondo's own model | yes | 1 |
 | mondo's own model, texture by Meshy AI (Retexture on his UVs) | yes (mesh) | 2 |
-| Meshy AI | no | 1563 |
+| Meshy AI | no | 1586 |
 | Meshy AI, reworked by Claude | no | 46 |
 | Claude in Blender | no | 105 |
 | Claude in code (three.js, no file) | no | 105 |
-| Built by Claude in code (a bake tool writes the file) | no (pack bark picture) | 97 |
+| Built by Claude in code (a bake tool writes the file) | no (pack bark picture) | 98 |
 | Motion capture (real actors), cut into loops by Claude | yes (motion) | 2 |
 | **UNSORTED** (no SOURCES row yet) | ? | 7 |
 
@@ -3526,6 +3526,28 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | moth_frames | `Assets/world/animals/insects/Moth_Wing_Flap_Frames.glb` | Asset pack (author not recorded yet) | Insects pack (mondo's upload) |
 | swallowtail | `Assets/world/animals/insects/Butterfly_Swallowtail.glb` | Asset pack (author not recorded yet) | Insects pack (mondo's upload) |
 
+### Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; the DOOR HQ dressing, weakest visuals batch 2, 2026-12-28; originals in project files door-hq-dressing/meshy/) — Meshy AI (17)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| aquarium_column | `Assets/world/props/meshy/doorhq/aquarium_column.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; the DOOR HQ dressing, weakest visuals batch 2, 2026-12-28; originals in project files door-hq-dressing/meshy/) |
+| chair_heap | `Assets/world/props/meshy/doorhq/chair_heap.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; the DOOR HQ dressing, weakest visuals batch 2, 2026-12-28; originals in project files door-hq-dressing/meshy/) |
+| hq_giant_keyhole | `Assets/world/props/meshy/doorhq/hq_giant_keyhole.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; the DOOR HQ dressing, weakest visuals batch 2, 2026-12-28; originals in project files door-hq-dressing/meshy/) |
+| hq_mural_contact | `Assets/world/props/meshy/doorhq/hq_mural_contact.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; the DOOR HQ dressing, weakest visuals batch 2, 2026-12-28; originals in project files door-hq-dressing/meshy/) |
+| hq_mural_cryptid | `Assets/world/props/meshy/doorhq/hq_mural_cryptid.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; the DOOR HQ dressing, weakest visuals batch 2, 2026-12-28; originals in project files door-hq-dressing/meshy/) |
+| hq_mural_diner | `Assets/world/props/meshy/doorhq/hq_mural_diner.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; the DOOR HQ dressing, weakest visuals batch 2, 2026-12-28; originals in project files door-hq-dressing/meshy/) |
+| hq_mural_dojo | `Assets/world/props/meshy/doorhq/hq_mural_dojo.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; the DOOR HQ dressing, weakest visuals batch 2, 2026-12-28; originals in project files door-hq-dressing/meshy/) |
+| hq_mural_medic | `Assets/world/props/meshy/doorhq/hq_mural_medic.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; the DOOR HQ dressing, weakest visuals batch 2, 2026-12-28; originals in project files door-hq-dressing/meshy/) |
+| hq_mural_spirit | `Assets/world/props/meshy/doorhq/hq_mural_spirit.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; the DOOR HQ dressing, weakest visuals batch 2, 2026-12-28; originals in project files door-hq-dressing/meshy/) |
+| hq_timeline_loom | `Assets/world/props/meshy/doorhq/hq_timeline_loom.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; the DOOR HQ dressing, weakest visuals batch 2, 2026-12-28; originals in project files door-hq-dressing/meshy/) |
+| lobby_world_map | `Assets/world/props/meshy/doorhq/lobby_world_map.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; the DOOR HQ dressing, weakest visuals batch 2, 2026-12-28; originals in project files door-hq-dressing/meshy/) |
+| motel_arrow_sign | `Assets/world/props/meshy/doorhq/arrow_sign.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; the DOOR HQ dressing, weakest visuals batch 2, 2026-12-28; originals in project files door-hq-dressing/meshy/) |
+| planet_mobile | `Assets/world/props/meshy/doorhq/planet_mobile.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; the DOOR HQ dressing, weakest visuals batch 2, 2026-12-28; originals in project files door-hq-dressing/meshy/) |
+| ring_wall_lamp | `Assets/world/props/meshy/doorhq/ring_wall_lamp.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; the DOOR HQ dressing, weakest visuals batch 2, 2026-12-28; originals in project files door-hq-dressing/meshy/) |
+| sleeping_head | `Assets/world/props/meshy/doorhq/sleeping_head.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; the DOOR HQ dressing, weakest visuals batch 2, 2026-12-28; originals in project files door-hq-dressing/meshy/) |
+| sun_relief | `Assets/world/props/meshy/doorhq/sun_relief.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; the DOOR HQ dressing, weakest visuals batch 2, 2026-12-28; originals in project files door-hq-dressing/meshy/) |
+| tv_statue | `Assets/world/props/meshy/doorhq/tv_statue.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; the DOOR HQ dressing, weakest visuals batch 2, 2026-12-28; originals in project files door-hq-dressing/meshy/) |
+
 ### Molten Maps SciFi Asset Pack · Moltenbolt · CC0 · each piece written to its own GLB by bake-molten.js, art unchanged — Asset pack (16)
 
 | catalogue key | file (R2 bucket path) | made by | source |
@@ -3924,6 +3946,19 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | babel_house_yard | `Assets/world/props/meshy/meshy_babel_house_yard_open.glb` | Meshy AI | Meshy image-to-3D from Claude's concept, mondo OK'd 11-05 (DOOR_HQ.catalogue babel_house_*, the Babel room) |
 | babel_house_yard_shut | `Assets/world/props/meshy/meshy_babel_house_yard.glb` | Meshy AI | Meshy image-to-3D from Claude's concept, mondo OK'd 11-05 (DOOR_HQ.catalogue babel_house_*, the Babel room) |
 
+### Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BARE INSIDES, mondo 2026-12-28: the Catacombs' burial niche, bone wall and bone chandelier, the Temple's pearl clam, the mall's giant tape, sneaker, eye and pretzel; originals in project files weakest-visuals-batch9/models/) — Meshy AI (8)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| big_eye | `Assets/world/props/meshy/insides/big_eye.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BARE INSIDES, mondo 2026-12-28: the Catacombs' burial niche, bone wall and bone chandelier, the Temple's pearl clam, the mall's giant tape, sneaker, eye and pretzel; originals in project files weakest-visuals-batch9/models/) |
+| big_pretzel | `Assets/world/props/meshy/insides/big_pretzel.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BARE INSIDES, mondo 2026-12-28: the Catacombs' burial niche, bone wall and bone chandelier, the Temple's pearl clam, the mall's giant tape, sneaker, eye and pretzel; originals in project files weakest-visuals-batch9/models/) |
+| big_sneaker | `Assets/world/props/meshy/insides/big_sneaker.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BARE INSIDES, mondo 2026-12-28: the Catacombs' burial niche, bone wall and bone chandelier, the Temple's pearl clam, the mall's giant tape, sneaker, eye and pretzel; originals in project files weakest-visuals-batch9/models/) |
+| big_vhs | `Assets/world/props/meshy/insides/big_vhs.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BARE INSIDES, mondo 2026-12-28: the Catacombs' burial niche, bone wall and bone chandelier, the Temple's pearl clam, the mall's giant tape, sneaker, eye and pretzel; originals in project files weakest-visuals-batch9/models/) |
+| bone_chandelier | `Assets/world/props/meshy/insides/bone_chandelier.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BARE INSIDES, mondo 2026-12-28: the Catacombs' burial niche, bone wall and bone chandelier, the Temple's pearl clam, the mall's giant tape, sneaker, eye and pretzel; originals in project files weakest-visuals-batch9/models/) |
+| bone_wall | `Assets/world/props/meshy/insides/bone_wall.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BARE INSIDES, mondo 2026-12-28: the Catacombs' burial niche, bone wall and bone chandelier, the Temple's pearl clam, the mall's giant tape, sneaker, eye and pretzel; originals in project files weakest-visuals-batch9/models/) |
+| loculus | `Assets/world/props/meshy/insides/loculus.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BARE INSIDES, mondo 2026-12-28: the Catacombs' burial niche, bone wall and bone chandelier, the Temple's pearl clam, the mall's giant tape, sneaker, eye and pretzel; originals in project files weakest-visuals-batch9/models/) |
+| pearl_clam | `Assets/world/props/meshy/insides/pearl_clam.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BARE INSIDES, mondo 2026-12-28: the Catacombs' burial niche, bone wall and bone chandelier, the Temple's pearl clam, the mall's giant tape, sneaker, eye and pretzel; originals in project files weakest-visuals-batch9/models/) |
+
 ### Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE D.U.M.B. REBUILT: the detector, the ring magnet, the war console, the vat, the tram, the blast door, the freight lift, the jet under a sheet; seated + the detector put together from two of them by bake-dumb-models.py; raw files in project files dumb-rebuild/models/) — Meshy AI (8)
 
 | catalogue key | file (R2 bucket path) | made by | source |
@@ -4095,6 +4130,16 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | deep_statue | `Assets/world/props/meshy/deep/deep_statue.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; ATLANTIS + THE DEEP, REBUILT, 2026-12-24) |
 | deep_whale_bones | `Assets/world/props/meshy/deep/deep_whale_bones.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; ATLANTIS + THE DEEP, REBUILT, 2026-12-24) |
 
+### THE DUG CAVES (2026-12-24): the rock, floors and dripstone of the Cavern and the tunnels, built in code by bake-caves.py — Built by Claude in code (a bake tool writes the file) (5)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| cave_cavern | `Assets/world/landmarks/caves/cave_cavern.glb` | Built by Claude in code (a bake tool writes the file) | THE DUG CAVES (2026-12-24): the rock, floors and dripstone of the Cavern and the tunnels, built in code by bake-caves.py |
+| cave_long | `Assets/world/landmarks/caves/cave_long.glb` | Built by Claude in code (a bake tool writes the file) | THE DUG CAVES (2026-12-24): the rock, floors and dripstone of the Cavern and the tunnels, built in code by bake-caves.py |
+| cave_shaft | `Assets/world/landmarks/caves/cave_shaft.glb` | Built by Claude in code (a bake tool writes the file) | THE DUG CAVES (2026-12-24): the rock, floors and dripstone of the Cavern and the tunnels, built in code by bake-caves.py |
+| cave_tw | `Assets/world/landmarks/caves/cave_tw.glb` | Built by Claude in code (a bake tool writes the file) | THE DUG CAVES (2026-12-24): the rock, floors and dripstone of the Cavern and the tunnels, built in code by bake-caves.py |
+| cave_west | `Assets/world/landmarks/caves/cave_west.glb` | Built by Claude in code (a bake tool writes the file) | THE DUG CAVES (2026-12-24): the rock, floors and dripstone of the Cavern and the tunnels, built in code by bake-caves.py |
+
 ### DINER · Elbolilloduro · CC0 (piece cut out in Blender) — Asset pack (5)
 
 | catalogue key | file (R2 bucket path) | made by | source |
@@ -4122,15 +4167,6 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | asteroid_b | `Assets/world/hq/models/asteroid_2.glb` | Asset pack (author not recorded yet) | D.O.O.R. kit upload (mondo, author not recorded) |
 | computer_chair_blue | `Assets/world/hq/models/computer_chair_blue.glb` | Asset pack (author not recorded yet) | D.O.O.R. kit upload (mondo, author not recorded) |
 | computer_chair_grey | `Assets/world/hq/models/computer_chair_grey.glb` | Asset pack (author not recorded yet) | D.O.O.R. kit upload (mondo, author not recorded) |
-
-### THE DUG CAVES (2026-12-24): the rock, floors and dripstone of the Cavern and the tunnels, built in code by bake-caves.py — Built by Claude in code (a bake tool writes the file) (4)
-
-| catalogue key | file (R2 bucket path) | made by | source |
-| --- | --- | --- | --- |
-| cave_cavern | `Assets/world/landmarks/caves/cave_cavern.glb` | Built by Claude in code (a bake tool writes the file) | THE DUG CAVES (2026-12-24): the rock, floors and dripstone of the Cavern and the tunnels, built in code by bake-caves.py |
-| cave_long | `Assets/world/landmarks/caves/cave_long.glb` | Built by Claude in code (a bake tool writes the file) | THE DUG CAVES (2026-12-24): the rock, floors and dripstone of the Cavern and the tunnels, built in code by bake-caves.py |
-| cave_shaft | `Assets/world/landmarks/caves/cave_shaft.glb` | Built by Claude in code (a bake tool writes the file) | THE DUG CAVES (2026-12-24): the rock, floors and dripstone of the Cavern and the tunnels, built in code by bake-caves.py |
-| cave_west | `Assets/world/landmarks/caves/cave_west.glb` | Built by Claude in code (a bake tool writes the file) | THE DUG CAVES (2026-12-24): the rock, floors and dripstone of the Cavern and the tunnels, built in code by bake-caves.py |
 
 ### Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; THE FROZEN SEA + PIRATES' COVE, 2026-12-24) — Meshy AI (4)
 
@@ -4419,13 +4455,6 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | --- | --- | --- | --- |
 | iso_tank | `Assets/world/props/meshy/molten_sleeper_casket.glb` | Asset pack | Molten Maps SciFi Asset Pack · Moltenbolt · CC0 |
 | meshy_molten_cryo_tube | `Assets/world/props/meshy/molten_cryo_tube.glb` | Asset pack | Molten Maps SciFi Asset Pack · Moltenbolt · CC0 |
-
-### Meshy AI, made by Claude through the Meshy API (image-to-3d meshy-t2.5; THE DOOR HQ POLISH, 2026-12-25; originals in project files door-hq-polish/meshy/; the map from Natural Earth coastlines, public domain) — Meshy AI (2)
-
-| catalogue key | file (R2 bucket path) | made by | source |
-| --- | --- | --- | --- |
-| lobby_world_map | `Assets/world/props/meshy/doorhq/lobby_world_map.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (image-to-3d meshy-t2.5; THE DOOR HQ POLISH, 2026-12-25; originals in project files door-hq-polish/meshy/; the map from Natural Earth coastlines, public domain) |
-| ring_wall_lamp | `Assets/world/props/meshy/doorhq/ring_wall_lamp.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (image-to-3d meshy-t2.5; THE DOOR HQ POLISH, 2026-12-25; originals in project files door-hq-polish/meshy/; the map from Natural Earth coastlines, public domain) |
 
 ### Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; MOUNT OLYMPUS REBUILT: the 52 m colossus, the marble throne; mondo 2026-12-25; originals in project files olympus-pole-rebuild/meshy/) — Meshy AI (2)
 
