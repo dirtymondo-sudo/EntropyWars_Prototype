@@ -105309,7 +105309,7 @@ const ThreeRenderer = (function () {
                 _hqRegisterPropPark(p, cat, grp, y, U);   // SKATEBOARDING (9.8): a catalogue `rail` / `ramp`
                 /* the blocker's base is the prop's own `y` (Phase 8 stage 2: a stair step stacked by `y` is a column from its base, so the floor under a raised landing stays a floor) */
                 var pblk = null;
-                if (!flip && cat.foot > 0 && !kick && !p.noBlock && (cat.block || (!mount && !onCeil && !(p.y > 0.5)))) { pblk = { obj: grp, rad: cat.foot * fs, y: y0 + (p.y || 0), top: y + (cat.h || 1) * fs, rect: (p.rect === false || !cat.rect) ? undefined : (fs === 1 ? cat.rect : { hw: cat.rect.hw * fs, hd: cat.rect.hd * fs }), yaw: grp.rotation.y }; _hq.blockers.push(pblk); }   // `rect` (2026-09-14): a rectangular footprint in room axes
+                if (!flip && cat.foot > 0 && !kick && !p.noBlock && (cat.block || p.block || (!mount && !onCeil && !(p.y > 0.5)))) { pblk = { obj: grp, rad: cat.foot * fs, y: y0 + (p.y || 0), top: y + (cat.h || 1) * fs, rect: (p.rect === false || !cat.rect) ? undefined : (fs === 1 ? cat.rect : { hw: cat.rect.hw * fs, hd: cat.rect.hd * fs }), yaw: grp.rotation.y }; _hq.blockers.push(pblk); }   // `rect` (2026-09-14): a rectangular footprint in room axes
                 if (_hqMcWants(p, cat, pblk, onWall, onCeil, flip, kick, tabletop, mount)) _mcFor(grp, pg, pblk, { H: _hq, y: y, need: !pblk });   // THE REAL COLLISION: the proc's own meshes
                 try { _hqPolishProp(p, cat, grp, { U: U, y: y, onWall: onWall, onCeil: onCeil, flip: flip, tabletop: tabletop, kick: kick }); } catch (e) {}   // THE PREMIUM POLISH: the contact disc, the sway, the kick, the seat
                 return;
@@ -105325,7 +105325,7 @@ const ThreeRenderer = (function () {
                into a cabinet and walking out through the wall of props) */
             var blk = null;
             var trunkP = _hqTrunkCat(p.key, cat) && !onWall && !onCeil && !flip;   // THE TRUNK (2026-12-05)
-            if (!flip && cat.foot > 0 && !kick && !p.noBlock && (cat.block || (!mount && !onCeil && !(p.y > 0.5)))) { blk = { obj: grp, rad: trunkP ? Math.min(cat.foot * fs, 0.5) : cat.foot * fs, y: y0 + (p.y || 0), top: y + (cat.h || 1) * fs, rect: (trunkP || p.rect === false || !cat.rect) ? undefined : (fs === 1 ? cat.rect : { hw: cat.rect.hw * fs, hd: cat.rect.hd * fs }), yaw: grp.rotation.y, tree: trunkP || undefined }; _hq.blockers.push(blk); }
+            if (!flip && cat.foot > 0 && !kick && !p.noBlock && (cat.block || p.block || (!mount && !onCeil && !(p.y > 0.5)))) { blk = { obj: grp, rad: trunkP ? Math.min(cat.foot * fs, 0.5) : cat.foot * fs, y: y0 + (p.y || 0), top: y + (cat.h || 1) * fs, rect: (trunkP || p.rect === false || !cat.rect) ? undefined : (fs === 1 ? cat.rect : { hw: cat.rect.hw * fs, hd: cat.rect.hd * fs }), yaw: grp.rotation.y, tree: trunkP || undefined }; _hq.blockers.push(blk); }
             /* THE OCEAN PACK (2026-10-27): the row's clip (`anim`) and its swim (`swim`: { r, v, bob } metres — the row's own beats the
                catalogue's, `swim: false` holds it still); the catalogue `turn` doubles as the nose for the swim's heading */
             var swimM = (p.swim === false) ? null : (p.swim || cat.swim || null);
