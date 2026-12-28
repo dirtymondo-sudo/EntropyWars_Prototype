@@ -17957,6 +17957,22 @@ without it). It only adds and recolours; every number is a place in the finished
   `arch` part needs `noSeat: true`; a sign key's fifth field `v` is the swallow-tailed street banner, not a tall board; `string_lights` brings its own posts, so it stands on the ground.
 - The city's chunk files (`?chunks=1`, off) are stale until the next `bake-city-chunks.js --cells=all`.
 
+## HERO PLAZA + THE UNIVERSITY, THE SWEEP — 2026-12-28 (weakest visuals, batch K)
+mondo 12-28 "start all 3" (the brief: `/mnt/project-files/weakest-visuals-sweep2/BRIEF.md`). `docs/disaster-city/sweep-HU.js`, a pass of the city bake on the finished room, after the
+jazz club and before the place pass and the clear walk (`DC_NO_SWEEP_HU=1` = without it). It adds; it moves only seven lamp posts that stood in the middle of a court (its table `LAMPS`).
+- **The idea:** public art the size of a building, made of things people hold in a hand. One a court, on a floor laid for it, two coloured lamps at its foot.
+- **Hero Plaza:** the chess court (each battle square is a square of the board) with two knights; the bronze fist on a sixteen-point star; the red typewriter before The Daily Disaster; the desk (a lamp 8 m tall
+  that is on, a mug, a pen, a blotter); the dance floor under a mirror ball; the Signal Man (sixteen televisions); two market stalls (Mid Records, The Daily Disaster).
+- **The University:** the bronze tornado by the Museum of Natural Disasters, the marble hand at Psychology, the brass orrery on a zodiac floor, the philosopher on a pink checker, the microscope with its
+  dishes in the grass, a shelf of books 4 m tall at the campus gate.
+- **The station hall:** its green belt course was ONE solid sheet through the building at 3.9 m, a lid over the hall that hid its lamps. It is four strips now and the hall is 6 m tall, with a
+  painted night sky, an information desk with a clock, a star in the floor, benches, luggage. An `under: true` box as wide as a hollow building is a ceiling inside it.
+- **The coffee arcade** has its arcade (four machines, pinball, a jukebox, a hanging sign).
+- **Lit windows:** `windows(id, x, z, to, us, {glass, cloth})` puts a row of lit panes on a long blank wall. Every third window band of the college buildings (`dcu:P0…`) wears its sheet's `-Glow` twin.
+- **Learnt:** a prop's `y` of 1 or more is a height from the ROOM's floor; over the ground is `liftY` + `floor: false` + `noSeat` (the pass's `up`). Most Meshy props look NORTH at `face: 0`; an arch part's
+  `ry: 90` looks to -x. A hollow building's floor is 0.1 m thick: a floor inlay inside needs `y` 0.1. The PSX pack's books at giant size show real titles: use `home_single_book_011` and up, 013 / 016 / 020 / 023.
+- Models: six `dc_*` GLBs (`Assets/world/props/meshy/hero_uni/`) + six `dc_big_*` rows, loaded pieces at monument size. The PvP map (`pvp_disaster_city`) is its own room and was not touched.
+- The city's chunk files (`?chunks=1`, off) are stale until the next `bake-city-chunks.js --cells=all`.
 ## THE DUSK DISTRICTS, BAYSIDE + ENTERTAINMENT (2026-12-28, the visual sweep, batch L)
 mondo: "retro nostalgic ethereal dreamy psychadelic esoteric cult classic vibe". The two night districts had bare concrete courts and long blank walls between good buildings. What stands where is Claude's
 pick, not mondo's words (the film titles and the sign jokes too).
