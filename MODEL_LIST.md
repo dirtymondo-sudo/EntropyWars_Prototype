@@ -25,7 +25,7 @@ Where each model STANDS (which map, room, spell) is MODEL_INDEX.md; this file is
 | MakeHuman parts, baked by Claude in Blender | yes (parts) | 20 |
 | mondo's own model | yes | 1 |
 | mondo's own model, texture by Meshy AI (Retexture on his UVs) | yes (mesh) | 2 |
-| Meshy AI | no | 1619 |
+| Meshy AI | no | 1630 |
 | Meshy AI, reworked by Claude | no | 46 |
 | Claude in Blender | no | 107 |
 | Claude in code (three.js, no file) | no | 106 |
@@ -3782,6 +3782,22 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | projector_sheet | `Assets/world/props/meshy/classroom/projector_sheet.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3D; the six gate_poster_* = Meshy pictures on a flat board written by mkposter.py) for THE GATE CLASSROOM, Classroom 7 in the D.U.M.B. (mondo 2026-12-04: "use meshy to make the overhead projector and anything else that we dont have") |
 | school_pc_table | `Assets/world/props/meshy/classroom/school_pc_table.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3D; the six gate_poster_* = Meshy pictures on a flat board written by mkposter.py) for THE GATE CLASSROOM, Classroom 7 in the D.U.M.B. (mondo 2026-12-04: "use meshy to make the overhead projector and anything else that we dont have") |
 
+### Meshy AI, made by Claude through the Meshy API (concept image -> image-to-3D, 273 credits for eleven) for DECKS + SEA, weakest visuals batch F (2026-12-28) — Meshy AI (11)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| angler_lantern | `Assets/world/props/meshy/sea/sea_angler_lantern.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept image -> image-to-3D, 273 credits for eleven) for DECKS + SEA, weakest visuals batch F (2026-12-28) |
+| coral_binnacle | `Assets/world/props/meshy/sea/sea_deck_coral.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept image -> image-to-3D, 273 credits for eleven) for DECKS + SEA, weakest visuals batch F (2026-12-28) |
+| diver_helmet | `Assets/world/props/meshy/sea/sea_diver_helmet.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept image -> image-to-3D, 273 credits for eleven) for DECKS + SEA, weakest visuals batch F (2026-12-28) |
+| garden_pod | `Assets/world/props/meshy/sea/sea_garden_pod.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept image -> image-to-3D, 273 credits for eleven) for DECKS + SEA, weakest visuals batch F (2026-12-28) |
+| giant_conch | `Assets/world/props/meshy/sea/sea_giant_conch.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept image -> image-to-3D, 273 credits for eleven) for DECKS + SEA, weakest visuals batch F (2026-12-28) |
+| mirror_sputnik | `Assets/world/props/meshy/sea/sea_mirror_sputnik.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept image -> image-to-3D, 273 credits for eleven) for DECKS + SEA, weakest visuals batch F (2026-12-28) |
+| sea_arch | `Assets/world/props/meshy/sea/sea_sea_arch.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept image -> image-to-3D, 273 credits for eleven) for DECKS + SEA, weakest visuals batch F (2026-12-28) |
+| sinking_liner | `Assets/world/props/meshy/sea/sea_sinking_liner.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept image -> image-to-3D, 273 credits for eleven) for DECKS + SEA, weakest visuals batch F (2026-12-28) |
+| sun_barque | `Assets/world/props/meshy/sea/sea_sun_barque.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept image -> image-to-3D, 273 credits for eleven) for DECKS + SEA, weakest visuals batch F (2026-12-28) |
+| treasure_hoard | `Assets/world/props/meshy/sea/sea_treasure_hoard.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept image -> image-to-3D, 273 credits for eleven) for DECKS + SEA, weakest visuals batch F (2026-12-28) |
+| tv_buoy | `Assets/world/props/meshy/sea/sea_tv_buoy.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept image -> image-to-3D, 273 credits for eleven) for DECKS + SEA, weakest visuals batch F (2026-12-28) |
+
 ### Castle and Fort Builder Pack · McSteeg (itch.io) · free for games, credit given — Asset pack (11)
 
 | catalogue key | file (R2 bucket path) | made by | source |
@@ -4217,15 +4233,6 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | computer_chair_blue | `Assets/world/hq/models/computer_chair_blue.glb` | Asset pack (author not recorded yet) | D.O.O.R. kit upload (mondo, author not recorded) |
 | computer_chair_grey | `Assets/world/hq/models/computer_chair_grey.glb` | Asset pack (author not recorded yet) | D.O.O.R. kit upload (mondo, author not recorded) |
 
-### Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; THE FROZEN SEA + PIRATES' COVE, 2026-12-24) — Meshy AI (4)
-
-| catalogue key | file (R2 bucket path) | made by | source |
-| --- | --- | --- | --- |
-| cove_cliff_face | `Assets/world/props/meshy/cove/cliff_face.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; THE FROZEN SEA + PIRATES' COVE, 2026-12-24) |
-| cove_cliff_stack | `Assets/world/props/meshy/cove/cliff_stack.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; THE FROZEN SEA + PIRATES' COVE, 2026-12-24) |
-| cove_treasure | `Assets/world/props/meshy/cove/treasure_heap.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; THE FROZEN SEA + PIRATES' COVE, 2026-12-24) |
-| ice_ridge | `Assets/world/props/meshy/cove/ice_ridge.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; THE FROZEN SEA + PIRATES' COVE, 2026-12-24) |
-
 ### Meshy AI, made by Claude through the Meshy API (concept -> image-to-3D) for the Desert, mondo's OK 2026-11-15 — Meshy AI (4)
 
 | catalogue key | file (R2 bucket path) | made by | source |
@@ -4442,6 +4449,20 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | --- | --- | --- | --- |
 | coffee_maker | `Assets/world/packs/elbolilloduro/ebd_psx3_coffee_maker.glb` | Asset pack | Paquete de modelos psx 3 · Elbolilloduro · CC0 (piece cut out in Blender) |
 | microwave | `Assets/world/packs/elbolilloduro/ebd_psx3_microwave.glb` | Asset pack | Paquete de modelos psx 3 · Elbolilloduro · CC0 (piece cut out in Blender) |
+
+### Meshy AI (the cove cliffs of 2026-12-24) with THE CLIFF GRAIN laid over their flat grey picture: bake-cliff-grain.py, three of the game's own stone sheets (2026-12-28) — Meshy AI (2)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| cove_cliff_face | `Assets/world/props/meshy/cove/cliff_face_2.glb` | Meshy AI | Meshy AI (the cove cliffs of 2026-12-24) with THE CLIFF GRAIN laid over their flat grey picture: bake-cliff-grain.py, three of the game's own stone sheets (2026-12-28) |
+| cove_cliff_stack | `Assets/world/props/meshy/cove/cliff_stack_2.glb` | Meshy AI | Meshy AI (the cove cliffs of 2026-12-24) with THE CLIFF GRAIN laid over their flat grey picture: bake-cliff-grain.py, three of the game's own stone sheets (2026-12-28) |
+
+### Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; THE FROZEN SEA + PIRATES' COVE, 2026-12-24) — Meshy AI (2)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| cove_treasure | `Assets/world/props/meshy/cove/treasure_heap.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; THE FROZEN SEA + PIRATES' COVE, 2026-12-24) |
+| ice_ridge | `Assets/world/props/meshy/cove/ice_ridge.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; THE FROZEN SEA + PIRATES' COVE, 2026-12-24) |
 
 ### Crow + rabbit (mondo's upload) — Asset pack (author not recorded yet) (2)
 

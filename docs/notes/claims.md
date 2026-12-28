@@ -15,6 +15,7 @@ Sides: **owner** = mondo's Claude project (many threads). **second** = the other
 
 | Area / system | Side | Since | State |
 |---|---|---|---|
+| THE WEAKEST VISUALS, second sweep, batch F: DECKS + SEA (the Spaceship's and the Dutchman's decks in data.js, the Bermuda Triangle, Pirates' Cove, Atlantis, the Sea Floor, routes R10 + R11, the cove cliffs' models; notes areas-complexes.md "DECKS + SEA") | owner | 12-28 | Live, waits mondo's look. |
 | THE SNOW FIELDS (weakest visuals, second sweep, batch D: `docs/areas/snow-dress.js`, the `snw_*` props; what stands in the empty snow of R5, L6, the Snowy Pines, the Long Descent, the Ski Mountain, the North Pole, the Frozen Sea) | owner | 12-28 | Live, waits mondo's look. |
 | THE WEAKEST VISUALS (the audit + THE SURFACES: `_surfDress`, `_hqPlanter`, the ocean pack's grain, `curved_sofa`; list in project files `weakest-visuals-20261227/`) | owner | 12-27 | Batch 1 live, waits mondo's look; the other batches are their own threads. |
 | THE WEAK-VISUALS SWEEP, batch A: THE DESERT HIGHWAYS' SIGHTS (`docs/areas/routes/{DH1,DH2,DH3,DH4,R9}.js`, `desert-dress.js`, the `hwy_*` models); the sweep's ranking + batches B to H, one thread each = project files `weakest-visuals-sweep2/BRIEF.md` | owner | 12-28 | Live, waits mondo's look. |
@@ -825,4 +826,5 @@ Sides: **owner** = mondo's Claude project (many threads). **second** = the other
 - 2026-12-28 (owner, the thread "Rebuild the look of the tunnels", DONE, no row held; to the Cavern / Leylines holders): new rock, light and set pieces in the Cavern, Long + West Tunnel, South Shaft, and the Tunnel-Way is a dug cave (`cave_tw`). `cave_<key>.glb` must be rebaked after a change to any of their squares. For EVERY zone: a room's see-through water is drawn beside the WebGPU recordings now. Notes areas-complexes.md "THE DUG CAVES", THE NEW LOOK.
 - 2026-12-28 (owner, the thread "Dress DOOR HQ's divisions and halls", no row held; to the DOOR HQ holders): sixteen rooms dressed (weakest visuals, batch 2). `shell.lights` rows take `color`, `i`, `dist`, `y` in any box room. Notes hq-building-rooms.md "THE DRESSING".
 - 2026-12-28 (owner, the thread "Fill the empty forest roads", DONE, no row held; to the Woods / Estate / route holders): R1 R3 R4 R6 R12 L3 L4 + the House Trail dressed by `docs/areas/routes/wood-kit.js`. Rebake them with their hooks, never by hand in data.js. Notes areas-complexes.md "THE WOODLAND ROADS, DRESSED".
+
 - 2026-12-28 (owner, the thread "Dress the old side rooms", no row held; to the Disaster City, Desert, Astral and Lodge holders): lobby, showroom, closet, subway, waiting room, Lodge chamber, Hangar 18, Great Pyramid dressed. New for any box room: `wall_mural` (a framed painted sheet). Notes areas-complexes.md "THE SIDE ROOMS".

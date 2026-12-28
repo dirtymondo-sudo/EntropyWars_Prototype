@@ -17821,6 +17821,20 @@ game first". Six insides that were a plain floor between plain walls. Nothing wa
   arch part's `faces: ''` still draws both faces: `'-'` = the rim alone. A lamp nearer than 1 m to a pale wall burns a white hole in it.
 - **MODELS** `Assets/world/props/meshy/insides/` (8, Meshy; catalogue group `Meshy props · Insides`). Pictures: `/mnt/project-files/weakest-visuals-batch9/`.
 
+## DECKS + SEA (2026-12-28, weakest visuals batch F)
+mondo 12-27: "identify the weakest/simplest props or buildings or areas in the game and improve them ... retro nostalgic ethereal dreamy psychadelic esoteric cult classic". Eight rooms; no wall, floor height, door, post or fight square moved.
+- **The Spaceship's deck + the Dutchman's deck** (data.js literals, rows marked `DECKS + SEA (12-28)`): ship = airline stripes round the hatch, plates in three metals, the mirror-ball satellite on the bridge, two sofas with lava lamps, plants under
+  glass, jellyfish adrift. Dutchman = worn boards in drifts, a painted compass and star wheel, coral over the deck by the bulwarks, two lantern fish in the rigging, five tentacles over the rail. RULE kept: the old boards still use both decks
+  (ship z -21..21; Dutchman x -52.5..21, z -21..21), so inside those squares there is only paint, lamps and things overhead.
+- **The Bermuda Triangle** (`districts/T.js` `dress`): the liner going down in the middle (the hero from every shore), two sea arches, six television buoys, a giant conch on the Sandbar, pool floats; the black pillars are cliff stacks; the sea darkens over deep bed (`sea.shade`).
+- **Pirates' Cove**: `treasure_hoard` for the yellow heap; textured cliffs. **The Sea Floor** (`open-floor.js` floorDress): a diver's helmet the size of a house, a drowned carousel, coral in drifts. **Atlantis**: `stones()` in bake-deep.js gives a low or thin
+  wall the ashlar and a kerb / step / slab worn stone (`calm_marble` stays on round columns only); a conch, coral and jellyfish on the bare sand.
+- **The Coast Road** (R10.js): the giant conch on the beach, arches and buoys offshore, sand and dry grass painted into the brown middle, cactus belts, a TV statue. **The Delta Causeway** (R11.js): the sun barque afloat; the reeds stand IN the water (their pale roots showed).
+- `site_prebuilt_bermuda_island` was in the batch but NO door leads to it: left alone.
+- One dice for the whole coast: a new `dec()` / `sea()` (they throw `rnd`) in `districts/T.js` moves the Volcano Island's plants and `bake-katana.js` then refuses. A replaced `sea()` keeps its three throws (`old3()`); new rows are typed, not thrown. Any row with `y` under 0.4 also keeps its squares wet there (`wetKeep`), the cliff stack excepted. Four of the Maelstrom's stacks stand in the Volcano Island's room too, so they are the cliff stack there as well.
+
+
+
 ## THE WOODLAND ROADS, DRESSED (2026-12-28, weakest visuals sweep 2, batch C)
 The forest roads (`site_ow_r1 r3 r4 r6 r12 l3 l4`) and the House Trail were flat grass, a bare way and green ball bushes. Every place, sign, resident and door stands where it stood.
 - **THE KIT** `docs/areas/routes/wood-kit.js`, called by a road's hook (`docs/areas/routes/<ID>.js`, `dress(ctx)`), so `node bake-route.js <ID>` lays it: scenes `tv`, `caravans`, `giant`, `balloon`,

@@ -125,7 +125,8 @@ exports.dress = (R, X) => {
 
     /* ── THE CAVE ── */
     kit('cove_cave', gx(49), gz(19), SAND);   // (her sides, the bow's and the cave's are solid as drawn: the catalogue's own collision)
-    [50, 51].forEach(x => [18, 19].forEach(y => big(x, y))); P.push({ key: 'cove_treasure', x: gx(51), z: gz(19), y: r2(SAND - 0.12), h: 3.1, face: 270, sunk: true, noSeat: true });
+    [50, 51].forEach(x => [18, 19].forEach(y => big(x, y))); P.push({ key: 'treasure_hoard', x: gx(51), z: gz(19), y: r2(SAND - 0.08), h: 2.9, face: 270, tint: [1.45, 1.28, 0.95], sunk: true, noSeat: true });   // DECKS + SEA (2026-12-28): a hoard of separate things (coins, chalices, a harp, pearls); the old heap was one yellow lump
+    set('light_glow', 51, 20.6, { y: r2(SAND + 1.5), noBlock: true, noSeat: true, light: { color: 0xff5aa8, intensity: 1.0, dist: 12, y: 0 } }); set('light_glow', 52.6, 17.6, { y: r2(SAND + 1.6), noBlock: true, noSeat: true, light: { color: 0x3ae0c8, intensity: 1.0, dist: 12, y: 0 } });
     p('sea_chest', 52, 17, { face: 250, h: 1.1 }); p('sea_chest', 49, 21, { face: 330, h: 1.1 }); p('sea_chest', 52, 20, { face: 290, h: 0.9 }); heap(47, 21); heap(48, 16); p('ship_cannon', 46, 16, { face: 90 });
     [[45, 16], [45, 21]].forEach(q => p('tiki_torch', q[0], q[1])); p('tiki_torch', 52, 16); p('tiki_torch', 52, 21); near('floor_stain', 48, 19); near('rope_coils', 46, 20);
     [[47, 19, 3.4, 1.3], [50.4, 18.4, 3.6, 1.6]].forEach(l => set('light_glow', l[0], l[1], { y: l[2], noBlock: true, noSeat: true, light: { color: 0xffa040, intensity: l[3], dist: 20, y: 0 } }));
