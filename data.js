@@ -36163,6 +36163,8 @@ const DOOR_HQ = {
         /* THE SIDE ROOMS (2026-12-28): five murals, the pyramid's frieze (tiles sideways) and three painted ceilings */
         side_mural_tower: 'side_mural_tower.jpg', side_mural_nut: 'side_mural_nut.jpg', side_mural_sun: 'side_mural_sun.jpg', side_mural_saucers: 'side_mural_saucers.jpg', side_mural_whale: 'side_mural_whale.jpg',
         side_frieze: 'side_frieze.jpg', side_stars: 'side_stars.jpg', side_dream: 'side_dream.jpg', side_zodiac: 'side_zodiac.jpg',
+        /* THE BARE SQUARES (2026-12-28): a climbing ivy, cut out (Disaster City's blank walls; docs/disaster-city/sweep-FC.js) */
+        dcj_ivy: 'dcj_ivy.png',
         /* THE SURFACES (2026-12-27): ten grey grain sheets for things that had a colour and no sheet (bake-surfaces.py; three-renderer.js _surfDress) */
         surf_metal: 'surf_metal.png', surf_paint: 'surf_paint.png', surf_cloth: 'surf_cloth.png', surf_velour: 'surf_velour.png', surf_leather: 'surf_leather.png', surf_wood: 'surf_wood.png', surf_plaster: 'surf_plaster.png', surf_plastic: 'surf_plastic.png', surf_rock: 'surf_rock.png', surf_scale: 'surf_scale.png',
         terrazzo: 'mid_century_terrazzo_floor.png',
