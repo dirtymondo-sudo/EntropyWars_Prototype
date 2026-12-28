@@ -71,6 +71,16 @@ function island(ctx) {
     on('hay_rack', 58, 53, { face: 270 }); at('water_trough', 57.5, 53.7, { face: 0 }, 0.6);
     heap([['mh_sack', 55.25, 55.3, 0], ['mh_sack', 55.25, 55.55, 60], ['mh_sack_laying', 55.3, 55.85, 90], ['mh_barrel', 51.2, 51.2, 0], ['home_wicker_basket_01', 53.6, 51.2, 0], ['home_wicker_basket_03', 53.35, 51.2, 0], ['home_straw_broom_01', 50.15, 55.6, 90], ['mh_sack', 50.25, 53.3, 0],
         ['lobster_traps', 43.35, 65.4, 0], ['rope_coils', 43.4, 64.6, 0], ['mh_barrel', 38.2, 66.6, 0], ['home_wicker_basket_01', 38.2, 64.3, 0], ['home_wicker_basket_01', 56.8, 46.5, 0], ['mh_barrel', 56.8, 44.35, 0]]);
+    /* ── THE BARE EDGES (2026-12-28, notes: areas-complexes.md): three great print boards before the blank stone walls, each a roofed frame on its own two posts: the wave by the
+       harbour stair, the koi in the temple court, the dragon by the hot spring. x, z in the ROOM's metres (this frame stands 126 m north of it); `rot` 0 = looks south, 270 = east, `g` = its ground's height ── */
+    const { WD, WD2 } = ctx, r2h = v => Math.round(v * 100) / 100, W3 = w => w / 2 + 0.5;
+    const board = (id, key, x, z, rot, w, ph, y0, g) => { ctx.look('print:' + id, (x + 147) / C, (z + 21) / C, rot, a => { const W2 = w / 2 + 0.32, H = y0 + ph;
+            [-1, 1].forEach(q => { a.box(q * W2, -0.4, 0, 0.42, H + 1.0, 0.42, WD2, 0x6a2c22, { uv: [1.2, 3.5], gain: 1.3 }); a.box(q * W2, -0.1, 0, 0.95, 0.5, 0.95, 'marble_light', 0xb8b4a8, { uv: 2 }); });
+            a.box(0, y0 - 0.34, 0, w + 0.7, 0.32, 0.3, WD2, 0x5a2620, { uv: [3.5, 1] }); a.box(0, y0 - 0.05, -0.06, w + 0.3, ph + 0.1, 0.1, WD, 0x8a6a4c, { uv: 3.5 }); a.box(0, H, 0, w + 1.6, 0.4, 0.46, WD2, 0x5a2620, { uv: [3.5, 1] });
+            a.P.push({ s: 'quad', p: [0, y0, 0.03], size: [w, ph], key: 'hq:' + key, uv: 'fit', kind: 'over', gain: 1.35, glow: 0.16 }); a.jroof(H + 0.42, w + 0.8, 1.1, { over: 0.7 }); });
+        const t = rot * Math.PI / 180; [-1, 1].forEach(q => props.push({ key: 'paper_lantern', x: Math.round((x + q * (w / 2 + 0.75) * Math.cos(t) - 0.4 * Math.sin(t)) * 100) / 100, z: Math.round((z - 126 + q * (w / 2 + 0.75) * Math.sin(t) + 0.4 * Math.cos(t)) * 100) / 100, y: Math.round((g + y0 + ph - 0.75) * 100) / 100, h: 0.8, noBlock: true }));
+        F.push({ k: 'wall', x0: r2h(x - W3(w) * Math.cos(t)), z0: r2h(z - 126 - W3(w) * Math.sin(t)), x1: r2h(x + W3(w) * Math.cos(t)), z1: r2h(z - 126 + W3(w) * Math.sin(t)), t: 0.4, h: 3, ghost: true, rail: false }); };
+    board('wave', 'mur_kat_wave', -101.6, 183.4, 270, 6.2, 4.96, 1.1, 1.75); board('koi', 'mur_kat_koi', -54.5, 107.9, 0, 9.4, 5.29, 1.0, 8.75); board('dragon', 'mur_kat_dragon', 23.6, 93.5, 270, 10.2, 5.74, 1.2, 10.5);
 }
 
 /* the Volcano Island (rows in the ROOM's metres; squares below are the ROOM's: i = 0..107 east, j = 0..179 south) */
@@ -95,7 +105,9 @@ function volcano(props, feats, hAt) {
     /* THE SOUTH LAWN and the west meadow, 60 m of plain grass: a resting place under palms in each, off the middle */
     put('palm_tree', 46.5, 57.5, { h: 6.4, face: 60 }); put('palm_tree', 47.5, 58.5, { h: 5.4, face: 210 }); put('fallen_log', 45.3, 58.2, { face: 110 }); put('rf_rock_2', 47.5, 57.5, { y: -0.35, face: 130 }); put('fern', 46.4, 58.6); put('fern', 45.6, 57.5, { face: 90 });
     put('rf_rock_2', 33.5, 45.5, { y: -0.35, face: 40 }); put('rf_rock_1', 34.5, 46.5, { y: -0.35, face: 250 }); put('banana_plant', 33.5, 46.5, { face: 120 }); put('fern', 34.6, 45.4); put('fallen_log', 32.4, 47.6, { face: 30 });
-    props.slice(-11).forEach(p => trees.forEach(t => { if (Math.hypot(t.x - p.x, t.z - p.z) < 3.4) errs.push(p.key + ' too near a tree at ' + sq(p)); }));
+    /* THE GREAT BONES (12-28, THE BARE EDGES): the paddock's middle was 25 m of bare earth: the ribs of something far too big for it stand in the ground there */
+    const bones = props.length; [[-40.5, 7.5], [-36.5, 9.5], [-32, 10], [-27.5, 8.5]].forEach(([x, h], i) => [-1, 1].forEach(q => props.push({ key: 'hb_giant_rib', x, z: -159.5 + q * 4.4, h, y: -0.7, face: q > 0 ? 0 : 180 })));
+    props.slice(bones - 11).forEach(p => trees.forEach(t => { if (Math.hypot(t.x - p.x, t.z - p.z) < 3.4) errs.push(p.key + ' too near a tree at ' + sq(p)); }));
     if (errs.length) throw new Error('the Volcano Island: ' + errs.join('; '));
     return { moved, rocks };
 }

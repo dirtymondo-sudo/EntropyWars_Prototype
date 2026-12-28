@@ -99,7 +99,34 @@ exports.cityWall = R => { const X = (x, y) => R.inb(x, y) && R.cell[y][x] === 'X
         [[0, 1], [0, -1], [1, 0], [-1, 0]].forEach(([nx, ny]) => { const ew = nx !== 0, A = ew ? R.W : R.H, B = ew ? R.H : R.W;
         for (let i = 0; i < A; i++) for (let j = 0; j < B;) { const at = k => ew ? [i, k] : [k, i], ok = k => { const q = at(k); return X(q[0], q[1]) && R.inb(q[0] + nx, q[1] + ny) && !X(q[0] + nx, q[1] + ny); }, top = k => { const q = at(k); return H0[q[1]][q[0]]; }; if (!ok(j)) { j++; continue; }
             const h = top(j); let e = j + 1; while (e < B && ok(e) && top(e) === h) e++; const L = (e - j) * 3.5, m = (j + e) / 2, ln = i + (ew ? (nx > 0 ? 1 : 0) : (ny > 0 ? 1 : 0)), F = ew ? a.wall(R.gx(ln), R.gz(m), nx, 0) : a.wall(R.gx(m), R.gz(ln), 0, ny);
-            F.box(0, 0, 0.1, L, 1.4, 0.3, 'rust'); F.box(0, h - 0.5, 0, L + 0.4, 0.6, 1, 'smo', { under: true }); for (let k = 0; k < e - j; k += 3) F.box(-L / 2 + (k + 0.5) * 3.5, 1.4, 0.1, 1, h - 1.9, 0.3, 'smo'); j = e; } }); }); };
+            F.box(0, 0, 0.1, L, 1.4, 0.3, 'rust'); F.box(0, h - 0.5, 0, L + 0.4, 0.6, 1, 'smo', { under: true }); for (let k = 0; k < e - j; k += 3) F.box(-L / 2 + (k + 0.5) * 3.5, 1.4, 0.1, 1, h - 1.9, 0.3, 'smo'); if (h > 8) for (let k = 0; k + 3 < e - j; k += 3) exports.bay(R, a, F, -L / 2 + (k + 2) * 3.5, 1.4, (k / 3 + i) % 3); j = e; } }); }); };
+/* THE BARE EDGES (2026-12-28, notes: areas-complexes.md): one bay of a long wall between two pilasters. Kind 0 = a fresco in a stone frame, 1 = left plain (the eye rests),
+   2 = a round-headed niche with a saint in it. `list` = the paintings it takes in turn */
+exports.FRESCO = ['mur_vat_sky', 'mur_vat_beasts', 'mur_vat_disc'];
+exports.fresco = (a, F, key, u, y, w, d) => { const h = w * 0.5625, q = F.at(u, d || 0.1); a.P.push({ s: 'quad', p: [r2(q[0]), r2(y), r2(q[1])], size: [r2(w), r2(h)], ry: F.ry, key: 'hq:' + key, uv: 'fit', kind: 'over', gain: 1.25, glow: 0.14 });
+    const e = (d || 0.1) + 0.02; [-1, 1].forEach(s => F.box(u + s * (w / 2 + 0.12), y - 0.3, e, 0.4, h + 0.6, 0.34, 'smo')); F.box(u, y - 0.36, e + 0.06, w + 0.9, 0.42, 0.5, 'smo', { under: true }); F.box(u, y + h - 0.06, e + 0.08, w + 1, 0.42, 0.56, 'smo', { under: true }); };
+let nFresco = 0;
+exports.bay = (R, a, F, u, y, kind) => { if (kind === 1) return;
+    if (kind === 0) { exports.fresco(a, F, exports.FRESCO[nFresco++ % 3], u, y + 1.2, 7.6); return; }
+    F.quad(u, y + 0.6, 0.09, 2.6, 4.6, 'dark'); F.arch(u, y + 0.5, 0.24, 4, 5.9, 0.4, [2.6, 3.4], 'smo', { ends: true, top: true, seg: 8 }); F.box(u, y + 0.1, 0.4, 3.2, 0.5, 0.9, 'smo', { under: true });
+    const q = F.at(u, 0.42); R.at(['vat_saint_keys', 'vat_saint_cross', 'vat_saint_sword'][Math.abs(Math.round(q[0] + q[1])) % 3], q[0], q[1], { y: y + 0.6, h: 3.7, face: Math.round(((180 - F.ry) % 360 + 360) % 360), noBlock: true }); };
+/* THE COLOSSEUM'S OUTER RING: the back of the Vatican's own wall south of its plaza, painted panels on the plaza's low walls, and the lawns behind them, which nobody
+   walks and everybody sees: the fallen colossus' head in the eastern meadow, a ring of old columns in the western. In the moved room's own metres */
+exports.edges = R => { const { at, gx, gz } = R;
+    exports.look(R, 'outer', 0, 0, 0, 0, a => {
+        const S = a.wall(-28, -21, 0, -1), L = 105; S.box(0, 0, 0.1, L, 1.4, 0.3, 'rust'); S.box(0, 8.25, 0, L + 0.4, 0.6, 1, 'smo', { under: true });
+        for (let k = 0; k < 10; k++) { const u = -L / 2 + 5.25 + k * 10.5; S.box(u, 1.4, 0.1, 1, 6.85, 0.3, 'smo'); if (k < 9) exports.bay(R, a, S, u + 5.25, 1.4, k % 3 === 1 ? 2 : k % 3 === 2 ? 0 : 1); }
+        const ROM = ['mur_rom_lion', 'mur_rom_garden']; let n = 0;
+        [[a.wall(-80.5, -84, 1, 0), [-49, -31.5, -14, 7, 24.5, 42]], [a.wall(38.5, -84, -1, 0), [-47, -29.5, -8.75, 14, 31.5, 49]], [a.wall(-52.5, -143.5, 0, 1), [-19, 0, 19]], [a.wall(10.5, -143.5, 0, 1), [-19, 0, 19]]].forEach(([F, us]) => us.forEach(u => { F.box(u, 0, 0.5, 4.5, 2.95, 1.1, 'ash'); exports.fresco(a, F, ROM[n++ % 2], u, 0.5, 3.6, 1.07);   // (the bank leans 0.9 m out to its foot: the panel is a block of stone built into it)
+            const p = F.at(u - 2.2, 0.5), q = F.at(u + 2.2, 0.5); R.wall(p[0], p[1], q[0], q[1], 0, 3, { t: 1.2 }); })); });
+    /* the eastern meadow: the head, the drums it fell among, two columns still up behind it */
+    const M = [56, -86], put = (key, dx, dz, o) => at(key, M[0] + dx, M[1] + dz, Object.assign({ noBlock: true }, o));
+    put('edge_marble_head', 0, 0, { h: 11, y: -0.8, face: 270 });
+    put('greek_column', 3, -14, { h: 11 }); put('greek_column', 11, -4, { h: 11 }); put('greek_column', 2, 15, { h: 7 }); put('fallen_column', -6, -11, { face: 65 }); put('fallen_column', -3, 11, { face: 20 }); put('fallen_column', 8, 13, { face: 100 });
+    [[-7, 5], [-8, -4], [5, -9]].forEach((q, i) => put('rose_bed', q[0], q[1], { face: 40 * i })); put('greek_amphora', -7.5, 1.5, { h: 1.6 }); put('stone_urn', 4.5, 9, { h: 1.8 });
+    /* the western lawn: nine columns in a ring, two of them down, a sundial in the middle that nobody can reach to read */
+    for (let i = 0; i < 9; i++) { const t = i * Math.PI * 2 / 9, x = -104 + Math.cos(t) * 8.75, z = -92 + Math.sin(t) * 8.75; if (i === 2 || i === 6) at('fallen_column', x, z, { face: i * 40 + 15, noBlock: true }); else at('greek_column', x, z, { h: i % 4 === 1 ? 5 : 8, noBlock: true }); }
+    at('sundial', -104, -92, { h: 2.6, noBlock: true }); };
 /* the outside of a small walk-in house (a `building` of W x D, H to its cornice, its door at `door` along the front): walls with the doorway open, windows, a cornice, a tiled roof */
 exports.house = (a, W, D, H, door, o) => { const m = o.m || 'ocre', dw = 2.1, dh = 2.7;
     [[0, D / 2, 0, 1, W], [0, -D / 2, 0, -1, W], [W / 2, 0, 1, 0, D], [-W / 2, 0, -1, 0, D]].forEach((q, k) => { const F = a.wall(q[0], q[1], q[2], q[3]), L = q[4], n = Math.max(1, Math.round(L / 3.5));
