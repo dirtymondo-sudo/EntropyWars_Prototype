@@ -38,7 +38,7 @@ module.exports = {
             a.box(0, 0.01, -1.4 - 2.35, 0.95, 0.12, 0.62, TX.bronze, GOLD); a.box(0, 0.01, -1.4 - 2.95, 0.5, 0.1, 0.4, TX.bronze, GOLD); });
         ctx.put(T, 'stone_altar', 0, -T.fd / 2 + 1.6, { face: 0 }); ctx.put(T, 'golden_idol', 0, -T.fd / 2 + 1.6, { y: r2(T.g + 0.95), face: 0, noBlock: true });
         for (const s of [-1, 1]) { ctx.put(T, 'brazier', s * 3.2, -T.fd / 2 + 1.8); ctx.put(T, 'jackal_statue', s * 6.6, -1.5, { face: s > 0 ? 270 : 90 }); ctx.put(T, 'brazier', s * 6.4, 4.4); }
-        ctx.put(T, 'holy_carpet', 0, 3.9, { face: 0, noBlock: true });   // (moved toward the door by the dressing pass: the serpent ring lies where it was)
+        ctx.put(T, 'holy_carpet', 0, 3.9, { y: r2(T.g + 0.07), face: 0, noBlock: true });   // (moved toward the door by the dressing pass: the serpent ring lies where it was)
         P('brazier', 3, 41); P('brazier', 9, 41); P('jackal_statue', 2, 43, { face: 90 }); D('woods_glowcap', 1, 40); D('woods_glowcap', 10, 45);
         /* ══ THE DRESSING PASS (the thread "Dress the steppe, the giant and the jungle", 2026-11-30) ══ */
         const g = (x, y) => ctx.h(x, y);

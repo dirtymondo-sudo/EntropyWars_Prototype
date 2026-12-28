@@ -52,7 +52,10 @@ async function shoot(site) {
     for (let i = 0; i < 2 && await phase() !== 'battle'; i++) { await page.evaluate(() => { const b = document.querySelector('.pb-btn-primary'); if (b) b.click(); }); await sleep(1500); }
     if (await phase() !== 'battle') await page.evaluate(() => { const st = GAME.state; try { applyPartyBuild(false); } catch (e) {} st.teamLockedIn = true; try { startMatch(); } catch (e) {} });
     let ar = null;
-    for (let i = 0; i < 240; i++) { ar = await page.evaluate(() => { const a = hqArenaOf(activeGameMode); return { m: activeGameMode, ph: GAME.state.phase, ready: !!(a && a.ready), failed: a && a.failed }; }).catch(() => null); if (ar && ar.ph === 'battle' && (ar.ready || ar.failed)) break; await sleep(1000); }
+    for (let i = 0; i < 240; i++) { ar = await page.evaluate(() => { const a = hqArenaOf(activeGameMode); return { m: activeGameMode, ph: GAME.state.phase, ready: !!(a && a.ready), failed: a && a.failed }; }).catch(() => null); if (ar && ar.ph === 'battle' && (ar.ready || ar.failed)) break;
+      /* the desk sometimes misses the first start (the page still counting its files): the room stands, the match never begins. Ask again */
+      if (ar && ar.ph === 'setup' && i % 12 === 11) await page.evaluate(() => { try { applyPartyBuild(false); } catch (e) {} GAME.state.teamLockedIn = true; try { startMatch(); } catch (e) {} }).catch(() => {});
+      await sleep(1000); }
     lap('arena');
     for (let i = 0, clear = 0; i < 90 && clear < 3; i++) { if (process.env.V) console.log(JSON.stringify(await page.evaluate(() => [...document.querySelectorAll('.ls-active, .ls-ready, .vs-active, .vs-skip-hint')].map(e => e.id + '|' + e.className + '|' + getComputedStyle(e).opacity + '|' + e.textContent.slice(0, 80))).catch(e => e.message.slice(0, 60))), Math.round((Date.now() - T0) / 1000)); const n = await page.evaluate(() => { let n = 0; document.querySelectorAll('.ls-active, .ls-ready, .vs-active').forEach(e => { if (getComputedStyle(e).display === 'none' || +getComputedStyle(e).opacity < 0.02) return; n++; e.click(); }); const h = document.querySelector('.vs-skip-hint'); if (h) { n++; h.click(); if (h.parentNode) h.parentNode.click(); } return n; }).catch(() => 1); clear = n ? 0 : clear + 1; await sleep(900); }
     await sleep(6000);

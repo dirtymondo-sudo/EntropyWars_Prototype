@@ -146,6 +146,7 @@ Never deliver patches, diffs or loose files in place of the merged PR + upload (
 - `bake-outfit.py` (2026-11-12): a Meshy T2 a-pose remake of a unit -> its clothes as creator pieces on the MPFB bodies (`ewm_t2<unit>_outfit/_hat.glb`;
   sprites.js RACE_REMADE_LOOKS). Notes: models-assets.md "THE MESHY OUTFITS".
 - `bake-paper-clips.py` + `bake-paper.py` (2026-12-26): THE PAPER STOCK, the scanned paper, clips, folder and ID card plastic of the paper UI (`Assets/ui/paper/lp_*`). Notes: ui-menus-audio.md "THE PAPER STOCK".
+- `bake-rug.py` (2026-12-28): THE MEDALLION RUG, the straight rug (hung + laid) that replaced the crooked holy carpet everywhere. Notes: models-assets.md "THE MEDALLION RUG".
 - `bake-necks.py` (2026-12-22): the clean necklines of every Meshy outfit, the last step of bake-outfit.py (per-unit settings = its `UNITS`). Notes: models-assets.md "THE NECKLINES".
 - `bake-foliage.py` (2026-11-20): `python3 -I bake-foliage.py --retro <kit>/3D\ Models --tex <kit>/Textures --blend <flowerset.blend> --flowertex <dir> --out <dir>` (needs `pip install bpy`) turns the Retro Foliage kit + the hand-painted flowers into `rf_*` / `hp_*` GLBs and the one-sheet `ew_flora_field.glb`. Notes: flora.md.
 - `bake-vistas.py` (2026-11-29): `python3 -I bake-vistas.py <out dir> [--only cone,range,…]` bakes THE VISTAS, the far mountains outside a map (real elevation surveys -> thinned mesh + painted colour sheet, `Assets/world/vistas/`); a room wears them by data.js `HQ_VISTAS`. Notes: maps-terrain-battle.md "THE VISTAS".
