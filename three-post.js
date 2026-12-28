@@ -3587,7 +3587,10 @@ const ThreePost = (function () {
         P.cineOn = T.uniform(0); P.retroOn = T.uniform(0);
         // THE ENTROPY STYLE: its own uniforms (written each frame in _ngRender)
         P.st = { mode: T.uniform(0), inkW: T.uniform(1), unitK: T.uniform(1), grass: T.uniform(0), ink: T.uniform(0.8), bands: T.uniform(0.7), amount: T.uniform(1), palSh: T.uniform(new THREE.Vector3(0.10, 0.13, 0.26)), palHi: T.uniform(new THREE.Vector3(1.0, 0.93, 0.80)),
+            moodK: T.uniform(0), moodSh: T.uniform(new THREE.Vector3()), moodHi: T.uniform(new THREE.Vector3(1, 1, 1)), moodA: T.uniform(new THREE.Vector4(0, 1, 1, 0)),
+            glowN: T.uniform(0, 'int'), asp: T.uniform(1), tape: T.uniform(new THREE.Vector2(0, 0)),
             p00: T.uniform(1).onRenderUpdate(function () { return P.cam ? (P.cam.projectionMatrix.elements[0] || 1) : 1; }) };
+        P.glowPv = _glowVecs(4); P.glowCv = _glowVecs(3); P.st.glowP = T.uniformArray(P.glowPv, 'vec4'); P.st.glowC = T.uniformArray(P.glowCv, 'vec3');   // THE GLOW IN THE AIR
         P.bS = T.uniform(0); P.bR = T.uniform(0); P.bT = T.uniform(1);
         P.ph = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); P.ph.needsUpdate = true;
         P.maskTex = T.texture(P.ph);
@@ -4056,6 +4059,7 @@ const ThreePost = (function () {
         if (_bloomPass && _bloomPass.enabled) { P.bS.value = Math.max(0, _bloomPass.strength); P.bR.value = Math.max(0, Math.min(1, _bloomPass.radius)); P.bT.value = _bloomPass.threshold; }
         P.cineOn.value = (_cinematicPass && _cinematicPass.enabled) ? 1 : 0;
         P.retroOn.value = (_retroPass && _retroPass.enabled) ? 1 : 0;
+        _moodSync({ k: P.st.moodK, sh: P.st.moodSh, hi: P.st.moodHi, a: P.st.moodA, n: P.st.glowN, asp: P.st.asp, tape: P.st.tape }, P.glowPv, P.glowCv, P.cam);
         P.st.mode.value = _styleMode(); P.st.inkW.value = _styleInkPx(); var _smt = _styleMaskTex(); P.st.unitK.value = _smt ? _styleUnitK() : 1; P.st.grass.value = (_smt && (_styleGrassU() || _styleNeon() || _styleLiquid())) ? 1 : 0; P.st.ink.value = +_style.ink || 0; P.st.bands.value = +_style.bands || 0; P.st.amount.value = (_style.amount === undefined) ? 1 : +_style.amount; var _spl = _stylePal(); P.st.palSh.value.set(_spl.sh[0], _spl.sh[1], _spl.sh[2]); P.st.palHi.value.set(_spl.hi[0], _spl.hi[1], _spl.hi[2]);
         if (e.raySrc) e.raySrc.autoUpdate = P.cineOn.value > 0.5 && P.U.cu.uRays.value > 0.001;   // THE RAY SOURCE: drawn only while the rays are on
         var mt = P.U.ru.tMask.value; P.maskTex.value = mt || _smt || P.ph;
@@ -5093,6 +5097,7 @@ const ThreePost = (function () {
         u.uRes.value.set(Math.max(1, w), Math.max(1, h));
         u.uInkW.value = _styleInkPx(); var _smt = _styleMaskTex(); u.tMask.value = _smt; u.uUnitK.value = _smt ? _styleUnitK() : 1; u.uGrass.value = (_smt && (_styleGrassU() || _styleNeon() || _styleLiquid())) ? 1 : 0; u.uInk.value = +_style.ink || 0; u.uBands.value = +_style.bands || 0; u.uAmount.value = (_style.amount === undefined) ? 1 : +_style.amount; _stylePalSync(u);
         if (cam) { u.uNearFar.value.set(cam.near || 0.1, cam.far || 1000); u.uOrtho.value = cam.isOrthographicCamera ? 1 : 0; u.uP00.value = cam.projectionMatrix.elements[0] || 1; }
+        _moodSync({ k: u.uMoodK, sh: u.uMoodSh, hi: u.uMoodHi, a: u.uMoodA, n: u.uGlowN, asp: u.uAsp, tape: u.uTape }, u.uGlowP.value, u.uGlowC.value, depthTex ? cam : null);
     }
     function _stylePalSync(u) { var p = _stylePal(); if (u.uPalSh) u.uPalSh.value.set(p.sh[0], p.sh[1], p.sh[2]); if (u.uPalHi) u.uPalHi.value.set(p.hi[0], p.hi[1], p.hi[2]); }
     function _styleApply() {
@@ -5125,11 +5130,45 @@ const ThreePost = (function () {
         _styleSave(persist);
     }
     function getStyle() { return { mode: _style.mode, grade: !!_style.gOn, ink: !!_style.iOn, vhs: !!_style.vOn, palette: Math.round(+_style.palette || 0), unitBold: (_style.unitBold === undefined) ? 1.9 : +_style.unitBold, inkWidth: _style.inkWidth, inkStrength: _style.ink, bands: _style.bands, amount: _style.amount, live: _styleMode() }; }
+    /* ══ THE ZONE MOODS, the picture's half (2026-12-28, mondo: "softer"; data.js HQ_MOODS, three-renderer.js _ewMoodHold) ══
+       The renderer hands the frame's mood over just before the draw and takes it back after, so any other picture through this
+       shader (the party builder's stage) has none. `row` = the blended row, `glow` = the lamps near the camera, in the world. */
+    var _MOOD_FACTORY = 0.5, _moodAmt = _MOOD_FACTORY, _mood = { k: 0, row: null, air: 0, glow: null }, _glowV = null;
+    try { var _mdS = parseFloat(localStorage.getItem('ew_mood')); if (_mdS >= 0 && _mdS <= 1) _moodAmt = _mdS; } catch (e) {}
+    function setMoodAmount(v, persist) { v = parseFloat(v); if (isNaN(v)) return; _moodAmt = Math.max(0, Math.min(1, v)); if (persist !== false) { try { localStorage.setItem('ew_mood', String(_moodAmt)); } catch (e) {} } }
+    function getMoodAmount() { return _moodAmt; }
+    function setMood(k, row, air, glow) { _mood.k = +k || 0; _mood.row = row || null; _mood.air = +air || 0; _mood.glow = glow || null; }
+    /* the zone's fog colour stands in for the shipped green; a mood preset he picked himself keeps its own */
+    function moodFogOk() { return _playerFogHex() == null || _retro.preset === 'green'; }
+    function fightLights() { return { hemi: _hemiLight, sun: _sunLight }; }
+    function _glowVecs(n) { var a = []; for (var i = 0; i < 24; i++) a.push(n === 4 ? new THREE.Vector4() : new THREE.Vector3()); return a; }
+    /* the mood into one set of uniforms ({ value } each, both renderers): o = { k, sh, hi, a, n, asp, tape }, P / C = the lamp arrays */
+    function _moodSync(o, P, C, cam) {
+        var M = _mood.row, k = M ? _mood.k : 0, n = 0;
+        o.k.value = k;
+        if (k > 0) {
+            o.sh.value.set(M[24], M[25], M[26]); o.hi.value.set(M[27], M[28], M[29]); o.a.value.set(M[42], M[43], M[44], M[45]);
+            var G = _mood.glow, a = k * _mood.air * 3;
+            if (G && cam && cam.isPerspectiveCamera) {
+                var V = _glowV || (_glowV = new THREE.Vector3());
+                for (; n < G.n && n < 24; n++) { V.set(G.p[n].x, G.p[n].y, G.p[n].z).applyMatrix4(cam.matrixWorldInverse); P[n].set(V.x, V.y, V.z, G.p[n].w); C[n].set(G.c[n].x * a, G.c[n].y * a, G.c[n].z * a); }
+            }
+        }
+        o.n.value = n;
+        if (cam) o.asp.value = cam.projectionMatrix.elements[5] / (cam.projectionMatrix.elements[0] || 1);
+        o.tape.value.set(_style.vOn ? 1 : 0, (performance.now() / 1000) % 600);
+    }
     var _StyleShader = {
         uniforms: {
             'tDiffuse': { value: null }, 'tDepth': { value: null },
             'uRes': { value: new THREE.Vector2(1, 1) }, 'uMode': { value: 0 }, 'uInkW': { value: 1 }, 'tMask': { value: null }, 'uUnitK': { value: 1 }, 'uGrass': { value: 0 }, 'uInk': { value: 0.8 }, 'uBands': { value: 0.7 },
-            'uPalSh': { value: new THREE.Vector3(0.10, 0.13, 0.26) }, 'uPalHi': { value: new THREE.Vector3(1.0, 0.93, 0.80) }, 'uAmount': { value: 1 }, 'uNearFar': { value: new THREE.Vector2(0.1, 1000) }, 'uOrtho': { value: 0 }, 'uP00': { value: 1 }
+            'uPalSh': { value: new THREE.Vector3(0.10, 0.13, 0.26) }, 'uPalHi': { value: new THREE.Vector3(1.0, 0.93, 0.80) }, 'uAmount': { value: 1 }, 'uNearFar': { value: new THREE.Vector2(0.1, 1000) }, 'uOrtho': { value: 0 }, 'uP00': { value: 1 },
+            // THE ZONE MOODS (setMood): how much of the zone's grade; its shadow / highlight tints; lift, saturation, gamma, one-colour shadows
+            'uMoodK': { value: 0 }, 'uMoodSh': { value: new THREE.Vector3() }, 'uMoodHi': { value: new THREE.Vector3(1, 1, 1) }, 'uMoodA': { value: new THREE.Vector4(0, 1, 1, 0) },
+            // THE GLOW IN THE AIR: the lamps near the camera (view space + reach), their colours; the picture's shape
+            'uGlowN': { value: 0 }, 'uGlowP': { value: _glowVecs(4) }, 'uGlowC': { value: _glowVecs(3) }, 'uAsp': { value: 1 },
+            // THE TAPE (the VHS Tape layer): x on, y the clock
+            'uTape': { value: new THREE.Vector2(0, 0) }
         },
         vertexShader: [
             'varying vec2 vUv;',
@@ -5143,6 +5182,9 @@ const ThreePost = (function () {
             'uniform sampler2D tDepth;',
             'uniform vec2 uRes;',
             'uniform float uMode;',
+            'uniform float uMoodK; uniform vec3 uMoodSh; uniform vec3 uMoodHi; uniform vec4 uMoodA;',
+            'uniform int uGlowN; uniform vec4 uGlowP[24]; uniform vec3 uGlowC[24]; uniform float uAsp;',
+            'uniform vec2 uTape;',
             'uniform float uInkW;',
             'uniform sampler2D tMask;',
             'uniform float uUnitK;',
@@ -5181,9 +5223,38 @@ const ThreePost = (function () {
             '  float wpp = (uOrtho > 0.5 ? 1.0 : zc) * 2.0 / (uP00 * uRes.x) * s;   // one line width in world units at this depth',
             '  return smoothstep(0.9, 2.6, dz / max(wpp, 0.0000001));',
             '}',
+            '// THE ZONE MOOD\'s grade: a split tone (the shadows lifted into one tint, the highlights into another)',
+            'vec3 mGrade(vec3 c) {',
+            '  float l = sLum(c); float mx = max(c.r, max(c.g, c.b)), mn = min(c.r, min(c.g, c.b)); float s = (mx - mn) / max(mx, 0.001);',
+            '  vec3 g = mix(vec3(l), c, mix(uMoodA.y * 1.12, uMoodA.y * 0.92, smoothstep(0.25, 0.75, s)));',
+            '  g = pow(max(g, vec3(0.0)), vec3(uMoodA.z));',
+            '  float d = 1.0 - smoothstep(0.0, 0.55, l); g += uMoodSh * d * d * uMoodA.x; g = mix(g, vec3(sLum(g)) * uMoodSh / max(sLum(uMoodSh), 0.05), d * uMoodA.w);',
+            '  g *= mix(vec3(1.0), uMoodHi, smoothstep(0.25, 0.9, l)); g = mix(g, g * g * (3.0 - 2.0 * g), 0.18); return g / (1.0 + 0.10 * g * g);',
+            '}',
+            '// THE GLOW IN THE AIR: the light each lamp near the camera throws into the air between the eye and what this pixel shows (the integral',
+            '// of 1 / d2 along the ray, closed form). No blur, no bloom: a wall in front of a lamp hides its glow',
+            'vec3 sGlow(vec2 q) {',
+            '  vec3 a = vec3(0.0); if (uGlowN < 1) return a;',
+            '  vec3 r = vec3((q.x * 2.0 - 1.0) / uP00, (q.y * 2.0 - 1.0) / (uP00 * uAsp), -1.0); float rl = length(r); r /= rl; float D = min(sVz(q), uNearFar.y) * rl;',
+            '  for (int i = 0; i < 24; i++) { if (i >= uGlowN) break; vec3 p = uGlowP[i].xyz; float R = uGlowP[i].w; float b = dot(p, r); float h = sqrt(max(dot(p, p) - b * b, 0.0)) + R * 0.05; if (h > R) continue;',
+            '    float w = 1.0 - h / R; a += uGlowC[i] * ((atan((D - b) / h) + atan(b / h)) / h * R * 0.05 * w * w); }',
+            '  return a;',
+            '}',
+            'float sTn(vec2 p) { return fract(sin(dot(p, vec2(12.9, 78.2))) * 43758.5); }',
+            '// THE TAPE: what a VHS deck does to a picture: the colour smears to the right and sits coarser than the light, each line stands a hair off, a',
+            '// ghost at every hard edge, a little snow, the head-switch strip at the very bottom',
+            'vec3 sTape(vec2 u) {',
+            '  float ln = floor(u.y * 360.0); vec2 q = u + vec2((sTn(vec2(ln, floor(uTape.y * 12.0))) - 0.5) * 0.0011, 0.0); float px = 1.0 / 1280.0;',
+            '  float y = sLum(texture2D(tDiffuse, q).rgb) * 0.5 + 0.25 * sLum(texture2D(tDiffuse, q + vec2(px, 0.0)).rgb) + 0.25 * sLum(texture2D(tDiffuse, q - vec2(px, 0.0)).rgb);',
+            '  vec3 ch = vec3(0.0); float ws = 0.0; for (int i = 0; i < 7; i++) { float k = float(i); float ww = exp(-k * 0.34); ch += texture2D(tDiffuse, q + vec2((1.5 - k) * px * 2.4, 0.0)).rgb * ww; ws += ww; } ch /= ws; ch -= vec3(sLum(ch));',
+            '  float gh = sLum(texture2D(tDiffuse, q - vec2(px * 9.0, 0.0)).rgb);',
+            '  vec3 c = max(vec3(y + (y - gh) * 0.05) + ch * 1.10 + (sTn(floor(u * vec2(640.0, 360.0)) + floor(uTape.y * 24.0)) - 0.5) * 0.03, 0.0);',
+            '  float bt = smoothstep(0.022, 0.0, u.y); return mix(c, texture2D(tDiffuse, q + vec2(0.016 * sin(u.y * 260.0 + uTape.y * 3.0), 0.0)).rgb * 0.85 + sTn(vec2(floor(u.x * 256.0), ln + floor(uTape.y * 20.0))) * 0.18, bt);',
+            '}',
             'void main() {',
             '  vec4 s4 = texture2D(tDiffuse, vUv);',
             '  if (uMode < 0.5) { gl_FragColor = s4; return; }',
+            '  if (uTape.x > 0.5) s4.rgb = sTape(vUv);',
             '  vec3 c = clamp(s4.rgb, 0.0, 1.0); float k = sKeep(c); vec3 g = c; float edge = 0.0;',
             '  if (uMode > 1.5) {',
             '    float l = max(sLum(c), 0.001), lb = l * 5.0;',
@@ -5203,8 +5274,10 @@ const ThreePost = (function () {
             '    float cd = max(max(length(texture2D(tDiffuse, vUv + vec2(px.x, 0.0)).rgb - c), length(texture2D(tDiffuse, vUv - vec2(px.x, 0.0)).rgb - c)), max(length(texture2D(tDiffuse, vUv + vec2(0.0, px.y)).rgb - c), length(texture2D(tDiffuse, vUv - vec2(0.0, px.y)).rgb - c)));',
             '    edge *= smoothstep(0.03, 0.10, cd) * (1.0 - gm);',
             '  }',
-            '  g = uMode < 2.5 ? mix(c, mix(sGrade(g), g, k * 0.8), uAmount) : mix(c, g, uAmount);   // 3 = the ink alone: no grade',
+            '  vec3 gd = sGrade(g); if (uMoodK > 0.001) gd = mix(gd, mGrade(g), uMoodK);',
+            '  g = uMode < 2.5 ? mix(c, mix(gd, g, k * 0.8), uAmount) : mix(c, g, uAmount);   // 3 = the ink alone: no grade',
             '  g = mix(g, vec3(0.07, 0.06, 0.13), edge * uInk * (1.0 - k));',
+            '  if (uGlowN > 0) g = 1.0 - (1.0 - clamp(g, 0.0, 1.0)) * exp(-sGlow(vUv) * (1.0 - 0.75 * smoothstep(0.35, 0.95, max(g.r, max(g.g, g.b)))));',
             '  gl_FragColor = vec4(g, s4.a);',
             '}'
         ].join('\n')
@@ -5235,8 +5308,44 @@ const ThreePost = (function () {
         var ortho = P.uOrtho.greaterThan(0.5);
         var vz = function (q) { var d = P.depthTex.sample(q).r; return T.select(ortho, P.uNear.add(d.mul(P.uFar.sub(P.uNear))), T.perspectiveDepthToViewZ(d, P.uNear, P.uFar).negate()); };
         var qf = function (z) { return T.select(ortho, z, F(1).div(T.max(z, 0.0001))); };
+        /* THE ZONE MOOD's grade, THE GLOW IN THE AIR, THE TAPE: the GLSL mGrade / sGlow / sTape, keep the numbers in step (here uv runs down) */
+        var mGrade = function (c) {
+            var l = lum(c).toVar(), o = satOf(c), A = S.moodA;
+            var g = T.mix(V3(l), c, T.mix(A.y.mul(1.12), A.y.mul(0.92), T.smoothstep(0.25, 0.75, o.s))).toVar();
+            g.assign(T.pow(T.max(g, V3(0)), V3(A.z)));
+            var d = F(1).sub(T.smoothstep(0, 0.55, l)).toVar();
+            g.addAssign(S.moodSh.mul(d.mul(d).mul(A.x))); g.assign(T.mix(g, S.moodSh.mul(lum(g)).div(T.max(lum(S.moodSh), 0.05)), d.mul(A.w)));
+            g.mulAssign(T.mix(V3(1), S.moodHi, T.smoothstep(0.25, 0.9, l))); g.assign(T.mix(g, g.mul(g).mul(V3(3).sub(g.mul(2))), 0.18));
+            return g.div(g.mul(g).mul(0.10).add(1));
+        };
+        var sGlow = function (u) {
+            var a = V3(0).toVar();
+            var r0 = V3(u.x.mul(2).sub(1).div(S.p00), F(1).sub(u.y.mul(2)).div(S.p00.mul(S.asp)), -1).toVar(), rl = T.length(r0).toVar(), r = r0.div(rl).toVar(), D = T.min(vz(u), P.uFar).mul(rl).toVar();
+            T.Loop({ start: T.int(0), end: S.glowN, type: 'int', condition: '<' }, function (o) {
+                var q = S.glowP.element(o.i).toVar(), R = q.w, b = T.dot(q.xyz, r).toVar(), h = T.sqrt(T.max(T.dot(q.xyz, q.xyz).sub(b.mul(b)), 0)).add(R.mul(0.05)).toVar();
+                T.If(h.lessThan(R), function () {
+                    var w = F(1).sub(h.div(R));
+                    a.addAssign(S.glowC.element(o.i).mul(T.atan(D.sub(b).div(h)).add(T.atan(b.div(h))).div(h).mul(R).mul(0.05).mul(w).mul(w)));
+                });
+            });
+            return a;
+        };
+        var tn = function (p) { return T.fract(T.sin(T.dot(p, V2(12.9, 78.2))).mul(43758.5)); };
+        var sTape = function (u) {
+            var tt = S.tape.y, uy = F(1).sub(u.y).toVar(), ln = T.floor(uy.mul(360)).toVar(), px = 1 / 1280;
+            var q = u.add(V2(tn(V2(ln, T.floor(tt.mul(12)))).sub(0.5).mul(0.0011), 0)).toVar(), at = function (x) { return tex.sample(q.add(V2(x, 0))).rgb; };
+            var y = lum(at(0)).mul(0.5).add(lum(at(px)).mul(0.25)).add(lum(at(-px)).mul(0.25)).toVar();
+            var ch = V3(0).toVar(), ws = 0; for (var i = 0; i < 7; i++) { var ww = Math.exp(-i * 0.34); ch.addAssign(at((1.5 - i) * px * 2.4).mul(ww)); ws += ww; }
+            ch.assign(ch.div(ws)); ch.assign(ch.sub(V3(lum(ch))));
+            var sn = tn(T.floor(V2(u.x, uy).mul(V2(640, 360))).add(T.floor(tt.mul(24)))).sub(0.5).mul(0.03);
+            var c = T.max(V3(y.add(y.sub(lum(at(-px * 9))).mul(0.05))).add(ch.mul(1.10)).add(sn), V3(0));
+            var bt = F(1).sub(T.smoothstep(0, 0.022, uy));
+            var strip = tex.sample(q.add(V2(T.sin(uy.mul(260).add(tt.mul(3))).mul(0.016), 0))).rgb.mul(0.85).add(tn(V2(T.floor(u.x.mul(256)), ln.add(T.floor(tt.mul(20))))).mul(0.18));
+            return T.mix(c, strip, bt);
+        };
         return T.Fn(function () {
             var u = T.uv(), s4 = tex.sample(u).toVar();
+            T.If(S.tape.x.greaterThan(0.5), function () { s4.assign(T.vec4(sTape(u), s4.a)); });
             var c = T.clamp(s4.rgb, 0, 1).toVar(), k = keep(c).toVar(), g = c.toVar(), edge = F(0).toVar();
             T.If(S.mode.greaterThan(1.5), function () {
                 var l = T.max(lum(c), 0.001), lb = l.mul(5);
@@ -5265,8 +5374,13 @@ const ThreePost = (function () {
                 var cd = T.max(T.max(cdf(V2(px.x, 0)), cdf(V2(px.x.negate(), 0))), T.max(cdf(V2(0, px.y)), cdf(V2(0, px.y.negate()))));
                 edge.assign(eDepth.mul(T.smoothstep(0.03, 0.10, cd)).mul(gm.oneMinus()));
             });
-            g.assign(T.select(S.mode.lessThan(2.5), T.mix(c, T.mix(grade(g), g, k.mul(0.8)), S.amount), T.mix(c, g, S.amount)));   // 3 = the ink alone: no grade
+            var gd = V3(grade(g)).toVar(); T.If(S.moodK.greaterThan(0.001), function () { gd.assign(T.mix(gd, mGrade(g), S.moodK)); });
+            g.assign(T.select(S.mode.lessThan(2.5), T.mix(c, T.mix(gd, g, k.mul(0.8)), S.amount), T.mix(c, g, S.amount)));   // 3 = the ink alone: no grade
             g.assign(T.mix(g, V3(0.07, 0.06, 0.13), edge.mul(S.ink).mul(F(1).sub(k))));
+            T.If(S.glowN.greaterThan(0), function () {
+                var kb = F(1).sub(T.smoothstep(0.35, 0.95, T.max(g.r, T.max(g.g, g.b))).mul(0.75));
+                g.assign(V3(1).sub(V3(1).sub(T.clamp(g, 0, 1)).mul(T.exp(sGlow(u).mul(kb).negate()))));
+            });
             return T.vec4(g, s4.a);
         })();
     }
@@ -5644,6 +5758,7 @@ const ThreePost = (function () {
         setStyle: setStyle,
         setStyleParam: setStyleParam,
         setStyleLayer: setStyleLayer,
+        setMoodAmount: setMoodAmount, getMoodAmount: getMoodAmount, setMood: setMood, moodFogOk: moodFogOk, fightLights: fightLights,   // THE ZONE MOODS
         getStyle: getStyle,
         getRenderScale: getRenderScale,
         maskScanStats: _pixScanStats, maskScanCheck: _pixScanCheck,   // THE MASK READS ARRIVALS: whole reads, arrivals read, the slow sweep (the perf lens)
