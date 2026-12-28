@@ -3,7 +3,7 @@
    (the opening scene's and the main menu's spot), and THE BUS STOP. Both stand by the road's last stretch before Western Town.
    Squares: the room is 96 x 48; the highway runs west on row 12.5, then south on square x 12 (the cars at x 10 south, 14 north). */
 'use strict';
-const K = require('./south-kit.js');
+const K = require('./south-kit.js'), DD = require('./desert-dress.js');
 module.exports = { dress(ctx) {
     const { gantry, at } = K;
     /* THE DOOR (plot -2,24, west of the road) */
@@ -41,4 +41,19 @@ module.exports = { dress(ctx) {
         if (up) { if (x > R.U1 - 1 && x < R.D0 + 1 && Math.min(x - R.U1, R.D0 - x) < 13) return; mileMarker(ctx, x, R.at - R.E / ctx.C, 10 + k, { rot: 90, y: ctx.r2(R.hMain(x) + 0.9) }); }
         else mileMarker(ctx, x, R.at - 5.1, 10 + k, { rot: 90 }); });
     mileMarker(ctx, 6.9, 24, 17); mileMarker(ctx, 6.9, 38, 18);
+    /* ── THE SIGHTS (2026-12-28, the weak-visuals sweep; desert-dress.js) ── */
+    DD.begin(ctx);
+    /* THE ART CARS: six painted convertibles nose down in the sand in one row, south of the ramp, read from the deck and from under it */
+    ctx.clear(21, 18, 37, 22); DD.patch(ctx, 29, 20.4, 7, 'mars_2');
+    [-2, 1, -1, 2, 0, -2].forEach((j, i) => at(ctx, 'hwy_nose_car', 22.6 + i * 2.5, 20.4 + j * 0.06, { face: 90 + j * 5, pose: [0, 0, 0.98 + j * 0.05], mid: 0.8, y: 1.15, noBlock: false }));
+    /* THE STARBURST by the gas station's turn */
+    ctx.clear(71, 20, 74, 24); at(ctx, 'hwy_starburst', 72.4, 22, { face: 0 });
+    /* THE HOODOOS on the bend's far side, seen down the whole straight */
+    ctx.clear(1, 8, 6, 20); DD.patch(ctx, 3.6, 13.5, 5, 'mars_2');
+    DD.hoodoos(ctx, [[3.1, 10.4, 15, 20], [5.6, 13.4, 9, 140], [2.4, 15.6, 11, 250], [4.9, 18.2, 6.5, 80]]);
+    /* the canyon rocks north of the deck */
+    ctx.clear(24, 1, 28, 7); at(ctx, 'wdes_canyon_rock', 26, 4.3, { h: 6, face: 30 }); ctx.clear(56, 0, 60, 7); at(ctx, 'wdes_canyon_rock', 58, 4.2, { h: 7, face: 200 });
+    /* THE MIRRORS, the Circus' end: five funhouse mirrors in a ring on the sand, looking at each other */
+    ctx.clear(83, 4, 91, 8); [0, 1, 2, 3, 4].forEach(i => { const a = i * 1.2566 + 0.4; at(ctx, 'funhouse_mirror', 87 + Math.sin(a) * 1.25, 6.1 + Math.cos(a) * 1.25, { face: Math.round(a * 57.296 + 180) % 360, h: 2.8 }); });
+    DD.scrub(ctx, { keep: [[1, 28, 7, 36], [17, 34, 23, 46], [51, 23, 71, 47], [84, 3, 90, 9], [21, 18, 38, 23]] });
 } };

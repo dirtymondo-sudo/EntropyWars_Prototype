@@ -129,7 +129,7 @@ exports.airZones = () => [{ sx0: 48, sy0: 19, sx1: 96, sy1: 29, kind: 'dust', co
 
 /* A WESTERN FRONT: plank walls, corner posts, a false front taller than the roof with the name painted on it, a boardwalk porch on the
    square row before the door (posts + a lean-to roof, or a balcony), sash windows. Every one differs: height, colour, front, roof, porch. */
-function western(a, w, d, door, o) {
+function western(a, w, d, door, o) { const P0 = a.P.length;
     const h = o.h, tint = o.tint, trim = o.trim || 0x4a3626, rf = o.roofTint || 0x6a5a48, WK = o.key || WD;
     a.shell(w, h, d, WK, tint, door, [3.5, 1.75]);
     a.box(0, 0, 0, w - 0.1, 0.05, d - 0.1, o.floorKey || FLR, o.floorTint == null ? 0xc8a880 : o.floorTint, { uv: [1.75, 1.75], glow: 0.55 });                                                          // the boards inside, proud of the sand
@@ -159,7 +159,27 @@ function western(a, w, d, door, o) {
        trade (the town is NOWHERE, pop. 51). `o.font` = the front's typeface (rye, sancreek, ewert); a long name stands on two lines (the renderer's fit). */
     if (o.name) { const sw = Math.min(w - 1.2, o.name.length * 0.95 + 1.2), y = o.front ? h + (o.front - 1.0) / 2 : h - 1.25;
         a.sign(o.name, 0, y, d / 2 + (o.front ? 0.09 : 0.12), sw, 1.0, o.ink || '#2a1a10', o.board || '#d8c090', o.font || 'rye', o.front ? { roof: true } : null); }
-    detail(a, w, d, door, o);
+    detail(a, w, d, door, o); rearSide(a, w, d, o);
+    /* THE LIT PLANKS (2026-12-28): the plank and trim sheets are a deep brown and drew near black on every wall out of the sun, so the town read as a row of dark
+       blocks from its own outskirts. The outside of a front wears them at LIFT times the sheet; no sheet is repainted, the insides are not touched. */
+    a.P.slice(P0).forEach(q => { if (!q.glow && (q.key === WD || q.key === WD2 || q.key === SHG || q.key === RIB)) { q.gain = q.key === WD ? LIFT : LIFT * 0.85; q.glow = 0.07; } });
+}
+const LIFT = 2.5;
+
+/* THE BACKS (2026-12-28, the bare edges of the good zones; mondo: "objects or props or even buildings that are just straight geometry or rectangles"): from the open
+   desert the town is its back walls, and they were one blank sheet of plank each. `o.mural` = a worn painting on the back wall (data.js DOOR_HQ.textures `mur_*`, a cut-out
+   picture 16 x 9, `[key, middle x, width, foot]`), every other back gets windows with shutters, a lean-to and a rain pipe. Frame: the back wall is at z = -d / 2, looking to -z. */
+function rearSide(a, w, d, o) {
+    const zb = -d / 2 - 0.05, trim = o.trim || 0x4a3626, bx = o.back == null ? -w / 4 : o.back, m = o.mural;
+    if (m) { const [key, x, mw, y0] = m, mh = mw * 9 / 16;
+        a.quad(x, y0, zb - 0.09, mw, mh, 'hq:mur_' + key, 0xffffff, { uv: 'fit', kind: 'over', ry: 180, glow: 0.2, gain: 1.2 });
+        for (const s of [-1, 1]) { a.box(x + s * mw * 0.3, y0 + mh + 0.18, zb - 0.42, 0.06, 0.06, 0.8, RIB, 0x3a3a3e); a.cyl(x + s * mw * 0.3, y0 + mh + 0.02, zb - 0.8, 0.3, 0.2, RIB, 0x3e6a64, { seg: 8, r2: 0.09 }); a.cyl(x + s * mw * 0.3, y0 + mh - 0.06, zb - 0.8, 0.09, 0.09, null, 0xffdc98, { seg: 6, glow: 1 }); } }   // two tin lamps over it
+    const inMural = x => m && Math.abs(x - m[1]) < m[2] / 2 + 0.8;
+    for (let x = -w / 2 + 1.75; x < w / 2; x += 3.5) for (const y of (o.h >= 7 ? [1.0, 4.5] : [1.0])) {
+        if (inMural(x) || (y < 2 && Math.abs(x - bx) < 1.7)) continue;
+        a.box(x, y, zb - 0.03, 1.1, 1.3, 0.05, GLS, o.lit ? 0xffd890 : 0xd8c8a0, { glow: 0.45, uv: 'fit' }); a.box(x, y - 0.13, zb - 0.06, 1.5, 0.13, 0.16, WD2, trim); a.box(x, y + 1.3, zb - 0.06, 1.5, 0.13, 0.16, WD2, trim);
+        for (const s of [-1, 1]) a.box(x + s * 0.78, y, zb - 0.05, 0.36, 1.3, 0.05, WD, o.shutter || 0x6a9a8a); }
+    a.roof('shed', bx, 2.3, zb - 0.62, 2.0, 0.42, 1.2, SHG, o.roofTint || 0x8a6e58, { ry: 180 }); for (const s of [-1, 1]) a.box(bx + s * 0.85, 1.75, zb - 0.5, 0.09, 0.6, 0.9, WD2, trim);   // a little roof over the back door
 }
 
 /* THE SECOND LAYER OUTSIDE (2026-11-16, the city's F-detail pass as the bar): what a builder adds after the massing. A dark foot board, a
@@ -247,7 +267,7 @@ const GOODS = [0xc86a50, 0xd8c070, 0x6a8a9a, 0x8aa070, 0xe8e0c8, 0xa07850, 0x7a5
 exports.buildings = ctx => { bind(ctx);
     const RF = 0x9a8a78;
     /* LIVERY STABLE, 5 x 5: five stalls across the back row (their walls on the square lines), a hay loft over them, a loft door and hoist in the gable */
-    STABLES = building('stables', [49, 16, 54, 21, 'S'], 6, { leaf: 'leaf_barn', floorIn: 'dirt_2' }, (a, w, d, door) => { western(a, w, d, door, { h: 6, tint: 0xc08a60, roofTint: 0x8a6e58, rh: 3.2, porch: 'none', name: 'HOLD YOUR HORSES LIVERY', board: '#e8dcc0', pipe: false, back: 5, floorKey: 'dirt_2', floorTint: 0xd8b890 });
+    STABLES = building('stables', [49, 16, 54, 21, 'S'], 6, { leaf: 'leaf_barn', floorIn: 'dirt_2' }, (a, w, d, door) => { western(a, w, d, door, { mural: ['town_rider', -2.6, 9.4, 0.55], h: 6, tint: 0xc08a60, roofTint: 0x8a6e58, rh: 3.2, porch: 'none', name: 'HOLD YOUR HORSES LIVERY', board: '#e8dcc0', pipe: false, back: 5, floorKey: 'dirt_2', floorTint: 0xd8b890 });
         a.box(0, 6.3, d / 2 + 0.06, 1.5, 1.7, 0.06, WD2, 0x6a4a34); a.box(0, 8.1, d / 2 + 0.7, 0.2, 0.2, 1.5, WD2, 0x4a3626); a.cyl(0, 7.4, d / 2 + 1.3, 0.02, 0.7, RIB, 0x3a3a3e, { seg: 4 });
         const I = inside(a, 'stables', w, d, 6, door, { tint: 0xb89068, dado: 0x8a6848, glow: 0.34 });
         for (let i = 1; i < I.nx; i++) I.solid(I.LX(i), I.Z(0), 0.12, 3.3, 1.5, WD, 0x9a7450);
@@ -260,7 +280,7 @@ exports.buildings = ctx => { bind(ctx);
         /* (the forge on the back middle square is the `forge` model now, with the anvil, the bellows and the grindstone: furnish()) */
         I.counter(I.X(2), I.LZ(1), 6.4, true, 0x6a5038); });
     /* SALOON, 4 x 5: the bar down the west column (rows 1..3), the stage on the back row's two east squares, the gallery drawn over the back row */
-    SALOON = building('saloon', [61, 16, 65, 21, 'S'], 7, { leaf: 'leaf_saloon', leafDouble: true }, (a, w, d, door) => { western(a, w, d, door, { h: 7, tint: 0xd8785a, trim: 0x5a3424, roofTint: RF, front: 2.4, step: 0.9, porch: 'balcony', lit: 0.85, name: 'THE THIRSTY VULTURE', font: 'sancreek', ink: '#f0d890', board: '#3a1c14', chimney: -1, hang: 'BEER', side: 'ROTGUT RESERVE', shutter: 0x3a2a22 });
+    SALOON = building('saloon', [61, 16, 65, 21, 'S'], 7, { leaf: 'leaf_saloon', leafDouble: true }, (a, w, d, door) => { western(a, w, d, door, { mural: ['town_eye', 1.6, 10.2, 0.9], h: 7, tint: 0xd8785a, trim: 0x5a3424, roofTint: RF, front: 2.4, step: 0.9, porch: 'balcony', lit: 0.85, name: 'THE THIRSTY VULTURE', font: 'sancreek', ink: '#f0d890', board: '#3a1c14', chimney: -1, hang: 'BEER', side: 'ROTGUT RESERVE', shutter: 0x3a2a22 });
         const I = inside(a, 'saloon', w, d, 7, door, { key: PAPER, tint: 0xffffff, uv: [3.5, 3.32], dadoH: 0, dado: 0x5a3626, ceilTint: 0x6a4a36, glow: 0.36, lamps: false });   // (THE WESTERN PACK PASS: the pack's papered wall, two storeys of it; it was red plaster)
         I.counter(I.X(0), I.Z(2), 10.3, true, 0x7a4a30); a.box(I.X(0) + 0.5, 0.18, I.Z(2), 0.06, 0.06, 10.1, RIB, 0xd8b060, { glow: 0.5 });
         I.shelves(-I.iw + 0.05, I.Z(2), 9.6, true, 2.9, BOTTLES); a.box(-I.iw + 0.1, 1.7, I.Z(2), 0.03, 1.1, 3.4, GLS, 0xd8e8f0, { glow: 0.6, uv: 'fit' });
@@ -293,7 +313,7 @@ exports.buildings = ctx => { bind(ctx);
         I.shelves(0, -I.il + 0.05, 2 * I.iw - 0.4, false, 2.7, [0xf0e8d0, 0xe0d0a8, 0xf0e8d0, 0xd8c8a0]); flue(a, I, I.X(0), I.Z(0) - 0.15); });
     /* HOTEL, 4 x 6: the lobby is the front two rows. Behind it the corridor is square column 2, whole and clear; two rooms of 2 x 2 squares
        west of it, two of 1 x 2 east of it; every wall on a square line, every doorway half a square wide on a square's edge */
-    HOTEL = building('hotel', [85, 15, 89, 21, 'S'], 8.75, { leafDouble: true }, (a, w, d, door) => { western(a, w, d, door, { h: 8.75, tint: 0xe0c090, trim: 0x6a4630, roofTint: 0xa86a58, front: 1.4, porch: 'balcony', lit: 0.7, name: 'THE GRAND MIRAGE HOTEL', font: 'sancreek', board: '#f0e8d0', chimney: 1, hang: 'ROOMS', side: 'ROOMS', pipe: false });
+    HOTEL = building('hotel', [85, 15, 89, 21, 'S'], 8.75, { leafDouble: true }, (a, w, d, door) => { western(a, w, d, door, { mural: ['town_moon', 1.7, 10.0, 2.6], h: 8.75, tint: 0xe0c090, trim: 0x6a4630, roofTint: 0xa86a58, front: 1.4, porch: 'balcony', lit: 0.7, name: 'THE GRAND MIRAGE HOTEL', font: 'sancreek', board: '#f0e8d0', chimney: 1, hang: 'ROOMS', side: 'ROOMS', pipe: false });
         const I = inside(a, 'hotel', w, d, 8.75, door, { key: PAPER, tint: 0xffffff, uv: [3.5, 3.4], dadoH: 0, dado: 0x5a3626, ceil: 3.4, ceilTint: 0xb89a78, glow: 0.4 });   // (THE WESTERN PACK PASS: papered walls, the partitions too)
         const T = 0.14, H = 3.4, K = 0xffffff, PU = { o: { uv: [3.5, 3.4] } }, wallX = (x0, x1, z) => I.solid((x0 + x1) / 2, z, x1 - x0, T, H, PAPER, K, PU), wallZ = (x, z0, z1) => I.solid(x, (z0 + z1) / 2, T, z1 - z0, H, PAPER, K, PU);
         wallX(-I.iw, I.LX(2), I.LZ(4)); wallX(I.LX(3), I.iw, I.LZ(4));                                                         // the lobby's back wall: the corridor's mouth is square column 2
@@ -317,7 +337,7 @@ exports.buildings = ctx => { bind(ctx);
         for (const i of [0, 1]) { for (const z of [-0.7, 0.7]) a.box(I.X(i), 0, I.Z(0) + z, 0.9, 0.7, 0.12, WD2, 0x4a3a30, { glow: I.g }); INS.undertaker.push([I.X(i), I.Z(0), 0.9, 2.2, 0.7]); }
         I.counter(I.X(2), I.Z(1), 3.2, false, 0x3a302a); });
     /* GENERAL STORE, 4 x 4: the long counter on row 1's three west squares (the east square is the way behind it), goods on three walls */
-    STORE = building('store', [73, 27, 77, 31, 'N'], 5.25, {}, (a, w, d, door) => { western(a, w, d, door, { h: 5.25, tint: 0x9ab09a, trim: 0x3e4e40, roofTint: RF, front: 2.0, step: 0.7, name: 'SLIM PICKINGS MERCANTILE', board: '#e8dcc0', hang: 'GOODS', side: 'DRY GOODS', chimney: 1, pipe: false });
+    STORE = building('store', [73, 27, 77, 31, 'N'], 5.25, {}, (a, w, d, door) => { western(a, w, d, door, { mural: ['town_moon', 1.9, 8.2, 0.5], h: 5.25, tint: 0x9ab09a, trim: 0x3e4e40, roofTint: RF, front: 2.0, step: 0.7, name: 'SLIM PICKINGS MERCANTILE', board: '#e8dcc0', hang: 'GOODS', side: 'DRY GOODS', chimney: 1, pipe: false });
         const I = inside(a, 'store', w, d, 5.25, door, { tint: 0xc8b890, dado: 0x5a6a58, glow: 0.38 });
         I.counter(I.X(1), I.Z(1), 10.3, false, 0x7a5a3c); I.shelves(0, -I.il + 0.05, 2 * I.iw - 0.6, false, 3.1, GOODS); I.shelves(-I.iw + 0.05, I.LZ(3), 6.0, true, 2.6, GOODS); });
     /* THE CHURCH, 3 x 5: a narrow nave, its gable end and steeple to the back street; the chancel is the whole back row, one step up; the aisle is square column 1 */
@@ -710,4 +730,25 @@ exports.pieces = ctx => { bind(ctx);
     [[49, 22], [54, 22], [60, 22], [65, 22], [72, 22], [76, 22], [84, 22], [89, 22], [53, 25], [58, 25], [72, 25], [77, 25]].forEach(q => P('hitching_rail', q[0], q[1], { face: 0 }));   // along Main Street, clear of every door
     Pm('covered_wagon', gx(62), gc(42), { face: 0 }); Pm('covered_wagon', gx(71), gc(47), { face: 180 });                                                   // THE WAGON CAMP
     Pm('water_tower_west', gx(74), gx(9), {});                                                                                                               // by the windmill, on 2 x 2 squares
+    edges();
 };
+
+
+/* THE BARE EDGES (2026-12-28, weakest visuals sweep, batch G): the empty sand and the bare mesa tops at the rim of the town. Laid last, no dice thrown: nothing an earlier pass placed
+   moves. Room frame = home squares (col = sx - 48, row = sy). Every row here stands clear of the roads to the gates. */
+function edges() {
+    /* THE LONGHORN SHRINE: the big empty sand between the Grand Mirage and the mine. One hero you see from the street's east end, candles and offerings round it */
+    const X = gx(90), Z = gc(13); Pm('edge_skull', X, Z, { face: 180, y: -0.05, floor: true });
+    [[-2.2, 1.9, 'cnd_clump_5'], [2.0, 2.2, 'cnd_clump_4'], [-1.0, 2.6, 'cnd_candle_fat'], [0.9, 2.9, 'cnd_candle_tall'], [-3.1, 0.7, 'cnd_candle_stub'], [3.0, 0.9, 'cnd_candle_a']].forEach(q => Pm(q[2], X + q[0], Z + q[1], { h: q[2].slice(4, 9) === 'clump' ? 0.5 : 0.4 }));
+    Pm('west_tonic_green', X - 1.7, Z + 2.5, { h: 0.4 }); Pm('west_tonic_purple', X + 1.4, Z + 2.4, { h: 0.4 }); Pm('west_soup_bowl', X + 0.2, Z + 2.3, {}); Pm('cattle_skull', X - 4.6, Z + 3.2, { face: 150 }); Pm('cattle_skull', X + 4.7, Z + 2.8, { face: 215 }); Pm('money_sacks', X + 2.9, Z + 1.7, {});
+    [[-5.25, -1.75, 'agave'], [5.25, -1.75, 'yucca'], [-5.25, 1.75, 'psxg_dead_bush_1'], [1.75, -3.5, 'psxg_dead_bush_2']].forEach(q => Pm(q[2], X + q[0], Z + q[1], {}));
+    Pm('wdes_rock_2_red', X + 5.25, Z - 5.25, { h: 4.6, face: 60 }); Pm('wdes_rock_1_red', X + 1.75, Z - 5.25, { h: 1.7, face: 200 }); Pm('wdes_cactus_1', X - 5.25, Z - 5.25, { h: 5.2, face: 20 }); Pm('wdes_cactus_2', X - 1.75, Z - 5.25, { h: 2.1, face: 80 });
+    /* THE FRONT ROOM: the far south-west corner. Somebody's sitting room stands on the open desert, the lamp still on, the set still playing */
+    const U = gx(53.5), V = gc(44); Pm('holy_carpet', U, V, { face: 90, floor: true }); Pm('psx_sofa_1', U + 1.75, V, { face: 270 }); Pm('home_floor_lamp_02', U + 1.6, V - 1.9, {}); Pm('lamp_light', U + 1.6, V - 1.9, { y: 1.5 }); Pm('west_stool', U + 1.55, V + 1.8, {}); Pm('west_tonic_purple', U + 1.55, V + 1.8, { y: 0.56 });
+    Pm('psx_wooden_crate_2', U - 1.75, V, { face: 90 }); Pm('home_tv_02', U - 1.75, V, { y: 1.06, face: 90, h: 0.85 }); Pm('lamp_light', U - 1.0, V, { y: 1.5, light: { color: 0x7fd8ff, intensity: 0.9, dist: 6, y: 0 } }); Pm('west_potted_fern', U - 1.7, V + 1.7, {}); Pm('rocking_chair', U - 0.2, V - 2.1, { face: 215 });
+    Pm('wdes_cactus_1', U - 5.25, V - 3.5, { h: 4.8, face: 40 }); Pm('wdes_cactus_2', U - 5.25, V + 3.5, { h: 2.3, face: 10 }); Pm('wdes_rock_2', U + 5.25, V + 5.25, { h: 2.3, face: 130 }); Pm('wdes_bush_3', U + 3.6, V + 4.4, { h: 0.9 }); Pm('wdes_bush_1', U - 3.4, V + 4.0, { h: 0.7 }); Pm('wdes_opuntia', U + 5.25, V - 3.5, { h: 1.4 });
+    /* THE MESA TOPS: bare flat lids against the sky from everywhere in town. Tall cacti, banded stones and brush along their rims */
+    [[87, 3, 'cactus_1', 5.4], [86, 2, 'cactus_2', 2.4], [89, 3, 'rock_2_red', 3.4], [90, 1, 'cactus_1', 4.2], [92, 3, 'rock_1', 1.8], [94, 2, 'cactus_1', 5.8], [93, 1, 'opuntia', 1.6],                                // the mine's mesa
+     [82, 43, 'cactus_1', 4.6], [81, 46, 'rock_2', 3.0], [84, 45, 'cactus_2', 2.2], [87, 41, 'cactus_1', 5.6], [87, 43, 'rock_2_red', 3.8], [86, 46, 'cactus_1', 4.4], [93, 39, 'cactus_1', 5.2], [94, 42, 'rock_2_red', 3.6], [93, 45, 'cactus_1', 4.8], [94, 46, 'cactus_2', 2.2]]   // the canyon's
+        .forEach((q, i) => { Pm('wdes_' + q[2], gc(q[0]), gc(q[1]), { h: q[3], face: (i * 67) % 360 }); Pm('wdes_bush_' + (1 + i % 4), gc(q[0]) + 1.5, gc(q[1]) + (i % 2 ? 1.2 : -1.2), { h: 0.8, face: i * 41 % 360 }); });
+}

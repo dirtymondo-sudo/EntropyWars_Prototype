@@ -29,5 +29,17 @@ module.exports = {
         /* THE BRIDGE: the deck where the road's line crosses the river (y -3.62 on the west stretch), past both banks, the road's full width */
         const z = m([0, -3.62])[1], xr = m([-5.37, 0])[0];
         feat({ k: 'deck', x0: r2(xr - 11), z0: z, x1: r2(xr + 11), z1: z, w: 27, y: 0.3 });
+        /* ── THE SCENES (2026-12-28, wood-kit.js; squares: 96 x 144, the highway along rows 121 to 135, the Canyon Trail north from it) ── */
+        const K = require('./wood-kit.js')(ctx); K.bushes();
+        const A = K.giant(34, 139, ['pink', 'violet']); K.grove(A.sx, A.sy, ['cherry', 'cherry_3', 'cherry_2'], 5, 11.5, 7);   // the sleeping giant in the south meadow, face to the road
+        const B = K.caravans(35, 123, 2, ['gold', 'red']); K.lanterns(B, 5);                                              // the painted wagons on the north verge
+        K.stones(58, 124, 'blue'); K.piano(60, 139, ['white', 'pink']);
+        const C2 = K.caps(77, 107, ['blue', 'violet']); K.lanterns(C2, 6); K.stones(89, 96, 'violet');
+        const T = K.tv(76, 84, ['pink', 'violet']); K.grove(T.sx, T.sy, ['cherry_2', 'cherry'], 4, 9, 7);
+        const G = K.grotto(89, 70, ['white', 'blue']); K.grove(G.sx, G.sy, ['cherry_2', 'cherry'], 4, 10.5, 7);
+        K.caps(66, 68, ['violet', 'pink']); K.geode(76, 47, 'violet'); K.stones(66, 36, 'blue'); K.geode(66, 24, 'violet'); K.geode(76, 8, null);
+        [[26, 121, 'pink', 5], [44, 137, 'violet', 170], [48, 122, 'gold', 8], [10, 121, 'blue', 80], [77, 116, 'blue', 85], [88, 106, 'pink', 95], [79, 95, 'gold', 80], [88, 84, 'violet', 95], [73, 72, 'blue', 20], [65, 60, 'gold', 80],
+         [76, 58, 'white', 95], [67, 48, 'pink', 85]].forEach(q => K.drift(q[0], q[1], { mix: q[2], n: 78, len: 18, wid: 5, a: q[3] }));
+        K.verges({ mix: ['pink', 'gold', 'blue', 'violet'], gap: 17, off: 2, n: 30 });
     },
 };

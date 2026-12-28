@@ -16,4 +16,6 @@ module.exports = { dress(ctx) {
     ctx.clear(12, 0, 34, 11);
     at(ctx, 'piste_groomer', 17, 2.5, { face: 90 }); [[21.5, 2.5], [25.5, 2.5], [29.5, 2.5]].forEach(q => at(ctx, 'snow_gun', q[0], q[1], { face: 160 }));
     for (let x = 14.5; x < 33; x += 2) at(ctx, 'safety_netting', x, 9.5, { face: 0 }); [15.5, 20.5, 25.5, 30.5].forEach(x => { at(ctx, 'lantern_post', x, 3.5, { face: 180 }); at(ctx, 'lantern_post', x, 8.5, { face: 0 }); });
+    /* THE SNOW FIELDS (2026-12-28): the hero, the lights and the drifts of the empty snow, docs/areas/snow-dress.js */
+    { const q = v => Math.floor((v + ctx.W * C / 2) / C), qz = v => Math.floor((v + ctx.D * C / 2) / C); require('../snow-dress.js').dress('site_ow_l6', { prop: p => ctx.props.push(p), props: ctx.props, free: (x, z) => { const a = q(x), b = qz(z); return a > 0 && b > 0 && a < ctx.W - 1 && b < ctx.D - 1 && 'gv'.includes(ctx.cell[b][a]) && !ctx.nearPath(a, b, 1); } }); }
 } };

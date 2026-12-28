@@ -496,6 +496,11 @@ Full entry: OPEN_WORLD_PLAN.md §12 "PHASE 11 SHIPPED". What a later thread need
   within 500 ms. To opt a mesh out up front, give it one of the `_HQ_BATCH_FLAG_OFF` keys, a custom
   `onBeforeRender`, or `frustumCulled = false`.
 - **The bitmaps** (`_texBmpOk` / `_texFetch` `o.bitmap`): Chromium only, walk sheets only; `EW_NO_BITMAPS` off.
+- **THE SHEETS THE RIGHT WAY UP (2026-12-28)**: the classic renderer ignores `flipY` for a bitmap, the node renderer (WebGPU and its WebGL2
+  backend) honours it, so in Chrome every bitmap sheet was turned twice and hung upside down (the car pack's tyres on its doors, wall sheets
+  with a top). `_texBmpFrom` turns the picture at the decode only for the classic renderer. Exception: `/terrain/calm/` ground on WebGPU stays
+  turned, to lie the same as its compressed twin; only those sheets wear a twin now (`_SHC_NO_TOP`; Firefox never wore one). A turned bitmap
+  carries `_ewTurned`: code that copies a sheet to a canvas asks `_ewBmpTurned(img)`, never "is it an ImageBitmap". Firefox was always right.
 - Test: `hq-attach.test.js`. A vm test that extracts `_hqStageRun` must also extract `_hqStageTZone` (and
   `_hqStageLamps` needs `_hqStagePick`).
 
@@ -6253,6 +6258,7 @@ budget, files by distance): https://claude.ai/artifact/QduBu7YU8yVFfs8opbKVir. N
   about 1.5 GB of pictures, not 2.5-3 GB.
 
 ## THE SHEET COPIES (2026-12-16, the streamed world; three-renderer.js `_shc*`, tool `bake-sheet-copies.js`)
+(12-28: only `/terrain/calm/calm_*` sheets wear their twin; one with a top hung upside down in it. See THE SHEETS THE RIGHT WAY UP.)
 - **What**: a loose sheet (a .png the game loads by itself through `textureLoader.load`: the calm ground / wall sheets, DOOR HQ's
   walls) sat on the card uncompressed, 5.3 MB a 1024 px sheet. `node bake-sheet-copies.js <out dir>` writes a KTX2 / UASTC twin of
   the SAME picture with its own levels (`Assets/opt/sheets/<path with __>.ktx2`, 71 sheets: 64 calm + 7 DOOR HQ `hq60_*`), uploaded
@@ -6702,3 +6708,29 @@ How to spot it: a mesh with `visible false`, `_ew_noInstance true`, `_ew_instHid
 - **Cut in four.** The instance pass and the static batch laid their squares from the world's middle, and a hall stands around that middle: three equal lamps drew as three singles. The squares now start at the kind's own corner (`_hqInstOrigin`) or the room's (`B.org`), and a copy alone in its square joins the nearest batch of its kind (`_hqInstPool`). A kind over `_HQ_INST_HEAVY` (60,000 triangles in all) keeps the old squares, so the camera can still drop those behind it. Off: `EW_HQ_INST_OLD_CELLS`, `EW_HQ_BATCH_OLD_CELLS`.
 - **Split by colour.** THE ONE PAINT (plain colours merged, the colour in the points) ran only in a big room's shell and in fights. Now in every room, furniture too (`_hqSmallPaint`; off `EW_HQ_NO_SMALL_PAINT`). A painted merge wears a COPY of the look, so THE PAINT'S WATCH (`_hqPaintWatch`) asks 24 pieces a frame, from the merge's own list, whether their look changed (a screen that blinks); one that did hands its batch back and is never painted again.
 - **The door frames.** Every door hangs in its own block of wall (12 to 17 boxes), and the doors' group was never merged: 146 single draws in the Labs. A stairway passage is about 100 boxes more. `R.batchD` merges them; only pieces marked `_ew_dFrame` where they are built are taken (never the leaf, the back plate, the lamp's lens, the name plate). A new box on a door or in a passage that never moves: give it `_ew_dFrame`. Off: `EW_HQ_NO_DOOR_BATCH`.
+- **THE COPIES GO FIRST.** With more pieces in recordings, a see-through glow in the middle of the draw order was painted before the copies behind it and vanished (the two braziers on the wood stairs). In a small room the instance pass's group is now the scene's first child and its see-through copies are a group of their own at the end (`hq_instances_clear`). Off: `EW_HQ_INST_LAST`.
+- **THE JOINED ROOMS STAND.** The biggest one, and it was the page's time, not draws. THE FREEZE refuses a room with joined neighbours, and DOOR HQ is always walked that way: 11,700 matrices composed a picture beside Continuity, for rooms where nothing moves. `_hqFzStageTick` freezes the still groups of the room and its attached neighbours (the walk only: recordings and the merge read them as before). About 1,300 now; the page's JS a picture 24.0 to 13.4 ms on the cloud's probe. Checked: every matrix against a fresh one, standing, through the door and back: 0 of 6,000 to 10,700 stale. Off: `EW_HQ_STAGE_WALKED`. **A probe that sets `EW_HQ_NO_STAGE` measures a room nobody plays**: use it for draws of one room only.
+**Checked in the cloud only** (WebGPU, Chromium for the counts and Firefox for the pictures): @NUM@. A fight in the Spaceship (walk, strike, win, back) draws the same pictures old and new. His PC is not measured.
+**Not a cost:** the pass's textures (20 to 125 MB a room) and models (every new GLB has its GPU copy).
+
+## THE ZONE MOODS — each zone's own sky, fog colour, light and neon glow (2026-12-28)
+mondo asked for the Adult Swim / lofi futurefunk look game-wide; on the mock-ups: "softer, and there are already vhs settings in the pause menu, so
+dont add mroe on top. you can add to those settings or improve them". So: ONE new row (Zone Mood, 0-100, factory 50 = half, `ew_mood`) and the
+existing VHS Tape layer made a real tape.
+- **The table**: data.js `HQ_MOODS` (10 moods: desert, city, woods, kingdom, empire, snow, ancient, haunted, road, hq; day / dusk / night rows, the colour
+  order is in its header) and `HQ_MOOD_ROOMS` (first regex that matches a room id wins; `false` = a place with a look of its own: Hell, Heaven, space, the
+  Internet, the sewers, the dungeons, the D.U.M.B., H-Wing). `hqMoodKey(roomId)`. A new zone = a line there; an unlisted outdoor room wears `road`,
+  an unlisted DOOR HQ room `hq` (the grade alone).
+- **One hook** for the walk AND the fight: three-renderer.js `_ewMoodHold` inside `_ewAirHold`, put back by `_hqFogBack`. It writes the dome's `uMood*`
+  uniforms, the fog's COLOUR (never its amount: THE ONE AIR), the hue of the sky / sun lights (brightness kept; the night's sky light lifted a little)
+  and hands the row to `ThreePost.setMood`. Sunset comes from the sun's height (22 deg to 11), night from `uDayNight`. A room change eases in 1.2 s.
+- **The sky**: a block in `_envDomeFS` + its TSL twin, before the eclipse. It uses the day sky's own cloud field and cover, so a half share tints
+  today's clouds and never doubles them. Events, storms and painted skies push it out.
+- **The fog he picks wins**: the shipped Haunted Green (`ew_retro` preset `green`) counts as "not picked"; any other fog preset keeps its colour (`moodFogOk`).
+- **The glow in the air** (bloom stays OFF): three-post.js `sGlow` = the closed-form light along the eye's ray to the 24 lamps / neon parts that matter most,
+  depth aware, no blur, damped on bright pixels so letters stay readable. The list is written down when a room is built (`_ewGlowAdd`: every catalogue
+  row with a `light`; `_ewGlowPart`: every architecture part with `glow`), picked every 250 ms; never a scan of the scene (RULE #1e).
+- **VHS Tape** (Entropy Style, off by default) was only a colour palette; it now also smears the colour, wobbles each line a hair, ghosts hard edges,
+  adds a little snow and the head-switch strip at the bottom (`sTape`).
+- The party builder's stage has no mood (its own clone of the shader, amount 0). Off: the slider at 0 or `window.EW_NO_MOOD = true`.
+  Look at it: `ThreeRenderer.hq.mood()`, `ThreePost.setMoodAmount(0..1)`.
