@@ -17942,3 +17942,19 @@ buried, so it wants its own block of stone or posts.
 - Ley Line (`Y-room.js` THE CARVED BACKS, `G.js` THE NEW FIND): the gates' outer sides and the ring stones' backs wear two carved reliefs; a ring stone comes out of the dune south of the dig camp.
 - Astral Realm (`open-floor.js` 1c): the Sea's and the Nightmare's seven metre blocks (HT.QUADS 4) each carry one dream picture on the face to the walk.
 - Katana (`polish.js` THE BARE EDGES): three roofed print boards on posts (the wave by the harbour, the koi in the temple court, the dragon by the hot spring); eight great ribs in the dinosaur paddock.
+
+## THE DUSK DISTRICTS, BAYSIDE + ENTERTAINMENT (2026-12-28, the visual sweep, batch L)
+mondo: "retro nostalgic ethereal dreamy psychadelic esoteric cult classic vibe". The two night districts had bare concrete courts and long blank walls between good buildings. What stands where is Claude's
+pick, not mondo's words (the film titles and the sign jokes too).
+- `docs/disaster-city/sweep-BE.js`, called by the city bake right after the jazz club, numbers in final room metres. It ADDS; its table MOVES steps aside a rowboat, planters, bins, cones and two
+  shelves. `DC_NO_SWEEP_BE=1` = the room without it. A line "THE DUSK DISTRICTS: no ..." = a piece it moves stood elsewhere: fix the row.
+- BAYSIDE: the sleeping marble head (street market, east court), the striped conch (south marina), the lookout with loungers (north marina), a wave paved hotel court, bulb strings and tables at the
+  taco stand and behind the food hall (three hatches, EAT SOMETHING ELSE), the cinema's long side with five lit film posters and its blind east wall with a sun going down in tube light, a board case on the boat shop.
+- ENTERTAINMENT: the red die (casino court), the tower of seventeen televisions (tape shop court), a dance floor under a mirror ball (cabaret yard), the atomic star (below the crew stairs), tables under
+  bulbs (kitchen lane), an equaliser in tube light on both long walls of the concert hall, light boxes and show cases on the Punchline, the workshop, the film stage and the magic shop; Central
+  Miscasting inside: racks to walk between, four curtained booths, vanities, a mirror ball, a neon line.
+- THE KIT in that file, for any long wall of the city: `wall(R, 'S'|'N'|'E'|'W', c, y0)` gives `poster` (a light box: a bar picture `sun` / `moon` / `door` / `city` / `stair` over the words), `neon`, `tube`,
+  `vitrine` (a lit case with real props), `awning`, `lamp`; `waves` and `burst` = the two pavings (`hug`), `strings` = poles and bulb wires.
+- TRAPS: a poster wants the sign board `screen` (no sheet): `lightbox` clouds a picture this size. A show case's lit back stands 0.2 m off the wall, or the wall's own piers cover it. The `string_lights` model hangs
+  between two wooden posts, so wires here are arch parts. Hug paving lies 0.055 to 0.095 m over the ground: less and the ground's own triangles eat it on a fall. Never lay it over a palm's soil bed.
+- NOT DONE: the brief's Mall concourse and Cordon plaza pictures were taken inside the mall's outside shell, which nobody can reach. The city CHUNK FILES (`?chunks=1`, off) are stale until one rebake.
