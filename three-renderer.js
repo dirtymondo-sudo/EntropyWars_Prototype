@@ -50798,6 +50798,32 @@ const ThreeRenderer = (function () {
         return mat;
     }
 
+    /* ── THE HORIZON MODELS (2026-12-28, the weakest visuals pass, batch 6): the sky's boxes, cylinders and bare rings are real
+       models with painted sheets (Assets/world/horizon/hz_*.glb; the older pieces keep their own files). One call hangs one:
+       `url` = the file (a bare key = the horizon folder), `tiles` = its size along `o.fit` ('height' | 'span'), `o.mid` = its middle
+       at y = 0 (a tumbling body turns about itself), `o.sink` = tiles under y = 0, `o.yaw` = the model's own turn, `o.lum` = how
+       bright its sheet is drawn. Its ONE material is made here, before the file lands, so the grade and the haze stamp find it
+       (`_ew_farMat`); the sheet is hung on it at the landing. `_ew_hzLift` keeps a share of the sheet's own colour whatever the hour:
+       a dark sky used to turn every body into a black cut-out. ── */
+    var _HZ_FAR_BASE = 'https://cdn.entropywars.net/Assets/world/horizon/hz_';
+    function _hzFar(url, tiles, o) {
+        o = o || {};
+        var ts = CONFIG.tileSize || BASE_TILE, mat = _hzGeoMat(null, 0xffffff);
+        mat._ew_hzBase.setScalar(o.lum || 1.3); mat.color.copy(mat._ew_hzBase); mat._ew_hzLift = 0.6;
+        var g = _miscModelInstance(url.indexOf('/') < 0 ? _HZ_FAR_BASE + url + '.glb' : url, true, tiles * ts, {
+            fit: o.fit || 'height',
+            matPick: function (n, src) { if (!mat.map && src && src.map) { mat.map = src.map; mat.needsUpdate = true; } return mat; },
+            onDone: function (grp, k, bb) {
+                var down = (o.mid ? (bb.max.y - bb.min.y) * k * 0.5 : 0) + (o.sink || 0) * ts, pv = new THREE.Group();
+                grp.children.slice().forEach(function (m) { m.position.y -= down; grp.remove(m); pv.add(m); });
+                pv.rotation.y = o.yaw || 0; grp.add(pv);
+            }
+        });
+        g._ew_farMat = mat;
+        return g;
+    }
+    function _hzBurn(rng, n) { while (n-- > 0) rng(); }   // the draws the old shapes took: a room's sky keeps its places
+
     // ── Self-lit glow accents ───────────────────────────────────────────
     // Luminous cores/auras/runes that make the esoteric landmarks "pop" and
     // push the backdrop into bloom territory (post bloom threshold ≈ 0.82, so
@@ -53633,7 +53659,7 @@ const ThreeRenderer = (function () {
         var ts = CONFIG.tileSize || BASE_TILE;
         var grand = rng() < 0.45;
         var h = ts * (grand ? 6 + rng() * 4 : 3.5 + rng() * 3);
-        var g = _hzMiscGLB(grand ? 'gclock' : 'clock', h);
+        var g = _hzFar(_R2_MISC + _MISC_GLB[grand ? 'gclock' : 'clock'], h / ts, { lum: grand ? 2.4 : 1.3 });
         var aura = _hzGlowSprite(h * 1.5, 0xd8b46a, 0.16, 0.06, 0.04, 0.2 + rng() * 0.3);
         aura.position.y = h * 0.55;
         g.add(aura);
@@ -53866,37 +53892,18 @@ const ThreeRenderer = (function () {
     }
 
     // A surreal floating stairway climbing up and ending in mid-air.
-    function _hzStairway(rng) {
-        var ts = CONFIG.tileSize || BASE_TILE;
-        var g = new THREE.Group();
-        var topTex = _hzTex('bricks_3');
-        var sideTex = _hzTex('ruins') || topTex;
-        var steps = 16 + (rng() * 12 | 0);
-        var stepW = ts; rng();                            // ONE TILE WIDE (mondo 2026-11-03: "make sure the stair steps are one tile wide"; the draw keeps the seed)
-        var rise = ts * (0.55 + rng() * 0.25);
-        var depth = ts; rng();                            // and a tile deep: a step is one board square
-        var th = rise * 0.4;
-        var lean = (rng() - 0.5) * 0.18;                 // slight sideways drift
-        var topMat = _hzGeoMat(topTex, 0xe6ddca);
-        var sideMat = _hzGeoMat(sideTex, 0xb3a892);
-        var mats = [sideMat, sideMat, topMat, sideMat, sideMat, sideMat];
-        for (var s = 0; s < steps; s++) {
-            var geo = new THREE.BoxGeometry(stepW, th, depth);
-            _hzBoxUV(geo, stepW, th, depth, ts);
-            var tread = new THREE.Mesh(geo, mats);
-            tread.position.set(s * stepW * lean, rise * (s + 0.5), -depth * s);
-            g.add(tread);
-        }
-        return g;
+    function _hzStairway(rng) {   // the marble stair torn out of a garden, its rock and roots under it
+        var steps = 16 + (rng() * 12 | 0); rng();
+        var rise = 0.55 + rng() * 0.25; rng(); rng();
+        return _hzFar('stairway', steps * rise * 1.15);
     }
 
+    var _HZ_TEMPLE_TOP = 0.482;   // temple_base: its walk's height, a share of its length
     // Abandoned greek temple — a stylobate, a colonnade of (some broken)
     // columns and a partial entablature beam.
     function _hzGreekRuin(rng) {
         var ts = CONFIG.tileSize || BASE_TILE;
         var g = new THREE.Group();
-        var stoneTex = _hzTex('bricks_2');
-        var beamTex = _hzTex('ruins') || stoneTex;
         var cols = 4 + (rng() * 4 | 0);
         var spacing = ts * 2.0;
         var colH = ts * (5 + rng() * 3);
@@ -53905,8 +53912,8 @@ const ThreeRenderer = (function () {
         var baseH = ts * 1.1;
         var baseD = ts * 3.0;
 
-        var stylobate = _hzBox(baseW, baseH, baseD, ts, _hzGeoMat(stoneTex, 0xe2d8bf));
-        stylobate.position.y = baseH * 0.5;
+        var stylobate = _hzFar('temple_base', baseW * 1.12 / ts, { fit: 'span' });   // the marble steps on their torn-out rock, the walk at y = baseH
+        stylobate.position.y = baseH - baseW * 1.12 * _HZ_TEMPLE_TOP; stylobate.scale.z = Math.max(0.7, baseD / (baseW * 0.5));
         g.add(stylobate);
 
         /* the columns are the Meshy greek column (mondo 2026-11-03: "greek ruins - i like the coded one, but we need a new meshy greek
@@ -53917,7 +53924,7 @@ const ThreeRenderer = (function () {
         for (var c = 0; c < cols; c++) {
             var broken = rng() < 0.35;
             if (broken) { allIntact = false; rng(); continue; }
-            var col = _hzMiscKit('greek_column', { url: _HQ_DECOR_BASE + _HQ_DECOR_GLB.greek_column, tiles: colH / ts, fit: 'height', rng: rng });   // the new Meshy column (mondo 11-03: "we need a new meshy greek column")
+            var col = _hzFar(_HQ_DECOR_BASE + _HQ_DECOR_GLB.greek_column, colH / ts);   // the new Meshy column (mondo 11-03: "we need a new meshy greek column")
             col.position.set(startX + c * spacing, baseH, 0);
             g.add(col);
         }
@@ -53925,8 +53932,8 @@ const ThreeRenderer = (function () {
         if (allIntact || rng() < 0.5) {
             var span = allIntact ? baseW * 0.96 : baseW * (0.4 + rng() * 0.4);
             var bh = ts * 0.7, bd = colR * 2.6;
-            var beam = _hzBox(span, bh, bd, ts, _hzGeoMat(beamTex, 0xd8cdb0));
-            beam.position.set(allIntact ? 0 : startX + ts, baseH + colH + bh * 0.5, 0);
+            var beam = _hzFar('temple_beam', span / ts, { fit: 'span' });   // the broken frieze
+            beam.position.set(allIntact ? 0 : startX + ts, baseH + colH - bh * 0.1, 0); beam.scale.z = bd * 1.3 / (span * 0.27);
             g.add(beam);
         }
         return g;
@@ -53991,27 +53998,20 @@ const ThreeRenderer = (function () {
     }
 
     // A solitary leaning monolith — a black obsidian slab, sentinel and omen.
-    function _hzMonolith(rng) {
-        var ts = CONFIG.tileSize || BASE_TILE;
-        var g = new THREE.Group();
-        var tex = _hzTex('rocks_1');
-        var h = ts * (8 + rng() * 9);
-        /* THICKER, NO RUNE (mondo 2026-11-03: "it is too thin and i dont like the nether portal looking purple thing"): the slab
-           is half as deep as it is wide (it was a quarter), the glowing seam is gone (the draws keep the seed) */
-        var w = ts * (1.8 + rng() * 1.1), d = w * (0.5 + rng() * 0.12);
-        var slab = _hzBox(w, h, d, ts, _hzGeoMat(tex, 0x8f8a82));
-        slab.position.y = h * 0.5;
-        g.add(slab);
-        rng(); rng();
+    function _hzMonolith(rng, tower) {
+        tower = tower === true;
+        var h = 8 + rng() * 9; _hzBurn(rng, 4);
+        var g = new THREE.Group(); g.add(_hzFar(tower ? 'monolith_tower' : 'monolith_face', h * 1.15, { lum: tower ? 1.9 : 1.7 }));
         g.rotation.z = (rng() - 0.5) * 0.22;              // ominous lean
         g.rotation.x = (rng() - 0.5) * 0.06;
         return g;
     }
+    function _hzTowerBlock(rng) { return _hzMonolith(rng, true); }   // a city's sky: the block of flats torn off its street, some windows still lit
     /* A free-standing stone arch to nowhere (mondo 2026-11-03: "an arch is curved"): the Meshy stone arch (Assets/world/props/meshy_decor/stone_arch.glb),
        5.5-9.5 tiles tall; the box piers, the lintel and the broken-pier variant are gone */
     function _hzGateway(rng) {
         var h = 5.5 + rng() * 4; rng(); rng(); rng();
-        return _hzMiscKit('stone_arch', { url: _HQ_DECOR_BASE + _HQ_DECOR_GLB.stone_arch, tiles: h, rng: rng });
+        return _hzFar(_HQ_DECOR_BASE + _HQ_DECOR_GLB.stone_arch, h);
     }
 
     /* An obelisk (mondo 2026-11-03: "obelisk - Needs a new meshy model"): the Meshy granite obelisk (Assets/world/props/meshy_decor/obelisk.glb), 7-13 tiles
@@ -54019,7 +54019,7 @@ const ThreeRenderer = (function () {
     function _hzObelisk(rng) {
         var ts = CONFIG.tileSize || BASE_TILE, g = new THREE.Group();
         var h = 7 + rng() * 6; rng();
-        g.add(_hzMiscKit('obelisk', { url: _HQ_DECOR_BASE + _HQ_DECOR_GLB.obelisk, tiles: h, rng: rng }));
+        g.add(_hzFar(_HQ_DECOR_BASE + _HQ_DECOR_GLB.obelisk, h));
         var tip = _hzGlowCore(ts * h * 0.04, 0xffd9a0, 0xffb060); tip.position.y = ts * h * 1.0; g.add(tip);
         return g;
     }
@@ -54027,25 +54027,9 @@ const ThreeRenderer = (function () {
     // A FALLEN COLUMN (named `colossus` until 2026-11-03 — mondo: "a collosus is like a big creature, this is literally just a column
     // on the floor"): a felled giant column lying in the dust with its
     // drums scattered around it — the Ozymandias beat of the skyline.
-    function _hzFallenColumn(rng) {
-        var ts = CONFIG.tileSize || BASE_TILE;
-        var g = new THREE.Group();
-        var tex = _hzTex('bricks_2') || _hzTex('ruins');
-        var len = ts * (8 + rng() * 6), r = ts * (0.8 + rng() * 0.4);
-        var body = _hzCyl(r, r, len, 12, ts, _hzGeoMat(tex, 0xd0c4a6));
-        body.rotation.z = Math.PI / 2; body.position.set(0, r, 0); g.add(body);
-        // a broken capital block at one end
-        var cap = _hzBox(r * 2.6, r * 1.0, r * 2.6, ts, _hzGeoMat(tex, 0xc6ba9c));
-        cap.position.set(-len * 0.5 - r, r, 0); cap.rotation.z = 0.1; g.add(cap);
-        var drums = 2 + (rng() * 3 | 0);
-        for (var i = 0; i < drums; i++) {
-            var dh = ts * (0.7 + rng() * 0.6);
-            var drum = _hzCyl(r * 0.95, r, dh, 12, ts, _hzGeoMat(tex, 0xc8bc9e));
-            drum.position.set(len * 0.5 + ts * (0.6 + i * 0.95), r * (0.7 + rng() * 0.4), (rng() - 0.5) * ts * 1.6);
-            drum.rotation.set((rng() - 0.5) * 0.7, rng() * Math.PI, Math.PI / 2 + (rng() - 0.5) * 0.5);
-            g.add(drum);
-        }
-        return g;
+    function _hzFallenColumn(rng) {   // the broken column's three drums (Assets/world/props/meshy/wishlist/fallen_column.glb)
+        var len = 8 + rng() * 6; rng(); _hzBurn(rng, (2 + (rng() * 3 | 0)) * 6);
+        return _hzFar('https://cdn.entropywars.net/Assets/world/props/meshy/wishlist/fallen_column.glb', len * 1.2, { fit: 'span', lum: 1.8 });
     }
 
     // A cluster of crystal shards thrusting from the ground. Reused on the ground and floating in the air.
@@ -54074,25 +54058,11 @@ const ThreeRenderer = (function () {
     function _hzSacredRings(rng) {
         var ts = CONFIG.tileSize || BASE_TILE;
         var g = new THREE.Group();
-        var ringTex = _hzTex('obsidian');
-        var R = ts * (2.6 + rng() * 2.6);
-        var n = 2 + (rng() * 2 | 0);
-        for (var i = 0; i < n; i++) {
-            var rr = R * (0.6 + i * 0.30);
-            var tg = new THREE.TorusGeometry(rr, ts * 0.12, 6, 44);
-            _hzTileUV(tg, 2 * Math.PI * rr, ts, ts);
-            var ring = new THREE.Mesh(tg, _hzGeoMat(ringTex, 0x8a7fae));
-            ring.rotation.set(rng() * Math.PI, rng() * Math.PI, rng() * Math.PI);
-            g.add(ring);
-        }
-        // glowing crystal heart at the centre of the armillary — the bloom-lit
-        // core the rings orbit, an eerie astral beacon adrift in the void.
+        var R = 2.6 + rng() * 2.6;
+        _hzBurn(rng, (2 + (rng() * 2 | 0)) * 3);
         var heartCol = (rng() < 0.5) ? 0x9fd8ff : 0xc7a9ff;   // cold cyan or violet
-        var core = _hzGlowCore(ts * 0.6, heartCol, heartCol);
-        g.add(core);
-        // a faint shaded crystal nucleus inside the glow so it reads as solid
-        var nucleus = new THREE.Mesh(new THREE.OctahedronGeometry(ts * 0.5, 0), _hzGeoMat(_hzTex('crystal'), 0xc2cef2));
-        g.add(nucleus);
+        g.add(_hzFar('armillary', R * 3, { mid: true, lum: 2.8 }));
+        g.add(_hzGlowCore(ts * 0.6, heartCol, heartCol));     // the light in its crystal
         return g;
     }
 
@@ -54193,28 +54163,9 @@ const ThreeRenderer = (function () {
     // The Golden Gates — two fluted gold pillars under an ornate lintel, a
     // luminous veil filling the threshold and a crowning glow.
     function _hzGoldGate(rng) {
-        var ts = CONFIG.tileSize || BASE_TILE;
-        var g = new THREE.Group();
-        var goldTex = _hzTex('gold');
-        var base = 0xe9c25a;
-        var h = ts * (7 + rng() * 2);
-        var pw = ts * 1.0, gap = ts * 3.0;
-        [-1, 1].forEach(function (sgn) {
-            var pillar = _hzCyl(pw * 0.42, pw * 0.5, h, 14, ts, _hzGeoMat(goldTex, base));
-            pillar.position.set(sgn * gap * 0.5, h * 0.5, 0); g.add(pillar);
-            var cap = _hzBox(pw * 1.3, pw * 0.5, pw * 1.3, ts, _hzGeoMat(goldTex, 0xf3d885));
-            cap.position.set(sgn * gap * 0.5, h + pw * 0.2, 0); g.add(cap);
-            var finial = new THREE.Mesh(new THREE.SphereGeometry(pw * 0.3, 10, 8), _hzGeoMat(goldTex, 0xffe9a0));
-            finial.position.set(sgn * gap * 0.5, h + pw * 0.55, 0); g.add(finial);
-        });
-        var lintel = _hzBox(gap + pw * 2.0, pw * 0.9, pw * 1.1, ts, _hzGeoMat(goldTex, 0xf0d27a));
-        lintel.position.y = h + pw * 0.05; g.add(lintel);
-        var veilMat = _hzGlowMat(0xfff3c8, 0.20);
-        var veil = new THREE.Mesh(new THREE.PlaneGeometry(gap, h * 0.94), veilMat);
-        veil.position.set(0, h * 0.5, 0);   /* NO LIGHT BOX (mondo 2026-10-05): no lit veil in the gate */
-        rng();
-        var crown = _hzGlowCore(ts * 0.7, 0xffe9a8, 0xffcf66);
-        crown.position.y = h + pw * 0.9; g.add(crown);
+        var ts = CONFIG.tileSize || BASE_TILE, g = new THREE.Group(), h = 7 + rng() * 2; rng();
+        g.add(_hzFar(_R2_MISC + _MISC_GLB.pearly_gate, h * 1.2, { lum: 1.15 }));   // the carved pearl gate: no gold
+        var crown = _hzGlowCore(ts * 0.7, 0xffe9a8, 0xffcf66); crown.position.y = h * 1.28 * ts; g.add(crown);
         return g;
     }
 
@@ -54925,103 +54876,27 @@ const ThreeRenderer = (function () {
 
     // ── Graveyard: a weathered wooden cross, leaning where it was planted ──
     function _hzWoodCross(rng) {
-        var ts = CONFIG.tileSize || BASE_TILE;
-        var g = new THREE.Group();
-        var wood = function (c) { return _hzGeoMat(_hzTex('wood_planks') || _hzTex('wood'), c || 0x9a7b52); };
-        var H = ts * (2.6 + rng() * 1.4), bw = ts * 0.22;
-        var lean = (rng() - 0.5) * 0.22;
-        var upright = _hzBox(bw, H, bw * 0.8, ts, wood());
-        _hzAt(g, upright, 0, H * 0.5, 0, 0, lean);
-        var armW = H * 0.62;
-        var arm = _hzBox(armW, bw, bw * 0.8, ts, wood(0x8f7048));
-        // the crossbeam rides the upright's lean and sags a touch off-square
-        _hzAt(g, arm, Math.sin(lean) * -H * 0.68, Math.cos(lean) * H * 0.68, 0, 0, lean + (rng() - 0.5) * 0.1);
-        // rope lashing at the join
-        var rope = _hzCyl(bw * 0.72, bw * 0.72, bw * 0.5, 6, ts, _hzGeoMat(_hzTex('dirt'), 0x6e5a3a));
-        _hzAt(g, rope, Math.sin(lean) * -H * 0.68, Math.cos(lean) * H * 0.68, 0, 0, 0, Math.PI / 2 + lean);
-        // small rock cairn heaped at the foot
-        for (var i = 0; i < 4; i++) {
-            var rr = ts * (0.16 + rng() * 0.14);
-            var rock = new THREE.Mesh(new THREE.DodecahedronGeometry(rr, 0),
-                _hzGeoMat(_hzTex('rocks_2') || _hzTex('rock'), 0x9a9284));
-            rock.scale.y = 0.7;
-            _hzAt(g, rock, (rng() - 0.5) * ts * 0.7, rr * 0.5, (rng() - 0.5) * ts * 0.7, rng() * Math.PI);
-        }
+        var g = new THREE.Group(), H = 2.6 + rng() * 1.4, lean = (rng() - 0.5) * 0.22; _hzBurn(rng, 17);
+        var c = _hzFar(_R2_MISC + _MISC_GLB.wooden_cross, H * 1.6); c.rotation.z = lean; g.add(c);
         return g;
     }
 
     // ── Unholy wastes: a colossal half-buried skull, grinning or screaming ──
-    // 2026-07-25: when the real skull GLB is cached it IS the monument —
-    // sunk to the cheekbones, hellglow pooling under the jaw. The
-    // procedural sphere-and-teeth build below is the streaming fallback.
+    // (2026-12-28: it asks for its file like every body; it used to show only when some grave had loaded the skull before it)
     function _hzGrinSkull(rng) {
-        var ts = CONFIG.tileSize || BASE_TILE;
-        var Rg = ts * (1.4 + rng() * 0.9);
-        var glbSkull = _boneGlbClone('skull', Rg * 2.6);
-        if (glbSkull) {
-            var gg = new THREE.Group();
-            var Hy = glbSkull._ew_sizeY;
-            glbSkull.position.y = Hy * 0.5 - Hy * (0.38 + rng() * 0.14);  // buried
-            glbSkull.rotation.y = rng() * Math.PI * 2;
-            glbSkull.rotation.z = (rng() - 0.5) * 0.24;
-            gg.add(glbSkull);
-            /* hellglow seeping out of the earth around the jawline */
-            var poolMat = _hzGlowMat(rng() < 0.5 ? 0xffb84a : 0xff4433, 0.5);
-            var pool = new THREE.Mesh(new THREE.CircleGeometry(Rg * 1.15, 20), poolMat);
-            pool.rotation.x = -Math.PI / 2;
-            pool.position.y = 2;   /* NO LIGHT BOX (mondo 2026-10-05): no floor glow pool */
-            _hzPulse(poolMat, pool, 0.32, 0.14, 0.8);
-            return gg;
-        }
-        return new THREE.Group();   // NO STAND-INS (2026-10-05): no procedural skull — the GLB or nothing
+        var Rg = 1.4 + rng() * 0.9, g = new THREE.Group();
+        var sk = _hzFar(_BONE_GLB_URLS.skull, Rg * 3, { lum: 0.9 }); sk.rotation.z = (rng() - 0.5) * 0.24; g.add(sk);
+        return g;
     }
 
 
     // ── Arcane library / Heaven: a colossal tome hanging open in the air ──
-    function _hzTome(rng) {
-        var ts = CONFIG.tileSize || BASE_TILE;
-        var g = new THREE.Group();
-        var holy = rng() < 0.5;                                  // gilt bible … or dark grimoire
-        var coverCol = holy ? 0x7a2f28 : 0x2c2438;               // red leather / midnight leather
-        var glowCol = holy ? 0xffe9a8 : 0xb08fff;
-        var lift = ts * (1.2 + rng() * 1.6);
-        var W = ts * 1.5, L = ts * 2.0, coverT = ts * 0.09;
-        var splay = 0.38;                                        // opening angle of each half
-        var cover = function () { return _hzGeoMat(_hzTex('leather') || _hzTex('carpet_3') || null, coverCol); };
-        var pages = function () { return _hzGeoMat(_hzTex('marble_light') || _hzTex('drywall'), 0xf2ead2); };
-        for (var side = -1; side <= 1; side += 2) {
-            var half = new THREE.Group();
-            var cb = _hzBox(W, coverT, L, ts, cover());
-            cb.position.x = side * W * 0.5;
-            half.add(cb);
-            var pb = _hzBox(W * 0.92, coverT * 2.2, L * 0.92, ts, pages());
-            pb.position.set(side * W * 0.5, coverT * 1.6, 0);
-            half.add(pb);
-            half.rotation.z = side * splay;
-            half.position.y = lift;
-            g.add(half);
-        }
-        // spine ridge under the gutter
-        var spine = _hzBox(ts * 0.2, coverT * 1.6, L, ts, cover());
-        _hzAt(g, spine, 0, lift - ts * 0.04, 0);
-        if (holy) {                                              // gold cross inlaid on the spine-end
-            var goldM = _hzGeoMat(_hzTex('gold'), 0xe8c860);
-            _hzAt(g, _hzBox(ts * 0.05, ts * 0.3, ts * 0.05, ts, goldM), 0, lift - ts * 0.22, L * 0.5);
-            _hzAt(g, _hzBox(ts * 0.16, ts * 0.05, ts * 0.05, ts, goldM), 0, lift - 0.16 * ts, L * 0.5);
-        }
-        // light spilling from the open pages
-        var pgGlow = _hzGlowMat(glowCol, 0.4);
-        /* NO LIGHT BOX (mondo 2026-10-05): no cone of light off the pages */
-        rng();
-        var core = _hzGlowCore(ts * 0.3, glowCol, glowCol);
-        core.position.y = lift + ts * 0.28; g.add(core);
-        // drifting rune motes rising off the page
-        for (var m = 0; m < 3; m++) {
-            var moteMat = _hzGlowMat(glowCol, 0.5);
-            var mote = new THREE.Mesh(new THREE.OctahedronGeometry(ts * 0.06, 0), moteMat);
-            _hzAt(g, mote, (rng() - 0.5) * W, lift + ts * (0.5 + m * 0.4), (rng() - 0.5) * L * 0.5);
-            _hzPulse(moteMat, mote, 0.4, 0.15, 0.5 + m * 0.3);
-        }
+    function _hzTome(rng) {   // the open book (Assets/world/props/meshy/astral/astral_book.glb), a light on its pages
+        var ts = CONFIG.tileSize || BASE_TILE, g = new THREE.Group();
+        var glowCol = rng() < 0.5 ? 0xffe9a8 : 0xb08fff, lift = 1.2 + rng() * 1.6; _hzBurn(rng, 7);
+        var book = _hzFar('https://cdn.entropywars.net/Assets/world/props/meshy/astral/astral_book.glb', 6, { fit: 'span' });
+        book.position.y = lift * ts; book.rotation.x = 0.5; g.add(book);
+        var core = _hzGlowCore(ts * 0.4, glowCol, glowCol); core.position.y = (lift + 2) * ts; g.add(core);
         return g;
     }
 
@@ -55055,42 +54930,8 @@ const ThreeRenderer = (function () {
 
     // ── Gothic ruin: the last wall of a cathedral, rose window still glowing ──
     function _hzRoseWindow(rng) {
-        var ts = CONFIG.tileSize || BASE_TILE;
-        var g = new THREE.Group();
-        var stone = function (c) { return _hzGeoMat(_hzTex('bricks_2') || _hzTex('ruins'), c || 0xb8aa92); };
-        var R = ts * (1.0 + rng() * 0.5);                       // rose radius
-        var cy = R + ts * 1.6;                                  // window centre height
-        // ruined wall stubs flanking the window
-        _hzAt(g, _hzBox(ts * 0.7, cy + R * 0.6, ts * 0.5, ts, stone()), -(R + ts * 0.55), (cy + R * 0.6) / 2, 0);
-        _hzAt(g, _hzBox(ts * 0.7, cy + R * (0.2 + rng() * 0.5), ts * 0.5, ts, stone(0xaa9c84)),
-            R + ts * 0.55, (cy + R * 0.4) / 2, 0);
-        _hzAt(g, _hzBox((R + ts * 0.9) * 2, ts * 1.0, ts * 0.5, ts, stone()), 0, ts * 0.5, 0);   // sill wall
-        // stone ring + spoke tracery
-        var ringGeo = new THREE.TorusGeometry(R, ts * 0.14, 7, 26);
-        _hzTileUV(ringGeo, 2 * Math.PI * R, ts, ts);
-        _hzAt(g, new THREE.Mesh(ringGeo, stone(0xc2b49c)), 0, cy, 0);
-        for (var sp = 0; sp < 6; sp++) {
-            var spoke = _hzBox(ts * 0.07, R * 1.9, ts * 0.09, ts, stone(0xc2b49c));
-            _hzAt(g, spoke, 0, cy, 0, 0, sp * Math.PI / 6);
-        }
-        // the glass itself: jewel-toned petals lit from beyond the wall
-        var petals = [0xd84a5a, 0x4a7ad8, 0xd8b04a, 0x5ab86a, 0xa85ad8, 0xd87a4a];
-        for (var p = 0; p < 6; p++) {
-            var pa = p * Math.PI / 3 + Math.PI / 6;
-            var petalMat = _hzGeoMat(_hzTex('brokenglass') || _hzTex('crystal'), petals[p]);
-            petalMat.side = THREE.DoubleSide;
-            var petal = new THREE.Mesh(new THREE.CircleGeometry(R * 0.34, 10), petalMat);
-            _hzAt(g, petal, Math.cos(pa) * R * 0.55, cy + Math.sin(pa) * R * 0.55, 0);
-        }
-        var heartMat = _hzGeoMat(_hzTex('brokenglass') || _hzTex('crystal'), 0xe8d060);
-        heartMat.side = THREE.DoubleSide;
-        var heart = new THREE.Mesh(new THREE.CircleGeometry(R * 0.3, 12), heartMat);
-        _hzAt(g, heart, 0, cy, 0);
-        // dawn light through the glass (glow disc floating just behind)
-        var beamMat = _hzGlowMat(0xffe9b8, 0.28);
-        /* NO LIGHT BOX (mondo 2026-10-05): no glow disc behind the glass */
-        rng();
-        return g;
+        var R = 1.0 + rng() * 0.5; _hzBurn(rng, 2);
+        return _hzFar('rose_window', R * 7, { lum: 1.6 });
     }
 
     // ── Per-map horizon themes ────────────────────────────────────────────
@@ -57964,49 +57805,18 @@ const ThreeRenderer = (function () {
     // The Department's own image: a frame, a leaf ajar, and light from
     // somewhere else pouring through the gap. Floats with the roster on every
     // outdoor theme (_buildHorizonScenery's door pass) and is placeable as an
-    // on-board monument (`door`). Palettes: the HQ's oxblood + teal, an office
-    // grey, a hospital white, a black leaf with ember light (the doorway to
-    // hell), a gold one. One in five is a bare frame ("a frame with nothing in
-    // it"); one in six hangs upside down ("the floor on the far side is the
+    // on-board monument (`door`). Three doors, each on the bit of ground it was
+    // torn out with: a red one on a checkerboard floor, a white front door with
+    // its lawn and fence, a night-blue one in a stone arch. One in six hangs upside down ("the floor on the far side is the
     // ceiling"). Local +Z is the side the light spills toward — the caller
     // faces it at the board like every other landmark.
     function _hzLoneDoor(rng) {
-        var ts = CONFIG.tileSize || BASE_TILE;
-        var g = new THREE.Group();
-        var h = ts * (4.2 + rng() * 3.4);
-        var w = h * (0.42 + rng() * 0.12);
-        var jw = w * 0.11, d = w * 0.16;
-        var pal = [[0x6d3a3a, 0x2f6b66, 0xfff1c8], [0x8a8f96, 0x3a3f46, 0xd8f0ff], [0xe8e2d4, 0xb8a078, 0xfff6d8],
-                   [0x2a2226, 0x4a3030, 0xff9a40], [0xf0d27a, 0xe9c25a, 0xfff3c8], [0x6d3a3a, 0x2f6b66, 0xfff1c8]];
-        var p = pal[(rng() * pal.length) | 0];
-        var frameMat = _hzGeoMat(_hzTex('metal') || _hzTex('wood'), p[1]);
-        var L = _hzBox(jw, h + jw, d, ts, frameMat); L.position.set(-(w / 2 + jw / 2), (h + jw) / 2, 0); g.add(L);
-        var R = _hzBox(jw, h + jw, d, ts, frameMat); R.position.set((w / 2 + jw / 2), (h + jw) / 2, 0); g.add(R);
-        var T = _hzBox(w + jw * 2, jw, d, ts, frameMat); T.position.set(0, h + jw / 2, 0); g.add(T);
-        var S = _hzBox(w + jw * 2.6, jw * 0.35, d * 1.4, ts, frameMat); S.position.set(0, jw * 0.175, 0); g.add(S);
-        /* the light in the opening */
-        var veilMat = _hzGlowMat(p[2], 0.5);
-        var veil = new THREE.Mesh(new THREE.PlaneGeometry(w, h), veilMat);
-        veil.position.set(0, h / 2, -d * 0.3);   /* NO LIGHT BOX (mondo 2026-10-05): no lit veil in the opening */
+        var g = new THREE.Group(), h = 4.2 + rng() * 3.4; rng();
+        var k = ['door_checker', 'door_lawn', 'door_night'][(rng() * 3) | 0]; rng();
+        if (rng() >= 0.2) rng();
         rng();
-        if (rng() >= 0.2) {
-            /* the leaf, ajar on the left jamb, swung toward the viewer */
-            var pivot = new THREE.Group(); pivot.position.set(-(w / 2 - jw * 0.1), 0, d * 0.35); g.add(pivot);
-            var leafMat = _hzGeoMat(_hzTex('wood_planks') || _hzTex('wood'), p[0]);
-            var leaf = _hzBox(w * 0.96, h * 0.985, d * 0.35, ts, leafMat); leaf.position.set(w * 0.48, h * 0.4925 + jw * 0.35, 0); pivot.add(leaf);
-            var knob = new THREE.Mesh(new THREE.SphereGeometry(w * 0.035, 8, 6), _hzGeoMat(null, 0xe0c070));
-            knob.position.set(w * 0.86, h * 0.47, d * 0.25); pivot.add(knob);
-            pivot.rotation.y = -(0.55 + rng() * 0.7);
-        }
-        /* the beam out of the opening — a long soft wedge from the lintel down
-           past the sill, and a lit core in the gap itself */
-        var beamLen = Math.hypot(h, h * 1.4);
-        var beamMat = _hzGlowMat(p[2], 0.10);
-        var beam = new THREE.Mesh(new THREE.PlaneGeometry(w * 1.5, beamLen), beamMat);
-        beam.position.set(0, h * 0.5, h * 0.7);
-        beam.rotation.x = Math.atan2(-1.4, 1);   /* NO LIGHT BOX (mondo 2026-10-05): no light wedge out of the opening, no glow in the gap */
-        rng();
-        if (rng() < 0.16) g.rotation.z = Math.PI;
+        var flip = rng() < 0.16, d = _hzFar(k, h * 2.4, { mid: flip, lum: k === 'door_lawn' ? 1.2 : 2.6 });
+        g.add(d); if (flip) g.rotation.z = Math.PI;
         return g;
     }
 
@@ -58073,14 +57883,8 @@ const ThreeRenderer = (function () {
     }
     /* sea stacks: two or three rock pillars standing out of the water */
     function _hzSeaStack(rng) {
-        var ts = CONFIG.tileSize || BASE_TILE, g = new THREE.Group();
-        var rock = _hzTex('cliff') || _hzTex('rocks_1'), mat = _hzGeoMat(rock, 0x66706a);
-        var n = 1 + (rng() * 3 | 0);
-        for (var i = 0; i < n; i++) {
-            var h = ts * (2 + rng() * 5), r = ts * (0.5 + rng() * 1.1);
-            var m = _hzCyl(r * (0.5 + rng() * 0.4), r, h, 7, ts, mat); m.position.set((rng() - 0.5) * ts * 5, h / 2 - ts * 0.6, (rng() - 0.5) * ts * 5); m.rotation.z = (rng() - 0.5) * 0.12; g.add(m);
-        }
-        return g;
+        var n = 1 + (rng() * 3 | 0), h = 3.5 + rng() * 4.5; _hzBurn(rng, n * 6 - 1);
+        return n === 2 ? _hzFar('sea_arch', h * 1.7, { fit: 'span', sink: 0.6, lum: 1.7 }) : _hzFar('sea_stack', h * 1.1, { sink: 0.5, lum: 1.6 });   // the arch, or the three pillars
     }
     /* a ghost ship on the horizon — 2026-09-12: the user's ghost-ship-wreck GLB
        (bow −X; unlit like every horizon model, one green lantern kept), the
@@ -58163,28 +57967,16 @@ const ThreeRenderer = (function () {
             var spk = _hzGlowSprite(ts * 0.8, 0x9fd8ff, 0.7, 0.55, 0.3, 5 + rng() * 6); spk.position.set((rng() - 0.5) * ts, ts * (1 + rng() * 2), ts * 0.4); g.add(spk);
             return g;
         }
-        var plateTex = _hzTex('metal_3') || _hzTex('metal'), mat = _hzGeoMat(plateTex, 0x9aa2aa), dark = _hzGeoMat(_hzTex('gunmetal') || plateTex, 0x5a6068);
-        if (rng() < 0.5) {
-            var w = ts * (2.5 + rng() * 6), d = ts * (1.5 + rng() * 4);
-            var p = _hzBox(w, ts * 0.3, d, ts, mat); g.add(p);
-            var n = 2 + (rng() * 3 | 0);
-            for (var i = 0; i < n; i++) { var gl = ts * (1.5 + rng() * 3.5), gd = _hzBox(ts * 0.12, ts * 0.12, gl, ts, dark); gd.position.set((rng() - 0.5) * w, ts * 0.1 + rng() * ts * 0.5, (rng() - 0.5) * d); gd.rotation.set((rng() - 0.5) * 0.8, rng() * 6, (rng() - 0.5) * 0.8); g.add(gd); }
-            var sp = _hzGlowSprite(ts * 0.9, 0x9fd8ff, 0.7, 0.55, 0.3, 5 + rng() * 6); sp.position.set((rng() - 0.5) * w, ts * 0.3, (rng() - 0.5) * d); g.add(sp);
-        } else {
-            var R = ts * (1.2 + rng() * 2.2), len = ts * (3 + rng() * 6);
-            var geo = new THREE.CylinderGeometry(R, R, len, 12, 1, true, 0, Math.PI * (1.1 + rng() * 0.7)); _hzScaleUV(geo, 4, Math.max(1, len / ts));
-            var f = new THREE.Mesh(geo, mat); f.material.side = THREE.DoubleSide; f.rotation.z = Math.PI / 2; g.add(f);
-            var win = _hzGlowSprite(R * 0.6, 0xffd080, 0.6, 0.2, 0.1, 1.5 + rng()); win.position.set((rng() - 0.5) * len * 0.6, R * 0.6, R * 0.8); g.add(win);
-            var ring = new THREE.Mesh(new THREE.TorusGeometry(R * 1.02, ts * 0.1, 6, 20), dark); ring.rotation.y = Math.PI / 2; ring.position.x = len * (rng() < 0.5 ? 0.5 : -0.5); g.add(ring);
-        }
+        /* the other half: a length of the cabin, torn at both ends, a light still on inside */
+        var len = 5 + rng() * 7; g.add(_hzFar('fuselage', len, { fit: 'span', mid: true, lum: 1.5 }));
+        var win = _hzGlowSprite(ts * 1.2, 0xffd080, 0.6, 0.2, 0.1, 1.5 + rng()); win.position.set(0, ts * 0.2, len * 0.16 * ts); g.add(win);
         return g;
     }
     /* a knot of girders — crossed beams, a live cable */
     function _hzGirderKnot(rng) {
         var ts = CONFIG.tileSize || BASE_TILE, g = new THREE.Group();
-        var mat = _hzGeoMat(_hzTex('gunmetal') || _hzTex('metal'), 0x6a7078);
-        var n = 3 + (rng() * 3 | 0);
-        for (var i = 0; i < n; i++) { var l = ts * (3 + rng() * 6), b = _hzBox(ts * 0.16, ts * 0.16, l, ts, mat); b.rotation.set(rng() * Math.PI, rng() * Math.PI, rng() * Math.PI); b.position.set((rng() - 0.5) * ts, (rng() - 0.5) * ts, (rng() - 0.5) * ts); g.add(b); }
+        var n = 3 + (rng() * 3 | 0); _hzBurn(rng, n * 7);
+        g.add(_hzFar('solar_wreck', 5 + n, { fit: 'span', mid: true, lum: 1.4 }));   // the station's truss, its wing and tanks
         var sp = _hzGlowSprite(ts * 0.7, 0xbfe8ff, 0.6, 0.5, 0.3, 6 + rng() * 5); sp.position.set((rng() - 0.5) * ts * 3, (rng() - 0.5) * ts * 3, (rng() - 0.5) * ts * 3); g.add(sp);
         return g;
     }
@@ -58403,7 +58195,7 @@ const ThreeRenderer = (function () {
                 [0.64, _hzStairway, false, -0.45, 0.55], [0.78, _hzGreekRuin, false, -0.40, 0.50],
                 [0.90, _hzLenticular, false, -0.10, 0.45], [1.00, _hzAstralOrbs, true, -0.50, 0.70]],
             city: [
-                [0.30, _hzMonolith, false, -0.50, 0.55], [0.50, _hzGateway, false, -0.40, 0.55],
+                [0.30, _hzTowerBlock, false, -0.50, 0.55], [0.50, _hzGateway, false, -0.40, 0.55],
                 [0.84, _hzAstralOrbs, true, -0.50, 0.72],
                 [1.00, _hzSacredRings, true, -0.50, 0.70]],
             space: [   // 2026-09-13: the asteroids are the user's GLBs (_hzAsteroidFar)
@@ -59770,6 +59562,7 @@ const ThreeRenderer = (function () {
         var below = (y < 0 && discR > 0) ? Math.min(1, (-y) / (discR * 0.5)) * 0.22 : 0;
         hz = Math.min(0.9, hz + below);
         obj.traverse(function (o) {
+            if (o._ew_farMat) o._ew_farMat._ew_hzHaze = hz;   // THE HORIZON MODELS: the file may land later
             if (!o.material) return;
             var ms = Array.isArray(o.material) ? o.material : [o.material];
             for (var i = 0; i < ms.length; i++) ms[i]._ew_hzHaze = hz;
@@ -59793,7 +59586,7 @@ const ThreeRenderer = (function () {
             var m = _horizonMats[i];
             // geometry landmarks carry an intrinsic base colour; billboards/rocks
             // default to white (so they read as plain texture * atmosphere).
-            if (m._ew_hzBase) m.color.copy(m._ew_hzBase).multiply(_hzScratch);
+            if (m._ew_hzBase) { m.color.copy(m._ew_hzBase).multiply(_hzScratch); if (m._ew_hzLift) m.color.lerp(m._ew_hzBase, m._ew_hzLift); }
             else m.color.copy(_hzScratch);
             if (m._ew_rock) m.color.multiplyScalar(0.82);
             if (bloodM > 0.01) m.color.lerp(_HZ_RED || (_HZ_RED = new THREE.Color(0x7a2118)), bloodM * 0.5);
@@ -98795,35 +98588,22 @@ const ThreeRenderer = (function () {
        range model would come back as a new kind here. An old editor row naming either kind is skipped (no builder).
        `castle` = a curtain wall, four corner towers and the keep with its lit windows (Camelot).
        Adding a kind = one builder here; the woods' rooms name theirs in data.js HQ_WOODS_LANDMARKS. */
+    /* a landmark's model (THE HORIZON MODELS, 2026-12-28): lit by the room, a share of its own sheet always showing */
+    function _hqFarModel(url, metres, U, o) {
+        o = o || {};
+        return _miscModelInstance(url.indexOf('/') < 0 ? _HZ_FAR_BASE + url + '.glb' : url, true, metres * U, { fit: o.fit || 'height', matPick: _hzPropLitLiftPick(o.lift || 0.45), onDone: o.onDone });
+    }
     var _hqLandmarkBuilders = {
-        /* TOWER: a far city's skyline — a cluster of towers of mixed height round one tall spire, their windows a grid of
-           warm glows that are NIGHT LAMPS (`_ew_night`: the clock lights them at dusk), a red beacon blinking on the spire */
+        /* TOWER: Disaster City's skyline (2026-12-28: one painted model, `skyline`: the needle and a dozen towers of every age on their slab; it
+           was nine boxes). Its painted windows are joined by a few NIGHT LAMPS (`_ew_night`: the clock lights them at dusk), a red beacon on the needle */
         tower: function (U, o, rng) {
-            var g = new THREE.Group(), s = o.s || 1, R = rng || Math.random;
-            /* THE TEXTURED TOWERS (mondo 2026-11-03: "tower weenie - they still need to be textured"): every block wears an urban pack
-               facade sheet (green curtain glass, square office glass, bronze-framed glass), sized by the landmark world UVs (one sheet per
-               6 m: a storey every 3 m), never a flat colour; the mast is plain steel */
-            var glassA = _hqMat('urban:GlassWindowTall1a', 1, 1, { shininess: 60, specular: 0x445566 });
-            var glassB = _hqMat('urban:GlassWindowSquare1a', 1, 1, { shininess: 40, specular: 0x333b44 });
-            var stone = _hqMat('urban:GlassWindowTall4a', 1, 1, { shininess: 20 });
-            var steel = _hqMat(null, 1, 1, { color: 0x6a6e74, shininess: 50 });
-            var n = 9, spire = null;
-            for (var i = 0; i < n; i++) {
-                var tall = (i === 0), h = (tall ? 78 : 26 + R() * 40) * s, w = (tall ? 12 : 8 + R() * 8) * s, d = (tall ? 12 : 8 + R() * 7) * s;
-                var x = tall ? 0 : (R() - 0.5) * 70 * s, z = tall ? 0 : (R() - 0.5) * 22 * s;
-                var b = _hqBox(w, h, d, [glassA, glassB, stone][i % 3]); b.position.set(x * U, h / 2 * U, z * U); g.add(b);
-                /* a few lit windows on the face toward the room (+z), not a sheet: night lamps */
-                var rows = Math.max(2, Math.floor(h / (9 * s))), lit = 0;
-                for (var r = 1; r < rows && lit < 5; r++) {
-                    if (R() < 0.5) continue;
-                    var wg = _hzGlowSprite(2.6 * s * U, 0xffc878, 0.5, 0.0, 0.0, 0.0); wg.position.set((x + (R() - 0.5) * w * 0.6) * U, (r * h / rows) * U, (z + d / 2 + 0.4) * U); wg._ew_night = true; g.add(wg); lit++;
-                }
-                if (tall) spire = { x: x, z: z, h: h };
+            var g = new THREE.Group(), s = o.s || 1, R = rng || Math.random, H = 100 * s;
+            var city = _hqFarModel('skyline', H, U, { lift: 0.8 }); city.position.y = -0.045 * H * U; g.add(city);
+            for (var i = 0; i < 16; i++) {
+                var lamp = _hzGlowSprite((1.8 + R() * 1.4) * s * U, R() < 0.25 ? 0x7fe8d8 : 0xffc878, 0.5, 0.0, 0.0, 0.0);
+                lamp.position.set((R() - 0.5) * 0.62 * H * U, (0.06 + R() * R() * 0.4) * H * U, 0.27 * H * U); lamp._ew_night = true; g.add(lamp);
             }
-            if (spire) {
-                var mast = new THREE.Mesh(new THREE.CylinderGeometry(0.3 * s * U, 0.6 * s * U, 18 * s * U, 6), steel); mast.position.set(spire.x * U, (spire.h + 9 * s) * U, spire.z * U); g.add(mast);
-                var beacon = _hzGlowSprite(4.5 * s * U, 0xff3a2a, 0.7, 0.55, 0.0, 1.4); beacon.position.set(spire.x * U, (spire.h + 18.5 * s) * U, spire.z * U); g.add(beacon);
-            }
+            var beacon = _hzGlowSprite(4.5 * s * U, 0xff3a2a, 0.7, 0.55, 0.0, 1.4); beacon.position.set(-0.058 * H * U, 0.955 * H * U, 0); g.add(beacon);
             return g;
         },
         /* GATE: a guarded gateway far down the road — two concrete pylons, a lintel carrying the sign board, the fence running
@@ -98847,29 +98627,15 @@ const ThreeRenderer = (function () {
             var cabL = _hzGlowSprite(5 * s * U, 0xffd9a0, 0.5, 0.0, 0.0, 0.0); cabL.position.set(tx * U, 14.75 * s * U, (0.8 * s) * U); cabL._ew_night = true; g.add(cabL);
             return g;
         },
-        /* THE DOME (2026-09-17): the user's Vatican dome GLB hung over the cortile's parapet (hqVaticanShell landmarks — the basilica the courtyard stands beside); the marble builder is the stand-in */
+        /* THE DOME (2026-09-17): the user's Vatican dome GLB, on its basilica (2026-12-28: `basilica`, one painted model with its portico, statues and
+           colonnade arms; it was a plain box, with box columns before it on the far roads). The dome stands on the drum over the crossing. */
         dome: function (U, o, rng) {
-            var g = new THREE.Group(), s = o.s || 1, prevTs = _hzKitTs; _hzKitTs = HQ_TILE_M * U;
+            var g = new THREE.Group(), s = o.s || 1, prevTs = _hzKitTs, Hb = 44 * s; _hzKitTs = HQ_TILE_M * U;
             try {
-                g.add(_hzMiscKit('vatican_dome', { metres: 62 * s, fit: 'height', cast: false, lift: 0.3, rng: rng || Math.random, fallback: function () { var p = _hzBasilicaDomeProc(rng || Math.random); p.scale.setScalar((62 * s * U) / (4.3 * (CONFIG.tileSize || BASE_TILE))); return p; } }));
+                g.add(_hzMiscKit('vatican_dome', { metres: 50 * s, fit: 'height', cast: false, lift: 0.3, rng: rng || Math.random, fallback: function () { var p = _hzBasilicaDomeProc(rng || Math.random); p.scale.setScalar((50 * s * U) / (4.3 * (CONFIG.tileSize || BASE_TILE))); return p; } }));
             } finally { _hzKitTs = prevTs; }
-            /* the basilica's front under it: a marble block the dome sits on */
-            var front = _hqBox(70 * s, 26 * s, 40 * s, _hqMat('marble_light', 8, 3, { color: 0xe8e0d0, shininess: 4 })); front.position.set(0, 13 * s * U, 0); g.add(front);
-            g.children[0].position.y = 26 * s * U;
-            /* THE VATICAN FROM THE ROAD (2026-11-22, the otherworld gates: from the Old Road the city was "a plain grey box with a dome on it"): as a far sight of
-               the world (`id: 'ow:…'`) the basilica wears its front (a portico of columns under an entablature and an attic, two lower wings) and stands behind
-               the city's own brick wall, the wall the walker meets at the gate. The cortile's own landmark (no `ow:` id) is as it was. */
-            if (o.id && String(o.id).indexOf('ow:') === 0) {
-                var mar = _hqMat('marble_light', 2, 2, { color: 0xfff8ea, shininess: 6 }), marD = _hqMat('marble_light', 2, 2, { color: 0xd8cfbc, shininess: 4 }), brick = _hqMat('bricks_3', 4, 2, { color: 0xffffff, shininess: 2 });
-                front.material = marD;
-                for (var ci = 0; ci < 8; ci++) { var col = _hqBox(3 * s, 21 * s, 3 * s, mar); col.position.set((-31.5 + ci * 9) * s * U, 10.5 * s * U, 22.5 * s * U); g.add(col); }
-                var ent = _hqBox(74 * s, 3.4 * s, 48 * s, mar); ent.position.set(0, 22.7 * s * U, 1 * s * U); g.add(ent);
-                var attic = _hqBox(52 * s, 5 * s, 36 * s, mar); attic.position.set(0, 27 * s * U, 0); g.add(attic);
-                var steps = _hqBox(78 * s, 2 * s, 8 * s, mar); steps.position.set(0, 1 * s * U, 27 * s * U); g.add(steps);
-                [-1, 1].forEach(function (k) { var wing = _hqBox(46 * s, 15 * s, 30 * s, marD); wing.position.set(k * 58 * s * U, 7.5 * s * U, -2 * s * U); g.add(wing); var cap2 = _hqBox(48 * s, 1.6 * s, 32 * s, mar); cap2.position.set(k * 58 * s * U, 15.8 * s * U, -2 * s * U); g.add(cap2); });
-                var wallB = _hqBox(250 * s, 11 * s, 3 * s, brick); wallB.position.set(0, 5.5 * s * U, 40 * s * U); g.add(wallB);
-                g.children[0].position.y = 29.5 * s * U;
-            }
+            var church = _hqFarModel('basilica', Hb, U, { lift: 0.6 }); church.position.set(0, -0.01 * Hb * U, -0.6 * Hb * U); g.add(church);   // its front where the box's was
+            g.children[0].position.set(0, 0.92 * Hb * U, -1.0 * Hb * U);
             return g;
         },
         /* THE CASTLE (mondo 2026-11-03: "castle - im assuming you would make the entire castle using assets from the castle pack?"):
@@ -98921,31 +98687,23 @@ const ThreeRenderer = (function () {
         stairway: function (U, o, rng) {
             var g = new THREE.Group(), s = o.s || 1;
             var bank = [], R = rng || Math.random;
-            var step = _hqMat('marble_light', 2, 1, { color: 0xfff6dc, shininess: 6 });
-            var gold = _hqMat(null, 1, 1, { color: 0xffd070, shininess: 60, specular: 0x886622 });
             var isles = [[0, 0, 0, 26], [16, 14, 8, 20], [4, 30, 18, 18], [18, 46, 6, 16], [8, 62, 20, 14]];   // x, y, z, radius (× s)
             var last = null;
             isles.forEach(function (p, i) {
                 var r = p[3] * s;
                 _hqCloudLong(bank, p[0] * s, p[1] * s - r * 0.1, p[2] * s, r * 2, r * 0.62, R);
                 if (last) {
-                    /* the flight between: one-tile treads (mondo 2026-11-03), as many as the climb needs to read as a stair */
-                    var n = Math.max(9, Math.ceil(Math.hypot(p[0] - last[0], p[1] - last[1], p[2] - last[2]) * s / HQ_TILE_M));
-                    for (var k = 0; k < n; k++) {
-                        var t = (k + 0.5) / n;
-                        var tx = (last[0] + (p[0] - last[0]) * t) * s, ty = (last[1] + (p[1] - last[1]) * t) * s + 2 * s, tz = (last[2] + (p[2] - last[2]) * t) * s;
-                        var tread = _hqBox(HQ_TILE_M, 1.1 * s, HQ_TILE_M, step);   /* ONE TILE a tread (mondo 2026-11-03) */ tread.position.set(tx * U, ty * U, tz * U); tread.rotation.y = Math.atan2(p[0] - last[0], -(p[2] - last[2])); g.add(tread);
-                    }
+                    /* the flight between: the marble stair (2026-12-28), its foot on one island, its head on the next; the model climbs toward -z */
+                    var dx = (p[0] - last[0]) * s, dy = (p[1] - last[1]) * s, dz = (p[2] - last[2]) * s, run = Math.hypot(dx, dz), Hs = run / 0.8, ky = Math.max(0.8, Math.min(1.45, dy / (0.42 * Hs)));
+                    var fl = _hqFarModel('stairway', Hs, U, { lift: 0.5 }); fl.scale.y = ky; fl.rotation.y = Math.atan2(-dx, -dz);
+                    fl.position.set((last[0] * s + dx / run * 0.45 * Hs) * U, (last[1] * s + 4 * s - 0.5 * Hs * ky) * U, (last[2] * s + dz / run * 0.45 * Hs) * U); g.add(fl);
                 }
                 last = p;
             });
             _hqCloudBank(g, bank, U, 0xf4f0ff);
-            /* THE GATE at the top: two posts, a lintel, the light behind it */
-            var top = isles[isles.length - 1], gx = top[0] * s, gy = (top[1] + 4) * s, gz = top[2] * s;
-            [[-4, 0], [4, 0]].forEach(function (q) { var post = _hqBox(1.2 * s, 12 * s, 1.2 * s, gold); post.position.set((gx + q[0] * s) * U, (gy + 6 * s) * U, gz * U); g.add(post); });
-            var lintel = _hqBox(10.4 * s, 1.6 * s, 1.4 * s, gold); lintel.position.set(gx * U, (gy + 12.6 * s) * U, gz * U); g.add(lintel);
-            var light = _hzGlowSprite(22 * s * U, 0xfff2c8, 0.75, 0.15, 0.06, 0.6); light.position.set(gx * U, (gy + 7 * s) * U, (gz - 1.5 * s) * U);
-            var halo = _hzGlowSprite(60 * s * U, 0xffe8b0, 0.22, 0.0, 0.0, 0.0); halo.position.set(gx * U, (gy + 8 * s) * U, (gz - 4 * s) * U);   /* NO LIGHT BOX (mondo 2026-10-05) */
+            /* THE GATE at the top: the carved pearl gate */
+            var top = isles[isles.length - 1], gate = _hqFarModel(_R2_MISC + _MISC_GLB.pearly_gate, 17 * s, U, { lift: 0.5 });
+            gate.position.set(top[0] * s * U, (top[1] + 4) * s * U, top[2] * s * U); g.add(gate);
             return g;
         },
     };
@@ -116665,18 +116423,43 @@ const ThreeRenderer = (function () {
             return g;
         },
     });
+    /* the waterspout's sheet: wound streaks of water and shadow, seamless both ways; `veil` = the spray round it, streaks
+       on a clear ground (two pictures for the game) */
+    var _hqSpoutSheet = {};
+    function _hqSpoutTex(veil) {
+        if (_hqSpoutSheet[veil]) return _hqSpoutSheet[veil];
+        var c = document.createElement('canvas'), R = _mulberry32(0x5b017); c.width = 256; c.height = 512; var x = c.getContext('2d');
+        x.fillStyle = 'rgba(104,132,146,0.94)'; if (!veil) x.fillRect(0, 0, 256, 512); x.lineCap = 'round';
+        for (var i = 0; i < (veil ? 110 : 420); i++) {
+            var y = R() * 512, x0 = R() * 256, len = 40 + R() * 170, light = veil || R() < 0.55;
+            x.strokeStyle = light ? 'rgba(' + (R() < 0.2 ? '190,255,240,' : '236,248,250,') + (0.12 + R() * 0.4).toFixed(2) + ')' : 'rgba(34,48,64,' + (0.2 + R() * 0.5).toFixed(2) + ')';
+            x.lineWidth = 0.6 + R() * (light ? 1.8 : 4);
+            for (var k = 0; k < 4; k++) { var kx = x0 - (k & 1) * 256, ky = y + (k >> 1) * 512; x.beginPath(); x.moveTo(kx, ky); x.quadraticCurveTo(kx + len / 2, ky - 6, kx + len, ky - 16); x.stroke(); }
+        }
+        var t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t._ew_shared = true;
+        return (_hqSpoutSheet[veil] = t);
+    }
     /* ── THE LANDMARKS: the waterspout on the sea's horizon, the whale on the abyss's ── */
     Object.assign(_hqLandmarkBuilders, {
         /* THE WATERSPOUT: a twisting funnel from the sea up into a dark cloud (a lathe with a lean, turning) */
         waterspout: function (U, o, rng) {
             var g = new THREE.Group(), s = o.s || 1, R = rng || Math.random;
-            var pts = []; for (var i = 0; i <= 18; i++) { var t = i / 18; pts.push(new THREE.Vector2((4 + 26 * t * t + 6 * Math.sin(t * 9)) * s * U, t * 260 * s * U)); }
-            var mat = new THREE.MeshPhongMaterial({ color: 0x9fb4c0, emissive: 0x30404a, emissiveIntensity: 0.4, transparent: true, opacity: 0.78, side: THREE.DoubleSide, shininess: 4 });
-            var funnel = new THREE.Mesh(new THREE.LatheGeometry(pts, 24), mat); g.add(funnel);
-            var bank = []; for (var c = 0; c < 6; c++) { var a = c * 1.05 + R() * 0.4, rr = (20 + R() * 30) * s; _hqCloudLong(bank, Math.cos(a) * rr, (250 + R() * 14) * s, Math.sin(a) * rr, 70 * s, 26 * s, R); }
+            /* 2026-12-28: it was a smooth grey goblet. A thin rope of water now, bent by its own wind and opening into the cloud, in two skins of wound
+               streaks, the outer one only spray; the sheets slide round, so it spins without the bend swinging about */
+            var sheet = _hqSpoutTex(false), veil = _hqSpoutTex(true), skin = function (fat, turns, map) {
+                var pts = []; for (var i = 0; i <= 44; i++) { var t = i / 44; pts.push(new THREE.Vector2((3 + 32 * Math.pow(t, 3) + 0.8 * Math.sin(t * 17) + 3 * Math.pow(1 - t, 16)) * fat * s * U, t * 260 * s * U)); }
+                var geo = new THREE.LatheGeometry(pts, 30), P = geo.getAttribute('position'), T = geo.getAttribute('uv'), col = new Float32Array(P.count * 3);
+                for (var v = 0; v < P.count; v++) { var h = P.getY(v) / (260 * s * U), rope = 1 + 0.16 * Math.sin(Math.atan2(P.getZ(v), P.getX(v)) * 3 + h * 46);   // three strands wound up it
+                    P.setX(v, P.getX(v) * rope + (Math.sin(h * 8) * 4.5 + h * h * 14) * s * U); P.setZ(v, P.getZ(v) * rope + Math.sin(h * 6 + 1) * 5 * h * s * U); T.setXY(v, T.getX(v) * turns + h * 2.2, h * 4); var lit = 1.05 - 0.5 * h * h; col[v * 3] = lit * 0.86; col[v * 3 + 1] = lit * 0.96; col[v * 3 + 2] = lit; }
+                geo.setAttribute('color', new THREE.BufferAttribute(col, 3));   // darker as it opens into the cloud
+                var m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: map, vertexColors: true, transparent: true, side: THREE.DoubleSide, depthWrite: false, fog: true })); g.add(m); return m;
+            };
+            skin(1, 1, sheet); skin(1.5, 1, veil);
+            var bank = []; for (var c = 0; c < 6; c++) { var a = c * 1.05 + R() * 0.4, rr = (20 + R() * 30) * s; _hqCloudLong(bank, 10 * s + Math.cos(a) * rr, (250 + R() * 14) * s, Math.sin(a) * rr, 70 * s, 26 * s, R); }
             _hqCloudBank(g, bank, U, 0x6a7684);
-            var spray = new THREE.Mesh(new THREE.TorusGeometry(14 * s * U, 3.5 * s * U, 8, 20), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.35, fog: false })); spray.rotation.x = Math.PI / 2; spray.position.y = 2 * s * U; g.add(spray);
-            if (_hq) _hq.tickers.push(function (dt) { funnel.rotation.y += dt * 0.9; funnel.rotation.z = 0.06 * Math.sin(performance.now() * 0.0003); });
+            var foam = []; for (var f = 0; f < 5; f++) { var fa = f * 1.26; _hqCloudLong(foam, Math.cos(fa) * 10 * s, 2.5 * s, Math.sin(fa) * 10 * s, 14 * s, 6 * s, R); }   // the spray at its foot
+            _hqCloudBank(g, foam, U, 0xe8f4f6);
+            if (_hq) _hq.tickers.push(function (dt) { sheet.offset.x = (sheet.offset.x - dt * 0.32) % 1; veil.offset.x = (veil.offset.x - dt * 0.2) % 1; });
             return g;
         },
         /* THE WHALE: the ocean pack's whale (Whale.fbx, swimming on its own clip — mondo 2026-11-03: "use the ocean pack whale not the

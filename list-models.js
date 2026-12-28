@@ -139,6 +139,7 @@ const SOURCES = [
     // ANTARCTICA REBUILT (2026-12-24, data.js ant_* rows; docs/notes/areas-complexes.md "ANTARCTICA REBUILT, PLAN 4")
     { re: /world\/kits\/hyperbolea\//, how: 'CODE_FILE', src: 'HYPERBOLEA, THE REBUILD: every cliff of the room as one model, cut round its rock squares in code (bake-hyperbolea-land.py: sandstone strata from the PSX Western Desert pack\'s own sheets, mossy stone and basalt columns from the horror sheets; mondo 2026-12-25)' },
     { re: /world\/kits\/cove\//, how: 'CODE_FILE', src: 'THE FROZEN SEA + PIRATES\' COVE: the broken galleon\'s two halves, the cave, the clear ice (built in code from sheets already in the game), the two Great Berg halves (Meshy, cut to the squares) and the Kraken as it froze (the game\'s own, no bones); bake-cove-kit.py' },
+    { re: /Assets\/world\/horizon\/hz_/, how: 'MESHY', src: 'Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology, one 1024 px sheet: shrink.js); THE HORIZON MODELS: the far sky\'s doors, stair, monolith, block of flats, sea rocks, the far skyline and basilica (mondo 2026-12-27; pictures, originals + gen.py in project files horizon-shapes/)' },
     { re: /world\/props\/meshy\/astral\//, how: 'MESHY', src: "Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; THE ASTRAL REALM, REBUILT: the bed frame, the open jaw, the blank book; mondo's OK 2026-12-25)" },
     { re: /world\/props\/meshy\/deep\//, how: 'MESHY', src: 'Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; ATLANTIS + THE DEEP, REBUILT, 2026-12-24)' },
     { re: /world\/props\/meshy\/cove\//, how: 'MESHY', src: 'Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; THE FROZEN SEA + PIRATES\' COVE, 2026-12-24)' },
@@ -849,11 +850,14 @@ const HZ = (function () {
     const animalKeys = new Map(all.filter(r => r.section === 'animal').map(r => [r.key, r]));
     const decorKeys = new Map(all.filter(r => r.section === 'decor').map(r => [r.key, r]));
     // helpers that only make materials / textures / placements / loaders: never followed (the loaders are read from their call)
-    const STOP = /^(_miscModelInstance|_loadMiscModel|_animalBuild|_hqModelUrl|_hqTex|_hqMat|_mulberry32|_disposeR|_hzLit|_hzAt|_hzTex|_hzGeoMat|_hzGlowMat|_hzGlowSprite|_hzPulse|_hzKitTile|_hzRockPick|_hzPropLitPick|_hzPropLitLiftPick|_hzMiscUnlitPick|_hzMiscKit|_hzMiscGLB|_hzPropGLB|_hzDoorKitGLB|_hzVehicle|_hzRock|_hzRockProc|_nrRectRing|_wdRing|_nrUV|_nrSquashUV|_nrInjectWorld|_hzTextTex|_hzStripeTex|_hzScorchTex|_nrPicketTex|_hzFacTex\w*)$|Tex$|Mat$|Pick$|Haze|Fog/;
+    const STOP = /^(_miscModelInstance|_hzFar|_hqFarModel|_loadMiscModel|_animalBuild|_hqModelUrl|_hqTex|_hqMat|_mulberry32|_disposeR|_hzLit|_hzAt|_hzTex|_hzGeoMat|_hzGlowMat|_hzGlowSprite|_hzPulse|_hzKitTile|_hzRockPick|_hzPropLitPick|_hzPropLitLiftPick|_hzMiscUnlitPick|_hzMiscKit|_hzMiscGLB|_hzPropGLB|_hzDoorKitGLB|_hzVehicle|_hzRock|_hzRockProc|_nrRectRing|_wdRing|_nrUV|_nrSquashUV|_nrInjectWorld|_hzTextTex|_hzStripeTex|_hzScorchTex|_nrPicketTex|_hzFacTex\w*)$|Tex$|Mat$|Pick$|Haze|Fog/;
+    const HZM = new Set([...fs.readFileSync(path.join(__dirname, 'ASSET_MANIFEST.json'), 'utf8').matchAll(/horizon\/hz_(\w+)\.glb/g)].map(m => m[1]));
     const SHAPE = /new THREE\.(\w+?)(?:Buffer)?Geometry\b/g;
     function scan(code, depth, seen, out) {
         for (const m of code.matchAll(/_hz(?:MiscKit|MiscGLB|PropGLB)\(\s*'(\w+)'/g)) if (miscKeys.has(m[1]) || !/url:/.test(code)) out.models.add('misc:' + m[1]);
         for (const m of code.matchAll(/_HQ_DECOR_GLB\.(\w+)/g)) out.models.add('decor:' + m[1]);   // THE CODED SHAPES OUT (2026-11-03): a builder placing a Meshy decor model
+        if (/_hzFar\(|_hqFarModel\(/.test(code)) for (const m of code.matchAll(/'(\w+)'/g)) if (HZM.has(m[1])) out.models.add('horizon:' + m[1]);   // THE HORIZON MODELS (2026-12-28): Assets/world/horizon/hz_<key>.glb
+        for (const m of code.matchAll(/_BONE_GLB_URLS\.(\w+)/g)) out.models.add('horizon:' + m[1]);
         for (const m of code.matchAll(/_oceanUrl\(\s*'(\w+)'/g)) out.models.add('ocean:' + m[1]);
         if (/_oceanUrl\(\s*ROCKS/.test(code)) for (const m of code.matchAll(/'(Rock\d*)'/g)) out.models.add('ocean:' + m[1]);
         for (const m of code.matchAll(/_MISC_GLB(?:\.(\w+)|\[\s*'(\w+)'\s*\])/g)) out.models.add('misc:' + (m[1] || m[2]));
@@ -884,7 +888,7 @@ const HZ = (function () {
         for (const k of [...out.models].sort()) {
             const [kind, key] = k.indexOf(':') > 0 ? [k.slice(0, k.indexOf(':')), k.slice(k.indexOf(':') + 1)] : ['', k];
             const r = (kind === 'misc' || kind === 'vehicle') ? miscKeys.get(key) : kind === 'door' ? doorKeys.get(key) : kind === 'animal' ? animalKeys.get(key) : kind === 'decor' ? decorKeys.get(key) : null;
-            const label = '`' + key + '`' + (r && r.src ? ' (' + HOW[r.src.how].label + ')' : kind === 'vehicle' ? ' (the car pack, _CAR_PACK)' : kind === 'chess' ? " (mondo's upload, Assets/chess/)" : kind === 'ocean' ? " (the ocean pack, mondo's upload, Assets/oceanic/)" : /^Assets\/props\//.test(key) ? ' (Meshy AI)' : '');
+            const label = '`' + key + '`' + (r && r.src ? ' (' + HOW[r.src.how].label + ')' : kind === 'vehicle' ? ' (the car pack, _CAR_PACK)' : kind === 'horizon' ? ' (Meshy AI)' : kind === 'chess' ? " (mondo's upload, Assets/chess/)" : kind === 'ocean' ? " (the ocean pack, mondo's upload, Assets/oceanic/)" : /^Assets\/props\//.test(key) ? ' (Meshy AI)' : '');
             if (!seenKey.has(key) || (r && r.src)) seenKey.set(key, label);
         }
         const models = [...seenKey.values()];

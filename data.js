@@ -105457,7 +105457,7 @@ const HQ_CATALOGUE_ANIMALS = {
     ant:               { file: 'insects/Ant_Worker.glb',            base: 'animals', mesh: false, span:   0.1, foot: 0 },
     ant_leaf:          { file: 'insects/Ant_Carrying_Leaf.glb',     base: 'animals', mesh: false, span:   0.12, foot: 0 },
     ant_queen:         { file: 'insects/Ant_Queen.glb',             base: 'animals', mesh: false, span:   0.16, foot: 0 },
-    anthill:           { file: 'world/props/meshy_decor/anthill.glb', base: 'asset', span: 0.7,    foot: 0 },   // 2026-12-28: a sculpted mound (was the insect pack's flat-coloured one)
+    anthill:           { file: 'world/props/meshy_decor/anthill.glb', base: 'asset', mesh: false, span: 0.7,    foot: 0 },   // 2026-12-28: a sculpted mound (was the insect pack's flat-coloured one)
     bee:               { file: 'insects/Bee_Honeybee.glb',          base: 'animals', mesh: false, span:   0.12, foot: 0, hover: 0.6 },
     bee_frames:        { file: 'insects/Bee_Wing_Flap_Frames.glb',  base: 'animals', mesh: false, span:   0.12, foot: 0, hover: 0.6 },
     bumblebee:         { file: 'insects/Bee_Bumblebee.glb',         base: 'animals', mesh: false, span:   0.14, foot: 0, hover: 0.5 },
@@ -105466,7 +105466,7 @@ const HQ_CATALOGUE_ANIMALS = {
     blue_morpho:       { file: 'insects/Butterfly_Blue_Morpho.glb', base: 'animals', mesh: false, span: 0.2,   foot: 0, hover: 1.0 },
     swallowtail:       { file: 'insects/Butterfly_Swallowtail.glb', base: 'animals', mesh: false, span: 0.18,   foot: 0, hover: 0.9 },
     caterpillar_bug:   { file: 'insects/Butterfly_Caterpillar.glb', base: 'animals', mesh: false, span: 0.25,   foot: 0 },   // on its milkweed leaf
-    chrysalis:         { file: 'world/props/meshy_decor/chrysalis.glb', base: 'asset', h: 0.35,     foot: 0 },   // hung from its twig, on a patch of soil
+    chrysalis:         { file: 'world/props/meshy_decor/chrysalis.glb', base: 'asset', mesh: false, h: 0.35,     foot: 0 },   // hung from its twig, on a patch of soil
     luna_moth:         { file: 'insects/Moth_Luna.glb',             base: 'animals', mesh: false, span: 0.18,   foot: 0, hover: 1.4 },
     hawk_moth:         { file: 'insects/Moth_Hawk_Moth.glb',        base: 'animals', mesh: false, span: 0.15,   foot: 0, hover: 1.2 },
     moth_frames:       { file: 'insects/Moth_Wing_Flap_Frames.glb', base: 'animals', mesh: false, span: 0.15,   foot: 0, hover: 1.2 },
