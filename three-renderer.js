@@ -124064,8 +124064,9 @@ const ThreeRenderer = (function () {
                 var lmKf = _hqLampK(room);   // THE FIGHT IS AS BRIGHT AS THE WALK (2026-11-15): the room's own lamp share (shell.lampK), as _hqBoxRoomLamps hangs them
                 lightsAt.slice(0, lampMax).forEach(function (Lt) {
                     /* a PointLight's distance is world units the parent's scale never touches: metres × the battle's px per metre */
-                    var fl = new THREE.PointLight(plC, (lightsAt.length > 1 ? 0.5 : 0.55) * lmKf, (lightsAt.length > 1 ? 12 : 9) * s, 2);
-                    fl.position.set((Lt.x || 0) * U, ((S.h || 3) - 0.35) * U, (Lt.z || 0) * U); lg.add(fl);
+                    /* THE FIGHT WEARS THE ROOM'S COLOURED LAMPS (2026-12-28): a row's own colour, strength, reach and height, as _hqBoxRoomLamps hangs it */
+                    var fl = new THREE.PointLight(Lt.color != null ? Lt.color : plC, (Lt.i != null ? +Lt.i : (lightsAt.length > 1 ? 0.5 : 0.55)) * lmKf, (+Lt.dist || (lightsAt.length > 1 ? 12 : 9)) * s, 2);
+                    fl.position.set((Lt.x || 0) * U, (Lt.y != null ? +Lt.y : (S.h || 3) - 0.35) * U, (Lt.z || 0) * U); lg.add(fl);
                 });
             }
             /* THE FIGHT'S OWN LAMPS (2026-11-15, mondo on Disaster City: "the transition from explore to battle was still terrible, takes
@@ -128192,6 +128193,9 @@ const ThreeRenderer = (function () {
         var lightsAt = (S.lights && S.lights.length) ? S.lights : [S.light || { x: 0, z: 0 }];
         var plC = (S.mood && S.mood.light != null) ? S.mood.light : 0xe6eeff;   // a site room's mood (blue under the collider)
         var lmK = _hqLampK(room);   // THE ROOM'S OWN LAMPS
+        /* THE MYSTERY DUNGEONS, DRESSED (2026-12-28): a floor hangs 16 to 83 lamps for the lamp grid; without the grid (old WebGL) every lamp is
+           paid by every pixel, so only the first twelve hang there, what such a floor always had */
+        if (room.hotelMaze && lightsAt.length > 12 && !(typeof _ewCluActive === 'function' && _ewCluActive())) lightsAt = lightsAt.slice(0, 12);
         /* THE ROOM'S COLOURED LAMPS (2026-12-28, the DOOR HQ dressing): a `shell.lights` row may name its own `color`, `i` (strength), `dist` and
            `y` (metres over the floor: the lamp, fire or sign it stands for; such a row draws no ceiling strip). A bare row = the fluorescent it was */
         lightsAt.forEach(function (Lt) {

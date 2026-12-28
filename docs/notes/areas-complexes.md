@@ -15129,6 +15129,27 @@ stairs' room did not exist and the door card fell to its September catch-all lin
   the room that stands for it. Rule: never write a door card line that says a room is coming; a door opens or is locked.
 - Checked: every door row in `DOOR_HQ.rooms` whose room is missing = the five floor-1 stairs (before a run) + one door in a retired room.
 
+### THE MYSTERY DUNGEONS, DRESSED (2026-12-28, thread "Dress the mystery-dungeon floors", weakest visuals sweep 2, batch B)
+The maze floors of the five buildings (hotel, office, haunted, dumb, archives; 150 floors) had bare walls and a bare floor. They are dressed BY RULE
+in data.js block HOTEL-MD, nothing by hand; the mazes, guests, loot and doors come from the same seeds as before.
+- **`MD_LOOKS`** = six looks a building by depth (`to` = the last floor of a look): wall over dado, rail, crown, skirting, frames, ceiling, corridor
+  carpet (`run`), two corridor lamp colours (`lights`), three room colours (`room`), the lamp, wallpapers, room floor, rug, bed. `li` = lamp strength.
+- **`MD_DRESS`** = small groups of pack props: `art` (walls), `dead` (dead ends), `corner`, `sets` (a wall of a room). A row = `[key, along, out, y, turn, extra]`,
+  `{L: [along, out, height]}` = its lamp. `y` is the height you want; the prop's own `mount` is taken off for you (`stand`).
+- **`MD_EVENTS`** = six event rooms a building. Every third floor (`f % 3 === 2`) has one more room, the biggest one that is not the suite, open through lit
+  archways (way `kind: 'hole', arch: true`; room `kind: 'empty', event: true`), nobody waits in it. Rows are in the room's own frame, front = the archway;
+  `'l0.5' / 'r0.5' / 'b0.5'` = metres from the left / right / back wall.
+- The decor has its own seeded stream (`rd`), so changing it never moves a maze or a guest. Trims, carpets and wallpapers are a second arch row
+  (`:trim`, `solid: false`). Furniture stays off the lift's, the stairs' and the case's squares and out of every door's lane.
+- Engine: a fight's box-room lamps take `color / i / dist / y` from `shell.lights` like the walk does; without the lamp grid (WebGL) a maze keeps its first 12 lamps.
+- The Archives' pages on the east and west walls faced INTO the wall (`ry`); a wall quad facing `face` has `ry = (180 + face) % 360`.
+- `hotelRunKey` is xor-ed with a version: change it whenever walls move, so a spot saved in an old maze is dropped.
+- Traps: no stained plaster or noisy brick on a big wall (the ink pass turns it into camouflage; `surf_plastic` tinted = clean paint); two flat cloths over each other
+  fight, so the carpet's edge is strips; `door_vine`, `monitor_stack`, `retro_console`, `wall_plaques` cost 25-74 draws each; `find-softlocks.js` and
+  `find-collision.js` do not read these rooms (no terrain): every square's reach was checked on two seeds instead.
+- Cost, same camera, WebGL cloud (before -> after): hotel f1 about 190 -> 300 draws, hotel f17 275 -> 440, dumb f12 300 -> 530, archives f12 420 -> 650; textures 185 -> 217,
+  202 -> 232, 305 -> 370, 339 -> 420. Not measured on his PC. The roofs and lobbies were not touched. Pictures: project files `mystery-dungeon-dress/`.
+
 ### THE MYSTERY DUNGEONS, THE FINISH (2026-11-25, thread "Finish the mystery dungeons", the new account)
 - **NO MADE-UP BOSS NAMES** (mondo 11-25: "Don't make names for the bosses, the units already have names. It's name is the unit/race it is."):
   `floorBoss` rows carry only `race` + `gender`; `_mdBossNames` (data.js, run once after MD_BUILDINGS) writes every `name`, `bossName`,
