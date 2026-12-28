@@ -25,7 +25,11 @@ Where each model STANDS (which map, room, spell) is MODEL_INDEX.md; this file is
 | MakeHuman parts, baked by Claude in Blender | yes (parts) | 20 |
 | mondo's own model | yes | 1 |
 | mondo's own model, texture by Meshy AI (Retexture on his UVs) | yes (mesh) | 2 |
+<<<<<<< HEAD
+| Meshy AI | no | 1599 |
+=======
 | Meshy AI | no | 1611 |
+>>>>>>> origin/main
 | Meshy AI, reworked by Claude | no | 46 |
 | Claude in Blender | no | 107 |
 | Claude in code (three.js, no file) | no | 106 |
@@ -4049,6 +4053,19 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | sw_steel_tank | `Assets/world/props/meshy/sewers/sw_steel_tank.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology low poly, then fitted to whole battle squares; THE SEWERS REBUILT, mondo 2026-12-24 "Build all of it"; originals in project files sewers-rebuild/models/) |
 | sw_storm_pillar | `Assets/world/props/meshy/sewers/sw_storm_pillar.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology low poly, then fitted to whole battle squares; THE SEWERS REBUILT, mondo 2026-12-24 "Build all of it"; originals in project files sewers-rebuild/models/) |
 | sw_tunnel_rib | `Assets/world/props/meshy/sewers/sw_tunnel_rib.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology low poly, then fitted to whole battle squares; THE SEWERS REBUILT, mondo 2026-12-24 "Build all of it"; originals in project files sewers-rebuild/models/) |
+
+### Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE WOODLAND ROADS, mondo 2026-12-28; originals in project files forest-roads-dressed/meshy/) — Meshy AI (8)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| wood_balloon | `Assets/world/props/meshy/woodroads/wood_balloon.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE WOODLAND ROADS, mondo 2026-12-28; originals in project files forest-roads-dressed/meshy/) |
+| wood_candle_grotto | `Assets/world/props/meshy/woodroads/wood_candle_grotto.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE WOODLAND ROADS, mondo 2026-12-28; originals in project files forest-roads-dressed/meshy/) |
+| wood_geode | `Assets/world/props/meshy/woodroads/wood_geode.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE WOODLAND ROADS, mondo 2026-12-28; originals in project files forest-roads-dressed/meshy/) |
+| wood_glow_caps | `Assets/world/props/meshy/woodroads/wood_glow_caps.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE WOODLAND ROADS, mondo 2026-12-28; originals in project files forest-roads-dressed/meshy/) |
+| wood_moss_giant | `Assets/world/props/meshy/woodroads/wood_moss_giant.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE WOODLAND ROADS, mondo 2026-12-28; originals in project files forest-roads-dressed/meshy/) |
+| wood_spiral_stone | `Assets/world/props/meshy/woodroads/wood_spiral_stone.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE WOODLAND ROADS, mondo 2026-12-28; originals in project files forest-roads-dressed/meshy/) |
+| wood_tv_shrine | `Assets/world/props/meshy/woodroads/wood_tv_shrine.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE WOODLAND ROADS, mondo 2026-12-28; originals in project files forest-roads-dressed/meshy/) |
+| wood_vardo | `Assets/world/props/meshy/woodroads/wood_vardo.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE WOODLAND ROADS, mondo 2026-12-28; originals in project files forest-roads-dressed/meshy/) |
 
 ### THE FROZEN SEA + PIRATES' COVE: the broken galleon's two halves, the cave, the clear ice (built in code from sheets already in the game), the two Great Berg halves (Meshy, cut to the squares) and the Kraken as it froze (the game's own, no bones); bake-cove-kit.py — Built by Claude in code (a bake tool writes the file) (7)
 
