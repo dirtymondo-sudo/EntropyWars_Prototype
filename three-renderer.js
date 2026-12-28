@@ -98991,6 +98991,7 @@ const ThreeRenderer = (function () {
     }
     var _vistaRid = new WeakMap();   // a room's id by its record (looked up once)
     /* a room's rows: its own sky's, else data.js HQ_VISTAS (hqRoomVistas: the room's row, then its hub's) */
+    var _spSkyTex = {};   // THE NEBULA SKIES (ship_space `sky`): name -> its sheet
     function _hqVistaRows(room, rid) {
         if (typeof window !== 'undefined' && window.EW_NO_VISTAS) return null;
         var own = room && room.shell && room.shell.sky && room.shell.sky.vista; if (Array.isArray(own)) return own;
@@ -100352,6 +100353,11 @@ const ThreeRenderer = (function () {
             var fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.Float32BufferAttribute(fp, 3)); fg.setAttribute('color', new THREE.Float32BufferAttribute(fc, 3));
             var fs = new THREE.Points(fg, new THREE.PointsMaterial({ size: 0.004 * farR * U, sizeAttenuation: true, vertexColors: true, fog: false }));
             if (farR > 200) { far.frustumCulled = fs.frustumCulled = false; far.onBeforeRender = function (rr, sc, cam) { var fn = (farR + 120) * U; if (cam && cam.isPerspectiveCamera && cam.far < fn) { cam.far = fn; cam.updateProjectionMatrix(); } }; }   // (a fight's lens ends at 274 m: it reaches past this black)
+            /* THE NEBULA SKIES (2026-12-28, the empty PvP maps): `sky: '<name>'` = clouds of colour painted on that black (bake-nebula.py's sheet, one 1024 x 512 picture, still);
+               `skyGain` = how bright (1), `skyTurn` = turned round by so many degrees; `world: 'NONE'` = no sun and no world with it */
+            if (p && p.sky) { var nC = _spSkyTex, nK = p.sky; if (!nC[nK]) { var nT = new THREE.TextureLoader(); nT.setCrossOrigin('anonymous'); nC[nK] = nT.load('https://cdn.entropywars.net/Assets/world/skies/sky_neb_' + nK + '.jpg'); try { _ewTexSetSRGB(nC[nK], true); } catch (e) {} }   // (one picture a sky for the whole game)
+                far.material.map = nC[nK];
+                far.material.color.setScalar(+p.skyGain || 1); far.rotation.y = (+p.skyTurn || 0) * Math.PI / 180; }
             far._ew_occSkip = fs._ew_occSkip = true; far.castShadow = far.receiveShadow = false; g.add(far); if (dark) return g;   // (`dark`: the black alone, no stars and no sun: a hall standing in the dark, THE LODGE'S PVP MAP)
             g.add(fs);
             var world = null, ball = null, shown = null, hole = null;
@@ -100380,6 +100386,7 @@ const ThreeRenderer = (function () {
                     hole.rotation.set(-Math.PI / 2 + ((p && p.tilt != null) ? +p.tilt : 0.3), 0.12, 0); hole.renderOrder = 4; world.add(hole);
                     m = new THREE.Sprite(new THREE.SpriteMaterial({ map: hTex(512, 512, _spHoleLensPaint), transparent: true, opacity: 0.95, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); m.scale.set(HR * 3.24, HR * 3.24, 1); m.renderOrder = 4; world.add(m); }
                 else if (/^THE SINGULARITY/.test(label)) { world.add(new THREE.Mesh(new THREE.SphereGeometry(6.4 * U, 40, 28), new THREE.MeshBasicMaterial({ color: 0x000000, fog: false }))); m = ring(7.4, 20, 0xff9a48, true); m.rotation.set(-1.2, 0.24, 0); world.add(m); m = ring(6.5, 9, 0xffc890, true); world.add(m); }
+                else if (label === 'NONE') {}
                 else if (label) { var E = _hqEarthSheets(); ball = orb(12, E.day, 0xffffff, 0.04); world.add(ball); m = orb(12.15, E.cloud, 0xffffff, 0.04); m.material.transparent = true; m.material.depthWrite = false; ball.add(m); }
                 else { world.add(_shipSun(U)); }
                 if (ball) { ball.rotation.z = 0.3; ball.rotation.y = turn; }
@@ -124369,7 +124376,7 @@ const ThreeRenderer = (function () {
         var C = null; try { C = hqRoomClock(id); } catch (e) { C = null; }
         if (!C || C.locked) { _fieldCycle = null; return null; }
         var er = W._hqEncounterRun || null, held = _hqClockHourNow(), heldDay = !!hqWorldSun(held).isDay;
-        var dayH = (er && heldDay) ? held : 13.0, nightH = (er && !heldDay) ? held : 1.0;   // a story fight's own half is the hour it was struck at
+        var dayH = (er && heldDay) ? held : ((room.shell.sky && +room.shell.sky.dayHour) || 13.0), nightH = (er && !heldDay) ? held : 1.0;   // a story fight's own half is the hour it was struck at
         var D = _fieldCycleRig(room, id, dayH, M), N = _fieldCycleRig(room, id, nightH, M);
         if (!D || !N) { _fieldCycle = null; return null; }
         /* a canonical half's key comes from where the battle's dome paints its sun / its moon (_envDomeFS's fixed pair), so the shadows

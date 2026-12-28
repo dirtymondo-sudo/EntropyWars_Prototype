@@ -54,10 +54,19 @@ function whole(src) {
     /* ── TEAM 2'S END: what the rim caught, the wreck of one ship strung the way it goes round the drop ── */
     Pst('nacelle', 11.2, 3.4, { face: 20 }); Pst('rocket_engine', 12.9, 0.4, { face: 70 }); Pst('escapepod', 10.8, -3, { face: 200 }); Pst('hullplate', 10.6, 0.8, { face: 110 }); Pst('hullplate', 12.4, -3.6, { face: 300 }); Pst('astronaut', 11.3, -1.3, { face: 220 }); Pst('dockring', 9.2, 6.4, { face: 130 }); Pst('satellite', 8.6, -6.3, { face: 40, y: 0.5 }); Pst('flood_mast', 9.7, 3.4); Pst('psx_supply_crate_1_empty', 10.2, -4.4, { face: 60 });
     /* ── THE HORNS round the two drops: crystals growing to the edge, rocks the rim holds ── */
-    [[6.4, 9.4, 3.4], [7.9, 8.6, 2.1], [5.9, 8, 1.6], [-7.6, 9.6, 2.6], [-6.2, 9.7, 3.6], [6.6, -9.4, 3.2], [8.3, -8.1, 1.9], [-6.4, -9.3, 3.6], [-7.9, -8.7, 2.2], [-8.6, -6.4, 1.6], [14, 2.2, 2.4], [-14.2, -0.4, 2.8], [13.4, -2, 1.7]].forEach((q, i) => Pst('crystal_cluster', q[0], q[1], { h: q[2], face: i * 73 % 360, gem: ['topaz', 'citrine', 'topaz'][i % 3] }));
+    [[6.4, 9.4, 3.4], [7.9, 8.6, 2.1], [5.9, 8, 1.6], [-7.6, 9.6, 2.6], [-6.2, 9.7, 3.6], [6.6, -9.4, 3.2], [8.3, -8.1, 1.9], [-6.4, -9.3, 3.6], [-7.9, -8.7, 2.2], [-8.6, -6.4, 1.6], [14, 2.2, 2.4], [-14.2, -0.4, 2.8], [13.4, -2, 1.7]].forEach((q, i) => Pst('crystal_cluster', q[0], q[1], { h: q[2], face: i * 73 % 360, gem: ['topaz', 'amethyst', 'citrine'][i % 3] }));
     [[7.9, 10, 'a', 4.6], [-9.3, 8.4, 'b', 5], [-9.6, -7.6, 'a', 6], [9.9, -7.3, 'b', 5.4], [12.4, 5.4, 'a', 5], [-13.8, 3.2, 'b', 4.6]].forEach((q, i) => Pst('asteroid_' + q[2], q[0], q[1], { span: q[3], face: i * 97 % 360 }));
     /* ── OVER THE DROPS: rocks and crystals that left the rim, a stream of them winding down into the hole ── */
     [[-1.7, 7, -4.5, 3.2], [1.9, 7.9, -7, 4.4], [0.2, 9.4, -9.5, 5.6], [-3.4, 10.6, -13, 5], [2.6, 12.4, -15, 8], [-0.8, 15, -20, 7], [-6, 17, -24, 10], [4, 19, -27, 9], [1.8, -7.1, -5, 3.4], [-1.6, -8.2, -8, 4.6], [0.8, -10.4, -12, 6], [-3, -12.8, -17, 8], [5, -14, -21, 10]].forEach((q, i) => fly('asteroid_' + 'ab'[i % 2], q[0], q[1], q[2], { span: q[3], face: i * 61 % 360 }));
+    /* ── WHAT THE HOLE TOOK (2026-12-28, the visual pass): the lost things of a hundred worlds going round and down with the rocks, each at its own angle; the disc's own
+       orange light over the first drop, the cold violet behind it. Nothing hangs over the board or between a unit and the usual camera ── */
+    { const D = require('../pvp-dress.js').kit('pvp:sing', F, props), at3 = (s, t) => { const [u, v] = uv(s, t); return [u * C, v * C]; }, lamp = (s, t, ...a) => D.lamp(...at3(s, t), ...a);
+      const lost = (key, s, t, y, o) => { const { mid, pose } = o; fly(key, s, t, y, Object.assign({}, o, { pose, mid: mid || 1, noBlock: true, mesh: false })); };
+      lost('metro_car', -5.2, 13.6, -4, { pose: [0.35, 0.5, -0.28], mid: 1.6 }); lost('public_phone', -2.6, 7.7, 0.6, { pose: [0.3, 1.2, 0.4], mid: 1.1, h: 2.6 }); lost('grand_piano', 2.7, 9.3, -1.6, { pose: [-0.5, 0.6, 0.55], h: 2.5 }); lost('car_taxi', 5.4, 13.4, -7, { pose: [0.7, 2.2, 0.5], mid: 0.7 });
+      lost('gclock', 0.9, 8.4, 1.4, { pose: [0.5, 2.8, -0.5], h: 3 }); lost('decor_carousel_horse', -0.8, 11.2, -3.4, { pose: [-0.4, 0.9, 0.3], h: 2.4 }); lost('lone_door', 4.0, 10.6, 1.8, { pose: [0.2, 0.7, 0.22], h: 3 }); lost('palmisle', -10, 16, -8, { pose: [0.25, 0, -0.2] }); lost('curved_couch', -3.6, 9.4, 1.8, { pose: [0.6, 1.9, 0.2], mid: 0.4 });
+      lost('public_phone', 9.6, 12.6, 1.6, { pose: [-0.4, 0.4, 0.5], h: 2.8 }); lost('lone_door', -7.6, 13.4, 2.6, { pose: [-0.2, 2.2, -0.3], h: 3 }); lost('lone_door', 1.6, 16, -3, { pose: [0.4, 1.1, 0.4], h: 3.6 });
+      lost('jukebox', -2.4, -7.9, -1.6, { pose: [0.4, 2.6, 0.5], h: 2 }); lost('arcade_cabinet', 2.6, -8.6, -2.4, { pose: [-0.5, 1.4, 0.4], h: 2.4 }); lost('lone_door', 0.2, -9.6, -3, { pose: [0.5, 2, -0.4], h: 3 }); lost('car_cadillac', -4.6, -12.4, -6, { pose: [0.4, 1, 0.7], mid: 0.7 });
+      const HOT = 0xff7a30, VIO = 0x8a5cff; lamp(0, 7.6, 0.5, HOT, 3, 34); lamp(-4.6, 9, 2, HOT, 2, 26); lamp(4.6, 9, 2, HOT, 2, 26); lamp(0, -7.4, 1, VIO, 2.6, 32); lamp(9.8, -2.4, 4, VIO, 2, 28); lamp(-10.4, -1.4, 4, VIO, 1.8, 26); }
     /* ── THE CLIFF: the bright rim, then black rock falling in shelves and drawing in underneath ── */
     const path = RIM.map((p, i) => { const [s, t] = st(p[0] / C, p[1] / C), k = 1 + 0.3 * noise(i * 0.31) + 0.12 * Math.sin(i * 1.9); return [r2(p[0]), r2(p[1]), Math.round(p[2] * k * 1000) / 1000, Math.round(p[3] * k * 1000) / 1000]; });
     const OB = 'obsidian', CR = 'crystal';
@@ -65,7 +74,7 @@ function whole(src) {
     F.push({ k: 'arch', id: 'pvp:sing:cliff', x: 0, z: 0, y: 0, paths: { rim: path }, parts: [
         { s: 'sweep', p: [0, 0, 0], path: 'rim', closed: true, ds: true, prof, key: OB, uv: 7, gain: 1.6, glow: 0.25, keys: [CR, CR, CR].concat(prof.slice(4).map((q, i) => i === 3 ? CR : OB)) }] });
     /* ── the black, the stars, THE HOLE and its burning disc ── */
-    props.push({ key: 'ship_space', open: true, world: 'THE SINGULARITY', at: [-72, -66, -72], size: 6.6, far: 330, tilt: 0.12, x: 0, z: 0, y: 0, face: 180, glow: 1, sunk: true });
+    props.push({ key: 'ship_space', open: true, world: 'THE SINGULARITY', at: [-72, -66, -72], size: 6.6, far: 330, tilt: 0.12, x: 0, z: 0, y: 0, face: 180, glow: 1, sunk: true, sky: 'singularity', skyGain: 1.7 });
     /* ── the ground ── */
     const slope = Buffer.alloc(G * G * 8), g = i => i / 4 - W / 2, VOID = -6000, H4 = (i, j) => { const u = g(i), v = g(j); return inside(u * C, v * C) ? Math.round(HEIGHT(u, v) * 100) : VOID; };
     const node = []; for (let j = 0; j <= G; j++) for (let i = 0; i <= G; i++) node.push(H4(i, j));
@@ -76,7 +85,7 @@ function whole(src) {
         if (!c) { const [s, t] = st(u, v), r = Math.hypot(s, t), ph = 2 * (Math.atan2(t, s) + 2.1 * Math.log(r + 1.2)), w = Math.cos(ph) + 0.35 * Math.cos(2 * ph + r * 1.7) + 0.25 * Math.cos(r * 5.1 + ph); if (r > 2.4 && w > 0.8) c = 2; else if (r > 9.4 && w < -0.85) c = 1; }   // grey dust and black glass drawn out in two winding lanes, the way everything here goes round
         paint[j * G + i] = c; }
     F.push({ k: 'space', x: 0, z: 0, w: W * C, d: W * C });
-    const shell = Object.assign(JSON.parse(JSON.stringify(src.shell)), { w: W * C, d: W * C, floor: 'moon_3', wall: OB, dado: OB, apron: 'moon_3', skirt: OB, plate: { x: 0, z: r2(-HW), y: 5 }, lights: [], openLight: 1.7 });
+    const shell = Object.assign(JSON.parse(JSON.stringify(src.shell)), { w: W * C, d: W * C, floor: 'moon_3', wall: OB, dado: OB, apron: 'moon_3', skirt: OB, plate: { x: 0, z: r2(-HW), y: 5 }, lights: [], openLight: 1.3 });
     delete shell.floorColor; delete shell.wallColor; delete shell.dadoColor; delete shell.apronColor;
     shell.sky = Object.assign(shell.sky, { night: 0, scenery: 'none' }); shell.mood = Object.assign(shell.mood, { night: 0, ambient: 1 }); shell.atmos = { kind: 'dust', tier: 'open', zones: [{ kind: 'dust', color: 0xffb070, speed: 0.5, n: 60, x0: -35, z0: -35, x1: 35, z1: 35 }] };
     return { label: 'THE SINGULARITY', sub: 'THE PVP BOARD · THE LAST GROUND OVER THE DROP', kind: 'box', noWalkers: true, of: { room: from, x: 313.25, z: 267.75 }, typology: 'grid', shell,

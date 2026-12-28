@@ -16,6 +16,7 @@ Sides: **owner** = mondo's Claude project (many threads). **second** = the other
 | Area / system | Side | Since | State |
 |---|---|---|---|
 | THE WEAKEST VISUALS (the audit + THE SURFACES: `_surfDress`, `_hqPlanter`, the ocean pack's grain, `curved_sofa`; list in project files `weakest-visuals-20261227/`) | owner | 12-27 | Batch 1 live, waits mondo's look; the other batches are their own threads. |
+| THE EMPTY PVP MAPS, DRESSED (batch 8 of the weakest visuals: set dressing, ground lines, sky and light of `docs/areas/pvp/{mars,moon,saturn,singularity,antarctica,ski_lodge,stonehenge}.js`, `docs/areas/pvp-dress.js`, `bake-nebula.py`, the Threshold in `docs/plans/door-hq-2/hwing.js`; no square moves) | owner | 12-28 | Live, waits his look. Free. |
 | AGARTHA, the PvP map (`docs/areas/pvp/agartha.js`, `docs/areas/cavern/agartha/pvp-plan.js`, room `pvp_agartha`; the story city is only read) | owner | 12-25 | Built, waits mondo's look. |
 | ANTARCTICA, the PvP map (`docs/areas/pvp/antarctica.js`, room `pvp_antarctica`; the story room is only read) | owner | 12-25 | Built, waits mondo's look. |
 | THE SEWERS, the PvP map (`docs/areas/pvp/sewers.js`, room `pvp_sewers`; the story sewers are only read) | owner | 12-25 | Built, waits mondo's look. |

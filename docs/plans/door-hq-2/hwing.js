@@ -474,6 +474,28 @@ LANDS.forEach(([deg, R, top, ajar]) => {
 /* the landing you arrive on: two candles at the door, and the lit stair's foot */
 TP('cnd_floor_brass', -2.6, -44.1, { y: LY2 }); TP('cnd_floor_brass', 2.6, -44.1, { y: LY2 });
 TP('cnd_floor_brass', -4.2, -22.1, { y: FY }); TP('cnd_floor_brass', 4.2, -22.1, { y: FY });
+/* THE THRESHOLD'S FLOOR + ITS LIGHT (2026-12-28, the visual pass): the floor is a clock with no hands, laid flat into the stone (twelve marks for the twelve gates, a sun and
+   a moon that face each other across the middle, one half of it warm and one cold: Janus looks both ways); every other gate leaks its own light; clouds of colour far below
+   and round the dome. No square moves and nothing stands on the floor */
+const inlay = [];
+{   const BR = 0x86603a, WARM = 0xff9a4a, COLD = 0x2ab4b4, R = v => Math.round(v * 1000) / 1000;
+    const ring = (r, w, tint, glow, o) => inlay.push(Object.assign({ s: 'cyl', p: [0, 0.012, 0], r, ri: R(r - w), h: 0.012, seg: 64, tint, glow }, o || {}));
+    ring(20.3, 0.16, BR, 0.25); ring(19.7, 0.07, BR, 0.25); ring(16.4, 0.1, BR, 0.25); ring(9.2, 0.16, BR, 0.25); ring(8.7, 0.06, BR, 0.25);
+    ring(18.4, 0.12, WARM, 0.5, { a0: 45, arc: 180 }); ring(18.4, 0.12, COLD, 0.5, { a0: 225, arc: 180 });
+    const pt = (r, d) => [R(Math.sin(d * Math.PI / 180) * r), R(-Math.cos(d * Math.PI / 180) * r)], poly = (pts, tint, glow, y) => inlay.push({ s: 'poly', p: [0, y || 0.012, 0], h: 0.012, pts, tint, glow });
+    for (let k = 0; k < 12; k++) { const d = 15 + k * 30, warm = d > 135 && d < 315, c = warm ? WARM : COLD;   // a kite for each gate
+        poly([pt(19.4, d), pt(17.9, d + 1.8), pt(14.6, d), pt(17.9, d - 1.8)], k % 2 ? BR : c, k % 2 ? 0.25 : 0.45); for (const e of [-10, -5, 5, 10]) poly([pt(17.8, d + e - 0.25), pt(17.8, d + e + 0.25), pt(16.6, d + e + 0.25), pt(16.6, d + e - 0.25)], BR, 0.25); }
+    /* the sun, south-west: a disc and sixteen rays; the moon, north-east: a disc with the dark laid over it */
+    const S = pt(5.2, 225), M = pt(5.2, 45), at = (c, r, d) => { const q = pt(r, d); return [R(c[0] + q[0]), R(c[1] + q[1])]; };
+    inlay.push({ s: 'cyl', p: [S[0], 0.012, S[1]], r: 1.35, h: 0.014, seg: 40, tint: WARM, glow: 0.5 }, { s: 'cyl', p: [S[0], 0.014, S[1]], r: 1.05, ri: 0.98, h: 0.014, seg: 40, tint: 0x7a3a10, glow: 0.2 });
+    for (let k = 0; k < 16; k++) { const d = k * 22.5, l = k % 2 ? 2.3 : 3.1; poly([at(S, 1.5, d - 5), at(S, l, d), at(S, 1.5, d + 5)], WARM, 0.5); }
+    { const a = []; for (let i = 0; i <= 18; i++) a.push(at(M, 2.5, -110 + i * 220 / 18)); const b = at(M, 0.9, 180); for (let i = 0; i < 18; i++) { const f = q => { const w = Math.sin(q / 18 * Math.PI); return [R(a[q][0] + (M[0] - a[q][0]) * 0.62 * w * 0.9), R(a[q][1] + (M[1] - a[q][1]) * 0.62 * w * 0.9)]; }; if (i > 0 && i < 17) poly([a[i], a[i + 1], f(i + 1), f(i)], COLD, 0.45); } void b; }
+    for (const [d, r, z] of [[20, 6.9, 0.3], [70, 7.1, 0.22], [350, 5.2, 0.2], [95, 4.6, 0.26], [330, 7.4, 0.16]]) { const c = pt(r, d); poly([at(c, z * 2, 0), at(c, z * 0.6, 45), at(c, z * 2, 90), at(c, z * 0.6, 135), at(c, z * 2, 180), at(c, z * 0.6, 225), at(c, z * 2, 270), at(c, z * 0.6, 315)], COLD, 0.45); }
+}
+for (let k = 0; k < 12; k += 2) { const deg = 15 + k * 30, a = deg * Math.PI / 180, c = [0x2fe0d0, 0xff5aa8, 0xff9a4a][(k / 2) % 3]; TP('light_glow', Math.sin(a) * 27.4, -Math.cos(a) * 27.4, { y: FY + 0.6, light: { color: c, intensity: 2.4, dist: 24, y: 0 }, glow: { y: 0, size: 5, color: c } }); }
+TP('light_glow', S2(225)[0], S2(225)[1], { y: FY + 3, light: { color: 0xff9a4a, intensity: 1.2, dist: 15, y: 0 } }); TP('light_glow', S2(45)[0], S2(45)[1], { y: FY + 3, light: { color: 0x2fd8d0, intensity: 1.2, dist: 15, y: 0 } });
+TP('ship_space', 0, 0, { open: true, world: 'NONE', sky: 'threshold', skyGain: 1.05, skyTurn: 180, far: 210, sunk: true, y: 0 });
+function S2(d) { return [Math.sin(d * Math.PI / 180) * 7, -Math.cos(d * Math.PI / 180) * 7]; }
 const thresh = `        hwing_threshold: {
             label: 'THE THRESHOLD',
             kind: 'box', noWalkers: true,
@@ -493,6 +515,7 @@ const thresh = `        hwing_threshold: {
                     { k: 'plateau', x: 0, z: 0, w: 42, d: 42, h: ${FY}, edge: 0.15, float: true, depth: 2.5 },
                     { k: 'plateau', x: 0, z: -42, w: 7, d: 7, h: ${LY2}, edge: 0.15, float: true, depth: 2.0 },
                     { k: 'ramp', x0: 0, z0: -21, x1: 0, z1: -38.5, w: 7, h0: ${FY}, h1: ${LY2}, stairs: true, float: true },
+                    { k: 'arch', id: 'thr:clock', x: 0, z: 0, rot: 0, y: ${FY}, solid: false, cast: false, parts: ${JSON.stringify(inlay)} },
                 ],
             },
             doors: [
@@ -533,7 +556,9 @@ if (process.argv.includes('--write')) {
     const f = path.join(__dirname, '..', '..', '..', 'data.js');
     const src = fs.readFileSync(f, 'utf8');
     const a = src.indexOf('        /* <H-WING>'), b = src.indexOf('        /* </H-WING> */');
-    if (a < 0 || b < 0) { console.error('the H-WING markers are not in data.js'); process.exit(1); }
-    fs.writeFileSync(f, src.slice(0, a) + block + src.slice(b + '        /* </H-WING> */'.length));
+    if (a < 0 || b < 0 || block.indexOf('        hwing_threshold: {') < 0) { console.error('the H-WING markers are not in data.js'); process.exit(1); }
+    /* (2026-12-28) other tools' rows stand inside these markers too (the PvP boards' rooms, bake-pvp-map.js): they are carried over, never written away */
+    const old = src.slice(a, b), k = old.indexOf('        /* PVP-MAPS'), last = old.lastIndexOf('/* PVP-MAP-END'), keep = k < 0 ? '' : old.slice(k, old.indexOf('\n', last) + 1), at = block.indexOf('        hwing_threshold: {');
+    fs.writeFileSync(f, src.slice(0, a) + block.slice(0, at) + keep + block.slice(at) + src.slice(b + '        /* </H-WING> */'.length));
     console.log('wrote', props.length, 'props,', doors.length, 'doors,', feats.length, 'hall rows into data.js');
 } else console.log(block);

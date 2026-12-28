@@ -2514,3 +2514,20 @@ the board's middle and the same turned half round.
 - A ROUND EDGE ON SQUARE GROUND: the walked level is a turned plateau kept INSIDE the drawn curve (table 1.79 to 2.55 squares, tier 0.15 square in): the ground's own
   slope then hides behind the drawn face. Further in and the table's squares stop counting as raised, and the tool refuses the board.
 - LAMPS are set for Firefox WebGPU, where they burnt white at the strength that looked right in cloud WebGL: judge them there only.
+
+## THE EMPTY MAPS, DRESSED (2026-12-28, batch 8 of the weakest visuals; mondo: "work on the weakest areas of the game first")
+Eight PvP maps whose middle ground was bare: Threshold, Antarctica, Mars, Moon, Saturn, Singularity, Ski Lodge, Stonehenge. ONLY what stands round the board, the lines on
+the ground, the sky and the light changed: `battle`, `fieldOut`, `keepClear` and the ground under every board square are byte for byte the same; `--check` = all 43 fair.
+- THE KIT `docs/areas/pvp-dress.js`: `lines()` (thin strips that hug the ground, no blocker, no shadow, one draw a colour) + `lamp()` (a real point light with a soft glow).
+  A line that crosses a mound ON the board breaks in a fight (the fight's own ground stands higher there than the walk's): end it before the mound. `glow` over 0.5 burns white.
+- THE NEBULA SKIES `bake-nebula.py` -> `Assets/world/skies/sky_neb_<mars moon saturn singularity threshold>.jpg` (1024 x 512, seamless). Worn by the `ship_space` prop:
+  `sky: 'mars', skyGain, skyTurn` (degrees; 180 puts the bright side in front of the opening camera), `world: 'NONE'` = no sun and no planet of its own.
+- THE FIGHT'S EVENING: `shell.sky.dayHour` (three-renderer.js `_fieldCycleArm`): the hour a PvP fight's DAY half stands at (13:00 without it). Night rounds stay night.
+  Antarctica 18.7, Ski Lodge 18.75, Stonehenge 18.5, each with its own `tint` and fog colour. A story fight keeps the hour it was struck at.
+- THE HEROES: Mars = the canals, the Face's lit eyes, a Martian ship. Moon = a lounge and a drive-in on the crater's rim. Saturn = a whale's bones on the dunes. Singularity =
+  a metro car, a piano, a taxi spiralling into the hole. Antarctica = a great skeleton half out of the ice, the dig lit from inside. Ski Lodge = lit lanterns and tubs, a line of
+  very big footprints. Stonehenge = a shaft of ley light with its stones floating up it, a toadstool ring, candles; the flat gold strip is two thin lines now.
+  Threshold = a clock with no hands laid in the floor (`thr:clock`), six gates that leak light.
+- LAMPS: judge them in Firefox WebGPU only (cloud WebGL shows almost none of a room's coloured lamps in a fight).
+- `docs/plans/door-hq-2/hwing.js --write` used to write over the PvP rooms that bake-pvp-map.js keeps inside its markers: it carries them over now.
+- THE SELECT PICTURES of the eight are retaken in Firefox WebGPU (`shoot-mapshots.js --views name:yaw,tilt,zoom,pull`, a bigger tilt = a lower camera). One browser at a time.

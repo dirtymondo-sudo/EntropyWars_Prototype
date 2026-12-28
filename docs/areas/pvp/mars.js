@@ -103,6 +103,22 @@ function whole(src) {
     G('campfire', -44, -4); G('cot', -47, -6, { face: 40 }); G('folding_chair', -42, -6, { face: 200 }); G('psx_supply_crate_1', -46, -1, { face: 20 }); G('psx_supply_crate_1_2', -44.6, 0.4, { face: 70 }); G('signpost', -36, 6, { face: 90 }); G('flood_mast', -39, -10);
     [[-34, 14, 3.4], [-38, 17, 1.8], [30, -32, 3.8], [33.5, -30, 1.7], [-16, 36, 3.2], [-19, 34, 1.5], [36, 14, 4.2], [38.5, 11, 2], [14, -36, 3], [17, -37, 1.6], [-30, 34, 2.4], [-60, 14, 5], [-64, 18, 2.4], [22, 44, 3.6], [26, 46, 1.8], [58, 2, 4.6], [60, 6, 2], [-20, 58, 4.4], [-70, 40, 4], [-52, 70, 5], [44, -62, 5], [48, -58, 2.2], [-28, -92, 5], [-6, -52, 3.4], [-2, -50, 1.6], [28, 84, 4.6], [70, 86, 5]].forEach(([x, z, h], i) => G(h > 2.7 ? 'wdes_rock_2_red' : 'wdes_rock_1_red', x, z, { face: (i * 77) % 360, h }));
 
+    /* ── THE CANALS (2026-12-28, the visual pass): the lines the old maps drew on Mars, lying in the dust round the board as cold light: a broken ring, one line to each
+       thing that looks back (the Face, the Pyramid, the far mesa, the crater), a round "oasis" where they meet. The Face's eyes burn the same light ── */
+    { const D = require('../pvp-dress.js').kit('pvp:mars', F, props), TEAL = 0x2fe0c8, ROSE = 0xff5a86, bed = [], rows = [];
+      const w = (pts, wd) => { const q = D.walk(pts, 0.7).map(([x, z], i, l) => i && i < l.length - 1 ? [x + 0.3 * noise(x * 0.23, z * 0.23), z + 0.3 * noise(x * 0.23 + 40, z * 0.23)] : [x, z]); bed.push({ pts: q, w: wd * 2 + 0.35, tint: 0xa85a48, gain: 1.7, key: 'mars_2', uv: 6, step: 0.7, y: 0.12 }); rows.push({ pts: q, w: wd * 0.8, tint: 0x18a894, glow: 0.42, y: 0.15, step: 0.7 }); };   // (a hand's wander in every line: dug, not ruled)
+      const oasis = (x, z, r) => { w(D.ring(x, z, r), 0.2); w(D.ring(x, z, r * 0.58), 0.1); };
+      const run = (a, b, r0, r1) => { const d = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / d, uz = (b[1] - a[1]) / d; w([[a[0] + ux * r0, a[1] + uz * r0], [b[0] - ux * r1, b[1] - uz * r1]], 0.18); };
+      const O0 = [0, 0], O1 = [-36, -36], O2 = [2, -46], O3 = [44, 44], O4 = [-41, 27], O5 = [44, -20]; [[O0, 3.3], [O1, 3.4], [O2, 2.6], [O3, 3], [O4, 2.4], [O5, 2.4]].forEach(([o, r]) => oasis(...o, r));
+      run(O0, [-20, -30], 3.3, 0); run([-20, -30], O2, 0, 2.6); run(O0, [20, 30], 3.3, 0); run([20, 30], [0, 62], 0, 0);
+      run(O1, O2, 3.4, 2.6); run(O2, O5, 2.6, 2.4); run(O5, O3, 2.4, 3); run(O4, O1, 2.4, 3.4); run(O3, [0, 62], 3, 0); run([0, 62], O4, 0, 2.4); run(O3, [74, 53], 3, 0); run(O4, [-74, 40], 2.4, 0); run(O2, [2, -54.5], 2.6, 0); run(O1, [-47, -47], 3.4, 0);
+      D.lines('canals', bed.concat(rows));
+      for (const s of [-1, 1]) { const ua = s * 0.36 * FACE.a, vb = -0.06 * FACE.b, x = FACE.x + (ua + vb) * Q, z = FACE.z + (vb - ua) * Q; D.lamp(x, z, 5, TEAL, 2.6, 26, 13); }
+      P('ship_martian', -30, -78, { y: 27, sunk: true, face: 40, span: 17 }); D.lamp(-30, -78, 24, ROSE, 2.6, 46, 14);
+      P('crystal_cluster', -36, -36, { h: 2.6, gem: 'aquamarine', face: 20 }); P('crystal_cluster', 44, 44, { h: 2.2, gem: 'aquamarine', face: 110 }); P('crystal_cluster', 44, -20, { h: 1.6, gem: 'amethyst', face: 200 }); P('crystal_cluster', -41, 27, { h: 1.7, gem: 'amethyst', face: 300 });
+      D.lamp(-27, 2, 4, ROSE, 2, 26); D.lamp(27, -2, 4, TEAL, 1.8, 26); D.lamp(2, -58, 3, 0xffa24e, 2.2, 30); D.lamp(0, 0, 3.4, TEAL, 0.9, 12);
+      P('ship_space', 0, 0, { open: true, world: 'NONE', sky: 'mars', skyGain: 1.6, skyTurn: 180, far: 330, sunk: true, y: 0 }); }
+
     /* THE GROUND'S SHEETS: red dust; the darker rock on the mesas, the Face and every steep; pale sand in the dunes and the craters' floors */
     const PAL = ['mars', 'mars_2', 'desert', 'moon_2'], pr = 1.75, np = Math.round(2 * HX / pr), paint = new Uint8Array(np * np);
     for (let j = 0; j < np; j++) for (let i = 0; i < np; i++) { const x = -HX + (i + 0.5) * pr, z = -HX + (j + 0.5) * pr, w = fbm(x * 0.07, z * 0.07), f = face(x, z), s = Math.hypot(land(x + 1, z) - land(x - 1, z), land(x, z + 1) - land(x, z - 1)) / 2; let c = 1;
@@ -114,9 +130,9 @@ function whole(src) {
         for (let i = 1; i < pt.length; i++) { const [ax, az] = pt[i - 1], [cx, cz] = pt[i], q = Math.hypot(cx - ax, cz - az), nx = -(cz - az) / q * 0.7, nz = (cx - ax) / q * 0.7; for (const e of [-1, 1]) marks.push({ k: 'line', x0: r2(s * (ax + e * nx)), z0: r2(s * (az + e * nz)), x1: r2(s * (cx + e * nx)), z1: r2(s * (cz + e * nz)), w: 0.34, color: 0x3a1a10 }); } }
 
     F.push({ k: 'space', x: 0, z: 0, w: W * C, d: W * C });
-    const shell = Object.assign(JSON.parse(JSON.stringify(src.shell)), { w: W * C, d: W * C, floor: 'mars', apron: 'mars', openLight: 2.35, floorColor: 0xffffff, apronColor: 0xffffff, plate: { x: 0, z: r2(-HX), y: 5 }, lights: [] });
+    const shell = Object.assign(JSON.parse(JSON.stringify(src.shell)), { w: W * C, d: W * C, floor: 'mars', apron: 'mars', openLight: 1.7, floorColor: 0xffffff, apronColor: 0xffffff, plate: { x: 0, z: r2(-HX), y: 5 }, lights: [] });
     shell.look = { name: 'MARS', retro: { enabled: true, preset: 'faded', pixelSize: 1, ditherStrength: 0.36, grain: 0.03, tintAmount: 0.14, levels: 28 }, cin: { vignette: true, vigAmount: 0.4, vigSize: 0.5 }, nightMood: 0.2, bloom: 0.4 };   // the story's teal Abyss look turns red dust to mud on a board
-    shell.mood = Object.assign({}, shell.mood, { ambient: 1, light: 0xfff0e0 });
+    shell.mood = Object.assign({}, shell.mood, { ambient: 1, light: 0xffd2b4 });
     if (shell.atmos) shell.atmos = { kind: 'dust', tier: 'open', zones: [{ kind: 'dust', color: 0xe09a70, speed: 0.5, n: 60, x0: -40, z0: -40, x1: 40, z1: 40 }] };
     const b64 = u => Buffer.from(u).toString('base64'), m = (src.space.round || []).find(q => q.id === 'mars');
     return { label: 'MARS', sub: 'THE PVP BOARD · BELOW THE FACE', kind: 'box', noWalkers: true, of: { room: from, x: r2(m.x0 + 1.5 * m.L), z: r2(m.z0 + m.L / 2) }, typology: 'grid', shell,
