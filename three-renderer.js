@@ -2903,6 +2903,8 @@ const ThreeRenderer = (function () {
        file's own way up, which is what the card holds for a sheet decoded as a bitmap (the walk); an <img> sent with flipY keeps its .png.
        Count: ThreeRenderer.sheetCopies(). Off: ?ew_sheetcopy=0 / window.EW_NO_SHEET_COPIES. ══ */
     var _shc = { byUrl: {}, got: 0, raw: 0, fails: 0, sends: 0, asked: 0 };
+    /* the sheets that may wear a twin: ground with no top (12-28, THE SHEETS THE RIGHT WAY UP). A wall, a rack, a window hung upside down in one */
+    var _SHC_NO_TOP = /\/terrain\/calm\/calm_[a-z0-9_]+\.png/i;
     function _shcOff() { try { return !!window.EW_NO_SHEET_COPIES || /[?&]ew_sheetcopy=0\b/.test(location.search); } catch (e) { return false; } }
     function _shcKey(key) { return 'Assets/opt/sheets/' + String(key).replace(/^Assets\//, '').replace(/\.(png|jpe?g|webp)$/i, '').replace(/[^A-Za-z0-9._-]+/g, '__') + '.ktx2'; }
     function _shcUrlOf(url) {
@@ -2911,6 +2913,7 @@ const ThreeRenderer = (function () {
         if (!_asMan) { W.noList = (W.noList | 0) + 1; return null; }
         if (!(_ewGpu && renderer && renderer.isWebGPURenderer && renderer.backend && renderer.backend.isWebGPUBackend)) { W.notGpu = (W.notGpu | 0) + 1; return null; }
         var k = _asKey(url); if (k == null || !/\.png$/i.test(k)) { W.notPng = (W.notPng | 0) + 1; return null; }
+        if (!_SHC_NO_TOP.test(k)) { W.hasTop = (W.hasTop | 0) + 1; return null; }
         var ck = _shcKey(k); if (!_asMan.files[ck]) { W.noTwin = (W.noTwin | 0) + 1; return null; }
         return _asNetUrl(_asMan.base + ck);
     }
@@ -2944,7 +2947,7 @@ const ThreeRenderer = (function () {
             var bc = texture && texture.source && texture.source._ew_bc;
             if (!bc) return ut.apply(this, arguments);
             var td = this.get(texture);
-            if ((td.initialized === true && td.version === texture.version) || texture.isCompressedTexture || (texture.flipY !== false && !(typeof ImageBitmap !== 'undefined' && texture.image instanceof ImageBitmap)) || texture.premultiplyAlpha || texture.format !== RGBA || texture.type !== UB ||
+            if ((td.initialized === true && td.version === texture.version) || texture.isCompressedTexture || (texture.flipY !== false && !_ewBmpTurned(texture.image)) || texture.premultiplyAlpha || texture.format !== RGBA || texture.type !== UB ||
                 (texture.mipmaps && texture.mipmaps.length) || !texture.image || (texture.image.width | 0) !== bc.w || (texture.image.height | 0) !== bc.h || _shcOff()) return ut.apply(this, arguments);
             var f = texture.format, m = texture.mipmaps, g = texture.generateMipmaps;
             texture.isCompressedTexture = true; texture.format = bc.format; texture.mipmaps = bc.mipmaps; texture.generateMipmaps = false;
@@ -3864,13 +3867,18 @@ const ThreeRenderer = (function () {
     function _texBmpOk() {
         return typeof createImageBitmap === 'function' && typeof navigator !== 'undefined' && !!navigator.userAgentData && !(typeof window !== 'undefined' && window.EW_NO_BITMAPS);
     }
-    /* THE PICTURES WITH A TOP (2026-12-24): a map, a sky, a page: seen in Chrome on WebGPU a bitmap is turned twice (at its decode and at its upload) and hangs
-       upside down. Nobody sees that on a brick wall; these files keep the <img> path, right way up everywhere. */
-    var _TEX_UPRIGHT = /\/hq\/textures\/dumb_[a-z]+\.png/i;
+    /* THE SHEETS THE RIGHT WAY UP (2026-12-28, the car pack's tyres on its doors): the classic renderer ignores a
+       texture's flipY for a bitmap, the node renderer honours it (on WebGPU and on its WebGL2 backend), so in Chrome every bitmap sheet was turned twice (at its decode and at its upload) and hung upside
+       down: cars, wall papers with a skirting, maps. The decode turns the picture only where the upload will not. One exception: a
+       calm ground sheet with a compressed twin (THE SHEET COPIES) stays turned, because the twin's blocks are the file's own way up
+       and both must lie the same; that ground has no top. A turned bitmap says so: `_ewTurned` (every reader that copies one to a
+       canvas asks `_ewBmpTurned`, never "is it a bitmap"). */
+    function _ewOnWebGpu() { return !!(_ewGpu && renderer && renderer.isWebGPURenderer && renderer.backend && renderer.backend.isWebGPUBackend); }
+    function _ewBmpTurned(img) { return !!(img && img._ewTurned); }
     function _texBmpFrom(blob, tex, src) {
-        var flip = !tex || tex.flipY !== false;
-        return createImageBitmap(blob, { imageOrientation: flip ? 'flipY' : 'from-image', premultiplyAlpha: (tex && tex.premultiplyAlpha) ? 'premultiply' : 'none', colorSpaceConversion: 'none' }).then(function (bmp) {
-            try { bmp.complete = true; bmp.naturalWidth = bmp.width; bmp.naturalHeight = bmp.height; bmp.src = src; } catch (e) {}
+        var turn = (!tex || tex.flipY !== false) && (!(_ewGpu && renderer && renderer.isWebGPURenderer) || (_ewOnWebGpu() && _SHC_NO_TOP.test(String(src))));
+        return createImageBitmap(blob, { imageOrientation: turn ? 'flipY' : 'from-image', premultiplyAlpha: (tex && tex.premultiplyAlpha) ? 'premultiply' : 'none', colorSpaceConversion: 'none' }).then(function (bmp) {
+            try { bmp._ewTurned = turn; bmp.complete = true; bmp.naturalWidth = bmp.width; bmp.naturalHeight = bmp.height; bmp.src = src; } catch (e) {}
             return bmp;
         });
     }
@@ -3884,8 +3892,8 @@ const ThreeRenderer = (function () {
             _texHoldUntil = Math.max(_texHoldUntil, now0 + TEX_HOLD_MS);
             var done0 = false;
             _asFetch(src, { priority: 'high', rec: o && o.rec }).then(function (res) { return res.blob(); }).then(function (blob) {
-                if (o && o.bitmap && _texBmpOk() && !_TEX_UPRIGHT.test(String(src))) {
-                    return _texBmpFrom(blob, o.bitmap, src).then(function (bmp) { if (done0) return; done0 = true; _texLanded(); o.bitmap._ew_bmp = true; onOk(bmp); }, function () { return decodeImg(blob); });
+                if (o && o.bitmap && _texBmpOk()) {
+                    return _texBmpFrom(blob, o.bitmap, src).then(function (bmp) { if (done0) return; done0 = true; _texLanded(); onOk(bmp); }, function () { return decodeImg(blob); });
                 }
                 return decodeImg(blob);
             }).catch(function (err) { if (done0) return; done0 = true; _texLanded(); onFail(err); });
@@ -3928,7 +3936,7 @@ const ThreeRenderer = (function () {
             if (!(w > 0 && h > 0)) return img;
             var c = document.createElement('canvas'); c.width = w; c.height = h;
             var x = c.getContext('2d');
-            var unflip = !!(tex && tex._ew_bmp && tex.flipY !== false);   // the bitmap was flipped at its decode: the canvas holds the file's own way up, the texture's flipY does the rest (for every holder alike)
+            var unflip = _ewBmpTurned(img) && !!tex && tex.flipY !== false;   // the bitmap was flipped at its decode: the canvas holds the file's own way up, the texture's flipY does the rest (for every holder alike)
             if (unflip) { x.translate(0, h); x.scale(1, -1); }
             x.drawImage(img, 0, 0, w, h);
             var d = x.getImageData(0, 0, w, h), p = d.data;
@@ -28101,7 +28109,7 @@ const ThreeRenderer = (function () {
         _miscTex(_R2_MISC + 'eyeball/textures/Eye_D.jpg', function (src) {
             var img = src && src.image;
             if (!img) return;
-            if (typeof ImageBitmap !== 'undefined' && img instanceof ImageBitmap) t.flipY = false;   // a bitmap was turned over at the decode: turning its copy again put the iris off the eye (2026-12-25)
+            if (_ewBmpTurned(img)) t.flipY = false;   // a bitmap was turned over at the decode: turning its copy again put the iris off the eye (2026-12-25)
             try {
                 var c = document.createElement('canvas');
                 c.width = c.height = 512;
@@ -51793,8 +51801,7 @@ const ThreeRenderer = (function () {
             small.width = Math.max(1, Math.round(w * k)); small.height = Math.max(1, Math.round(h * k));
             var ctx = small.getContext('2d'); if (!ctx) return false;
             /* a bitmap (THE BITMAPS) was flipped at its decode; a canvas is flipped by the texture's own flipY: turn it back */
-            var isBmp = false; try { isBmp = typeof ImageBitmap !== 'undefined' && img instanceof ImageBitmap; } catch (e) {}
-            if (isBmp && tex.flipY !== false) { ctx.translate(0, small.height); ctx.scale(1, -1); }
+            if (_ewBmpTurned(img) && tex.flipY !== false) { ctx.translate(0, small.height); ctx.scale(1, -1); }
             ctx.drawImage(img, 0, 0, small.width, small.height);
             try { small.complete = true; small.naturalWidth = small.width; small.naturalHeight = small.height; small.src = img.src || tex._ew_src || ''; } catch (e) {}
             tex.image = small; tex.needsUpdate = true;
@@ -87577,7 +87584,7 @@ const ThreeRenderer = (function () {
             }
             cx.putImageData(id, 0, 0);
             var tex = new THREE.CanvasTexture(cv), sm0 = mat.map;
-            tex.flipY = (typeof ImageBitmap !== 'undefined' && img instanceof ImageBitmap) ? false : sm0.flipY;
+            tex.flipY = _ewBmpTurned(img) ? false : sm0.flipY;
             tex.wrapS = sm0.wrapS; tex.wrapT = sm0.wrapT; tex.encoding = sm0.encoding; tex.magFilter = sm0.magFilter; tex.minFilter = sm0.minFilter; tex.generateMipmaps = sm0.generateMipmaps;
             tex.offset.copy(sm0.offset); tex.repeat.copy(sm0.repeat); tex.needsUpdate = true;
             out = mat.clone(); out.map = tex; out._ew_shared = true;
@@ -87603,7 +87610,7 @@ const ThreeRenderer = (function () {
             }
             cx.putImageData(id, 0, 0);
             var tex = new THREE.CanvasTexture(cv), sm0 = mat.map;
-            tex.flipY = (typeof ImageBitmap !== 'undefined' && img instanceof ImageBitmap) ? false : sm0.flipY;
+            tex.flipY = _ewBmpTurned(img) ? false : sm0.flipY;
             tex.wrapS = sm0.wrapS; tex.wrapT = sm0.wrapT; tex.encoding = sm0.encoding; tex.magFilter = sm0.magFilter; tex.minFilter = sm0.minFilter; tex.generateMipmaps = sm0.generateMipmaps;
             tex.offset.copy(sm0.offset); tex.repeat.copy(sm0.repeat); tex.needsUpdate = true;
             out = mat.clone(); out.map = tex; out._ew_shared = true;
@@ -129059,7 +129066,7 @@ const ThreeRenderer = (function () {
         try {
             var bc = t && t.source && t.source._ew_bc, im = t && t.image;
             if (!bc || !im || (typeof window !== 'undefined' && window.EW_HQ_NO_BC_STACK) || _shcOff() || !THREE.CompressedArrayTexture) return null;
-            if (!(typeof ImageBitmap !== 'undefined' && im instanceof ImageBitmap) && t.flipY !== false) return null;   // (the twin is the file's own way up: what a bitmap's layer holds)
+            if (!_ewBmpTurned(im) && t.flipY !== false) return null;   // (the twin is the file's own way up: what a bitmap's layer holds)
             if ((im.width | 0) !== bc.w || (im.height | 0) !== bc.h || t.premultiplyAlpha) return null;
             return bc;
         } catch (e) { return null; }

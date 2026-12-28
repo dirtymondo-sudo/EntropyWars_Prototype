@@ -496,6 +496,11 @@ Full entry: OPEN_WORLD_PLAN.md §12 "PHASE 11 SHIPPED". What a later thread need
   within 500 ms. To opt a mesh out up front, give it one of the `_HQ_BATCH_FLAG_OFF` keys, a custom
   `onBeforeRender`, or `frustumCulled = false`.
 - **The bitmaps** (`_texBmpOk` / `_texFetch` `o.bitmap`): Chromium only, walk sheets only; `EW_NO_BITMAPS` off.
+- **THE SHEETS THE RIGHT WAY UP (2026-12-28)**: the classic renderer ignores `flipY` for a bitmap, the node renderer (WebGPU and its WebGL2
+  backend) honours it, so in Chrome every bitmap sheet was turned twice and hung upside down (the car pack's tyres on its doors, wall sheets
+  with a top). `_texBmpFrom` turns the picture at the decode only for the classic renderer. Exception: `/terrain/calm/` ground on WebGPU stays
+  turned, to lie the same as its compressed twin; only those sheets wear a twin now (`_SHC_NO_TOP`; Firefox never wore one). A turned bitmap
+  carries `_ewTurned`: code that copies a sheet to a canvas asks `_ewBmpTurned(img)`, never "is it an ImageBitmap". Firefox was always right.
 - Test: `hq-attach.test.js`. A vm test that extracts `_hqStageRun` must also extract `_hqStageTZone` (and
   `_hqStageLamps` needs `_hqStagePick`).
 
@@ -6253,6 +6258,7 @@ budget, files by distance): https://claude.ai/artifact/QduBu7YU8yVFfs8opbKVir. N
   about 1.5 GB of pictures, not 2.5-3 GB.
 
 ## THE SHEET COPIES (2026-12-16, the streamed world; three-renderer.js `_shc*`, tool `bake-sheet-copies.js`)
+(12-28: only `/terrain/calm/calm_*` sheets wear their twin; one with a top hung upside down in it. See THE SHEETS THE RIGHT WAY UP.)
 - **What**: a loose sheet (a .png the game loads by itself through `textureLoader.load`: the calm ground / wall sheets, DOOR HQ's
   walls) sat on the card uncompressed, 5.3 MB a 1024 px sheet. `node bake-sheet-copies.js <out dir>` writes a KTX2 / UASTC twin of
   the SAME picture with its own levels (`Assets/opt/sheets/<path with __>.ktx2`, 71 sheets: 64 calm + 7 DOOR HQ `hq60_*`), uploaded
