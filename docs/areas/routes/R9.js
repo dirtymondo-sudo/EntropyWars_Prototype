@@ -51,7 +51,7 @@ module.exports = { dress(ctx) {
     at(ctx, 'roads_g_sign_003', 29.5, 5.5, { face: 0 }); at(ctx, 'signpost', 31.5, 9.5, { face: 200 }); at(ctx, 'traffic_barrel', 29.2, 10.6, { face: 10 }); at(ctx, 'skull', 33.2, 7.3, { face: 140 });
     /* ── THE SIGHTS (2026-12-28, the weak-visuals sweep; desert-dress.js) ── */
     /* THE HAND: a giant skeleton hand let go of the sand on the way south */
-    ctx.clear(12, 27, 18, 33); DD.patch(ctx, 15, 30.4, 3.6, 'mars_2'); at(ctx, 'hb_giant_hand', 15, 30.4, { h: 5.5, face: 10, y: -0.2 });
+    ctx.clear(12, 27, 18, 33); DD.patch(ctx, 15, 30.4, 3.6, 'dirt_4'); at(ctx, 'hb_giant_hand', 15, 30.4, { h: 5.5, face: 10, y: -0.2 });
     /* THE STARBURST over the motel, and its flamingos */
     ctx.clear(36, 57, 46, 61); at(ctx, 'hwy_starburst', 44.6, 60, { face: 270, h: 14 });
     [[36.6, 80.4, 20], [37.7, 81.3, 300], [38.9, 80.2, 110], [40.1, 81.6, 200], [41.2, 80.3, 70], [42.6, 81.2, 340]].forEach(q => at(ctx, 'flamingo', q[0], q[1], { face: q[2], h: 1.5 }));
