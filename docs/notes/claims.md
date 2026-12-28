@@ -16,6 +16,7 @@ Sides: **owner** = mondo's Claude project (many threads). **second** = the other
 | Area / system | Side | Since | State |
 |---|---|---|---|
 | THE WEAKEST VISUALS (the audit + THE SURFACES: `_surfDress`, `_hqPlanter`, the ocean pack's grain, `curved_sofa`; list in project files `weakest-visuals-20261227/`) | owner | 12-27 | Batch 1 live, waits mondo's look; the other batches are their own threads. |
+| THE WEAK-VISUALS SWEEP, batch A: THE DESERT HIGHWAYS' SIGHTS (`docs/areas/routes/{DH1,DH2,DH3,DH4,R9}.js`, `desert-dress.js`, the `hwy_*` models); the sweep's ranking + batches B to H, one thread each = project files `weakest-visuals-sweep2/BRIEF.md` | owner | 12-28 | Live, waits mondo's look. |
 | THE EMPTY PVP MAPS, DRESSED (batch 8 of the weakest visuals: set dressing, ground lines, sky and light of `docs/areas/pvp/{mars,moon,saturn,singularity,antarctica,ski_lodge,stonehenge}.js`, `docs/areas/pvp-dress.js`, `bake-nebula.py`, the Threshold in `docs/plans/door-hq-2/hwing.js`; no square moves) | owner | 12-28 | Live, waits his look. Free. |
 | THE BARE INSIDES (weakest visuals, batch 9: the insides of the Catacombs, the Temple of the Deep, the Spaceship, the Bayside Mall, the D.U.M.B. side rooms, Antarctica's huts; `docs/interiors/vaults.js`) | owner | 12-28 | Built, waits mondo's look. |
 | THE PLAIN SHAPES (batch 5 of the weakest visuals: the props' models only, no placement; `prop_*` sheets, `_hqPackStand`, `_hqVisitMat`; notes models-assets.md "THE PLAIN SHAPES OUT") | owner | 12-28 | Live, waits mondo's look |

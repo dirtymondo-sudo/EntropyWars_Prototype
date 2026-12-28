@@ -3382,3 +3382,7 @@ from a photo taken at a slant: 0.67 wide at the top, 0.92 at the foot. It is no 
   folds), `medallion_rug_laid.glb` = the `holy_carpet` row (lies flat, long side along z, span 4.2). A true 3:4 rectangle, wool tassels, no writing in the border.
 - Same keys, so all 38 placements in 15 rooms changed at once; at the same height the new one is about a quarter narrower than the old one's foot.
 - `holy_carpet` used to stand upright; the two rooms that lay one (the Temple of the Deep's altar, the Serpent Temple) now have a rug on the floor.
+
+## THE DESERT HIGHWAY PIECES (2026-12-28)
+Six Meshy models (`Assets/world/props/meshy/highway/hwy_*.glb`, 144 credits; concept picture, then image-to-3d): `hwy_stone_arch`, `hwy_hoodoo`, `hwy_bronto`, `hwy_palm_eye` + `hwy_starburst` (their own glow sheets), `hwy_nose_car`.
+Nothing is written on any of them. Base on the floor, colour sheet only, 1024 to 2048 px. Placing: areas-complexes.md "THE DESERT HIGHWAYS, THE SIGHTS".
