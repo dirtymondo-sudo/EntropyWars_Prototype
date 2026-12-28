@@ -74,8 +74,8 @@ module.exports = function (o) {
     { const x = -215.25, z = -218.75, y = 22.75; lay([-224, -227.5, -206.5, -210], (i, j) => (i + j) % 2 ? BLACK : WHITE); yard(-213.5, -220.5, -207.2, -226.6);
         ring(x, z, 4.4, 0.1, BRASS); ring(x, z, 4.75, 0.05, BRASS);
         solid(x, z, 5.0, 4.6, 3.6); put('dcj_marble_head', x, z, 200);
-        arch('head', x, z, y, [cyl(-6.6, 0, -6.6, 0.62, 2.7, 'marble', 0xe6e0d6), cyl(-6.6, 0, -6.6, 0.86, 0.3, 'marble', 0xe6e0d6), cyl(-3.1, 0, -7.0, 0.62, 1.2, 'marble', 0xe6e0d6), cyl(-3.1, 0, -7.0, 0.86, 0.3, 'marble', 0xe6e0d6), cyl(6.9, 0, 6.6, 0.62, 1.9, 'marble', 0xe6e0d6), cyl(6.9, 0, 6.6, 0.86, 0.3, 'marble', 0xe6e0d6)]);
-        solid(x - 6.6, z - 6.6, 1.6, 1.6, 2.7); solid(x - 3.1, z - 7, 1.6, 1.6, 1.3); solid(x + 6.9, z + 6.6, 1.6, 1.6, 1.9);
+        arch('head', x, z, y, [cyl(-6.6, 0, -6.6, 0.62, 2.7, 'marble', 0xe6e0d6), cyl(-6.6, 0, -6.6, 0.86, 0.3, 'marble', 0xe6e0d6), cyl(-3.1, 0, -7.0, 0.62, 1.2, 'marble', 0xe6e0d6), cyl(-3.1, 0, -7.0, 0.86, 0.3, 'marble', 0xe6e0d6), cyl(6.9, 0, -4.6, 0.62, 1.9, 'marble', 0xe6e0d6), cyl(6.9, 0, -4.6, 0.86, 0.3, 'marble', 0xe6e0d6)]);
+        solid(x - 6.6, z - 6.6, 1.6, 1.6, 2.7); solid(x - 3.1, z - 7, 1.6, 1.6, 1.3); solid(x + 6.9, z - 4.6, 1.6, 1.6, 1.9);
         lamp(x - 3.4, z + 2.4, 0.9, 0xff5fb0, 1.8, 10); lamp(x + 3.2, z + 2.6, 1.4, 0x4fc8ff, 1.5, 9); }
     /* THE LOST TEMPLE, at Civil Records: a ring of columns, half of it gone, round the city's star */
     { const x = -276.5, z = -219.625, y = 22.75; lay([-287, -227.5, -266, -210], (i, j) => { const e = Math.abs(i - 2.5) > 2 || Math.abs(j - 2) > 1.6; return e ? FLAG : WHITE; }); yard(-276.5, -220.5, -266.9, -226.7);
@@ -98,7 +98,7 @@ module.exports = function (o) {
     /* THE PEACE GARDEN, at the Military offices: the old rocket stands in a bed of roses */
     { const x = -257.25, z = -92.75, y = 19.25; lay([-266, -101.5, -248.5, -84], (i, j, px, pz) => { const m = Math.max(Math.abs(px - x), Math.abs(pz - z)); return m < 2 ? WHITE : m < 5.5 ? FLAG : COBBLE; }); yard(-255.5, -94.5, -249.3, -87.0);
         const s5 = []; for (let k = 0; k < 5; k++) { const a = k * 144 * D2R; s5.push([x + Math.sin(a) * 4.9, z - Math.cos(a) * 4.9]); } s5.forEach((p, k) => { const q = s5[(k + 1) % 5]; line(p[0], p[1], q[0], q[1], 0.16, BRASS); }); ring(x, z, 5.15, 0.16, BRASS);
-        arch('rocket', x, z, y, plinth(3.0, 3.0, 0.6, 'marble', 0x9a938a).concat([cyl(0, 0.6, 0, 0.62, 0.5, 'calm_gunmetal', null)])); solid(x, z, 3.0, 3.0, 2.6); put('missile', x, z, 0, { y: 3.0, mid: 0.39, pose: [0, 0, 1.5708], noBlock: true });
+        arch('rocket', x, z, y, plinth(3.0, 3.0, 0.6, 'marble', 0x9a938a).concat([cyl(0, 0.6, 0, 0.62, 0.5, 'calm_gunmetal', null)])); solid(x, z, 3.0, 3.0, 2.6); put('missile', x, z, 0, { y: 3.0, mid: 0.39, pose: [0, 0, -1.5708], noBlock: true });
         [[0, 1, 0], [0, -1, 180], [1, 0, 90], [-1, 0, 270]].forEach(s => put('rose_bed', x + s[0] * 2.15, z + s[1] * 2.15, s[2], { h: undefined })); lamp(x, z + 2.4, 1.0, 0xff7aa8, 1.4, 8); }
     /* THE TRANSIT TERRACE: the kiosk and its tables */
     { lay([-325.5, -143.5, -308, -129.5], (i, j) => (i + j) % 2 ? COBBLE : FLAG); yard(-318.5, -136.5, -325.0, -131.4); put('dcj_news_kiosk', -316.75, -138.25, 180); cafe(-320.6, -134.2, 10); cafe(-316.4, -133.0, 50); lamp(-316.75, -136.2, 2.3, 0xffb866, 1.6, 9); }

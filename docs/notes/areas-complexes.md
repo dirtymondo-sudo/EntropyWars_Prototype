@@ -17959,5 +17959,6 @@ What bit, for the next city pass:
 - A prop's `y` of 1 m or more in a terrain room is the room's own height, under 1 m it is over the ground. Add the ground's height for anything on a plinth over a metre.
 - Every arch row is drawn again three times for the sun's shadows. `cast: false` on flat wall dressing, and one row a 84 m block, took the cost from +10 % draws to under +5 %.
 - A tree row of a chess piece takes `marble: true` (three-renderer.js treeOne): the piece wears the marble sheet, not the set's flat colour.
-DRAWNUMBERS
+Draws before -> after, same cameras, cloud WebGL2 (dressed two district squares at a time): Financial 2295 -> 2360, 2637 -> 2766, 3953 -> 4081, 2841 -> 2880, 1382 -> 1459 (then one chess
+piece fewer), 1788 -> 1881; Civic 2463 -> 2550, 1452 -> 1494, 2366 -> 2396, 2247 -> 2289, 4621 -> 4672, 1328 -> 1344, 2303 -> 2376, 3899 -> 3932. Textures +12 to +27. Nothing in it repeats per frame.
 The city's chunk files (`?chunks=1`, off by default) are stale until the next `bake-city-chunks.js --cells=all`.
