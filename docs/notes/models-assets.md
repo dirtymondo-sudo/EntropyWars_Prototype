@@ -3383,6 +3383,12 @@ from a photo taken at a slant: 0.67 wide at the top, 0.92 at the foot. It is no 
 - Same keys, so all 38 placements in 15 rooms changed at once; at the same height the new one is about a quarter narrower than the old one's foot.
 - `holy_carpet` used to stand upright; the two rooms that lay one (the Temple of the Deep's altar, the Serpent Temple) now have a rug on the floor.
 
+## THE SNOW FIELD MODELS (2026-12-28)
+Ten GLBs in `Assets/world/props/meshy/snow/` (catalogue group `Meshy props · Snow fields`), placed by `docs/areas/snow-dress.js`: `snw_night_loco` + `snw_night_coach` (nose at -X, windows lit by a mask),
+`snw_mammoth_ice`, `snw_frozen_wave` (open at +Z, walked into), `snw_ice_organ`, `snw_ice_booth`, and flat panes with a ragged snow edge: `snw_under_leviathan` / `_city` / `_sleeper`, `snw_ice_pool`
+(the pool is the game's own calm_ice sheet). Meshy T2.5 leaves missing triangles in thin walls: the coach was mended by mirroring its good quarter, the booth by new panes. Tools and originals: project files
+`snow-areas-20261228/meshy/`. 171 credits.
+
 ## THE DESERT HIGHWAY PIECES (2026-12-28)
 Six Meshy models (`Assets/world/props/meshy/highway/hwy_*.glb`, 144 credits; concept picture, then image-to-3d): `hwy_stone_arch`, `hwy_hoodoo`, `hwy_bronto`, `hwy_palm_eye` + `hwy_starburst` (their own glow sheets), `hwy_nose_car`.
 Nothing is written on any of them. Base on the floor, colour sheet only, 1024 to 2048 px. Placing: areas-complexes.md "THE DESERT HIGHWAYS, THE SIGHTS".

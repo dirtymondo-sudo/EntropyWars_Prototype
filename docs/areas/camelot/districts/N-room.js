@@ -184,6 +184,8 @@ function room(k) {
     /* the air: pale ice dust over the tarn and in the gully */
     k.air({ x0: mx(37), z0: mz(22), x1: mx(46), z1: mz(33), kind: 'motes', color: 0xcfeaff, n: 40 });
     k.air({ x0: mx(28), z0: mz(58), x1: mx(33), z1: mz(79), kind: 'motes', color: 0xcfeaff, n: 30 });
+    /* THE SNOW FIELDS (2026-12-28): the organ, the sleeper under the tarn, the crystals: docs/areas/snow-dress.js */
+    { const own = []; require('../../snow-dress.js').dress('site_prebuilt_camelot_ow_pines', { prop: p => { const o = Object.assign({}, p); delete o.key; delete o.x; delete o.z; own.push(p); k.at(p.key, p.x, p.z, o); }, props: own, free: (x, z) => { const a = Math.floor((x - k.gx(0)) / k.C), b = Math.floor((z - k.gz(0)) / k.C); return k.open(a, b) && k.ch(a, b) !== 'i' && k.ch(a, b) !== 'w'; } }); }
     if (process.env.NROOM_DUMP) dump(k);
 }
 function dump(k) { let open = 0, all = 0;
