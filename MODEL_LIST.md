@@ -25,11 +25,7 @@ Where each model STANDS (which map, room, spell) is MODEL_INDEX.md; this file is
 | MakeHuman parts, baked by Claude in Blender | yes (parts) | 20 |
 | mondo's own model | yes | 1 |
 | mondo's own model, texture by Meshy AI (Retexture on his UVs) | yes (mesh) | 2 |
-<<<<<<< HEAD
-| Meshy AI | no | 1599 |
-=======
-| Meshy AI | no | 1611 |
->>>>>>> origin/main
+| Meshy AI | no | 1619 |
 | Meshy AI, reworked by Claude | no | 46 |
 | Claude in Blender | no | 107 |
 | Claude in code (three.js, no file) | no | 106 |

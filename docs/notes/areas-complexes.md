@@ -17821,7 +17821,6 @@ game first". Six insides that were a plain floor between plain walls. Nothing wa
   arch part's `faces: ''` still draws both faces: `'-'` = the rim alone. A lamp nearer than 1 m to a pale wall burns a white hole in it.
 - **MODELS** `Assets/world/props/meshy/insides/` (8, Meshy; catalogue group `Meshy props · Insides`). Pictures: `/mnt/project-files/weakest-visuals-batch9/`.
 
-<<<<<<< HEAD
 ## THE WOODLAND ROADS, DRESSED (2026-12-28, weakest visuals sweep 2, batch C)
 The forest roads (`site_ow_r1 r3 r4 r6 r12 l3 l4`) and the House Trail were flat grass, a bare way and green ball bushes. Every place, sign, resident and door stands where it stood.
 - **THE KIT** `docs/areas/routes/wood-kit.js`, called by a road's hook (`docs/areas/routes/<ID>.js`, `dress(ctx)`), so `node bake-route.js <ID>` lays it: scenes `tv`, `caravans`, `giant`, `balloon`,
@@ -17833,7 +17832,7 @@ The forest roads (`site_ow_r1 r3 r4 r6 r12 l3 l4`) and the House Trail were flat
 - `R3.json` + `L4.json` have `spawnOnPath: true` now: their arrivals had been set by hand in data.js and a rebake moved them.
 - **LEARNT**: `fae_bloom_tree_*` are giant flowers and `rf_willow_*_blue` has a trunk 4 m through: neither goes beside a big piece. `rf_flower_6` + `rf_flower_8` lie flat (0.1 m high), so an `h` of 0.5 makes one metres wide: scale the catalogue height.
 - Cost, same cameras: about 10-30 % more draws (R3 347 to 381, R4 1,186 to 1,361, the House Trail 670 to 711), under half a million triangles. No new soft lock; one older one is still on the River Road at x -145, z 198 (6 m2).
-=======
+
 ## THE SIDE ROOMS (2026-12-28, batch E of the weakest visuals' second sweep)
 The eight old side rooms were brown, bare or near black. Each has one hero, a colour of real light (`lamp_light` rows: a lamp with no body, `light: { color,
 intensity, dist, y }`), a painted wall or ceiling, furniture in groups on rugs and one odd detail. All eight are reached by a door (checked); the audit's
@@ -17878,7 +17877,6 @@ Mountain, the North Pole, the Frozen Sea. ONE FILE: `docs/areas/snow-dress.js`, 
 - The Polar Trail's packed way wears `ice_1` again (it was `dirt_4`, which read as brown blots on the snow). The snow itself is not touched: no second snow.
 - A model's +Z looks along the compass `face` (0 north, 90 east, 180 south, 270 west). The panes lie flat (`y` 0.05 to 0.14, `noSeat`): level ground only.
 - Bake order after a change: `bake-route.js R5`, `bake-route.js L6`, `bake-camelot.js`, `bake-mountains.js`, `bake-beach.js`, `bake-katana.js`.
->>>>>>> origin/main
 
 ## THE DESERT HIGHWAYS, THE SIGHTS (2026-12-28, the weak-visuals sweep, batch A)
 
