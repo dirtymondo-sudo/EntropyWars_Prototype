@@ -25,7 +25,7 @@ Where each model STANDS (which map, room, spell) is MODEL_INDEX.md; this file is
 | MakeHuman parts, baked by Claude in Blender | yes (parts) | 20 |
 | mondo's own model | yes | 1 |
 | mondo's own model, texture by Meshy AI (Retexture on his UVs) | yes (mesh) | 2 |
-| Meshy AI | no | 1640 |
+| Meshy AI | no | 1646 |
 | Meshy AI, reworked by Claude | no | 46 |
 | Claude in Blender | no | 107 |
 | Claude in code (three.js, no file) | no | 106 |
@@ -1746,7 +1746,7 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | home_yellow_iron | `Assets/world/packs/aquicor_psx_home_interior/home_yellow_iron.glb` | Asset pack | PSX Low-Poly Home Interior Props Pack · AQUICOR (CGTrader) · bought by mondo, the pack README's licence: personal + commercial use and changes allowed, no redistributing or repackaging the assets as-is (some pictures derived from modified Freepik resources) · 323 pieces cut out of the pack's one GLB by bake-home-pack.py, meshes and pictures unchanged |
 | home_yellow_small_square_soap_bar_01 | `Assets/world/packs/aquicor_psx_home_interior/home_yellow_small_square_soap_bar_01.glb` | Asset pack | PSX Low-Poly Home Interior Props Pack · AQUICOR (CGTrader) · bought by mondo, the pack README's licence: personal + commercial use and changes allowed, no redistributing or repackaging the assets as-is (some pictures derived from modified Freepik resources) · 323 pieces cut out of the pack's one GLB by bake-home-pack.py, meshes and pictures unchanged |
 
-### Meshy AI (mondo) — Meshy AI (299)
+### Meshy AI (mondo) — Meshy AI (300)
 
 | catalogue key | file (R2 bucket path) | made by | source |
 | --- | --- | --- | --- |
@@ -1794,6 +1794,7 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | culvert_mouth | `Assets/world/props/meshy/Meshy_AI_a_culvert_mouth_0916235929_texture.glb` | Meshy AI | Meshy AI (mondo) |
 | curved_couch | `Assets/world/hq/models/Meshy_AI_a_curved_couch_0903105529_texture.glb` | Meshy AI | Meshy AI (mondo) |
 | curved_office_couch | `Assets/world/hq/models/Meshy_AI_a_curved_office_couch_0903105539_texture.glb` | Meshy AI | Meshy AI (mondo) |
+| dc_big_mug | `Assets/world/hq/models/Meshy_AI_cup_0910054308_texture.glb` | Meshy AI | Meshy AI (mondo) |
 | demon_statue | `Assets/world/props/meshy/Meshy_AI_demon_statue_0917040101_texture.glb` | Meshy AI | Meshy AI (mondo) |
 | desk_fan | `Assets/world/hq/models/Meshy_AI_a_circular_desk_fan_0903105635_texture.glb` | Meshy AI | Meshy AI (mondo) |
 | desk_wedge_a | `Assets/world/hq/models/Meshy_AI_wedge_of_a_round_office_desk_0903105601_texture.glb` | Meshy AI | Meshy AI (mondo) |
@@ -3058,7 +3059,7 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | city_vhs_shop_inside | `Assets/world/packs/elbolilloduro/ebd_vhsshop_city_vhs_shop_inside.glb` | Asset pack | Pizzeria PSX / Gas Station / DINER / BurgerPiz / 6twelve / Tacos / Laundry / VHS Shop / House / Quequis House · Elbolilloduro · CC0 (the scene's whole building cut out in Blender by bake-pack-pieces.py city_*; Disaster City, docs/disaster-city/pack-claims.md) |
 | city_vhs_shop_shut | `Assets/world/packs/elbolilloduro/ebd_vhsshop_city_vhs_shop.glb` | Asset pack | Pizzeria PSX / Gas Station / DINER / BurgerPiz / 6twelve / Tacos / Laundry / VHS Shop / House / Quequis House · Elbolilloduro · CC0 (the scene's whole building cut out in Blender by bake-pack-pieces.py city_*; Disaster City, docs/disaster-city/pack-claims.md) |
 
-### Meshy AI, made by Claude through the Meshy API for the Disaster City interiors, Entertainment district second pass (mondo 2026-11-13: "make a list of models needed/wanted but not in the bucket or game, and make meshy versions of them"; concepts project files dc-entertainment/pass2/) — Meshy AI (27)
+### Meshy AI, made by Claude through the Meshy API for the Disaster City interiors, Entertainment district second pass (mondo 2026-11-13: "make a list of models needed/wanted but not in the bucket or game, and make meshy versions of them"; concepts project files dc-entertainment/pass2/) — Meshy AI (28)
 
 | catalogue key | file (R2 bucket path) | made by | source |
 | --- | --- | --- | --- |
@@ -3069,6 +3070,7 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | claw_machine | `Assets/world/props/meshy/claw_machine.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API for the Disaster City interiors, Entertainment district second pass (mondo 2026-11-13: "make a list of models needed/wanted but not in the bucket or game, and make meshy versions of them"; concepts project files dc-entertainment/pass2/) |
 | costume_rack | `Assets/world/props/meshy/costume_rack.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API for the Disaster City interiors, Entertainment district second pass (mondo 2026-11-13: "make a list of models needed/wanted but not in the bucket or game, and make meshy versions of them"; concepts project files dc-entertainment/pass2/) |
 | crystal_chandelier | `Assets/world/props/meshy/crystal_chandelier.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API for the Disaster City interiors, Entertainment district second pass (mondo 2026-11-13: "make a list of models needed/wanted but not in the bucket or game, and make meshy versions of them"; concepts project files dc-entertainment/pass2/) |
+| dc_big_ball | `Assets/world/props/meshy/mirror_ball.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API for the Disaster City interiors, Entertainment district second pass (mondo 2026-11-13: "make a list of models needed/wanted but not in the bucket or game, and make meshy versions of them"; concepts project files dc-entertainment/pass2/) |
 | deck_oven | `Assets/world/props/meshy/deck_oven.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API for the Disaster City interiors, Entertainment district second pass (mondo 2026-11-13: "make a list of models needed/wanted but not in the bucket or game, and make meshy versions of them"; concepts project files dc-entertainment/pass2/) |
 | directors_chair | `Assets/world/props/meshy/directors_chair.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API for the Disaster City interiors, Entertainment district second pass (mondo 2026-11-13: "make a list of models needed/wanted but not in the bucket or game, and make meshy versions of them"; concepts project files dc-entertainment/pass2/) |
 | drum_kit | `Assets/world/props/meshy/drum_kit.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API for the Disaster City interiors, Entertainment district second pass (mondo 2026-11-13: "make a list of models needed/wanted but not in the bucket or game, and make meshy versions of them"; concepts project files dc-entertainment/pass2/) |
@@ -3208,7 +3210,7 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | psxg_wall_corner | `Assets/world/packs/blendervoyage_graveyard/psxg_wall_corner.glb` | Asset pack | PSX Halloween Graveyard (free version) · BlenderVoyage · the pack page's licence (each piece cut out of the pack's one GLB, unchanged) |
 | psxg_wall_pillar | `Assets/world/packs/blendervoyage_graveyard/psxg_wall_pillar.glb` | Asset pack | PSX Halloween Graveyard (free version) · BlenderVoyage · the pack page's licence (each piece cut out of the pack's one GLB, unchanged) |
 
-### Meshy AI, made by Claude through the Meshy API (concept -> image-to-3d; Disaster City Financial interiors, mondo 2026-11-13 22:33; originals in project files disaster-city-financial/meshy/) — Meshy AI (22)
+### Meshy AI, made by Claude through the Meshy API (concept -> image-to-3d; Disaster City Financial interiors, mondo 2026-11-13 22:33; originals in project files disaster-city-financial/meshy/) — Meshy AI (23)
 
 | catalogue key | file (R2 bucket path) | made by | source |
 | --- | --- | --- | --- |
@@ -3218,6 +3220,7 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | cash_cart | `Assets/world/props/meshy/cash_cart.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept -> image-to-3d; Disaster City Financial interiors, mondo 2026-11-13 22:33; originals in project files disaster-city-financial/meshy/) |
 | chesterfield_sofa | `Assets/world/props/meshy/chesterfield_sofa.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept -> image-to-3d; Disaster City Financial interiors, mondo 2026-11-13 22:33; originals in project files disaster-city-financial/meshy/) |
 | concierge_podium | `Assets/world/props/meshy/concierge_podium.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept -> image-to-3d; Disaster City Financial interiors, mondo 2026-11-13 22:33; originals in project files disaster-city-financial/meshy/) |
+| dc_big_bust | `Assets/world/props/meshy/marble_bust.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept -> image-to-3d; Disaster City Financial interiors, mondo 2026-11-13 22:33; originals in project files disaster-city-financial/meshy/) |
 | deposit_box_wall | `Assets/world/props/meshy/deposit_box_wall.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept -> image-to-3d; Disaster City Financial interiors, mondo 2026-11-13 22:33; originals in project files disaster-city-financial/meshy/) |
 | evidence_board | `Assets/world/props/meshy/evidence_board.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept -> image-to-3d; Disaster City Financial interiors, mondo 2026-11-13 22:33; originals in project files disaster-city-financial/meshy/) |
 | floor_safe | `Assets/world/props/meshy/floor_safe.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept -> image-to-3d; Disaster City Financial interiors, mondo 2026-11-13 22:33; originals in project files disaster-city-financial/meshy/) |
@@ -3313,6 +3316,31 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | steam_turbine | `Assets/world/props/meshy/steam_turbine.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept -> image-to-3d; Disaster City Industrial interiors, second pass, 2026-11-14) |
 | tool_pegboard | `Assets/world/props/meshy/tool_pegboard.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept -> image-to-3d; Disaster City Industrial interiors, second pass, 2026-11-14) |
 
+### Meshy AI, made by Claude through the Meshy API (THE CITY INTERIORS: the University second pass, mondo 2026-11-13 "make meshy versions of them"; concepts in project files university-interiors-2/meshy) — Meshy AI (20)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| anatomy_skeleton | `Assets/world/props/meshy/anatomy_skeleton.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (THE CITY INTERIORS: the University second pass, mondo 2026-11-13 "make meshy versions of them"; concepts in project files university-interiors-2/meshy) |
+| banker_lamp | `Assets/world/props/meshy/banker_lamp.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (THE CITY INTERIORS: the University second pass, mondo 2026-11-13 "make meshy versions of them"; concepts in project files university-interiors-2/meshy) |
+| brass_orrery | `Assets/world/props/meshy/brass_orrery.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (THE CITY INTERIORS: the University second pass, mondo 2026-11-13 "make meshy versions of them"; concepts in project files university-interiors-2/meshy) |
+| dc_big_orrery | `Assets/world/props/meshy/brass_orrery.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (THE CITY INTERIORS: the University second pass, mondo 2026-11-13 "make meshy versions of them"; concepts in project files university-interiors-2/meshy) |
+| dc_big_scope | `Assets/world/props/meshy/microscope.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (THE CITY INTERIORS: the University second pass, mondo 2026-11-13 "make meshy versions of them"; concepts in project files university-interiors-2/meshy) |
+| dinosaur_skeleton | `Assets/world/props/meshy/dinosaur_skeleton.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (THE CITY INTERIORS: the University second pass, mondo 2026-11-13 "make meshy versions of them"; concepts in project files university-interiors-2/meshy) |
+| espresso_machine | `Assets/world/props/meshy/espresso_machine.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (THE CITY INTERIORS: the University second pass, mondo 2026-11-13 "make meshy versions of them"; concepts in project files university-interiors-2/meshy) |
+| fume_hood | `Assets/world/props/meshy/fume_hood.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (THE CITY INTERIORS: the University second pass, mondo 2026-11-13 "make meshy versions of them"; concepts in project files university-interiors-2/meshy) |
+| iv_stand | `Assets/world/props/meshy/iv_stand.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (THE CITY INTERIORS: the University second pass, mondo 2026-11-13 "make meshy versions of them"; concepts in project files university-interiors-2/meshy) |
+| lab_glassware | `Assets/world/props/meshy/lab_glassware.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (THE CITY INTERIORS: the University second pass, mondo 2026-11-13 "make meshy versions of them"; concepts in project files university-interiors-2/meshy) |
+| library_chandelier | `Assets/world/props/meshy/library_chandelier.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (THE CITY INTERIORS: the University second pass, mondo 2026-11-13 "make meshy versions of them"; concepts in project files university-interiors-2/meshy) |
+| library_ladder | `Assets/world/props/meshy/library_ladder.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (THE CITY INTERIORS: the University second pass, mondo 2026-11-13 "make meshy versions of them"; concepts in project files university-interiors-2/meshy) |
+| meteorite_plinth | `Assets/world/props/meshy/meteorite_plinth.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (THE CITY INTERIORS: the University second pass, mondo 2026-11-13 "make meshy versions of them"; concepts in project files university-interiors-2/meshy) |
+| microscope | `Assets/world/props/meshy/microscope.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (THE CITY INTERIORS: the University second pass, mondo 2026-11-13 "make meshy versions of them"; concepts in project files university-interiors-2/meshy) |
+| pastry_case | `Assets/world/props/meshy/pastry_case.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (THE CITY INTERIORS: the University second pass, mondo 2026-11-13 "make meshy versions of them"; concepts in project files university-interiors-2/meshy) |
+| privacy_screen | `Assets/world/props/meshy/privacy_screen.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (THE CITY INTERIORS: the University second pass, mondo 2026-11-13 "make meshy versions of them"; concepts in project files university-interiors-2/meshy) |
+| rope_stanchion | `Assets/world/props/meshy/rope_stanchion.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (THE CITY INTERIORS: the University second pass, mondo 2026-11-13 "make meshy versions of them"; concepts in project files university-interiors-2/meshy) |
+| specimen_shelf | `Assets/world/props/meshy/specimen_shelf.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (THE CITY INTERIORS: the University second pass, mondo 2026-11-13 "make meshy versions of them"; concepts in project files university-interiors-2/meshy) |
+| therapy_chaise | `Assets/world/props/meshy/therapy_chaise.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (THE CITY INTERIORS: the University second pass, mondo 2026-11-13 "make meshy versions of them"; concepts in project files university-interiors-2/meshy) |
+| wheelchair | `Assets/world/props/meshy/wheelchair.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (THE CITY INTERIORS: the University second pass, mondo 2026-11-13 "make meshy versions of them"; concepts in project files university-interiors-2/meshy) |
+
 ### Low-poly cars · GGBot — Asset pack (20)
 
 | catalogue key | file (R2 bucket path) | made by | source |
@@ -3386,29 +3414,6 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | trap_trip_wire | `Assets/world/packs/traps/Trip_Wire.glb` | Asset pack (author not recorded yet) | Traps pack (mondo's upload) |
 | trap_trip_wire_broken | `Assets/world/packs/traps/Trip_Wire_Broken.glb` | Asset pack (author not recorded yet) | Traps pack (mondo's upload) |
 | wall_chains | `Assets/world/packs/traps/Chain_Draped.glb` | Asset pack (author not recorded yet) | Traps pack (mondo's upload) |
-
-### Meshy AI, made by Claude through the Meshy API (THE CITY INTERIORS: the University second pass, mondo 2026-11-13 "make meshy versions of them"; concepts in project files university-interiors-2/meshy) — Meshy AI (18)
-
-| catalogue key | file (R2 bucket path) | made by | source |
-| --- | --- | --- | --- |
-| anatomy_skeleton | `Assets/world/props/meshy/anatomy_skeleton.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (THE CITY INTERIORS: the University second pass, mondo 2026-11-13 "make meshy versions of them"; concepts in project files university-interiors-2/meshy) |
-| banker_lamp | `Assets/world/props/meshy/banker_lamp.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (THE CITY INTERIORS: the University second pass, mondo 2026-11-13 "make meshy versions of them"; concepts in project files university-interiors-2/meshy) |
-| brass_orrery | `Assets/world/props/meshy/brass_orrery.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (THE CITY INTERIORS: the University second pass, mondo 2026-11-13 "make meshy versions of them"; concepts in project files university-interiors-2/meshy) |
-| dinosaur_skeleton | `Assets/world/props/meshy/dinosaur_skeleton.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (THE CITY INTERIORS: the University second pass, mondo 2026-11-13 "make meshy versions of them"; concepts in project files university-interiors-2/meshy) |
-| espresso_machine | `Assets/world/props/meshy/espresso_machine.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (THE CITY INTERIORS: the University second pass, mondo 2026-11-13 "make meshy versions of them"; concepts in project files university-interiors-2/meshy) |
-| fume_hood | `Assets/world/props/meshy/fume_hood.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (THE CITY INTERIORS: the University second pass, mondo 2026-11-13 "make meshy versions of them"; concepts in project files university-interiors-2/meshy) |
-| iv_stand | `Assets/world/props/meshy/iv_stand.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (THE CITY INTERIORS: the University second pass, mondo 2026-11-13 "make meshy versions of them"; concepts in project files university-interiors-2/meshy) |
-| lab_glassware | `Assets/world/props/meshy/lab_glassware.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (THE CITY INTERIORS: the University second pass, mondo 2026-11-13 "make meshy versions of them"; concepts in project files university-interiors-2/meshy) |
-| library_chandelier | `Assets/world/props/meshy/library_chandelier.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (THE CITY INTERIORS: the University second pass, mondo 2026-11-13 "make meshy versions of them"; concepts in project files university-interiors-2/meshy) |
-| library_ladder | `Assets/world/props/meshy/library_ladder.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (THE CITY INTERIORS: the University second pass, mondo 2026-11-13 "make meshy versions of them"; concepts in project files university-interiors-2/meshy) |
-| meteorite_plinth | `Assets/world/props/meshy/meteorite_plinth.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (THE CITY INTERIORS: the University second pass, mondo 2026-11-13 "make meshy versions of them"; concepts in project files university-interiors-2/meshy) |
-| microscope | `Assets/world/props/meshy/microscope.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (THE CITY INTERIORS: the University second pass, mondo 2026-11-13 "make meshy versions of them"; concepts in project files university-interiors-2/meshy) |
-| pastry_case | `Assets/world/props/meshy/pastry_case.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (THE CITY INTERIORS: the University second pass, mondo 2026-11-13 "make meshy versions of them"; concepts in project files university-interiors-2/meshy) |
-| privacy_screen | `Assets/world/props/meshy/privacy_screen.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (THE CITY INTERIORS: the University second pass, mondo 2026-11-13 "make meshy versions of them"; concepts in project files university-interiors-2/meshy) |
-| rope_stanchion | `Assets/world/props/meshy/rope_stanchion.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (THE CITY INTERIORS: the University second pass, mondo 2026-11-13 "make meshy versions of them"; concepts in project files university-interiors-2/meshy) |
-| specimen_shelf | `Assets/world/props/meshy/specimen_shelf.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (THE CITY INTERIORS: the University second pass, mondo 2026-11-13 "make meshy versions of them"; concepts in project files university-interiors-2/meshy) |
-| therapy_chaise | `Assets/world/props/meshy/therapy_chaise.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (THE CITY INTERIORS: the University second pass, mondo 2026-11-13 "make meshy versions of them"; concepts in project files university-interiors-2/meshy) |
-| wheelchair | `Assets/world/props/meshy/wheelchair.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (THE CITY INTERIORS: the University second pass, mondo 2026-11-13 "make meshy versions of them"; concepts in project files university-interiors-2/meshy) |
 
 ### Meshy AI, made by Claude through the Meshy API (concept -> image-to-3d; Disaster City Sports + Culture interiors, second pass, 2026-11-14) — Meshy AI (18)
 
@@ -3988,6 +3993,19 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | loculus | `Assets/world/props/meshy/insides/loculus.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BARE INSIDES, mondo 2026-12-28: the Catacombs' burial niche, bone wall and bone chandelier, the Temple's pearl clam, the mall's giant tape, sneaker, eye and pretzel; originals in project files weakest-visuals-batch9/models/) |
 | pearl_clam | `Assets/world/props/meshy/insides/pearl_clam.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE BARE INSIDES, mondo 2026-12-28: the Catacombs' burial niche, bone wall and bone chandelier, the Temple's pearl clam, the mall's giant tape, sneaker, eye and pretzel; originals in project files weakest-visuals-batch9/models/) |
 
+### House · Elbolilloduro · CC0 (piece cut out in Blender) — Asset pack (8)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| dc_big_lamp | `Assets/world/packs/elbolilloduro/ebd_house_desk_lamp.glb` | Asset pack | House · Elbolilloduro · CC0 (piece cut out in Blender) |
+| desk_lamp | `Assets/world/packs/elbolilloduro/ebd_house_desk_lamp.glb` | Asset pack | House · Elbolilloduro · CC0 (piece cut out in Blender) |
+| ebd_house_broom | `Assets/world/packs/elbolilloduro/ebd_house_broom.glb` | Asset pack | House · Elbolilloduro · CC0 (piece cut out in Blender) |
+| ebd_house_toilet_paper | `Assets/world/packs/elbolilloduro/ebd_house_toilet_paper.glb` | Asset pack | House · Elbolilloduro · CC0 (piece cut out in Blender) |
+| ebd_house_wall_shelf | `Assets/world/packs/elbolilloduro/ebd_house_wall_shelf.glb` | Asset pack | House · Elbolilloduro · CC0 (piece cut out in Blender) |
+| ebd_house_washer | `Assets/world/packs/elbolilloduro/ebd_house_washer.glb` | Asset pack | House · Elbolilloduro · CC0 (piece cut out in Blender) |
+| mop | `Assets/world/packs/elbolilloduro/ebd_house_mop.glb` | Asset pack | House · Elbolilloduro · CC0 (piece cut out in Blender) |
+| shower_stall | `Assets/world/packs/elbolilloduro/ebd_house_shower_stall.glb` | Asset pack | House · Elbolilloduro · CC0 (piece cut out in Blender) |
+
 ### Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d; THE D.U.M.B. REBUILT: the detector, the ring magnet, the war console, the vat, the tram, the blast door, the freight lift, the jet under a sheet; seated + the detector put together from two of them by bake-dumb-models.py; raw files in project files dumb-rebuild/models/) — Meshy AI (8)
 
 | catalogue key | file (R2 bucket path) | made by | source |
@@ -4091,18 +4109,6 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | ice_kraken | `Assets/world/kits/cove/frozen_kraken.glb` | Built by Claude in code (a bake tool writes the file) | THE FROZEN SEA + PIRATES' COVE: the broken galleon's two halves, the cave, the clear ice (built in code from sheets already in the game), the two Great Berg halves (Meshy, cut to the squares) and the Kraken as it froze (the game's own, no bones); bake-cove-kit.py |
 | ice_pane | `Assets/world/kits/cove/ice_pane.glb` | Built by Claude in code (a bake tool writes the file) | THE FROZEN SEA + PIRATES' COVE: the broken galleon's two halves, the cave, the clear ice (built in code from sheets already in the game), the two Great Berg halves (Meshy, cut to the squares) and the Kraken as it froze (the game's own, no bones); bake-cove-kit.py |
 
-### House · Elbolilloduro · CC0 (piece cut out in Blender) — Asset pack (7)
-
-| catalogue key | file (R2 bucket path) | made by | source |
-| --- | --- | --- | --- |
-| desk_lamp | `Assets/world/packs/elbolilloduro/ebd_house_desk_lamp.glb` | Asset pack | House · Elbolilloduro · CC0 (piece cut out in Blender) |
-| ebd_house_broom | `Assets/world/packs/elbolilloduro/ebd_house_broom.glb` | Asset pack | House · Elbolilloduro · CC0 (piece cut out in Blender) |
-| ebd_house_toilet_paper | `Assets/world/packs/elbolilloduro/ebd_house_toilet_paper.glb` | Asset pack | House · Elbolilloduro · CC0 (piece cut out in Blender) |
-| ebd_house_wall_shelf | `Assets/world/packs/elbolilloduro/ebd_house_wall_shelf.glb` | Asset pack | House · Elbolilloduro · CC0 (piece cut out in Blender) |
-| ebd_house_washer | `Assets/world/packs/elbolilloduro/ebd_house_washer.glb` | Asset pack | House · Elbolilloduro · CC0 (piece cut out in Blender) |
-| mop | `Assets/world/packs/elbolilloduro/ebd_house_mop.glb` | Asset pack | House · Elbolilloduro · CC0 (piece cut out in Blender) |
-| shower_stall | `Assets/world/packs/elbolilloduro/ebd_house_shower_stall.glb` | Asset pack | House · Elbolilloduro · CC0 (piece cut out in Blender) |
-
 ### Trailer Park · Elbolilloduro · CC0 (piece cut out in Blender) — Asset pack (7)
 
 | catalogue key | file (R2 bucket path) | made by | source |
@@ -4172,6 +4178,17 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | beach_cooler | `Assets/world/packs/elegantcrow_beach/beach_cooler.glb` | Asset pack | Beach Props Pack · Elegant Crow (itch.io, name your own price; the author OKs commercial use) · OBJ -> GLB by Claude (Disaster City Bayside interiors) |
 | beach_life_ring | `Assets/world/packs/elegantcrow_beach/beach_life_ring.glb` | Asset pack | Beach Props Pack · Elegant Crow (itch.io, name your own price; the author OKs commercial use) · OBJ -> GLB by Claude (Disaster City Bayside interiors) |
 | beach_swim_ring | `Assets/world/packs/elegantcrow_beach/beach_swim_ring.glb` | Asset pack | Beach Props Pack · Elegant Crow (itch.io, name your own price; the author OKs commercial use) · OBJ -> GLB by Claude (Disaster City Bayside interiors) |
+
+### Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; the bronze fist, red typewriter, bronze tornado, marble hand and chess knight, the white knight = the black one with its sheet lightened; HERO PLAZA + THE UNIVERSITY, THE SWEEP, weakest visuals batch K, 2026-12-28) — Meshy AI (6)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| dc_fist | `Assets/world/props/meshy/hero_uni/dc_fist.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; the bronze fist, red typewriter, bronze tornado, marble hand and chess knight, the white knight = the black one with its sheet lightened; HERO PLAZA + THE UNIVERSITY, THE SWEEP, weakest visuals batch K, 2026-12-28) |
+| dc_hand | `Assets/world/props/meshy/hero_uni/dc_hand.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; the bronze fist, red typewriter, bronze tornado, marble hand and chess knight, the white knight = the black one with its sheet lightened; HERO PLAZA + THE UNIVERSITY, THE SWEEP, weakest visuals batch K, 2026-12-28) |
+| dc_knight | `Assets/world/props/meshy/hero_uni/dc_knight.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; the bronze fist, red typewriter, bronze tornado, marble hand and chess knight, the white knight = the black one with its sheet lightened; HERO PLAZA + THE UNIVERSITY, THE SWEEP, weakest visuals batch K, 2026-12-28) |
+| dc_knight_white | `Assets/world/props/meshy/hero_uni/dc_knight_white.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; the bronze fist, red typewriter, bronze tornado, marble hand and chess knight, the white knight = the black one with its sheet lightened; HERO PLAZA + THE UNIVERSITY, THE SWEEP, weakest visuals batch K, 2026-12-28) |
+| dc_tornado | `Assets/world/props/meshy/hero_uni/dc_tornado.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; the bronze fist, red typewriter, bronze tornado, marble hand and chess knight, the white knight = the black one with its sheet lightened; HERO PLAZA + THE UNIVERSITY, THE SWEEP, weakest visuals batch K, 2026-12-28) |
+| dc_typewriter | `Assets/world/props/meshy/hero_uni/dc_typewriter.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; the bronze fist, red typewriter, bronze tornado, marble hand and chess knight, the white knight = the black one with its sheet lightened; HERO PLAZA + THE UNIVERSITY, THE SWEEP, weakest visuals batch K, 2026-12-28) |
 
 ### Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; ATLANTIS + THE DEEP, REBUILT, 2026-12-24) — Meshy AI (6)
 
