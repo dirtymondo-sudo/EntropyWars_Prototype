@@ -333,7 +333,7 @@ L.push("            shell: { w: " + (2 * IN.half) + ", d: " + (2 * IN.half) + ",
 L.push("                     floor: 'marble_light', wall: 'marble_light', dado: 'ruins', trim: 'gold', ceiling: 'marble_light', ceilTile: 1.75,");
 L.push("                     floorColor: 0xb8c8c8, wallColor: 0x9ab0b4, dadoColor: 0x7a9098, ceilColor: 0x6a8890,");
 L.push("                     pipes: false, strips: false, lights: [],");
-L.push("                     mood: { lamp: 0x7fe0ea, glow: 0x9ff0ff, strip: 0xdff8ff, light: 0xbfe8f0, ambient: 0.42 },");
+L.push("                     mood: { lamp: 0x7fe0ea, glow: 0x9ff0ff, strip: 0xdff8ff, light: 0xbfe8f0, ambient: 0.62 },");
 L.push("                     fog: { color: 0x0a2830, density: 0.02 },");
 L.push("                     plate: { x: 0, z: " + r2(-IN.half + 0.2) + ", y: 5.2 },");
 L.push("                     look: HQ_ROOM_LOOKS.temple },");

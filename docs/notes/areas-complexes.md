@@ -17790,3 +17790,23 @@ File `docs/areas/pvp/colosseum.js` (`node bake-pvp-map.js docs/areas/pvp/colosse
   `hq:crowd_af … crowd_cb`. A row of seats = one `sweep` ribbon with `kind: 'over'` (cut-out), its back = the same ribbon with `flip`. Two traps: `uv` v must be a
   little more than the ribbon's height (else the sheet wraps and a dotted line runs over the heads), and rows through a box or gate platform are cut there.
 - The boxes have no canopy here: from the seat behind it, a canopy stood between the camera and the board.
+
+## THE BARE INSIDES (2026-12-28, batch 9 of the weakest visuals pass)
+mondo 12-27: "there are objects or props or even buildings that are just straight geometry or rectangles with no texture ... work on the weakest areas of the
+game first". Six insides that were a plain floor between plain walls. Nothing was moved or taken away: doors, ways, people, finds and gates are as they were.
+- **THE CATACOMBS** (`docs/areas/afterlife/districts/K.js`, tool `bake-afterlife.js`): stone skins and barrel vaults from a new kit, `docs/interiors/vaults.js`
+  (`skin`, `barrel`, `arch`), burial niches (`loculus`) and bone walls (`bone_wall`) along the galleries, bone chandeliers, tiled pool rims, a light of its own a room.
+- **THE TEMPLE OF THE DEEP** (`docs/areas/deep/districts/C.js` `inside`): the pearl clam in the pool, mosaic rings, frescoes in arched bays.
+- **THE SPACESHIP** (`bake-spaceship.js`): five painted stripes along the hull that rise as arches over the hatches; a colour of light a deck.
+- **THE BAYSIDE MALL** (`bake-mall.js`, the block at the end of the south shops): `paint(u0, v0, u1, v1, sides, sheet, tint, tubes, y0, o)` gives a shop its own walls, neon tubes
+  and the tubes' real lamps; `hang(...)` = the big thing on two wires. TAPE WORLD: purple, pink and cyan, `big_vhs`, four hand-made signs. THE VIEW OUT had lost most of
+  the street outside since the placed street (12-25) marked its props `floor: true`: only a `floor` row with its own height is skipped now.
+- **THE D.U.M.B.** (`bareInsides` in R.js, blocks "THE BARE INSIDES PASS" in S.js + C.js): Corridor Five's stripes, the Projection Booth as a cinema, the Comms Room round one console, the
+  Dayroom's sunrise wall, coloured lamps in the labs and on Level -6's rock. New words of the tool: a look's `stripes: [[foot, height, tint], …]`, `R.stripes(...)` on a wall
+  line, `R.rings(u, v, [[radius, tint], …])` = a painted target on the floor. The White Rooms stay white.
+- **THE STATION'S HUTS** (`docs/areas/antarctica/districts/S.js` `HUT_IN`): lining, bands and lamps of its own a hut; real lamps instead of a glowing lining. FIXED: the Mess Hut and the
+  Radio Hut pulled each other's pad, so the Mess floor ran 5.8 m downhill, its lining stood 2.7 m over its walls and its tables were under the boards. A hut's footprint is
+  now set level after all the pads are laid, and a hut may name its floor (`pad`).
+- **LEARNT**: a WALL piece placed free on a north wall faces 180, on a south wall 0 (a poster the other way round draws black). A sheet with gain over ~1.5 beside a real lamp goes white. An
+  arch part's `faces: ''` still draws both faces: `'-'` = the rim alone. A lamp nearer than 1 m to a pale wall burns a white hole in it.
+- **MODELS** `Assets/world/props/meshy/insides/` (8, Meshy; catalogue group `Meshy props · Insides`). Pictures: `/mnt/project-files/weakest-visuals-batch9/`.
