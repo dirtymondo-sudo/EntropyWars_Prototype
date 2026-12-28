@@ -48425,6 +48425,7 @@ const ThreeRenderer = (function () {
         // shader's painted moon DISC out while keeping its soft glow halo, so
         // the glow wraps the mesh and the disc never double-exposes behind it.
         'uniform float uMoonMesh;\n' +
+        'uniform vec4 uMood; uniform vec3 uMood0; uniform vec3 uMood1; uniform vec3 uMood2; uniform vec3 uMood3; uniform vec3 uMoodCl; uniform vec3 uMoodCs; uniform vec3 uMoodSun;\n' +
         // THE CELESTIAL EVENTS (2026-10-17): seconds since the event was revealed (the eclipse's diamond ring, the umbra's slide)
         'uniform float uEvAge;\n' +
         // THE PAINTED SKIES (2026-10-24): mondo's paintings (data.js HQ_PAINTED_SKIES) — day / night strips, the silhouette strip
@@ -48602,6 +48603,26 @@ const ThreeRenderer = (function () {
         //    THE BLUE DAY (2026-11-13): a day sky keeps its blue: the wash is cut to 45% on the horizon, 15% from 17 deg up
         '  if(uMapTintAmt>0.001){ float ml=dot(col,vec3(0.299,0.587,0.114));\n' +
         '    col=mix(col,uMapTint*(0.45+1.10*ml),clamp(uMapTintAmt,0.0,1.0)*(1.0-clamp(uPaintAmt,0.0,1.0))*(1.0-dayK*mix(0.55,0.85,smoothstep(0.0,0.30,el)))); }\n' +
+        // ── THE ZONE MOOD (2026-12-28, data.js HQ_MOODS): the zone's own sky for the hour laid over the one above at a share (uMood.x):
+        //    four colours from the horizon up, warmer toward a low sun, a big soft sun at dusk, the stars, and the day sky's own clouds
+        //    (same field, same cover, so a half share tints today's clouds and never doubles them) lit and shaded in the zone's
+        //    colours. An event, a storm and a painted sky push it back out. Its TSL twin is in _ewNodeEnvReg's dome. ──
+        '  float mk=uMood.x*(1.0-uSkyAmt)*(1.0-0.85*wStorm)*(1.0-clamp(uPaintAmt,0.0,1.0));\n' +
+        '  if(mk>0.001){ float h=max(el,0.0); float big=uMood.w;\n' +
+        '    vec3 g=mix(uMood0,uMood1,smoothstep(0.0,0.13,h)); g=mix(g,uMood2,smoothstep(0.10,0.36,h)); g=mix(g,uMood3,smoothstep(0.32,0.85,h));\n' +
+        '    float toS=pow(max(dot(normalize(vec3(rd.x,0.0,rd.z)+1e-4),normalize(vec3(sunDir.x,0.0,sunDir.z)+1e-4)),0.0),3.0);\n' +
+        '    g=mix(g,uMood0*1.08,0.55*toS*exp(-h*5.0)*big);\n' +
+        '    g+=starAcc/(starAcc+vec3(0.6))*uMood.y*smoothstep(0.05,0.4,h); g+=band*bandTex*uMood.y*0.22*uMood2;\n' +
+        '    float mR=0.045+0.085*big; float mSV=sunVis*(1.0-night); vec3 sc=mix(uMoodSun,vec3(1.0,0.97,0.82),0.35+0.5*smoothstep(-mR,mR,rd.y-sunDir.y));\n' +
+        '    g=mix(g,sc,smoothstep(mR,mR*0.94,sa)*mSV); g+=uMoodSun*(exp(-sa*4.5)*0.42+exp(-sa*1.6)*0.10)*mSV;\n' +
+        '    g=mix(g,vec3(0.98,0.95,0.92)*(0.82+0.25*craters),mdisc*night*mMesh); g+=vec3(0.75,0.72,1.0)*exp(-ma*6.0)*0.28*night;\n' +
+        '    vec2 cp=rd.xz/(h+0.14)*1.9+vec2(t*0.004+uSkyFlow,uSkyLift*0.5); vec2 sd=normalize(sunDir.xz+vec2(1e-4))*0.10;\n' +
+        '    float dt=fbm(cp*3.3+vec2(7.3,1.9)-vec2(t*0.003,0.0)); float cd=fbm(cp)*0.76+dt*0.24; float cd2=fbm(cp+sd)*0.76+dt*0.24;\n' +
+        '    float dc=clamp(max(uMood.z,uSkyClouds),0.0,1.0); float th=0.60-0.20*dc-0.14*smoothstep(0.55,0.95,dc); float cov=smoothstep(th,th+0.09,cd)*smoothstep(0.015,0.10,h);\n' +
+        '    vec3 cc=mix(uMoodCs,uMoodCl,clamp(0.55+(cd-cd2)*8.0,0.0,1.0)); cc=mix(cc,mix(uMood1,cc,0.55),exp(-h*8.0));\n' +
+        '    float skc=smoothstep(0.52,0.70,fbmW(vec2(az*3.0,h*34.0+2.0),TAU*3.0,nd.x))*smoothstep(0.02,0.07,h)*(1.0-smoothstep(0.16,0.34,h))*0.55*big;\n' +
+        '    g=mix(g,mix(uMoodCl,uMood1,0.35),skc); g=mix(g,cc,cov*0.94);\n' +
+        '    col=mix(col,g,mk); }\n' +
         // ── THE TOTAL SOLAR ECLIPSE (2026-10-17, mondo: "make the celestial events look more realistic and badass"): drawn
         //    last (display space) so no day sky or map tint washes it. Daylight collapses to a deep eclipse twilight with a
         //    sunset glow on every horizon; the moon's disc is pitch black; the pearly corona streams out of it (broad helmet
@@ -48719,7 +48740,11 @@ const ThreeRenderer = (function () {
                 uPaintDusk: { value: _paintSkyBlank() },   // its own blank: the WebGPU twin binds a sampler per first-seen texture
                 uPaintDuskOn: { value: 0.0 },
                 uPaintRep: { value: 1.0 },
-                uPaintSilFog: { value: new THREE.Vector4(0, 0, 0, 0) }   // THE FAR FOG: rgb = the scene fog's colour, a = how much of it
+                uPaintSilFog: { value: new THREE.Vector4(0, 0, 0, 0) },   // THE FAR FOG: rgb = the scene fog's colour, a = how much of it
+                // THE ZONE MOODS (data.js HQ_MOODS), written by _ewMoodHold for each draw: x how much, y stars, z cloud cover, w the big low sun
+                uMood: { value: new THREE.Vector4(0, 0, 0, 0) },
+                uMood0: { value: new THREE.Vector3() }, uMood1: { value: new THREE.Vector3() }, uMood2: { value: new THREE.Vector3() }, uMood3: { value: new THREE.Vector3() },   // the sky from the horizon up
+                uMoodCl: { value: new THREE.Vector3() }, uMoodCs: { value: new THREE.Vector3() }, uMoodSun: { value: new THREE.Vector3() }
             };
 
             var groundMat = new THREE.ShaderMaterial({
@@ -65716,6 +65741,8 @@ const ThreeRenderer = (function () {
                 });
                 return a;
             };
+            var Mood = R('uMood', 'vec4'), Md0 = R('uMood0', 'vec3'), Md1 = R('uMood1', 'vec3'), Md2 = R('uMood2', 'vec3'), Md3 = R('uMood3', 'vec3'),
+                MdL = R('uMoodCl', 'vec3'), MdS = R('uMoodCs', 'vec3'), MdSun = R('uMoodSun', 'vec3');   // THE ZONE MOOD
             s.fragmentNode = T.Fn(function () {
                 var t = Tm, rd0 = T.normalize(T.positionWorld.sub(T.cameraPosition)), cy = T.cos(Yaw), sy = T.sin(Yaw);
                 var rd = V3(rd0.x.mul(cy).sub(rd0.z.mul(sy)), rd0.y, rd0.x.mul(sy).add(rd0.z.mul(cy))).toVar();
@@ -65850,6 +65877,31 @@ const ThreeRenderer = (function () {
                 T.If(MTintA.greaterThan(0.001), function () {
                     var ml = L.lum(col);
                     col.assign(T.mix(col, MTint.mul(ml.mul(1.1).add(0.45)), T.clamp(MTintA, 0, 1).mul(one.sub(T.clamp(PAmt, 0, 1))).mul(one.sub(dayK.mul(T.mix(0.55, 0.85, ss(0, 0.30, el)))))));   // THE BLUE DAY: a day sky keeps its blue
+                });
+                /* THE ZONE MOOD: the GLSL block (see _envDomeFS), keep the numbers in step */
+                var mk = Mood.x.mul(one.sub(Amt)).mul(one.sub(wStorm.mul(0.85))).mul(one.sub(T.clamp(PAmt, 0, 1))).toVar();
+                T.If(mk.greaterThan(0.001), function () {
+                    var h = T.max(el, 0).toVar(), big = Mood.w;
+                    var g = T.mix(Md0, Md1, ss(0, 0.13, h)).toVar(); g.assign(T.mix(g, Md2, ss(0.10, 0.36, h))); g.assign(T.mix(g, Md3, ss(0.32, 0.85, h)));
+                    var toS = T.pow(T.max(T.dot(T.normalize(V3(rd.x, 0, rd.z).add(1e-4)), T.normalize(V3(sunDir.x, 0, sunDir.z).add(1e-4))), 0), 3);
+                    g.assign(T.mix(g, Md0.mul(1.08), toS.mul(T.exp(h.mul(-5))).mul(big).mul(0.55)));
+                    g.addAssign(starAcc.div(starAcc.add(0.6)).mul(Mood.y).mul(ss(0.05, 0.4, h))); g.addAssign(Md2.mul(band).mul(bandTex).mul(Mood.y).mul(0.22));
+                    var mR = big.mul(0.085).add(0.045).toVar(), mSV = sunVis.mul(one.sub(night)).toVar();
+                    var sc = T.mix(MdSun, V3(1, 0.97, 0.82), ss(mR.negate(), mR, rd.y.sub(sunDir.y)).mul(0.5).add(0.35));
+                    g.assign(T.mix(g, sc, ss(mR, mR.mul(0.94), sa).mul(mSV)));
+                    g.addAssign(MdSun.mul(T.exp(sa.mul(-4.5)).mul(0.42).add(T.exp(sa.mul(-1.6)).mul(0.10))).mul(mSV));
+                    g.assign(T.mix(g, V3(0.98, 0.95, 0.92).mul(craters.mul(0.25).add(0.82)), mdisc.mul(night).mul(mMesh)));
+                    g.addAssign(V3(0.75, 0.72, 1).mul(T.exp(ma.mul(-6))).mul(0.28).mul(night));
+                    var cp = V2(rd.x, rd.z).div(h.add(0.14)).mul(1.9).add(V2(t.mul(0.004).add(Flow), Lift.mul(0.5))).toVar();
+                    var sd = T.normalize(V2(sunDir.x, sunDir.z).add(1e-4)).mul(0.10);
+                    var dt = fbm(cp.mul(3.3).add(V2(7.3, 1.9)).sub(V2(t.mul(0.003), 0))).toVar();
+                    var cd = fbm(cp).mul(0.76).add(dt.mul(0.24)).toVar(), cd2 = fbm(cp.add(sd)).mul(0.76).add(dt.mul(0.24)).toVar();
+                    var dc = T.clamp(T.max(Mood.z, Clouds), 0, 1).toVar(), th = F(0.60).sub(dc.mul(0.20)).sub(ss(0.55, 0.95, dc).mul(0.14)).toVar();
+                    var cov = ss(th, th.add(0.09), cd).mul(ss(0.015, 0.10, h));
+                    var cc = T.mix(MdS, MdL, T.clamp(cd.sub(cd2).mul(8).add(0.55), 0, 1)).toVar(); cc.assign(T.mix(cc, T.mix(Md1, cc, 0.55), T.exp(h.mul(-8))));
+                    var skc = ss(0.52, 0.70, fbmW(V2(az.mul(3), h.mul(34).add(2)), PI * 6, nd.x)).mul(ss(0.02, 0.07, h)).mul(one.sub(ss(0.16, 0.34, h))).mul(0.55).mul(big);
+                    g.assign(T.mix(g, T.mix(MdL, Md1, 0.35), skc)); g.assign(T.mix(g, cc, cov.mul(0.94)));
+                    col.assign(T.mix(col, g, mk));
                 });
                 /* THE TOTAL SOLAR ECLIPSE: the GLSL block (see _envDomeFS) */
                 T.If(bsun.greaterThan(0.001), function () {
@@ -72690,6 +72742,7 @@ const ThreeRenderer = (function () {
                    matrix of the scene again, as the walk's frame did until 11-13. The walk runs once here and the frame's renders
                    skip theirs (a camera still updates itself). Off: window.EW_BATTLE_MW_EVERY_RENDER = true. */
                 var mwB = !!(scene && scene.matrixWorldAutoUpdate === true && !(typeof window !== 'undefined' && window.EW_BATTLE_MW_EVERY_RENDER));
+                _ewGlowEye = cam;
                 var _airF = _ewAirFightHold();   // THE SAME AIR IN A FIGHT: the walk's fog, written for this draw
                 try {
                     if (_fw !== null) { try { _fwCull(cam); } catch (eFc) {} }   // THE FIGHT IN THE WALKED ROOM: the walk's chunks, culled by the fight's camera
@@ -95796,6 +95849,7 @@ const ThreeRenderer = (function () {
                     if (row.cast === false) { m.receiveShadow = true; m._ew_shadowFlagged = true; }   // `cast: false` (2026-12-25, the Disaster City PvP map): never a sun shadow of its own (a 175 m tower beside a board laid all of it in the dark)
                     if (b.roof) { m._ew_hqPart = 'ceil'; m._ew_hqRoof = true; }
                     G.add(m); made++;
+                    if (b.glow > 0.35) _ewGlowPart(G, b, U);   // THE GLOW IN THE AIR
                     if (b.kind !== 'over' && row.solid !== false) solid.push(m);   // (a cut-out decal lies on its wall; `solid: false` on a row = a look nobody can reach)
                 });
                 if (solid.length) _mcForMeshes(solid, _hq, 'arch:' + (row.id || ''));   // THE SOLID LOOK: the row's own triangles are its collision
@@ -105238,6 +105292,7 @@ const ThreeRenderer = (function () {
                 /* THE ROW'S OWN LIGHT (2026-11-20, thread 11): a proc row's `light` / `glow` objects override the catalogue's (a colour, a reach) */
                 if ((p.light && typeof p.light === 'object') || (p.glow && typeof p.glow === 'object')) { cat = Object.assign({}, cat); if (p.light && typeof p.light === 'object') cat.light = Object.assign({}, cat.light || {}, p.light); if (p.glow && typeof p.glow === 'object') cat.glow = Object.assign({ y: 0, size: 1 }, cat.glow || {}, p.glow); }
                 if (cat.glow && _hqLampHalo(p.key)) { var pgl = _hzGlowSprite(cat.glow.size * U, cat.glow.color, 0.5, 0.05, 0.03, 0.4); pgl.position.y = cat.glow.y * U; grp.add(pgl); if (cat.light && cat.light.night) { pgl._ew_glowC = pgl.material.color.clone(); _hq.clockLamps.push(pgl); } }   // THE WORLD CLOCK: a night lamp's head dims by day
+                if (cat.light && !p.noLight) { var glc = new THREE.Color(cat.light.color != null ? cat.light.color : 0xffd9a0).getHex(), glk = 0.3 * Math.min(1.4, Math.max(0.4, cat.light.intensity != null ? cat.light.intensity : 0.6)); _ewGlowAdd(G, grp.position.x, grp.position.y + (cat.light.y || 0) * U, grp.position.z, Math.min(6, Math.max(2.5, (cat.light.dist || 6) * 0.6)) * U, (glc >> 16 & 255) / 255 * glk, (glc >> 8 & 255) / 255 * glk, (glc & 255) / 255 * glk, !!cat.light.night); }   // THE GLOW IN THE AIR
                 /* Phase 8 (2026-09-14): a proc may carry a POINT LIGHT (catalogue `light`: colour / intensity / dist / y) — the torches, the bulbs, the orb; capped at HQ_PROP_LIGHT_MAX per room */
                 if (cat.light && !p.noLight && _hq.propLights < _hqPropLightMax() && (!litRows || litRows.has(p))) {   // THE CEILING LAMPS FIRST
                     var ppl = new THREE.PointLight(cat.light.color != null ? cat.light.color : 0xffd9a0, (cat.light.intensity != null ? cat.light.intensity : 0.6) * _hqLampK(room), (cat.light.dist || 6) * U, 2);   // THE ROOM'S OWN LAMPS (shell.lampK)
@@ -131348,6 +131403,7 @@ const ThreeRenderer = (function () {
     function _ewAirFar(on, m) { var d = _ewAirDen(1, on, m) * EW_AIR.farM; return Math.min(0.97, 1 - Math.exp(-d * d)); }
     function _hqFogHold(H) {
         if (!H || !H.scene) return null;
+        _ewGlowEye = H.camera;
         if (_ewAirOff()) return _hqFogHoldRoom(H);
         var bAmt = _bfogWalkTick(H);   // (the old board fog easing out: 0 under THE ONE AIR)
         var f = H.scene.fog, CK = H.clock;
@@ -131355,7 +131411,7 @@ const ThreeRenderer = (function () {
            of its own (the rule stands: no room brings one): like "no mist here", it is what the place IS. Under the one air's clear-day
            haze (half gone at 420 m) a world 5 km off cannot be seen, and every ball within reach stood in a green murk. */
         var vac = !!(H.room && H.room.shell && H.room.shell.sky && H.room.shell.sky.vacuum);
-        var s = _ewAirHold(f, _hqUnits(), { wet: !!(f && H.seaFx && f === H.seaFx.wetFog), sun: CK && CK.sunCur, dusk: CK ? CK.duskCur : 0, keep: vac ? 0 : (H.airKeep != null ? H.airKeep : undefined) });   // (airKeep: THE MENU'S DUSK, the one place that looks out over two kilometres)
+        var s = _ewAirHold(f, _hqUnits(), { wet: !!(f && H.seaFx && f === H.seaFx.wetFog), sun: CK && CK.sunCur, dusk: CK ? CK.duskCur : 0, room: H.airKeep != null ? null : ((CK && CK.id) || (H.opts && H.opts.room) || null), hemi: H.hemiLight, key: H.keyLight, keep: vac ? 0 : (H.airKeep != null ? H.airKeep : undefined) });   // (airKeep: THE MENU'S DUSK, the one place that looks out over two kilometres)
         if (bAmt > 0 && f) _bfogDome(bAmt, f.color);
         return s;
     }
@@ -131382,7 +131438,136 @@ const ThreeRenderer = (function () {
         var st = _fieldGroundState, U = (st && st.s) ? st.s : (CONFIG.tileSize || BASE_TILE) / 1.75;
         var sun = null, dusk = 0, CK = (st && _hq) ? _hq.clock : null;
         if (CK && CK.sunCur && st.bfogM) { sun = (_ewAirSunV || (_ewAirSunV = new THREE.Vector3())).copy(CK.sunCur).transformDirection(st.bfogM); dusk = CK.duskCur || 0; }   // the room's sun in the fight's frame
-        return _ewAirHold(scene.fog, U, { sun: sun, dusk: dusk, keep: _ewAirFightVac() ? 0 : 1 - Math.max(0, Math.min(1, (_skyOpen && _skyOpen.live) ? _skyOpen.k : 0)) });
+        var FL = (typeof ThreePost !== 'undefined' && ThreePost && ThreePost.fightLights) ? ThreePost.fightLights() : null;
+        return _ewAirHold(scene.fog, U, { sun: sun, dusk: dusk, room: (st && st.bfogRoom) || null, hemi: FL && FL.hemi, key: FL && FL.sun, keep: _ewAirFightVac() ? 0 : 1 - Math.max(0, Math.min(1, (_skyOpen && _skyOpen.live) ? _skyOpen.k : 0)) });
+    }
+    /* ══ THE ZONE MOODS (2026-12-28, mondo on the mock-ups: "softer"; data.js HQ_MOODS) ══
+       One hook for the walk and the fight, inside the air's own hold: the room's row (day / dusk / night by the sun's height and the
+       night) is laid at the player's share (ThreePost.getMoodAmount: the pause menu's Zone Mood, factory half) over the dome, the
+       fog's colour, the sky and sun lights' TINT (their brightness kept; only the night's sky light is lifted) and the style's
+       grade, and everything is put back after the draw, so the clock, the crossings and the board keep easing from their own numbers.
+       A change of room eases over (1.2 s); a cut (no frame for 0.7 s) lands at once. Off: the slider at 0, or window.EW_NO_MOOD. */
+    var _EW_MOOD_SPAN = 48, _ewMoodRows = {}, _ewMoodCur = null, _ewMoodK = 0, _ewMoodAt = 0, _ewMoodTo = null, _ewMoodRet = { fog: 0, hemi: null, key: null, hc: 0, hg: 0, hi: 0, kc: 0 };
+    function _ewMoodRow(key, t) {
+        var id = key + '|' + t; if (_ewMoodRows[id] !== undefined) return _ewMoodRows[id];
+        var Z = (typeof HQ_MOODS !== 'undefined') ? HQ_MOODS[key] : null, r = Z && (Z[t] || Z.day), out = null;
+        if (r) {
+            out = new Float32Array(_EW_MOOD_SPAN);
+            r[0].split(' ').forEach(function (h, i) { var n = parseInt(h, 16); out[i * 3] = (n >> 16 & 255) / 255; out[i * 3 + 1] = (n >> 8 & 255) / 255; out[i * 3 + 2] = (n & 255) / 255; });
+            for (var j = 1; j < r.length; j++) out[38 + j] = r[j];   // 39 stars, 40 clouds, 41 big sun, 42 lift, 43 saturation, 44 gamma, 45 one colour, 46 sky light
+        }
+        return (_ewMoodRows[id] = out);
+    }
+    function _ewMoodMix(hex, at, k) {
+        var M = _ewMoodCur, c = function (sh, i) { return Math.round(((hex >> sh & 255) / 255 * (1 - k) + M[at + i] * k) * 255) << sh; };
+        return c(16, 0) | c(8, 1) | c(0, 2);
+    }
+    /* a light takes the mood's hue and keeps its own brightness */
+    var _ewMoodC = null;
+    function _ewMoodTint(col, at, k) {
+        var M = _ewMoodCur, C = _ewMoodC || (_ewMoodC = new THREE.Color());
+        C.setRGB(M[at], M[at + 1], M[at + 2], THREE.SRGBColorSpace);
+        var a = col.r * 0.2126 + col.g * 0.7152 + col.b * 0.0722, b = Math.max(0.02, C.r * 0.2126 + C.g * 0.7152 + C.b * 0.0722);
+        C.multiplyScalar(a / b); col.lerp(C, k);
+    }
+    function _ewMoodHold(o) {
+        var TP = (typeof ThreePost !== 'undefined') ? ThreePost : null, amt = (TP && TP.getMoodAmount && !(typeof window !== 'undefined' && window.EW_NO_MOOD)) ? TP.getMoodAmount() : 0;
+        var key = (amt > 0 && o.room && typeof hqMoodKey === 'function') ? hqMoodKey(o.room) : null, now = performance.now(), E = _envUni, i;
+        var dt = now - _ewMoodAt, cut = dt > 700 || !_ewMoodCur; _ewMoodAt = now;
+        if (!key && !(_ewMoodK > 0.002)) { _ewMoodK = 0; return null; }
+        var nR = E ? E.uDayNight.value : 0, night = Math.max(0, Math.min(1, (nR - 0.35) / 0.6)); night = night * night * (3 - 2 * night);
+        var sy = o.sun ? o.sun.y : ((E && E.uSunClock.value > 0.5) ? E.uSunDir.value.y / (E.uSunDir.value.length() || 1) : 0.46);
+        var low = Math.max(0, Math.min(1, (0.375 - sy) / 0.184)); low = low * low * (3 - 2 * low) * (1 - night);   // the sun under 22 deg: the sunset comes in, whole at 11
+        if (key) {
+            var D = _ewMoodRow(key, 'day'), S = _ewMoodRow(key, 'dusk'), N = _ewMoodRow(key, 'night');
+            if (D) {
+                if (!_ewMoodTo) { _ewMoodTo = new Float32Array(_EW_MOOD_SPAN); _ewMoodCur = new Float32Array(_EW_MOOD_SPAN); }
+                var wd = 1 - low - night; for (i = 0; i < _EW_MOOD_SPAN; i++) _ewMoodTo[i] = D[i] * wd + S[i] * low + N[i] * night;
+            } else key = null;
+        }
+        if (!_ewMoodTo) return null;
+        var e = cut ? 1 : 1 - Math.exp(-dt / 400), want = key ? amt : 0;
+        if (key) { var e2 = _ewMoodK > 0.002 ? e : 1; for (i = 0; i < _EW_MOOD_SPAN; i++) _ewMoodCur[i] += (_ewMoodTo[i] - _ewMoodCur[i]) * e2; }
+        _ewMoodK += (want - _ewMoodK) * e; if (Math.abs(want - _ewMoodK) < 0.002) _ewMoodK = want;
+        var k = _ewMoodK, M = _ewMoodCur, R = _ewMoodRet; if (!(k > 0)) return null;
+        var inside = key === 'hq';
+        if (E && E.uMood && !inside) {
+            E.uMood.value.set(k, M[39], M[40], M[41]);
+            E.uMood0.value.set(M[0], M[1], M[2]); E.uMood1.value.set(M[3], M[4], M[5]); E.uMood2.value.set(M[6], M[7], M[8]); E.uMood3.value.set(M[9], M[10], M[11]);
+            E.uMoodCl.value.set(M[12], M[13], M[14]); E.uMoodCs.value.set(M[15], M[16], M[17]); E.uMoodSun.value.set(M[18], M[19], M[20]);
+        }
+        R.fog = (TP.moodFogOk && !TP.moodFogOk()) ? 0 : Math.min(1, k * 1.5);   // a fog colour the player picked himself wins
+        R.hemi = R.key = null;
+        if (o.hemi && o.hemi.color) {
+            R.hemi = o.hemi; R.hc = o.hemi.color.clone(); R.hg = o.hemi.groundColor.clone(); R.hi = o.hemi.intensity;
+            _ewMoodTint(o.hemi.color, 30, k * 0.8); _ewMoodTint(o.hemi.groundColor, 33, k * 0.8);
+            if (!inside && night > 0) o.hemi.intensity = R.hi * (1 + 0.5 * k * night * M[46]);
+        }
+        if (o.key && o.key.color && !inside) { R.key = o.key; R.kc = o.key.color.clone(); _ewMoodTint(o.key.color, 36, k * 0.8); }
+        var dark = inside ? 1 : Math.min(1, 0.2 + 0.8 * Math.max(night, low * 0.75));
+        if (TP.setMood) TP.setMood(k, M, dark, _ewGlowPick(dark));
+        return R;
+    }
+    function _ewMoodBack(R) {
+        if (!R) return;
+        if (_envUni && _envUni.uMood) _envUni.uMood.value.x = 0;
+        if (R.hemi) { R.hemi.color.copy(R.hc); R.hemi.groundColor.copy(R.hg); R.hemi.intensity = R.hi; }
+        if (R.key) R.key.color.copy(R.kc);
+        if (typeof ThreePost !== 'undefined' && ThreePost.setMood) ThreePost.setMood(0);
+    }
+    /* THE GLOW IN THE AIR (2026-12-28, bloom stays off): the lamps and the neon signs near the camera light the air round them, worked out
+       in the style pass from where they stand (three-post.js: no blur, no light added to the scene). A room's builders write each one
+       down as it is made (_ewGlowAdd on the part's own group, room metres × U); every 250 ms the 64 nearest are picked (a strong one counts as nearer), each frame
+       the 24 nearest of those are handed over, the last ones faded so none pops. Never a walk over the scene. */
+    var _ewGlowRoots = [], _ewGlowNear = [], _ewGlowAt = 0, _ewGlowV = null, _EW_GLOW_N = 24;
+    var _ewGlowOut = { n: 0, p: [], c: [] };
+    function _ewGlowAdd(G, x, y, z, reach, r, g, b, night) {
+        var str = Math.max(r, g, b); if (!G || !(reach > 0) || !(str > 0.06)) return;
+        var L = G._ew_glows; if (!L) { L = G._ew_glows = []; _ewGlowRoots.push(typeof WeakRef === 'function' ? new WeakRef(G) : { deref: function () { return G; } }); }
+        L.push({ x: x, y: y, z: z, R: reach, r: r, g: g, b: b, s: str, night: !!night });
+    }
+    function _ewGlowPick(dark) {
+        var O = _ewGlowOut, cam = _ewGlowEye, now = performance.now(), i, V = _ewGlowV || (_ewGlowV = new THREE.Vector3()); O.n = 0;
+        if (!cam) return O;
+        var cp = cam.matrixWorld.elements, cx = cp[12], cy = cp[13], cz = cp[14];
+        if (now - _ewGlowAt > 250 || _ewGlowAt > now) {
+            _ewGlowAt = now; _ewGlowNear.length = 0;
+            for (var ri = _ewGlowRoots.length - 1; ri >= 0; ri--) {
+                var G = _ewGlowRoots[ri].deref(); if (!G) { _ewGlowRoots.splice(ri, 1); continue; }
+                var top = G, seen = true; while (top) { if (top.visible === false) seen = false; if (!top.parent) break; top = top.parent; }
+                if (!seen || !top.isScene) continue;
+                var m = G.matrixWorld.elements, sc = Math.hypot(m[0], m[1], m[2]);
+                for (i = 0; i < G._ew_glows.length; i++) {
+                    var q = G._ew_glows[i], x = m[0] * q.x + m[4] * q.y + m[8] * q.z + m[12], y = m[1] * q.x + m[5] * q.y + m[9] * q.z + m[13], z = m[2] * q.x + m[6] * q.y + m[10] * q.z + m[14];
+                    var d = Math.hypot(x - cx, y - cy, z - cz), RR = q.R * sc; if (d > RR * 22) continue; d /= q.s;
+                    _ewGlowNear.push({ x: x, y: y, z: z, R: RR, d: d, q: q });
+                }
+            }
+            _ewGlowNear.sort(function (a, b) { return a.d - b.d; }); if (_ewGlowNear.length > 64) _ewGlowNear.length = 64;
+        }
+        var L = _ewGlowNear, w = [], ex = -cp[8], ey = -cp[9], ez = -cp[10];   // the camera looks down its -Z
+        for (i = 0; i < L.length; i++) { var a = L[i], dx = a.x - cx, dy = a.y - cy, dz = a.z - cz; a.m = Math.hypot(dx, dy, dz); a.d = a.m / a.q.s; if (dx * ex + dy * ey + dz * ez > -a.R) w.push(a); }
+        w.sort(function (a, b) { return a.d - b.d; });
+        var cap = w.length > _EW_GLOW_N ? w[_EW_GLOW_N].d : 1e12, far = w.length && w.length <= _EW_GLOW_N && L.length === 64 ? L[63].d : 1e12; cap = Math.min(cap, far);
+        for (i = 0; i < w.length && O.n < _EW_GLOW_N; i++) {
+            var b = w[i], t = Math.max(0, Math.min(1, (cap - b.d) / (cap * 0.3))) * Math.max(0, Math.min(1, (b.R * 22 - b.m) / (b.R * 6))) * (b.q.night ? dark : Math.max(0.35, dark)); if (!(t > 0.003)) continue;
+            var P = O.p[O.n] || (O.p[O.n] = new THREE.Vector4()), C = O.c[O.n] || (O.c[O.n] = new THREE.Vector3());
+            P.set(b.x, b.y, b.z, b.R); C.set(b.q.r * t, b.q.g * t, b.q.b * t); O.n++;
+        }
+        return O;
+    }
+    var _ewGlowEye = null;   // the camera of the frame being drawn
+    /* one glowing part of an architecture row (a neon tube, a sign's letters): a light in the air each 5 m along it */
+    function _ewGlowPart(G, b, U) {
+        var c = null, k = 0.5;
+        if (b.key) { if (String(b.key).indexOf('txt:') !== 0) return; var fg = String(b.key).slice(4).split('|')[1]; if (!/^#[0-9a-f]{6}$/i.test(fg || '')) return; c = parseInt(fg.slice(1), 16); }
+        else { c = (typeof b.tint === 'number') ? b.tint : new THREE.Color(b.tint).getHex(); k = 0.7; }
+        var r = (c >> 16 & 255) / 255, g = (c >> 8 & 255) / 255, bl = (c & 255) / 255, mx = Math.max(r, g, bl), mn = Math.min(r, g, bl), sat = mx > 0 ? (mx - mn) / mx : 0;
+        if (mx < 0.25) return;
+        k *= Math.min(1, b.glow) * (0.25 + 0.75 * sat) / mx;   // a white panel hardly glows; a neon colour does
+        var cells = {}, P = b.pos, i;
+        for (i = 0; i < P.length; i += 3) { var id = Math.round(P[i] / 5) + ',' + Math.round(P[i + 1] / 4) + ',' + Math.round(P[i + 2] / 5), q = cells[id] || (cells[id] = [0, 0, 0, 0]); q[0] += P[i]; q[1] += P[i + 1]; q[2] += P[i + 2]; q[3]++; }
+        for (id in cells) { q = cells[id]; _ewGlowAdd(G, q[0] / q[3] * U, q[1] / q[3] * U, q[2] / q[3] * U, 5.5 * U, r * k, g * k, bl * k, false); }
     }
     /* the one writer: `f` = the scene's fog, U = that scene's units a metre; o = { wet, sun (a direction in that scene), dusk, keep } */
     function _ewAirHold(f, U, o) {
@@ -131396,6 +131581,8 @@ const ThreeRenderer = (function () {
         if (o.wet) return s;   // under water: the water's look, untouched
         _EW_BFOG2.x = 0;
         if (pf != null && f && f.color) { s.fc = f.color.getHex(); f.color.setHex(pf); }
+        s.mood = _ewMoodHold(o);
+        if (s.mood && s.mood.fog > 0 && f && f.color) { if (s.fc == null) s.fc = f.color.getHex(); f.color.setHex(_ewMoodMix(f.color.getHex(), 21, s.mood.fog)); }   // the zone's fog COLOUR; how thick it is stays the one air's
         if (f) {
             s.f = f;
             if (f.isFogExp2) { s.d = f.density; f.density = _ewAirDen(U, on, m) * keep; }
@@ -131467,6 +131654,7 @@ const ThreeRenderer = (function () {
     }
     function _hqFogBack(s) {
         if (!s) return;
+        _ewMoodBack(s.mood);
         var f = s.f;
         if (f) { if (f.isFogExp2) f.density = s.d; else { f.near = s.n; f.far = s.fa; } if (s.fc != null) f.color.setHex(s.fc); }
         if (_envUni && s.sil && _envUni.uPaintSilFog) _envUni.uPaintSilFog.value.copy(s.sil);
@@ -132173,6 +132361,8 @@ const ThreeRenderer = (function () {
                      key: k ? { x: +k.x.toFixed(3), y: +k.y.toFixed(3), z: +k.z.toFixed(3), i: H.keyLight ? +H.keyLight.intensity.toFixed(3) : null } : null };
         },
         /* the clock re-read NOW (map.js calls it when the hour is set by hand, so the room does not ease across half a day) */
+        /* THE ZONE MOODS: what the room wears now + the lamps in the air (picked / near / written down) */
+        mood: function () { var n = 0; _ewGlowRoots.forEach(function (r) { var G = r.deref(); if (G) n += G._ew_glows.length; }); return { k: _ewMoodK, room: _hq && _hq.clock ? _hq.clock.id : null, key: (_hq && typeof hqMoodKey === 'function') ? hqMoodKey((_hq.clock && _hq.clock.id) || (_hq.opts && _hq.opts.room)) : null, glow: [_ewGlowOut.n, _ewGlowNear.length, n, _ewGlowRoots.length] }; },
         clockSnap: function () { var H = _hq; if (!H || !H.clock) return false; H.clock.at = 0; var V = _hqClockVals(H.room, H.clock.id, _hqClockHourNow()); if (!V) return false; H.clock.vals = V; H.clock.sunCur.copy(V.sunDome); H.clock.moonCur.copy(V.moonDome); H.clock.duskCur = V.dusk; if (!V.locked && !(H.stage && H.stage.blend)) _hqClockApply(H, V, true); _hqClockLamps(H, true); return true; },
         /* E is deaf for `ms` (map.js: the key or click that closed a dialogue box is not a new talk) */
         interactHold: function (ms) { _hqInteractHoldUntil = performance.now() + (ms || 300); },

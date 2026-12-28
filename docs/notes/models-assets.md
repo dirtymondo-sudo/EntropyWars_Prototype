@@ -3390,3 +3390,13 @@ from a photo taken at a slant: 0.67 wide at the top, 0.92 at the foot. It is no 
 - **Eleven Meshy models** (`Assets/world/props/meshy/sea/`, catalogue group `Meshy props · Decks + sea`, 273 credits): `mirror_sputnik`, `angler_lantern`, `coral_binnacle`, `sinking_liner` (66 m, tilt it with `pose: [0, 0, 0.26]`, its stern is
   cut level so it must be under water), `treasure_hoard`, `giant_conch`, `sun_barque`, `tv_buoy`, `diver_helmet`, `garden_pod`, `sea_arch`. Afloat or half buried = `sunk: true` with a typed `y`; a big model with no `y` can seat itself on its own collider and hang in the air.
 - The same tool suits any other Meshy rock with a flat picture.
+
+## THE SNOW FIELD MODELS (2026-12-28)
+Ten GLBs in `Assets/world/props/meshy/snow/` (catalogue group `Meshy props · Snow fields`), placed by `docs/areas/snow-dress.js`: `snw_night_loco` + `snw_night_coach` (nose at -X, windows lit by a mask),
+`snw_mammoth_ice`, `snw_frozen_wave` (open at +Z, walked into), `snw_ice_organ`, `snw_ice_booth`, and flat panes with a ragged snow edge: `snw_under_leviathan` / `_city` / `_sleeper`, `snw_ice_pool`
+(the pool is the game's own calm_ice sheet). Meshy T2.5 leaves missing triangles in thin walls: the coach was mended by mirroring its good quarter, the booth by new panes. Tools and originals: project files
+`snow-areas-20261228/meshy/`. 171 credits.
+
+## THE DESERT HIGHWAY PIECES (2026-12-28)
+Six Meshy models (`Assets/world/props/meshy/highway/hwy_*.glb`, 144 credits; concept picture, then image-to-3d): `hwy_stone_arch`, `hwy_hoodoo`, `hwy_bronto`, `hwy_palm_eye` + `hwy_starburst` (their own glow sheets), `hwy_nose_car`.
+Nothing is written on any of them. Base on the floor, colour sheet only, 1024 to 2048 px. Placing: areas-complexes.md "THE DESERT HIGHWAYS, THE SIGHTS".
