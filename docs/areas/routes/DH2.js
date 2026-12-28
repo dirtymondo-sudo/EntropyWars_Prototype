@@ -34,6 +34,7 @@ module.exports = { dress(ctx) {
     [6, 18, 30, 42].forEach((y, k) => { const up = y > R.U0 && y < R.D1; if (up) mileMarker(ctx, R.XC - R.E / ctx.C, y, 19 + k, { y: ctx.r2(R.hMain(y) + 0.9) }); else mileMarker(ctx, R.XC - 5.1, y, 19 + k); });
     mileMarker(ctx, 24, 53.6, 23, { rot: 90 }); mileMarker(ctx, 36, 53.6, 24, { rot: 90 });
     /* ── THE SIGHTS (2026-12-28, the weak-visuals sweep; desert-dress.js) ── */
+    DD.begin(ctx);
     /* THE PALM READER'S SIGN by the trailers: neon, nine metres, lit day and night */
     ctx.clear(23, 41, 26, 43); at(ctx, 'hwy_palm_eye', 24.8, 42.6, { face: 0 });
     /* THE SAUCER, down in the corner where the highway turns for the base: on its side in the sand, the scar it cut behind it */

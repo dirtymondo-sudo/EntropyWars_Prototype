@@ -23,6 +23,7 @@ module.exports = { dress(ctx) {
     mileMarker(ctx, 53.1, 24, 28); mileMarker(ctx, 60, 17.6, 29, { rot: 90 }); mileMarker(ctx, 72, 17.6, 30, { rot: 90 });
     gantry(ctx, 70, 10.5, 'W', 'AREA 51 · WESTERN TOWN');
     /* ── THE SIGHTS (2026-12-28, the weak-visuals sweep; desert-dress.js) ── */
+    DD.begin(ctx);
     /* THE PINK DINOSAUR north of the road, in front of the ramp: concrete, twelve metres, chipped */
     ctx.clear(34, 28, 42, 31); at(ctx, 'hwy_bronto', 38, 29.6, { face: 270, h: 12 });
     /* THE SLEEPER: the great stone head asleep in the dunes before Giza, sand to its chin */

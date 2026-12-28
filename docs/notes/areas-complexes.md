@@ -17843,7 +17843,8 @@ highways were the emptiest: flat sand, a cactus, a road. Each leg now has sights
 - **DH4** (Giza to the Circus): a stone arch 38 m high over the whole road, the hoodoo garden with a grand piano in it, the dead fairground (wheel, horses, carousel), a small arch in the west field.
 - **R9** (the Badlands): a giant skeleton hand by the deck, a starburst and flamingos at the motel, hoodoos before the Circus.
 HOW: `docs/areas/routes/desert-dress.js`, called at the end of each hook: `patch` (red ground, sheet `mars_2`: `wasteland` reads near black beside the banded rock), `hoodoos`, `scrub` (plants in drifts, one kind leading; never
-within 4.6 m of a car line, laid last). Every place, sign, resident and door that stood there stays.
+within 4.6 m of a car line, laid last). Every place, sign, resident and door that stood there stays: `begin` holds the made things (water tower, pump, wagon) a `ctx.clear` lifts and `settle` sets
+each group down on the nearest free sand; only loose rocks, dead bushes and cacti gave way (PR #3252 first shipped without this and lost them for an hour).
 TRAPS: the exit ramps of a raised highway run on the "empty" strip beside the deck (DH1 rows 17-19 east of column 38): look at the picture, not at the square map. A catalogue row with `block` + `rect` over the road fails the
 bake ("the path is cut"): the arch has neither, the walker reads its triangles. `sleeping_head` looks NORTH at `face: 0`. `pose` turns about the model's middle and `y` is then the middle's height.
 The Ranch Road (R8) was ranked with these but its 12-24 sights already carry it: left alone.
