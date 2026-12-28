@@ -78,6 +78,7 @@ const HOW = {
     MOCAP:     { label: 'Motion capture (real actors), cut into loops by Claude', human: 'yes (motion)' },
 };
 const SOURCES = [
+    { re: /world\/props\/meshy\/edges\//, how: 'MESHY', src: 'Meshy AI, made by Claude through the Meshy API (2026-12-28, THE BARE EDGES: concept picture, then image to 3D, 5-7K triangles): the longhorn shrine, the sleeping clown head, the fallen marble head' },
     { re: /world\/props\/meshy\/sea\//, how: 'MESHY', src: 'Meshy AI, made by Claude through the Meshy API (concept image -> image-to-3D, 273 credits for eleven) for DECKS + SEA, weakest visuals batch F (2026-12-28)' },
     { re: /world\/props\/meshy\/cove\/cliff_(face|stack)_2\.glb/, how: 'MESHY', src: 'Meshy AI (the cove cliffs of 2026-12-24) with THE CLIFF GRAIN laid over their flat grey picture: bake-cliff-grain.py, three of the game\'s own stone sheets (2026-12-28)' },
     { re: /world\/kits\/dutchman\/dut_/, how: 'CODE_FILE', src: "The Flying Dutchman's woodwork (hull ribs, beams, bulkheads, stern windows, hatch, mast, hammock, cargo ropes): written by Claude in plain Python, no Blender (bake-dutchman-kit.py, mondo's OK 2026-12-24), in the game's own wood sheets" },
