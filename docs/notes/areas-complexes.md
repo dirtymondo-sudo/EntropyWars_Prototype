@@ -17952,7 +17952,7 @@ without it). It only adds and recolours; every number is a place in the finished
   `neon`, `board`, `tube`, `leds`, `ivy`, `flowers`). A new wall = one line in `WALLS`: its side, its two ends, its face's line, the walk's height.
 - PLACES: three found-object giants (Meshy, `Assets/world/props/meshy/city-ir/`): the scrap giant's head in Industrial's empty yard (142, 299) with a fire in its mouth; the dot car on the avenue
   lawn (-218, 298); the television tree on the lawn at the crossing of Southside's walks (-302, 305).
-- PAVING: five bare yards in rings or checks of the two hexagon sheets the city already wears. GREEN: Southside's 59 ball bushes are clumps of sunflowers, wild flowers and fern.
+- PAVING: five bare yards in rings or checks of the two hexagon sheets the city already wears. GREEN: Southside's 59 ball bushes are clumps of sunflowers and wild flowers (two kinds, to keep the draws down).
 - What bit: a prop's `y` of 1 or more is a height in the ROOM, under 1 a lift over its ground (a `light_glow` with y 2.6 in Southside sat on the ground at 8.75); a prop on a shelf that is an
   `arch` part needs `noSeat: true`; a sign key's fifth field `v` is the swallow-tailed street banner, not a tall board; `string_lights` brings its own posts, so it stands on the ground.
 - The city's chunk files (`?chunks=1`, off) are stale until the next `bake-city-chunks.js --cells=all`.
