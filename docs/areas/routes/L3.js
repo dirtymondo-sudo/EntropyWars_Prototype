@@ -32,5 +32,10 @@ module.exports = {
         ctx.P('trail_sign', 5, 17, { face: 90 });
         /* THE CUBE, out over the valley */
         ctx.props.push({ key: 'black_cube', x: r2(X(0) - 150), z: r2(Z(17.5)), y: 58, size: 34, tilt: 'corner', spin: 0.8, bob: 1.2, halo: 0.12, floor: false });
+        /* ── THE SCENES (2026-12-28, wood-kit.js; squares: 12 x 60, the path runs up the middle; the cube's view west of rows 15 to 20 stays open) ── */
+        const S = require('./wood-kit.js')(ctx); S.bushes();
+        const R = S.caps(3, 36, ['violet', 'blue'], 1); S.lanterns(R, 6); S.parlour(8, 48, 'violet'); S.stones(9, 28, 'blue'); S.geode(2, 24, 'violet'); S.geode(8, 6, null);
+        [[8, 53, 'violet', 90], [3, 48, 'blue', 90], [9, 42, 'pink', 90], [8, 34, 'blue', 90], [3, 30, 'violet', 90], [8, 22, 'gold', 90]].forEach(q => S.drift(q[0], q[1], { mix: q[2], n: 78, len: 16, wid: 3.6, a: q[3] }));
+        S.verges({ mix: ['violet', 'blue', 'pink'], gap: 11, off: 1 });
     },
 };

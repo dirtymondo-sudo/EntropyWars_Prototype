@@ -17833,6 +17833,19 @@ mondo 12-27: "identify the weakest/simplest props or buildings or areas in the g
 - `site_prebuilt_bermuda_island` was in the batch but NO door leads to it: left alone.
 - One dice for the whole coast: a new `dec()` / `sea()` (they throw `rnd`) in `districts/T.js` moves the Volcano Island's plants and `bake-katana.js` then refuses. A replaced `sea()` keeps its three throws (`old3()`); new rows are typed, not thrown. Any row with `y` under 0.4 also keeps its squares wet there (`wetKeep`), the cliff stack excepted. Four of the Maelstrom's stacks stand in the Volcano Island's room too, so they are the cliff stack there as well.
 
+
+## THE WOODLAND ROADS, DRESSED (2026-12-28, weakest visuals sweep 2, batch C)
+The forest roads (`site_ow_r1 r3 r4 r6 r12 l3 l4`) and the House Trail were flat grass, a bare way and green ball bushes. Every place, sign, resident and door stands where it stood.
+- **THE KIT** `docs/areas/routes/wood-kit.js`, called by a road's hook (`docs/areas/routes/<ID>.js`, `dress(ctx)`), so `node bake-route.js <ID>` lays it: scenes `tv`, `caravans`, `giant`, `balloon`,
+  `grotto`, `caps`, `geode`, `stones`, `parlour`, `piano` (asked for by square; the kit takes the nearest open ground, moves scatter and trees off it and keeps the line from it to the path free of
+  trees), `drift` (one colour of flowers in a long soft clump), `verges` (a clump every 11-17 m along both sides of the way), `grove`, `lanterns`, `bushes` (the 8,200-triangle ball bushes stand as ferns).
+  In a scene +z is toward the nearest path; `face: 0` looks that way.
+- **THE HOUSE TRAIL** (`docs/areas/estate/districts/trail-room.js` "THE SCENES", `node bake-estate.js`): the old camp's film camera has something to film, a front room looks at the Dead Oak, the giant sleeps at the pond.
+- **THE PIECES**: eight Meshy models `wood_*` (`Assets/world/props/meshy/woodroads/`, catalogue group `Meshy props · the woodland roads`).
+- `R3.json` + `L4.json` have `spawnOnPath: true` now: their arrivals had been set by hand in data.js and a rebake moved them.
+- **LEARNT**: `fae_bloom_tree_*` are giant flowers and `rf_willow_*_blue` has a trunk 4 m through: neither goes beside a big piece. `rf_flower_6` + `rf_flower_8` lie flat (0.1 m high), so an `h` of 0.5 makes one metres wide: scale the catalogue height.
+- Cost, same cameras: about 10-30 % more draws (R3 347 to 381, R4 1,186 to 1,361, the House Trail 670 to 711), under half a million triangles. No new soft lock; one older one is still on the River Road at x -145, z 198 (6 m2).
+
 ## THE SIDE ROOMS (2026-12-28, batch E of the weakest visuals' second sweep)
 The eight old side rooms were brown, bare or near black. Each has one hero, a colour of real light (`lamp_light` rows: a lamp with no body, `light: { color,
 intensity, dist, y }`), a painted wall or ceiling, furniture in groups on rugs and one odd detail. All eight are reached by a door (checked); the audit's
