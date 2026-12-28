@@ -101535,6 +101535,22 @@ const ThreeRenderer = (function () {
             if (_hq && (spin || bob)) _hq.tickers.push(function (dt, now) { turn.rotation.y += spin * Math.PI / 180 * dt; turn.position.y = Math.sin(now * 0.0004 + sd) * bob; });
             return g;
         },
+        /* THE WALL MURAL (2026-12-28, the side rooms): one painted sheet (`art` = a DOOR_HQ.textures key) on a flat panel `w` x `tall` metres in a
+           frame (`frame` = a sheet key, `frameColor`), hung from its foot; front +z. `lit` (0.12) = how much of its own colour it keeps in the dark,
+           `tone` = its paint held down where a lamp stands close. */
+        wall_mural: function (U, p) {
+            p = p || {};
+            var g = new THREE.Group(), W = +p.w || 4, H = +p.tall || 2.3, B = (p.border != null) ? +p.border : 0.12;
+            var pic = _hqMat(p.art || 'side_mural_tower', 1, 1, { color: (p.tone != null) ? p.tone : 0xffffff, shininess: 4, specular: 0x080808 });
+            pic.emissive = new THREE.Color(0xffffff); pic.emissiveIntensity = (p.lit != null) ? +p.lit : 0.12; pic.emissiveMap = pic.map;
+            var face = new THREE.Mesh(new THREE.PlaneGeometry(W * U, H * U), pic); face.position.set(0, (H / 2) * U, 0.035 * U); g.add(face);
+            if (B > 0) {
+                var fr = _hqMat(p.frame || 'teak60', Math.max(1, Math.round(W / 1.6)), 1, { color: (p.frameColor != null) ? p.frameColor : 0xffffff, shininess: 30 });
+                [[0, H + B / 2, W + B * 2, B], [0, -B / 2, W + B * 2, B], [-(W + B) / 2, H / 2, B, H], [(W + B) / 2, H / 2, B, H]].forEach(function (q) {
+                    var b = _hqBox(q[2], q[3], 0.09, fr); b.position.set(q[0] * U, q[1] * U, 0.02 * U); g.add(b); });
+            }
+            return _hqJoinParts(g);
+        },
         /* THE LAMP WITH NO BODY (2026-12-24, inside the giant tree): only the row's own `light` ({ color, intensity, dist, y }): a file prop carries no lamp, so a glowing cap's light is a row beside it */
         lamp_light: function () { return new THREE.Group(); },
         /* THE SAUCER'S LIGHTS (2026-11-29, mondo's North Pole picture: the saucers over the town are rings of coloured lights): a ring of small lights that

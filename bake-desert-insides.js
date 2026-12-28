@@ -93,12 +93,13 @@ ROOMS.forEach(r => check(r.name, r.R));
 { const OLD = 'site_prebuilt_area51_desert', OUT = ['site_prebuilt_area51_ow_circus', 'site_prebuilt_area51_ow_town', OLD, 'site_prebuilt_area51_ow_giza'];   // (the Highway's room retired 11-17, BUILD_PLAN 4.2)
   const holder = {}; OUT.forEach(id => { const ds = JSON.parse(vm.runInContext('JSON.stringify(((DOOR_HQ.rooms[' + JSON.stringify(id) + '] || {}).doors || []).map(d => d.id))', D)); ds.forEach(k => { if (!holder[k]) holder[k] = id; }); });
   ROOMS.forEach(r => (r.R.doors || []).forEach(d => { const a = d.action; if (!a || a.room !== OLD || !a.at) return; const to = holder[a.at];
-      if (!to) throw new Error(r.name + ': its door ' + d.id + ' asks for ' + a.at + ', which no Desert room has (run node bake-desert.js first)');
+      if (!to) { if (r.key === 'ward') return;   // (the old White Rooms are retired: they live in the D.U.M.B. now, so nothing in the Desert holds their door)
+          throw new Error(r.name + ': its door ' + d.id + ' asks for ' + a.at + ', which no Desert room has (run node bake-desert.js first)'); }
       if (to !== OLD) d.action = Object.assign({}, a, { room: to }); })); }
 
 /* ── the rooms' text ── */
 function emit(id, R, head, terrainHead) {
-    const M = [], F = R.F.concat([{ k: 'arch', id: 'des:' + id + ':in', x: 0, z: 0, parts: R.P }]);
+    const M = [], F = R.F.concat([{ k: 'arch', id: 'des:' + id + ':in', x: 0, z: 0, y: 0 /* from the room's floor: the pyramid's middle square is a ramp, and every drawn part of it hung 2 m high (12-28) */, parts: R.P }]);
     if (R.inner.length) F.push({ k: 'texbuilding', id: 'des:' + id + ':doors', x: 0, z: 0, y: 0, w: 2, d: 2, rot: 0, storeys: 1, skin: false, doorsOnly: true, leaf: 'leaf_office', inner: R.inner });
     M.push('        ' + id + ': {'); head.forEach(l => M.push('            ' + l));
     M.push('            terrain: {'); terrainHead.forEach(l => M.push('                ' + l));

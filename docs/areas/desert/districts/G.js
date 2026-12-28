@@ -360,7 +360,7 @@ exports.rooms = kit => { const { mk, r2, C, T, DW, DH, U, GLS, CHAIN, GRILL, STE
       R.dec('cave_stone', 4.6, 9.5, 20); R.dec('cave_stone', 9.4, 10.4, 200); R.dec('skull_pile', 5.4, 10.5, 0); R.dec('meshy_rope', 8.9, 10.1, 30); R.dec('psx_cobweb_1', 4.2, 9.2, 0, { y: 2.2 });
       /* the entrance, the passages */
       R.B('brazier', 6, 1, 0); R.dec('cave_torch', 7.75, 3.3, 0); R.dec('cave_torch', 9.5, 4.75, 0); R.dec('skull', 3.4, 2.6, 40); R.dec('cave_stone', 1.5, 2.3, 0); R.dec('psx_cobweb_2', 4.5, 2.2, 0, { y: L1 + 2.2 });
-      R.dec('cave_torch', 0.4, 8.25, 0); R.dec('trap_sarcophagus_lid', 2.4, 8.7, 70);
+      R.dec('cave_torch', 1.2, 8.15, 0); R.dec('trap_sarcophagus_lid', 2.4, 8.7, 70);
       /* the Queen's Chamber */
       R.B('stone_altar', 1, 5, 90); R.B('greek_amphora', 1, 4, 0); R.B('greek_amphora', 4, 4, 0); R.dec('brazier', 4.5, 6.5, 0); R.dec('item_heart_scales', 1.5, 5.5, 90, { y: L1 + 1.0 }); R.dec('psx_cobweb_4', 1.2, 4.2, 0, { y: L1 + 2.6 });
       /* the Gallery's foot and head */
@@ -383,7 +383,7 @@ exports.rooms = kit => { const { mk, r2, C, T, DW, DH, U, GLS, CHAIN, GRILL, STE
       R.dec('money_sacks', 9.5, 12.5, 40); R.dec('psx_gold_bar_pcs_1', 9.1, 13.2, 80); R.dec('psx_gold_bar_pcs_1', 5.6, 12.4, 10); R.dec('psx_gold_bar_pcs_1', 6.5, 11.4, 140); R.dec('greek_amphora', 9.6, 11.5, 0); R.dec('item_censer', 8.4, 11.4, 0);
       R.dec('trap_sarcophagus_lid', 8.3, 12.9, 100);
       /* the Queen's Chamber: the feather beside the scales, a second sarcophagus, the cat */
-      R.dec('item_maat_feather', 1.5, 5.2, 30, { y: L1 + 1.0 }); R.B('sarcophagus', 3, 6, 0); R.dec('cat', 3.4, 4.5, 200); R.dec('greek_amphora', 2.5, 4.3, 0); R.dec('cnd_clump_4', 2.6, 5.4, 0, { noLight: true });
+      R.dec('item_maat_feather', 1.5, 5.2, 30, { y: L1 + 1.0 }); R.B('sarcophagus', 3, 6, 0); R.dec('cat', 4.4, 5.6, 200); R.dec('greek_amphora', 1.4, 4.7, 0); R.dec('cnd_clump_4', 2.6, 5.4, 0, { noLight: true });
       /* the entrance: two pillars and a plaque; the passages: torches, bones */
       R.dec('psx_pillar_1', 6.25, 1.6, 0); R.dec('psx_pillar_1', 7.75, 1.6, 0); R.dec('tomb_plaque', 7.7, 0.5, 200);
       for (const q of [[6.3, 3.6], [8.6, 2.4], [11.6, 3.4], [5.5, 5.5], [2.6, 7.5], [1.4, 2.6], [6.3, 6.6], [7.7, 8.2], [4.4, 9.4], [9.6, 10.6], [10.3, 12.6], [5.4, 11.4], [9.6, 13.6], [1.4, 13.5]]) R.dec('cave_torch', q[0], q[1], 0, { noLight: true });
@@ -391,6 +391,25 @@ exports.rooms = kit => { const { mk, r2, C, T, DW, DH, U, GLS, CHAIN, GRILL, STE
       R.dec('bat_black', 6.2, 9.8, 0, { y: 3.6 }); R.dec('bat_brown', 8.2, 10.3, 90, { y: 3.9 }); R.dec('bat_grey', 4.8, 10.4, 200, { y: 3.3 });
       R.dec('wall_chains', 9.9, 9.5, 270, { y: 2.0 }); R.dec('meshy_burlap_sack', 2.3, 13.5, 0); R.dec('femur', 3.6, 13.3, 50);
       R.who('mummy', 8.6, 12.4, 270); R.who('anubis', 6.4, 11.5, 135);
+      /* THE SIDE ROOMS (2026-12-28): a painted frieze along every wall of the passages and chambers (each edge between walked level 1 / 2 and stone,
+         one row of quads, one sheet), stars on the roofs, the sky goddess over the King's bench, the sun's boat in the Queen's Chamber, and a
+         colour of light a level: turquoise at the way in, violet for the Queen, amber for the King, green in the Pit */
+      { const FR = (x, y, z, w, h, ry) => R.P.push({ s: 'quad', p: [r2(x), y, r2(z)], size: [r2(w), h], ry, key: 'side_frieze', uv: [r2(h * 1.75), h], glow: 0.1, tint: 0xd8ccd0 });
+        const at = (u, v) => (MAP[v] || [])[u], IN = 0.26 /* the cut stone leans out at its foot */, seen = [];
+        for (const [ch, y0] of [['1', L1], ['2', L2]]) {
+          const open = (u, v) => at(u, v) === ch, stone = (u, v) => at(u, v) === '#', queen = (u, v) => ch === '1' && u >= 1 && u <= 4 && v >= 4 && v <= 6, king = (u, v) => ch === '2' && u < 10;
+          const run = (n, test, lay) => { let s = -1; for (let i = 0; i <= n; i++) { const ok = i < n && test(i); if (ok && s < 0) s = i; if (!ok && s >= 0) { lay(s, i); s = -1; } } };
+          for (let v = 0; v < 14; v++) for (const d of [-1, 1]) for (const Q of [true, false]) run(14, u => open(u, v) && stone(u, v + d) && !king(u, v) && queen(u, v) === Q, (a, b) => { const h = Q ? 3.2 : 2.1; FR(R.X((a + b) / 2), y0 + (Q ? 0.7 : 0.75), R.Z(d < 0 ? v : v + 1) - d * IN, (b - a) * C, h, d < 0 ? 0 : 180); seen.push(1); });
+          for (let u = 0; u < 14; u++) for (const d of [-1, 1]) for (const Q of [true, false]) run(14, v => open(u, v) && stone(u + d, v) && !king(u, v) && queen(u, v) === Q, (a, b) => { const h = Q ? 3.2 : 2.1; FR(R.X(d < 0 ? u : u + 1) - d * IN, y0 + (Q ? 0.7 : 0.75), R.Z((a + b) / 2), (b - a) * C, h, d < 0 ? 90 : -90); seen.push(1); });
+        }
+        console.log('G.js the frieze: ' + seen.length + ' runs'); }
+      R.P.push({ s: 'quad', p: [R.X(7.5), L2 + 0.5, R.Z(11.1) + 0.16], size: [9.8, 4.9], ry: 0, key: 'side_mural_nut', uv: 'fit', glow: 0.1, tint: 0xb8b0c0 });
+      R.P.forEach(p => { if (p.key !== STONE) return; if (p.under && p.size[1] === 0.14) { p.key = 'side_stars'; p.tint = 0xffffff; p.uv = 7; p.glow = 0.3; } else if (p.s === 'roof') { p.key = 'side_stars'; p.tint = 0xffffff; p.uv = 7; p.glow = 0.3; } });
+      R.props.push({ key: 'side_solar_barque', x: R.X(3), z: R.Z(4.75), y: L1, face: 0 }); for (const u of [2, 3]) R.block[u + ',4'] = 'solar barque';
+      const glow = (u, v, lv, y, color, intensity, dist) => R.dec('lamp_light', u, v, 0, { y: lv, noBlock: true, light: { color, intensity, dist, y } });
+      glow(7, 1.8, L1, 2.6, 0x38a8ff, 2.6, 12); glow(7, 4.6, L1, 2.6, 0x3ca0ff, 2.6, 12); glow(3, 2.5, L1, 2.2, 0xff8040, 2.2, 10); glow(10.4, 3.6, L1, 2.6, 0xc060ff, 2.6, 12); glow(1.6, 8.5, L1, 2.4, 0x40d0c0, 2.2, 9);
+      glow(3, 5.7, L1, 3, 0xb060ff, 3.2, 13); glow(1.4, 6.2, L1, 1.6, 0xff9040, 2, 8); glow(4.6, 4.6, L1, 1.8, 0x40d8e8, 2.2, 8);
+      glow(6, 10, 0, 2.6, 0x30d8c0, 2.4, 13); glow(11, 8, L1, 8.5, 0xff70b0, 2.8, 15); glow(7.5, 12.4, L2, 3.2, 0xffa040, 3, 14); glow(5.6, 12.9, L2, 2.4, 0x5080ff, 2.4, 9); glow(3, 13, L3, 1.4, 0xb050ff, 2, 9); glow(11, 12.6, L2, 2.2, 0xff5060, 2.2, 9);
       R.doors.push(
           { id: 'north', wall: 'n', x: R.X(7), leaf: 'leaf_frame_only', label: 'GIZA', sub: 'THE NORTH FACE · THE WAY OUT', action: { room: 'site_prebuilt_area51_desert', at: 'pyramid' },
             desc: 'The way out through the north face. The light at the end of it is the colour of the sand.' },

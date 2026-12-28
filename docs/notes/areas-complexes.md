@@ -17821,6 +17821,23 @@ game first". Six insides that were a plain floor between plain walls. Nothing wa
   arch part's `faces: ''` still draws both faces: `'-'` = the rim alone. A lamp nearer than 1 m to a pale wall burns a white hole in it.
 - **MODELS** `Assets/world/props/meshy/insides/` (8, Meshy; catalogue group `Meshy props · Insides`). Pictures: `/mnt/project-files/weakest-visuals-batch9/`.
 
+## THE SIDE ROOMS (2026-12-28, batch E of the weakest visuals' second sweep)
+The eight old side rooms were brown, bare or near black. Each has one hero, a colour of real light (`lamp_light` rows: a lamp with no body, `light: { color,
+intensity, dist, y }`), a painted wall or ceiling, furniture in groups on rugs and one odd detail. All eight are reached by a door (checked); the audit's
+crash on the subway platform was a fight that starts on arrival with no battle in the probe (`EW_HQ_NO_ENCOUNTER`), not a game bug.
+- **Where**: lobby, showroom, closet, subway, the waiting room, the Lodge's chamber = data.js, the rows between `THE SIDE ROOMS (2026-12-28)` and `SIDE ROOMS END`
+  at the top of each room's `props` (+ its shell's colours and mood). Hangar 18 + the Great Pyramid = `docs/areas/desert/districts/A.js` / `G.js` "THE SIDE ROOMS",
+  then `node bake-desert-insides.js` (it runs again: the retired White Rooms' yard door stopped it).
+- **THE WALL MURAL** (three-renderer.js `wall_mural`, any box room): one sheet on a framed panel: `{ key: 'wall_mural', wall, x | z, mount, art, w, tall, frame,
+  frameColor, border, lit, tone }`. `art` = a DOOR_HQ.textures key; `tone` darkens the paint where a lamp stands close (a pale mural by a lamp goes white).
+- **Sheets** (`side_*` in DOOR_HQ.textures, each with its KTX2 twin): murals tower, sun, whale (mosaic), saucers, Nut; `side_frieze` (tiles sideways);
+  ceilings `side_stars`, `side_dream` (12 m a tile), `side_zodiac` (one picture across the Chamber, `ceilTile` = the room's width).
+- **Models** (`Assets/world/props/meshy/siderooms/`): `side_moon_waiting`, `side_show_hand`, `side_solar_barque`.
+- **Found + fixed: THE PYRAMID'S DRAWN PARTS HUNG 2 M HIGH.** Its `arch` row had no `y`, so it stood on the ground at the room's middle, which is the Descent's
+  ramp: every roof, granite band and gate top floated, with black gaps under them. The tool writes `y: 0` now. An `arch` row at a room's middle always wants a `y`.
+- The pyramid's cut stone leans out at its foot (the height grid's slope): a flat picture on such a wall stands 0.26 m off the square line.
+- The frieze lays itself: every edge between a walked square and stone in G.js `MAP`, one sheet, one draw.
+
 ## OUTER SPACE, THE WILDS (2026-12-28, the weak visuals sweep, batch H)
 The open ground of the four balls, off the old flat maps, was bare to the horizon in nearly every view. It now has landmarks, drifts, hills and lamps. Nothing that stood there was moved.
 - **Where**: `docs/areas/space/wilds.js` (its header = the helpers), run by `bake-space.js` on every world after it is bent onto its ball. Change it, then `node bake-space.js`.
