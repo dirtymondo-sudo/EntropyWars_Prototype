@@ -3345,3 +3345,8 @@ The audit (every prop key drawn and measured, `area with no sheet / area`) found
 - **The planters** (`_hqPlanter`, table `HQ_PLANTER`): a trough with a look by place (city / hq / wood, or a row's `look`) and a bed of the flora field's plants, five layouts a look, one mesh a bed, all geometry and
   materials shared. A trough the city already gave a hedge or a tree keeps it (`_plHedged`); `bare: true` = soil only.
 - **The curved sofa**: `_hqArcBox`'s end caps stood a quarter turn off, so sofas and curved counters showed their hollow insides; fixed, and the sofa got padded rolls and welts.
+
+## THE DOOR HQ HERO PIECES (2026-12-28)
+Eight Meshy pieces in `Assets/world/props/meshy/doorhq/`: `hq_timeline_loom`, `hq_giant_keyhole`, `hq_mural_contact | cryptid | spirit | medic | diner | dojo`
+(catalogue group `Meshy props · DOOR HQ`). The murals: one concept picture each, Meshy image to 3D, then the relief pressed nearly flat, the concept picture projected
+straight on and a backing sheet behind. Scripts + originals: `/mnt/project-files/door-hq-dressing/`. Placed: hq-building-rooms.md "THE DRESSING".
