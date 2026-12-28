@@ -36328,14 +36328,14 @@ const DOOR_HQ = {
         catholic_pew:       { file: 'Meshy_AI_catholic_church_pew_0917035928_texture.glb',            base: 'misc', span: 2.6, foot: 0.8, rect: { hw: 1.3, hd: 0.45 }, block: true, seat: 0.97 },   // second pass (2026-09-18): a pew is 2.6 m long — three seats, not a bus
         church_wall:        { file: 'Meshy_AI_catholic_church_wall_0917035726_texture.glb',           base: 'misc', span: 4.0, foot: 0, wall: true, mount: 0 },
         church_pew:         { file: 'Meshy_AI_church_pew_0917035915_texture.glb',                     base: 'misc', span: 2.6, foot: 0.8, rect: { hw: 1.3, hd: 0.45 }, block: true, seat: 0.79 },
-        /* second pass (2026-09-18): the carpet GLB stands UPRIGHT (its face along z — it read as a tapestry in the nave), so it IS a tapestry: the same file as a wall row (the same-thing rule: one file, two rows, like the leaves); the aisle is the terrain's carpet path */
-        holy_tapestry:      { file: 'Meshy_AI_ornate_holy_carpet_0917035624_texture.glb',             base: 'misc', h: 5.0, foot: 0, wall: true, mount: 3.2 },
+        /* THE MEDALLION RUG (2026-12-28, mondo: the old holy carpet was narrower at the top, "needs to be gone everywhere"): one straight rug, hung (holy_tapestry) or laid (holy_carpet); the aisle is the terrain's carpet path */
+        holy_tapestry:      { file: 'medallion_rug_hung.glb',             base: 'misc', h: 5.0, foot: 0, wall: true, mount: 3.2 },
         church_podium:      { file: 'Meshy_AI_church_podium_0917035658_texture.glb',                  base: 'misc', h: 1.3, foot: 0.45, block: true },
         confessional_booth: { file: 'Meshy_AI_confessional_booth_0917035307_texture.glb',             base: 'misc', h: 2.3, foot: 0.8, block: true },
         demon_statue:       { file: 'Meshy_AI_demon_statue_0917040101_texture.glb',                   base: 'misc', h: 3.4, foot: 0.7, block: true },
         italian_building:   { file: 'Meshy_AI_Italian_building_0917035900_texture.glb',               base: 'misc', span: 12, foot: 4.5, block: true },
         italian_building_2: { file: 'Meshy_AI_Italian_building_2_0917035828_texture.glb',             base: 'misc', span: 12, foot: 4.5, block: true },
-        holy_carpet:        { file: 'Meshy_AI_ornate_holy_carpet_0917035624_texture.glb',             base: 'misc', span: 6.0, foot: 0 },
+        holy_carpet:        { file: 'medallion_rug_laid.glb',             base: 'misc', span: 4.2, foot: 0 },   // THE MEDALLION RUG (2026-12-28): lies flat, long side along z
         /* THE CASTLE AND FORT PACK (McSteeg, itch.io — "use this asset in your animation or game projects, both personally and commercially",
            2026-11-03 for THE NEW HEAVEN's floating castles): pieces of the one file (Assets/world/packs/mcsteeg_castles/Castles_and_Forts.glb), each `node` a piece */
         castle_tower:       { file: 'Castles_and_Forts.glb', base: 'misc', node: 'Tower_Mid',   h: 2.0,  foot: 0 },
@@ -47706,7 +47706,7 @@ const DOOR_HQ = {
                 {key:'mh_chest',x:-26,z:4.6,face:180}, {key:'skull',x:-27.4,z:5,noBlock:true}, {key:'fallen_column',x:-32.62,z:12.17,face:70,noBlock:true}, {key:'stone_altar',x:-68.25,z:46.9,face:90},
                 {key:'golden_idol',x:-68.25,z:46.9,y:11.45,face:90,noBlock:true}, {key:'hb_serpent_arch',x:-82.25,z:57.75,face:0,noBlock:true}, {key:'stone_altar',x:-82.25,z:75.4,face:0}, {key:'golden_idol',x:-82.25,z:75.4,y:6.2,face:0,noBlock:true},
                 {key:'brazier',x:-79.05,z:75.2}, {key:'jackal_statue',x:-75.65,z:71.5,face:90}, {key:'brazier',x:-75.85,z:65.6}, {key:'brazier',x:-85.45,z:75.2},
-                {key:'jackal_statue',x:-88.85,z:71.5,face:270}, {key:'brazier',x:-88.65,z:65.6}, {key:'holy_carpet',x:-82.25,z:66.1,face:0,noBlock:true}, {key:'brazier',x:-92.75,z:61.25},
+                {key:'jackal_statue',x:-88.85,z:71.5,face:270}, {key:'brazier',x:-88.65,z:65.6}, {key:'holy_carpet',x:-82.25,z:66.1,y:5.32,face:0,noBlock:true}, {key:'brazier',x:-92.75,z:61.25},
                 {key:'brazier',x:-71.75,z:61.25}, {key:'jackal_statue',x:-96.25,z:68.25,face:90}, {key:'woods_glowcap',x:-100.27,z:57.78,face:262,noBlock:true}, {key:'woods_glowcap',x:-68.69,z:74.93,face:163,noBlock:true},
                 {key:'t_pillar',x:-77.95,z:73.6,face:90,h:4.6}, {key:'t_pillar',x:-77.95,z:67.8,face:90,h:4.6}, {key:'t_pillar',x:-86.55,z:73.6,face:270,h:4.6}, {key:'t_pillar',x:-86.55,z:67.8,face:270,h:4.6},
                 {key:'mh_pottery',x:-81.15,z:76,noBlock:true}, {key:'woven_baskets',x:-83.55,z:76.1,noBlock:true}, {key:'skull_pile',x:-84.45,z:75.9,noBlock:true}, {key:'crystal_cluster',x:-74.35,z:76.1,face:140},

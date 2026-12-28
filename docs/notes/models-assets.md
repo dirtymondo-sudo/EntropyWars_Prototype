@@ -3373,3 +3373,12 @@ Batch 5 of the brief (project files `weakest-visuals-20261227/BRIEF.md`) = the p
 - Reef colours: a catalogue row may carry `tint` (the row's own beats it); the white corals `ocean_coral_2/3/5/7`, `coral_brain/fan/tube` have one.
 - The Internet's icons wear glossy early-2000s sheets in their own colours (`icon_*_gloss.glb`; the flat ones stay for the spells that throw them).
 - Checked, fine in the game: `metro_poster_*` (they only drew black in a bare preview), `mlt_wall_display_*`, the urinal, the incinerator (its fire bed got the lava sheet).
+
+## THE MEDALLION RUG (2026-12-28)
+mondo 12-27, on the Incinerator's carpets: "this rug in the game needs to be gone everywhere, it rendered wrong and its narrower on the top
+than on the bottom. make a replacement with a similar pattern". The old file (`Meshy_AI_ornate_holy_carpet_0917035624_texture.glb`) was modelled
+from a photo taken at a slant: 0.67 wide at the top, 0.92 at the foot. It is no longer named by any game script; never place it again (the file stays on R2).
+- New: `bake-rug.py` (Blender) + one flat picture (Meshy text-to-image). `medallion_rug_hung.glb` = the `holy_tapestry` row (hangs, face +Z, soft
+  folds), `medallion_rug_laid.glb` = the `holy_carpet` row (lies flat, long side along z, span 4.2). A true 3:4 rectangle, wool tassels, no writing in the border.
+- Same keys, so all 38 placements in 15 rooms changed at once; at the same height the new one is about a quarter narrower than the old one's foot.
+- `holy_carpet` used to stand upright; the two rooms that lay one (the Temple of the Deep's altar, the Serpent Temple) now have a rug on the floor.

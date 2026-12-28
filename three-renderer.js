@@ -53100,7 +53100,7 @@ const ThreeRenderer = (function () {
         italian_building:   'Meshy_AI_Italian_building_0917035900_texture.glb',
         italian_building_2: 'Meshy_AI_Italian_building_2_0917035828_texture.glb',
         library_shelf_full: 'Meshy_AI_library_shelf_full_of_books_0917035645_texture.glb',
-        holy_carpet:        'Meshy_AI_ornate_holy_carpet_0917035624_texture.glb',
+        holy_carpet:        'medallion_rug_laid.glb',
         pearly_gate:        'Meshy_AI_pearly_gate_0917035350_texture.glb',
         royal_throne:       'Meshy_AI_royal_throne_0917035803_texture.glb',
         skull_pile:         'Meshy_AI_skull_pile_0917035243_texture.glb',
