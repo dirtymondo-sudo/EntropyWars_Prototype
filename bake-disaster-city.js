@@ -1611,6 +1611,8 @@ if (SPREAD_ON) { const i = block.indexOf('site_prebuilt_downtown_streets: {'), e
     if (!process.env.DC_NO_HOODS) { const nh = require('./docs/disaster-city/neighborhoods-pass.js')({ room: sp.room, LOG: !!process.env.DC_HOOD_LOG }); count.hoods = nh.tally; nh.say.forEach(q => console.warn('THE NEIGHBOURHOODS: ' + q));
         /* THE JAZZ CLUB (docs/disaster-city/jazz-club.js, 2026-12-25): A Minor Catastrophe on the bakery's lot, the bakery across the boulevard. DC_NO_JAZZ=1 = the room without it. */
         if (!process.env.DC_NO_JAZZ) { const jz = require('./docs/disaster-city/jazz-club.js')({ room: sp.room }); count.jazz = jz.tally; jz.say.forEach(q => console.warn('THE JAZZ CLUB: ' + q)); }
+        /* THE DUSK DISTRICTS (docs/disaster-city/sweep-BE.js, 2026-12-28): what stands in Bayside's and Entertainment's empty courts and on their long walls. DC_NO_SWEEP_BE=1 = the room without it. */
+        if (!process.env.DC_NO_SWEEP_BE) { const be = require('./docs/disaster-city/sweep-BE.js')({ room: sp.room }); count.sweepBE = be.tally; be.say.forEach(q => console.warn('THE DUSK DISTRICTS: ' + q)); }
         const b0 = block.indexOf('site_prebuilt_downtown_streets: {'); block = block.slice(0, b0) + sp.write() + block.slice(block.indexOf('        /* DC144-END */')); }
     /* THE CLEAR WALK (docs/disaster-city/sidewalk-pass.js; mondo 11-30, by the mall's canal doors: "this little walkway/sidewalk outside the mall is too thin
        to have a bench just randomly placed in the middle, this is the lazy and bad placement and layout we are trying to fix. Fix this and any other

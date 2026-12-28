@@ -3406,6 +3406,10 @@ Nothing is written on any of them. Base on the floor, colour sheet only, 1024 to
 3D, 5-7 K triangles, one 1024 px sheet each. The nineteen `mur_*` paintings are Meshy text to image, worn at the edges by hand; those 1024 px wide have a GPU copy (THE SHEET COPIES). Where they
 stand: areas-complexes.md "THE BARE EDGES".
 
+## THE DUSK PIECES (2026-12-28)
+Four Meshy models (`Assets/world/props/meshy/dusk/be_*.glb`, concept picture, then image to 3D): `be_head` (a sleeping marble head), `be_conch` (a striped shell), `be_googie` (an atomic star, its bulbs lit by their own
+glow sheet), `be_die` (a casino die on a broken terrazzo ring). Base on the floor, colour sheet only, 1024 px, with optimized copies. Where they stand: areas-complexes.md "THE DUSK DISTRICTS".
+
 ## THE CITY SQUARE PIECES (2026-12-28, batch J)
 Three Meshy models at `Assets/world/props/meshy/dc_squares/`: `dcj_apis_bull` (4.5 m, bronze, the sun between its horns), `dcj_marble_head` (4.6 m, a fallen colossus, gold in the
 crack), `dcj_news_kiosk` (3.6 m, its frieze and counter lit at night). 1024 px sheets, optimized copies made. `dcj_ivy` (DOOR HQ textures, 1024 x 512, cut out) = a climbing ivy for any

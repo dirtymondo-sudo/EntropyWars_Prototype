@@ -25,7 +25,7 @@ Where each model STANDS (which map, room, spell) is MODEL_INDEX.md; this file is
 | MakeHuman parts, baked by Claude in Blender | yes (parts) | 20 |
 | mondo's own model | yes | 1 |
 | mondo's own model, texture by Meshy AI (Retexture on his UVs) | yes (mesh) | 2 |
-| Meshy AI | no | 1636 |
+| Meshy AI | no | 1640 |
 | Meshy AI, reworked by Claude | no | 46 |
 | Claude in Blender | no | 107 |
 | Claude in code (three.js, no file) | no | 106 |
@@ -4232,6 +4232,15 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | asteroid_b | `Assets/world/hq/models/asteroid_2.glb` | Asset pack (author not recorded yet) | D.O.O.R. kit upload (mondo, author not recorded) |
 | computer_chair_blue | `Assets/world/hq/models/computer_chair_blue.glb` | Asset pack (author not recorded yet) | D.O.O.R. kit upload (mondo, author not recorded) |
 | computer_chair_grey | `Assets/world/hq/models/computer_chair_grey.glb` | Asset pack (author not recorded yet) | D.O.O.R. kit upload (mondo, author not recorded) |
+
+### Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; THE DUSK DISTRICTS, Bayside + Entertainment, the visual sweep batch L, 2026-12-28; originals in project files weakest-visuals-sweep2/batch-l/meshy/) — Meshy AI (4)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| be_conch | `Assets/world/props/meshy/dusk/be_conch.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; THE DUSK DISTRICTS, Bayside + Entertainment, the visual sweep batch L, 2026-12-28; originals in project files weakest-visuals-sweep2/batch-l/meshy/) |
+| be_die | `Assets/world/props/meshy/dusk/be_die.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; THE DUSK DISTRICTS, Bayside + Entertainment, the visual sweep batch L, 2026-12-28; originals in project files weakest-visuals-sweep2/batch-l/meshy/) |
+| be_googie | `Assets/world/props/meshy/dusk/be_googie.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; THE DUSK DISTRICTS, Bayside + Entertainment, the visual sweep batch L, 2026-12-28; originals in project files weakest-visuals-sweep2/batch-l/meshy/) |
+| be_head | `Assets/world/props/meshy/dusk/be_head.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d; THE DUSK DISTRICTS, Bayside + Entertainment, the visual sweep batch L, 2026-12-28; originals in project files weakest-visuals-sweep2/batch-l/meshy/) |
 
 ### Meshy AI, made by Claude through the Meshy API (concept -> image-to-3D) for the Desert, mondo's OK 2026-11-15 — Meshy AI (4)
 
