@@ -18,9 +18,10 @@ module.exports = { dress(ctx) {
     /* THE ROADSIDE */
     poleLine(ctx, 4, 6, 46, { step: 8, ew: true });
     cityBoard(ctx, 17, 23.2, 'E', 'SNAKE EYES CASINO', { lift: 9 }); cityBoard(ctx, 37, 23.2, 'W', 'KABOOM! COLA', { lift: 9 });
-    mileMarker(ctx, 65.1, 66, 31); mileMarker(ctx, 65.1, 54, 32); mileMarker(ctx, 53.1, 24, 33);
+    mileMarker(ctx, 65.1, 66, 31); mileMarker(ctx, 65.1, 51, 32); mileMarker(ctx, 53.1, 24, 33);
     [36, 24, 12].forEach((x, k) => { const up = x > R.U0 && x < R.D1; if (up) mileMarker(ctx, x, R.at - R.E / ctx.C, 34 + k, { rot: 90, y: ctx.r2(R.hMain(x) + 0.9) }); else mileMarker(ctx, x, R.at - 5.1, 34 + k, { rot: 90 }); });
     /* ── THE SIGHTS (2026-12-28, the weak-visuals sweep; desert-dress.js) ── */
+    DD.begin(ctx);
     /* THE STONE ARCH over the whole highway, thirty-eight metres high: every car and walker between Giza and the Circus goes through it */
     ctx.clear(50, 53, 55, 60); ctx.clear(64, 53, 70, 60); at(ctx, 'hwy_stone_arch', 59.9, 57, { h: 38, face: 0 });
     /* THE HOODOO GARDEN on the bend, and a grand piano in the middle of it */
