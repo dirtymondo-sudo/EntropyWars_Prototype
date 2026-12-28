@@ -36,5 +36,15 @@ module.exports = {
           for (let x = 96; x < 144; x++) for (let y = 0; y < 36; y++) { if (!ctx.free(x, y) || ctx.nearPath(x, y, 2) || ctx.rnd() > 0.34) continue; ctx.tree(x, y, ctx.pick(KINDS), 8 + ctx.rnd() * 5); } }
         /* THE TURNING PLACE at the spur's west end, in the open woodland: a log pile and a cart */
         at(ctx, 'firewood_stack', 3.2, 8.6, { face: 0 }); at(ctx, 'hay_cart', 9.6, 17.4, { face: 90 });
+        /* ── THE SCENES (2026-12-28, wood-kit.js; squares: 144 x 36, the spur along row 12, then the road along row 23) ── */
+        const W = require('./wood-kit.js')(ctx); W.bushes();
+        W.balloon(87, 20, ['red', 'gold', 'white']);                                                                                          // the balloon over the Tiber's meadow: seen from the bridge and both roads
+        const V = W.caravans(14, 7, 2, ['gold', 'pink']); W.lanterns(V, 5); W.stones(24, 18, 'blue');
+        const Pn = W.piano(35, 7, ['white', 'pink']); W.grove(Pn.sx, Pn.sy, ['cherry', 'cherry_3'], 4, 9, 7);
+        const C2 = W.caps(48, 18, ['violet', 'blue']); W.lanterns(C2, 5); W.giant(60, 17, ['pink', 'violet']);
+        W.parlour(107, 28, 'violet'); W.stones(120, 28, 'blue'); W.caps(132, 18, ['blue', 'violet']);
+        [[8, 16, 'gold', 0], [22, 9, 'pink', 5], [30, 14, 'violet', 175], [42, 9, 'blue', 0], [55, 9, 'gold', 5], [58, 15, 'white', 0], [83, 7, 'red', 85], [89, 12, 'white', 95], [80, 21, 'gold', 90], [94, 17, 'red', 60],
+         [88, 30, 'gold', 20], [104, 20, 'violet', 0], [116, 19, 'pink', 5], [128, 27, 'blue', 0], [138, 20, 'gold', 0]].forEach(q => W.drift(q[0], q[1], { mix: q[2], n: 78, len: 18, wid: 5, a: q[3] }));
+        W.verges({ mix: ['gold', 'pink', 'violet', 'red'], gap: 17, off: 2, n: 30 });
     },
 };

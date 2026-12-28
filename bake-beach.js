@@ -326,7 +326,7 @@ TRI_R.triangle = LAYOUT.triangle.map(q => [r2(gx(q[0]) + TRI_R.ox), r2(gz(q[1]) 
 function growVolcano(R) {
     const Wr = R.W, Hr = R.H, cl = R.cell, inr = (x, y) => x >= 0 && y >= 0 && x < Wr && y < Hr, sq = (x, z) => [Math.floor((x + R.HW) / C), Math.floor((z + R.HD) / C)];
     const wetKeep = new Set();   // squares near anything in the water stay sea
-    R.props.forEach(p => { if (!(p.y != null && p.y < 0.4)) return; const [x, y] = sq(p.x, p.z); for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) wetKeep.add((x + dx) + ':' + (y + dy)); });
+    R.props.forEach(p => { if (!(p.y != null && p.y < 0.4) || p.key === 'cove_cliff_stack') return;   /* (a stack stands in sea or sand alike) */ const [x, y] = sq(p.x, p.z); for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) wetKeep.add((x + dx) + ':' + (y + dy)); });
     R.F.concat(R.ARCH).forEach(f => { if (f.k === 'arch' && f.y === 0) { const [x, y] = sq(f.x, f.z); for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) wetKeep.add((x + dx) + ':' + (y + dy)); } });
     let s2 = 7; const rr = () => { s2 = (s2 * 1664525 + 1013904223) >>> 0; return s2 / 4294967296; };
     const CX = 32, CY = 44, RX = 22, RY = 19, land = new Uint8Array(Wr * Hr);
@@ -483,6 +483,7 @@ OW_ROOMS.forEach(R => {
     else L.push("                res: " + (R.plan ? 0.875 : 1.75) + ", floor: 'desert', cliff: '" + (R.plan ? 'rocks_2' : 'rocks_5') + "', path: 'wood_planks',");
     L.push("                base: 0, noise: { amp: 0.06, scale: 9 }, crag: false,");
     if (R.plan) L.push("                sea: { y: 0, key: 'water', field: true }, fieldOut: " + J(R.fieldOut) + ",   // a fight stands on this room's own ground; `fieldOut` = the squares something solid fills");
+    else if (R.part === 'ow_triangle') L.push("                sea: { y: 0, key: 'water', shade: { from: 0.9, to: 3.4 } },   // the water darkens where the bed falls (three-renderer.js _hqSeaShade; 2026-12-28)");
     else L.push("                sea: { y: 0, key: 'water' },");
     L.push("                outer: { m: 60 },");
     if (home) L.push("                backdrop: false, edges: { reach: 300, n: { kind: 'coast' }, e: { kind: 'coast' }, s: { kind: 'coast' }, w: { kind: 'desert', cap: { kind: 'coast', at: 'n', off: 0, len: 42 } } },");

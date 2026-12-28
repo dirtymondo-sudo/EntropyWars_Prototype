@@ -599,6 +599,21 @@ exports.rooms = kit => { const { mk, r2, C, T, DW, DH, U, GLS, CHAIN, GRILL, STE
       R.dec('radiation_drum', 1.5, 7.5, 40, { floor: true }); R.dec('radiation_drum', 2.3, 7.6, 200, { floor: true }); R.dec('radiation_drum', 17.4, 11.7, 90, { floor: true });
       R.dec('hazmat_suit', 3.86, 7.5, 270, { floor: true }); R.dec('hazmat_suit', 3.86, 10.9, 270, { floor: true });   // (the second hangs in the lockers: in the lab a cryo tube hid it, seen 11-16)
       R.dec('strobe_lamp', 4.09, 8.5, 90, { y: 2.85, floor: true }); R.dec('strobe_lamp', 15.5, 9.91, 0, { y: 2.85, floor: true }); R.dec('cage_lamp', 4.07, 1.7, 90, { y: 2.1, floor: true });
+      /* THE SIDE ROOMS (2026-12-28): the hall was near black. The saucers' mural over the south rooms' roofs, a ring of lights under the saucer, a coloured lamp
+         a room (`lamp_light`: no body), the consoles that watch the saucer, and what hangs on the bare walls of the south rooms */
+      R.P.push({ s: 'quad', p: [R.X(9), 4.5, R.Z(14) - 0.12], size: [15.4, 8.8], ry: 180, key: 'side_mural_saucers', uv: 'fit', glow: 0.22 });
+      for (const q of [[-7.85, 0], [7.85, 0]]) R.P.push({ s: 'box', p: [r2(R.X(9) + q[0]), 4.3, R.Z(14) - 0.12], size: [0.3, 9.2, 0.2], key: RIB, tint: 0x4a5a68 });
+      for (const y of [4.2, 13.3]) R.P.push({ s: 'box', p: [R.X(9), y, R.Z(14) - 0.12], size: [16, 0.3, 0.2], key: RIB, tint: 0x4a5a68 });
+      const glow = (u, v, y, color, intensity, dist) => R.dec('lamp_light', u, v, 0, { noBlock: true, floor: true, light: { color, intensity, dist, y } });
+      R.dec('saucer_lights', 11, 5, 0, { y: 2.15, floor: true, r: 3.1, n: 16, noBlock: true });
+      glow(11, 5, 1.2, 0x30f0d8, 4, 17); glow(6.5, 4, 5, 0xc040ff, 3.4, 20); glow(15.6, 3, 5, 0xff8a30, 3.2, 20); glow(9, 12, 7, 0x5a8cff, 3.4, 18); glow(14.6, 7, 2.6, 0xff4080, 2.6, 13);
+      glow(2, 2, 2.6, 0xff9a40, 2.6, 11); glow(2, 5.5, 2.6, 0x50d0ff, 2.2, 10); glow(2, 8.5, 2.6, 0xff3838, 2.6, 11); glow(19.6, 2, 3, 0xff5a30, 2.4, 11); glow(20, 5.6, 2.4, 0xa050ff, 2.8, 11); glow(20, 8.5, 2.6, 0xffc040, 2.4, 11);
+      glow(2, 12, 2.6, 0x40c8d0, 2.4, 11); glow(5.4, 12, 2.4, 0xff7ac0, 2.6, 12); glow(11, 12, 2.4, 0xffa050, 2.6, 11); glow(15.5, 12, 2.4, 0x40ff9c, 2.8, 13); glow(20, 12, 2.6, 0x70b0ff, 2.6, 11); glow(16, 9, 5.7, 0x50e0ff, 2.2, 10);
+      R.B('dumb_console', 8, 6, 235); R.B('retro_console', 13, 7, 135); R.B('dumb_console', 13, 3, 45);
+      R.dec('shag_rug', 6.9, 12.2, 0, { r: 2.6, color: 0x2c7c8c, color2: 0xe07040, floor: true }); R.dec('lava_lamp_floor', 4.5, 10.6, 0, { floor: true }); R.dec('lava_lamp_floor', 12.5, 10.5, 0, { floor: true });
+      R.dec('wall_mural', 8.88, 11, 270, { y: 0.8, floor: true, art: 'side_mural_saucers', w: 2.9, tall: 1.66, frame: 'gunmetal' });
+      hung(R, 'metro_poster_3', 13.12, 10.6, 90, 1.2).floor = true; hung(R, 'metro_poster_7', 18.12, 11.3, 90, 1.2).floor = true; hung(R, 'metro_poster_2', 18.12, 13.4, 90, 1.2).floor = true;
+      R.dec('jsch_poster_2', 10.1, 10.1, 0, { y: 1.5, floor: true }); R.dec('jsch_poster_5', 12, 10.1, 0, { y: 1.5, floor: true });
       R.doors.push(
           { id: 'white', wall: 'e', z: R.Z(12.5), leaf: 'leaf_hospital', label: 'THE WHITE ROOMS', sub: 'THE WING · PSYCHIATRIC · QUIET PLEASE', action: { room: 'site_prebuilt_dumb_base', at: 'hangar' },
             desc: 'A hospital door in a hangar wall, with a porthole painted over from the other side. The sign says PSYCHIATRIC. Under it, in pencil, FOR THE ONES WHO SAW IT.' },
@@ -715,8 +730,8 @@ exports.rooms = kit => { const { mk, r2, C, T, DW, DH, U, GLS, CHAIN, GRILL, STE
             "label: 'AREA 51 · HANGAR 18',", "sub: 'THE FLOOR · THE SAUCER · THE CATWALK · THE CONTROL ROOM · THE FLOOR LIFT · EST. 1947',", "kind: 'box', site: 'prebuilt_area51', part: 'hangar',",
             "shell: hqBunkerShell({ w: " + HG.W + ", d: " + HG.D + ", h: 14, wallH: 14, plate: { x: " + HG.spawn.x + ", z: " + r2(HG.D / 2 - 1.2) + ", y: 3.0 },",
             "                       floor: 'urban:ConcreteStriped1b', wall: 'urban:MetalCorrugatedPainted1a', dado: 'urban:MetalCorrugatedPainted1c', ceiling: 'urban:MetalSubwayGrill1a',",
-            "                       floorColor: 0xb0b4b8, wallColor: 0xa8b0b8, dadoColor: 0x7a848c, ceilColor: 0x6a7078,",
-            "                       mood: { lamp: 0xeaf4ff, glow: 0xbfe0ff, strip: 0xffffff, light: 0xe8f0ff, ambient: 0.55 }, fog: { color: 0x0c1018, density: 0.008 }, look: HQ_ROOM_LOOKS.hangar }),",
+            "                       floorColor: 0xc0c4d8, wallColor: 0xb0bce0, dadoColor: 0x6a90a8, ceilColor: 0x8a90b0,",
+            "                       mood: { lamp: 0xeaf4ff, glow: 0xbfe0ff, strip: 0xffffff, light: 0xdce4ff, ambient: 0.72 }, fog: { color: 0x0c1018, density: 0.008 }, look: HQ_ROOM_LOOKS.hangar }),",
             "parti: 'One hall fourteen metres high with the saucer on its rig under a catwalk; shops, bays and offices round it on whole squares, a glass control room up on the mezzanine.',",
         ], terrain: ["res: 0.4375, floor: 'urban:ConcreteStriped1b', cliff: 'urban:ConcreteStriped2a', path: 'urban:TileGeneric3a',", "noise: { amp: 0, scale: 5 }, crag: false,"] },
         { id: 'site_prebuilt_area51_ward', key: 'ward', name: 'the white rooms', R: WD, head: [

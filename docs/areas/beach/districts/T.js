@@ -200,9 +200,12 @@ place(ctx) {
     native('pirate', 144, 93, 220, sayOf(O_SEA, 'pirate')); native('jellyfish', 139, 104, 20); native('sharkman', 151, 102, 300); native('deep sea fish', 113, 91, 90);
     /* ── PASS 1 (2026-11-16), added at the END so no earlier throw moves ── */
     const sea = (key, sx, sy, o) => { spot(sx, sy, key, 'sea', true); props.push(Object.assign({ key, x: r2(mx(sx) + (rnd() - 0.5) * 2), z: r2(mz(sy) + (rnd() - 0.5) * 2), face: Math.round(rnd() * 360) }, o || {})); };   // stands on the sea bed
+    const old3 = () => { rnd(); rnd(); rnd(); };   // a replaced `sea()` still takes its three throws, so nothing after it moves
+    /* DECKS + SEA (2026-12-28): the pack's bare black pillar is the cove's cliff stack now, dark and wet, `up` metres over the sea */
+    const stack = (x, z, up, face, o) => Object.assign({ key: 'cove_cliff_stack', x, z, y: -4.2, h: r2((up + 4.2) / 1.35), vy: 1.35, face, tint: [0.62, 0.72, 0.78], sunk: true, noSeat: true }, o || {});
     /* THE MAELSTROM: a broken ring of black sea stacks round the hole (the ocean pack's rocks, grown), wreckage turning on the water */
     for (let k = 0; k < 14; k++) { if (k === 3 || k === 4 || k === 10) continue; const a = k / 14 * Math.PI * 2 + 0.2, r = 33 + (k % 3) * 4, tall = k % 3 !== 1;   // (seen: the pack's round rocks grown to 10 m are black blocks; the pillar is the stack, the round ones stay low)
-        props.push({ key: tall ? 'ocean_rock_3' : 'ocean_rock_9', x: r2(MAEL.x + r * Math.cos(a)), z: r2(MAEL.z + r * Math.sin(a)), h: tall ? r2(6 + (k * 5 % 6)) : 3.2, face: k * 47 % 360 }); }
+        props.push(tall ? stack(r2(MAEL.x + r * Math.cos(a)), r2(MAEL.z + r * Math.sin(a)), r2(7 + (k * 5 % 6)), k * 47 % 360) : { key: 'ocean_rock_9', x: r2(MAEL.x + r * Math.cos(a)), z: r2(MAEL.z + r * Math.sin(a)), h: 3.2, face: k * 47 % 360 }); }
     [['psx_wooden_crate_4', 9, 0.9], ['wooden_barrel', 12, 0.75], ['psx_wooden_crate_5', 15, 0.6], ['wooden_barrel', 19, 0.5], ['psx_wooden_crate_4', 23, 0.42], ['psx_wooden_crate_6', 27, 0.36]]
         .forEach((q, i) => props.push({ key: q[0], x: MAEL.x, z: MAEL.z, y: -0.5, hover: 0.5, face: i * 60, swim: { r: q[1], v: q[2] * q[1] / 4, bob: 0.12 } }));
     /* NO FIXED POSITION (the plan: "open water; the Flight 19 tape"): aircraft wreckage on the sea bed, a torn hull plate through the surface.
@@ -211,16 +214,16 @@ place(ctx) {
     props.push({ key: 'avenger_wreck', x: mx(125), z: mz(65), face: 20, y: -0.7 }, { key: 'avenger_wreck', x: mx(128), z: mz(69), face: 250, y: -1.3 });
     /* (pass 5, the frame rate: three plates, not five; a plate is 10,800 triangles. Seen: the `nacelle` is an airliner's engine and floated: taken out) */
     /* THE LIGHTHOUSE ROCK: stacks in the water round it, the keeper's stores on top, an anchor */
-    [[61, 100, 4.6], [62, 105, 2.2], [71, 99, 5.2], [70, 106, 2.0], [66, 97, 3.6]].forEach((q, i) => sea(['ocean_rock_3', 'ocean_rock_9'][i % 2], q[0], q[1], { h: q[2] }));
+    [[61, 100, 4.6], [62, 105, 2.2], [71, 99, 5.2], [70, 106, 2.0], [66, 97, 3.6]].forEach((q, i) => i % 2 ? sea('ocean_rock_9', q[0], q[1], { h: q[2] }) : (old3(), props.push(stack(mx(q[0]), mz(q[1]), q[2], i * 77))));
     props.push({ key: 'psx_wooden_crate_4', x: r2(gx(64) + 1.2), z: r2(gz(101) + 1.0), face: 12 }, { key: 'psx_metal_barrel_mp_3', x: r2(gx(64) + 2.4), z: r2(gz(101) + 0.8) }, { key: 'ship_anchor', x: mx(67), z: mz(104), face: 140 }, { key: 'psx_wooden_crate_5', x: r2(gx(65) + 0.8), z: r2(gz(104) + 1.4), face: 80 });
     /* THE WRECK ISLET: what came off her */
     dec('psx_wooden_crate_5', 98, 89); dec('wooden_barrel', 101, 89); dec('psxg_rock_3', 98, 88); dec('psxg_rock_1', 100, 89);   // (pass 5: the second anchor, the femur and the skull went: 10,000 triangles each for things a hand wide)
-    sea('ocean_rock_9', 96, 87, { h: 1.6 }); sea('ocean_rock_3', 102, 91, { h: 3.0 }); sea('psx_wooden_crate_6', 97, 90);
+    sea('ocean_rock_9', 96, 87, { h: 1.6 }); old3(); props.push(stack(mx(102), mz(91), 2.6, 140)); sea('psx_wooden_crate_6', 97, 90);
     /* THE REEF: three more corals, kelp and anemones in the deeper water round it, rocks through the surface */
     for (const k of ['ocean_coral_4', 'ocean_coral_5', 'ocean_coral_7']) feat({ k: 'scatter', key: k, n: 2,   /* (pass 5, the frame rate: 2 of each, not 9; 27 corals + 8 fish schools were 208,000 triangles in the island view, measured) */ x: mx(113), z: mz(90), r: 15, seed: k.length * 11 + k.charCodeAt(12), sea: true });
     /* (pass 5: the `kelp` went: at any `h` and depth it stood on the surface like tufts of grass, seen twice) */
     [[112, 86], [116, 89], [111, 91]].forEach(q => sea('anemone', q[0], q[1]));
-    sea('ocean_rock_3', 111, 87, { h: 2.2 }); sea('ocean_rock_3', 117, 92, { h: 1.7 }); sea('ocean_rock_3', 114, 90, { h: 1.3 });   // (seen: a round rock given `h` 1.8 is a black slab 8 m wide)
+    old3(); old3(); old3(); props.push(stack(mx(111), mz(87), 2.4, 30), stack(mx(117), mz(92), 1.8, 200), stack(mx(114), mz(90), 1.3, 310));   // (seen: a round rock given `h` 1.8 is a black slab 8 m wide)
     /* THE SANDBAR: driftwood and a beached boat */
     dec('fallen_log', 120, 72); dec('meshy_rowboat', 128, 72); dec('psxg_rock_1', 124, 73); dec('ocean_starfish', 125, 72); dec('ocean_crab', 127, 73); dec('dead_snag', 118, 73);
     /* THE ISLAND: the lookout's glass and signal fire, the Jetty's cargo, the camp, wreckage on the Island Beach, scrub on the dune */
@@ -284,5 +287,16 @@ dress(ctx) {
     P('banana_plant', 144, 91); P('banana_plant', 152, 95); dec('coconuts', 147, 93); dec('coconuts', 141, 89);
     dec('dugout_canoe', 142, 105); dec('oars', 152, 98); dec('rope_coils', 135, 90); P('drying_fish', 148, 96); dec('woven_baskets', 149, 99); dec('kettle', 147, 99);
     if (ctx.T_SHK) { const S = ctx.T_SHK; [['parrot', 3.9, 4.4, 0], ['psx_wooden_crate_4', -4.0, 4.4, 90], ['psx_wooden_crate_5', -2.7, 4.5, 20], ['wooden_barrel', 4.6, 5.9, 0]].forEach(q => put(S, q[0], q[1], q[2], { face: q[3], y: 0.16 })); }
+    /* ── DECKS + SEA (2026-12-28, mondo: "identify the weakest areas ... retro nostalgic ethereal dreamy"): the open water had nothing in it. THE LINER going down by the
+       stern in the middle of the Triangle (the hero, seen from every shore), two sea arches to sail through, television buoys still on the air, a giant conch on the Sandbar,
+       pool floats a long way from any pool, coloured lamps on the water. Every row is on the sea or the Sandbar: no door, link, fight square or post. ── */
+    const lamp = (sx, sy, y, color, intensity, dist) => props.push({ key: 'light_glow', x: gx(sx), z: gz(sy), y, noBlock: true, noSeat: true, light: { color, intensity, dist, y: 0 } });
+    props.push({ key: 'sinking_liner', x: mx(103), z: mz(72), y: -12, face: 205, pose: [0, 0, 0.26], sunk: true, noSeat: true }); lamp(107, 74, 5, 0xffb060, 1.8, 46); lamp(100, 70, 2, 0xff5a90, 1.6, 40);
+    props.push({ key: 'sea_arch', x: mx(138), z: mz(52), y: -3.4, face: 35, sunk: true, noSeat: true }, { key: 'sea_arch', x: mx(116), z: mz(64), y: -3.4, face: 120, h: 11, sunk: true, noSeat: true });
+    [[127, 92, 200], [119, 83, 150], [111, 70, 120], [134, 73, 210], [143, 58, 190], [92, 84, 90]].forEach((q, i) => props.push({ key: 'tv_buoy', x: mx(q[0]), z: mz(q[1]), y: -1.4, h: r2(5.4 + (i % 3) * 0.7), face: q[2], sunk: true, noSeat: true, light: { color: [0x5ad8ff, 0xff5ab0, 0x7affc0][i % 3], intensity: 1.3, dist: 18, y: 3.6 } }));
+    props.push({ key: 'giant_conch', x: mx(122), z: mz(73), h: 5.4, face: 150 }); lamp(122.5, 73.9, 2.2, 0xff70b8, 1.4, 14); [['ocean_conch', 124, 72, 40], ['ocean_starfish', 121, 72, 110], ['ocean_sand_dollar', 126, 72, 0]].forEach(q => props.push({ key: q[0], x: mx(q[1]), z: mz(q[2]), face: q[3] }));   // (no `dec`: a new throw moves the Volcano Island's plants)
+    [[129, 88, 20], [130.6, 86.8, 100], [128.6, 85.6, 230], [115, 75, 60], [139, 66, 300]].forEach(q => props.push({ key: 'fl_pool_float_flamingo', x: gx(q[0]), z: gz(q[1]), y: -0.12, h: 1.5, face: q[2], sunk: true, noSeat: true }));
+    [[106, 78, 40], [109, 74, 200], [98, 77, 120], [113, 80, 310]].forEach((q, i) => props.push({ key: ['beach_life_ring', 'wooden_barrel', 'psx_wooden_crate_4', 'wooden_barrel'][i], x: mx(q[0]), z: mz(q[1]), y: -0.35, face: q[2], sunk: true, noSeat: true }));
+    lamp(131, 88, 1.6, 0x40e8ff, 1.2, 18); lamp(150, 42, 1.4, 0x8a5cff, 2.0, 40);
 },
 };
