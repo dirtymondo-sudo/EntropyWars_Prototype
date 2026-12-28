@@ -17,7 +17,7 @@ const YARD = { wall: 'hq:dumb_sky', tint: 0xffffff, gain: 1.0, glow: 0.5, wallUv
 const WAR = { wall: U('ConcretePrecast1a'), tint: 0x8c98a2, gain: 1.7, band: null, ceil: U('MetalWallRibbed1a'), ceilTint: 0x5a646c, light: null, dado: { key: U('MetalPanel1a'), tint: 0x9ab0a8, h: 1.6 }, ribs: { w: 0.8, t: 0.45, key: U('ConcretePanels3a'), tint: 0x98a4ac, gain: 1.7 }, beams: { step: 2, w: 0.5, h: 0.9, key: U('MetalBeams1a'), tint: 0x7a868e } };
 module.exports = {
     look: { wall: U('ConcreteStriped1e'), tint: 0x9aa0a6, gain: 1.9, band: 0x30c060, ceil: U('FibreCeilingTile1b'), ceilTint: 0x6a7076, light: 0x9fc8ff, every: 9, litN: 1, dado: { key: U('MetalPanel1a'), tint: 0x9ab0a8, h: 1.2 }, beams: { step: 2, w: 0.3, h: 0.4, key: U('MetalBeams1a'), tint: 0x8a949c } },
-    looks: { 'P05-04': BUNKER, 'P04-04': YARD, 'P05-01': WAR, 'P05-02': WAR },
+    looks: { 'P04-01': { band: null, tint: 0x8a5a68, stripes: [[1.6, 0.26, 0x7a2440], [1.9, 0.26, 0xc84a3a], [2.2, 0.26, 0xf0903c], [2.5, 0.26, 0xf4cc70]] }, 'P04-02': { stripes: [[1.6, 0.16, 0x38b0a0], [1.86, 0.16, 0xff9a4a], [2.12, 0.16, 0xe04a78], [2.38, 0.16, 0xf0d890]] }, 'P05-04': BUNKER, 'P04-04': YARD, 'P05-01': WAR, 'P05-02': WAR },
     plan(ctx) { for (const id of ['P05-04', 'P04-04']) ctx.paint(id, 0, 0, 12, 12, MARBLE); },
     /* ── WORLD POLISH thread 8 (2026-11-20, mondo's OK on the plan): COMMAND ON THE SQUARES. THE LEVELS (absolute): the War Room's floor 3.5,
        the Big Board's walk 5.25, its galleries 7.0 (decks; you walk in under the south one), the Projection Booth 10.5 (its balcony a ledge down
@@ -83,7 +83,12 @@ module.exports = {
         { const R = ctx.room('P04-01', 0, 0, 12, 12, 'booth');
           R.B('film_projector', 10, 6, 270); R.B('steel_table', 9, 4, 270); R.dec('reel_to_reel', 9.5, 4.4, 270, { y: 0.78 }); R.dec('computer_chair_grey', 8.6, 4.5, 90);
           R.hung('filing_cabinet', 2.3, 3.05, 0, 0); R.hung('filing_cabinet', 3.3, 3.05, 0, 0); R.dec('cardboard_boxes', 3.5, 8.5, 30); R.dec('decor_av_cart', 6.5, 8.4, 0); R.dec('studio_light', 2.6, 6.5, 90);
-          R.sign('THE PROJECTION BOOTH', 6.5, 3.06, 2.4, 3.6, 0.4, 0, '#f0f0f0', '#23262b'); for (const q of [[4, 5], [8, 5], [6, 8]]) R.lamp(q[0], q[1], 3.8, 0xffd0a0);
+          R.sign('THE PROJECTION BOOTH', 6.5, 3.06, 2.4, 3.6, 0.4, 0, '#f0f0f0', '#23262b'); for (const q of [[4, 5], [8, 5], [6, 8]]) R.lamp(q[0], q[1], 3.8, 0xffa860);
+          /* THE BARE INSIDES PASS (2026-12-28): the booth is the best cinema in the base and nobody has ever been sold a ticket. Two rows on the carpet, the beam, a sunset on the walls */
+          { const nb = { noBlock: true }; for (let u = 2; u < 11; u++) for (let v = 3; v < 10; v++) ctx.paint('P04-01', u, v, u + 1, v + 1, U('CarpetPattern1a'));
+            R.B('cinema_seat_row', 6, 5, 90); R.B('cinema_seat_row', 6, 7, 90); R.B('cinema_seat_row', 4, 5, 90); R.B('cinema_seat_row', 4, 7, 90); R.B('popcorn_cart', 2, 4, 90); R.dec('film_camera', 9.4, 8.6, 250, nb); R.dec('lava_lamp_floor', 2.35, 9.6, 0, nb); R.dec('lava_lamp_floor', 10.6, 3.4, 0, nb);
+            [[4.6, 1], [5.4, 3], [7.6, 5], [8.6, 7]].forEach(q => R.hung('metro_poster_' + q[1], q[0], 3.05, 180, 1.3)); [[3, 2], [8.4, 4], [9.6, 8]].forEach(q => R.hung('metro_poster_' + q[1], q[0], 9.95, 0, 1.3));
+            R.light(10.2, 6.5, 2.0, 0x80e0ff, 2.2, 12); R.light(3, 8.6, 1.8, 0xff50a0, 2.0, 12); R.light(9.6, 3.8, 1.8, 0xb060ff, 1.8, 11); }
           R.done(); }
 
         /* ════ THE COMMS ROOM (P04-02): u = x − 48, v = y − 24 ════ */
@@ -93,7 +98,11 @@ module.exports = {
           R.B('tanker_desk', 2, 4, 90); R.B('tanker_desk', 2, 6, 90); R.dec('meshy_analog_phone', 2.4, 4.4, 90, { y: 0.78 }); R.dec('meshy_analog_phone', 2.4, 6.4, 90, { y: 0.78 }); R.dec('computer_chair_grey', 3.2, 4.5, 270); R.dec('computer_chair_grey', 3.2, 6.5, 270);
           R.B('map_table', 5, 8, 0); R.dec('field_radio', 5.4, 8.4, 30, { y: 0.77 }); R.hung('monitor_stack', 10.95, 10, 270, 1.4); R.hung('wall_clock', 6.5, 10.95, 180, 2.6);
           R.sign('THE COMMS ROOM', 6.5, 10.94, 3.2, 2.8, 0.45, 180, '#30c060', '#0c1410', 'stencil'); R.label('TO THE BOOTH', 6.5, 1.06, 0, 1.6);
-          for (const q of [[3, 3], [8, 4], [3, 8], [8, 8]]) R.lamp(q[0], q[1], 5.1);
+          for (const q of [[3, 3], [8, 4], [3, 8], [8, 8]]) R.lamp(q[0], q[1], 5.1, 0xffc080, { i: 0.8 });
+          /* THE BARE INSIDES PASS (2026-12-28): the four who listen sit round one lit table in the middle of the floor, under the sputnik; the walls carry the colours of the four lines */
+          { const nb = { noBlock: true }; for (let u = 4; u < 9; u++) for (let v = 3; v < 7; v++) ctx.paint('P04-02', u, v, u + 1, v + 1, U('CarpetPattern1a')); R.rings(6.5, 4.6, [[4.6, 0x1f5a60], [3.9, 0x38b0a0], [3.2, 0xf4d8a0], [2.5, 0xff9a4a], [1.8, 0x8a2a50]]); R.B('dumb_console', 6, 4, 0); R.dec('home_map_globe_base', 6.5, 5.7, 0, nb); for (const q of [[5.2, 4.5, 90], [7.8, 4.5, 270], [5.3, 5.6, 60], [7.7, 5.6, 300]]) R.dec('computer_chair_grey', q[0], q[1], q[2], nb);
+            R.B('mixing_console', 8, 9, 180); R.B('reel_to_reel', 4, 1, 0); R.B('reel_to_reel', 5, 1, 0); R.dec('lava_lamp_floor', 10.6, 1.5, 0, nb); R.dec('potted_plant', 1.5, 9.5, 0, nb); R.dec('tube_tv', 1.5, 1.6, 40, nb); R.dec('tube_tv', 1.5, 2.3, 100, nb);
+            R.light(6.5, 4.8, 2.0, 0x50ffc0, 2.2, 12); R.light(9.6, 6.2, 2.0, 0xff9040, 1.8, 11); R.light(2.4, 5.4, 1.8, 0xff5080, 1.8, 11); R.light(1.8, 1.8, 1.4, 0x60c0ff, 1.4, 8); R.light(8.4, 9, 2.0, 0xb070ff, 1.6, 10); }
           R.done(); }
 
         /* ════ THE VAULT GANTRY (P05-03): a cross of bridges over THE VAULT. u = x − 60, v = y − 36, heights over 3.5 ════ */

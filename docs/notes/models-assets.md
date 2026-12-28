@@ -3345,3 +3345,28 @@ The audit (every prop key drawn and measured, `area with no sheet / area`) found
 - **The planters** (`_hqPlanter`, table `HQ_PLANTER`): a trough with a look by place (city / hq / wood, or a row's `look`) and a bed of the flora field's plants, five layouts a look, one mesh a bed, all geometry and
   materials shared. A trough the city already gave a hedge or a tree keeps it (`_plHedged`); `bare: true` = soil only.
 - **The curved sofa**: `_hqArcBox`'s end caps stood a quarter turn off, so sofas and curved counters showed their hollow insides; fixed, and the sofa got padded rolls and welts.
+
+## THE DOOR HQ HERO PIECES (2026-12-28)
+Eight Meshy pieces in `Assets/world/props/meshy/doorhq/`: `hq_timeline_loom`, `hq_giant_keyhole`, `hq_mural_contact | cryptid | spirit | medic | diner | dojo`
+(catalogue group `Meshy props · DOOR HQ`). The murals: one concept picture each, Meshy image to 3D, then the relief pressed nearly flat, the concept picture projected
+straight on and a backing sheet behind. Scripts + originals: `/mnt/project-files/door-hq-dressing/`. Placed: hq-building-rooms.md "THE DRESSING".
+## THE PLAIN SHAPES OUT (2026-12-28, the weakest visuals pass, batch 5)
+mondo 12-27: "there are objects or props or even buildings that are just straight geometry or rectangles with no texture ... work on the weakest areas of the game first".
+Batch 5 of the brief (project files `weakest-visuals-20261227/BRIEF.md`) = the props still drawn as code boxes. Models only: no placement moved. Every swap goes through
+`_hqDecorWear` (the code pieces hide but stay the collision) or the new `_hqPackStand(g, U, key, [x, y, z], o)` = a catalogue model stood inside a builder (rx / ry / rz degrees).
+- **15 Meshy models** (concept nano-banana-pro -> meshy-t2.5, 1024 px sheet, colour only, base on y 0; originals + concepts in project files `plain-props-20261228/`), R2 `Assets/world/props/meshy_decor/`:
+  wall_padding, hearth_logs (its embers light themselves; a coloured hearth's embers take the flame's hue, `_hqPropEmberPick`), cubicle_panel (dyed by the row's `color` with `_hqPropTintPick`),
+  door_trellis (the little swinging doors stay), evac_button, garbage_chute, heal_machine (six doors, lamps and the live pulse stay), nurse_module (x3 along the counter, tops overlapping so the ribs run on),
+  orb_pedestal, price_stand, serving_line (x2; the glass and warm lamp stay), carcass, card_rack, and the anthill + chrysalis catalogue rows.
+- **Packs**: the school chair (`jsch_chair`), keypad (`psx_keypad_2`), wall clipboard (`clipboard_flat`), pallet under the door stacks (`con_multi_pallet_01`), cubicle monitor / keyboard / phone / teal chair,
+  the lifeguard's umbrella (`fl_beach_umbrella`), the lost property shelf (nine lost things off the Home Interior pack, the order turned from shelf to shelf).
+- **Painted sheets** (data.js `DOOR_HQ.textures` `prop_*`, R2 `Assets/world/hq/textures/`): `prop_rack` + `prop_rack_lights` (the server rack keeps the old rack's shape, mondo's pick of 11-03; its front is one sheet,
+  the lamps light themselves), `prop_spines` (30 tape spines + a strip of black plastic for the sides; one geometry a visit for every shelf), `prop_shag` (neutral long pile, dyed by the rug's `color` / `color2`),
+  `prop_stains` (four see-through stains), `prop_view` (the false windows' view and the garage ramp's sky: a plain, a door standing on it, the ringed moon).
+- One material a visit for all the copies of a prop: `_hqVisitMat(key, make)` (racks, tapes, stains, windows), so they join into the same draws.
+- **Bugs found on the way**: (1) a GLB part with a colour and no sheet was drawn WHITE by `_hqPropMatPick` (the grey office chair's seat); it keeps its colour now. (2) Every `.jpg` sheet drew BLACK on WebGL
+  (the texture loader asked for a pixel format the current three.js dropped); fixed in the loader, so the flags and any new `.jpg` sheet read. WebGPU was never affected.
+  (3) The shared hazard stripe (`_hzStripeTex`) painted its black bars over every yellow one: barrier arms and kerbs were plain black; they are striped now.
+- Reef colours: a catalogue row may carry `tint` (the row's own beats it); the white corals `ocean_coral_2/3/5/7`, `coral_brain/fan/tube` have one.
+- The Internet's icons wear glossy early-2000s sheets in their own colours (`icon_*_gloss.glb`; the flat ones stay for the spells that throw them).
+- Checked, fine in the game: `metro_poster_*` (they only drew black in a bare preview), `mlt_wall_display_*`, the urinal, the incinerator (its fire bed got the lava sheet).

@@ -16,6 +16,9 @@ Sides: **owner** = mondo's Claude project (many threads). **second** = the other
 | Area / system | Side | Since | State |
 |---|---|---|---|
 | THE WEAKEST VISUALS (the audit + THE SURFACES: `_surfDress`, `_hqPlanter`, the ocean pack's grain, `curved_sofa`; list in project files `weakest-visuals-20261227/`) | owner | 12-27 | Batch 1 live, waits mondo's look; the other batches are their own threads. |
+| THE BARE INSIDES (weakest visuals, batch 9: the insides of the Catacombs, the Temple of the Deep, the Spaceship, the Bayside Mall, the D.U.M.B. side rooms, Antarctica's huts; `docs/interiors/vaults.js`) | owner | 12-28 | Built, waits mondo's look. |
+| THE PLAIN SHAPES (batch 5 of the weakest visuals: the props' models only, no placement; `prop_*` sheets, `_hqPackStand`, `_hqVisitMat`; notes models-assets.md "THE PLAIN SHAPES OUT") | owner | 12-28 | Live, waits mondo's look |
+| THE WEAKEST VISUALS, batch 6: THE HORIZON MODELS (three-renderer.js `_hzFar`, `_hqFarModel`, the far roster's builders, the landmarks `tower` / `dome` / `stairway` / `waterspout`) | owner | 12-28 | Live, waits mondo's look. |
 | AGARTHA, the PvP map (`docs/areas/pvp/agartha.js`, `docs/areas/cavern/agartha/pvp-plan.js`, room `pvp_agartha`; the story city is only read) | owner | 12-25 | Built, waits mondo's look. |
 | ANTARCTICA, the PvP map (`docs/areas/pvp/antarctica.js`, room `pvp_antarctica`; the story room is only read) | owner | 12-25 | Built, waits mondo's look. |
 | THE SEWERS, the PvP map (`docs/areas/pvp/sewers.js`, room `pvp_sewers`; the story sewers are only read) | owner | 12-25 | Built, waits mondo's look. |
@@ -814,3 +817,4 @@ Sides: **owner** = mondo's Claude project (many threads). **second** = the other
 
 - 2026-12-25 (owner, the thread "Build Hyperbolea PvP map", no row held; to the PvP map threads and the Hyperbolea holders): `pvp_hyperbolea` stands (docs/areas/pvp/hyperbolea.js); the story room was only read. `bake-hyperbolea-land.py` takes `--land <json>`, the story bake is unchanged. Notes: areas-complexes.md "HYPERBOLEA, THE PVP MAP".
 - 2026-12-28 (owner, the thread "Rebuild the look of the tunnels", DONE, no row held; to the Cavern / Leylines holders): new rock, light and set pieces in the Cavern, Long + West Tunnel, South Shaft, and the Tunnel-Way is a dug cave (`cave_tw`). `cave_<key>.glb` must be rebaked after a change to any of their squares. For EVERY zone: a room's see-through water is drawn beside the WebGPU recordings now. Notes areas-complexes.md "THE DUG CAVES", THE NEW LOOK.
+- 2026-12-28 (owner, the thread "Dress DOOR HQ's divisions and halls", no row held; to the DOOR HQ holders): sixteen rooms dressed (weakest visuals, batch 2). `shell.lights` rows take `color`, `i`, `dist`, `y` in any box room. Notes hq-building-rooms.md "THE DRESSING".

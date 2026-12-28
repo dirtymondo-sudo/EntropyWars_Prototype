@@ -1991,3 +1991,23 @@ Area queue #15 (AREA_REBUILD_BRIEF.md section 6). DOOR HQ is handmade: no room o
 - **ONE DRAW A MATERIAL** (`_hqJoinParts(g)`): a builder's boxes joined into one mesh a material; used by `room_wall` (a panel's repeat is baked into its uv) and
   `curved_sofa`. The Gantry: 2,029 drawn pieces to 769 (612 before the four laboratories). Use it in any new many-box builder.
 - **Cost, cloud WebGPU, before to now** (graphics memory the renderer counts, the same first room): Lobby 1,182 to 1,245 MB; 1,769 to about 1,900 pieces with the rooms beside it.
+
+## THE DRESSING — added 2026-12-28 (weakest visuals, batch 2; mondo: "any screenshot in the game should look like something that would be in an adult swim commercial or some lofi futurefunk playlist")
+Sixteen DOOR HQ rooms dressed over THE POLISH: one hero, one light mood, furniture in close groups, something on every big wall, one odd detail.
+Rows are marked `THE DRESSING (2026-12-28)` at the end of each room's props; the rooms, doors, counters and story posts did not move.
+- **THE ROOM'S COLOURED LAMPS** (three-renderer.js `_hqBoxRoomLamps`): a `shell.lights` row may name `color`, `i` (strength), `dist` and `y`
+  (metres over the floor: the lamp, fire or sign it stands for; a row with `y` draws no ceiling strip). A bare row is the fluorescent it was.
+  The mood is made by these plus darker wall / floor / ceiling tints; hall-joined rooms keep the hall's one rig.
+- **LOOK AT THEM ON THE NODE RENDERER.** The classic WebGL renderer lights no lamps at all in a walk (THE LAMPS OFF: one flat fill), so a classic
+  probe shows every room without its mood. Use `?ew_gpu=webgl2` (fast on llvmpipe) or `webgpu`.
+- **The heroes** (Meshy, `Assets/world/props/meshy/doorhq/`): `hq_timeline_loom` (Bureau), `hq_giant_keyhole` (Door Store), six wall murals
+  `hq_mural_contact | cryptid | spirit | medic | diner | dojo`. A mural's picture was laid straight on the flattened relief, so its lines are clean.
+- **Room by room:** Bureau = CRT green, the loom behind ropes; Cryptid = a lodge by firelight, the foot in a roped piece of forest, a canoe hung over the
+  map; Spirit = violet and pink, the moon's phases over the table, a lit tent, cushions round the pipe; Extraterrestrial = orange ring of seats
+  under a saucer; Medical = blush and mint, jellyfish over the seats; Door Store = the keyhole in pink light, doors hung to the ceiling; Cafeteria = the cosmic
+  breakfast over the hatch, tree seats, a games corner; Observatory = planets low over the couches; Barbershop = coral and mint; Lockers = sea-green
+  showers; Records = green lamps between the stacks; IT = blue racks, a wall of screens; Lost and Found = umbrellas under the ceiling; Clock Room = midnight and brass;
+  Your Office = one warm lamp in the store half (it stays the closet; the desk corner, a scene's set, was not touched).
+- **The Training Room** (`training_hall`): only the margins. The pit, its marks and gaps are the same; the barriers wear riveted red plate (`urban:MetalPanelPainted2b`).
+  Nothing hangs from its ceiling (the board's camera would show it). The old unlinked `training_pit`'s barriers got the same plate (`_hqBuildTrainingPit`).
+- An `ocean_*` prop indoors needs `hover: 0`, or it floats 2.4 m over its `y` (through the ceiling). `floating_orb` brings its own dark base: not for hanging.
