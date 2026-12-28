@@ -42,6 +42,7 @@ module.exports = { dress(ctx) {
         else mileMarker(ctx, x, R.at - 5.1, 10 + k, { rot: 90 }); });
     mileMarker(ctx, 6.9, 24, 17); mileMarker(ctx, 6.9, 38, 18);
     /* ── THE SIGHTS (2026-12-28, the weak-visuals sweep; desert-dress.js) ── */
+    DD.begin(ctx);
     /* THE ART CARS: six painted convertibles nose down in the sand in one row, south of the ramp, read from the deck and from under it */
     ctx.clear(21, 18, 37, 22); DD.patch(ctx, 29, 20.4, 7, 'mars_2');
     [-2, 1, -1, 2, 0, -2].forEach((j, i) => at(ctx, 'hwy_nose_car', 22.6 + i * 2.5, 20.4 + j * 0.06, { face: 90 + j * 5, pose: [0, 0, 0.98 + j * 0.05], mid: 0.8, y: 1.15, noBlock: false }));

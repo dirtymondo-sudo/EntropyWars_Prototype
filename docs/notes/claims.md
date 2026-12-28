@@ -15,6 +15,7 @@ Sides: **owner** = mondo's Claude project (many threads). **second** = the other
 
 | Area / system | Side | Since | State |
 |---|---|---|---|
+| THE SNOW FIELDS (weakest visuals, second sweep, batch D: `docs/areas/snow-dress.js`, the `snw_*` props; what stands in the empty snow of R5, L6, the Snowy Pines, the Long Descent, the Ski Mountain, the North Pole, the Frozen Sea) | owner | 12-28 | Live, waits mondo's look. |
 | THE WEAKEST VISUALS (the audit + THE SURFACES: `_surfDress`, `_hqPlanter`, the ocean pack's grain, `curved_sofa`; list in project files `weakest-visuals-20261227/`) | owner | 12-27 | Batch 1 live, waits mondo's look; the other batches are their own threads. |
 | THE WEAK-VISUALS SWEEP, batch A: THE DESERT HIGHWAYS' SIGHTS (`docs/areas/routes/{DH1,DH2,DH3,DH4,R9}.js`, `desert-dress.js`, the `hwy_*` models); the sweep's ranking + batches B to H, one thread each = project files `weakest-visuals-sweep2/BRIEF.md` | owner | 12-28 | Live, waits mondo's look. |
 | THE EMPTY PVP MAPS, DRESSED (batch 8 of the weakest visuals: set dressing, ground lines, sky and light of `docs/areas/pvp/{mars,moon,saturn,singularity,antarctica,ski_lodge,stonehenge}.js`, `docs/areas/pvp-dress.js`, `bake-nebula.py`, the Threshold in `docs/plans/door-hq-2/hwing.js`; no square moves) | owner | 12-28 | Live, waits his look. Free. |
