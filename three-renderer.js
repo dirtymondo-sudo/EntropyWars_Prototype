@@ -89086,6 +89086,7 @@ const ThreeRenderer = (function () {
         var lightC = (S.mood && S.mood.light != null) ? S.mood.light : null;   // a site room's mood tints its fluorescents
         if (open || S.strips === false) lightsAt = [];                         // an outdoor room has no ceiling strips; `strips: false` = a torch / bulb room (Phase 8)
         lightsAt.forEach(function (L) {
+            if (L.y != null) return;   // THE ROOM'S COLOURED LAMPS: a lamp that stands in the room, no strip
             var strip = new THREE.Mesh(new THREE.BoxGeometry(1.3 * U, 0.08 * U, 0.3 * U), _hqBasic(lightC != null ? lightC : 0xeef3ff));
             strip.position.set(L.x * U, (H - 0.05) * U, L.z * U);
             strip._ew_hqPart = 'strip';
@@ -89466,7 +89467,6 @@ const ThreeRenderer = (function () {
 
         /* the maroon pit barriers: yellow lip, posts + red lamps at the
            ends, gaps at the N + S doors; each segment is one RECT blocker */
-        var barMat = mat(null, 0x6a2430, { sh: 18 });
         var lipMat = mat(null, 0xd8b03c, { sh: 30 });
         var postMat = mat(null, 0x7d838c, { sh: 40, sp: 0x555555 });
         var BH = 0.74, BD = 0.46, BR = half + BD / 2;
@@ -89474,7 +89474,7 @@ const ThreeRenderer = (function () {
             var horiz = Math.abs(z1 - z0) < 1e-6;
             var len = horiz ? (x1 - x0) : (z1 - z0);
             var cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
-            var b = _hqBox(horiz ? len : BD, BH, horiz ? BD : len, barMat);
+            var b = _hqBox(horiz ? len : BD, BH, horiz ? BD : len, _hqMat('urban:MetalPanelPainted2b', Math.max(1, Math.round(len / 1.5)), 1, { shininess: 18 }));   // riveted red plate (2026-12-28): it was a bare colour
             b.position.set(cx * U, BH / 2 * U, cz * U);
             G.add(b);
             var inward = horiz ? (z0 < 0 ? 1 : -1) : (x0 < 0 ? 1 : -1);
@@ -128254,8 +128254,10 @@ const ThreeRenderer = (function () {
         var lightsAt = (S.lights && S.lights.length) ? S.lights : [S.light || { x: 0, z: 0 }];
         var plC = (S.mood && S.mood.light != null) ? S.mood.light : 0xe6eeff;   // a site room's mood (blue under the collider)
         var lmK = _hqLampK(room);   // THE ROOM'S OWN LAMPS
+        /* THE ROOM'S COLOURED LAMPS (2026-12-28, the DOOR HQ dressing): a `shell.lights` row may name its own `color`, `i` (strength), `dist` and
+           `y` (metres over the floor: the lamp, fire or sign it stands for; such a row draws no ceiling strip). A bare row = the fluorescent it was */
         lightsAt.forEach(function (Lt) {
-            var fl1 = new THREE.PointLight(plC, (lightsAt.length > 1 ? 0.5 : 0.55) * lmK, (lightsAt.length > 1 ? 12 : 9) * U, 2); fl1.position.set(Lt.x * U, (S.h - 0.35) * U, Lt.z * U); sc.add(fl1);
+            var fl1 = new THREE.PointLight(Lt.color != null ? Lt.color : plC, (Lt.i != null ? +Lt.i : (lightsAt.length > 1 ? 0.5 : 0.55)) * lmK, (+Lt.dist || (lightsAt.length > 1 ? 12 : 9)) * U, 2); fl1.position.set(Lt.x * U, (Lt.y != null ? +Lt.y : S.h - 0.35) * U, Lt.z * U); sc.add(fl1);
         });
         /* THE BIG LIGHTS (2026-11-16, THE CAVERN ON PLOTS: "underground, light is the look"): shell.suns = [{ x, y, z, color, intensity,
            dist, decay }], four at most: a light that reaches a whole district (the Inner Sun over Hollow Earth, Agartha's Spire, a lava
