@@ -25,7 +25,7 @@ Where each model STANDS (which map, room, spell) is MODEL_INDEX.md; this file is
 | MakeHuman parts, baked by Claude in Blender | yes (parts) | 20 |
 | mondo's own model | yes | 1 |
 | mondo's own model, texture by Meshy AI (Retexture on his UVs) | yes (mesh) | 2 |
-| Meshy AI | no | 1630 |
+| Meshy AI | no | 1633 |
 | Meshy AI, reworked by Claude | no | 46 |
 | Claude in Blender | no | 107 |
 | Claude in code (three.js, no file) | no | 106 |
@@ -4343,6 +4343,14 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | ebd_tacos_roller_shutter | `Assets/world/packs/elbolilloduro/ebd_tacos_roller_shutter.glb` | Asset pack | Tacos · Elbolilloduro · CC0 (piece cut out in Blender) |
 | power_pole | `Assets/world/packs/elbolilloduro/ebd_tacos_power_pole.glb` | Asset pack | Tacos · Elbolilloduro · CC0 (piece cut out in Blender) |
 | public_phone | `Assets/world/packs/elbolilloduro/ebd_tacos_public_phone.glb` | Asset pack | Tacos · Elbolilloduro · CC0 (piece cut out in Blender) |
+
+### Meshy AI, made by Claude through the Meshy API (2026-12-28, THE BARE EDGES: concept picture, then image to 3D, 5-7K triangles): the longhorn shrine, the sleeping clown head, the fallen marble head — Meshy AI (3)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| edge_clown | `Assets/world/props/meshy/edges/edge_clown.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (2026-12-28, THE BARE EDGES: concept picture, then image to 3D, 5-7K triangles): the longhorn shrine, the sleeping clown head, the fallen marble head |
+| edge_marble_head | `Assets/world/props/meshy/edges/edge_marble_head.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (2026-12-28, THE BARE EDGES: concept picture, then image to 3D, 5-7K triangles): the longhorn shrine, the sleeping clown head, the fallen marble head |
+| edge_skull | `Assets/world/props/meshy/edges/edge_skull.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (2026-12-28, THE BARE EDGES: concept picture, then image to 3D, 5-7K triangles): the longhorn shrine, the sleeping clown head, the fallen marble head |
 
 ### Laundry · Elbolilloduro · CC0 (piece cut out in Blender) — Asset pack (3)
 

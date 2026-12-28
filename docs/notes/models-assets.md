@@ -3400,3 +3400,8 @@ Ten GLBs in `Assets/world/props/meshy/snow/` (catalogue group `Meshy props · Sn
 ## THE DESERT HIGHWAY PIECES (2026-12-28)
 Six Meshy models (`Assets/world/props/meshy/highway/hwy_*.glb`, 144 credits; concept picture, then image-to-3d): `hwy_stone_arch`, `hwy_hoodoo`, `hwy_bronto`, `hwy_palm_eye` + `hwy_starburst` (their own glow sheets), `hwy_nose_car`.
 Nothing is written on any of them. Base on the floor, colour sheet only, 1024 to 2048 px. Placing: areas-complexes.md "THE DESERT HIGHWAYS, THE SIGHTS".
+
+## THE EDGE PIECES + THE WALL PAINTINGS (2026-12-28)
+`Assets/world/props/meshy/edges/`: `edge_skull` (a painted longhorn skull shrine), `edge_clown` (a carnival head asleep in the sand), `edge_marble_head` (a fallen colossus' head), Meshy image to
+3D, 5-7 K triangles, one 1024 px sheet each. The nineteen `mur_*` paintings are Meshy text to image, worn at the edges by hand; those 1024 px wide have a GPU copy (THE SHEET COPIES). Where they
+stand: areas-complexes.md "THE BARE EDGES".

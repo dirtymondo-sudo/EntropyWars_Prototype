@@ -33,6 +33,8 @@ exports.dress = ctx => {
     P('sea_chest', 8, 21, { face: 90 }); dec('folding_chair', 5, 19); dec('folding_chair', 7, 17);
     /* the dry slope: snags and loose stone */
     [[28, 26], [31, 30], [33, 24], [26, 32], [34, 33], [2, 26], [9, 28], [12, 33], [33, 11], [27, 2], [22, 1], [14, 1]].forEach((q, i) => dec(i % 3 ? 'dead_snag' : 'psxg_rock_3', q[0], q[1], i % 3 ? {} : { h: 1.0 }));
+    /* THE NEW FIND (12-28, THE BARE EDGES): the dune south of the camp was 30 m of bare sand: a giant ring stone is coming out of it, dug round, its head in the light */
+    P('ley_pillar_b', 6, 26, { y: -8.6, face: 60, h: 14.7, sunk: true }); dec('wheelbarrow', 8, 25); dec('hw_shovel', 5, 28); dec('wooden_bucket', 7, 28); dec('psx_wooden_crate_1', 8, 27); dec('lantern_post', 4, 27); dec('psxg_rock_3', 4, 25, { h: 1.1 }); dec('psxg_rock_3', 8, 29, { h: 0.7 }); dec('cardboard_boxes', 9, 27);
     [[25, 27], [29, 34], [1, 30], [34, 15]].forEach(q => dec('cattle_skull', q[0], q[1]));
 };
 exports.people = ctx => { const { native, sayOf, OLD } = ctx;

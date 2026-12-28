@@ -182,6 +182,7 @@ function stall(id, sx, sy, n, side, name, tint, o) {
     a.box(0, 0, d / 2 - 0.3, w - 0.2, 1.0, 0.5, WD, 0xc09868, { uv: [1.75, 1.75], keyTop: WD2, tintTop: 0xe8d0a0 });                       // the counter
     a.box(0, 0.02, d / 2 - 0.02, w - 0.2, 0.96, 0.04, CV(), tint);                                                                        // its painted front
     a.roof('shed', 0, hB, 0, w + 0.7, 0.9, d + 1.1, CV(), tint, { under: true, keyUnder: CV(), keyEnd: CV(), tintEnd: CREAM });
+    if (n >= 2 && o.back !== false) banner(a, o.back || ['circus_tiger', 'circus_hand', 'circus_face'][(sx + sy) % 3], 0, 0.42, -d / 2 - 0.07, 3.5, 180);   // (2026-12-28) its blank back, read from the yard behind
     a.box(0, hB - 0.42, d / 2 + 0.54, w + 0.7, 0.4, 0.04, CV(), GOLD);                                                                    // the awning's valance
     a.sign(name, 0, hB + 0.02, d / 2 + 0.58, Math.min(w, name.length * 0.52 + 0.8), 0.72, '#fbeeb8', hex(o.board || 0x4a1614), 'rye', { glow: 0.45 });
     a.box(-w / 2 + 0.3, hB - 0.5, d / 2 + 0.5, 0.08, 0.08, 0.08, null, 0xffe8a8, { glow: 1, n: Math.floor((w - 0.6) / 0.45) + 1, step: [0.45, 0, 0] });               // bulbs along the awning's edge
@@ -200,6 +201,13 @@ function board(id, x, z, rot, words, w, tint, y) {
     a.sign(words, 0, y0 + 0.06, 0.06, w - 0.3, h - 0.12, '#fbeeb8', hex(tint), 'rye', { glow: 0.4 }); a.sign(words, 0, y0 + 0.06, -0.06, w - 0.3, h - 0.12, '#fbeeb8', hex(tint), 'rye', { ry: 180, glow: 0.4 });
     arch('board:' + id, x, z, rot, a);
 }
+
+/* A PAINTED BANNER (2026-12-28): a worn sideshow painting (data.js DOOR_HQ.textures `mur_*`, 16 x 9) in a gilt frame with a row of bulbs, flat on a wall. (x, z) = the
+   wall's face, `ry` the way it looks (0 = +z, 90 = -x, 180 = -z, 270 = +x in the row's frame). */
+function banner(a, key, x, y, z, w, ry) { const h = r2(w * 9 / 16), t = -ry * Math.PI / 180, c = Math.round(Math.cos(t) * 1e6) / 1e6, sn = Math.round(Math.sin(t) * 1e6) / 1e6, at = (lx, lz) => [x + lx * c + lz * sn, z - lx * sn + lz * c], bar = (lx, y0, bw, bh) => { const p = at(lx, 0.04); a.box(p[0], y0, p[1], bw, bh, 0.14, 'gold', 0xffffff, { ry, uv: [1.75, 1.75], gain: 1.3, glow: 0.18 }); };
+    { const p = at(0, 0.0); a.box(p[0], y, p[1], w, h, 0.05, WD, 0x6a5a80, { ry, gain: 1.6, glow: 0.1 }); } { const p = at(0, 0.05); a.quad(p[0], y, p[1], w, h, 'hq:mur_' + key, 0xffffff, { uv: 'fit', kind: 'over', ry, glow: 0.3, gain: 1.15 }); }
+    bar(0, y - 0.22, w + 0.44, 0.22); bar(0, y + h, w + 0.44, 0.22); bar(-w / 2 - 0.11, y, 0.22, h); bar(w / 2 + 0.11, y, 0.22, h);
+    const n = Math.floor(w / 0.55), p = at(-(n - 1) * 0.275, 0.14); a.box(p[0], y + h + 0.06, p[1], 0.1, 0.1, 0.06, null, 0xffe8a8, { ry, glow: 1, n, step: [r2(0.55 * c), 0, r2(-0.55 * sn)] }); }
 
 /* THE MODEL PASS: a poster stand = the `circus_posters` model hung between two drawn posts (`face`: the way it is read from) */
 function posters(id, x, z, face) { const a = sheet(); for (const s of [-1, 1]) a.box(s * 0.85, 0, 0, 0.12, 2.1, 0.12, WD2, 0xe0d8c8); a.box(0, 0.95, -0.04, 1.6, 1.05, 0.04, WD, 0x8a6a4a, { uv: [1.75, 1.75] });
@@ -358,6 +366,11 @@ exports.buildings = ctx => { bind(ctx);
         a.box(door.lx, 2.35, d / 2 + 0.12, door.cw + 1.4, 0.9, 0.2, WD, RED, { uv: [1.75, 1.75] }); a.sign('THIS WAY IN', door.lx, 2.5, d / 2 + 0.24, door.cw + 1.0, 0.6, '#f8e6a8', '#7a1c18', 'rye', { glow: 0.5 });
         a.box(door.lx - door.cw / 2 - 0.6, 3.3, d / 2 + 0.26, 0.1, 0.1, 0.06, null, 0xfff0c0, { glow: 1, n: 12, step: [0.3, 0, 0] });
         stripesZ(a, -d / 2, d / 2, 0, 7, w / 2 + 0.09, 0x8a6ab0); stripesZ(a, -d / 2, d / 2, 0, 7, -w / 2 - 0.09, 0x8a6ab0);
+        /* THE HALL'S BLANK SIDES (2026-12-28, the bare edges): its back was a bare dark plank wall beside the east road, the first thing you see of the Circus. Sideshow
+           paintings in gilt frames with bulbs: the mirrored moon lady on the back, the open hand on the east side, the tiger over the west (the Mandela Room's door stays clear). */
+        for (const q of a.P) if (!q.glow && (q.key === WD || q.key === WD2)) { q.gain = 2.3; q.glow = 0.08; }
+        a.box(-w / 2 + 0.44, 0, -d / 2 - 0.09, 0.875, 7, 0.05, WD, 0x8a6ab0, { n: Math.round(w / 1.75), step: [1.75, 0, 0], gain: 2.3, glow: 0.08 });
+        banner(a, 'circus_face', 0, 0.55, -d / 2 - 0.16, 10.6, 180); banner(a, 'circus_hand', w / 2 + 0.16, 1.0, 0, 9.2, 270); banner(a, 'circus_tiger', -w / 2 - 0.16, 3.05, 0.6, 6.4, 90);
         /* ── INSIDE (pass 2): a mirror maze on the square lines, mirrors on every wall, a low lit ceiling ── */
         const iw = w / 2 - 0.36, il = d / 2 - 0.36, MT = [0xe2f0fa, 0xf6e2f0, 0xe2f8ea, 0xf8f2dc], LX = i => -w / 2 + i * 3.5, LZ = j => -d / 2 + j * 3.5, mir = (x, z, alongX, k) => {
             a.box(x, 0.12, z, alongX ? 3.0 : 0.05, 3.2, alongX ? 0.05 : 3.0, GLS, MT[k % 4], { glow: 0.7, uv: 'fit', kind: 'wall', win: 'keep' }); a.box(x, 0, z, alongX ? 3.3 : 0.03, 3.5, alongX ? 0.03 : 3.3, 'gold', 0xffffff, { glow: 0.5, uv: [1.75, 1.75] }); };
@@ -494,6 +507,15 @@ exports.ground = ctx => { bind(ctx);
       for (let x = 34; x <= 46; x += 4) { pole(X(x), Z(30.85)); pole(X(x), Z(33.15)); bunting(a, X(x), Z(30.85), X(x), Z(33.15), 4.9); if (x < 46) { bunting(a, X(x), Z(30.85), X(x + 4), Z(30.85), 4.9, [GOLD, TEAL, RED]); bunting(a, X(x), Z(33.15), X(x + 4), Z(33.15), 4.9, [BLUE, RED, GOLD]); } }
       arch('bunting', OX, OZ, 0, a); }
 
+    /* THE SLEEPING CLOWN (2026-12-28, the bare edges): the empty sand north of the east road, the first thing past the arch. An old plaster carnival head, tipped over and asleep, with
+       carousel horses sunk in the sand round it, the midway's rubbish drifted against it and a string of lights somebody still keeps lit. */
+    { const X = gx(41), Z = gx(20); Pm('edge_clown', X, Z, { face: 125, y: -0.22, floor: true });
+        Pm('decor_carousel_horse', X + 6.1, Z - 3.4, { face: 60, y: -0.55, floor: true, h: 1.9 }); Pm('decor_carousel_horse', X - 5.6, Z + 1.9, { face: 205, y: -0.7, floor: true, h: 1.9 }); Pm('decor_carousel_horse', X - 4.2, Z - 4.6, { face: 320, y: -0.4, floor: true, h: 1.9 });
+        Pm('beach_ball', X + 3.9, Z + 2.9, { h: 0.7 }); Pm('juggling_pins', X + 2.4, Z + 3.7, { face: 40 }); Pm('top_hat', X - 3.1, Z + 3.9, { face: 20 }); Pm('unicycle', X - 4.6, Z - 1.2, { face: 100 }); Pm('balloons', X - 4.0, Z + 3.4, {}); Pm('balloons', X + 4.6, Z - 1.6, {});
+        Pm('lamp_light', X + 2.6, Z + 3.0, { y: 2.6, light: { color: 0xff8ab0, intensity: 1, dist: 12, y: 0 } });
+        const a = sheet(); for (const q of [[-5.2, 4.6], [5.6, 4.6], [6.8, -5.6]]) a.cyl(q[0], 0, q[1], 0.07, 4.4, WD2, 0xe0d8c8, { seg: 6 });
+        bunting(a, -5.2, 4.6, 5.6, 4.6, 3.9, [TEAL, GOLD, PURP]); bunting(a, 5.6, 4.6, 6.8, -5.6, 3.9, [RED, GOLD, TEAL]); a.box(-4.9, 3.8, 4.6, 0.09, 0.09, 0.09, null, 0xffc8e0, { glow: 1, n: 24, step: [0.44, 0, 0] });
+        arch('clown', X, Z, 0, a); }
     flushYard();
     native('ringmaster', 23, 17, 270, sayOf(O_CARN, 'ringmaster')); native('clown', 22, 30, 200); native('giant', 19, 21, 270, sayOf(O_CARN, 'giant')); native('fortune teller', 27, 29, 180, sayOf(O_CARN, 'fortune teller'));
     native('mermaid', 35, 27, 270, sayOf(O_CARN, 'mermaid')); native('gnome', 40, 5, 180, sayOf(O_CARN, 'gnome')); native('catgirl', 16, 22, 90, sayOf(O_CARN, 'catgirl'));
