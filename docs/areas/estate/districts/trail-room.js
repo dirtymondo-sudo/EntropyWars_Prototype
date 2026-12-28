@@ -54,7 +54,7 @@ module.exports = {
         /* ── THE SCENES (2026-12-28, weakest visuals sweep 2, batch C; pieces of docs/areas/routes/wood-kit.js's roads). One big thing an open place, red and white flowers in drifts, lamps in the oak. ── */
         { let seed = 90210; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
           /* a drift: n flowers of one colour in a long soft clump round (sx, sy), kept inside a level open place [x0, y0, x1, y1] */
-          const RED = ['rf_flower_10', 'rf_flower_10', 'rf_flower_10', 'hp_orange_flower'], WHITE = ['hp_daisy', 'hp_daisy', 'rf_flower_6'], VIOLET = ['hp_purple_flower', 'hp_violet', 'rf_flower_8'], H = { rf_flower_10: 0.55, hp_orange_flower: 0.5, hp_daisy: 0.4, rf_flower_6: 0.5, hp_purple_flower: 0.6, hp_violet: 0.45, rf_flower_8: 0.5 };
+          const RED = ['rf_flower_10', 'rf_flower_10', 'rf_flower_10', 'hp_orange_flower'], WHITE = ['hp_daisy', 'hp_daisy', 'rf_flower_6'], VIOLET = ['hp_purple_flower', 'hp_violet', 'rf_flower_8'], H = { rf_flower_10: 0.45, hp_orange_flower: 0.5, hp_daisy: 0.4, rf_flower_6: 0.11, hp_purple_flower: 0.6, hp_violet: 0.45, rf_flower_8: 0.11 };
           const drift = (sx, sy, len, wid, ang, n, keys, box) => { const ca = Math.cos(ang * Math.PI / 180), sa = Math.sin(ang * Math.PI / 180);
               for (let i = 0; i < n; i++) { const u = (rnd() + rnd() - 1) * len / 2, v = (rnd() + rnd() - 1) * wid / 2, x = sx + 0.5 + u * ca - v * sa, y = sy + 0.5 + u * sa + v * ca, X = Math.floor(x), Y = Math.floor(y), k = keys[Math.floor(rnd() * keys.length)], big = 0.95 + rnd() * 0.6;
                   if (X < box[0] || Y < box[1] || X > box[2] || Y > box[3] || (box[4] && X >= box[4][0] && Y >= box[4][1] && X <= box[4][2] && Y <= box[4][3])) continue;

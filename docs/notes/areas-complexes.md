@@ -17830,5 +17830,5 @@ The forest roads (`site_ow_r1 r3 r4 r6 r12 l3 l4`) and the House Trail were flat
 - **THE HOUSE TRAIL** (`docs/areas/estate/districts/trail-room.js` "THE SCENES", `node bake-estate.js`): the old camp's film camera has something to film, a front room looks at the Dead Oak, the giant sleeps at the pond.
 - **THE PIECES**: eight Meshy models `wood_*` (`Assets/world/props/meshy/woodroads/`, catalogue group `Meshy props · the woodland roads`).
 - `R3.json` + `L4.json` have `spawnOnPath: true` now: their arrivals had been set by hand in data.js and a rebake moved them.
-- **LEARNT**: `fae_bloom_tree_*` are giant flowers and `rf_willow_*_blue` has a trunk 4 m through: neither goes beside a big piece. `hp_daisy_bunch` lies flat, so an `h` makes it metres wide.
+- **LEARNT**: `fae_bloom_tree_*` are giant flowers and `rf_willow_*_blue` has a trunk 4 m through: neither goes beside a big piece. `rf_flower_6` + `rf_flower_8` lie flat (0.1 m high), so an `h` of 0.5 makes one metres wide: scale the catalogue height.
 - Cost, same cameras: about 10-30 % more draws (R3 347 to 381, R4 1,186 to 1,361, the House Trail 670 to 711), under half a million triangles. No new soft lock; one older one is still on the River Road at x -145, z 198 (6 m2).

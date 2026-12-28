@@ -20,7 +20,7 @@ const MIX = {
     blue: [['hp_bluebell', 7], ['rf_flower_7', 2]],
     gold: [['rf_flower_4', 5], ['hp_flameflower', 3], ['rf_flower_3', 2]],
     red: [['rf_flower_10', 6], ['hp_orange_flower', 2]],
-    white: [['hp_daisy', 7], ['rf_flower_6', 3]],
+    white: [['hp_daisy', 4], ['hp_daisy_bunch', 3], ['rf_flower_6', 3]],
 };
 module.exports = ctx => {
     const { C, W, D, r2, cell, walked, props, F, taken, CAT, feat } = ctx, HX = W * C / 2, HZ = D * C / 2;
@@ -123,7 +123,7 @@ module.exports = ctx => {
         caps(sx, sy, mix, r) { r = r || 2; const S = spot(sx, sy, r); S.put('wood_glow_caps', 0, r > 1 ? -0.6 : 0, r > 1 ? { face: 0 } : { face: 0, h: 5.6 }).ring(['fae_toadstool', 'woods_glowcap', 'mushroom2', 'woods_glowcap'], r > 1 ? 15 : 12, r > 1 ? 6.4 : 4.5, { gap: 0, gapW: 22, h: [0.45, 1.15] });
             S.put('giant_fern', -3.0, -2.8, { h: 1.3 }).put('giant_fern', 3.2, -2.4, { h: 1.1, face: 70 }); S.lamp(0, 3.2, 1.0, 0x50e0ff, 0.8, 9); around(S, mix || 'blue', 120, { r: 8.6, k: 4, step: 62 }); return S; },
         /* the split boulder and what fell out of it */
-        geode(sx, sy, mix) { const S = spot(sx, sy, 1); S.put('wood_geode', 0, -0.6, { face: 270 }).put('meshy_crystal_shards', 3.0, 1.6, { h: 0.7, face: 40 }).put('meshy_crystal_shards', -2.6, 2.2, { h: 0.45, face: 160 }).put('rf_rock_3', -3.6, -1.6, { face: 20 }).put('rf_rock_4', 3.4, -2.2, { face: 200 });
+        geode(sx, sy, mix) { const S = spot(sx, sy, 1); S.put('wood_geode', 0, -0.6, { face: 225 }).put('meshy_crystal_shards', 3.0, 1.6, { h: 0.7, face: 40 }).put('meshy_crystal_shards', -2.6, 2.2, { h: 0.45, face: 160 }).put('rf_rock_3', -3.6, -1.6, { face: 20 }).put('rf_rock_4', 3.4, -2.2, { face: 200 });
             if (mix) around(S, mix, 60); return S; },
         /* the spiral stones: three in a bow, the middle one tall, a bed of one colour before them */
         stones(sx, sy, mix) { const S = spot(sx, sy, 1); S.put('wood_spiral_stone', 0, -1.8, { face: 0, h: 4.8 }).put('wood_spiral_stone', -3.4, 0.2, { face: 34, h: 3.5 }).put('wood_spiral_stone', 3.4, 0.2, { face: 326, h: 3.8 }).put('candle', -0.5, 0.1).put('candle', 0.4, 0.3);
