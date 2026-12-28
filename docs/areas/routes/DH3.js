@@ -26,7 +26,7 @@ module.exports = { dress(ctx) {
     /* THE PINK DINOSAUR north of the road, in front of the ramp: concrete, twelve metres, chipped */
     ctx.clear(34, 28, 42, 31); at(ctx, 'hwy_bronto', 38, 29.6, { face: 270, h: 12 });
     /* THE SLEEPER: the great stone head asleep in the dunes before Giza, sand to its chin */
-    ctx.clear(62, 18, 72, 23); at(ctx, 'sleeping_head', 67, 20.9, { face: 180, h: 14, y: -1.6 });
+    ctx.clear(62, 18, 72, 23); at(ctx, 'sleeping_head', 67, 20.9, { face: 350, h: 14, y: -1.6 });
     /* THE OBELISKS, two rows down the last of the road; one is down */
     ctx.clear(69, 5, 83, 8); ctx.clear(73, 18, 83, 20);
     [73.5, 77, 80.5].forEach((x, i) => { at(ctx, 'obelisk', x, 6.4, { h: 9, face: 0 }); at(ctx, 'obelisk', x, 18.8, i === 1 ? { h: 9, face: 20, pose: [0, 0, 1.5], mid: 0, y: 0.75 } : { h: 9, face: 0 }); });

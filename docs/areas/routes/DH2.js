@@ -38,7 +38,7 @@ module.exports = { dress(ctx) {
     ctx.clear(23, 41, 26, 43); at(ctx, 'hwy_palm_eye', 24.8, 42.6, { face: 0 });
     /* THE SAUCER, down in the corner where the highway turns for the base: on its side in the sand, the scar it cut behind it */
     ctx.clear(2, 50, 19, 58); for (let x = 9; x <= 20; x++) for (let y = 53; y <= 55; y++) if (!(x > 17 && y !== 54)) ctx.setPaint(x, y, 'mars_2'); DD.patch(ctx, 7, 54.2, 4.2, 'mars_2');
-    at(ctx, 'saucer_big', 6.4, 54.2, { face: 0, pose: [0.12, 0.6, 0.42], mid: 2, y: 1.3 });
+    at(ctx, 'saucer_big', 6.4, 54.2, { face: 0, pose: [0.12, 0.6, 0.42], mid: 2, y: 0.1 });
     [[10.6, 52.6, 30], [11.4, 56.2, 200], [14.8, 52.7, 95], [3.2, 51.4, 10]].forEach((q, i) => at(ctx, i % 2 ? 'wdes_rock_1_red' : 'wdes_rock_3_red', q[0], q[1], { face: q[2] }));
     /* THE SCREENS: the broadcast statue at ten metres, dead sets half sunk in a ring round it, all looking up */
     ctx.clear(17, 15, 22, 21); DD.patch(ctx, 19.6, 18, 3, 'mars_2'); at(ctx, 'tv_statue', 19.6, 18, { face: 270, h: 10 });
