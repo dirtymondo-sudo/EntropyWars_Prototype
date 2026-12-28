@@ -8070,6 +8070,7 @@
             const rsShare = rsRatio/rsNative;
             let rsOn = -1; rsSteps.forEach((k,i)=>{ if(Math.abs(rsShare-k)<0.011) rsOn=i; });
             // THE ENTROPY STYLE (2026-11-12): the grade + ink pass's two rows
+            const moodPct = Math.round(((typeof ThreePost !== 'undefined' && ThreePost.getMoodAmount) ? ThreePost.getMoodAmount() : 0.5) * 100);
             const esState = (typeof ThreePost !== 'undefined' && ThreePost.getStyle) ? ThreePost.getStyle() : { mode: 'off', inkWidth: 1, grade: false, ink: false, vhs: false };
             const esPal = Math.round(+esState.palette || 0);   // THE PALETTES (2026-11-22)
             const esMode = esState.mode, esInk = +esState.inkWidth || 1, esUnit = (esState.unitBold === undefined) ? 1.9 : +esState.unitBold;
@@ -8322,6 +8323,14 @@
                     </div>
                     <div class="pm-set-toggles pm-particle-grid" style="margin-top:4px">
                         ${[['grade','Grade',esState.grade],['vhs','VHS Tape',esState.vhs],['ink','Ink',esState.ink]].map(m=>`<label class="pm-toggle"><input type="checkbox" ${m[2] ? 'checked' : ''} onchange="if(typeof ThreePost!=='undefined'&&ThreePost.setStyleLayer)ThreePost.setStyleLayer('${m[0]}',this.checked);${RJ}"><span class="pm-toggle-label">${m[1]}</span></label>`).join('')}
+                    </div>
+                    <div class="pm-set-row pm-setting-row" style="margin-top:8px">
+                        <span class="pm-setting-label">Zone Mood</span>
+                        <input type="range" min="0" max="100" step="5" value="${moodPct}" class="pm-vol-slider" oninput="if(typeof ThreePost!=='undefined'&&ThreePost.setMoodAmount)ThreePost.setMoodAmount(this.value/100);this.nextElementSibling.textContent=+this.value?this.value+'%':'off';">
+                        <span class="pm-vol-val">${moodPct ? moodPct + '%' : 'off'}</span>
+                    </div>
+                    <div class="pm-set-row" style="margin-top:2px">
+                        <span class="pm-toggle-hint">each zone's own sky, fog colour, light and neon glow by day, sunset and night</span>
                     </div>
                     <div class="pm-set-row pm-setting-row" style="margin-top:8px${esState.ink ? '' : ';opacity:0.45'}">
                         <span class="pm-setting-label">Ink Lines</span>
