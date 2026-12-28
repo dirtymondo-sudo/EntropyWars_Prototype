@@ -17955,6 +17955,7 @@ without it). It only adds and recolours; every number is a place in the finished
 - PAVING: five bare yards in rings or checks of the two hexagon sheets the city already wears. GREEN: Southside's 59 ball bushes are clumps of sunflowers and wild flowers (two kinds, to keep the draws down).
 - What bit: a prop's `y` of 1 or more is a height in the ROOM, under 1 a lift over its ground (a `light_glow` with y 2.6 in Southside sat on the ground at 8.75); a prop on a shelf that is an
   `arch` part needs `noSeat: true`; a sign key's fifth field `v` is the swallow-tailed street banner, not a tall board; `string_lights` brings its own posts, so it stands on the ground.
+- WEIGHT, same cameras before and after (cloud, WebGL2, 1100 x 700, average draws a view): Industrial 3242 -> 3344 (+3.1 %), Southside 2996 -> 3121 (+4.2 %), about 20 more textures. Not measured on his PC, not looked at in WebGPU.
 - The city's chunk files (`?chunks=1`, off) are stale until the next `bake-city-chunks.js --cells=all`.
 
 ## HERO PLAZA + THE UNIVERSITY, THE SWEEP — 2026-12-28 (weakest visuals, batch K)
