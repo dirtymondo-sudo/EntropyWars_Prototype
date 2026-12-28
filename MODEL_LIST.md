@@ -25,7 +25,7 @@ Where each model STANDS (which map, room, spell) is MODEL_INDEX.md; this file is
 | MakeHuman parts, baked by Claude in Blender | yes (parts) | 20 |
 | mondo's own model | yes | 1 |
 | mondo's own model, texture by Meshy AI (Retexture on his UVs) | yes (mesh) | 2 |
-| Meshy AI | no | 1585 |
+| Meshy AI | no | 1595 |
 | Meshy AI, reworked by Claude | no | 46 |
 | Claude in Blender | no | 107 |
 | Claude in code (three.js, no file) | no | 105 |
@@ -3873,6 +3873,21 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | leaf_window_large | `Assets/world/hq/models/DOOR WITH LARGE WINDOW.glb` | Asset pack (author not recorded yet) | Door leaves (mondo's upload, author not recorded) |
 | leaf_window_medium | `Assets/world/hq/models/DOOR WITH MEDIUM WINDOW.glb` | Asset pack (author not recorded yet) | Door leaves (mondo's upload, author not recorded) |
 | leaf_wooden | `Assets/world/hq/models/Wooden Door.glb` | Asset pack (author not recorded yet) | Door leaves (mondo's upload, author not recorded) |
+
+### Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d meshy-t2.5; the four `under_*` / `ice_pool` files are flat panes made off a picture; THE SNOW FIELDS, weakest visuals batch D, 2026-12-28; originals + tools in project files snow-areas-20261228/meshy/) — Meshy AI (10)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| snw_frozen_wave | `Assets/world/props/meshy/snow/snw_frozen_wave.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d meshy-t2.5; the four `under_*` / `ice_pool` files are flat panes made off a picture; THE SNOW FIELDS, weakest visuals batch D, 2026-12-28; originals + tools in project files snow-areas-20261228/meshy/) |
+| snw_ice_booth | `Assets/world/props/meshy/snow/snw_ice_booth.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d meshy-t2.5; the four `under_*` / `ice_pool` files are flat panes made off a picture; THE SNOW FIELDS, weakest visuals batch D, 2026-12-28; originals + tools in project files snow-areas-20261228/meshy/) |
+| snw_ice_organ | `Assets/world/props/meshy/snow/snw_ice_organ.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d meshy-t2.5; the four `under_*` / `ice_pool` files are flat panes made off a picture; THE SNOW FIELDS, weakest visuals batch D, 2026-12-28; originals + tools in project files snow-areas-20261228/meshy/) |
+| snw_ice_pool | `Assets/world/props/meshy/snow/snw_ice_pool.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d meshy-t2.5; the four `under_*` / `ice_pool` files are flat panes made off a picture; THE SNOW FIELDS, weakest visuals batch D, 2026-12-28; originals + tools in project files snow-areas-20261228/meshy/) |
+| snw_mammoth_ice | `Assets/world/props/meshy/snow/snw_mammoth_ice.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d meshy-t2.5; the four `under_*` / `ice_pool` files are flat panes made off a picture; THE SNOW FIELDS, weakest visuals batch D, 2026-12-28; originals + tools in project files snow-areas-20261228/meshy/) |
+| snw_night_coach | `Assets/world/props/meshy/snow/snw_night_coach.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d meshy-t2.5; the four `under_*` / `ice_pool` files are flat panes made off a picture; THE SNOW FIELDS, weakest visuals batch D, 2026-12-28; originals + tools in project files snow-areas-20261228/meshy/) |
+| snw_night_loco | `Assets/world/props/meshy/snow/snw_night_loco.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d meshy-t2.5; the four `under_*` / `ice_pool` files are flat panes made off a picture; THE SNOW FIELDS, weakest visuals batch D, 2026-12-28; originals + tools in project files snow-areas-20261228/meshy/) |
+| snw_under_city | `Assets/world/props/meshy/snow/snw_under_city.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d meshy-t2.5; the four `under_*` / `ice_pool` files are flat panes made off a picture; THE SNOW FIELDS, weakest visuals batch D, 2026-12-28; originals + tools in project files snow-areas-20261228/meshy/) |
+| snw_under_leviathan | `Assets/world/props/meshy/snow/snw_under_leviathan.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d meshy-t2.5; the four `under_*` / `ice_pool` files are flat panes made off a picture; THE SNOW FIELDS, weakest visuals batch D, 2026-12-28; originals + tools in project files snow-areas-20261228/meshy/) |
+| snw_under_sleeper | `Assets/world/props/meshy/snow/snw_under_sleeper.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept picture -> image-to-3d meshy-t2.5; the four `under_*` / `ice_pool` files are flat panes made off a picture; THE SNOW FIELDS, weakest visuals batch D, 2026-12-28; originals + tools in project files snow-areas-20261228/meshy/) |
 
 ### TENOCHTITLAN (2026-12-24): the pyramid, ball court, star tower, skull rack and painted houses, built in code by bake-tenochtitlan.py on small tinted copies of the game's own wall sheets — Built by Claude in code (a bake tool writes the file) (10)
 
