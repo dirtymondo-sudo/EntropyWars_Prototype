@@ -1991,3 +1991,23 @@ Area queue #15 (AREA_REBUILD_BRIEF.md section 6). DOOR HQ is handmade: no room o
 - **ONE DRAW A MATERIAL** (`_hqJoinParts(g)`): a builder's boxes joined into one mesh a material; used by `room_wall` (a panel's repeat is baked into its uv) and
   `curved_sofa`. The Gantry: 2,029 drawn pieces to 769 (612 before the four laboratories). Use it in any new many-box builder.
 - **Cost, cloud WebGPU, before to now** (graphics memory the renderer counts, the same first room): Lobby 1,182 to 1,245 MB; 1,769 to about 1,900 pieces with the rooms beside it.
+
+## THE STRANGE ROOMS (2026-12-28, the weakest visuals audit, batch 3)
+
+mondo 12-27: "another visual pass ... Identify the weakest/simplest props or buildings or areas in the game and improve them ... any screenshot
+in the game should look like something that would be in an adult swim commercial or some lofi futurefunk playlist". The 32 rooms under and behind
+DOOR HQ (Works, Garage, Gantry, Hold, Cells, Interrogation, Ritual, Sacrifice, Antechamber, both stairs, Incinerator, Server Room, Room X, Tank, Clone
+Disposal, 4B + its closet, Subway, service corridors, Dungeon, thirteenth floor, pool, crawlspace, bathroom, Mandela, Upside-Down) were near black or
+bare. Every room now has ONE thing you remember, one coloured light, furniture in groups on rugs, something on the big walls, one odd detail.
+
+- **Data only.** All of it is data.js rows, the last block of each room's `props` marked `THE STRANGE ROOMS`, plus a `mood` (light + ambient) and in
+  Services / the Annex the sixties sheets (panel60, teak60, light60). Nothing removed or moved; doors, posts, counters, story spots as they were. No new model.
+- **The heroes:** Hold = the eye on its stalk; Cells = the moon in the empty cell (each of the other nine is one small life with its own lamp);
+  Ritual = rose window + organ; Sacrifice = the moon over the altar; Antechamber = the great bell; Annex = the orrery; thirteenth = the hourglass
+  among thirteen clocks; pool = the moon over the water; closet behind 4B = one toilet roll on a column; Subway = a spacesuit waiting for the train.
+- **The lamps:** `lamp_light` rows (a light with no body) beside the lamp or thing that would throw it, each with its own `light: { color, intensity,
+  dist, y }`. On WebGPU (THE LAMP GRID) all of them burn. On WebGL a room lights only ten prop lights, ceiling lamps first, so the Works, Garage
+  and Gantry look plain there: judge those in `EW_PROBE_GL=firefox`.
+- **Lessons.** `mlt_large_monitor_*` and `mlt_wall_display_*` draw as blank white boards: use `monitor_stack` / `dream_screen`. In a terrain room a wall
+  piece set on the drum wall itself seats on TOP of the wall (24 m up): keep it 0.8 m inside and give it `noSeat: true`. `string_lights` brings a wooden
+  post. A row `noBlock` still counts for THE DOORWAY CHECK while its mesh collider is on: add `mesh: false`.
