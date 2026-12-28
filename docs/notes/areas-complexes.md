@@ -15129,6 +15129,27 @@ stairs' room did not exist and the door card fell to its September catch-all lin
   the room that stands for it. Rule: never write a door card line that says a room is coming; a door opens or is locked.
 - Checked: every door row in `DOOR_HQ.rooms` whose room is missing = the five floor-1 stairs (before a run) + one door in a retired room.
 
+### THE MYSTERY DUNGEONS, DRESSED (2026-12-28, thread "Dress the mystery-dungeon floors", weakest visuals sweep 2, batch B)
+The maze floors of the five buildings (hotel, office, haunted, dumb, archives; 150 floors) had bare walls and a bare floor. They are dressed BY RULE
+in data.js block HOTEL-MD, nothing by hand; the mazes, guests, loot and doors come from the same seeds as before.
+- **`MD_LOOKS`** = six looks a building by depth (`to` = the last floor of a look): wall over dado, rail, crown, skirting, frames, ceiling, corridor
+  carpet (`run`), two corridor lamp colours (`lights`), three room colours (`room`), the lamp, wallpapers, room floor, rug, bed. `li` = lamp strength.
+- **`MD_DRESS`** = small groups of pack props: `art` (walls), `dead` (dead ends), `corner`, `sets` (a wall of a room). A row = `[key, along, out, y, turn, extra]`,
+  `{L: [along, out, height]}` = its lamp. `y` is the height you want; the prop's own `mount` is taken off for you (`stand`).
+- **`MD_EVENTS`** = six event rooms a building. Every third floor (`f % 3 === 2`) has one more room, the biggest one that is not the suite, open through lit
+  archways (way `kind: 'hole', arch: true`; room `kind: 'empty', event: true`), nobody waits in it. Rows are in the room's own frame, front = the archway;
+  `'l0.5' / 'r0.5' / 'b0.5'` = metres from the left / right / back wall.
+- The decor has its own seeded stream (`rd`), so changing it never moves a maze or a guest. Trims, carpets and wallpapers are a second arch row
+  (`:trim`, `solid: false`). Furniture stays off the lift's, the stairs' and the case's squares and out of every door's lane.
+- Engine: a fight's box-room lamps take `color / i / dist / y` from `shell.lights` like the walk does; without the lamp grid (WebGL) a maze keeps its first 12 lamps.
+- The Archives' pages on the east and west walls faced INTO the wall (`ry`); a wall quad facing `face` has `ry = (180 + face) % 360`.
+- `hotelRunKey` is xor-ed with a version: change it whenever walls move, so a spot saved in an old maze is dropped.
+- Traps: no stained plaster or noisy brick on a big wall (the ink pass turns it into camouflage; `surf_plastic` tinted = clean paint); two flat cloths over each other
+  fight, so the carpet's edge is strips; `door_vine`, `monitor_stack`, `retro_console`, `wall_plaques` cost 25-74 draws each; `find-softlocks.js` and
+  `find-collision.js` do not read these rooms (no terrain): every square's reach was checked on two seeds instead.
+- Cost, same camera, WebGL cloud (before -> after): hotel f1 about 190 -> 300 draws, hotel f17 275 -> 440, dumb f12 300 -> 530, archives f12 420 -> 650; textures 185 -> 217,
+  202 -> 232, 305 -> 370, 339 -> 420. Not measured on his PC. The roofs and lobbies were not touched. Pictures: project files `mystery-dungeon-dress/`.
+
 ### THE MYSTERY DUNGEONS, THE FINISH (2026-11-25, thread "Finish the mystery dungeons", the new account)
 - **NO MADE-UP BOSS NAMES** (mondo 11-25: "Don't make names for the bosses, the units already have names. It's name is the unit/race it is."):
   `floorBoss` rows carry only `race` + `gender`; `_mdBossNames` (data.js, run once after MD_BUILDINGS) writes every `name`, `bossName`,
@@ -17907,3 +17928,17 @@ each group down on the nearest free sand; only loose rocks, dead bushes and cact
 TRAPS: the exit ramps of a raised highway run on the "empty" strip beside the deck (DH1 rows 17-19 east of column 38): look at the picture, not at the square map. A catalogue row with `block` + `rect` over the road fails the
 bake ("the path is cut"): the arch has neither, the walker reads its triangles. `sleeping_head` looks NORTH at `face: 0`. `pose` turns about the model's middle and `y` is then the middle's height.
 The Ranch Road (R8) was ranked with these but its 12-24 sights already carry it: left alone.
+
+## THE BARE EDGES (2026-12-28, batch G of the second weakest visuals pass)
+Six good zones had blank walls or empty ground at their edges. Only the named spots were touched; no walk, door, person, sign or old piece moved, nothing was removed.
+THE WALL PAINTINGS: nineteen painted sheets `mur_*` (data.js `DOOR_HQ.textures`, bucket `Assets/world/hq/textures/`), an arch part `{ s: 'quad', key: 'hq:mur_…', uv: 'fit', kind: 'over' }`
+a finger's width before the wall. A part's `ry` turns clockwise: 90 looks at -x, 270 at +x, 180 at -z. A bank or a bastion LEANS out (0.9 m at 2.6 m of height): a flat picture at its line is
+buried, so it wants its own block of stone or posts.
+- Western Town (`docs/areas/desert/districts/W.js`: `rearSide`, `edges`): the buildings' backs have windows, a back door's roof and four murals under tin lamps; the planks are lifted
+  out of black; THE LONGHORN SHRINE (`edge_skull`), a sitting room on the open sand, cacti and rock on the mesa tops.
+- Circus (`C.js`: `banner`, THE SLEEPING CLOWN): painted canvases on the Hall of Mirrors and the stalls' backs, the great head asleep in the sand (`edge_clown`). The arch stands where it stood.
+- Vatican (`docs/areas/afterlife/vatican-kit.js`): `cityWall` calls `bay()` between its pilasters, in turn a fresco, nothing, a saint in a niche. `edges(R)` = the wall's back toward the
+  Colosseum, Roman panels in the plaza's banks, the marble head (`edge_marble_head`) over the east bank and a ring of old columns west: both lawns are seen, never walked.
+- Ley Line (`Y-room.js` THE CARVED BACKS, `G.js` THE NEW FIND): the gates' outer sides and the ring stones' backs wear two carved reliefs; a ring stone comes out of the dune south of the dig camp.
+- Astral Realm (`open-floor.js` 1c): the Sea's and the Nightmare's seven metre blocks (HT.QUADS 4) each carry one dream picture on the face to the walk.
+- Katana (`polish.js` THE BARE EDGES): three roofed print boards on posts (the wave by the harbour, the koi in the temple court, the dragon by the hot spring); eight great ribs in the dinosaur paddock.

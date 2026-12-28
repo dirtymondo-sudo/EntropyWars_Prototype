@@ -67,6 +67,10 @@ module.exports = {
         /* ── THE RING at the Nexus: its floor (nine squares across), the shaft of light, eleven T-pillars ── */
         S('ley_ring_floor', gcx(90), gcz(18), 0.02); S('ley_beam', gcx(90), gcz(18), 0);
         RING.forEach(([x, y, face, m]) => { if (a.open(x, y)) throw new Error('Y-room.js: a ring stone on open ground at ' + x + ',' + y); S('ley_pillar_' + m, gcx(x), gcz(y), 0, face); });
+        /* ── THE CARVED BACKS (2026-12-28, THE BARE EDGES): the gates' outer sides and the ring stones' backs were blank stone: each wears one of two old reliefs, worn thin ── */
+        { const REL = ['mur_ley_relief_a', 'mur_ley_relief_b'], rel = (id, x, z, ry, w, y, i) => look('relief:' + id, x, z, 0, A => A.P.push({ s: 'quad', p: [0, y, 0], size: [w, r2(w * 1.875)], ry, key: 'hq:' + REL[i % 2], uv: 'fit', kind: 'over', gain: 1.15, glow: 0.05 }), 0);
+          GATES.forEach(([x, key], i) => { if (key === 'ley_gate_broken') return; [-1, 1].forEach((q, k) => rel('gate' + x + k, gcx(x), q * 6.74, q > 0 ? 0 : 180, 2.25, 1.75, i + k)); });
+          RING.forEach(([x, y, face], i) => { const t = { 0: [-1, 0, 90], 180: [1, 0, 270], 270: [0, -1, 180], 90: [0, 1, 0] }[face]; rel('ring' + i, r2(gcx(x) + t[0] * 1.57), r2(gcz(y) + t[1] * 1.57), t[2], 1.7, 1.9, i); }); }
         /* ── THE WATCH TOWER on the High Stone (the approved plan's second building): a hewn block you climb by the flight up its south side ── */
         { const x = gx(118), f = a.h(119, 1); S('ley_watch_tower', x, gz(2), f, 0);
           feat({ k: 'ramp', id: 'ley:y:tower:flight', absY: true, x0: x, z0: gz(6), x1: x, z1: gz(3), w: 7, h0: f, h1: TOP * 1.75, stairs: true, built: true, hide: true, edge: 0.05, key: STONE }); }

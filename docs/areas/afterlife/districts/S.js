@@ -60,6 +60,8 @@ exports.dress = ctx => { const { P, at, dec, cell, gx, gz, mx, mz, W, H } = ctx;
     [[49, 2], [69, 4], [49, 45], [69, 43]].forEach(q => P('angel_statue', q[0], q[1]));
     /* THE GATEHOUSE's inside (squares 67-70 x 20-21): a table, the keys, a cot */
     const B = ctx.BUILT.gatehouse; ctx.put(B, 'cot', 5.25, -1.9, { face: 90 }); ctx.put(B, 'mh_table', -5.25, -1.75, { face: 0 }); ctx.put(B, 'mh_stool', -5.25, -0.75, {}); ctx.put(B, 'key_rack', -2, -3.2, { y: 1.5, floor: true, face: 0 }); ctx.put(B, 'mh_crate', 1.75, -2.2, { face: 10 }); ctx.put(B, 'cnd_floor_brass', -6.3, 2.2); ctx.put(B, 'vat_crest', 1.75, -3.2, { y: 1.35, h: 1.6, face: 180, floor: true, noBlock: true });
+    /* THE BARE EDGES (12-28): its walls were white and empty: the guard's painting over the cot, a locker, a kettle's corner, a rug, a lamp */
+    ctx.put(B, 'mh_carpet_3_woven', 0, 0); ctx.put(B, 'painting_seascape', 5.25, -3.36, { y: 1.5, floor: true, face: 180 }); ctx.put(B, 'west_bookcase', 3.6, -3.1, { face: 0 }); ctx.put(B, 'wingback_chair', 6, 1.6, { face: 300 }); ctx.put(B, 'marble_bust', -6.3, 0.4, { face: 90 }); ctx.put(B, 'home_floor_lamp_02', 6.4, 0.2);
     at('vat_crest', gx(69) + B.door.lx, gz(22) + 0.5, { y: 3.15, h: 1.45, face: 180, noBlock: true });
     /* THE FOUR CORNERS: a row of pilgrims' stalls (north-west), the flags (north-east), a small fountain and its benches (south-west), the great bell in its frame (south-east) */
     [48, 50, 52].forEach(x => P('market_stall', x, 2, { face: 180 })); at('woven_baskets', gx(50), gz(4) - 0.6, {}); at('woven_baskets', gx(53) + 0.4, gz(3), {});

@@ -255,6 +255,7 @@ exports.dress = ctx => { const { P, dec, at, gx, gz, cell } = ctx, cx = gx(CX), 
     [[16, 6], [43, 6], [16, 26], [43, 25], [24, 33], [36, 33]].forEach(q => P('stone_urn', q[0], q[1]));
     [[14, 9], [45, 9], [14, 23], [45, 22], [26, 2], [34, 2]].forEach(q => dec('greek_amphora', q[0], q[1]));
     P('cage_wagon', 22, 31, { face: 90 }); P('cage_wagon', 37, 31, { face: 270 });
+    if (ctx.S) require('../vatican-kit.js').edges(ctx);   // THE BARE EDGES (12-28; the story's room only, not the PvP map's)
 };
 exports.people = ctx => { const { native, npc, gx, gz } = ctx, cx = gx(CX), cz = gz(CY);
     /* THE PEOPLE OFF THE GROUND (2026-11-18, mondo: "make the stands walkable and those thrones able to be sat in"). A spot on a row of seats needs
