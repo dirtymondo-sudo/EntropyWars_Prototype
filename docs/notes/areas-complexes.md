@@ -17835,4 +17835,4 @@ The open ground of the four balls, off the old flat maps, was bare to the horizo
   Saturn's trails and ramps are red-brown (`mars_2`), not grey moon dust, and Mars' cliffs are its own rock.
 - **LEARNT**: `fae_flower_*` and `woods_healflower` stand in a wooden box (never on open ground). Coloured lamps light the bent ground rightly in WebGPU; over 2 beside a pale sheet they burn. A Firefox probe's first
   views are half empty while its pipelines compile: shoot them twice.
-- **MODELS** `Assets/world/props/meshy/space/` (7, Meshy, catalogue group `Outer Space`, `foot: 0` = solid as drawn). Pictures: `/mnt/project-files/space-ground-20261228/`.
+- **MODELS** `Assets/world/props/meshy/space/` (7, Meshy, catalogue group `Outer Space`; they carry `block: true`: a row stood on an absolute height (`sunk` + `y`) with `foot: 0` is taken for a table-top piece and blocks nothing). Pictures: `/mnt/project-files/space-ground-20261228/`.

@@ -133,7 +133,7 @@ const WORLDS = {
           s.sink('space_ringice', -22, -14, 1.4, { h: 9, face: 60, foot: 3.4 }); s.sink('space_ringice', 24, -6, 0.9, { h: 6, face: 200, foot: 2.4 }); s.drift(['crystal_cluster'], s.bend([-16, 16], [18, 20], 5, 9), { size: [0.7, 1.7], gem: ['aquamarine', 'diamond'], jit: 1.6 }); s.lamp(-19, -10, 3, ICE, 1.0, 24, 4); }
         { const s = w.at(130, 8.6, 0); s.put('tripod_big', 0, 0, { h: 20, face: 215, foot: 5.5 }); s.lamp(-3, 5, 6, HOT, 2.2, 32, 5); }   // one more tripod, walking alone in the east
         /* 6. THE DUNES BETWEEN: outcrops on their crests, small heads and stones half sunk */
-        [[15, 14], [110, 39], [132, 13], [12, 86], [40, 58], [90, 88], [54, 60], [42, 88], [100, 58], [138, 88]].forEach((q, i) => { const s = w.at(q[0], q[1], i * 70); if (i % 2 === 1) s.put('wdes_canyon_rock', -13, -9, { h: 4.4 + i * 0.3, face: i * 50 }, true); rocks(s, 0, 0, 6); if (i % 3 === 0) s.sink('space_marshead', 9, 3, 1, { h: 4.6, face: i * 80, foot: 1.8, pose: [-0.35, 0, 0.5], mid: 0 }); if (i % 3 === 1) s.drift(['crystal_cluster'], [[7, 4], [8.4, 5.4]], { size: [0.9, 1.9], gem: ['topaz'], jit: 0.5 }); });
+        [[15, 14], [110, 39], [132, 13], [12, 86], [40, 58], [90, 88], [54, 60], [42, 88], [100, 58], [138, 88], [57, 87]].forEach((q, i) => { const s = w.at(q[0], q[1], i * 70); if (i % 2 === 1) s.put('wdes_canyon_rock', -13, -9, { h: 4.4 + i * 0.3, face: i * 50 }, true); rocks(s, 0, 0, 6); if (i % 3 === 0) s.sink('space_marshead', 9, 3, 1, { h: 4.6, face: i * 80, foot: 1.8, pose: [-0.35, 0, 0.5], mid: 0 }); if (i % 3 === 1) s.drift(['crystal_cluster'], [[7, 4], [8.4, 5.4]], { size: [0.9, 1.9], gem: ['topaz'], jit: 0.5 }); });
     },
     /* SATURN: four Moons across, one deck of cloud. Ring ice has been falling on it for ever, and something kept time here once. */
     saturn(w) {
@@ -155,7 +155,7 @@ const WORLDS = {
         { const s = w.at(236, 181, 0); s.patch(0, 0, 13, 'd'); s.ring(0, 0, 9.5, 20, 380, 9).forEach((q, i) => s.put('tv_statue', q[0], q[1], { h: 4.4 + (i % 3) * 0.5, face: 5, foot: 0.8, noLight: i % 3 !== 0 })); s.lamp(0, 0, 2, VIOLET, 1.8, 20, 3); }
         { const s = w.at(205, 110, 30); fall(s, 12); } { const s = w.at(275, 176, 200); fall(s, 14); }
         /* 5. THE FAR BELTS: an ice fall or a dead ring of the clock over every rise, jellies between */
-        [[48, 40, 22, 1], [144, 48, 18, 1], [240, 44, 24, 1], [48, 142, 20, 1], [92, 68, 12, 0], [180, 24, 14, 0], [22, 80, 13, 0], [118, 24, 12, 0], [70, 170, 13, 0], [142, 142, 18, 1], [168, 72, 11, 0], [266, 70, 13, 0]].forEach((q, i) => { const s = w.at(q[0], q[1], i * 75); fall(s, q[2], q[3]); if (q[3]) [[-q[2] * 1.3, -8, 10, 6], [q[2] * 0.9, -14, 14, 8]].forEach(j => s.put('ocean_moon_jelly', j[0], j[1], { span: j[3], up: j[2], hover: 0, over: true })); });
+        [[48, 40, 22, 1], [144, 48, 18, 1], [240, 44, 24, 1], [48, 142, 20, 1], [92, 68, 12, 0], [180, 24, 14, 0], [22, 80, 13, 0], [118, 24, 12, 0], [70, 170, 13, 0], [142, 142, 18, 1], [168, 72, 11, 0], [266, 70, 13, 0], [203, 32, 15, 0]].forEach((q, i) => { const s = w.at(q[0], q[1], i * 75); fall(s, q[2], q[3]); if (q[3]) [[-q[2] * 1.3, -8, 10, 6], [q[2] * 0.9, -14, 14, 8]].forEach(j => s.put('ocean_moon_jelly', j[0], j[1], { span: j[3], up: j[2], hover: 0, over: true })); });
         { const s = w.at(110, 122, 0); s.patch(0, 0, 22, 'b'); s.sink('space_saturnclock', 0, 0, 7, { h: 20, face: 40, foot: 8 }); s.lamp(4, 10, 5, AMBER, 2.4, 34, 5); }
     },
     /* THE SINGULARITY: black glass, and everything that ever fell this way still on its way in. */
@@ -180,7 +180,7 @@ const WORLDS = {
           s.lamp(0, 0, 9, VIOLET, 2.4, 26, 3); s.drift(['crystal_cluster'], s.ring(0, 0, 11, 200, 400, 6), { size: [0.8, 1.7], gem: ['amethyst'], jit: 1 }); void f; }
         /* 4. THE SLEEPER, on the far side from the hole: the one thing here that is not falling */
         { const s = w.at(122, 72, 0); s.sink('sleeping_head', 0, 0, 0.5, { h: 12, face: down(s), foot: 6, noLight: true, tint: 0xb9b2c4 }); s.lamp(6, 11, 3, PINK, 1.2, 28, 5); s.lamp(-12, 4, 3, TEAL, 1.0, 24, 4); s.drift(CORAL.concat(BLOOM, BLOOM), s.ring(0, 0, 10.5, 0, 360, 26), { size: [1, 2.4], jit: 1.8 }); s.drift(SHROOM, [[-7, 6], [7.6, 5]], { size: [0.4, 0.9] }); glass(s, 19, -9, 8, down(s) + 90); glass(s, -21, 8, 7, down(s) + 90); }
-        [[12, 8], [40, 8], [130, 40], [104, 8], [8, 90], [40, 88], [104, 92], [138, 56]].forEach((q, i) => { const s = w.at(q[0], q[1], i * 60); glass(s, 0, 0, 5 + (i % 3) * 1.5, down(s) + 90); s.drift(['meshy_crystal_shards', 'crystal_cluster'], s.ring(0, 0, 5, 20, 260, 4), { size: [0.8, 1.8], gem: ['topaz', 'smoky'], jit: 1 }); if (i % 2) s.lamp(1, 2, 1.6, HOT, 1.8, 14, 2.4); });
+        [[12, 8], [40, 8], [130, 40], [104, 8], [8, 90], [40, 88], [104, 92], [138, 56], [109, 61]].forEach((q, i) => { const s = w.at(q[0], q[1], i * 60); glass(s, 0, 0, 5 + (i % 3) * 1.5, down(s) + 90); s.drift(['meshy_crystal_shards', 'crystal_cluster'], s.ring(0, 0, 5, 20, 260, 4), { size: [0.8, 1.8], gem: ['topaz', 'smoky'], jit: 1 }); if (i % 2) s.lamp(1, 2, 1.6, HOT, 1.8, 14, 2.4); });
     },
 };
 module.exports = (P, env) => { const w = kit(P, env); WORLDS[w.id](w); if (w.errs.length) throw new Error('the wilds:\n  ' + w.errs.join('\n  ')); return w.count; };
