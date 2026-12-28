@@ -6,7 +6,7 @@ const K = require('./south-kit.js');
 module.exports = { dress(ctx) {
     const { at, mx, mz } = K, X = s => mx(ctx, s), Z = s => mz(ctx, s), C = ctx.C, h = (x, y) => ctx.r2(Math.max(0, ctx.hAt(x, y)));
     /* snow off the trail, the old ice sheet stays as the trail and the lake */
-    for (let y = 0; y < ctx.D; y++) for (let x = 0; x < ctx.W; x++) if ('gv'.includes(ctx.cell[y][x])) ctx.setPaint(x, y, 'calm_snow'); else if (ctx.cell[y][x] === 'p' && x > 8 && x < 148) ctx.setPaint(x, y, 'dirt_4');
+    for (let y = 0; y < ctx.D; y++) for (let x = 0; x < ctx.W; x++) if ('gv'.includes(ctx.cell[y][x])) ctx.setPaint(x, y, 'calm_snow'); else if (ctx.cell[y][x] === 'p' && x > 8 && x < 148) ctx.setPaint(x, y, 'ice_1');
     const drift = (sx, sy, r, rz, hh) => ctx.feat({ k: 'hill', x: X(sx), z: Z(sy), r: r * C, rz: rz * C, h: hh });
     /* THE WHALE'S BONES: seven pairs of ribs, the trail between them, the skull end sunk in a drift */
     ctx.clear(18, 50, 40, 68);
@@ -24,4 +24,6 @@ module.exports = { dress(ctx) {
     drift(73, 40, 3, 4, 1.4); drift(84, 46, 2.6, 4, 1.4);
     /* drifts all the way */
     for (let i = 0; i < ctx.PLOTS.length; i++) { const p = ctx.PLOTS[i], x0 = (p[0] - ctx.BX0) * 12, y0 = (p[1] - ctx.BY0) * 12; for (let k = 0; k < 2; k++) { const sx = x0 + 3 + ctx.rnd() * 6, sy = y0 + 3 + ctx.rnd() * 6; if (ctx.nearPath(Math.floor(sx), Math.floor(sy), 4)) continue; drift(ctx.r2(sx), ctx.r2(sy), 3 + ctx.rnd() * 2, 2.4 + ctx.rnd() * 1.5, ctx.r2(0.7 + ctx.rnd() * 0.9)); } }
+    /* THE SNOW FIELDS (2026-12-28): the hero, the lights and the drifts of the empty snow, docs/areas/snow-dress.js */
+    { const q = v => Math.floor((v + ctx.W * C / 2) / C), qz = v => Math.floor((v + ctx.D * C / 2) / C); require('../snow-dress.js').dress('site_ow_r5', { prop: p => ctx.props.push(p), props: ctx.props, free: (x, z) => { const a = q(x), b = qz(z); return a > 0 && b > 0 && a < ctx.W - 1 && b < ctx.D - 1 && 'gv'.includes(ctx.cell[b][a]) && !ctx.nearPath(a, b, 1); } }); }
 } };

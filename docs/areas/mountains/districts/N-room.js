@@ -67,6 +67,8 @@ exports.build = ctx => {
     /* the snow firs, one a square, in clumps */
     const FIR = [[5, 1], [7, 2], [3, 5], [6, 4], [8, 8], [9, 9], [11, 1], [12, 3], [13, 8], [11, 10], [4, 10], [5, 11], [2, 17], [3, 16], [9, 19], [11, 20], [8, 21], [24, 1], [25, 2], [35, 1], [36, 8], [36, 10], [37, 12], [35, 23], [36, 24], [25, 24], [38, 25], [46, 24], [45, 26], [19, 24], [21, 25], [23, 27], [22, 31], [24, 33], [30, 33], [33, 31], [28, 36], [32, 36], [34, 34], [1, 24], [1, 36], [3, 38], [1, 41], [4, 43], [1, 45], [17, 38], [20, 40], [23, 38], [18, 43], [25, 42], [28, 40], [31, 38], [22, 45], [26, 46], [30, 44], [33, 41], [17, 46], [42, 42], [43, 46], [45, 41]]; let firs = 0;
     FIR.forEach(([x, y], i) => { const k = x + ':' + y; if (cell[y][x] === 'B' || cell[y][x] === 'o' || K.busy.has(k) || K.keep.has(k) || K.solids.has(k)) return; K.busy.add(k); firs++; R2.F.push({ k: 'tree', x: mx(x), z: mz(y), kind: 'rf_fir_' + (1 + i % 4) + '_winter', h: r2(6 + (i * 7) % 5 * 1.3), r: 0.8 }); });
+    /* THE SNOW FIELDS (2026-12-28): the whale under the lake, the frozen carousel: docs/areas/snow-dress.js */
+    require('../../snow-dress.js').dress('site_prebuilt_northpole_plots', { prop: p => R2.props.push(p), props: R2.props, free: (x, z) => { const a = Math.floor((x - gx(0)) / C), b = Math.floor((z - gz(0)) / C), ch = cell[b] && cell[b][a]; return !!ch && !MASS[ch] && !'owB'.includes(ch) && !onLake(x, z, 1); } });
     K.done(); R2.sheer = [[gx(0), gz(0), gx(0) + 0.1, gz(0) + 0.1]];
     Object.assign(R2.count, { poleMoved: moved, firs });
 };
