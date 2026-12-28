@@ -29,8 +29,10 @@ module.exports = {
     /* THE DUG CAVE (12-24, mondo "Yes, build all of it": every stretch its own look; notes areas-complexes.md "THE DUG CAVES") */
     cave: 'west',
     theme(ctx, x, y) {
-        return { '0,0': 'basaltcold', '1,0': 'crystal', '2,0': 'slate', '3,0': 'ice', '0,1': 'well', '1,1': 'red', '2,1': 'slate', '3,1': 'flow', '0,2': 'grotto', '1,2': 'mine', '2,2': 'slate', '3,2': 'flow' }[Math.floor(x / 12) + ',' + Math.floor(y / 12)];
+        return { '0,0': 'basaltcold', '1,0': 'crystal', '2,0': 'slate', '3,0': 'ice', '0,1': 'well', '1,1': 'red', '2,1': 'slate', '3,1': 'flow', '0,2': 'fungus', '1,2': 'mine', '2,2': 'slate', '3,2': 'bone' }[Math.floor(x / 12) + ',' + Math.floor(y / 12)];
     },
+    /* THE UNDERGROUND RIVER's squares (the Drowned Floor, 12-28) */
+    river: [[4, 26], [5, 26], [4, 27], [5, 27], [4, 28], [5, 28], [4, 29], [5, 29], [6, 29], [5, 30], [6, 30], [7, 30], [6, 31], [7, 31], [5, 32], [6, 32], [7, 32], [5, 33], [6, 33]],
     vault: 1.75,
     pal: ['hz_stone_02', 'hz_stone_10', 'hz_stone_06'],   // dark cracked stone, rough red-brown rock, mineral stone (the horror pack's; the Long Tunnel's + the Cavern's)
     paint(ch, x, y, ctx) {
@@ -67,6 +69,7 @@ module.exports = {
         P('ocean_rock_3', 32, 8, { h: 2.2 }); d('cairn', 31, 2, { jit: 0.4, h: 0.9 });   // the team's cairn at the top of the way down
         [[28, 5], [32, 4]].forEach((q, i) => d(i ? 'bat_grey' : 'bat_black', q[0], q[1], { y: up(q[0], q[1], 7.2 + i) }));
         rubble(ctx.walls(26, 2, 33, 9), 6);
+        ctx.set('mural', 28, 5, { dz: 1.75, lift: 4.2, dir: [-1, 0], w: 14, h: 7, pic: 'moon', glow: 0.8, col: [0.66, 0.6, 1] });   // THE MOONS (12-28): the west wall's old painting
 
         /* ── THE COLD HALL (98): the passage east and down to the Cavern; a torch at it; a dead caver with the end of a rope ── */
         P('cave_torch', 45, 5); mite('cm0', 39, 3, 1.8); mite('cm1', 44, 9, 2.6);
@@ -107,6 +110,10 @@ module.exports = {
         d('hw_body', 7, 27, { jit: 0.3, face: 250 }); d('item_flare_gun', 8, 28); d('light_glow', 8, 28); d('ice_axe', 6, 27);
         d('ocean_anglerfish_dim', 5, 34, { y: up(5, 34, 0.5) }); P('lake_rock', 4, 33); P('lake_rock', 7, 33, { h: 1.1 }); d('psx_fish_skeleton_mp_1', 6, 32);
         rubble(ctx.walls(2, 26, 9, 33), 6);
+        /* THE UNDERGROUND RIVER (12-28): it falls out of the north wall, winds over the floor (`river` below: waded, fought in) and goes down the sump; glowing caps on its banks */
+        ctx.set('spring', 4, 27, { dx: 1.75, up: 3.6, dir: [0, -1], w: 6 });
+        [[2, 28, 4.8, 0, 1], [9, 33, 5.4, 1, 1], [9, 26, 4.0, 2, 1], [2, 33, 4.2, 1, 2]].forEach(q => ctx.set('caps', q[0], q[1], { h: q[2], c: q[3], kind: q[4], n: 9, r: 1.7, block: true }));
+        [[3, 27, 0.9, -1.0, 1.4, 0], [8, 31, -0.9, 0.6, 1.1, 2], [3, 30, 1.1, 0.9, 1.0, 0], [4, 32, 0.7, 0.8, 1.2, 1], [7, 28, -0.9, -0.9, 0.9, 1]].forEach(q => ctx.set('caps', q[0], q[1], { dx: q[2], dz: q[3], h: q[4], c: q[5], n: 6, r: 0.8 }));
 
         /* ── THE LEDGE (93): the cliff's lip; a ladder that did not reach, a rope cut short ── */
         d('wooden_ladder', 15, 27, { face: 90, y: up(15, 27, 0.1) }); d('rope_coils', 14, 28); d('meshy_rope', 15, 26);

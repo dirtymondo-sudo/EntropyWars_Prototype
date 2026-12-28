@@ -31,7 +31,7 @@ module.exports = {
         sub: 'THE HEAD · THE LEDGES · THE LIFT · THE FOOT · DOWN TO HOLLOW EARTH',
         parti: 'A square well 112 metres deep under the hole at the bottom of the world: a cage on two ropes goes straight down the middle, four ledges and four scaffold stairs spiral down the walls, and at the foot the rock is warm and a short tunnel goes west toward a light that is not daylight.',
         /* THE DUG CAVE (12-24, mondo "Yes, build all of it": only new rock and light here; notes areas-complexes.md "THE DUG CAVES"): the well's walls by height, black rock at the foot, iron rock, ice at the head */
-        cave: { sky: true, ownFloor: true, bands: [[24, 'basaltcold'], [84, 'iron'], [999, 'icewall']] },
+        cave: { sky: true, ownFloor: true, bands: [[17, 'basaltcold'], [37, 'wave'], [56, 'crystal'], [84, 'iron'], [999, 'icewall']] },
         roof: false, look: 'mountain', fogColor: '0x8c98a8',
         ladderLook: 'fireescape',
         spawn: [10, 7], spawnFace: 180,
@@ -55,7 +55,7 @@ module.exports = {
         const lv = ctx.lv(x, y);
         if (lv >= 64) return 1;
         if (lv > 0) return 2;
-        return ((x * 7 + y * 5) % 6 === 0) ? 3 : 4;
+        return 4;
     },
     suns(ctx) {
         const at = (x, y, dy, color, intensity, dist, decay) => ({ x: r2(ctx.gx(x)), y: r2(ctx.h(x, y) + dy), z: r2(ctx.gz(y)), color, intensity, dist, decay });
@@ -146,6 +146,9 @@ module.exports = {
         PUT('signpost', 9, 9, { face: 90 });
         ctx.squares(11, 8, 15, 15).filter(([x, y]) => y > 9 && ctx.rnd() < 0.18).forEach(([x, y]) => DEC('meshy_crystal_shards', x, y, { h: 0.6 }));
         DEC('chimney_smoke', 13, 11); DEC('chimney_smoke', 10, 13);
+        /* THE CRYSTAL SEAM (12-28): the third stratum from the foot glows; crystals grow out of the wall all the way round it, over the ladders' heads */
+        [[9, 8, 0, -1, 44, 0], [14, 8, 0, -1, 49, 1], [15, 10, 1, 0, 43, 2], [15, 14, 1, 0, 48, 0], [10, 15, 0, 1, 45, 1], [14, 15, 0, 1, 42, 3], [8, 10, -1, 0, 48, 2], [8, 14, -1, 0, 44, 1]].forEach(([x, y, dx, dz, h, c]) =>
+            ctx.extras.push({ t: 'shards', x: gcx(x), y: h, z: gcz(y), dir: [dx, dz], n: 13, h: 4.6, c }));
         return nArch;
     },
     people(ctx) {

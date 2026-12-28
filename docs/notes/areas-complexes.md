@@ -17183,6 +17183,17 @@ The Cavern's box walls are gone: the rock, floors, cliffs and roof are ONE drawn
   (`link_nest_long`, the giant tree's bottom) keeps its square. The old `cyl` rock pillars are drawn dripstones on their squares.
 - **THE SOUTH SHAFT** (`node bake-ug.js shaft --cells`, `python3 bake-caves.py shaft <out dir>`, `node bake-ug.js shaft`): only its rock and light are new. `room.cave` there says `sky` (no roof: a well, open at the top),
   `ownFloor` (the room keeps drawing its own floors, stages and ledges) and `bands` (stone by height: red basalt at the warm foot, dark slate over it, ice at the top).
+- **THE NEW LOOK (2026-12-28, weakest-visuals batch 7; mondo: "AAA quality, but also ... retro nostalgic ethereal dreamy psychadelic")**: no square, level, door, person or find moved; the rock, floors and light are new.
+  - Sheets (R2 `Assets/world/terrain/cave/`, one 512 px sheet each, shared by the five rooms, drawn at 4 to 6 m a tile): `cv_flow cv_moss cv_red cv_slate cv_basalt cv_crys cv_ice cv_marble cv_root` rock, `cv_sand cv_gravel cv_slab cv_bed`
+    ground, `cv_cap` (mushroom cap + gills), see-through patches `cvd_*` and four murals (walk, herd, eye, moon). MATS + THEMES at the top of bake-caves.py say who wears what.
+  - Extras a design may set (`ctx.set(t, x, y, {…})`): `mural` (on a wall, `dir`), `caps` (glowing mushrooms: the great one fills its square and is bumped into, the small ones are not), `boulder`, `stone`, `shards`, `glow`, `spring` with
+    `up` of 8 or less = a small waterfall. `cave-shell.js` `stone()` turns the old loose rock props into cave stone.
+  - WEST TUNNEL: an underground river (`DES.river`, squares waded; the drawn bed lies about 1.6 m under the banks because the game draws a square water 0.5 m under its row's `y`). LONG TUNNEL: the glowing grove at the Black Pool.
+    SOUTH SHAFT: five bands of stone and crystal clusters.
+  - **THE TUNNEL-WAY IS A DUG CAVE NOW TOO** (`cave_tw`): `node bake-ug-tunnelway.js --cells`, `python3 bake-caves.py tw <out dir>`, `node bake-ug-tunnelway.js`. THE STRANDED TRAIN = `metro_car_open` + `metro_car` in the Low Hall.
+  - **WATER ON WEBGPU**: a room's see-through water was recorded with the shell, and a floor that is a PROP (a dug cave) replayed over it, so rivers and pools here were invisible on WebGPU. The sheet is now `_ew_bunOut`
+    (three-renderer.js "THE WATER BESIDE THE RECORDING"). Judge water in Firefox WebGPU, never only in WebGL.
+  - find-collision.js reads the top surface only, so under a roof its `hole` rows are the roof (its header says so): checked by hand with `hq.surface`.
 
 ## ATLANTIS + THE DEEP, REBUILT (2026-12-24, area 16 of the story area brief; mondo: "Build all of it")
 - **The plan is one file, `docs/areas/deep/open-floor.js`** (room frame, `{deep, floor}` each with `squares()` = heights + paint and `dress()` = props), called by `bake-deep.js`; `node bake-deep.js` writes both rooms. The district files C / R / S / T keep the city, station crew and Trench content.
