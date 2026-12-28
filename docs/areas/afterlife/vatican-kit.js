@@ -103,7 +103,7 @@ exports.cityWall = R => { const X = (x, y) => R.inb(x, y) && R.cell[y][x] === 'X
 /* THE BARE EDGES (2026-12-28, notes: areas-complexes.md): one bay of a long wall between two pilasters. Kind 0 = a fresco in a stone frame, 1 = left plain (the eye rests),
    2 = a round-headed niche with a saint in it. `list` = the paintings it takes in turn */
 exports.FRESCO = ['mur_vat_sky', 'mur_vat_beasts', 'mur_vat_disc'];
-exports.fresco = (a, F, key, u, y, w, d) => { const h = w * 0.5625, q = F.at(u, d || 0.1); a.P.push({ s: 'quad', p: [r2(q[0]), r2(y), r2(q[1])], size: [r2(w), r2(h)], ry: F.ry, key: 'hq:' + key, uv: 'fit', kind: 'over', gain: 1.25, glow: 0.14 });
+exports.fresco = (a, F, key, u, y, w, d) => { const rom = /rom_/.test(key); const h = w * 0.5625, q = F.at(u, d || 0.1); a.P.push({ s: 'quad', p: [r2(q[0]), r2(y), r2(q[1])], size: [r2(w), r2(h)], ry: F.ry, key: 'hq:' + key, uv: 'fit', kind: 'over', gain: rom ? 2.1 : 1.25, glow: rom ? 0.3 : 0.14 });
     const e = (d || 0.1) + 0.02; [-1, 1].forEach(s => F.box(u + s * (w / 2 + 0.12), y - 0.3, e, 0.4, h + 0.6, 0.34, 'smo')); F.box(u, y - 0.36, e + 0.06, w + 0.9, 0.42, 0.5, 'smo', { under: true }); F.box(u, y + h - 0.06, e + 0.08, w + 1, 0.42, 0.56, 'smo', { under: true }); };
 let nFresco = 0;
 exports.bay = (R, a, F, u, y, kind) => { if (kind === 1) return;

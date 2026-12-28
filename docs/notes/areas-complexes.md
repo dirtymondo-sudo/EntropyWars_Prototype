@@ -17848,3 +17848,17 @@ each group down on the nearest free sand; only loose rocks, dead bushes and cact
 TRAPS: the exit ramps of a raised highway run on the "empty" strip beside the deck (DH1 rows 17-19 east of column 38): look at the picture, not at the square map. A catalogue row with `block` + `rect` over the road fails the
 bake ("the path is cut"): the arch has neither, the walker reads its triangles. `sleeping_head` looks NORTH at `face: 0`. `pose` turns about the model's middle and `y` is then the middle's height.
 The Ranch Road (R8) was ranked with these but its 12-24 sights already carry it: left alone.
+
+## THE BARE EDGES (2026-12-28, batch G of the second weakest visuals pass)
+Six good zones had blank walls or empty ground at their edges. Only the named spots were touched; no walk, door, person, sign or old piece moved, nothing was removed.
+THE WALL PAINTINGS: nineteen painted sheets `mur_*` (data.js `DOOR_HQ.textures`, bucket `Assets/world/hq/textures/`), an arch part `{ s: 'quad', key: 'hq:mur_…', uv: 'fit', kind: 'over' }`
+a finger's width before the wall. A part's `ry` turns clockwise: 90 looks at -x, 270 at +x, 180 at -z. A bank or a bastion LEANS out (0.9 m at 2.6 m of height): a flat picture at its line is
+buried, so it wants its own block of stone or posts.
+- Western Town (`docs/areas/desert/districts/W.js`: `rearSide`, `edges`): the buildings' backs have windows, a back door's roof and four murals under tin lamps; the planks are lifted
+  out of black; THE LONGHORN SHRINE (`edge_skull`), a sitting room on the open sand, cacti and rock on the mesa tops.
+- Circus (`C.js`: `banner`, THE SLEEPING CLOWN): painted canvases on the Hall of Mirrors and the stalls' backs, the great head asleep in the sand (`edge_clown`). The arch stands where it stood.
+- Vatican (`docs/areas/afterlife/vatican-kit.js`): `cityWall` calls `bay()` between its pilasters, in turn a fresco, nothing, a saint in a niche. `edges(R)` = the wall's back toward the
+  Colosseum, Roman panels in the plaza's banks, the marble head (`edge_marble_head`) over the east bank and a ring of old columns west: both lawns are seen, never walked.
+- Ley Line (`Y-room.js` THE CARVED BACKS, `G.js` THE NEW FIND): the gates' outer sides and the ring stones' backs wear two carved reliefs; a ring stone comes out of the dune south of the dig camp.
+- Astral Realm (`open-floor.js` 1c): the Sea's and the Nightmare's seven metre blocks (HT.QUADS 4) each carry one dream picture on the face to the walk.
+- Katana (`polish.js` THE BARE EDGES): three roofed print boards on posts (the wave by the harbour, the koi in the temple court, the dragon by the hot spring); eight great ribs in the dinosaur paddock.
