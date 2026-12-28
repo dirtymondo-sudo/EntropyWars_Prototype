@@ -796,6 +796,8 @@ unused). `Shadow (3D)/car_shadow.png` is drawn as a blob plane under each car. `
   car_pack_1..8 (editor palette, Vehicles). A row may set `paint`; else the paint is seeded off the row's spot.
 - Snowy rooms (id/look matching northpole/polar/antarctic/snow/winter) put the generic pools on car 1's snow paints.
 - Kill-switch: `window.EW_NO_CAR_PACK = true` → the Meshy files again.
+- Body paint on the tyres, a tyre on a wing = the sheet upside down (Chrome only, fixed 2026-12-28 in the loader): rendering-loading-perf.md
+  "THE SHEETS THE RIGHT WAY UP". The pack's own files were always fine.
 - THE TURN (2026-10-04, mondo: cars "instantly rotate 90 degrees"): `_hqRoutePose` rounds every route corner (a loop's
   closing one too) with a quadratic curve r = HQ_TRAFFIC_TURN_R (7 m, ≤ 45 % of either leg); the pose's `turn` (0..1)
   makes `_hqTickTraffic` ease the car down to half speed into a bend and back up after (car.vNow).

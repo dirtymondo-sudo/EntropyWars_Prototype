@@ -17132,8 +17132,7 @@ Area 12 of the area rebuild. Districts B, S, P, C rebuilt in look; the Colosseum
   `wallUv`, `glow`. About 490 lamps (the lamp grid's cap is 600 a room). The old rule of ten real lights is gone. Sheets with `gain` 2 were made for a dark room: about 1.2 under real lamps.
 - **WHOLE SQUARES**: `R.solid(u, v, nu, nv, h)` fills squares. A plain thick `wall` row ends in a ROUND CAP that bulges half its thickness into the next square; both the kit and the ring use `block: true`
   (square ends that reach t / 2 past the line). A prop inside a solid block needs `sunk: true` + a room-floor `y` or it is lifted onto the block's top (the bake does it: `SOLIDS`).
-- **PICTURES WITH A TOP** (three-renderer.js `_TEX_UPRIGHT`): in Chrome on WebGPU a bitmap sheet hung upside down (turned at the decode and at the upload). `dumb_*.png` keep the `<img>` path; add a new
-  map, mural or poster to that pattern. They have no compressed twin for the same reason.
+- **PICTURES WITH A TOP**: no list to keep any more (12-28): the loader hangs every sheet the right way up (rendering-loading-perf.md "THE SHEETS THE RIGHT WAY UP").
 - KEPT: Sub-Level 7, the White Rooms, Classroom 7, every resident, find, door, lift and way out.
 - CHECKED 12-24: bake walk 49 / 49 plots, all ways out; find-softlocks 0 traps, 0 crevices (22 dips as before); a real fight in the war room on the walked floor. Cloud Firefox WebGPU, old base against new, six spots:
   pictures 594..636 MB -> 656..714 MB, draws in the ring 857 -> 1,166 a frame. Not measured on his PC.
