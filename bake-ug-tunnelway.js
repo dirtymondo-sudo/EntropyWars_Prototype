@@ -44,6 +44,8 @@ const r2 = v => Math.round(v * 100) / 100, gx = c => r2(-HX + c * C), gz = c => 
 const J = v => JSON.stringify(v).replace(/"([a-zA-Z_][a-zA-Z0-9_]*)":/g, '$1:').replace(/'/g, "\\'").replace(/"/g, "'");
 const mkRnd = s => { let v = s >>> 0; return () => { v = (v * 1664525 + 1013904223) >>> 0; return v / 4294967296; }; };
 const D = require('./load-data.js').loadGameData();
+/* THE DUG CAVE (12-28, THE TUNNEL-WAY'S LOOK): the rock, floors, roofs and dripstone are one drawn model (docs/areas/cavern/cave-shell.js; three steps: --cells, bake-caves.py tw, this tool) */
+const SHELLJS = require('./docs/areas/cavern/cave-shell.js'), CELLS = process.argv.includes('--cells'), EXTRAS = [], LOWROOF = new Map(), CAVE_CEIL = 5.25, HALL = 11;
 const CAT = vm.runInContext('DOOR_HQ.catalogue', D), RACES = vm.runInContext('AVAILABLE_RACES', D);
 const T = B.T, L = B.L, inB = (x, y) => x >= 0 && y >= 0 && x < W && y < H;
 const isWater = (x, y) => inB(x, y) && T[y][x] === 'w';
@@ -58,7 +60,7 @@ const PL = B.PLOTS.map(p => { const o = { bx: p.bx, by: p.by, level: p.level, ch
     o.roof = r2(hOf(o.max) + 4.2);   // the low roof: a passage's, over the whole plot but the hall
     /* a chamber plot: its hall (the plan's flat rect in it) stands 7 m under its own roof; the rest of the plot keeps the low roof */
     if (o.chamber) { const f = (PLAN.flats || []).find(q => q.board && q.rect[0] >= p.bx * N && q.rect[2] < (p.bx + 1) * N && q.rect[1] >= p.by * N && q.rect[3] < (p.by + 1) * N);
-        if (!f) throw new Error('a chamber plot with no hall in the plan: ' + p.name); o.hall = f.rect; o.hallRoof = r2(hOf(p.level) + 7.0); }
+        if (!f) throw new Error('a chamber plot with no hall in the plan: ' + p.name); o.hall = f.rect; o.hallRoof = r2(hOf(p.level) + HALL); }
     return o; });
 const PLAT = {}; PL.forEach(p => { PLAT[p.bx + ',' + p.by] = p; });
 const plotRec = (x, y) => PLAT[Math.floor(x / N) + ',' + Math.floor(y / N)];
@@ -68,16 +70,17 @@ const TOP = r2(Math.max.apply(null, PL.map(p => Math.max(p.roof, p.hallRoof || 0
 
 /* ── THE FLOOR OF EVERY SQUARE (m) ── */
 const FL = []; for (let y = 0; y < H; y++) { FL.push(new Array(W).fill(null)); for (let x = 0; x < W; x++) if (isOpen(x, y)) FL[y][x] = hOf(L[y][x]); }
-/* a sump: 0.55 m under the highest open floor beside it (so you step in and out of it) */
-for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (isWater(x, y)) { let top = -1e9;
-    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (FL[y + dy] && FL[y + dy][x + dx] != null && isOpen(x + dx, y + dy)) top = Math.max(top, FL[y + dy][x + dx]);
-    if (top < -1e8) top = hOf(L[y][x] + 1); FL[y][x] = r2(top - 0.55); }
+/* a sump: its ground is flat at the lowest floor beside it, the water carves its own shore (cave-shell.js pools), its drawn bed lies 1.6 m down */
+const WADE = new Set((ROOMDES.wade || []).map(q => q.join(',')));
+for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (isWater(x, y)) { let top = 1e9;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (FL[y + dy] && FL[y + dy][x + dx] != null && isOpen(x + dx, y + dy)) top = Math.min(top, FL[y + dy][x + dx]);
+    if (top > 1e8) top = hOf(L[y][x] + 1); FL[y][x] = r2(top); }
 /* the rock: up to its plot's roof, and 4 m over any floor beside it */
 const ROCKH = []; for (let y = 0; y < H; y++) { ROCKH.push(new Array(W).fill(null)); for (let x = 0; x < W; x++) { if (FL[y][x] != null) continue; let h = roofAt(x, y) + 0.3;
     for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (FL[y + dy] && FL[y + dy][x + dx] != null) h = Math.max(h, FL[y + dy][x + dx] + 4.0);
     ROCKH[y][x] = r2(Math.min(h, TOP)); } }
 const slope = Buffer.alloc(W * H * 8);
-for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const h = FL[y][x] != null ? FL[y][x] : ROCKH[y][x], o = (y * W + x) * 8; for (let k = 0; k < 4; k++) slope.writeInt16LE(Math.round(h * 100), o + k * 2); }
+for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const h = FL[y][x] != null ? FL[y][x] : 100, o = (y * W + x) * 8; for (let k = 0; k < 4; k++) slope.writeInt16LE(Math.round(h * 100), o + k * 2); }
 
 /* ── THE CLIMBS: the plan's stairs (ladders; a pit's: a rope), its found ways (a rock chimney beside the ladder, a free climb up a cliff) ── */
 const PITS = new Set((PLAN.branches || []).filter(b => b.kind === 'dead end').map(b => b.at.join(',')));
@@ -89,8 +92,8 @@ function climb(lo, hi, look, id) {
     if (FL[hi[1]][hi[0]] - FL[lo[1]][lo[0]] < 0.9) throw new Error('a climb that does not rise: ' + lo + ' ' + hi);
     /* 1.05 m off the line between the squares, on the low side: the rock face slopes over about 0.9 m into the lower square (the sheet's lattice
        cell), so a climb nearer the line stands half inside it (thread 9 found all 49 buried at 0.6 m, 11-20); its head search still finds the lip */
-    const ex = gcx(lo[0]) + dx * (C / 2 - 1.05), ez = gcz(lo[1]) + dy * (C / 2 - 1.05);
-    CLIMBS.push({ k: 'climb', id, x: r2(ex), z: r2(ez), face: FACE_OF(dx, dy), look }); CL_EDGES.push([lo, hi]); }
+    const ex = gcx(lo[0]) + dx * (C / 2 - 0.2), ez = gcz(lo[1]) + dy * (C / 2 - 0.2);   // (a dug cave's faces are sheer: 0.2 m off the line)
+    CLIMBS.push({ k: 'climb', id, x: r2(ex), z: r2(ez), y0: FL[lo[1]][lo[0]], y1: FL[hi[1]][hi[0]], face: FACE_OF(dx, dy), look, head: 0.9 }); CL_EDGES.push([lo, hi]); }
 const higher = (a, b) => FL[a[1]][a[0]] > FL[b[1]][b[0]] ? [b, a] : [a, b];
 (PLAN.stairs || []).forEach((s, i) => { const [lo, hi] = higher(s[0], s[1]); const pit = PITS.has(s[0].join(',')) || PITS.has(s[1].join(','));
     climb(lo, hi, pit ? 'rope' : 'ladder', 'ugt:' + (pit ? 'rope' : 'ladder') + i); });
@@ -167,9 +170,17 @@ const A = { C, N, W, H, LEVEL, r2, gx, gz, gcx, gcz, mkRnd, PLAN, B, PL, plotRec
         const blocks = !!CAT[key].block && !o.noBlock; if (blocks && blocked.has(sx + ',' + sy)) throw new Error('room.js: ' + key + ' blocks a ladder or a door at ' + sx + ',' + sy);
         if (blocks) { if (taken.has(sx + ',' + sy)) throw new Error('room.js: two blockers on ' + sx + ',' + sy + ' (' + taken.get(sx + ',' + sy) + ', ' + key + ')'); taken.set(sx + ',' + sy, key); }
         const p = Object.assign({ key, x: r2(gcx(sx) + (o.dx || 0)), z: r2(gcz(sy) + (o.dz || 0)) }, o); delete p.dx; delete p.dz;
+        const st = SHELLJS.stone(key, p.x, FL[sy][sx], p.z, o, blocks); if (st) { if (!blocks && st.x === gcx(sx) && st.z === gcz(sy)) st.x = r2(st.x + 0.02); if (blocks) { st.x = gcx(sx); st.z = gcz(sy); } EXTRAS.push(st); return p; }
         if (onRock && p.y == null) p.y = FL[sy][sx] != null ? FL[sy][sx] : ROCKH[sy][sx];
         props.push(p); return p; },
+    raw: p => { if (!CAT[p.key]) throw new Error('room.js: not in the catalogue: ' + p.key); props.push(p); return p; },   // a piece at its own metres (the train)
     feat: f => { feats.push(f); return f; },
+    /* a set piece the cave's model draws (bake-caves.py deco): 'mural', 'caps', 'mite', 'shards'; `block` = it fills its square; dx / dz / lift = off the square's middle */
+    set: (t, sx, sy, o) => { const e = Object.assign({ t, x: gcx(sx), y: FL[sy][sx], z: gcz(sy) }, o || {}); e.x = r2(e.x + (e.dx || 0)); e.z = r2(e.z + (e.dz || 0)); e.y = r2(e.y + (e.lift || 0));
+        if (e.block) { const k = sx + ',' + sy; if (blocked.has(k) || taken.has(k)) throw new Error('room.js: ' + t + ' on a square that is not free: ' + k); taken.set(k, t); } else if (e.x === gcx(sx) && e.z === gcz(sy) && t !== 'mite') e.x = r2(e.x + 0.02);
+        delete e.dx; delete e.dz; delete e.lift; delete e.block; EXTRAS.push(e); },
+    lowRoof: (x0, y0, x1, y1, over) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) LOWROOF.set(x + ',' + y, over); },
+    take: (sx, sy, what) => { const k = sx + ',' + sy; if (blocked.has(k)) throw new Error('room.js: ' + what + ' on a ladder or a door at ' + k); taken.set(k, what); },
     native: (race, sx, sy, face, say) => { if (RACES.indexOf(race) < 0) throw new Error('not a unit: ' + race); if (!(inB(sx, sy) && FL[sy][sx] != null && !isWater(sx, sy))) throw new Error('room.js: ' + race + ' off the floor at ' + sx + ',' + sy);
         const n = { x: gcx(sx), z: gcz(sy), face: face || 0, race }; if (say) n.say = say; npc.push(n); },
     blockers: () => taken };
@@ -202,6 +213,16 @@ const PAL = ROOMDES.palette, paint = new Uint8Array(W * H);
 for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) paint[y * W + x] = ROOMDES.paint(A, x, y) || 0;
 
 /* ── the air: drips over the sumps, the design's own zones ── */
+const POOLS = SHELLJS.pools({ W, H, C, gx, gz, open: (x, y) => inB(x, y) && FL[y][x] != null, wet: isWater, level: (x, y) => L[y][x], rim: (x, y) => FL[y][x] })
+    .concat(SHELLJS.pools({ W, H, C, gx, gz, open: (x, y) => inB(x, y) && FL[y][x] != null, wet: (x, y) => WADE.has(x + ',' + y), level: (x, y) => L[y][x], rim: (x, y) => FL[y][x] }).map(f => Object.assign(f, { depth: 0.4, look: 'water' })));
+/* THE DUG CAVE: a passage's roof stands CAVE_CEIL over the highest floor beside it, a hall's HALL over its own */
+const roofCave = (x, y) => { const p = plotRec(x, y); if (inHall(p, x, y)) return p.hallRoof; const lw = LOWROOF.get(x + ',' + y); if (lw != null) return r2(FL[y][x] + lw); let m = FL[y][x]; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (inB(x + dx, y + dy) && FL[y + dy][x + dx] != null && !inHall(plotRec(x + dx, y + dy), x + dx, y + dy)) m = Math.max(m, FL[y + dy][x + dx]); return r2(m + CAVE_CEIL); };
+const isWetAny = (x, y) => isWater(x, y) || WADE.has(x + ',' + y);
+const SHELL = SHELLJS({ key: 'tw', W, H, C, gx, gz, open: (x, y) => inB(x, y) && FL[y][x] != null, wet: (x, y) => isWetAny(x, y) ? 'water' : null, blocked: (x, y) => EXTRAS.some(e => (e.t === 'mite' || e.t === 'boulder' || e.t === 'caps') && e.x === gcx(x) && e.z === gcz(y)),
+    floor: (x, y) => isWetAny(x, y) ? r2(FL[y][x] - 1.6) : FL[y][x], ceil: roofCave, high: (x, y) => inHall(plotRec(x, y), x, y) ? HALL : LOWROOF.get(x + ',' + y) || CAVE_CEIL, wide: (x, y) => inHall(plotRec(x, y), x, y) ? 4 * C : C, theme: (x, y) => ROOMDES.theme(A, x, y),
+    props, extras: EXTRAS, climbs: CLIMBS.map(f => [f.x, f.z]), sh: TOP, doors: Object.keys(DOORSQ).filter(k => k !== 'shaft').map(k => DOORSQ[k]) });
+if (CELLS) { SHELL.cells(); process.exit(0); }
+SHELL.rows().forEach(p => props.push(p)); const SPRINGS = SHELL.springs();
 const AIR = WATER.map(w => { const [x, y, ww, d] = w._sq; return { x0: gx(x), z0: gz(y), x1: gx(x + ww), z1: gz(y + d), kind: 'rain', color: 0x9fb4c0, n: 14, speed: 0.6 }; })
     .concat((ROOMDES.airZones ? ROOMDES.airZones(A) : []).map(z => ({ x0: gx(z.sx0), z0: gz(z.sy0), x1: gx(z.sx1), z1: gz(z.sy1), kind: z.kind, color: z.color, n: z.n, speed: z.speed })));
 WATER.forEach(w => { delete w._sq; });
@@ -227,12 +248,13 @@ Lq.push("            typology: 'grid',");
 Lq.push("            plots: { cell: " + C + ", plot: " + (N * C) + ", nx: 5, nz: 5, names: " + J(names) + " },");
 Lq.push("            terrain: {");
 Lq.push("                res: 0.875, floor: 'hz_stone_02', cliff: 'hz_stone_10', path: 'hz_floor_03', stairs: 'wood',");
-Lq.push("                noise: { amp: 0.05, scale: 4 }, crag: false, stalactites: false,");
+Lq.push("                noise: { amp: 0, scale: 5 }, crag: false, stalactites: false,");
+Lq.push("                backdrop: false, outer: false, fieldOut: " + SHELL.fieldOut() + ",");
 Lq.push("                /* THE HEIGHT SHEET: the plan's levels square by square ((level - 114) x 1.75 m); the rock is the sheet, raised to the roofs */");
-Lq.push("                slope: { cells: { res: " + C + ", x0: " + gx(0) + ", z0: " + gz(0) + ", nx: " + W + ", nz: " + H + ", d: '" + slope.toString('base64') + "' } },");
+Lq.push("                slope: { cells: { res: " + C + ", sheer: true, low: '" + SHELL.low() + "', x0: " + gx(0) + ", z0: " + gz(0) + ", nx: " + W + ", nz: " + H + ", d: '" + slope.toString('base64') + "' } },");
 Lq.push("                paint: { pal: " + J(PAL) + ", t: 'u8', res: " + C + ", x0: " + gcx(0) + ", z0: " + gcz(0) + ", nx: " + W + ", nz: " + H + ", d: '" + Buffer.from(paint).toString('base64') + "' },");
 Lq.push("                features: [");
-spaces.concat(WATER, CLIMBS, ROOF, feats).forEach(f => Lq.push("                    " + J(f) + ","));
+POOLS.concat(CLIMBS, SPRINGS, feats).forEach(f => Lq.push("                    " + J(f) + ","));
 Lq.push("                ],");
 Lq.push("            },");
 Lq.push("            doors: [");

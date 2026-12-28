@@ -170,7 +170,8 @@ exports.inside = ctx => {
     feat({ k: 'plateau', x: 0, z: g(3), w: 28, d: 14, h: 3.5, edge: 0.2 });                                   // THE DAIS
     feat({ k: 'ramp', x0: 0, z0: g(9), x1: 0, z1: g(5), w: 7, h0: 0, h1: 3.5, stairs: true, edge: 0.4 });     // its stair (four squares long, two wide: the old room's)
     feat({ k: 'pool', x: 0, z: g(13), r: 8.75, y: -0.3, depth: 0.7 });                                        // THE ORACLE POOL (waded)
-    feat({ k: 'plateau', x: 0, z: g(13), r: 3.5, h: 8.4, edge: 0.6 });                                        // THE ORACLE (the tape)
+    feat({ k: 'plateau', x: 0, z: g(13), r: 3.5, h: 0.9, edge: 0.3 });                                        // THE ORACLE's step (12-28: the 8.4 m stump that stood here is the pearl clam now)
+    put('pearl_clam', 0, g(13), { y: 0.9, h: 4.6, face: 180, sunk: true });
     put('royal_throne', 0, g(2) + 0.5, { face: 0 });
     put('brazier', -10.5, g(5) - 1.75); put('brazier', 10.5, g(5) - 1.75);
     [[4, 10], [13, 10], [4, 15], [13, 15]].forEach(q => P('brazier', q[0], q[1]));
@@ -219,6 +220,19 @@ exports.inside = ctx => {
     put('greek_amphora', -22.5, 27, {}); put('greek_amphora', -24, 25.6, { face: 70 }); put('stone_urn', 22.75, 27, {}); put('psx_gold_bar_pcs_1', 11.4, g(2) + 1, { y: 3.5 });
     put('scba_rack', 29.6, -6.2, { face: 270 }); put('wetsuit_rail', 29.4, 6.4, { face: 270 });                 // by the bay's bulkhead: you land here dry
     put('ocean_starfish', -7.2, g(13) + 7.4, {}); put('ocean_conch', 6.5, g(13) + 8.2, { face: 200 });
+    /* ══ THE BARE INSIDES PASS (2026-12-28): the floor is laid in rings of mosaic, every bay of the wall is a fresco under a small arch, teal light climbs
+       the walls from the floor, the oracle's pearl lights the pool pink ══ */
+    { const lamp = (x, y, z, color, intensity, dist) => put('lamp_light', x, z, { y, sunk: true, noBlock: true, light: { color, intensity, dist, y: 0 } }), Z = g(13);
+      const ring = (r0, r1, key, tint, uv, y) => a => { const n = 48, path = []; for (let i = 0; i < n; i++) { const t = i / n * Math.PI * 2; path.push([Math.round(Math.cos(t) * r0 * 100) / 100, Math.round(Math.sin(t) * r0 * 100) / 100, Math.round(Math.cos(t) * 100) / 100, Math.round(Math.sin(t) * 100) / 100]); } a.P.push({ s: 'sweep', p: [0, 0, 0], closed: true, ds: true, path, prof: [[0, y], [r1 - r0, y]], key, tint, uv }); };
+      look('mosaic', 0, Z, 0, a => { ring(12.2, 13, 'hz_floor_12', 0x7090c0, 1.75, 0.045)(a); ring(13, 15.2, 'hz_floor_11', 0xffc8b0, 3.5, 0.045)(a); ring(15.2, 15.7, 'hz_floor_12', 0x7090c0, 1.75, 0.045)(a); ring(15.7, 23, 'hz_floor_11', 0x9ce0d8, 5.25, 0.03)(a); });
+      look('floor', 0, 0, 0, a => { [[0, -13, 62, 9], [-24, 11, 14.5, 41], [24, 11, 14.5, 41]].forEach(q => a.quad(q[0], 0.02, q[1], q[2], q[3], 'hz_floor_11', 0x9ce0d8, { flat: true, uv: 5.25, glow: 0.05 }));
+        [[0, 0.2, 7, 3.4]].forEach(q => a.quad(q[0], 0.03, q[1], q[2], q[3], 'hz_floor_11', 0xffc8b0, { flat: true, uv: 3.5 })); });
+      const bays = []; for (let i = 0; i < 8; i++) { const v = -24.5 + i * 7; bays.push([-31.35, v, 90], [31.35, v, 270]); if (Math.abs(v) > 6 || true) bays.push([v, -31.35, 0], [v, 31.35, 180]); }
+      const free = bays.filter(([x, z]) => !(Math.abs(x) > 31 && Math.abs(z) < 4.5) && !(z > 31 && Math.abs(x) < 7.5) && !(z < -31 && Math.abs(x) < 4));
+      free.forEach(([x, z, f], i) => { const nx = x < -31 ? 1 : x > 31 ? -1 : 0, nz = z < -31 ? 1 : z > 31 ? -1 : 0, ry = nx ? (nx > 0 ? -90 : 90) : (nz > 0 ? 0 : 180);
+        look('bay' + i, x + nx * 0.12, z + nz * 0.12, 0, a => { const T = [0xffffff, 0xffd8c8, 0xc8f0ff][i % 3]; a.P.push({ s: 'quad', p: [nx * 0.02, 1.2, nz * 0.02], size: [5.2, 8.4], ry, key: 'hz_stone_06', tint: T, uv: 5.2, gain: 1.5, glow: 0.16 }, { s: 'archw', p: [nx * 0.18, 0.9, nz * 0.18], size: [5.7, 9.4, 0.3], hole: [4.4, 5.9, 0], rise: 2.2, seg: 10, ry, key: MB, tint: PL, uv: 5 }, { s: 'box', p: [nx * 0.3, 0.9, nz * 0.3], size: nx ? [0.7, 0.35, 5.7] : [5.7, 0.35, 0.7], key: MB, tint: PL, uv: 5 }); });
+        lamp(x + nx * 1.7, 1.0, z + nz * 1.7, i % 3 === 1 ? 0xff60c0 : 0x30f0e0, 2.6, 13); });
+      lamp(0, 2.9, Z + 5.5, 0xff70c8, 1.5, 18); lamp(0, 3.0, Z - 4.5, 0xff70c8, 1.3, 14); lamp(0, 3.6, Z + 1.6, 0xff90d0, 0.35, 5); [-1, 1].forEach(s => { lamp(s * 6, 0.7, Z, 0x40d8ff, 1.4, 13); lamp(s * 10.5, 5, g(5) - 1.75, 0xffa050, 1.6, 12); }); lamp(0, 7.6, g(3), 0xffb070, 1.8, 13); lamp(0, 11.6, 0, 0x60ffe0, 1.6, 26); }
     native('starfish', 12, 13, 250);
     [[-27, -14, 90], [-27, 14, 90], [27, -14, 270], [27, 14, 270]].forEach(q => shaft({ x: q[0], z: q[1], top: 11, h: 12, w: 2.8, tilt: 34, dir: q[2], color: 0xbfe8e0, intensity: 0.3 }));
 };
