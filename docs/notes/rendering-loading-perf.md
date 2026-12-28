@@ -6701,3 +6701,25 @@ Seen as one of the Penthouse's two aquariums missing, its light still on the wal
 one `renderer.compile`; that call runs the scene's `onBeforeRender` = `_hqInstSync`, which took the shown piece for one its owner had claimed back and dropped it from its batch
 (`rel = 1`); the warm-up then hid it again. So the FIRST copy of any repeated prop could vanish for the whole visit. Now `H.warmOne` makes the sync sit that call out.
 How to spot it: a mesh with `visible false`, `_ew_noInstance true`, `_ew_instHidden false`. Probably also why three chalkboards once drew one slate (hq-building-rooms.md, 12-25).
+
+## THE ZONE MOODS — each zone's own sky, fog colour, light and neon glow (2026-12-28)
+mondo asked for the Adult Swim / lofi futurefunk look game-wide; on the mock-ups: "softer, and there are already vhs settings in the pause menu, so
+dont add mroe on top. you can add to those settings or improve them". So: ONE new row (Zone Mood, 0-100, factory 50 = half, `ew_mood`) and the
+existing VHS Tape layer made a real tape.
+- **The table**: data.js `HQ_MOODS` (10 moods: desert, city, woods, kingdom, empire, snow, ancient, haunted, road, hq; day / dusk / night rows, the colour
+  order is in its header) and `HQ_MOOD_ROOMS` (first regex that matches a room id wins; `false` = a place with a look of its own: Hell, Heaven, space, the
+  Internet, the sewers, the dungeons, the D.U.M.B., H-Wing). `hqMoodKey(roomId)`. A new zone = a line there; an unlisted outdoor room wears `road`,
+  an unlisted DOOR HQ room `hq` (the grade alone).
+- **One hook** for the walk AND the fight: three-renderer.js `_ewMoodHold` inside `_ewAirHold`, put back by `_hqFogBack`. It writes the dome's `uMood*`
+  uniforms, the fog's COLOUR (never its amount: THE ONE AIR), the hue of the sky / sun lights (brightness kept; the night's sky light lifted a little)
+  and hands the row to `ThreePost.setMood`. Sunset comes from the sun's height (22 deg to 11), night from `uDayNight`. A room change eases in 1.2 s.
+- **The sky**: a block in `_envDomeFS` + its TSL twin, before the eclipse. It uses the day sky's own cloud field and cover, so a half share tints
+  today's clouds and never doubles them. Events, storms and painted skies push it out.
+- **The fog he picks wins**: the shipped Haunted Green (`ew_retro` preset `green`) counts as "not picked"; any other fog preset keeps its colour (`moodFogOk`).
+- **The glow in the air** (bloom stays OFF): three-post.js `sGlow` = the closed-form light along the eye's ray to the 24 lamps / neon parts that matter most,
+  depth aware, no blur, damped on bright pixels so letters stay readable. The list is written down when a room is built (`_ewGlowAdd`: every catalogue
+  row with a `light`; `_ewGlowPart`: every architecture part with `glow`), picked every 250 ms; never a scan of the scene (RULE #1e).
+- **VHS Tape** (Entropy Style, off by default) was only a colour palette; it now also smears the colour, wobbles each line a hair, ghosts hard edges,
+  adds a little snow and the head-switch strip at the bottom (`sTape`).
+- The party builder's stage has no mood (its own clone of the shader, amount 0). Off: the slider at 0 or `window.EW_NO_MOOD = true`.
+  Look at it: `ThreeRenderer.hq.mood()`, `ThreePost.setMoodAmount(0..1)`.
