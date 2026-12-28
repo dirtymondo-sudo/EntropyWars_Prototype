@@ -1559,6 +1559,10 @@
   "size": 3244,
   "why": "optimizer kept the original (already compressed in place, or under 5 % gain)"
  },
+ "Assets/world/props/internet_icons/icon_envelope_gloss.glb": {
+  "size": 32500,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
  "Assets/world/props/internet_icons/icon_folder.glb": {
   "size": 2672,
   "why": "optimizer kept the original (already compressed in place, or under 5 % gain)"
@@ -1661,6 +1665,10 @@
  },
  "Assets/world/props/meshy/spells/ew_sp_depth_charge.glb": {
   "size": 497968,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/props/meshy_decor/wall_padding.glb": {
+  "size": 244832,
   "why": "optimizer kept the original (under 5 % gain)"
  },
  "Assets/world/props/misc/arm_band.glb": {

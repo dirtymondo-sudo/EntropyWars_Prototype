@@ -36156,6 +36156,8 @@ const DOOR_HQ = {
         dumb_world: 'dumb_world.png', dumb_left: 'dumb_left.png', dumb_right: 'dumb_right.png', dumb_sky: 'dumb_sky.png', dumb_skytop: 'dumb_skytop.png',
         /* THE COLOSSEUM'S CROWD (2026-12-25): the units' own pictures, a row of people from the front (f) and from behind (b); docs/areas/pvp/art/crowd.py */
         crowd_af: 'colosseum_crowd_a_f.png', crowd_ab: 'colosseum_crowd_a_b.png', crowd_bf: 'colosseum_crowd_b_f.png', crowd_bb: 'colosseum_crowd_b_b.png', crowd_cf: 'colosseum_crowd_c_f.png', crowd_cb: 'colosseum_crowd_c_b.png',
+        /* THE PLAIN SHAPES OUT (2026-12-28): a server rack's front + its lamps, thirty tape spines, a long pile, four stains (see-through), the false windows' view */
+        prop_rack: 'prop_rack.jpg', prop_rack_lights: 'prop_rack_lights.png', prop_spines: 'prop_spines.jpg', prop_shag: 'prop_shag.jpg', prop_stains: 'prop_stains.png', prop_view: 'prop_view.jpg',
         /* THE SURFACES (2026-12-27): ten grey grain sheets for things that had a colour and no sheet (bake-surfaces.py; three-renderer.js _surfDress) */
         surf_metal: 'surf_metal.png', surf_paint: 'surf_paint.png', surf_cloth: 'surf_cloth.png', surf_velour: 'surf_velour.png', surf_leather: 'surf_leather.png', surf_wood: 'surf_wood.png', surf_plaster: 'surf_plaster.png', surf_plastic: 'surf_plastic.png', surf_rock: 'surf_rock.png', surf_scale: 'surf_scale.png',
         terrazzo: 'mid_century_terrazzo_floor.png',
@@ -36698,9 +36700,9 @@ const DOOR_HQ = {
         sea_buoy:       { proc: 'sea_buoy',       h: 2.2, foot: 0, float: true, glow: { y: 2.0, size: 1.6, color: 0xff5a4a }, light: { color: 0xff6a5a, intensity: 0.55, dist: 9, y: 2.0 } },   // the maelstrom's ring of red lamps
         ship_wreck:     { file: 'Meshy_AI_a_ghost_ship_wreck_0912231131_texture.glb',                 base: 'misc', span: 16, foot: 0 },   // the misc `wreck` file standing on the floor (the same-thing rule — MODEL_INDEX §9)
         kelp:           { file: 'SeaWeed.fbx', base: 'ocean', h: 4.5, foot: 0, anim: '*', mesh: false },   // THE ONE MODEL (2026-11-03, mondo: swap the stand-ins to models we have): the ocean pack's seaweed (its own sway clip); was proc 'kelp' (a sway in the vertex shader)
-        coral_brain:    { file: 'Coral.fbx',  base: 'ocean', h: 0.9, foot: 0.5, block: true },   // 2026-11-03: the ocean pack's coral (was proc 'coral_brain')
-        coral_fan:      { file: 'Coral1.fbx', base: 'ocean', h: 1.6, foot: 0.2 },                 // 2026-11-03: the ocean pack's coral (was proc 'coral_fan')
-        coral_tube:     { file: 'Coral2.fbx', base: 'ocean', h: 1.1, foot: 0.35, block: true },   // 2026-11-03: the ocean pack's coral (was proc 'coral_tube')
+        coral_brain:    { file: 'Coral.fbx',  base: 'ocean', h: 0.9, foot: 0.5, block: true, tint: 0xf58a6a },   // 2026-11-03: the ocean pack's coral (was proc 'coral_brain'); 2026-12-28: the pack's corals are white, a row with no `tint` of its own wears this reef colour
+        coral_fan:      { file: 'Coral1.fbx', base: 'ocean', h: 1.6, foot: 0.2, tint: 0xb468e4 },   // 2026-11-03: the ocean pack's coral (was proc 'coral_fan')
+        coral_tube:     { file: 'Coral2.fbx', base: 'ocean', h: 1.1, foot: 0.35, block: true, tint: 0xffc04a },   // 2026-11-03: the ocean pack's coral (was proc 'coral_tube')
         anemone:        { proc: 'anemone',        h: 0.5, foot: 0, glow: { y: 0.3, size: 0.9, color: 0xff7fb0 } },
         giant_clam:     { proc: 'giant_clam',     h: 0.7, foot: 0.6, block: true, glow: { y: 0.4, size: 1.2, color: 0xdff8ff } },
         sea_vent:       { proc: 'sea_vent',       h: 2.4, foot: 0.7, block: true, glow: { y: 2.2, size: 2.4, color: 0xff9a40 }, light: { color: 0xff8a30, intensity: 0.9, dist: 10, y: 2.0 } },   // a black smoker: the trench's light
@@ -105595,7 +105597,7 @@ const HQ_CATALOGUE_ANIMALS = {
     ant:               { file: 'insects/Ant_Worker.glb',            base: 'animals', mesh: false, span:   0.1, foot: 0 },
     ant_leaf:          { file: 'insects/Ant_Carrying_Leaf.glb',     base: 'animals', mesh: false, span:   0.12, foot: 0 },
     ant_queen:         { file: 'insects/Ant_Queen.glb',             base: 'animals', mesh: false, span:   0.16, foot: 0 },
-    anthill:           { file: 'insects/Ant_Anthill.glb',           base: 'animals', mesh: false, span: 0.7,    foot: 0 },
+    anthill:           { file: 'world/props/meshy_decor/anthill.glb', base: 'asset', mesh: false, span: 0.7,    foot: 0 },   // 2026-12-28: a sculpted mound (was the insect pack's flat-coloured one)
     bee:               { file: 'insects/Bee_Honeybee.glb',          base: 'animals', mesh: false, span:   0.12, foot: 0, hover: 0.6 },
     bee_frames:        { file: 'insects/Bee_Wing_Flap_Frames.glb',  base: 'animals', mesh: false, span:   0.12, foot: 0, hover: 0.6 },
     bumblebee:         { file: 'insects/Bee_Bumblebee.glb',         base: 'animals', mesh: false, span:   0.14, foot: 0, hover: 0.5 },
@@ -105604,7 +105606,7 @@ const HQ_CATALOGUE_ANIMALS = {
     blue_morpho:       { file: 'insects/Butterfly_Blue_Morpho.glb', base: 'animals', mesh: false, span: 0.2,   foot: 0, hover: 1.0 },
     swallowtail:       { file: 'insects/Butterfly_Swallowtail.glb', base: 'animals', mesh: false, span: 0.18,   foot: 0, hover: 0.9 },
     caterpillar_bug:   { file: 'insects/Butterfly_Caterpillar.glb', base: 'animals', mesh: false, span: 0.25,   foot: 0 },   // on its milkweed leaf
-    chrysalis:         { file: 'insects/Butterfly_Chrysalis.glb',   base: 'animals', mesh: false, h: 0.35,      foot: 0 },   // hung from its twig, on a patch of soil
+    chrysalis:         { file: 'world/props/meshy_decor/chrysalis.glb', base: 'asset', mesh: false, h: 0.35,     foot: 0 },   // hung from its twig, on a patch of soil
     luna_moth:         { file: 'insects/Moth_Luna.glb',             base: 'animals', mesh: false, span: 0.18,   foot: 0, hover: 1.4 },
     hawk_moth:         { file: 'insects/Moth_Hawk_Moth.glb',        base: 'animals', mesh: false, span: 0.15,   foot: 0, hover: 1.2 },
     moth_frames:       { file: 'insects/Moth_Wing_Flap_Frames.glb', base: 'animals', mesh: false, span: 0.15,   foot: 0, hover: 1.2 },
@@ -105661,12 +105663,12 @@ const HQ_CATALOGUE_OCEAN = {
     ocean_anglerfish_jaws:     { file: 'Anglerfish_Jaws_Open.glb',     base: 'ocean', span: 1.0,  foot: 0, hover: 0.9, mesh: false, turn: -90 },
     /* the sea floor (static) */
     ocean_coral:       { file: 'Coral.fbx',      base: 'ocean', h: 1.2, foot: 0.25 },
-    ocean_coral_2:     { file: 'Coral1.fbx',     base: 'ocean', h: 1.2, foot: 0.5 },
-    ocean_coral_3:     { file: 'Coral2.fbx',     base: 'ocean', h: 1.6, foot: 0.35 },
+    ocean_coral_2:     { file: 'Coral1.fbx',     base: 'ocean', h: 1.2, foot: 0.5, tint: 0xf07ab0 },
+    ocean_coral_3:     { file: 'Coral2.fbx',     base: 'ocean', h: 1.6, foot: 0.35, tint: 0xffae3c },
     ocean_coral_4:     { file: 'Coral3.fbx',     base: 'ocean', h: 1.1, foot: 0.4 },
-    ocean_coral_5:     { file: 'Coral4.fbx',     base: 'ocean', h: 1.7, foot: 0.3 },
+    ocean_coral_5:     { file: 'Coral4.fbx',     base: 'ocean', h: 1.7, foot: 0.3, tint: 0x35c8b8 },
     ocean_coral_6:     { file: 'Coral5.fbx',     base: 'ocean', h: 1.3, foot: 0.2 },
-    ocean_coral_7:     { file: 'Coral6.fbx',     base: 'ocean', h: 1.4, foot: 0.3 },
+    ocean_coral_7:     { file: 'Coral6.fbx',     base: 'ocean', h: 1.4, foot: 0.3, tint: 0xa678f0 },
     ocean_seaweed:     { file: 'SeaWeed.fbx',    base: 'ocean', h: 1.8, foot: 0, anim: '*',            mesh: false },   // three clumps on one patch, each on its own sway
     ocean_seaweed_2:   { file: 'SeaWeed1.fbx',   base: 'ocean', h: 1.6, foot: 0, anim: '*',            mesh: false },
     ocean_seaweed_3:   { file: 'SeaWeed2.fbx',   base: 'ocean', h: 1.2, foot: 0, anim: 'ArmatureAction', mesh: false },
@@ -107051,15 +107053,15 @@ const HQ_CATALOGUE_ALL = {
        the flat icon traced and extruded in code (Claude, cv2 + trimesh; the face in the icon's colour, the sides darker), 2 m high, facing +z,
        R2 Assets/world/props/internet_icons/. Five from mondo's SunGraphica Minimal Game Icons pack (credit SunGraphica, EW_CREDITS ICONS), four from
        Phosphor Icons (MIT, phosphoricons.com). Pass `h` for the size. */
-    icon_envelope: { file: 'world/props/internet_icons/icon_envelope.glb', base: 'asset', h: 2, foot: 0.14, rect: { hw: 1.41, hd: 0.14 }, block: true, group: 'Internet icons' },   // closed mail envelope (pack Mail); 2.81 x 2 x 0.28 m
-    icon_speech_bubble: { file: 'world/props/internet_icons/icon_speech_bubble.glb', base: 'asset', h: 2, foot: 0.16, rect: { hw: 1.29, hd: 0.16 }, block: true, group: 'Internet icons' },   // speech bubble with three dots (pack Message 3); 2.59 x 2 x 0.32 m
-    icon_folder: { file: 'world/props/internet_icons/icon_folder.glb', base: 'asset', h: 2, foot: 0.16, rect: { hw: 1.16, hd: 0.16 }, block: true, group: 'Internet icons' },   // yellow folder (pack Folder); 2.32 x 2 x 0.32 m
-    icon_heart: { file: 'world/props/internet_icons/icon_heart.glb', base: 'asset', h: 2, foot: 0.16, rect: { hw: 1.21, hd: 0.16 }, block: true, group: 'Internet icons' },   // red heart outline (pack Heart Full); 2.41 x 2 x 0.32 m
-    icon_like: { file: 'world/props/internet_icons/icon_like.glb', base: 'asset', h: 2, foot: 0.16, rect: { hw: 0.92, hd: 0.16 }, block: true, group: 'Internet icons' },   // blue thumbs up (pack Like); 1.83 x 2 x 0.32 m
-    icon_pointer: { file: 'world/props/internet_icons/icon_pointer.glb', base: 'asset', h: 2, foot: 0.14, rect: { hw: 1, hd: 0.14 }, block: true, group: 'Internet icons' },   // white mouse pointer (Phosphor cursor); 2 x 2 x 0.28 m
-    icon_document: { file: 'world/props/internet_icons/icon_document.glb', base: 'asset', h: 2, foot: 0.12, rect: { hw: 0.84, hd: 0.12 }, block: true, group: 'Internet icons' },   // white page with lines (Phosphor file-text); 1.69 x 2 x 0.24 m
-    icon_picture: { file: 'world/props/internet_icons/icon_picture.glb', base: 'asset', h: 2, foot: 0.12, rect: { hw: 1.18, hd: 0.12 }, block: true, group: 'Internet icons' },   // blue picture icon (Phosphor image); 2.36 x 2 x 0.24 m
-    icon_bell: { file: 'world/props/internet_icons/icon_bell.glb', base: 'asset', h: 2, foot: 0.16, rect: { hw: 0.93, hd: 0.16 }, block: true, group: 'Internet icons' },   // gold notification bell (Phosphor bell-ringing); 1.86 x 2 x 0.32 m
+    icon_envelope: { file: 'world/props/internet_icons/icon_envelope_gloss.glb', base: 'asset', h: 2, foot: 0.14, rect: { hw: 1.41, hd: 0.14 }, block: true, group: 'Internet icons' },   // closed mail envelope (pack Mail); 2.81 x 2 x 0.28 m
+    icon_speech_bubble: { file: 'world/props/internet_icons/icon_speech_bubble_gloss.glb', base: 'asset', h: 2, foot: 0.16, rect: { hw: 1.29, hd: 0.16 }, block: true, group: 'Internet icons' },   // speech bubble with three dots (pack Message 3); 2.59 x 2 x 0.32 m
+    icon_folder: { file: 'world/props/internet_icons/icon_folder_gloss.glb', base: 'asset', h: 2, foot: 0.16, rect: { hw: 1.16, hd: 0.16 }, block: true, group: 'Internet icons' },   // yellow folder (pack Folder); 2.32 x 2 x 0.32 m
+    icon_heart: { file: 'world/props/internet_icons/icon_heart_gloss.glb', base: 'asset', h: 2, foot: 0.16, rect: { hw: 1.21, hd: 0.16 }, block: true, group: 'Internet icons' },   // red heart outline (pack Heart Full); 2.41 x 2 x 0.32 m
+    icon_like: { file: 'world/props/internet_icons/icon_like_gloss.glb', base: 'asset', h: 2, foot: 0.16, rect: { hw: 0.92, hd: 0.16 }, block: true, group: 'Internet icons' },   // blue thumbs up (pack Like); 1.83 x 2 x 0.32 m
+    icon_pointer: { file: 'world/props/internet_icons/icon_pointer_gloss.glb', base: 'asset', h: 2, foot: 0.14, rect: { hw: 1, hd: 0.14 }, block: true, group: 'Internet icons' },   // white mouse pointer (Phosphor cursor); 2 x 2 x 0.28 m
+    icon_document: { file: 'world/props/internet_icons/icon_document_gloss.glb', base: 'asset', h: 2, foot: 0.12, rect: { hw: 0.84, hd: 0.12 }, block: true, group: 'Internet icons' },   // white page with lines (Phosphor file-text); 1.69 x 2 x 0.24 m
+    icon_picture: { file: 'world/props/internet_icons/icon_picture_gloss.glb', base: 'asset', h: 2, foot: 0.12, rect: { hw: 1.18, hd: 0.12 }, block: true, group: 'Internet icons' },   // blue picture icon (Phosphor image); 2.36 x 2 x 0.24 m
+    icon_bell: { file: 'world/props/internet_icons/icon_bell_gloss.glb', base: 'asset', h: 2, foot: 0.16, rect: { hw: 0.93, hd: 0.16 }, block: true, group: 'Internet icons' },   // gold notification bell (Phosphor bell-ringing); 1.86 x 2 x 0.32 m
     /* THE THRESHOLD (2026-12-01, Janus's boss room under H-Wing; mondo picked option 1): Meshy AI, made by Claude through the Meshy API
        (concept nano-banana-pro -> image-to-3d meshy-t2.5; project files janus-boss-room/meshy). Sizes = the prepped file (base y 0, centred) */
     jt_bronze_gate: { file: 'world/props/meshy/threshold/jt_bronze_gate.glb', base: 'asset', h: 9.0, foot: 0.85, rect: { hw: 3.6, hd: 0.85 }, block: true, group: 'Meshy props · the Threshold' },   // a tall freestanding bronze double gate on a stone plinth, keys and two faces in relief; 7.2 x 9.0 x 1.7 m
