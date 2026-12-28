@@ -17838,6 +17838,22 @@ crash on the subway platform was a fight that starts on arrival with no battle i
 - The pyramid's cut stone leans out at its foot (the height grid's slope): a flat picture on such a wall stands 0.26 m off the square line.
 - The frieze lays itself: every edge between a walked square and stone in G.js `MAP`, one sheet, one draw.
 
+## OUTER SPACE, THE WILDS (2026-12-28, the weak visuals sweep, batch H)
+The open ground of the four balls, off the old flat maps, was bare to the horizon in nearly every view. It now has landmarks, drifts, hills and lamps. Nothing that stood there was moved.
+- **Where**: `docs/areas/space/wilds.js` (its header = the helpers), run by `bake-space.js` on every world after it is bent onto its ball. Change it, then `node bake-space.js`.
+  A named piece that cannot stand (a way, a unit, a seam, a neighbour) stops the bake; a drift piece is left out.
+- **The rule of a ball**: the ground ends 13 m off on the Moon, 19 m on Mars and the Singularity, 27 m on Saturn. Only a TALL thing is seen from far (about sqrt(2 x radius x height) further), so a
+  stretch is a hero of 10-27 m, a group before it, drifts, a patch of other ground, quiet between.
+- **The Moon**: the giant's helmet with a coral and flower garden (south of the berth, the first thing seen), the outdoor cinema with Barbarella's ship on the Limb, the monolith in the Dig, gems in the crater.
+  **Mars**: the king's head, the road of five gates over a canal, three tripods round a hole + one alone, the Martian ship in the great crater, a gate frozen in the north ice, red outcrops.
+  **Saturn**: the ringed clock with run-out hourglasses, falls of ring ice, whale bones with jellies over them, nine TV statues turned to the Cube. **The Singularity**: a bus-stop's worth of things under a
+  lamp with a train standing on its nose, black glass blades leaning into the pull, a parlour falling up into the sky, the sleeping head.
+- **THE GROUND ZONES in space**: each net is a `terrain.zones` box with its own floor, cliff, path and up to eight sheets (the room holds sixteen), so no sheet has to give way to another any more: Mars' and
+  Saturn's trails and ramps are red-brown (`mars_2`), not grey moon dust, and Mars' cliffs are its own rock.
+- **LEARNT**: `fae_flower_*` and `woods_healflower` stand in a wooden box (never on open ground). Coloured lamps light the bent ground rightly in WebGPU; over 2 beside a pale sheet they burn. A Firefox probe's first
+  views are half empty while its pipelines compile: shoot them twice.
+- **MODELS** `Assets/world/props/meshy/space/` (7, Meshy, catalogue group `Outer Space`; they carry `block: true`: a row stood on an absolute height (`sunk` + `y`) with `foot: 0` is taken for a table-top piece and blocks nothing). Pictures: `/mnt/project-files/space-ground-20261228/`.
+
 ## THE SNOW FIELDS (2026-12-28, batch D of the weakest visuals, second sweep)
 The empty white floors of seven rooms got something to walk to: the Polar Trail (`site_ow_r5`), the trail to the Ski Lodge (`site_ow_l6`), the Snowy Pines, the Long Descent, the Ski
 Mountain, the North Pole, the Frozen Sea. ONE FILE: `docs/areas/snow-dress.js`, one row a room in the room's own metres; each zone tool calls it at its end, so a rebake keeps it.
@@ -17860,7 +17876,8 @@ highways were the emptiest: flat sand, a cactus, a road. Each leg now has sights
 - **DH4** (Giza to the Circus): a stone arch 38 m high over the whole road, the hoodoo garden with a grand piano in it, the dead fairground (wheel, horses, carousel), a small arch in the west field.
 - **R9** (the Badlands): a giant skeleton hand by the deck, a starburst and flamingos at the motel, hoodoos before the Circus.
 HOW: `docs/areas/routes/desert-dress.js`, called at the end of each hook: `patch` (red ground, sheet `mars_2`: `wasteland` reads near black beside the banded rock), `hoodoos`, `scrub` (plants in drifts, one kind leading; never
-within 4.6 m of a car line, laid last). Every place, sign, resident and door that stood there stays.
+within 4.6 m of a car line, laid last). Every place, sign, resident and door that stood there stays: `begin` holds the made things (water tower, pump, wagon) a `ctx.clear` lifts and `settle` sets
+each group down on the nearest free sand; only loose rocks, dead bushes and cacti gave way (PR #3252 first shipped without this and lost them for an hour).
 TRAPS: the exit ramps of a raised highway run on the "empty" strip beside the deck (DH1 rows 17-19 east of column 38): look at the picture, not at the square map. A catalogue row with `block` + `rect` over the road fails the
 bake ("the path is cut"): the arch has neither, the walker reads its triangles. `sleeping_head` looks NORTH at `face: 0`. `pose` turns about the model's middle and `y` is then the middle's height.
 The Ranch Road (R8) was ranked with these but its 12-24 sights already carry it: left alone.

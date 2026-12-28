@@ -50,6 +50,7 @@ module.exports = { dress(ctx) {
     ctx.clear(28, 3, 34, 11);
     at(ctx, 'roads_g_sign_003', 29.5, 5.5, { face: 0 }); at(ctx, 'signpost', 31.5, 9.5, { face: 200 }); at(ctx, 'traffic_barrel', 29.2, 10.6, { face: 10 }); at(ctx, 'skull', 33.2, 7.3, { face: 140 });
     /* ── THE SIGHTS (2026-12-28, the weak-visuals sweep; desert-dress.js) ── */
+    DD.begin(ctx);
     /* THE HAND: a giant skeleton hand let go of the sand on the way south */
     ctx.clear(12, 27, 18, 33); DD.patch(ctx, 15, 30.4, 3.6, 'dirt_4'); at(ctx, 'hb_giant_hand', 15, 30.4, { h: 5.5, face: 10, y: -0.2 });
     /* THE STARBURST over the motel, and its flamingos */
