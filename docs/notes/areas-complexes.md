@@ -17942,3 +17942,17 @@ buried, so it wants its own block of stone or posts.
 - Ley Line (`Y-room.js` THE CARVED BACKS, `G.js` THE NEW FIND): the gates' outer sides and the ring stones' backs wear two carved reliefs; a ring stone comes out of the dune south of the dig camp.
 - Astral Realm (`open-floor.js` 1c): the Sea's and the Nightmare's seven metre blocks (HT.QUADS 4) each carry one dream picture on the face to the walk.
 - Katana (`polish.js` THE BARE EDGES): three roofed print boards on posts (the wave by the harbour, the koi in the temple court, the dragon by the hot spring); eight great ribs in the dinosaur paddock.
+
+## DISASTER CITY, THE SWEEP: INDUSTRIAL + SOUTHSIDE (2026-12-28, batch M of the second weakest visuals pass)
+One pass file, `docs/disaster-city/sweep-IR.js`, called by `bake-disaster-city.js` on the finished room after the jazz club and before the place pass (`DC_NO_SWEEP=1` = the room
+without it). It only adds and recolours; every number is a place in the finished room. A row that finds nothing prints "THE SWEEP, I + R: ...".
+- RELIGHT: 38 buildings. Their dead dark windows wear the city's own lit sheets (`GlassWindow*-Glow`) in amber, rose and cyan, the black trim of the big works a colour each, the walls a `gain`.
+  These are the same parts, so it costs no draws. THE CHURCH'S SIDE WINDOWS stood behind their own buttresses since 11-13 (one step for both); they stand in the bays between now.
+- WALLS: 22 long blank walls, one `arch` row each, from a small kit in the file (`win`, `bay` = a lit display you can stand things in, `canopy`, `awning`, `riser` / `pipe`, `duct`, `escape`,
+  `neon`, `board`, `tube`, `leds`, `ivy`, `flowers`). A new wall = one line in `WALLS`: its side, its two ends, its face's line, the walk's height.
+- PLACES: three found-object giants (Meshy, `Assets/world/props/meshy/city-ir/`): the scrap giant's head in Industrial's empty yard (142, 299) with a fire in its mouth; the dot car on the avenue
+  lawn (-218, 298); the television tree on the lawn at the crossing of Southside's walks (-302, 305).
+- PAVING: five bare yards in rings or checks of the two hexagon sheets the city already wears. GREEN: Southside's 59 ball bushes are clumps of sunflowers, wild flowers and fern.
+- What bit: a prop's `y` of 1 or more is a height in the ROOM, under 1 a lift over its ground (a `light_glow` with y 2.6 in Southside sat on the ground at 8.75); a prop on a shelf that is an
+  `arch` part needs `noSeat: true`; a sign key's fifth field `v` is the swallow-tailed street banner, not a tall board; `string_lights` brings its own posts, so it stands on the ground.
+- The city's chunk files (`?chunks=1`, off) are stale until the next `bake-city-chunks.js --cells=all`.
