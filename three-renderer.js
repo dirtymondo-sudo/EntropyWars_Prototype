@@ -3622,7 +3622,7 @@ const ThreeRenderer = (function () {
             var out = null;
             if (hw) { try { _hwPackMats(src); } catch (e) { if (onError) onError(e); return; } if (onLoad) onLoad(src); return; }   // THE HALLOWEEN PACK: the kit as it is (a piece keeps its children)
             if (o && o.raw) { if (onLoad) onLoad(src); return; }   // THE ELEPHANT (2026-10-27): the rig cache keeps the file as it is (its clips play)
-            try { out = _oceanBake(src); } catch (e) { if (onError) onError(e); return; }
+            try { out = _oceanBake(src, base); } catch (e) { if (onError) onError(e); return; }
             if (onLoad) onLoad(out);
         };
         if (!_asAvailable()) { new THREE.FBXLoader(mgr).load(_asNetUrl(url), done, undefined, onError); return; }
@@ -3755,13 +3755,31 @@ const ThreeRenderer = (function () {
         m.userData._ewFlat = true;
         return m;
     }
-    function _oceanBake(src) {
+    /* THE SURFACES (2026-12-27): the pack has no sheets, so every rock of it was one flat grey and every fish a paper cut-out. Each file wears the
+       game's grain sheet for what it is (three-renderer.js _surfDress has the rest): UVs laid once here, off the file's own size, on the still copy
+       and on the rig; the material carries the sheet's name (`userData._ewSurf`), put on by the room's pick and the spells' clone */
+    function _oceanSurfOf(url) {
+        var f = String(url || '').split('/').pop();
+        return /rock/i.test(f) ? 'surf_rock' : /shark|whale|dolphin|manta|ray|eel|squid|octopus|humpback|hammer/i.test(f) ? 'surf_plaster' : /turtle|fish|dory|tuna/i.test(f) && !/star/i.test(f) ? 'surf_scale'
+            : /seal|penguin/i.test(f) ? 'surf_velour' : /weed/i.test(f) ? 'surf_leather' : 'surf_plaster';
+    }
+    function _oceanSurfUV(g, tile) {
+        var had = g.index ? g.toNonIndexed() : g, P = had.attributes.position, n = P.count, uv = new Float32Array(n * 2), a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), e = new THREE.Vector3(), f = new THREE.Vector3();
+        for (var i = 0; i + 2 < n; i += 3) {
+            a.fromBufferAttribute(P, i); b.fromBufferAttribute(P, i + 1); c.fromBufferAttribute(P, i + 2);
+            e.subVectors(b, a); f.subVectors(c, a); e.cross(f);
+            var x = Math.abs(e.x), y = Math.abs(e.y), z = Math.abs(e.z), V = [a, b, c];
+            for (var j = 0; j < 3; j++) { var q = V[j]; uv[(i + j) * 2] = ((x >= y && x >= z) ? q.z : q.x) / tile; uv[(i + j) * 2 + 1] = ((y > x && y >= z) ? q.z : q.y) / tile; }
+        }
+        had.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); return had;
+    }
+    function _oceanBake(src, url) {
         var clips = src.animations || [], clip = _oceanClipPick(clips, null);
         src.updateMatrixWorld(true);
         if (clip) { try { var mx = new THREE.AnimationMixer(src); mx.clipAction(clip).play(); mx.update(clip.duration * 0.25); src.updateMatrixWorld(true); } catch (e) {} }
         var out = new THREE.Group(), inv = new THREE.Matrix4().copy(src.matrixWorld).invert(), rel = new THREE.Matrix4(), v = new THREE.Vector3();
-        var mats = {}, pick = function (sm) { var k = sm ? sm.uuid : '-'; return mats[k] || (mats[k] = _oceanMat(sm)); };
-        var rigged = false;
+        var mats = {}, pick = function (sm) { var k = sm ? sm.uuid : '-'; return mats[k] || (mats[k] = _oceanMat(sm), !mats[k].map && surf ? (mats[k].userData._ewSurf = surf) : 0, mats[k]); };
+        var rigged = false, surf = (typeof window !== 'undefined' && window.EW_NO_SURFACES) ? null : _oceanSurfOf(url);
         src.traverse(function (n) {
             if (!n.isMesh || !n.geometry || !n.geometry.attributes || !n.geometry.attributes.position) return;
             var g = n.geometry.clone();
@@ -3775,6 +3793,7 @@ const ThreeRenderer = (function () {
             }
             g.applyMatrix4(rel.multiplyMatrices(inv, n.matrixWorld));
             g.computeBoundingBox(); g.computeBoundingSphere();
+            if (surf) { var sz0 = g.boundingBox.getSize(v); g = _oceanSurfUV(g, Math.max(sz0.x, sz0.y, sz0.z, 1e-6) * (surf === 'surf_rock' ? 0.7 : 0.5)); g.computeBoundingBox(); g.computeBoundingSphere(); }
             var m = new THREE.Mesh(g, Array.isArray(n.material) ? n.material.map(pick) : pick(n.material));
             m.name = n.name;
             out.add(m);
@@ -3785,7 +3804,7 @@ const ThreeRenderer = (function () {
                swaying clone of it lit the abyss floor white */
             var junk = []; src.traverse(function (n) { if (n.isLight || n.isCamera) junk.push(n); });
             junk.forEach(function (n) { if (n.parent) n.parent.remove(n); });
-            src.traverse(function (n) { if (n.isMesh) { n.material = Array.isArray(n.material) ? n.material.map(pick) : pick(n.material); n.frustumCulled = false; if (n.geometry) n.geometry._ew_shared = true; } });
+            src.traverse(function (n) { if (n.isMesh) { n.material = Array.isArray(n.material) ? n.material.map(pick) : pick(n.material); n.frustumCulled = false; if (n.geometry) { if (surf) { n.geometry.computeBoundingBox(); var rz = n.geometry.boundingBox.getSize(v); n.geometry = _oceanSurfUV(n.geometry, Math.max(rz.x, rz.y, rz.z, 1e-6) * 0.5); } n.geometry._ew_shared = true; } } });
             out._ewRig = { src: src, clips: clips };
         }
         return out;
@@ -11243,6 +11262,14 @@ const ThreeRenderer = (function () {
        once (the paths' and the buildings' boxes). Off: window.EW_NO_FLORA / EW_NO_FLORA_FIELD. Readout: window._ewHqFlora.
        ────────────────────────────────────────────────────────────────────── */
     var _hqFF = null, _hqFFMat = null;
+    /* the field file's one material (every cell and every planter's bed wears it) */
+    function _floraMatOf(srcMat) {
+        if (_hqFFMat) return _hqFFMat;
+        _hqFFMat = _foliageGlbMat(srcMat, null); _hqFFMat._ew_shared = true; _hqFFMat._ew_hzNear = true; _hqFFMat.vertexColors = true; _ewBendHook(_hqFFMat);   // THE SMALL PLANTS SWAY: every cell carries aBend and a colour per corner (1,1,1 = the plant as drawn)
+        /* seen in the browser (11-20, Katana Island): a tree's leaf lift made the pale ferns and tufts glow white against the ground they stand on; a small plant takes the ground's own light */
+        _hqFFMat.color.setRGB(0.88, 0.9, 0.86); _hqFFMat.emissive.copy(_hqFFMat.color).multiplyScalar(0.05);
+        return _hqFFMat;
+    }
     function _hqFloraDrop() {
         var S = _hqFF; _hqFF = null; if (!S) return;
         S.cells.forEach(_hqFloraCellDrop);
@@ -11673,9 +11700,7 @@ const ThreeRenderer = (function () {
                 if (!stones.length) stones = null;
                 else if (!_hqStoneMat) { _hqStoneMat = _foliageGlbMat(stoneSrcMat, null); _hqStoneMat._ew_shared = true; _hqStoneMat.color.setRGB(0.72, 0.71, 0.68); }
             }
-            if (!_hqFFMat) { _hqFFMat = _foliageGlbMat(srcMat, null); _hqFFMat._ew_shared = true; _hqFFMat._ew_hzNear = true; _hqFFMat.vertexColors = true; _ewBendHook(_hqFFMat);   // THE SMALL PLANTS SWAY (every cell carries aBend)   // every cell carries a colour per corner (1,1,1 = the plant as drawn)
-                /* seen in the browser (11-20, Katana Island): a tree's leaf lift made the pale ferns and tufts glow white against the ground they stand on; a small plant takes the ground's own light */
-                _hqFFMat.color.setRGB(0.88, 0.9, 0.86); _hqFFMat.emissive.copy(_hqFFMat.color).multiplyScalar(0.05); }
+            _floraMatOf(srcMat);
             var info = H.terrain, boxes = [], paths = [], wet = false;
             ((T.features) || []).concat(_hqWalkInBoxRows(H.room)).forEach(function (f) {   // the room read ONCE: the buildings' boxes (+ THE CHAIN INSIDES' rows: no grass in a pizzeria)
                 if (f && (f.k === 'texbuilding' || (f.k === 'plateau' && f.bld && f.w > 0 && f.d > 0) )) { var a = (f.rot || 0) * Math.PI / 180; boxes.push([f.x, f.z, f.w / 2 + 0.5, f.d / 2 + 0.5, Math.cos(a), Math.sin(a)]); }
@@ -53759,6 +53784,7 @@ const ThreeRenderer = (function () {
                 if (o.tint != null) c.lerp(new THREE.Color(o.tint), o.tintAmt == null ? 0.5 : o.tintAmt);
                 var mm = new THREE.MeshLambertMaterial({ color: c, emissive: c.clone().multiplyScalar(o.lift == null ? 0.3 : o.lift), side: (sm && sm.side) || THREE.FrontSide,
                     transparent: true, opacity: 1, depthWrite: true, fog: false });
+                if (sm && sm.userData && sm.userData._ewSurf) { var sfT = _hqTex(sm.userData._ewSurf); if (sfT) mm.map = mm.emissiveMap = sfT; }   // THE SURFACES
                 /* THE JELLYFISH + THE ANGLERFISH (2026-10-27): a GLB's see-through bell keeps its own alpha (the caster's fade multiplies
                    it: userData._ewOp) and its lure / halo its own glow */
                 if (sm && sm.userData && sm.userData._ewGlb) {
@@ -87839,6 +87865,7 @@ const ThreeRenderer = (function () {
         var lm = new THREE.MeshLambertMaterial({ map: tex, color: (!tex && sm.userData && sm.userData._ewFlat && sm.color) ? sm.color.clone() : 0xffffff, transparent: !!sm.transparent, opacity: (sm.opacity != null) ? sm.opacity : 1, side: sm.side || THREE.FrontSide, alphaTest: sm.alphaTest || 0 });   // THE OCEAN PACK: a sheetless flat-colour file keeps its colour
         if (sm.emissiveMap) { lm.emissive = new THREE.Color(0xffffff); lm.emissiveMap = sm.emissiveMap; lm.emissiveIntensity = 0.8; }
         else if (!tex && sm.userData && sm.userData._ewFlat && sm.color) lm.emissive = sm.color.clone().multiplyScalar(0.3);   // THE OCEAN PACK (the on-screen check): the sea life read as black cut-outs in the abyss's dark — their own colour, lit a little from within like the fish schools and the spells' creatures
+        if (!tex && sm.userData && sm.userData._ewSurf) { var sfT = _hqTex(sm.userData._ewSurf); if (sfT) { lm.map = lm.emissiveMap = sfT; lm.color.multiplyScalar(1 / _SURF_MEAN); } }   // THE SURFACES: the ocean pack's rocks, fish and corals wear a grain in their own colour
         if (sm.userData && sm.userData._ewGlow) lm.emissive = sm.userData._ewGlow.clone();   // THE JELLYFISH + THE ANGLERFISH: the lure, the halo, the bioluminescent spots glow in their own colour
         if (sm.userData && sm.userData._ewGlb && lm.transparent) lm.depthWrite = false;   // …and a see-through bell never hides the tentacles inside it
         /* THE FLORIDA PACK'S PALM (2026-11-30): its fronds are flat cards seen from both sides; from under the crown every card is a back face, lit by
@@ -89225,7 +89252,7 @@ const ThreeRenderer = (function () {
         g.add(_hqSweepStrip(path(R), nA, flat(y0), 1, mat, U, 2, 1));                      // the bottom
         g.add(_hqSweepStrip(path(R + w / 2), nA, function (v) { return { d: 0, y: y0 + (y1 - y0) * v }; }, 1, mat, U, 2, 1));   // the outer face
         g.add(_hqSweepStrip(path(R - w / 2), nA, function (v) { return { d: 0, y: y0 + (y1 - y0) * v }; }, 1, mat, U, 2, 1));   // the inner face
-        [a0, a1].forEach(function (a) { var e = _hqBox(w, y1 - y0, 0.02, mat); e.position.set(Math.sin(a) * R * U, (y0 + y1) / 2 * U, Math.cos(a) * R * U); e.rotation.y = a; g.add(e); });
+        [a0, a1].forEach(function (a) { var e = _hqBox(w, y1 - y0, 0.02, mat); e.position.set(Math.sin(a) * R * U, (y0 + y1) / 2 * U, Math.cos(a) * R * U); e.rotation.y = a - Math.PI / 2; g.add(e); });   // (2026-12-27: the caps stood a quarter turn off, edge-on: every curved sofa and counter showed its hollow inside at both ends)
         return g;
     }
     /* THE LAVA LAMPS (THE CODED SHAPES OUT 2026-11-03): the chrome base and the chrome cap are Meshy models (Assets/world/props/meshy_decor/lava_lamp_*.glb;
@@ -101940,12 +101967,7 @@ const ThreeRenderer = (function () {
             return g;
         },
         /* ROOM ½: a raised bed */
-        planter: function (U) {
-            var g = new THREE.Group();
-            var box = _hqBox(2.0, 0.5, 1.0, _hqMat('wood', 2, 1, { color: 0x7a5a3a })); box.position.y = 0.25 * U; g.add(box);
-            var soil = _hqBox(1.9, 0.04, 0.9, _hqMat('dirt', 2, 1, { color: 0x4a3a2a })); soil.position.y = 0.5 * U; g.add(soil);
-            return g;
-        },
+        planter: function (U, p) { return _hqPlanter(U, p); },
         /* ROOM ½: a trellis, vines climbing it, tiny doors at the stem ends (they sway and swing, ticker) */
         door_vine: function (U) {
             var g = new THREE.Group();
@@ -102669,6 +102691,171 @@ const ThreeRenderer = (function () {
         zone_flag_hall: function (U, p) { return _hqFlagPoleProp(U, p, true); },
         zone_banner: function (U, p) { return _hqBannerProp(U, p); }
     });
+    /* ── THE SURFACES (2026-12-27, mondo: "objects or props or even buildings that are just straight geometry or rectangles with no texture"):
+       NOTHING IS BARE. The audit found every plain-coloured thing in the game to be one of two kinds: a prop built in code with a colour and no sheet, and
+       a sheetless model (the ocean pack). Both now wear one of ten grey GRAIN sheets (bake-surfaces.py: cut from sheets the game already had; near white,
+       so the thing keeps its own colour), laid at real size (metres, whatever the shape's own UVs) and turned along the grain. One read at build, nothing
+       per frame. Left alone: anything with a sheet, see-through, glowing, unlit, moving skin, or under 3 cm.
+       A prop says what it is made of in _SURF_PROC (or its row in data.js `surf: 'metal'`); the rest is read off the material. Off: window.EW_NO_SURFACES */
+    var _SURF_M = { surf_metal: 1.6, surf_paint: 1.8, surf_cloth: 1.4, surf_velour: 1.1, surf_leather: 1.3, surf_wood: 1.0, surf_plaster: 2.2, surf_plastic: 0.9, surf_rock: 2.0, surf_scale: 0.9 };   // metres a sheet
+    var _SURF_MEAN = 0.88;   // the sheets' mean: the colour is lifted by it, so a dressed thing is as bright as it was
+    var _SURF_PROC = { server_rack: 'metal', tape_shelf: 'metal', curved_sofa: 'velour', wall_padding: 'leather', radiation_sign: 'paint', school_desk: 'plastic', store_door: 'paint', price_tag: 'metal',
+        cell_bars: 'metal', meat_hook: 'metal', trophy_case: 'wood', lost_shelf: 'wood', lifeguard_chair: 'paint', incinerator_furnace: 'metal', flue: 'metal', garbage_chute: 'metal', shag_rug: 'velour', car_panel: 'paint',
+        garage_ramp: 'plaster', shaft_window: 'metal', nurse_counter: 'paint', barber_chair: 'leather', evac_button: 'metal', keypad: 'metal', punch_clock: 'metal', serving_line: 'metal', room_wall: 'plaster', doormat: 'velour' };
+    var _surfV = null;
+    function _surfKind(m, hint) {
+        if (hint === 'velour' || hint === 'leather' || hint === 'rock' || hint === 'scale') return 'surf_' + hint;
+        var c = m.color, mx = Math.max(c.r, c.g, c.b), mn = Math.min(c.r, c.g, c.b), sat = mx > 0 ? (mx - mn) / mx : 0;
+        if (sat > 0.3 && mx < 0.62 && c.r >= c.g && c.g > c.b && c.g / (c.r || 1) > 0.52 && (m.shininess == null || m.shininess < 45)) return 'surf_wood';   // the browns
+        if (hint) return 'surf_' + hint;
+        var sh = (m.shininess != null) ? m.shininess : 12;
+        if (sh >= 40) return sat < 0.18 ? 'surf_metal' : 'surf_paint';
+        return sh <= 6 ? 'surf_plaster' : (sat < 0.12 && mx < 0.5 ? 'surf_metal' : 'surf_plastic');
+    }
+    function _surfBareMat(m) {
+        if (!m || m._ew_surf || m.map || m.emissiveMap || m.isShaderMaterial || m.isNodeMaterial || m.isMeshBasicMaterial || m.isSpriteMaterial || !m.color || m.vertexColors) return false;
+        if (!(m.isMeshPhongMaterial || m.isMeshLambertMaterial || m.isMeshStandardMaterial)) return false;
+        if (m.transparent && m.opacity < 0.95) return false;
+        var e = m.emissive; if (e && (e.r + e.g + e.b) * (m.emissiveIntensity != null ? m.emissiveIntensity : 1) > (m.color.r + m.color.g + m.color.b) * 0.45 + 0.05) return false;   // a lamp stays a lamp
+        return true;
+    }
+    /* the UVs of one mesh in metres: a face is laid along its own two axes (the box rule, by the face normal), the sheet's grain (its u) along the longer side of the shape;
+       every mesh starts at its own spot of the sheet, so two shelves never wear the same scratch */
+    function _surfUV(mesh, tile, k) {
+        var g = mesh.geometry, P = g.attributes.position; if (!P || P.isInterleavedBufferAttribute) return false;
+        if (g._ew_surf === tile) return true;
+        if (!g.boundingBox) g.computeBoundingBox();
+        var E = mesh.matrixWorld.elements, sx = Math.hypot(E[0], E[1], E[2]) / k, sy = Math.hypot(E[4], E[5], E[6]) / k, sz = Math.hypot(E[8], E[9], E[10]) / k;
+        if (mesh.isInstancedMesh && mesh.count) { var I = mesh.instanceMatrix.array; sx *= Math.hypot(I[0], I[1], I[2]); sy *= Math.hypot(I[4], I[5], I[6]); sz *= Math.hypot(I[8], I[9], I[10]); }
+        var S = [sx, sy, sz], b = g.boundingBox, L = [(b.max.x - b.min.x) * sx, (b.max.y - b.min.y) * sy, (b.max.z - b.min.z) * sz], big = Math.max(L[0], L[1], L[2]);
+        if (!(big > 0.03)) return false;
+        var c = g.clone(); if (g.parameters) c.parameters = g.parameters;
+        if (g.index && P.count < 30000) { var pr = c.parameters; c = c.toNonIndexed(); if (pr) c.parameters = pr; }   // each triangle its own corners: no sheet smeared over an edge (the normals, smooth or hard, stay)
+        P = c.attributes.position; var n = P.count, uv = new Float32Array(n * 2), ox = (Math.abs(E[12] * 0.37 + E[14] * 0.73 + E[13] * 0.21) % 7) * 0.143, i, j, V = _surfV || (_surfV = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()]);
+        for (i = 0; i + 2 < n; i += 3) {
+            for (j = 0; j < 3; j++) V[j].set(P.getX(i + j) * sx, P.getY(i + j) * sy, P.getZ(i + j) * sz);
+            V[3].subVectors(V[1], V[0]); V[4].subVectors(V[2], V[0]); V[3].cross(V[4]);
+            var ax = Math.abs(V[3].x), ay = Math.abs(V[3].y), az = Math.abs(V[3].z), a = (ax >= ay && ax >= az) ? 0 : (ay >= az ? 1 : 2);
+            var u = a === 0 ? 2 : 0, v = a === 1 ? 2 : 1; if (L[v] > L[u] * 1.2) { var t = u; u = v; v = t; }   // the grain runs the long way
+            for (j = 0; j < 3; j++) { var q = [V[j].x, V[j].y, V[j].z]; uv[(i + j) * 2] = q[u] / tile + ox; uv[(i + j) * 2 + 1] = q[v] / tile + ox * 1.7; }
+        }
+        c.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); c._ew_surf = tile; c.boundingBox = g.boundingBox; c.boundingSphere = g.boundingSphere;
+        mesh.geometry = c; return true;
+    }
+    function _surfDress(root, hint) {
+        if (!root || (typeof window !== 'undefined' && window.EW_NO_SURFACES)) return root;
+        var U = _hqUnits(), D = _hqData(); if (!D || !D.textures || !D.textures.surf_paint) return root;
+        root.updateMatrixWorld(true);
+        var E = root.matrixWorld.elements, k = U;   // (matrixWorld is in the scene's units: a metre is U)
+        root.traverse(function (n) {
+            if (!n.isMesh || n.isSkinnedMesh || !n.geometry || Array.isArray(n.material) || n._ew_noSurf) return;
+            for (var q = n; q && q !== root.parent; q = q.parent) if (q.visible === false || q._ew_decor || q._ew_noSurf) return;
+            var m = n.material; if (!m) return;
+            if (!m._ew_surf) {
+                if (!_surfBareMat(m)) return;
+                var kind = _surfKind(m, hint), tex = _hqTex(kind); if (!tex) return;
+                if (!_surfUV(n, _SURF_M[kind], k)) return;
+                m.map = tex; m.color.multiplyScalar(1 / _SURF_MEAN); m.needsUpdate = true; m._ew_surf = kind;
+            } else _surfUV(n, _SURF_M[m._ew_surf], k);
+        });
+        return root;
+    }
+    /* ── THE PLANTERS (2026-12-27): 467 placed boxes of bare soil, the plainest thing in the game (281 on Disaster City's pavements). Now a real trough
+       (a plinth, a body, corner posts, a rim round the soil) with a bed growing in it: the packs' own small plants off the flora field's one sheet, a tall
+       shrub line at the back and flowers spilling to the front, swaying like every small plant. The look goes by the place: painted concrete with a colour
+       band in the city and the mall, plank and post in the countryside and the kingdoms, teak in DOOR HQ. A bed's plants are ONE mesh; HQ_PLANTER.beds
+       layouts per look are made once and shared by every trough, the materials too, so a street of them is a handful of draws. Same 2.0 x 1.0 m foot. */
+    var HQ_PLANTER = {
+        beds: 5,
+        looks: {
+            city: { body: ['surf_plaster', 0xe6dcc6], trim: ['surf_plaster', 0xf6f0e2], band: [0x2f8f86, 0xd8612e, 0xc8487a, 0x3f6fb0], tall: ['rf_plant_4', 'rf_plant_4', 'rf_plant_11'], mid: ['hp_violet', 'hp_orange_flower', 'hp_purple_flower'], low: ['hp_daisy_bunch', 'rf_flower_2', 'rf_flower_10'] },
+            hq:   { body: ['teak60', 0xffffff], trim: ['light60', 0xf2ede2], band: null, tall: ['rf_plant_7', 'rf_plant_1', 'rf_plant_4'], mid: ['rf_plant_9', 'hp_orange_flower', 'hp_flameflower'], low: ['rf_plant_3', 'rf_plant_10', 'rf_plant_3'] },
+            wood: { body: ['urban:WoodCladding1a', 0xffffff], trim: ['urban:WoodGeneric1a', 0xe8d2b4], band: null, posts: true, tall: ['rf_plant_4', 'rf_plant_1', 'hp_purple_flower'], mid: ['hp_bluebell', 'hp_purple_flower', 'hp_violet', 'hp_orange_flower'], low: ['hp_daisy_bunch', 'rf_flower_1', 'rf_flower_10'] },
+        },
+        cover: 'rf_plant_3',   // what hides the soil between them
+        /* the kit's foliage is pale (it is lit by a leaf lift elsewhere): the bed's leaves and petals in full colour, a gain a channel */
+        tint: { rf_plant_4: [0.62, 0.84, 0.46], rf_plant_11: [0.62, 0.84, 0.46], rf_plant_1: [0.5, 0.78, 0.4], rf_plant_7: [0.5, 0.78, 0.4], rf_plant_9: [0.5, 0.74, 0.48], rf_plant_10: [0.55, 0.8, 0.4], 
+                hp_violet: [1.12, 0.66, 0.98], hp_orange_flower: [1.2, 0.8, 0.42], hp_purple_flower: [0.92, 0.66, 1.2], hp_bluebell: [0.66, 0.9, 1.22], hp_flameflower: [1.25, 0.72, 0.4], rf_flower_10: [1.15, 0.6, 0.55], rf_flower_1: [1.15, 0.68, 0.9] },
+    };
+    var _plGeo = {}, _plMat = {};
+    function _plMatOf(key, sheet, rep, col, opts) {
+        if (!_plMat[key]) { _plMat[key] = _hqMat(sheet, rep, rep, Object.assign({ color: col }, opts || {})); _plMat[key]._ew_shared = true; }
+        return _plMat[key];
+    }
+    /* the flora field's plants, for a caller that waits: cb({ name: {p, uv, ix, nv, h} }, material) once the file is in */
+    function _floraPlants(cb) {
+        var F = (typeof ZONE_FLORA !== 'undefined') ? ZONE_FLORA : null; if (!F) return;
+        var tries = 0;
+        (function go() {
+            var src = null; try { src = _loadFoliageModel(F.field); } catch (e) { return; }
+            if (!src || !src._ew_bbox) { if (tries++ < 240) setTimeout(go, 250); return; }
+            if (!src._ewPlants) {
+                var pl = src._ewPlants = {};
+                src.traverse(function (m) { var g = m.isMesh && m.geometry; if (!g || !g.index || !g.attributes.position || !g.attributes.uv) return; g.computeBoundingBox(); pl[m.name] = { p: g.attributes.position.array, uv: g.attributes.uv.array, ix: g.index.array, nv: g.attributes.position.count, h: g.boundingBox.max.y }; src._ewPlantSrc = src._ewPlantSrc || m.material; });
+            }
+            if (src._ewPlantSrc) cb(src._ewPlants, _floraMatOf(src._ewPlantSrc));
+        })();
+    }
+    /* one bed: rows [plant, x, z, height m, turn] thrown by a seed, joined into one mesh on the field's sheet (metres x U; the attributes a flora cell carries) */
+    function _plBedGeo(L, plants, seed, U) {
+        var rnd = _mulberry32((0x51a7 + seed * 977) >>> 0), pos = [], uv = [], col = [], bend = [], ix = [], v = 0;
+        var put = function (nm, x, z, h, tint) {
+            var P = plants[nm]; if (!P) return; var s = h / P.h, a = rnd() * 6.283, c = Math.cos(a) * s, d = Math.sin(a) * s, k, t = 0.88 + rnd() * 0.16, T = tint || HQ_PLANTER.tint[nm] || [1, 1, 1], petal = /^(hp|rf_flower)_/.test(nm) ? P.h * 0.55 : -1;   // (a flower's gain is its bloom's alone: the leaves stay green)
+            for (k = 0; k < P.nv; k++) { var X = P.p[k * 3], Y = P.p[k * 3 + 1] * s, Z = P.p[k * 3 + 2]; pos.push((x + X * c + Z * d) * U, (0.47 + Y) * U, (z - X * d + Z * c) * U); uv.push(P.uv[k * 2], P.uv[k * 2 + 1]); if (P.p[k * 3 + 1] < petal) col.push(t * 0.62, t * 0.86, t * 0.5); else col.push(t * T[0], t * T[1], t * T[2]); bend.push(Y > 0 ? FLORA_SWAY.k * Y * Math.min(Y, FLORA_SWAY.cap) * U : 0); }
+            for (k = 0; k < P.ix.length; k++) ix.push(P.ix[k] + v); v += P.nv;
+        };
+        var of = function (A) { return A[Math.floor(rnd() * A.length) % A.length]; }, tall = of(L.tall), mid = of(L.mid), mid2 = of(L.mid), low = of(L.low), i;
+        var clip = tall === 'rf_plant_4' || tall === 'rf_plant_11', nT = clip ? 3 : 4;   // (clipped balls and cones stand in a row, a fern line is loose)
+        for (i = 0; i < nT; i++) put(tall, -0.62 + i * 1.24 / (nT - 1) + (clip ? 0 : (rnd() - 0.5) * 0.12), clip ? -0.14 : -0.16 + (rnd() - 0.5) * 0.12, clip ? (tall === 'rf_plant_11' ? 0.78 : i === 1 ? 0.62 : 0.52) : 0.5 + rnd() * 0.16);
+        for (i = 0; i < 7; i++) put(HQ_PLANTER.cover, -0.72 + i * 0.24, (i & 1 ? 0.3 : 0.02) + (rnd() - 0.5) * 0.06, 0.12 + rnd() * 0.05, [0.36, 0.56, 0.3]);
+        for (i = 0; i < 7; i++) put(i % 3 === 2 ? mid2 : mid, -0.72 + i * 0.24 + (rnd() - 0.5) * 0.08, (i & 1 ? 0.06 : 0.2) + (rnd() - 0.5) * 0.08, 0.4 + rnd() * 0.16);
+        for (i = 0; i < 5; i++) put(low, -0.72 + i * 0.36 + (rnd() - 0.5) * 0.08, 0.33, 0.15 + rnd() * 0.07);
+        var g = new THREE.BufferGeometry(), nor = new Float32Array(v * 3); for (i = 1; i < nor.length; i += 3) nor[i] = 1;
+        g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+        g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setAttribute('aBend', new THREE.Float32BufferAttribute(bend, 1)); g.setIndex(ix); g.computeBoundingBox(); g.computeBoundingSphere(); g._ew_shared = true;
+        return g;
+    }
+    /* the city's place pass sets clipped hedges (arch rows of leaves) or a tree in some troughs already: those keep them, no bed grows through */
+    var _plHedges = new WeakMap();
+    function _plHedged(room, p) {
+        if (!room || !p) return false;
+        var S = _plHedges.get(room);
+        if (!S) { S = []; _plHedges.set(room, S);
+            ((room.terrain && room.terrain.features) || []).forEach(function (f) {
+                if (f.k === 'tree') S.push([f.x, f.z]);
+                if (f.k !== 'arch' || !f.parts) return; var a = (f.rot || 0) * Math.PI / 180, c = Math.cos(a), d = Math.sin(a);
+                f.parts.forEach(function (q) { if (q.p && /^leaves/.test(q.key || '')) S.push([f.x + q.p[0] * c + q.p[2] * d, f.z - q.p[0] * d + q.p[2] * c]); });
+            });
+            (room.props || []).forEach(function (q) { if (/^(palm_tree|potted_plant|psx_planter_pot|garden_tree)/.test(q.key || '')) S.push([q.x, q.z]); }); }
+        for (var i = 0; i < S.length; i++) if (Math.abs(S[i][0] - p.x) < 0.9 && Math.abs(S[i][1] - p.z) < 0.9) return true;
+        return false;
+    }
+    function _hqPlanter(U, p) {
+        var g = new THREE.Group(), room = (_hq && (_hq.room || _hq.roomDef)) || null, lab = String((room && room.label) || ''), rid = String((room && room.id) || '');
+        var look = (p && p.look) || (_hqMarksCity || /MALL|CITY|TOWER|HOSPITAL/i.test(lab) || /^pd_|downtown|disaster|mall|newhaven/.test(rid) ? 'city' : (/^(site_|pvp_)/.test(rid) || /garden/.test(rid)) ? 'wood' : 'hq'), L = HQ_PLANTER.looks[look] || HQ_PLANTER.looks.city;
+        var sx = p ? Math.round((+p.x || 0) * 3.1) : 0, sz = p ? Math.round((+p.z || 0) * 2.3) : 0, n = Math.abs(sx * 7 + sz * 13);   // (by its place: the same bed for both players, on every visit)
+        var body = _plMatOf(look + 'b', L.body[0], 1, L.body[1], { shininess: 6 }), trim = _plMatOf(look + 't', L.trim[0], 1, L.trim[1], { shininess: 10 }), soil = _plMatOf('soil', 'dirt', 1, 0x9a8068, { shininess: 2, specular: 0x050505 });
+        var add = function (w, h, d, m, x, y, z) { var b = _hqBox(w, h, d, m), uv = b.geometry.attributes.uv, nn = b.geometry.attributes.normal, q;   // every sheet at 1.1 m, whatever the board
+            for (q = 0; q < uv.count; q++) { var fx = Math.abs(nn.getX(q)) > 0.5, fy = Math.abs(nn.getY(q)) > 0.5; uv.setXY(q, uv.getX(q) * (fx ? d : w) / 1.1, uv.getY(q) * (fy ? d : h) / 1.1); }
+            b.position.set(x * U, y * U, z * U); g.add(b); };
+        add(1.86, 0.06, 0.86, trim, 0, 0.03, 0);
+        add(1.94, 0.38, 0.94, body, 0, 0.25, 0);
+        if (L.band) { var bi = n % L.band.length; add(1.955, 0.07, 0.955, _plMatOf(look + 'n' + bi, 'surf_paint', 1, L.band[bi], { shininess: 14 }), 0, 0.33, 0); }
+        if (L.posts) [[-0.96, -0.46], [0.96, -0.46], [-0.96, 0.46], [0.96, 0.46]].forEach(function (c) { add(0.09, 0.5, 0.09, trim, c[0], 0.25, c[1]); });
+        [[2.0, 0.07, 0, 0.465], [2.0, 0.07, 0, -0.465]].forEach(function (r) { add(r[0], 0.06, r[1], trim, r[2], 0.47, r[3]); });
+        [[-0.965], [0.965]].forEach(function (r) { add(0.07, 0.06, 0.86, trim, r[0], 0.47, 0); });
+        add(1.86, 0.02, 0.86, soil, 0, 0.455, 0);
+        _hqJoinParts(g);
+        if ((typeof window !== 'undefined' && window.EW_NO_FLORA) || (p && p.bare) || _plHedged(room, p)) return g;
+        var bed = n % HQ_PLANTER.beds, key = look + bed;
+        _floraPlants(function (plants, mat) {
+            if (!_plGeo[key]) _plGeo[key] = _plBedGeo(L, plants, bed + (look === 'wood' ? 40 : look === 'hq' ? 80 : 0), U);
+            var m = new THREE.Mesh(_plGeo[key], mat); m.name = 'ew_planter_bed'; m._ew_flora = true; m._ew_pixelate = true; m._ew_noSurf = true; m.receiveShadow = true; m.castShadow = false; m.raycast = function () {};
+            if ((n >> 3) & 1) { m.rotation.y = Math.PI; }
+            g.add(m); if (_hq) _hq.dirty = true;
+        });
+        return g;
+    }
     /* THE COLOURED FLAMES (2026-11-20): a torch / hearth row's flame hue: the row's `flame`, else its catalogue row's (null = the warm flame) */
     function _hqFlameOf(p) {
         if (!p) return null; if (p.flame != null) return p.flame;
@@ -102686,6 +102873,7 @@ const ThreeRenderer = (function () {
         var tick0 = (_hq && _hq.tickers) ? _hq.tickers.length : -1;   // THE FREEZE: a proc that registers a ticker is a mover
         try {
             var g = b(_hqUnits(), p || null);
+            if (g) { try { var _sfC = p && p.key && _hqData().catalogue[p.key]; _surfDress(g, (p && p.surf) || (_sfC && _sfC.surf) || _SURF_PROC[name]); } catch (e) { console.warn('[HQ] the surfaces', name, e); } }
             if (g && tick0 >= 0 && _hq && _hq.tickers && _hq.tickers.length > tick0) g._ew_mover = true; g.traverse(function (n) { if (n.isMesh) n._ew_pixelate = true; });   // THE MAP REMEMBERS (D8): a proc may read its own row (`lesson_plaque` reads p.lesson)
             if (pulse0 >= 0 && _hzGlowPulse.length > pulse0) { var adopted = _hzGlowPulse.splice(pulse0); if (_hq && _hq.fxPulse) adopted.forEach(function (p) { if (p && p.mat) _hq.fxPulse.push(p); }); }
             return g;
@@ -117356,6 +117544,13 @@ const ThreeRenderer = (function () {
             inner.add(_hqArcBox(R, -half, half, 0.62, 0.02, 0.16, 8, dark, U));          // the plinth
             inner.add(_hqArcBox(R, -half, half, 0.66, 0.16, 0.46, 8, velour, U));         // the cushion
             inner.add(_hqArcBox(R + 0.24, -half, half, 0.2, 0.46, 0.88, 8, velour, U));   // the back, on the outside
+            /* THE SOFA, UPHOLSTERED (2026-12-27): a padded roll along the back's top and the seat's front edge, a welt every third of the arc (it was three bare slabs) */
+            var roll = function (r0, y, th) { var t = new THREE.Mesh(new THREE.TorusGeometry(r0 * U, th * U, 8, 14, half * 2), velour); t.rotation.set(Math.PI / 2, 0, 0); var o = new THREE.Group(); o.add(t); o.rotation.y = half - Math.PI / 2; o.position.y = y * U; inner.add(o);
+                [-half, half].forEach(function (a) { var e = new THREE.Mesh(new THREE.SphereGeometry(th * U, 8, 6), velour); e.position.set(Math.sin(a) * r0 * U, y * U, Math.cos(a) * r0 * U); inner.add(e); }); };
+            roll(R + 0.24, 0.87, 0.115); roll(R - 0.31, 0.4, 0.07);
+            var seam = _hqMat(null, 1, 1, { color: new THREE.Color(c).multiplyScalar(0.55).getHex(), shininess: 4 });
+            [-half / 3, half / 3].forEach(function (a) { var b = _hqBox(0.012, 0.36, 0.012, seam); b.position.set(Math.sin(a) * (R + 0.138) * U, 0.65 * U, Math.cos(a) * (R + 0.138) * U); b.rotation.y = a; inner.add(b);
+                var q = _hqBox(0.012, 0.012, 0.4, seam); q.position.set(Math.sin(a) * (R - 0.07) * U, 0.458 * U, Math.cos(a) * (R - 0.07) * U); q.rotation.y = a; inner.add(q); });
             g.add(inner);
             return _hqJoinParts(g);
         },
@@ -132035,6 +132230,8 @@ const ThreeRenderer = (function () {
         /* THE PALETTE'S THUMBNAILS (EDITOR_PLAN E2): one catalogue prop / one tree kind built on its own, the way the room builds it
            (the misc loader + the room's material pick, the procs' own builders, the foliage OBJ in its bark and leaves) —
            `cb(group)` once it stands (a file prop when its GLB lands; null when it cannot be built). World units. */
+        _floraPlants: function (cb) { return _floraPlants(cb); },
+        _planter: function (look, n) { return _hqPlanter(_hqUnits(), { look: look, x: n / 3.1 / 7 * 1, z: 0 }); },   // the probe's look at a planter
         propPreview: function _hqPropPreview(key, cb, waited) {
             var D = _hqData(), cat = D && D.catalogue ? D.catalogue[key] : null, U = _hqUnits();
             if (!cat) { cb(null); return; }

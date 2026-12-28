@@ -3334,3 +3334,14 @@ KTX2 copies in Assets/opt. Raw models, concepts, script: project files `jazz-lou
 ## THE FREIGHT TRAIN + THE MOVIE SCREEN (2026-12-25, Disaster City's neighbourhoods)
 Meshy t2.5 (concept picture, then image-to-3d), about 81 credits: `freight_loco` (14 m), `freight_boxcar` (12.6 m), `freight_boxcar_green` (the red one's sheet recoloured), `movie_screen` (11 m wide, the picture
 faces +Z). `Assets/world/props/meshy/neighborhoods/`, KTX2 copies in Assets/opt. They stand on `rail_section` (span 7.05, rail top 0.42 m). Raw models, concepts, scripts: project files `dc-neighborhoods-polish/models/`.
+
+## THE SURFACES (2026-12-27, mondo: "objects or props or even buildings that are just straight geometry or rectangles with no texture")
+The audit (every prop key drawn and measured, `area with no sheet / area`) found the bare things to be code-built props with a colour and no sheet, and the ocean pack (no sheets at all).
+- **The sheets**: `python3 -I bake-surfaces.py <source sheets> <out>` cuts ten 256 px near-white grains (`surf_metal / paint / cloth / velour / leather / wood / plaster / plastic / rock / scale`) from sheets
+  already in the game (urban pack; read only). R2 `Assets/world/hq/textures/`, keys in data.js `DOOR_HQ.textures`.
+- **Props**: three-renderer.js `_surfDress` runs once on every code-built prop (`_hqProcProp`): a lit, opaque, sheetless part wears a grain in its own colour, UVs in metres, grain along the long side. What a prop is made
+  of = `_SURF_PROC`, or a catalogue / room row's `surf: 'metal'`. Off: `window.EW_NO_SURFACES`. Room shells (walls, floors, rails built with `_hqMat(null, ...)`) are NOT dressed: give them a real sheet.
+- **The ocean pack**: `_oceanBake` lays the UVs, `_oceanSurfOf(file)` picks the grain, `_hqPropMatPick` + `_oceanClone` put it on.
+- **The planters** (`_hqPlanter`, table `HQ_PLANTER`): a trough with a look by place (city / hq / wood, or a row's `look`) and a bed of the flora field's plants, five layouts a look, one mesh a bed, all geometry and
+  materials shared. A trough the city already gave a hedge or a tree keeps it (`_plHedged`); `bare: true` = soil only.
+- **The curved sofa**: `_hqArcBox`'s end caps stood a quarter turn off, so sofas and curved counters showed their hollow insides; fixed, and the sofa got padded rolls and welts.
