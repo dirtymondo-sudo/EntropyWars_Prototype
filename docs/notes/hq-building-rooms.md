@@ -2003,3 +2003,6 @@ room but the Threshold (his PvP board, left alone). No room, door, post, quest s
 - **H-Wing is WRITTEN by `node docs/plans/door-hq-2/hwing.js --write`** (Home is by hand in data.js): change the tool, not the rows. It now keeps the PvP rooms that stand after its block; before 12-28 a rerun deleted them.
 - `sky.hold: 19.3` holds dusk (Desert, Garden). `string_lights` has its own posts: give it no `y`. A prop wider than a runner's gap is moved by `offSand` / `offRooms` / `offSpots` in the tool.
 - The car pack's saloons (`car_pack_1..5`, `car_cadillac`) wear body paint on their tyres and a tyre picture on a wing: the Desert has the burnt wreck `car_pack_6`. The pack's own sheets were not touched.
+- **Cost, cloud WebGPU, before to now** (textures held / pieces drawn from the same spot): Penthouse 181 to 226 / 44 to 24; H-Wing halls 179 to 226; Cubicles 178 to 188; Garden 181 to 193;
+  Lecture Hall 175 to 187; Holo Sim 151 to 174; Temple 158 to 173; Desert 143 to 161; Moon 142 to 164; Deep Halls 146 to 165; Home 155 to 179. Pictures: project files `door-hq-top-hwing/before_now_*.jpg`.
+- Found on the way, fixed for every room: rendering-loading-perf.md "THE FIRST COPY LOST".
