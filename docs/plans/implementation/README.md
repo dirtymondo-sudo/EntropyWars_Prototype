@@ -487,8 +487,8 @@ a plate count is the idea). Notes: "WHOSE BODY".
 
 D1 rows 589 to 890. Fights 40 to 57 FPS, over 30 in every minute really played. `ro` level over 32 minutes and the silent gaps no longer grow with the match: batches 9
 and 10 held. Pipelines made in play: Giza 10, Stonehenge 24 in 32 minutes (was 72 to 93). **Still open, a small job 03 follow-up:** the new PvP maps
-make 65 to 79 in play (Western Town, Looking-Glass, North Pole). Likely, not proven: the pipeline book was gathered before those maps existed; gather again
-(`bake-pipe-book.js`). A few 100 to 480 ms pauses a minute remain.
+make 65 to 79 in play (Western Town, Looking-Glass, North Pole). **Followed up 29 Dec:** the list already knows 97 % of what a new map uses; a quick start left no time to make them. They are now made on still menu pages too
+(notes "THE STILL PAGE"; read `bk`, 6th and 10th). A few 100 to 480 ms pauses a minute remain.
 
 ## Job 04 record
 
