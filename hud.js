@@ -5088,6 +5088,8 @@ function FoSlip({ caster, spell, blade, title, step, note, atk }) {
     el.style.removeProperty('font-size');
     let px = parseFloat(getComputedStyle(el).fontSize) || 19;
     for (let i = 0; i < 9 && el.scrollHeight > el.clientHeight + 1 && px > 12; i++) { px -= 1; el.style.fontSize = px + 'px'; }
+    const nm = el.parentElement && el.parentElement.querySelector('.fo-sname');   // the spell's name is never cut either (12-28)
+    if (nm) { nm.style.removeProperty('font-size'); let n = parseFloat(getComputedStyle(nm).fontSize) || 28; while (n > 14 && nm.scrollWidth > nm.clientWidth + 1) { n -= 1; nm.style.fontSize = n + 'px'; } }
   });
   const look = spell ? (() => { try { return _hrlgSpellLook(spell); } catch (e) { return null; } })() : null;
   const mp = spell ? ((typeof getSpellMpCostFor === 'function') ? getSpellMpCostFor(caster, spell) : (spell.cost || 0)) : ((blade && blade.mp) || 0);
