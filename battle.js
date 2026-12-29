@@ -11455,6 +11455,16 @@
 
             const viewer = getViewerPlayer();
             let idx = 0;
+            /* THE VIEW OWNER: neighbours tick one after the other, so the camera visits a group once. Only when no tick can
+               decide anything (everybody well over a third of its HP): who falls first is never changed for a camera. */
+            if (_viewOwnerOn() && affected.length > 2 && affected.every(u => (u.hp || 0) > (u.maxHp || 1) * 0.35)) {
+                const left = affected.splice(0); let cx = camera._tx, cy = camera._ty;
+                while (left.length) {
+                    let bi = 0, bd = Infinity;
+                    left.forEach((u, i) => { const d = Math.hypot(u.x - cx, u.y - cy); if (d < bd - 1e-6) { bd = d; bi = i; } });
+                    const u = left.splice(bi, 1)[0]; affected.push(u); cx = u.x; cy = u.y;
+                }
+            }
 
             // End-of-round resolution is read like a map report, not an action:
             // dive from the tactical overview onto each afflicted unit in turn,
@@ -11488,11 +11498,12 @@
                 const isVisible = _isUnitVisibleToViewer(unit, viewer);
 
                 const willDive = isVisible && !state.cameraDisabled;
+                let _diveMs = 650;
                 if (willDive) {
                     // Dive onto the unit taking the burn/poison/drowning tick —
                     // shared EOR framing (resting tilt/yaw + the one tour zoom),
                     // so this reads as a glide across the board, not a cut.
-                    eorFocusCamera(unit.x, unit.y, { duration: 620 });
+                    _diveMs = _eorLead(eorFocusCamera(unit.x, unit.y, { duration: 620 }), 650);
                 }
 
                 // The tick's floating damage, wiggle and sfx must wait for that
@@ -11557,7 +11568,7 @@
                 const delay = dlgMsgs.length > 0 ? (1200 + dlgMsgs.length * 350) : 400;
                 window.setTimeout(processNext, delay);
                 };
-                if (willDive) window.setTimeout(_applyTick, 650);
+                if (willDive) window.setTimeout(_applyTick, _diveMs);
                 else _applyTick();
             }
 
@@ -11619,7 +11630,8 @@
                 if (!unit || unit.dead) { next(); return; }
                 const vis = _isUnitVisibleToViewer(unit, viewer);
                 const dive = vis && !state.cameraDisabled;
-                if (dive) { _eorPhaseLabel('End of Round — Nexus'); eorFocusCamera(unit.x, unit.y, { duration: 520 }); }
+                let _diveMs = 560;
+                if (dive) { _eorPhaseLabel('End of Round — Nexus'); _diveMs = _eorLead(eorFocusCamera(unit.x, unit.y, { duration: 520 }), 560); }
                 const beat = () => {
                     const dealt = burn(unit);
                     if (vis) {
@@ -11631,7 +11643,7 @@
                     checkWin();
                     window.setTimeout(next, dive ? actionMs(950) : (vis ? actionMs(650) : 0));
                 };
-                if (dive) window.setTimeout(beat, 560); else beat();
+                if (dive) window.setTimeout(beat, _diveMs); else beat();
             };
             next();
         }
@@ -11954,9 +11966,10 @@
                     if (!unit || unit.dead) { nextScorch(); return; }
                     const isVisible = _isUnitVisibleToViewer(unit, viewer);
                     const willDive = isVisible && !state.cameraDisabled && !_skipVisuals();
+                    let _diveMs = 560;
                     if (willDive) {
                         _eorPhaseLabel('End of Round — Spawn Zone');
-                        eorFocusCamera(unit.x, unit.y, { duration: 520 });
+                        _diveMs = _eorLead(eorFocusCamera(unit.x, unit.y, { duration: 520 }), 560);
                     }
                     const _applyBeat = () => {
                         const dealt = _applySpawnScorch(unit);
@@ -11970,7 +11983,7 @@
                         window.setTimeout(nextScorch,
                             willDive ? actionMs(950) : (isVisible && !_skipVisuals() ? actionMs(650) : 0));
                     };
-                    if (willDive) window.setTimeout(_applyBeat, 560);
+                    if (willDive) window.setTimeout(_applyBeat, _diveMs);
                     else _applyBeat();
                 }
                 nextScorch();
@@ -33459,6 +33472,8 @@
             _savedState: null,
             _preCineView: null,
             _menuShot: null,      // THE MENU CAMERA: { home: {tilt, yaw, zoom}, key, side } while a menu two-shot is up
+            _ownView: null,       // THE VIEW OWNER: the player's whole view while something borrows the lens
+            _handZoom: 0,         // THE VIEW OWNER: the zoom the hand last set (in or out: it sticks)
             _clearFit: null,      // THE CLEAR FRAME: { area, fit() } — the last fitted frame, solved again when the menus move
             _cineShotId: null,
             _seqId: 0,
@@ -33923,6 +33938,10 @@
                         _pre = this._preCineView;
                         this._preCineView = null;
                     }
+                    if (_pull && _px2 !== undefined && _owner != null) {   // THE VIEW OWNER: home is the player's own place
+                        const _sp = this._ownSpot(_pre ? _pre.own : this._ownView, unitFromId(_owner), true);
+                        if (_sp) { _px2 = _sp.x; _py2 = _sp.y; }
+                    }
                     // Under a contextual TPS hold, "level" means the resting
                     // over-the-shoulder pitch, keeping the current heading —
                     // not the tactical overhead.
@@ -34159,6 +34178,48 @@
                 return this.zoom;
             },
 
+            /* ══ THE VIEW OWNER (2026-12-29, performance plan job 06; mondo OK'd the plan the same day) ══ The view the player set
+               (place, height, heading, pitch, zoom) has ONE home, _ownView, taken the moment something automatic borrows the
+               lens (a target pick, a tile pick, the end-of-round tour) and given back whole when that ends. Before, a pick
+               remembered pitch, heading and zoom but not the place, so BACK landed 1.4 squares off.
+                 - a borrowing move says so (_menuShot / _borrow); it never starts while a hand is on the camera, and a hand on
+                   a running one ends it. Any other move ends the loan.
+                 - only the hand changes the view: an orbit, a wheel notch inside a borrowed shot is written into it.
+                 - each viewer's own (nothing relayed). Kill switch: window.EW_NO_VIEW_OWNER = true. */
+            _takeView(unit) {
+                if (!_viewOwnerOn()) return null;
+                if (this._ownView) return this._ownView;
+                const pre = this._preCineView;
+                if (pre && pre.own) return pre.own;
+                if (pre || this._cineShotId != null || this._cineTps || this._tpsHold || state._fullMapOverview) return null;
+                const rest = Math.min(Number.isFinite(this._restTilt) ? this._restTilt : DEFAULT_BOARD_TILT, REST_TILT_MAX);
+                if (!this._handTilt && Math.abs(this._tt - rest) > 4) return null;   // on its way somewhere else: not the player's view
+                const u = unit || (state.units || []).find(v => v.id === state._blitzActiveUnitId) || null;
+                return { x: this._tx, y: this._ty, zoom: _aimWideHome() || this._tz, tilt: this._tt, yaw: this._tyaw,
+                    elevZ: this._panElevLatch != null ? this._panElevLatch : ((this._tElev >= 0 && !this._elevRelease) ? this._tElev : -1),
+                    uid: u ? u.id : null, ux: u ? u.x : null, uy: u ? u.y : null, kind: 'shot' };
+            },
+            /* where a return lands: the player's own place while that unit still stands where it did and (after an action)
+               is still in that view; else null = the unit */
+            _ownSpot(v, unit, mustSee) {
+                if (!v || !_viewOwnerOn()) return null;
+                if (unit && (v.uid !== unit.id || v.ux !== unit.x || v.uy !== unit.y)) return null;
+                if (mustSee && unit && !_viewHolds(v, [unit], VIEW_BOX_ACT)) return null;
+                return { x: v.x, y: v.y, elevZ: v.elevZ };
+            },
+            _handOn() { return _viewOwnerOn() && !!(state._userPanning || state._userOrbiting); },
+            /* the zoom a hand step starts from: what the screen is heading to (a borrowed shot's own zoom included) */
+            handZoomBase(was) {
+                if (!_viewOwnerOn() || state.phase !== 'battle' || this._cineShotId != null || this._preCineView) return was;
+                return this._tz > 0 ? this._tz : was;
+            },
+            /* the hand set a zoom (after its snap): inside a borrowed shot the player's own zoom moved by the same share */
+            handZoom(z) {
+                if (!_viewOwnerOn()) { state.userZoomScale = z; return; }
+                const own = this._ownView;
+                state.userZoomScale = this._handZoom = own ? Math.round(own.zoom * 100) / 100 : z;
+            },
+
             /* ══ THE GLIDE SURVIVES THE HAND (2026-11-09) ══ mondo: "end of round camera focusing on nothing or action camera
                focusing on nothing ... might be from when i move the camera around and then the automatic camera takes over".
                Recorded in a real VS CPU match with hand pans, orbits and wheel zooms: every wheel notch, every orbit
@@ -34197,8 +34258,19 @@
                 const _zoomOnly = _handAxes && opts.tilt === undefined && opts.yaw === undefined;
                 // a hand PAN on a running glide pins only the position: the angle and the zoom finish their trip
                 const _handPan = _hand && _keepOn && !_noPos && opts.elevZ === undefined && opts.camZ === undefined;
-                const _keepGlide = (_handAxes || _handPan) && !!this._rafId && this._duration > 0;
+                const _own = _viewOwnerOn() ? this._ownView : null;   // THE VIEW OWNER: a borrowed move ends under the hand, a travel to a unit finishes
+                const _loanElev = (_own && _hand && _noPos) ? this._elevOverride : -1;
+                const _keepGlide = (_handAxes || _handPan) && !!this._rafId && this._duration > 0 && !(_own && _hand);
                 if (!_keepGlide) this._stop();
+                if (_own) {
+                    if (!_noPos || !_hand) this._ownView = null;
+                    else {
+                        if (opts.zoom !== undefined && this.zoom > 0) _own.zoom = Math.max(0.15, Math.min(10.0, _own.zoom * opts.zoom / this.zoom));
+                        if (opts.tilt !== undefined) _own.tilt = opts.tilt;
+                        if (opts.yaw !== undefined) _own.yaw = opts.yaw;
+                        if (opts.tilt !== undefined || opts.yaw !== undefined) _own.kind = 'shot';
+                    }
+                }
                 if (!_zoomOnly) this._poseGen = (this._poseGen | 0) + 1;   // THE HELD FRAME: this leaves a finished shot's frame
 
                 // A snap is the user's (or a reset's) own reframe — a pending
@@ -34246,7 +34318,7 @@
                     if (opts.yaw !== undefined) { this._fromYaw = this._tyaw = this.yaw; this._yawDelta = 0; }
                 } else {
                 if (!_zoomOnly) {   // a wheel zoom never changes the focal's height (a held two-shot stays at chest height)
-                this._elevOverride = opts.elevZ ?? -1;
+                this._elevOverride = opts.elevZ ?? (_loanElev >= 0 ? _loanElev : -1);
                 this._elevRelease = false;
                 // A programmatic reposition (reset, focus snap, explicit height)
                 // takes ownership of the focal height again. Pan/tilt-drag snaps
@@ -34277,6 +34349,7 @@
                 if (state.cameraDisabled) return;
                 if (this._fogBlocked(opts._fogAllowed)) return;
                 if (!boardStageEl || (state.phase !== 'battle' && state.phase !== 'editor')) return;
+                if ((opts._menuShot || opts._borrow) && this._handOn()) return;   // THE VIEW OWNER: the hand wins, the move is dropped
 
                 // THE GLIDE KEEPS GOING: the running tween (its clock and target angle), read before _stop() ends it
                 const _liveGlide = (this._rafId && this._duration > 0)
@@ -34299,8 +34372,18 @@
                     opts = { ...opts };
                     if (opts.tilt === undefined) opts.tilt = _mh.tilt;
                     if (opts.yaw === undefined) opts.yaw = _mh.yaw;
+                    if (Number.isFinite(_mh.x) && opts.x === undefined && opts.y === undefined) { opts.x = _mh.x; opts.y = _mh.y; if (opts.elevZ === undefined) opts.elevZ = _mh.elevZ; }   // THE VIEW OWNER
                     if (!opts._allowZoomChange) { opts._allowZoomChange = true; opts._bypassCap = true; opts.zoom = _mh.zoom; }
                 }
+                /* THE VIEW OWNER: a move that is not a borrower ends the loan (an orbited two-shot has no _menuShot any more) */
+                else if (this._ownView && !opts._menuShot && !opts._borrow && this._ownView.kind === 'shot' && this._cineShotId == null) {
+                    const _ov = this._ownView;
+                    opts = { ...opts };
+                    if (opts.tilt === undefined) opts.tilt = _ov.tilt;
+                    if (opts.yaw === undefined) opts.yaw = _ov.yaw;
+                    if (!opts._allowZoomChange) { opts._allowZoomChange = true; opts._bypassCap = true; opts.zoom = _ov.zoom; }
+                }
+                if (!opts._menuShot && !opts._borrow) this._ownView = null;
                 // A real camera move takes over from any PENDING auto-settle:
                 // the debounced "come home" must never fire on top of a newer
                 // motion (it used to re-centre/re-zoom mid-target-browse when
@@ -34423,7 +34506,7 @@
                 // the interpolated halfway point looks broken.
                 this._savedState = { x: this._tx, y: this._ty, zoom: _aimWideHome() || this._tz,   // (THE CAST IN VIEW: his own zoom)
                     tilt: this._tt, yaw: this._tyaw,
-                    camZ: this._tcz, elevZ: this._tElev };
+                    camZ: this._tcz, elevZ: this._tElev, own: this._takeView() };
                 // a menu two-shot is never the view to come back to: the tactical one it left is
                 if (this._menuShot) {
                     const h = this._menuShot.home;
@@ -34754,8 +34837,9 @@
                     // angle. Never leave it at the cinematic tilt.
                     const _rTilt = pre ? pre.tilt : (cineWasActive ? this._restTilt : saved.tilt);
                     const _rYaw  = pre ? pre.yaw  : (cineWasActive ? this._restYaw  : saved.yaw);
+                    const _sp = this._ownSpot((pre && pre.own) || saved.own, focusUnit, true) || { x: focusUnit.x, y: focusUnit.y, elevZ: -1 };   // THE VIEW OWNER
                     /* THE CLEAN RETURN: a long turn home cuts */
-                    if (cineWasActive && this._returnCut({ x: focusUnit.x, y: focusUnit.y, tilt: _rTilt, yaw: _rYaw,
+                    if (cineWasActive && this._returnCut({ x: _sp.x, y: _sp.y, tilt: _rTilt, yaw: _rYaw,
                         zoom: pre ? (isUserZoomEngaged() ? getUserZoomScale() : pre.zoom) : saved.zoom })) {
                         this._busy = false;
                         return;
@@ -34769,7 +34853,7 @@
                         // still to spend. The unit with AP left IS the relevant
                         // subject — always land the return on it. elevZ -1 lets
                         // moveTo ease the focal height onto the unit's own tile.
-                        x: focusUnit.x, y: focusUnit.y, elevZ: -1,
+                        x: _sp.x, y: _sp.y, elevZ: _sp.elevZ,
                         tilt: _rTilt, yaw: _rYaw,
                         ...(pre ? { zoom: isUserZoomEngaged() ? getUserZoomScale() : pre.zoom } : {}),
                         duration: dur, easing: 'easeInOut',
@@ -34789,25 +34873,28 @@
                     // pan to the unit, leaving tilt/zoom untouched.
                     const pre = this._preCineView;
                     this._preCineView = null;
+                    const _loan = this._ownView;   // THE VIEW OWNER: backed out of a pick = the exact view that was left
+                    const _sp = this._ownSpot((pre && pre.own) || _loan, focusUnit, !_loan) || { x: focusUnit.x, y: focusUnit.y, elevZ: -1 };
                     const userZoom = getUserZoomScale();
                     // Returning from a cinematic shot ALWAYS un-tilts to the
                     // resting orientation; a plain (non-cine) soft-reset keeps the
                     // user's current tilt/yaw (which already equals _restTilt).
-                    const retTilt = pre ? pre.tilt : (cineWasActive ? this._restTilt : undefined);
-                    const retYaw  = pre ? pre.yaw  : (cineWasActive ? this._restYaw  : undefined);
-                    const zoom = isUserZoomEngaged() ? userZoom : (pre ? pre.zoom : getRestZoom());
+                    const _back = !cineWasActive && _loan ? _loan : null;
+                    const retTilt = pre ? pre.tilt : (cineWasActive ? this._restTilt : (_back ? _back.tilt : undefined));
+                    const retYaw  = pre ? pre.yaw  : (cineWasActive ? this._restYaw  : (_back ? _back.yaw : undefined));
+                    const zoom = _back ? _back.zoom : (isUserZoomEngaged() ? userZoom : (pre ? pre.zoom : getRestZoom()));
                     /* THE CLEAN RETURN: a long turn home cuts */
-                    if (cineWasActive && this._returnCut({ x: focusUnit.x, y: focusUnit.y, tilt: retTilt, yaw: retYaw, zoom })) {
+                    if (cineWasActive && this._returnCut({ x: _sp.x, y: _sp.y, tilt: retTilt, yaw: retYaw, zoom })) {
                         this._busy = false;
                         return;
                     }
                     const dur = actionMs(650);
                     this._busy = true;
                     const seq = ++this._seqId;
-                    this.moveTo({ x: focusUnit.x, y: focusUnit.y, zoom, duration: dur, easing: 'easeInOut',
+                    this.moveTo({ x: _sp.x, y: _sp.y, elevZ: _sp.elevZ, zoom, duration: dur, easing: 'easeInOut',
                         tilt: retTilt, yaw: retYaw,
-                        _allowZoomChange: cineWasActive ? true : undefined,
-                        _bypassCap: cineWasActive ? true : undefined });
+                        _allowZoomChange: (cineWasActive || _back) ? true : undefined,
+                        _bypassCap: (cineWasActive || _back) ? true : undefined });
                     if (this._busyTimer) clearTimeout(this._busyTimer);
                     this._busyTimer = setTimeout(() => {
                         if (this._seqId === seq) this._busy = false;
@@ -35084,6 +35171,7 @@
         function isUserZoomEngaged() {
             const z = state.userZoomScale || 0;
             if (z < 0.01) return false;
+            if (camera._handZoom > 0 && Math.abs(z - camera._handZoom) < 1e-4 && _viewOwnerOn()) return true;   // THE VIEW OWNER: a zoom set by hand sticks, in or OUT
             return z > getDefaultZoom() * 1.05;
         }
         function getUserZoomLabel() {
@@ -35611,7 +35699,7 @@
                     f2.zoom = _refitZoom(fr.zoom, f2.zoom);   // THE REFIT ONLY WIDENS
                     const _wh = fr.home > 0 ? _aimWideHome() : 0;   // THE CAST IN VIEW: his own zoom rides along
                     camera.moveTo({ x: f2.x, y: f2.y, zoom: f2.zoom, tilt: Number.isFinite(f2.tilt) ? f2.tilt : _pickTilt(), duration: 360, easing: 'easeInOut',
-                        _allowZoomChange: true, _bypassCap: true, _fogAllowed: true });
+                        _allowZoomChange: true, _bypassCap: true, _fogAllowed: true, _borrow: true });
                     if (_wh > 0) { f2.home = _wh; _aimWide = { home: _wh, z: camera._tz }; }
                     _tilePickArmRefit(u, tiles, f2);
                 }
@@ -35630,10 +35718,83 @@
            and only slides the focal a little toward what was picked, the caster always in frame. Every spell, every board: all
            of a spell's pick framings pass through _frameSpellTilePick / _pickKeptFocus. The Move pick keeps its range fit.
            The action camera (the cast's own shots) is untouched. Kill switch: window.EW_NO_PICK_KEEP_ZOOM. */
+        function _viewOwnerOn() { return typeof window === 'undefined' || !window.EW_NO_VIEW_OWNER; }
+        /* THE VIEW OWNER: would this view ({ x, y, zoom, tilt, yaw, elevZ }) already show these bodies / tiles? Solved on the
+           view it is going to, not on the picture of a running glide. `box` = the part of the screen that counts (NDC):
+           a turn start keeps clear of the command menu bottom left, the end of round only of the screen's edges. */
+        const VIEW_BOX_TURN = { x0: -0.72, x1: 0.72, y0: -0.6, y1: 0.7, menu: true };
+        const VIEW_BOX_ACT = { x0: -0.8, x1: 0.8, y0: -0.7, y1: 0.8 };
+        const VIEW_BOX_EOR = { x0: -0.8, x1: 0.8, y0: -0.75, y1: 0.75 };
+        function _viewHolds(v, subjects, box) {
+            try {
+                if (!v || !subjects || !subjects.length || typeof ThreeRenderer === 'undefined' || !ThreeRenderer.isActive || !ThreeRenderer.isActive()
+                    || typeof ThreeCamera === 'undefined' || !ThreeCamera.getBaseDist) return false;
+                const bd = ThreeCamera.getBaseDist();
+                if (!(bd > 0) || !(v.zoom > 0)) return false;
+                const ts = CONFIG.tileSize || BASE_TILE, cam3 = ThreeCamera.getCamera ? ThreeCamera.getCamera() : null;
+                const tanV = Math.tan((ThreeCamera.getFOV ? ThreeCamera.getFOV() : 45) * Math.PI / 360), tanH = tanV * ((cam3 && cam3.aspect) || (16 / 9));
+                const t = v.tilt * Math.PI / 180, yw = v.yaw * Math.PI / 180, sT = Math.sin(t), cT = Math.cos(t), sY = Math.sin(yw), cY = Math.cos(yw);
+                const g = [-sT * sY, -cT, -sT * cY], up = [-cT * sY, sT, -cT * cY], dist = bd / v.zoom;
+                const fy = v.elevZ >= 0 ? v.elevZ : camera._naturalElevAt(v.x, v.y);
+                const E = [v.x * ts + ts / 2 - g[0] * dist, fy - g[1] * dist, v.y * ts + ts / 2 - g[2] * dist];
+                for (const s of subjects) {
+                    const b = _menuCamBody(s);
+                    for (const y of [b.foot, b.top]) {
+                        const rx = b.x - E[0], ry = y - E[1], rz = b.z - E[2], d = rx * g[0] + ry * g[1] + rz * g[2];
+                        if (d < ts * 0.6) return false;
+                        const sx = (rx * cY - rz * sY) / (d * tanH), sy = (rx * up[0] + ry * up[1] + rz * up[2]) / (d * tanV);
+                        if (sx < box.x0 || sx > box.x1 || sy < box.y0 || sy > box.y1) return false;
+                        if (box.menu && sx < -0.33 && sy < 0.05) return false;
+                    }
+                    if (_menuCamOccl(E, b, b) >= 1) return false;   // on screen but behind a wall is not seen
+                }
+                return true;
+            } catch (e) { return false; }
+        }
+        /* the view the camera stands on (or is on its way to), when nothing is borrowing it; null while something is */
+        function _viewLive() {
+            if (camera._menuShot || camera._cineShotId != null || camera._preCineView || camera._cineTps || camera._tpsHold || state._fullMapOverview) return null;
+            return { x: camera._tx, y: camera._ty, zoom: camera._tz, tilt: camera._tt, yaw: camera._tyaw,
+                elevZ: camera._panElevLatch != null ? camera._panElevLatch : ((camera._tElev >= 0 && !camera._elevRelease) ? camera._tElev : -1) };
+        }
+        /* THE VIEW OWNER, a turn start: 'hold' = the player's view already shows this unit, nothing moves; a view = go back to
+           it (something had borrowed the lens and the unit is in the player's own view); null = glide to the unit as ever. */
+        function _turnViewHold(unit) {
+            if (!_viewOwnerOn() || !unit || !_shouldCameraFollowUnit(unit)) return null;
+            const pre = camera._preCineView, sv = camera._savedState;
+            const own = camera._ownView || (pre && pre.own) || ((camera._cineShotId != null && sv) ? sv.own : null);
+            const v = own || _viewLive();
+            if (!v) return null;
+            const gap = Math.abs((((v.yaw - camera._restYaw) % 360) + 540) % 360 - 180);
+            const want = isUserZoomEngaged() ? getUserZoomScale() : getRestZoom();
+            if (gap > 2 || v.zoom > getTurnFrameZoomCap(unit) + 0.01) return null;
+            if (isUserZoomEngaged() ? Math.abs(v.zoom / want - 1) > 0.05 : (v.zoom < want * 0.8 || v.zoom > want * 1.35)) return null;
+            if (!camera._handTilt && !own && Math.abs(v.tilt - Math.min(camera._restTilt ?? DEFAULT_BOARD_TILT, REST_TILT_MAX)) > 4) return null;
+            if (!_viewHolds(v, [unit], VIEW_BOX_TURN)) return null;
+            return own ? own : 'hold';
+        }
+        /* a turn start on this screen: true = the player's view was kept (or given back), no glide to the unit needed.
+           The online guest's follow of the host's units asks the same (online.js _ewTurnKeep). */
+        function _turnKeepView(unit) {
+            if (state._userPanning || state._userOrbiting) return false;
+            const vh = _turnViewHold(unit);
+            if (!vh) return false;
+            camera._eorWide = false; camera._cineShotId = null; camera._preCineView = null; camera._savedState = null;
+            camera._tpsHold = false; camera._clearFit = null;
+            if (vh !== 'hold') {
+                camera._releaseCineSubject(750);
+                const _tg = _turnGlide(unit, 600);
+                camera.moveTo({ x: vh.x, y: vh.y, elevZ: vh.elevZ, zoom: vh.zoom, tilt: vh.tilt, yaw: vh.yaw, duration: _tg.ms, easing: _tg.easing,
+                    _allowZoomChange: true, _bypassCap: true, _fogAllowed: true });
+            }
+            return true;
+        }
+        window._ewTurnKeep = _turnKeepView;
         function _pickKeptZoom() {
             if (window.EW_NO_PICK_KEEP_ZOOM) return 0;
             try {
                 const wh = _aimWideHome();
+                if (!(wh > 0) && _viewOwnerOn() && camera._ownView && camera._cineShotId == null) return camera._ownView.zoom;
                 if (wh > 0) return wh;                                       // THE CAST IN VIEW widened the last aim: the zoom it left
                 const mh = camera._menuShot && camera._menuShot.home;
                 if (mh && mh.zoom > 0) return mh.zoom;                       // a menu two-shot is up: the view it left
@@ -35738,8 +35899,16 @@
         }
         const _castViewOn = () => !window.EW_NO_CAST_IN_VIEW && !window.EW_NO_PICK_KEEP_ZOOM;
         window._ewMenuShotZoom = () => (camera._menuShot && camera._menuShot.pose && camera._menuShot.pose.zoom) || 0;
+        /* THE VIEW OWNER: a tile pick (Move, a spell's aim) is about to borrow the lens: keep the player's view first */
+        function _viewLend(unit) {
+            const v = camera._takeView(unit);
+            if (v && !camera._ownView) { camera._ownView = v; if (!camera._menuShot) v.kind = 'pick'; }
+            camera._menuShot = _viewOwnerOn() ? null : camera._menuShot;
+            return v;
+        }
         function _frameSpellTilePick(unit, tiles, range, opts) {
             const _keepZ = _pickKeptZoom();   // THE KEPT ZOOM: read before the shot's own state is let go below
+            _viewLend(unit);   // THE VIEW OWNER
             camera._tpsHold = false;
             camera._preCineView = null;
             camera._cineShotId = null;
@@ -35747,7 +35916,7 @@
             const _drop = (_keepZ > 0 && opts && opts.drop && _castViewOn()) ? _dropWideFrame(unit, tiles, opts, _keepZ) : null;
             if (_drop) {   // THE DROP VIEW: where a body lands is a read of the board, his own zoom comes back after it
                 camera.moveTo({ x: _drop.x, y: _drop.y, zoom: _drop.zoom, tilt: Number.isFinite(_drop.tilt) ? _drop.tilt : _pickTilt(), duration: 420, easing: 'easeInOut',
-                    _allowZoomChange: true, _bypassCap: true, _fogAllowed: true });
+                    _allowZoomChange: true, _bypassCap: true, _fogAllowed: true, _borrow: true });
                 _aimWide = { home: _drop.home, z: camera._tz };
                 _tilePickArmRefit(unit, tiles, _drop);
                 return;
@@ -35757,13 +35926,13 @@
                 const w = _castWideFrame(unit, opts, _keepZ, f);   // THE CAST IN VIEW
                 if (w) {
                     camera.moveTo({ x: w.x, y: w.y, zoom: w.zoom, tilt: _pickTilt(), duration: 380, easing: 'easeInOut',
-                        _allowZoomChange: true, _bypassCap: true, _fogAllowed: true });
+                        _allowZoomChange: true, _bypassCap: true, _fogAllowed: true, _borrow: true });
                     _aimWide = { home: w.home, z: camera._tz };
                     _tilePickArmRefit(unit, opts.cast, w);
                     return;
                 }
                 camera.moveTo({ x: f.x, y: f.y, zoom: _keepZ, tilt: _pickTilt(), duration: 380, easing: 'easeInOut',
-                    _allowZoomChange: true, _bypassCap: true, _fogAllowed: true });
+                    _allowZoomChange: true, _bypassCap: true, _fogAllowed: true, _borrow: true });
                 return;
             }
             const _fr = (opts && opts.clearDrop && _clearDropFrame(unit, tiles, opts)) || _tilePickFrame(unit, tiles, null, opts);
@@ -35774,7 +35943,7 @@
                 // Same over-the-map overhead as the Move framing (THE CLEAR DROP may pitch it steeper, clear of the crane).
                 tilt: (_fr && Number.isFinite(_fr.tilt)) ? _fr.tilt : _pickTilt(),
                 duration: 380, easing: 'easeInOut',
-                _allowZoomChange: true, _bypassCap: true, _fogAllowed: true
+                _allowZoomChange: true, _bypassCap: true, _fogAllowed: true, _borrow: true
             });
             _tilePickArmRefit(unit, tiles, _fr);
         }
@@ -35833,7 +36002,7 @@
         function getMaxAutoZoomOut() { return computeZoomForVisibleTiles(MAX_AUTO_ZOOM_OUT_TILES); }
         function clampAutoZoom(zoom, bypassCap) {
             if (bypassCap) return Math.max(0.15, Math.min(10.0, zoom));
-            return Math.max(getMaxAutoZoomOut(), Math.min(10.0, zoom));
+            return Math.max((_viewOwnerOn() && camera._handZoom > 0 && Math.abs((state.userZoomScale || 0) - camera._handZoom) < 1e-4 && Math.abs(zoom - camera._handZoom) < 0.01) ? camera._handZoom : getMaxAutoZoomOut(), Math.min(10.0, zoom));
         }
 
         function _getBattleZoom() {
@@ -35907,6 +36076,7 @@
             const z = Math.floor(cap * 100) / 100;
             if (isUserZoomEngaged() && (state.userZoomScale || 0) > z) {
                 state.userZoomScale = z;
+                if (camera._handZoom > 0) camera._handZoom = z;
                 const btn = document.getElementById('zoomToggleBtn');
                 if (btn) { btn.textContent = getUserZoomLabel(); btn.classList.toggle('active', isUserZoomEngaged()); }
             }
@@ -35930,6 +36100,7 @@
             // getDefaultZoom() — on most maps BOTH sit below the engaged-zoom
             // threshold, so the button read as doing nothing.
             if (isUserZoomEngaged()) {
+                camera._handZoom = 0;
                 state.userZoomScale = getDefaultZoom();
             } else {
                 state.userZoomScale = getTurnFramingZoom();
@@ -36056,6 +36227,7 @@
             // The preset's pitch becomes the resting orientation every
             // tactical return lands on; zoom re-engages at the preset stop.
             camera._restTilt = Math.min(p.tilt, REST_TILT_MAX);
+            camera._handZoom = 0;
             state.userZoomScale = getPresetZoom();
             if (state.phase === 'battle' && !state.cameraDisabled) {
                 let unit = (typeof getSelectedUnit === 'function' && getSelectedUnit())
@@ -36248,6 +36420,14 @@
             // pan to center.
             // End of round is a BOARD read → always tactical: drop any
             // third-person hold and clamp the pitch to the overhead ceiling.
+            if (camera._handOn()) return 0;
+            if (_viewOwnerOn()) {   // THE VIEW OWNER: everyone this read is about is on screen already: nothing moves
+                const _rd = (list) => (list || []).filter(u => u && !u.dead && !u._dying && Number.isFinite(u.x) && Number.isFinite(u.y) && _shouldCameraFollowUnit(u)
+                    && !(typeof isUnitOutOfRealmView === 'function' && isUnitOutOfRealmView(u)));
+                let _on = _rd(units); if (!_on.length) _on = _rd(state.units);
+                if (_viewHolds(_viewLive(), _on, VIEW_BOX_EOR)) return 0;
+                _viewLend(null);
+            }
             camera._tpsHold = false;
             const _uz = getUserZoomScale();
             // Frame for the pitch the overview is HEADING to, not the live
@@ -36275,6 +36455,7 @@
             const _lead = (Math.hypot(camera.x - _ovX, camera.y - _ovY) > 1.2 || Math.abs(camera.zoom - _ovZoom) > _ovZoom * 0.2
                 || Math.abs(camera.tilt - _ovTilt) > 12) ? 520 : 0;
             camera.moveTo({
+                _borrow: true,
                 x: _ovX, y: _ovY,
                 zoom: _ovZoom,
                 tilt: _ovTilt,
@@ -36300,6 +36481,7 @@
         const EOR_FOCUS_ZOOM_MULT = 1.3;
         function getEorFocusZoom() {
             if (isUserZoomEngaged()) return getUserZoomScale();
+            if (_viewOwnerOn()) return Math.max(0.15, Math.min(10.0, getDefaultZoomAtTilt(Math.min(camera._restTilt ?? DEFAULT_BOARD_TILT, REST_TILT_MAX)) * TURN_FRAMING_ZOOM_MULT));   // the zoom the turns are played at: a dive only slides
             // Compute for the DESTINATION pitch (every EOR dive moves to the
             // resting tilt — see eorFocusCamera), never the live tilt: a beat
             // firing while the camera is still craned from a detonation or
@@ -36312,14 +36494,29 @@
         }
         function eorFocusCamera(x, y, opts = {}) {
             _eorReadCancel();   // THE CALM TOUR: this beat's dive replaces a board read that was only bridging to it
-            if (_skipVisuals() || state.cameraDisabled) return;
+            if (_skipVisuals() || state.cameraDisabled) return 0;
+            /* THE VIEW OWNER: a beat already on screen moves nothing, so units side by side share one move (the first dive's);
+               the first move that is needed keeps the player's view, and the next turn start gives it back. */
+            if (camera._handOn()) return 0;
+            if (opts.zoom === undefined && _viewOwnerOn()) {
+                const _u = _camFocalUnitAt(Math.round(x), Math.round(y));
+                if (_viewHolds(_viewLive(), [_u && !_u.dead ? _u : { x, y }], VIEW_BOX_EOR)) return 0;
+                _viewLend(null);
+            }
             camera.moveTo({
+                _borrow: true,
                 x, y,
                 zoom: opts.zoom ?? getEorFocusZoom(),
                 tilt: camera._restTilt, yaw: camera._restYaw,
                 duration: opts.duration ?? 640, easing: 'easeInOut',
                 _fogAllowed: true, _allowZoomChange: true, _bypassCap: true
             });
+            return opts.duration ?? 640;
+        }
+        /* how long a beat waits for its dive: `ms`, or nothing when this screen's camera had no need to move (online the
+           wait stays: the other seat's camera may have to travel) */
+        function _eorLead(moved, ms) {
+            return (moved > 0 || !_viewOwnerOn() || (window._NET && window._NET.online)) ? ms : Math.min(ms, actionMs(180));
         }
         /* THE SHOT FOCUS (mondo 2026-11-07, timing playtest D1: "a marked shot lands before the camera gets there, and the
            camera leaves half a second later"). The end-of-round dive onto a shot that lands with no action shot (a marked
@@ -36331,8 +36528,8 @@
         function playEorShotFocus(x, y, opts = {}) {
             if (opts.local === false || _skipVisuals() || state.cameraDisabled) return 0;
             const ms = opts.duration ?? EOR_SHOT_FOCUS_MS;
-            eorFocusCamera(x, y, { duration: ms });
-            return ms;
+            const moved = eorFocusCamera(x, y, { duration: ms, _inner: true });   // _inner: online.js sends this beat once, as the shot focus
+            return _eorLead(moved, ms) >= ms ? ms : 0;
         }
 
         // ── End-of-round phase chip ──
@@ -36588,14 +36785,16 @@
                 const h = camera._menuShot.home;
                 camera._menuShot = null;
                 if (!camera._preCineView && camera._cineShotId == null)
-                    camera._preCineView = { tilt: Math.min(h.tilt, REST_TILT_MAX), yaw: h.yaw, zoom: h.zoom };
+                    camera._preCineView = { tilt: Math.min(h.tilt, REST_TILT_MAX), yaw: h.yaw, zoom: h.zoom, own: _viewOwnerOn() && h.uid !== undefined ? h : null };
                 return;
             }
             if (camera._preCineView || camera._cineShotId != null) return;
+            const _own = camera._takeView();   // THE VIEW OWNER: cast from a tile pick, the return lands on the view that pick left
             camera._preCineView = {
-                tilt: Math.min(camera._tt, REST_TILT_MAX),
-                yaw: camera._tyaw,
-                zoom: _aimWideHome() || camera._tz   // THE CAST IN VIEW: the return lands on his own zoom
+                tilt: Math.min(_own ? _own.tilt : camera._tt, REST_TILT_MAX),
+                yaw: _own ? _own.yaw : camera._tyaw,
+                zoom: _own ? _own.zoom : (_aimWideHome() || camera._tz),   // THE CAST IN VIEW: the return lands on his own zoom
+                own: _own
             };
         }
 
@@ -36862,10 +37061,12 @@
                 || (state.fogOfWar && !_isTileVisibleToViewer(tgt.x, tgt.y)))) return;
             try { doFaceUnit(unit, tgt.id); } catch (e) {}
         }
-        function _tpsTargetShot(unit, tgt) {
+        /* opts.browse: the cursor only passed over this target (a list step, a hover, Tab): the camera looks, the unit does not
+           turn (THE VIEW OWNER; a turned back takes more damage). A click / a confirm / the strike itself still turns it. */
+        function _tpsTargetShot(unit, tgt, opts) {
             if (_castViewOn() && skyThrowLandingPhase(unit)) return true;    // THE DROP VIEW: a held body's landing pick never goes back to a close two-shot
             if (!unit || !tgt) return false;
-            _faceTargetPick(unit, tgt);
+            if (!(opts && opts.browse && _viewOwnerOn())) _faceTargetPick(unit, tgt);
             _shotRecPick = { uid: unit.id, tid: (tgt.id != null && tgt.player != null) ? tgt.id : null, x: tgt.x, y: tgt.y };
             if (state.cameraDisabled || state.phase !== 'battle') return false;
             if (!_fogCamAllSeen(unit, tgt)) return true;   // hidden opponent: no shot, no fallback pan
@@ -37644,7 +37845,36 @@
             }
             return occl;
         }
-        function _menuShotPose(unit, tgt, fa) {
+        /* THE VIEW OWNER's two-shot: still a close shot of the pair in the part of the screen the menus leave, but on the
+           player's OWN heading. Before, every pick swung to the side of the caster→target line, so the field turned 39 to 111
+           degrees for a target already on screen, and stepping between two foes on opposite sides flipped it 180 each time.
+           It looks further down first, then turns, and only as far as it takes for a wall or another body to stop hiding one
+           of the two (or for the two to stop standing in one column). Never closer than VIEW_PICK_CLOSER of the player's zoom
+           (or the zoom a turn opens on, if he plays further out than that). */
+        const VIEW_PICK_CLOSER = 1.35, VIEW_PICK_TILT = 52, VIEW_PICK_SEP = 0.45, VIEW_PICK_SEP_NEAR = 0.72;   // (adjacent bodies overlap sooner)
+        const VIEW_PICK_TURNS = [0, 15, -15, 30, -30, 45, -45, 60, -60, 90, -90, 120, -120];
+        function _viewPickPose(A, B, L, own, fa, aoe, bd) {
+            const line = Math.atan2(-(B.x - A.x), -(B.z - A.z)) * 180 / Math.PI;
+            const t0 = Math.min(own.tilt, VIEW_PICK_TILT);
+            const apart = L <= 1.5 ? VIEW_PICK_SEP_NEAR : VIEW_PICK_SEP;
+            let best = null;
+            for (const d of VIEW_PICK_TURNS) {
+                const turn = Math.abs(d) / 40;
+                if (best && best.score <= turn) break;
+                const sep = L > 0.01 ? Math.abs(Math.sin((own.yaw + d - line) * Math.PI / 180)) : 1;
+                for (const drop of [0, 10, 20]) {
+                    const base = turn + drop / 60 + (sep < apart ? (apart - sep) * 4 : 0);
+                    if (best && best.score <= base) break;
+                    const c = _menuCamSolve(A, B, own.yaw + d, Math.max(Math.min(26, t0), t0 - drop), fa, aoe);
+                    c.side = 0; c.score = c.occl * 4 + base;
+                    if (!best || c.score < best.score) best = c;
+                }
+            }
+            const p = _menuPoseOf(best, bd);
+            p.zoom = Math.min(p.zoom, Math.max(own.zoom * VIEW_PICK_CLOSER, getTurnFramingZoom()));
+            return p;
+        }
+        function _menuShotPose(unit, tgt, fa, own) {
             try {
                 if (typeof ThreeRenderer === 'undefined' || !ThreeRenderer.isActive || !ThreeRenderer.isActive()
                     || typeof ThreeCamera === 'undefined' || !ThreeCamera.getBaseDist) return null;
@@ -37665,6 +37895,7 @@
                 const sides = swing ? [1, -1] : [0];
                 if (!fa) fa = _menuFreeArea(true);
                 const aoe = _menuAoePts(unit, tgt);   // THE FOOTPRINT IN FRAME
+                if (own) return _viewPickPose(A, B, L, own, fa, aoe, bd);
                 const yawGap = (a, b) => Math.abs((((a - b) % 360) + 540) % 360 - 180);
                 // THE CLEAR TWO-SHOT: a blocked pose may also swing wider off the line and look further down
                 // (to 26°) before it settles for a wall between the lens and a body; a clear pose still wins
@@ -37708,10 +37939,20 @@
         window._ewMenuCamOn = function () {
             try { return localStorage.getItem('ew_menu_cam') !== 'off'; } catch (e) { return true; }
         };
+        /* no view of the player's to keep (a shot still has the lens): the one every return lands on */
+        function _viewRest(unit) {
+            const pre = camera._preCineView;
+            return { x: unit.x, y: unit.y, elevZ: -1, uid: unit.id, ux: unit.x, uy: unit.y, kind: 'shot',
+                tilt: pre ? pre.tilt : Math.min(Number.isFinite(camera._restTilt) ? camera._restTilt : DEFAULT_BOARD_TILT, REST_TILT_MAX),
+                yaw: pre ? pre.yaw : (Number.isFinite(camera._restYaw) ? camera._restYaw : DEFAULT_BOARD_YAW),
+                zoom: isUserZoomEngaged() ? getUserZoomScale() : ((pre && pre.zoom) || getRestZoom()) };
+        }
         function _menuTargetShot(unit, tgt, refit) {
             if (!unit || !tgt || !window._ewMenuCamOn()) return false;
+            if (camera._handOn()) return true;   // THE VIEW OWNER: a preview that arrives under a held button is dropped
             const fa = _menuFreeArea(true);
-            const pose = _menuShotPose(unit, tgt, fa);
+            const own = _viewOwnerOn() ? (camera._takeView(unit) || _viewRest(unit)) : null;
+            const pose = _menuShotPose(unit, tgt, fa, own);
             if (!pose) return false;
             const key = unit.id + '@' + unit.x + ',' + unit.y + '>' + (tgt.id != null ? tgt.id : '') + '@' + tgt.x + ',' + tgt.y;
             const ms = camera._menuShot;
@@ -37729,7 +37970,7 @@
                 const restY = Number.isFinite(camera._restYaw) ? camera._restYaw : DEFAULT_BOARD_YAW;
                 const tactical = pre == null && camera._cineShotId == null && Math.abs((camera._tt ?? restT) - restT) < 4;
                 camera._menuShot = {
-                    home: {
+                    home: own || {
                         tilt: pre ? pre.tilt : restT,
                         yaw: pre ? pre.yaw : restY,
                         zoom: pre ? pre.zoom
@@ -37737,6 +37978,7 @@
                     }
                 };
             }
+            if (own) { own.kind = 'shot'; camera._ownView = camera._menuShot.home = own; }
             camera._menuShot.key = key;
             camera._menuShot.tgtId = (tgt.id != null) ? tgt.id : null;   // THE HAND ORBIT'S FADE (three-renderer.js): the pair's other body is kept clear too
             camera._menuShot.side = pose.side || camera._menuShot.side || 0;
@@ -37780,7 +38022,7 @@
             if (state.controllers?.[u.player] !== CTRL.LOCAL || state.autoPlayers?.[u.player]) return;
             if (typeof getViewerPlayer === 'function' && u.player !== getViewerPlayer()) return;
             const tu = t.uid != null ? (state.units || []).find(x => x.id === t.uid && !x.dead) : null;
-            _tpsTargetShot(u, tu || { x: t.x, y: t.y });
+            _tpsTargetShot(u, tu || { x: t.x, y: t.y }, { browse: true });
         };
         /* ══ THE SHOT RECORDER — the battle side (2026-10-18) ══
            mondo: "a tool that snapshots/records the current camera orientation for clicking on a unit and facing towards
@@ -37895,6 +38137,19 @@
         /* hud.js: the menu left every target view without a camera move of its own
            (the quick menu closed, ESC) → back to the tactical view it came from */
         window._ewMenuCamHome = function (force) {
+            /* THE VIEW OWNER: back to the exact view the pick left (place, height, heading, pitch, zoom); to the unit when it
+               stands somewhere else now. Not while a hand is on the camera, a mode is armed or a hit is still being shown. */
+            const _ov = _viewOwnerOn() ? camera._ownView : null;
+            if (_ov) {
+                if (state.phase !== 'battle' || state._actionExecuting || camera._cineShotId != null || camera._handOn()) return;
+                if (!force && (state.actionMode || (camera._menuAtk && performance.now() < camera._menuAtk.until))) return;
+                if (state._blitzActiveUnitId == null) return;   // the round is over: its own reads have the camera
+                const _vu = unitFromId(state._blitzActiveUnitId), _sp = camera._ownSpot(_ov, _vu, false);
+                if (!_sp && (!_vu || _vu.dead)) return;
+                camera.moveTo({ x: _sp ? _sp.x : _vu.x, y: _sp ? _sp.y : _vu.y, elevZ: _sp ? _sp.elevZ : -1, tilt: _ov.tilt, yaw: _ov.yaw, zoom: _ov.zoom,
+                    duration: MENU_CAM_MS, easing: 'easeInOut', _allowZoomChange: true, _bypassCap: true, _fogAllowed: true });
+                return;
+            }
             /* THE CAST IN VIEW: an aim that stood back to show its cast was backed out of: his own zoom comes back */
             const _wh = camera._menuShot ? 0 : _aimWideHome();
             if (_wh > 0 && state.phase === 'battle' && !state._actionExecuting && camera._cineShotId == null && !state.actionMode) {
@@ -38040,6 +38295,7 @@
                     foot: B.foot, top: B.foot + (A.top - A.foot) };
                 const out = _menuPoseOf(_menuCamSolve(land, B, ms.pose.yaw, ms.pose.tilt), bd);
                 const back = ms.pose;
+                if (_viewOwnerOn()) out.zoom = Math.min(out.zoom, back.zoom * MENU_ATK_PUSH);
                 const leapMs = Math.max(120, opts.leapMs || 260);
                 const move = (p, ms2) => {
                     // a mid-shot move: keep playOffensiveActionCamera's end-of-shot timer alive
@@ -38069,6 +38325,8 @@
             if (!u) return;
             if (state.controllers?.[u.player] !== CTRL.LOCAL || state.autoPlayers?.[u.player]) return;
             if (typeof getViewerPlayer === 'function' && u.player !== getViewerPlayer()) return;
+            /* THE VIEW OWNER: a second Escape at the root menu has nothing to give back; the view on screen is the player's own */
+            if (_viewOwnerOn() && !camera._ownView && !camera._menuShot && !camera._preCineView && camera._cineShotId == null && !camera._tpsHold) return;
             // TPS retired → tactical re-center on the active unit instead.
             if (!_tpsUnitShot(u)) _softResetCameraToUnit(u);
         };
@@ -73362,10 +73620,13 @@
             _turnStartCamera(unit);
             _turnLed = { id: unit.id, x: unit.x, y: unit.y, gen: camera._moveGen };
         }
-        function _turnStartCamera(unit) {
+        function _turnStartCamera(unit, opts) {   // opts.clicked: the player clicked the unit, so the camera goes to it
             if (!unit || state.cameraDisabled || state.phase !== 'battle') return;
             const _led = _turnLed; _turnLed = null;
             if (_led && _led.id === unit.id && _led.x === unit.x && _led.y === unit.y && _led.gen === camera._moveGen) return;   // the banner's glide is this one
+            /* THE VIEW OWNER: a turn start keeps the player's view. The camera slides only when the unit is off the screen, under
+               the command menu or behind a wall; a view something had borrowed comes back whole when it shows the unit. */
+            if (!(opts && opts.clicked) && _turnKeepView(unit)) return;
             // Captured BEFORE the shot bookkeeping is dropped: was a
             // cinematic action shot's framing (close-up zoom) still
             // live when this activation took over? If so the zoom must
@@ -73568,7 +73829,7 @@
                     // yank the camera; the action's own restore handles it.
                 } else {
                     state._deferredTurnPanUnitId = null;
-                    _turnStartCamera(unit);
+                    _turnStartCamera(unit, { clicked: !opts._auto });
                 }
             }
             scheduleBoardRender();
@@ -73748,6 +74009,7 @@
                 if (!(wh > 0) || _dropPickCamKey || !u || u.dead || state.phase !== 'battle' || state._actionExecuting || state._userPanning || state._userOrbiting
                     || camera._cineShotId != null || camera._tpsHold || camera._menuShot || camera._preCineView) return;
                 camera._clearFit = null;
+                if (_viewOwnerOn() && camera._ownView) { window._ewMenuCamHome(true); return; }
                 camera.moveTo({ x: u.x, y: u.y, zoom: wh, duration: 420, easing: 'easeInOut', _allowZoomChange: true, _bypassCap: true, _fogAllowed: true });
             }, 300);
         }
@@ -73799,7 +74061,8 @@
                 }
                 /* unit-target spells: the caster→target TPS shot fires
                    below, once the first valid target is known */
-            } else {
+            } else if (!_viewOwnerOn() || (mode !== 'attack' && (camera._ownView || camera._preCineView || camera._cineShotId != null))) {
+                // THE VIEW OWNER: arming a tool is no reason to move; only a view something still borrows is given back
                 _softResetCameraToUnit(unit);
             }
 
@@ -73867,7 +74130,7 @@
                             updateAoePreview(targets[0].x, targets[0].y);
                             _paintApproachPick(unit, targets[0].x, targets[0].y, targets[0].unit ? targets[0].unit.z : undefined);   // a first row a walk away shows its walk
                             // enemy targeting → third person from the caster
-                            _tpsTargetShot(unit, targets[0].unit || targets[0]);
+                            _tpsTargetShot(unit, targets[0].unit || targets[0], { browse: true });
                         }
                     }
                 } else if (spell && spell.kind === 'escape') {
@@ -73946,7 +74209,7 @@
                                 const _pkFr = _tilePickFrame(unit, _pkAll);
                                 if (_pkFr) {
                                     camera.moveTo({ x: _pkFr.x, y: _pkFr.y, zoom: _pkFr.zoom, tilt: _pickTilt(), duration: 380, easing: 'easeInOut',
-                                        _allowZoomChange: true, _bypassCap: true, _fogAllowed: true });
+                                        _allowZoomChange: true, _bypassCap: true, _borrow: true, _fogAllowed: true });
                                     _tilePickArmRefit(unit, _pkAll, _pkFr);
                                 }
                             }
@@ -75017,7 +75280,7 @@
                 // caster's over-the-shoulder view, now looking at THIS enemy
                 const _cu = getSelectedUnit();
                 _paintApproachPick(_cu, t.x, t.y, t.unit ? t.unit.z : undefined);
-                if (_cu) _tpsTargetShot(_cu, t.unit || t);
+                if (_cu) _tpsTargetShot(_cu, t.unit || t, { browse: true });
                 scheduleBoardRender();
                 _hudPickNow();
             }
@@ -75037,7 +75300,7 @@
                     mode: 'attack', tool: null, viaHover: false };
                 updateAoePreview(t.x, t.y);
                 const _cu = getSelectedUnit();
-                if (_cu) _tpsTargetShot(_cu, t.unit || t);
+                if (_cu) _tpsTargetShot(_cu, t.unit || t, { browse: true });
                 renderBattleSelectionUI({ includeBoard: false });
                 scheduleBoardRender();
                 _hudPickNow();
@@ -75155,7 +75418,9 @@
                 const _mvFr = _tilePickFrame(unit, _mvTiles);
                 const _mvFitZ = _mvFr ? _mvFr.zoom : _tilePickFitZoom(_mvRange + 1.5);
                 const _mvZoom = _mvFr ? _mvFitZ : Math.min(camera.zoom || _mvFitZ, _mvFitZ);
+                _viewLend(unit);   // THE VIEW OWNER
                 camera.moveTo({
+                    _borrow: true,
                     x: _mvFr ? _mvFr.x : unit.x, y: _mvFr ? _mvFr.y : unit.y,
                     // Over-the-map overhead. The old getTacticalTilt() was the
                     // PRESET tilt (40) — identical to the default resting view,
@@ -75174,7 +75439,7 @@
 
                 const _t0 = _armAttackPick(unit);
                 // enemy targeting → third person: caster looking at the target
-                if (_t0) _tpsTargetShot(unit, _t0.unit || _t0);
+                if (_t0) _tpsTargetShot(unit, _t0.unit || _t0, { browse: true });
             } else {
                 state.actionMenuView = 'root';
             }
@@ -77358,6 +77623,12 @@
             const u = state.units.find(x => x.id === (uid != null ? uid : _walkAnimUnitId) && !x.dead);
             if (!u || u.id !== state._blitzActiveUnitId || _cameraActingSideIsAuto()) return;
             if (state.controllers?.[u.player] !== CTRL.LOCAL || u.player !== getViewerPlayer() || !_fogCamAllSeen(u)) return;
+            const _ov = _viewOwnerOn() ? camera._ownView : null, _sp = _ov ? camera._ownSpot(_ov, u, false) : null;
+            if (_sp) {   // THE VIEW OWNER: backed out of the pick, the exact view it left
+                camera.moveTo({ ..._sp, zoom: _ov.zoom, tilt: _ov.tilt, yaw: _ov.yaw, duration: 450, easing: 'easeInOut',
+                    _allowZoomChange: true, _bypassCap: true, _fogAllowed: true });
+                return;
+            }
             const zoom = capTurnFrameZoom(u, getRestZoom());
             if (Math.abs((camera._tt ?? camera.tilt) - rest) < 2 && Math.abs((camera._tz ?? camera.zoom) - zoom) < 0.05) return;
             camera.moveTo({ x: u.x, y: u.y, zoom, tilt: rest, duration: 450, easing: 'easeInOut',

@@ -1,6 +1,6 @@
 # Entropy Wars · Master implementation plan
 
-**14 December 2026 · updated 29 December 2026 · Job 01 done (PR #2997) · Job 02 built and live 19 Dec · Job 03 built 21 Dec: the leak fixed, a unit's twin draws joined, the rain in one draw, flat effect cards drawn once; 22 Dec: the short sight list, the animals off the screen (PC: 10 to 17 FPS became 20 to 24), the empty recordings (PC: 17 to 28), the marks in one piece, the badge, the looks behind the card (23 Dec), the tree follows the ground: the 1 to 2 FPS stretches in spell shots (the PC's rows on that build are pending) · Job 04 live 28 Dec · Job 05 live 29 Dec**
+**14 December 2026 · updated 29 December 2026 · Job 01 done (PR #2997) · Job 02 built and live 19 Dec · Job 03 built 21 Dec: the leak fixed, a unit's twin draws joined, the rain in one draw, flat effect cards drawn once; 22 Dec: the short sight list, the animals off the screen (PC: 10 to 17 FPS became 20 to 24), the empty recordings (PC: 17 to 28), the marks in one piece, the badge, the looks behind the card (23 Dec), the tree follows the ground: the 1 to 2 FPS stretches in spell shots (the PC's rows on that build are pending) · Job 04 live 28 Dec · Job 05 live 29 Dec · Job 06 live 29 Dec**
 
 The first milestone is a match that feels steady while you think, move the camera, attack and wait for the other player. Keep the PvP demo small. Give the story a separate weekly session in the Story Planner. Finish Orientation and one trip to the Bayside Mall entrance before expanding the campaign.
 
@@ -19,7 +19,8 @@ Start one implementation conversation on the latest main branch. Point it to `do
 | 03 · Remove the worst repeatable stall | **Built and live 21 Dec 2026.** The stall: a fight's frame costs too much on the PC (15 to 26 FPS), and it follows the draw count. Shipped: the counters, the self test, the effect-batch leak fixed (PR #3023), each unit's see-through and outline twins joined into one pair (THE ONE TWIN; read on the PC: 17 to 24 FPS), THE RAIN IN ONE DRAW + THE ONE SIDE (PR #3034). THE SHORT SIGHT LIST (22 Dec; a fight's busy minutes), THE ANIMALS OFF THE SCREEN (22 Dec; read on the PC in Atlantis: 10 to 17 FPS became 20 to 24), THE EMPTY RECORDINGS (22 Dec), THE TREE FOLLOWS THE GROUND (22 Dec; the drops in spell shots), THE MARKS IN ONE PIECE + THE DENT IN PLAIN NUMBERS (22 Dec; the zones' draws, and the stall when a spell dents the ground), THE BADGE, NOT THE PLATE (22 Dec; the name plates; read on the PC in Atlantis: 18 FPS became 23, not a clean comparison), THE LOOKS BEHIND THE CARD (23 Dec; known looks built behind the loading card, and the card counted as loading). **Pending:** the PC's fight rows on that build. "Steady 30" is NOT met yet; another pass of job 03 is recommended before job 04. | [Job 03 record](#job-03-record), [the first pass](#job-03-the-first-pass) |
 | 04 · Protect the turn | **Built and live 28 Dec 2026.** The CPU keeps a refunded action, a blow after a walk waits for the walk, the host refuses a second order while the first is unpaid. **Pending:** a real online match between two people. | [Job 04 record](#job-04-record) |
 | 05 · Finish one PvP match | **Built and live 29 Dec 2026.** Two browsers go from the squad desk to a result and a rematch, through a dropped connection, and stay in agreement. Fixed: a drawn match locked the room, unfound Keys were in the guest's data, the host's zoom replaced the guest's. **Demo ready for an invited two-person test**, not yet for strangers. **Pending:** that match between two people. | [Job 05 record](#job-05-record) |
-| 06 to 12 | Not started. | |
+| 06 · Prove the tactical camera | **Built and live 29 Dec 2026**, on mondo's OK of the plan. Each player's view has one owner: Back returns it exactly, picks keep the heading, the zoom sticks in and out, the round's end moves only for what is off screen. **Pending:** his look on the PC. | [Job 06 record](#job-06-record) |
+| 07 to 12 | Not started. | |
 
 ### Prompt for the first thread (job 01, done)
 
@@ -534,3 +535,19 @@ make 65 to 79 in play (Western Town, Looking-Glass, North Pole). **Followed up 2
 > in the reference map. Read the newest D1 `perf_beacons` rows (the last two numbers of `ai` should be 0; are there `battle host` / `battle guest` rows yet?). Then give each viewer ONE owner of the final view. Prove orbit, preview, cancel, recenter
 > and round handoff on one turn before moving other paths over: cancel restores the chosen view, manual input wins, and menu changes, reactions and end-of-round events cannot start a second unwanted move. Camera design changes need mondo's OK
 > on a plan first; keep his saved zoom and options. Check both seats with `playtest_match.js` (each seat keeps its own camera). Do not start job 07.
+
+## Job 06 record
+
+- **Job 06, done. Next: job 07 (one attack from start to finish), on mondo's go.** mondo OK'd the plan and its pictures before anything was built ("Build it as planned", 29 Dec): https://claude.ai/artifact/S9JsCwzYxFQmKFBXgcSkbP
+- **Start** main `fdc43e7`. **Result** the PR "The tactical camera: one owner for the view", page token `?v=20261229-view-01-cors`. Notes: `docs/notes/champions-combat.md` "THE VIEW OWNER".
+- **His rows.** The newest `perf_beacons` row is still 895 (28 Dec 23:56 UTC), from before job 04: the last two numbers of `ai` stay unread, and there is no `battle host` / `battle guest` row.
+@@RESULTS@@
+- **Undo:** live with `EW_NO_VIEW_OWNER = true` in the console, or revert the PR.
+- **Left as it was, on purpose.** The action camera and every spell shot (job 07). A glide to a unit at a turn start or after an action still finishes under a wheel or an orbit (stopping it left the camera halfway, mondo 9 Nov).
+
+### Prompt for job 07
+
+> Work on **job 07 only** in `docs/plans/implementation/README.md` (one attack from start to finish). First `git fetch origin main && git merge origin/main`; read the job 06 record, `docs/notes/champions-combat.md` "THE VIEW OWNER" and the camera,
+> animation, VFX, audio and combat feel audits in the reference map. Read the newest D1 `perf_beacons` rows. Then take ONE attack, Ki Wave on a slope against a wall, and drive its camera, animation, VFX, damage text and sound from the action's
+> own identity and resolved hit times; add Double Pump for multiple hits. Accept: one path, one visible impact per hit, one return to the player's own view; no duplicate guest sounds, hidden targets, early numbers or stale callbacks; check
+> accelerated playback, skip, death and interruption. Shot and VFX design changes need mondo's OK on a plan with a mock-up first. Do not start job 08.

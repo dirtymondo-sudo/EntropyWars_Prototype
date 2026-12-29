@@ -8131,3 +8131,20 @@ Barbarian -> Athleticism, Gladiator -> Athleticism, Shogun -> Martial Arts. Gun 
   A new engine action the guest can send that pays late must return its length in ms and go through `_runRemoteOrder`. TRAP: while a remote order runs the guest's seat is set to LOCAL, so `_isOnline()` reads false on the
   host; test `state._remoteAction` first.
 - Probe: `node playtest_turn.js cpu | walk | online` (`CASES=01` picks cases).
+
+## THE VIEW OWNER (2026-12-29, performance plan job 06, the tactical camera)
+mondo OK'd the plan ("Build it as planned"; plan + pictures: https://claude.ai/artifact/S9JsCwzYxFQmKFBXgcSkbP). The view a player sets by hand (place, height, heading, pitch, zoom) has ONE
+home, `camera._ownView`, and one thing at a time may borrow it. Each viewer's own, nothing relayed. Kill switch: `window.EW_NO_VIEW_OWNER = true` (live; the camera from before).
+- **The loan** (battle.js `camera` "THE VIEW OWNER"): `_takeView(unit)` writes the view down when a pick, a tile pick (`_viewLend`) or the end-of-round tour takes the lens. A borrowing `moveTo` says `_menuShot` or `_borrow`;
+  any other move ends the loan. A NEW automatic camera move must do one of the two. A borrower never starts while a hand is on the camera and is never replayed later.
+- **BACK** (`_ewMenuCamHome`, `_ownViewReturn`, `softResetToUnit`, the settle) lands on the exact view. A second Escape at the root menu moves nothing (`_tpsTurnShot`). After an action the place comes back too while the unit stands where it stood and that view shows it; else the unit.
+- **A pick keeps the heading** (`_viewPickPose`): the close two-shot on the player's own yaw. It looks further down first, then turns, only as far as a wall, a body or the two standing in one column needs (`VIEW_PICK_*`).
+  At most 1.35 x closer than his zoom (or the turn's zoom if he plays further out).
+- **Only a click, a confirm or the strike turns the unit.** A list step, a hover, Tab and a list's first row pass `{ browse: true }` (they used to call doFaceUnit, which moved the unit's back for back hits).
+- **The hand's zoom sticks in AND out** (`camera._handZoom`, `handZoom()`, `handZoomBase()`; state.js wheel / pinch / triggers). `isUserZoomEngaged` used to count only a zoom 5 % closer than the default, so a zoom out was gone at the
+  next turn. A wheel notch inside a two-shot moves the shot and his own zoom by the same share. The overview button and the C presets let it go.
+- **A turn start** (`_turnKeepView`; the guest's follow asks `_ewTurnKeep`): the camera stays when the unit is on screen, clear of the command menu and not behind a wall; else THE TURN OPENS ON ITS UNIT as before. A click on a unit still goes to it.
+- **The round's end** (`eorFocusCamera`, `showEndOfRoundOverview`): a beat already on screen moves nothing, so units side by side share one move, and an offline beat with no travel waits 180 ms, not 650 (`_eorLead`). Online the waits
+  stay, the other seat may have to travel. Burning / poisoned units tick nearest first, so a group is visited once; the order only changes when nobody is under 35 % HP (who falls first is never decided by a camera). The shot focus was relayed twice (its inner dive too): once now (`_inner`).
+- **One thing kept on purpose:** a turn's or a return's travel to a unit still finishes under a wheel or an orbit (THE GLIDE SURVIVES THE HAND, 11-09: stopping it left the camera halfway). A pick's glide does stop.
+- Probe: `playtest_viewowner.js` (`CASES=more` = wheel / orbit in a shot, Move, a spell, an attack, a round end); `playtest_match.js` prints OWN VIEW per seat.

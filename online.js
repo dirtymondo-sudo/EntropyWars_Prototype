@@ -1752,7 +1752,7 @@
             window.eorFocusCamera = function(x, y, opts) {
                 var r = _origEorFocusCamera(x, y, opts);
                 var _netOn = window._NET && window._NET.online;
-                if (!(opts && opts.relayed) && Number.isFinite(x) && Number.isFinite(y)
+                if (!(opts && (opts.relayed || opts._inner)) && Number.isFinite(x) && Number.isFinite(y)   // _inner: the shot focus around it is relayed already (it went out twice)
                     && (_netOn && _isHost() || _ewRecOn())) {
                     _emit('relay', { type: 'eor-focus', x: x, y: y,
                         duration: (opts && Number.isFinite(opts.duration)) ? opts.duration : null });
@@ -7870,7 +7870,8 @@
                                 var hostUnit = st.units.find(function(u) { return u.id === st._blitzActiveUnitId && !u.dead; });
                                 if (hostUnit && typeof _shouldCameraFollowUnit === 'function' && _shouldCameraFollowUnit(hostUnit)) {
                                     st.selectedUnitId = hostUnit.id;
-                                    if (typeof focusBoardCameraOnTiles === 'function') {
+                                    if (typeof window._ewTurnKeep === 'function' && window._ewTurnKeep(hostUnit)) { /* THE VIEW OWNER (battle.js): this seat's own view already shows the unit */ }
+                                    else if (typeof focusBoardCameraOnTiles === 'function') {
                                         var _bz = typeof getUserZoomScale === 'function' ? getUserZoomScale() : 1;
                                         var _dz = typeof getDefaultZoom === 'function' ? getDefaultZoom() : 1;
                                         /* THE TURN FRAME (2026-11-07): a hand zoom closer than the cap is pulled back to it (battle.js capTurnFrameZoom) */

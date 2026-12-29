@@ -6030,20 +6030,20 @@
 
                 const currentTransform = (boardStageEl?.style.transform || '').match(/scale\(([^)]+)\)/);
                 const displayedZoom = currentTransform ? parseFloat(currentTransform[1]) : getDefaultZoom();
-                const oldZoom = (typeof isUserZoomEngaged === 'function' && isUserZoomEngaged()) ? state.userZoomScale : displayedZoom;
+                let oldZoom = (typeof isUserZoomEngaged === 'function' && isUserZoomEngaged()) ? state.userZoomScale : displayedZoom;
+                if (typeof camera !== 'undefined' && camera.handZoomBase) oldZoom = camera.handZoomBase(oldZoom);   // THE VIEW OWNER (battle.js)
                 const newZoom = Math.round(Math.max(0.3, Math.min(10.0, oldZoom + delta)) * 100) / 100;
                 if (Math.abs(newZoom - oldZoom) < 0.01) return;
-                state.userZoomScale = newZoom;
+                const _camHand = typeof camera !== 'undefined' && !!camera.handZoom;
+                if (_camHand) { camera.snap({ _force: true, zoom: newZoom }); camera.handZoom(newZoom); }
+                else state.userZoomScale = newZoom;
                 const btn = document.getElementById('zoomToggleBtn');
                 if (btn) {
                     btn.textContent = getUserZoomLabel();
                     btn.classList.toggle('active', typeof isUserZoomEngaged === 'function' ? isUserZoomEngaged() : newZoom > 1.05);
                 }
 
-                if (typeof camera !== 'undefined') {
-                    camera.snap({ _force: true, zoom: newZoom });
-                    return;
-                }
+                if (_camHand) return;
 
                 const curTransform = (boardStageEl.style.transform || '').match(/translate\(([-\d.]+)px,\s*([-\d.]+)px\)\s*scale\(([-\d.]+)\)/);
                 const curTx = curTransform ? parseFloat(curTransform[1]) : 0;
@@ -6818,7 +6818,9 @@
                     state._userOrbiting = false;
                     if (typeof camera !== 'undefined') {
                         if (camera.zoom > 0.4) {
-                            state.userZoomScale = camera.zoom;
+                            // (THE VIEW OWNER: two fingers that only turned the board set no zoom)
+                            if (window.EW_NO_VIEW_OWNER || !camera.handZoom) state.userZoomScale = camera.zoom;
+                            else if (Math.abs(camera.zoom - _pinchStartZoom) > 0.02) camera.handZoom(camera.zoom);
                             const btn = document.getElementById('zoomToggleBtn');
                             if (btn) {
                                 btn.textContent = getUserZoomLabel();
@@ -7940,14 +7942,15 @@
                 const zi = _btnVal(gp, bindings.zoomIn);
                 const zo = _btnVal(gp, bindings.zoomOut);
                 if (zi > 0.05 || zo > 0.05) {
-                    const cur = (typeof isUserZoomEngaged === 'function' && isUserZoomEngaged() && state.userZoomScale)
+                    let cur = (typeof isUserZoomEngaged === 'function' && isUserZoomEngaged() && state.userZoomScale)
                         ? state.userZoomScale : (camera.zoom || 1);
+                    if (camera.handZoomBase) cur = camera.handZoomBase(cur);   // THE VIEW OWNER
                     const factor = 1 + (zi - zo) * 1.6 * dt;
                     const newZoom = Math.round(Math.max(0.3, Math.min(10.0, cur * factor)) * 1000) / 1000;
                     if (Math.abs(newZoom - cur) > 0.0005) {
-                        state.userZoomScale = newZoom;
-                        _updateZoomChip(newZoom);
                         camera.snap({ _force: true, zoom: newZoom });
+                        if (camera.handZoom) camera.handZoom(newZoom); else state.userZoomScale = newZoom;
+                        _updateZoomChip(newZoom);
                     }
                 }
 
