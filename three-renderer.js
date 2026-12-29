@@ -124727,16 +124727,32 @@ const ThreeRenderer = (function () {
         try { return !!(box && _fw && _fw.holder === root && _fw.H && _fw.H.cutWear !== true && !_cutOff() && !(typeof window !== 'undefined' && window.EW_CUT_NO_WEAR)); } catch (e) { return false; }
     }
     var _cutPB = null, _cutPS = null;
+    /* one read of a batch's own places (at the arm, and once for a batch that lands in the fight) */
+    function _cutRoadCopyIn(C, o) {
+        try {
+            var g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere();
+            var A = o.instanceMatrix && o.instanceMatrix.array; if (!A || !g.boundingSphere) return true;
+            var M = new THREE.Matrix4(), S = new THREE.Sphere(), B = C.box, n = Math.min(o.count, A.length / 16 | 0);
+            for (var i = 0; i < n; i++) {
+                S.copy(g.boundingSphere).applyMatrix4(M.fromArray(A, i * 16).premultiply(o.matrixWorld));
+                var c = S.center, r = S.radius;
+                if (c.y + r >= C.road && c.x + r >= B[0] && c.x - r <= B[1] && c.z + r >= B[2] && c.z - r <= B[3]) return true;
+            }
+            return false;
+        } catch (e) { return true; }
+    }
     function _cutProgIn(C, o) {
         var g = o.geometry; if (!g) return false;
         var bs = (o.isInstancedMesh && o.boundingSphere) ? o.boundingSphere : g.boundingSphere;
+        if (C.road != null && o.isInstancedMesh && !o.boundingSphere) return _cutRoadCopyIn(C, o);   // THE ROAD UNDER A ROAD: does one of its copies hang in the deck's box?
         if (!bs) { if (o.isInstancedMesh) return true; try { g.computeBoundingSphere(); } catch (e) { return true; } bs = g.boundingSphere; if (!bs) return true; }
         if (o.isInstancedMesh && !o.boundingSphere) return true;   // the copies stand wherever their own matrices put them
         if (!_cutPS) { _cutPS = new THREE.Sphere(); _cutPB = new THREE.Box3(); }
         var S = _cutPS.copy(bs).applyMatrix4(o.matrixWorld), B = C.box, r = S.radius, c = S.center;
         var floor = (_fw && _fw.jobBox) ? _fw.jobBox.y + 1 * C.s : -Infinity;
         /* THE SLANTED CUT: a piece past the box is dressed when its top reaches the leaning wall (from the fight's floor, generous) */
-        var kS = _cutSlantK(), lean = function (top) { return (kS > 0 && floor > -Infinity) ? Math.max(0, top - floor) * kS : 0; };
+        if (C.road != null) floor = C.road;   // THE ROAD UNDER A ROAD: only what reaches the deck's underside
+        var kS = C.road != null ? 0 : _cutSlantK(), lean = function (top) { return (kS > 0 && floor > -Infinity) ? Math.max(0, top - floor) * kS : 0; };
         var e = lean(c.y + r);
         if (c.x + r < B[0] - e || c.x - r > B[1] + e || c.z + r < B[2] - e || c.z - r > B[3] + e) return false;
         var bb = (o.isInstancedMesh && o.boundingBox) ? o.boundingBox : g.boundingBox;
@@ -124749,7 +124765,7 @@ const ThreeRenderer = (function () {
     /* a placed prop of the walked room standing wholly past the upright box (its look is shared with every copy, some of them in the
        fight's own room): left alone; the fade takes one in the way. The prop list is read once per cut (a list, not a scene walk). */
     function _cutPropOut(C, o) {
-        if (!C.box || !(_cutSlantK() > 0)) return false;
+        if (!C.box || C.road != null || !(_cutSlantK() > 0)) return false;
         if (!C.propSet) { C.propSet = new Set(); var H = C.H || (_fw && _fw.H); if (H && H.props) for (var i = 0; i < H.props.length; i++) if (H.props[i] && H.props[i].grp) C.propSet.add(H.props[i].grp); }
         if (!C.propSet.has(o)) return false;
         if (!_cutPB) { _cutPS = new THREE.Sphere(); _cutPB = new THREE.Box3(); }
@@ -124848,21 +124864,60 @@ const ThreeRenderer = (function () {
             if (b.min.y > feet + 2.2 * C.s && g.visible) { g.visible = false; C.hid.push(g); }   // a floor above the fighters
         }
     }
+    /* ══ THE ROAD UNDER A ROAD (2026-12-29, mondo: fights on the lower road "still seen through the bridge deck": "yes fix that") ══
+       Disaster City's highway stands on a second road; its deck is drawn by the highway's own model, so its `bridge` row is `hide`, the
+       same mark a shop's roof slab wears, and THE CUT UNDER A DECK passes hidden rows over: the deck stayed and the fighters under it
+       were holograms. Now, in a walked-room fight, one of the VIEWER'S OWN live fighters (never an enemy's: fog) standing on the lower
+       floor of a two-floor square that is in no hollow building arms a box cut over THAT DECK's own footprint, upright: the deck, what
+       stands on it and the tops of its pillars go, and no building beside the road is touched. (The whole board's leaning box dressed
+       1,323 looks of the city for it, one long stop at the fight's start; the footprint only asks what hangs in it.) A fight ON the
+       deck is not touched. Drawing only, each viewer's own: nothing relayed (RULE #2). Off: window.EW_NO_ROAD_CUT. → { box, road } or null. */
+    var CUT_ROAD_PAD = 1.0;   // metres past the deck's edge: its kerb and barrier
+    function _cutUnderRoad(R, ts) {
+        try {
+            if ((typeof window !== 'undefined' && window.EW_NO_ROAD_CUT) || !_fw || !_fw.H || !_fw.holder || !R || !R.T || typeof state === 'undefined' || !state || !state.units) return null;
+            var G = _fieldGround(); if (!G || !G.twoFloors || typeof hqTerrainInfo !== 'function' || typeof hqTerrainBridgesAt !== 'function') return null;
+            var info = hqTerrainInfo(R.roomId); if (!info || !info.bridges || !info.bridges.length) return null;
+            var vp = (typeof getViewerPlayer === 'function') ? getViewerPlayer() : (state.activePlayer || 1), T = R.T, C = T.C;
+            var U = _hqUnits(), v = new THREE.Vector3(), box = null, road = Infinity, seen = [];
+            for (var i = 0; i < state.units.length; i++) {
+                var u = state.units[i]; if (!u || u.dead || u._benched || u.player !== vp || G.lowAt(u.x, u.y) === null) continue;
+                var low = G.lowLevelAt(u.x, u.y), top = (typeof getBaseHeightAt === 'function') ? getBaseHeightAt(u.x, u.y) : null;
+                if (low == null || top == null || Math.abs((+u.z || 0) - low) >= Math.abs((+u.z || 0) - top)) continue;   // he stands on the deck
+                var x = T.x0 + (u.x + 0.5) * C, z = T.z0 + (u.y + 0.5) * C;
+                if (_hqPropChunkRoomAt(_fw.H, x, z) !== null) continue;   // a building's roof: THE INDOOR CUT's
+                var B = hqTerrainBridgesAt(info, x, z, 0.3), lm = +G.lows[u.y][u.x];
+                for (var b = 0; B && b < B.length; b++) {
+                    var D = B[b]; if (!D || !D.hide || !(D.y > lm + 2) || !(D.w > 0) || !isFinite(D.x0) || !isFinite(D.x1) || !isFinite(D.z0) || !isFinite(D.z1) || seen.indexOf(D) >= 0) continue;
+                    if (!box) { box = [Infinity, -Infinity, Infinity, -Infinity]; _fw.holder.updateMatrixWorld(); }
+                    seen.push(D);
+                    var dx = D.x1 - D.x0, dz = D.z1 - D.z0, L = Math.sqrt(dx * dx + dz * dz) || 1, hw = D.w / 2 + CUT_ROAD_PAD, nx = -dz / L * hw, nz = dx / L * hw;
+                    [[D.x0 + nx, D.z0 + nz], [D.x0 - nx, D.z0 - nz], [D.x1 + nx, D.z1 + nz], [D.x1 - nx, D.z1 - nz]].forEach(function (q) {
+                        v.set(q[0] * U, (D.y - (D.thick || 0)) * U, q[1] * U).applyMatrix4(_fw.holder.matrixWorld);
+                        if (v.x < box[0]) box[0] = v.x; if (v.x > box[1]) box[1] = v.x; if (v.z < box[2]) box[2] = v.z; if (v.z > box[3]) box[3] = v.z; if (v.y < road) road = v.y;
+                    });
+                }
+            }
+            return box ? { box: box, road: road } : null;
+        } catch (e) { return null; }
+    }
     /* the first battle frames: the units are seated now; a walked-room fight the cut did not arm asks whether it is indoors */
     var _cutLate = null;
     function _cutLateTick() {
         var L = _cutLate; if (!L) return;
         if (_cut || !_fw || _fw.holder !== L.root || !active || typeof state === 'undefined' || !state || state.phase !== 'battle') { if (_cut || !_fw) _cutLate = null; return; }
-        if (++L.n > 90) { _cutLate = null; return; }   // asked over the first ~1.5 s only
-        if (L.n < 3) return;
-        var I = _cutIndoor(L.R, L.ts); if (!I) return;
+        if (++L.n < 3) return;
+        /* indoors is asked over the first ~1.5 s only; under a road also later (a fighter who walks under it), a few times a second */
+        if (L.n > 90 && L.n % 20) return;
+        var I = (L.n <= 90 ? _cutIndoor(L.R, L.ts) : null) || _cutUnderRoad(L.R, L.ts);
+        if (!I) { if (L.n > 90) { var LG = _fieldGround(); if (!LG || !LG.twoFloors) _cutLate = null; } return; }
         _cutLate = null;
         _cutArm(L.root, L.R, L.ts, I);
     }
     function _cutArm(root, R, ts, indoor) {
         if (!root || _cutOff() || typeof THREE === 'undefined') return;
         var box = null; if (!_cutWanted(R)) {
-            if (!indoor && !_cut && _fw && _fw.holder === root && !_cutIndoorOff()) indoor = _cutIndoor(R, ts);   // THE INDOOR CUT
+            if (!indoor && !_cut && _fw && _fw.holder === root && !_cutIndoorOff()) indoor = _cutIndoor(R, ts) || _cutUnderRoad(R, ts);   // THE INDOOR CUT, THE ROAD UNDER A ROAD
             box = (_cut && _cut.box) || (indoor && indoor.box) || _cutDeckOver(R, ts);
             if (!box) { if (!_cut && _fw && _fw.holder === root && !_cutIndoorOff()) _cutLate = { root: root, R: R, ts: ts, n: 0 }; return; }
         }
@@ -124888,7 +124943,8 @@ const ThreeRenderer = (function () {
             if (!_cut.box) _cut.box = box;
             _cut.plane = _EW_CUT_PL[0]; _cut.planes = _EW_CUT_PL; _cut.wear = true; _cut.H = _fw.H;
         }
-        if (indoor && _cut && _cut.box === indoor.box) {
+        if (indoor && indoor.road != null && _cut && _cut.box === indoor.box) _cut.road = indoor.road;   // THE ROAD UNDER A ROAD: upright, over the deck only
+        if (indoor && indoor.id != null && _cut && _cut.box === indoor.box) {
             /* a room that wears the cut from its build (a house of floors: every look already wears it) cannot keep its furniture whole:
                the same CUT_M height as everywhere */
             _cut.indoor = indoor.id;
@@ -125002,9 +125058,13 @@ const ThreeRenderer = (function () {
         }
         C.y = C.fixed;
         C.plane.constant = C.y;
-        if (C.box && C.planes && C.planes.length >= 5 && C.planes[1]._ew_slantY !== C.y) {   // THE SLANTED CUT (once; again only if the planes were rest)
+        if (C.box && C.road == null && C.planes && C.planes.length >= 5 && C.planes[1]._ew_slantY !== C.y) {   // THE SLANTED CUT (once; again only if the planes were rest)
             _cutSlantSet(C.planes, C.box, C.y);
             if (renderer && renderer.isWebGPURenderer && _fw && _fw.H) { try { var sT = _ewBunTargets(_fw.H); for (var si = 0; si < sT.length; si++) sT[si]._ew_bunDirty = true; } catch (eS) {} }
+        }
+        if (C.road != null && !C.roadSet) {   // (an upright box is never leaned: the recordings read the new height once)
+            C.roadSet = true;
+            if (renderer && renderer.isWebGPURenderer && _fw && _fw.H) { try { var rT = _ewBunTargets(_fw.H); for (var ri = 0; ri < rT.length; ri++) rT[ri]._ew_bunDirty = true; } catch (eR) {} }
         }
         /* WebGPU: a static render bundle replays its draws without asking the plane again; a moved cut records them anew */
         if (!C.wear && renderer && renderer.isWebGPURenderer && _fw && _fw.H && (C.bunY == null || Math.abs(C.y - C.bunY) > 0.5) && now - (C.bunAt || 0) > 250) {

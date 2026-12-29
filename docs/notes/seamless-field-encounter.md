@@ -1536,3 +1536,14 @@ The strike used to leave the walk first (its loop stopped, its canvas hidden), t
 - **Probe**: `playtest_handover.js <room> --replwalk --repl=<dir>` runs scripts in the page from the walk (`in-N.js` -> `out-N.json` + picture);
   `EW_PORT` picks the server. `window._ewWalkInLast.log` = [step, ms after the strike, ms it took].
 Story fights only, against the CPU: nothing relayed (RULE #2).
+
+## THE ROAD UNDER A ROAD (2026-12-29, mondo, on fights on the lower road "still seen through the bridge deck": "Yes fix that")
+- WHY: Disaster City's highway bridges are drawn by the highway's own model, so their `bridge` rows (`dc:hw:deck2`, `dc:hw:deck6`) are `hide`,
+  the mark a shop's roof slab wears; THE CUT UNDER A DECK passes hidden rows over, so the deck stayed and the fighters were holograms.
+- three-renderer.js `_cutUnderRoad`: in a walked-room fight, when one of the VIEWER'S OWN live fighters stands on the lower floor under a hidden
+  deck that is no building's roof, the cut arms over that deck's footprint + `CUT_ROAD_PAD` 1 m, upright (no lean: `_cut.road`), at the one CUT_M
+  height. The deck, what stands on it and its pillars' tops go; the buildings beside keep everything. Asked at the arm and, on a two-floor
+  board, a few times a second after (a fighter who walks under the deck later). A fight ON the deck is not cut.
+- THE COST: the board's leaning box dressed 1,323 looks for it (the first fight's long frame three times longer in the cloud); the footprint asks
+  only what reaches the deck's underside, a batch of copies by its copies' own places (`_cutRoadCopyIn`).
+- Never an enemy's place (fog), drawing only, nothing relayed. Off: `window.EW_NO_ROAD_CUT`.
