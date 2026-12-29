@@ -3203,11 +3203,11 @@
         if (typeof _realFlashUnit_impl === 'function') {
             const _origFlashImpl = _realFlashUnit_impl;
             let _flashSync = 0;
-            _realFlashUnit_impl = function(unitId, kind, keepPanel) {
+            _realFlashUnit_impl = function(unitId, kind, keepPanel, played) {   // played: a round-end tick shown from its buffer, the board is already past it
                 var _netOn = window._NET && window._NET.online;
                 if (!window.EW_NO_HIT_SEQ && (_netOn && _isHost() || _ewRecOn()) && state.phase === 'battle') {
                     _emit('relay', { type: 'unit-flash', unitId: unitId, kind: kind || 'hit' });
-                    if (!_flashSync) _flashSync = setTimeout(function() { _flashSync = 0; if (state.phase === 'battle' && window._broadcastState) window._broadcastState(); }, 0);
+                    if (!played && !_flashSync) _flashSync = setTimeout(function() { _flashSync = 0; if (state.phase === 'battle' && window._broadcastState) window._broadcastState(); }, 0);
                 }
                 return _origFlashImpl(unitId, kind, keepPanel);
             };

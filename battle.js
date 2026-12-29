@@ -21856,7 +21856,7 @@
         _realShowFloatingTextAtTile = _realShowFloatingTextAtTile_impl;
         _realShowDeathBanner = _realShowDeathBanner_impl;
         _realShakeBoard = _realShakeBoard_impl;
-        _realFlashUnit = _realFlashUnit_impl;
+        _realFlashUnit = (id, kind) => _realFlashUnit_impl(id, kind, false, true);   // looked up at the call: online.js wraps it to relay the flash (a round-end tick reaches the guest too)
 
         if (typeof window !== 'undefined') window.shakeBoard = shakeBoard;
         _realShowBattleDialogue = _realShowBattleDialogue_impl;
