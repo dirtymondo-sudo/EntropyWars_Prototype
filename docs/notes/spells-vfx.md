@@ -6798,3 +6798,22 @@ Many attacks wind up inside their own hit look: Dragon Slash's heavy cut fell ab
 - **Combos** were already on the hit's clock (THE DUAL TECH SET PIECES). One gap closed: with the effect pool full, a set piece was refused and nothing at all was drawn; the plain streams fly now.
 - Left alone on purpose: looks with their own bolt (Mind Shatter, Shared Ego Death, Time Rewind, Absolute Zero), Black Hole's long pull, Feeding Frenzy, Air Mail, Trapdoor.
 - Kill switch: `window.EW_NO_STRIKE_LEAD = true`. Probe: `playtest_attack.js` (any spell id; `dragonSlash:EW_NO_STRIKE_LEAD` = the old way in the same match; `combo_all`).
+
+## KI WAVE, THE ANIME BLAST (2026-12-29)
+mondo: "that ki wave needs to look a lot better, that doesnt look like an anime fighter blast at all, just a flat boring cylinder of light." He picked
+the mock-up (blue for yours, pink-orange for the enemy's). Looks only: path, wall stop, slope and `arriveMs` are job 07's (champions-combat.md
+"ONE ATTACK, START TO FINISH"), and the damage and number land when they did. Clip + pictures: project files `ki-wave-anime/`.
+- **The look is drawn ink, not glow:** three flat tones (`_KI_PAL` deep / mid / hot) with hard torn edges, on ribbons that turn to the lens
+  (`_kiRibbon`), flame shapes redrawn every ~60 ms while the motion stays smooth. Only canvas pictures, basic materials and sprites, so
+  WebGL and WebGPU draw the same. No model, no shader, no bloom.
+- **The parts** (three-vfx-effects.js, block "KI WAVE, THE ANIME BLAST"): `_kiCharge` = the ball between the hands (both hand bones, `_kiHands`),
+  held until the wave's first tick takes it; `_PZ_SIGS.f4KiWave` = nose, body, two coils, three bolts, muzzle, floor light; `_kiTorn` = dust and
+  chips square by square; `_kiHit` = the star behind the struck body, two rings, spokes.
+- **Never hides the hit:** past the struck body the wave runs behind it (`back()`); a lens looking down the beam thins it (`seeThru`).
+  `entry.clean = true` on a run keeps THE CLEAN READ (`_hsTame`) from fading it to glass: it does its own clearing.
+- **The side colour** is the viewer's (`_kiPal` -> `_rfSides`), and the stage under the cast wears it too (`_kiStagePal`).
+- **The pose:** data.js `raceKiWave.animClip` = Push_Forward_and_Stop, both palms out. A clip's settings are shared: the first row that names it wins.
+- Gone: the gold tile rings (`raceKiWave_impact_tile` is empty) and the round head sprite. Freeze Breath and Entropic Beam are not touched.
+- Off (the old gold line): `window.EW_NO_KI_ANIME = true`; the gold tile rings do not come back with it.
+- Probe: `playtest_attack.js` `LIVE=1 CLOCK=1 LANE=long`, then `pics_ki`; `EW_PROBE_GL=firefox FLAGS=EW_PROBE_NO_DRAW` = his browser (draw only for the
+  picture, or the software GPU falls minutes behind). Stonehenge crashes the cloud tab; Area 51 works.

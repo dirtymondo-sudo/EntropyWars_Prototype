@@ -14489,7 +14489,7 @@ const RACE_ABILITIES = {
           statStageBoost: { atk: 1 },
           shield: 96,   // THE SPELL AUDIT Batch D: the ki barrier (Fortify's number) — a buff row's shield
           desc: 'Breathe in. Hold. Raises the caster\'s ATK by 1 stage and wraps them in a 96-point ki barrier.' },
-        { id: 'raceKiWave', upgradesBlock: ['upGun'], tier: 2, families: ['ki'], spellType: 'human', vfxElement: 'light', name: 'Ki Wave',
+        { id: 'raceKiWave', animClip: { name: 'Push_Forward_and_Stop', lib: 13, ts: 1.1, trim: [0, 2.2], strikeAt: 0.9 } /* KI WAVE, THE ANIME BLAST (12-29): both palms pushed out, held for the beam */, upgradesBlock: ['upGun'], tier: 2, families: ['ki'], spellType: 'human', vfxElement: 'light', name: 'Ki Wave',
           type: 'damage', cost: 35, dmg: 110, range: 5, apCost: 1,
           kind: 'line', damageType: 'physical', lineWidth: 1,
           desc: 'Deals MEDIUM magic damage to All Enemies in a line.' },
