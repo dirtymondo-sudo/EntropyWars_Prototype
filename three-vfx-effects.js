@@ -3904,6 +3904,25 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         try { fn(q); } catch (e) { console.warn('[VFX cue] ' + fx + ' failed', e); }
     }
 
+    /* THE STRIKE ON THE HIT (perf plan job 08, 2026-12-29): how long after its start each of these signatures lands its own blow (ms;
+       read off the running game by `playtest_attack.js` sweep_impact). They used to START on the damage, so Dragon Slash's
+       heavy cut came 0.84 s after its number. A signature changed in length gets its new number here. Off: window.EW_NO_STRIKE_LEAD = true. */
+    var _strikeIn = 0;   // set while an early signature is built: ms until its damage (a shorter wait than its wind-up quickens the sword / claw combos)
+    var _STRIKE_MS = {
+        dragonSlash: 839, crossSlash: 621, guardSlash: 613, sneakSlash: 565, raceSyntheticBlade: 653, sentaiRedSlash: 621,
+        raceNoMercy: 465, raceTerrorPounce: 465, raceBorrowedClaw: 295, raceMaul: 200, raceDeathRoll: 200, raceVenomFang: 200,
+        pzCompactor: 270, nrDeathRoll: 255, haymaker: 453, sigPiledriver: 520, raceExcaliburStrike: 825, pzUnmasked: 765, pzCornerOfYourEye: 845,
+        sigThroughTheWall: 255, sigDestinyFulfilled: 855, bbZapZapZap: 500, pzBloodInTheWater: 190, pzCounterspell: 380
+    };
+    /* …and the area looks whose whole recipe leads up to one blow (the ancestors sweep in, the flashbulbs all go, the chain pulls tight, the
+       star comes down). battle.js starts them early, as far as the camera's travel to the target allows, and the damage waits for the rest. */
+    var _AREA_STRIKE_MS = { pzCallTheAncestors: 960, pzPaparazziFlash: 900, pzHostFetter: 760, sigMorningStar: 420, raceTempest: 300, sharedNebula: 1080 };
+    function _strikeLead(spellId) {
+        if (typeof window !== 'undefined' && window.EW_NO_STRIKE_LEAD) return 0;
+        var m = SPELL_MAP[spellId];
+        return m && m.impact && !m.descent ? (_STRIKE_MS[spellId] || 0) : 0;
+    }
+
     function fire(intent, spellId, params) {
         if (_suppressed()) return;
         if (intent === 'ogact') { try { _ogActFx(spellId, params || {}); } catch (e) { console.warn('[VFX] origami look failed', spellId, e); } return; }
@@ -3982,13 +4001,26 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         var effectId = SPELL_MAP[spellId][intent];
         var effectDef = EFFECTS[effectId];
         if (!effectDef) return;
+        /* THE STRIKE ON THE HIT (perf plan job 08): battle.js sends a hit whose signature winds up first in two parts. 'sig' = the
+           signature alone, started early so that its own blow lands with the damage; 'rest' = the flash, the shake and the marks, on the damage. */
+        var _part = intent === 'impact' && params ? params.part : null, _sigGeo = null;
+        if (_part === 'sig') {
+            if (_catOff('spells')) return;
+            _strikeIn = +params.strikeIn || 0;
+            try {
+                if (effectDef.pzSig && _PZ_SIGS[effectDef.pzSig]) _PZ_SIGS[effectDef.pzSig](params, spellId, intent, effectDef);
+                _sigGeo = _geom3D(spellId);
+                if (!effectDef.pzOwn && _sigGeo && !_GEOM_ON_BURST[spellId]) _sigGeo(params.tx, params.ty, undefined, params);
+            } catch (e) { console.warn('[VFX] early signature failed', spellId, e); } finally { _strikeIn = 0; }
+            return;
+        }
         /* THE POISON PASS (2026-10-25): every poison-element hit lays the venom pool (_pvAuto; a bolt's own at its landing) */
         if (intent !== 'bolt' && !_catOff('spells')) { try { _pvAuto(intent, spellId, params || {}, effectDef); } catch (e) { console.warn('[VFX] venom pool failed', spellId, e); } }
         /* THE METAL PASS: each impact of a metal spell spits steel sparks off the body it hit */
         if (intent === 'impact') { try { _mtlSpit(spellId, params); } catch (e) {} }
         /* THE P-Z SIGNATURES (2026-10-23): a def naming `pzSig` runs its race signature; `pzOwn` = it owns the intent */
         if (effectDef.pzSig && _PZ_SIGS[effectDef.pzSig] && !_catOff('spells') && !(intent === 'beam' && _oneBeamSig(spellId, effectDef, true))) {
-            try { _PZ_SIGS[effectDef.pzSig](params || {}, spellId, intent, effectDef); } catch (e) { console.warn('[VFX] pz signature failed', spellId, e); }
+            if (_part !== 'rest') try { _PZ_SIGS[effectDef.pzSig](params || {}, spellId, intent, effectDef); } catch (e) { console.warn('[VFX] pz signature failed', spellId, e); }
             if (effectDef.pzOwn) return;
         }
 
@@ -4026,7 +4058,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
 
         /* Descent-mapped spells already fire their bespoke 3D geometry from
            the descent pipeline — don't double-fire it on the impact intent. */
-        if (_geom3D(spellId) && intent === 'impact' && !_GEOM_ON_BURST[spellId]
+        if (_part !== 'rest' && _geom3D(spellId) && intent === 'impact' && !_GEOM_ON_BURST[spellId]
             && !(SPELL_MAP[spellId] && SPELL_MAP[spellId].descent)) {
             /* arg 4 = the full fire() params, so directional signatures (the
                punches) can aim from the caster (params.fromX/fromY) when the
@@ -6017,13 +6049,14 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             _aoeGeom(tx, ty, aoeRadius, _aoeGeom.wantsParams ? params : undefined);   // `wantsParams` (2026-11-17, Chorus): the fire() params ride along
         }
 
-        if (_aoeGeom && _aoeGeom.landMs > 0) {
+        var _aoeLand = spellId === 'sharedNebula' ? (window.EW_NO_STRIKE_LEAD ? 0 : _AREA_STRIKE_MS.sharedNebula) : (_aoeGeom && _aoeGeom.landMs) || 0;
+        if (_aoeGeom && _aoeLand > 0) {
             /* a prop that falls onto the zone (Skyscraper Toss): the burst tiles fire as it lands */
             window.setTimeout(function() {
                 if (_suppressed()) return;
                 _emitAoeBursts(tileOffsets, tx, ty,
                     aoeDef.impactTileEffect, aoeDef.impactCenterEffect, aoeRadius);
-            }, _aoeGeom.landMs);
+            }, _aoeLand);
         } else if (aoeDef.missiles && params.cx != null) {
             var impactDelay = (aoeDef.missiles.flyMs || 350);
             window.setTimeout(function() {
@@ -14368,6 +14401,10 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         var recoverMs = opts.recoverMs != null ? opts.recoverMs : 55;
         var fadeMs = opts.fadeMs != null ? opts.fadeMs : 260;
         var hubH = opts.hubH != null ? opts.hubH : ts * 1.35;
+        if (_strikeIn > 0) {   /* THE STRIKE ON THE HIT: less time than the combo needs = the same cuts, quicker */
+            var _nat = summonMs; slashes.forEach(function (s, i) { _nat += windMs + swingMs + (s.heavy ? windMs * 0.35 + swingMs * 0.45 : 0) + (i < slashes.length - 1 ? recoverMs + (s.heavy ? 170 : 0) : 0); });
+            if (_strikeIn < _nat) { var _q = _strikeIn / _nat; summonMs *= _q; windMs *= _q; swingMs *= _q; recoverMs *= _q; }
+        }
 
         var sw = _sigBuildSword({
             len: len, glowColor: color,
@@ -15043,6 +15080,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         var nSwipes = opts.swipes != null ? opts.swipes : 3;
         var baseYaw = opts.yaw != null ? opts.yaw : _sigYawToward(tx, ty);
         var windMs = 55, swipeMs = opts.swipeMs != null ? opts.swipeMs : 70, gapMs = 45;
+        if (_strikeIn > 0) { var _cq = _strikeIn / (nSwipes * (windMs + swipeMs + gapMs) - gapMs); if (_cq < 1) { windMs *= _cq; swipeMs *= _cq; gapMs *= _cq; } }   // THE STRIKE ON THE HIT
         var perSwipe = windMs + swipeMs + gapMs;
         var fadeMs = 200;
         var markMs = opts.markMs != null ? opts.markMs : 700;
@@ -25706,11 +25744,13 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     function _cbRun(F, L, tail, tick) {
         F.ev = F.ev || [];
         F.ran = true;
-        return _sigRunOwned(F.g, L.dt + tail, function (el) {
+        var run = _sigRunOwned(F.g, L.dt + tail, function (el) {
             F.el = el;
             for (var i = 0; i < F.ev.length; i++) { var e = F.ev[i]; if (!e.done && el >= e.ms) { e.done = true; F.inBeat = true; try { e.fn(); } catch (x) { console.warn('[COMBO] beat failed', x && x.message); } F.inBeat = false; } }
             tick(el, el - L.dt);
         });
+        if (!run) F.refused = true;   // the effect pool was full
+        return run;
     }
     /* a beat on the piece's own clock (ms from the launch), so the landing keeps step with the piece whatever the frame rate */
     function _cbAt(F, fn, ms) { F.ev = F.ev || []; F.ev.push({ fn: fn, ms: (F.inBeat ? (F.el || 0) : 0) + Math.max(0, ms), done: false }); }
@@ -26354,8 +26394,9 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         if (!_pzSeen(L.tx, L.ty)) return false;
         L.dt = Math.max(120, L.dt || 0);
         var now = performance.now(); _cbLastLaunch = now; _cbLastHit = now + L.dt;
-        try { COMBO_PIECES[L.name](L, _cbFrame(L)); } catch (e) { console.warn('[COMBO] set piece failed', L.name, e && e.message); return false; }
-        return true;
+        var F = _cbFrame(L);
+        try { COMBO_PIECES[L.name](L, F); } catch (e) { console.warn('[COMBO] set piece failed', L.name, e && e.message); return false; }
+        return !F.refused;   // nothing was drawn: battle.js throws the plain streams in its place
     }
     if (typeof window !== 'undefined') window.__cbStat = function () { return { sig: _sigActive, launch: _cbLastLaunch, hit: _cbLastHit, props: _cbPropStat }; };   // the probe's read-out
 
@@ -46067,13 +46108,13 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         { count: 4, sprite: 'dark-flame', ml: [500, 800], offsetXY: 10, z: [30, 60], tint: 0x8a2a1a, vzRange: [20, 50], size0: [10, 14], size1: [20, 28], opacity0: 0.6, delayMs: 300 },
     ] };
     EFFECTS['sigMorningStar_tile'] = { layers: [
-        { anchor: 'floor', mode: 'world', sprite: 'scorch', ml: 1800, z: 1, size0: 80, size1: 100, opacity0: 0.8, delayMs: 280 },
-        { anchor: 'floor', mode: 'y-locked', sprite: 'flame-hot', ml: 500, z: 2, tint: 0xffe6b0, w0: 20, w1: 10, h0: 50, h1: 150, opacity0: 0.9, delayMs: 280 },
-        { count: 6, sprite: 'ember', ml: [400, 700], offsetXY: 14, z: [6, 30], tint: _AF.sun, vxRange: 140, vyRange: 140, vzRange: [100, 260], gravity: 320, size0: [5, 8], size1: 2, delayMs: 280 },
+        { anchor: 'floor', mode: 'world', sprite: 'scorch', ml: 1800, z: 1, size0: 80, size1: 100, opacity0: 0.8, delayMs: 420 },
+        { anchor: 'floor', mode: 'y-locked', sprite: 'flame-hot', ml: 500, z: 2, tint: 0xffe6b0, w0: 20, w1: 10, h0: 50, h1: 150, opacity0: 0.9, delayMs: 420 },
+        { count: 6, sprite: 'ember', ml: [400, 700], offsetXY: 14, z: [6, 30], tint: _AF.sun, vxRange: 140, vyRange: 140, vzRange: [100, 260], gravity: 320, size0: [5, 8], size1: 2, delayMs: 420 },
     ] };
     EFFECTS['sigMorningStar_center'] = { shake: 'hard', layers: [
-        { sprite: 'flash', ml: 200, size0: 140, size1: 40, tint: 0xfff6d2, opacity0: 0.95, z: 30, delayMs: 270 },
-        { anchor: 'floor', mode: 'world', sprite: 'shockwave', ml: 520, z: 2, tint: _AF.sun, size0: 40, size1: 280, opacity0: 0.8, delayMs: 280 },
+        { sprite: 'flash', ml: 200, size0: 140, size1: 40, tint: 0xfff6d2, opacity0: 0.95, z: 30, delayMs: 410 },
+        { anchor: 'floor', mode: 'world', sprite: 'shockwave', ml: 520, z: 2, tint: _AF.sun, size0: 40, size1: 280, opacity0: 0.8, delayMs: 420 },
     ] };
     _afAoeDef('sigMorningStar_aoe', 1, 'square', 'sigMorningStar_tile', 'sigMorningStar_center');
 
@@ -96763,6 +96804,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             var m = SPELL_MAP[spellId], d = m && m.aoe && EFFECTS[m.aoe];
             if (!d) return 0;
             var g = _spell3DGeometry[spellId];
+            if (spellId === 'sharedNebula') return window.EW_NO_STRIKE_LEAD ? 0 : _AREA_STRIKE_MS.sharedNebula;   // the collapse, then the star: its tiles and its damage come with the star
             if (g && g.landMs > 0) return g.landMs;
             if (d.missiles) return d.missiles.flyMs || 350;
             return 0;
@@ -96770,6 +96812,8 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         /* …and a signature that strikes a while after it starts (the fn's `hitMs`): the impact signature of a strike
            (Valkyrie Spear's spears) or the burst signature of an area (Underfoot's foot). battle.js lands the damage
            that long after the signature starts. 0 = it strikes at once. */
+        areaStrikeMs: function (spellId) { return window.EW_NO_STRIKE_LEAD ? 0 : (_AREA_STRIKE_MS[spellId] || 0); },
+        strikeLeadMs: function (spellId) { return _strikeLead(spellId); },   // THE STRIKE ON THE HIT: how much earlier than its damage a hit signature starts
         hitLeadMs: function (spellId) {
             var g = _spell3DGeometry[spellId] || _GO_SIG[spellId];
             return (g && g.hitMs > 0) ? g.hitMs : 0;
