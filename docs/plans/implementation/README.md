@@ -1,6 +1,6 @@
 # Entropy Wars · Master implementation plan
 
-**14 December 2026 · updated 29 December 2026 · Job 01 done (PR #2997) · Job 02 built and live 19 Dec · Job 03 built 21 Dec: the leak fixed, a unit's twin draws joined, the rain in one draw, flat effect cards drawn once; 22 Dec: the short sight list, the animals off the screen (PC: 10 to 17 FPS became 20 to 24), the empty recordings (PC: 17 to 28), the marks in one piece, the badge, the looks behind the card (23 Dec), the tree follows the ground: the 1 to 2 FPS stretches in spell shots (the PC's rows on that build are pending) · Job 04 live 28 Dec · Job 05 live 29 Dec · Job 06 live 29 Dec · Job 07 live 29 Dec · Job 08 live 29 Dec · Job 09 live 29 Dec**
+**14 December 2026 · updated 29 December 2026 · Job 01 done (PR #2997) · Job 02 built and live 19 Dec · Job 03 built 21 Dec: the leak fixed, a unit's twin draws joined, the rain in one draw, flat effect cards drawn once; 22 Dec: the short sight list, the animals off the screen (PC: 10 to 17 FPS became 20 to 24), the empty recordings (PC: 17 to 28), the marks in one piece, the badge, the looks behind the card (23 Dec), the tree follows the ground: the 1 to 2 FPS stretches in spell shots (the PC's rows on that build are pending) · Job 04 live 28 Dec · Job 05 live 29 Dec · Job 06 live 29 Dec · Job 07 live 29 Dec · Job 08 live 29 Dec · Job 09 live 29 Dec · Job 10 live 29 Dec**
 
 The first milestone is a match that feels steady while you think, move the camera, attack and wait for the other player. Keep the PvP demo small. Give the story a separate weekly session in the Story Planner. Finish Orientation and one trip to the Bayside Mall entrance before expanding the campaign.
 
@@ -23,7 +23,8 @@ Start one implementation conversation on the latest main branch. Point it to `do
 | 07 · One attack from start to finish | **Built and live 29 Dec 2026.** Ki Wave is one beam that follows the slope, stops at the wall and reaches the body when the damage lands; every hit of Double Pump flinches the body; the second player hears each blow once. **Pending:** his look on the PC. | [Job 07 record](#job-07-record) |
 | 08 · Expand selectively | **Built and live 29 Dec 2026.** Dragon Slash's heavy cut and 29 other spells' blows land with their damage; SFX at 0 % is silent; the 21 combos checked on the hit. **Pending:** his look on the PC. | [Job 08 record](#job-08-record) |
 | 09 · Orientation | **Built and live 29 Dec 2026.** Played from the front door to the finished quest: the gold marker leads through every door, Tape 1 aims at the dummy it names, no menu music between the tapes and the fight, a lost fight says where to try again, Rhonda answers with Kit beside you. **Pending:** his look on the PC. | [Job 09 record](#job-09-record) |
-| 10 to 12 | Not started. | |
+| 10 · Walk into battle | **Built and live 29 Dec 2026.** A strike no longer stops the picture: the walk draws on while the fight is made in steps, then one step hands the same canvas and the same room to the fight. The party's leap-in plays every time. A win comes back to a spot you can stand on. **Pending:** his look on the PC. | [Job 10 record](#job-10-record) |
+| 11 to 12 | Not started. | |
 
 ### Prompt for the first thread (job 01, done)
 
@@ -656,3 +657,34 @@ make 65 to 79 in play (Western Town, Looking-Glass, North Pole). **Followed up 2
 
 > Work on **job 10 only** in `docs/plans/implementation/README.md` (Walk into battle). First `git fetch origin main && git merge origin/main`; read the job 09 record and the reports listed for 10. Prove one encounter on the Disaster City bridge: the world root, the room,
 > the canvas and the drawing loop stay alive, the grid is prepared in slices, only the battle layer moves. Then loss, cancellation, a blocked return and ten entries in a row. Keep the direct CPU and PvP starts independent. Camera or look changes need mondo's OK on a plan first. Do not start job 11.
+
+## Job 10 record
+
+- **Job 10, done. Next: job 11 (match the room), on mondo's go.** No camera shot, no look and no battle rule was changed.
+- **Start** main `4d38548`. **Result** the PR "Walk into battle", page token `?v=20261229-walkin-02-cors`. Notes: `docs/notes/seamless-field-encounter.md` "THE WALK-IN".
+- **What changed.** The strike used to stop the walk, hide the canvas, make the whole fight in one go and wait for a 250 ms timer to start drawing it. Now the walk draws on while the fight is made in steps, and one step at the end hands over the canvas and the room. **Undo:** revert the PR, or live `EW_NO_WALK_IN` (the old start), `EW_FW_CARRY_ALL` (every far square moved at once), `EW_NO_SPOT_FREE` (the return stands in the square's exact centre).
+- **Before and after**, the North highway bridge, cloud browser, WebGPU, the same probe (`playtest_perf.js ... --nodraw --fight`). Cloud milliseconds: read them against each other, not as his PC's.
+
+| | Before | After |
+| --- | --- | --- |
+| Longest stop between the strike and the fight's first picture | 654 ms, canvas hidden for about 200 of it | 297 ms, canvas never hidden |
+| Strike to the battle phase | 1,206 ms | 371 ms |
+| Longest single step of the launch | 280 ms | 42 ms, then the switch |
+| Registering the grid | 13 to 19 ms | 4 to 10 ms, the boards identical at 7 spots |
+| Laying the room on the board | 112 ms | 71 ms |
+| Starting the fight's scene | 102 ms | 55 ms |
+
+| Checked on the bridge | Result |
+| --- | --- |
+| Upper road and the road under it | each fight stands on its own level; the win returns to the leader's square on that level |
+| Picking squares on the upper road | every square asked for was the square picked |
+| Ten fights in a row, levels mixed, five of them on one square | the city stands round all ten (each picture looked at) and all came home. The first try found a real bug: a second fight on the SAME square showed no city, only its sky; fixed; one grid record kept (it was one more each fight); memory level |
+| A blocked return | nine squares under the highway have a pillar on their centre: each now lands in the same square, about 1.3 m aside |
+| A start that fails | back in the walk on the same spot, and it walks |
+| Retreat · loss | the room at the strike's spot · Medical |
+
+- **Remaining risks.** (1) Not measured on his PC. (2) The first fight after a load still has one long frame in the cloud (5.0 s, was 6.0 s), nearly all of it the software graphics card taking pictures for the first time; his card does this in far less, how much is not known. (3) The room is still laid into the board's frame under one holder. "Only the battle layer moves" is not literally true yet: turning it round touches fog, outlines, lamps, wall cuts and shadows, and is a job of its own. (4) A fight on the road UNDER the bridge is seen from above the deck, the units as coloured shapes through it; the old start shows the same picture from the same spot. A camera or cut change, so it waits for mondo's OK. (5) Ball worlds, ship voyages and quest fights that begin with no strike keep the old start.
+
+### Prompt for job 11
+
+> Work on **job 11 only** in `docs/plans/implementation/README.md` (Match the room). First `git fetch origin main && git merge origin/main`; read the job 10 record and the reports listed for 11. Compare Room 64's lighting before and after the switch into its fight. Check Locke's walks round the TV cart and in the office. Verify dusk outdoors. Improve one crossing only once geometry and visibility are reliable. Floors, shadows, faces and feet stay readable and grounded in the walk, the tactical view and on the way back; lights and materials are preserved. A change of look needs mondo's OK on a plan first. Do not start job 12.

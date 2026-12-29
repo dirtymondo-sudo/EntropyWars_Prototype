@@ -64401,6 +64401,7 @@ const ThreeRenderer = (function () {
             }
             return (g._ew_mkIdx = { n: ch.length, at: now, an: an, ep: mkEpoch, list: list, ms: ms });
         }
+        r._ew_maskFile = maskFile;   // THE WALK-IN reads them ahead (_hqWalkInPrep)
         /* THE WALK'S OWN LIST (2026-12-05, the steady 60 thread, piece 12; mondo walking Disaster City at 39 FPS: "There is no reason
            the game should ever dip below 60fps"). Every pass of the picture and of the sun's shadow walked 9,400 objects of the city
            to find the few hundred that draw: 6,150 of them are HOLDERS THAT HOLD NOTHING THAT DRAWS (a prop's holder whose pieces
@@ -67697,6 +67698,10 @@ const ThreeRenderer = (function () {
         _viewW = -1; _viewH = -1;
         _envLookKey = '';   // THE SCENE LOOK: the battle re-applies its map's on the first environment update
         /* THE SEAMLESS FIELD (2026-09-22): a true-ground field keeps the BUILDING'S auto-exposure through the fight (THE ONE BRIGHTNESS: the slider's value is shared) */
+        /* THE SAME SQUARE TWICE (2026-12-29): the scenery group outlives a fight and is built again only when its key moves (the room +
+           the window's corner). The walked room goes HOME after a fight, so a second fight on the same window kept an empty group: the
+           fighters stood in the bare sky. A walk is parked and its room is not hung here = that group is stale, whatever its key says. */
+        if (_horizonGroup && _hqParked && !_fw) _horizonKey = '';
         _arenaLatch();   // THE ARENAS (E8): the room round a PvP arena, read once per fight
         _bodyScaleLatch();   // THE BIG SQUARES: the bodies at their real size on a board of bigger squares
         _fieldGroundArmed = !!_fieldGround();
@@ -118073,7 +118078,7 @@ const ThreeRenderer = (function () {
         pl.yaw += dy * Math.min(1, dt * 14);
         pl.entry.group.position.set(pl.x * U, pl.visY * U, pl.z * U);
         if (S.t >= 1) {
-            H.snap = null;
+            if (!S.hold) H.snap = null;   // `hold` (THE WALK-IN): stood on the square, no input, the room still drawn, until the cut
             var cb = S.cb; S.cb = null;
             if (cb) { try { cb(); } catch (e) { console.warn('[HQ] the slide\'s callback failed', e); } }
         }
@@ -118085,7 +118090,7 @@ const ThreeRenderer = (function () {
         var wx = +spec.walker.x, wz = +spec.walker.z;
         if (!isFinite(wx) || !isFinite(wz)) return false;
         var c1 = (ch && spec.target && isFinite(+spec.target.x) && isFinite(+spec.target.z)) ? { x: +spec.target.x, z: +spec.target.z } : null;
-        H.snap = { t: 0, ms: Math.max(60, (ms | 0) || 260), w0: { x: pl.x, z: pl.z }, w1: { x: wx, z: wz }, ch: ch, c0: ch ? { x: ch.x, z: ch.z } : null, c1: c1, cb: cb || null };
+        H.snap = { t: 0, ms: Math.max(60, (ms | 0) || 260), w0: { x: pl.x, z: pl.z }, w1: { x: wx, z: wz }, ch: ch, c0: ch ? { x: ch.x, z: ch.z } : null, c1: c1, cb: cb || null, hold: !!spec.hold };
         return true;
     }
     function _hqTickWalker(dt) {
@@ -127247,12 +127252,39 @@ const ThreeRenderer = (function () {
         var F = o._ew_fz, ch = o.children;
         for (var i = 0; i < ch.length; i++) {
             var c = ch[i];
+            if (c._ew_fwFar === true) continue;   // THE FAR SQUARES STAY PUT
             if ((F && F.mv.has(c)) || c.matrixWorldNeedsUpdate || c.isSkinnedMesh || c.isBone) { THREE.Object3D.prototype.updateMatrixWorld.call(c, true); continue; }
             if (c.matrixWorldAutoUpdate === true) c.matrixWorld.multiplyMatrices(o.matrixWorld, c.matrix);
             c.matrixWorldNeedsUpdate = false;
             _fwCarryAll(c);
         }
         if (F && !F.stale && F.n === ch.length) F.own = _hqFzOwnOf(o);
+    }
+    /* the chunks the fight leaves where the walk put them (marked `_ew_fwFar`); a lamp inside one is placed on its own */
+    function _fwFarChunks(F, HR, R, ts, s) {
+        var out = [], L = F.H.ckList || [];
+        if (typeof window !== 'undefined' && (window.EW_FW_CARRY_ALL || window.EW_HQ_NO_CHUNK_CULL || window.EW_FZ_MOVE_RECOMPOSE)) return out;
+        var keep = Math.max(HR.keepFarM || 48, HR.keepM || 28) * (ts / R.T.C) + ts, W = R.T.W * ts, D = R.T.H * ts, v = new THREE.Vector3(), i, q;
+        for (i = 0; i < L.length; i++) {
+            var g = L[i], sp = g._ew_ckSph; if (!g.parent || !sp) continue;
+            v.copy(sp.center).applyMatrix4(F.M);
+            var dx = Math.max(-v.x, v.x - W, 0), dz = Math.max(-v.z, v.z - D, 0);
+            if (Math.sqrt(dx * dx + dz * dz) - sp.radius * s <= keep) continue;
+            g._ew_fwFar = true; g._ew_fwIn = false; out.push(g);
+        }
+        F.far = out; F.farLit = [];
+        for (i = 0; out.length && F.lights && i < F.lights.length; i++) { for (q = F.lights[i].parent; q && q !== F.holder && !q._ew_fwFar; ) q = q.parent; if (q && q._ew_fwFar) F.farLit.push(F.lights[i]); }
+        return out;
+    }
+    /* a lamp in a chunk nobody looked at: its own line of parents placed by the kept local matrices */
+    function _fwPlaceLine(o, root) {
+        var line = []; for (var q = o; q && q !== root; q = q.parent) line.push(q);
+        for (var i = line.length - 1; i >= 0; i--) { var c = line[i]; if (c.parent) c.matrixWorld.multiplyMatrices(c.parent.matrixWorld, c.matrix); }
+    }
+    /* a far chunk looked at for the first time: it and all it holds are placed on the board now (a frozen group round it would not walk it) */
+    function _fwFarIn(F, g) {
+        for (var q = g; q && q !== F.holder; q = q.parent) if (q._ew_fwFar) q._ew_fwIn = true;
+        _fwPlaceLine(g, F.holder); _fwCarryAll(g); F.farIn = (F.farIn | 0) + 1;
     }
     function _fwEnter(P, R, M, ts, HR) {
         var H = P.H, U = _hqUnits(), C = R.T.C, s = (ts / C) / U, now = performance.now();
@@ -127292,10 +127324,19 @@ const ThreeRenderer = (function () {
         hide(H.charGroup);
         /* every world matrix under the holder, once (an off-camera chunk keeps its matrices by hand: it is walked here too) */
         var L = H.ckList || [], offs = [];
-        for (var i = 0; i < L.length; i++) { var g = L[i]; if (g.matrixWorldAutoUpdate === false) { g.matrixWorldAutoUpdate = true; offs.push(g); } }
+        /* THE FAR SQUARES STAY PUT (perf plan job 10, 2026-12-29): laying the room on the board wrote a new world matrix on every piece
+           of the city (28,000 of them, 91 ms of the fight's first frame in the cloud, and the same again on the way home). A chunk
+           farther from the board than the fight reads (_fwJob's own `keep`) is left with the walk's matrices and marked off the
+           camera; _fwCull shows it, and its pieces are placed, the frame the fight's camera first looks at it (the rule every
+           off-camera chunk already follows). A chunk never looked at goes home as it stood. Only the room's lamps are placed at
+           once, wherever they hang. Old way: window.EW_FW_CARRY_ALL. */
+        var farL = _fwFarChunks(F, HR, R, ts, s);
+        for (var i = 0; i < L.length; i++) { var g = L[i]; if (g.matrixWorldAutoUpdate === false && !g._ew_fwFar) { g.matrixWorldAutoUpdate = true; offs.push(g); } }
         if (typeof window !== 'undefined' && window.EW_FZ_MOVE_RECOMPOSE) holder.updateMatrixWorld(true);
         else { holder.updateMatrix(); holder.matrixWorld.multiplyMatrices(holder.parent.matrixWorld, holder.matrix); holder.matrixWorldNeedsUpdate = false; _fwCarryAll(holder); }
         for (i = 0; i < offs.length; i++) offs[i].matrixWorldAutoUpdate = false;
+        for (i = 0; F.farLit && i < F.farLit.length; i++) _fwPlaceLine(F.farLit[i], holder);
+        for (i = 0; i < farL.length; i++) { farL[i].visible = false; farL[i]._ew_ckOut = true; farL[i].matrixWorldAutoUpdate = false; }
         /* the room's box round the board (the board fog's edge): the chunks' spheres now, the near pieces as they are measured */
         var v = new THREE.Vector3();
         for (i = 0; i < L.length; i++) { var sp = L[i]._ew_ckSph; if (!sp) continue; v.copy(sp.center).applyMatrix4(M); var rr = sp.radius * s; F.box.expandByPoint(v.clone().addScalar(rr)); F.box.expandByPoint(v.clone().addScalar(-rr)); }
@@ -127655,7 +127696,7 @@ const ThreeRenderer = (function () {
             if (out !== g._ew_ckOut) {
                 g._ew_ckOut = out; g.visible = !out;
                 g.matrixWorldAutoUpdate = !out;
-                if (!out) g.matrixWorldNeedsUpdate = true;   // its matrices are the walk's (or an older fight frame's): made again on this frame's walk
+                if (!out) { g.matrixWorldNeedsUpdate = true; if (g._ew_fwFar && !g._ew_fwIn) _fwFarIn(F, g); }   // its matrices are the walk's (or an older fight frame's): made again on this frame's walk
             }
             if (!out) drawn++;
         }
@@ -127676,6 +127717,7 @@ const ThreeRenderer = (function () {
         } catch (e2) {}
     }
     /* the walked room goes home: every cut healed, every look and geometry the fight lent given back, every group where it hung */
+    function _fwNoWalk() {}
     function _fwLeave() {
         var F = _fw; if (!F || F.leaving) return;
         try { _cutDrop(); } catch (eCut) {}   // THE CUT: the room's own looks back
@@ -127716,11 +127758,16 @@ const ThreeRenderer = (function () {
         /* every world matrix back in the walk's frame, once (the batch's watchdog and the instance pass compare against them) */
         try {
             var L = H.ckList || [], offs = [];
-            for (i = 0; i < L.length; i++) { var g = L[i]; if (g.matrixWorldAutoUpdate === false) { g.matrixWorldAutoUpdate = true; offs.push(g); } }
-            for (i = 0; i < F.moved.length; i++) { F.moved[i].o.updateMatrixWorld(true); }
+            var far = F.far || [], own = [];
+            for (i = 0; i < far.length; i++) { var fg = far[i]; fg._ew_fwFar = false; if (fg._ew_fwIn || !fg.parent || fg.matrixWorldAutoUpdate !== false) continue; own.push([fg, Object.prototype.hasOwnProperty.call(fg, 'updateMatrixWorld'), fg.updateMatrixWorld]); fg.updateMatrixWorld = _fwNoWalk; }   // THE FAR SQUARES STAY PUT: never looked at, its pieces stand where the walk left them
+            F.farN = far.length; F.farKept = own.length;
+            for (i = 0; i < L.length; i++) { var g = L[i]; if (g.matrixWorldAutoUpdate === false && g.updateMatrixWorld !== _fwNoWalk) { g.matrixWorldAutoUpdate = true; offs.push(g); } }
+            try { for (i = 0; i < F.moved.length; i++) { F.moved[i].o.updateMatrixWorld(true); } }
+            finally { for (i = 0; i < own.length; i++) { if (own[i][1]) own[i][0].updateMatrixWorld = own[i][2]; else delete own[i][0].updateMatrixWorld; } }
             for (i = 0; i < offs.length; i++) offs[i].matrixWorldAutoUpdate = false;
+            for (i = 0; F.farLit && i < F.farLit.length; i++) _fwPlaceLine(F.farLit[i], F.HS);
         } catch (e) { console.warn('[HQ] the walked room\'s matrices could not be laid again', e); }
-        console.log('[HQ→battle] the walked room went home (' + F.cutN + ' cuts healed, ' + F.hid.length + ' shown again)');
+        console.log('[HQ→battle] the walked room went home (' + F.cutN + ' cuts healed, ' + F.hid.length + ' shown again, ' + (F.farKept | 0) + ' of ' + (F.farN | 0) + ' far chunks never touched)');
     }
     function _hqBuildRoomInBattle(ctx) {
         var R = _hqBattleRoom(); if (!R || !ctx || typeof THREE === 'undefined' || !_horizonGroup) return;
@@ -132423,6 +132470,31 @@ const ThreeRenderer = (function () {
         for (var d = 0; d < all.length; d++) { try { all[d].dispatchEvent(ev); } catch (eD) {} }
         _hqUnlinked += all.length;
     }
+    /* will the fight this walk is left for be drawn in the walked room itself? */
+    function _hqFwGoOk(H, opts) {
+        try {
+            if (!(H && opts && opts.handover) || !_hqParkOk(H, opts) || _fwOff() || H.stage || (typeof window !== 'undefined' && window.EW_FW_DISSOLVE) || (typeof hqFieldGroundOn === 'function' && !hqFieldGroundOn())) return false;
+            var rm = H.opts && H.opts.room && _hqData().rooms[H.opts.room];
+            return !(!rm || (rm.space && rm.space.round && rm.space.round.length) || (rm.shell && rm.shell.open && rm.shell.sky && rm.shell.sky.voyage));
+        } catch (e) { return false; }
+    }
+    /* THE WALK-IN (map.js _hqWalkInGo): what the fight's first picture reads of the room, read ahead, `ms` a drawn frame: the mask
+       files of the room's big groups (maskFile: each walked whole, 115 ms in one frame in the city). → true while more is left */
+    function _hqWalkInPrep(ms) {
+        var H = _hq; if (!H || !renderer || typeof renderer._ew_maskFile !== 'function' || !H.partRoot) return false;
+        var t0 = performance.now(), J = H.walkInJob;
+        if (!J) { J = H.walkInJob = { L: [H.partRoot], i: 0, n: 0 }; if (H.inst) { if (H.inst.group) J.L.push(H.inst.group); if (H.inst.groupT) J.L.push(H.inst.groupT); } }
+        while (J.i < J.L.length) {
+            var g = J.L[J.i++];
+            if (g.visible === false || g.isClippingGroup || g.isBone || g.isSkinnedMesh) continue;
+            var ks = g.children;
+            if (ks.length > 32 && (g.isGroup || g.type === 'Object3D')) { try { ks = renderer._ew_maskFile(g).list; J.n++; } catch (e) {} }
+            for (var k = 0; k < ks.length; k++) if (ks[k].children.length) J.L.push(ks[k]);   // (a file inside a file: the big groups under it)
+            if (performance.now() - t0 > ms) break;
+        }
+        if (J.i < J.L.length) return true;
+        H.walkInJob = null; return false;
+    }
     function _hqLeave(opts) {
         var H = _hq; if (!H) return;
         var keepGr = false; try { keepGr = _hqParkOk(H, opts) && !_fwOff() && !H.stage; } catch (eKG) { keepGr = false; }   // THE FIGHT IN THE WALKED ROOM: the parked room keeps its grass and plants (the fight draws them)
@@ -132446,7 +132518,7 @@ const ThreeRenderer = (function () {
            a fight that draws the same room it IS the freeze. Such a fight gets no dissolve: the room is simply drawn on, the camera
            starts its move at once. Off: window.EW_FW_DISSOLVE. */
         var fwGo = false;
-        try { fwGo = !!(park && opts && opts.handover && !_fwOff() && !H.stage && !(typeof window !== 'undefined' && window.EW_FW_DISSOLVE) && (typeof hqFieldGroundOn !== 'function' || hqFieldGroundOn())); if (fwGo) { var fwRm = H.opts && H.opts.room && _hqData().rooms[H.opts.room]; if (!fwRm || (fwRm.space && fwRm.space.round && fwRm.space.round.length) || (fwRm.shell && fwRm.shell.open && fwRm.shell.sky && fwRm.shell.sky.voyage)) fwGo = false; } } catch (eFw) { fwGo = false; }
+        fwGo = park && _hqFwGoOk(H, opts);
         if (opts && opts.dissolve && !fwGo) { try { _hqDissolveStart(H, (typeof opts.dissolve === 'object') ? opts.dissolve : null); } catch (e) { console.warn('[HQ] the dissolve did not start', e); } }
         /* THE LAST PICTURE IS THE MERGED ROOM'S (2026-11-16, mondo: "going into a fight ... frame rate drops to zero"; the cloud
            profile of a strike: _hqLeave -> _hqDissolveStart -> _hqRenderOnce = the longest single step): the dissolve draws the
@@ -132517,6 +132589,33 @@ const ThreeRenderer = (function () {
     /* accessibility / directory: put the avatar in front of a door or counter.
        `faceAway` = stand with the door at your back (post-match re-entry:
        you just came out of it — HQ plan D7). */
+    /* ══ THE SQUARE'S OWN FREE SPOT (perf plan job 10, 2026-12-29: a win returns to the leader's VALID end square) ══
+       The board says a 3.5 m square can be stood on; its exact centre may still be inside a pillar, a bin or a rail (nine squares under
+       the Disaster City highway: the leader came back inside a pier and could not step). A centre the walk refuses hands the feet to
+       the nearest point it takes: inside the same square first, then out to 8 m, on the SAME floor, with room to step off it.
+       → { x, z, y } or null (the spot is good as it is, or nothing better was found: the old place). Off: window.EW_NO_SPOT_FREE */
+    function _hqSpotFree(x, z, y) {
+        var H = _hq; if (!H || !H.player || (typeof window !== 'undefined' && window.EW_NO_SPOT_FREE)) return null;
+        var ok = function (cx, cz) { var a = _hqSurface(cx, cz, y, false); return (a !== null && a !== undefined && isFinite(a) && Math.abs(a - y) <= 1) ? a : null; };
+        var BL = H.blockers, near = null, best = null;
+        try {
+            if (ok(x, z) !== null) return null;
+            if (BL && BL.length > 64) { near = []; for (var b = 0; b < BL.length; b++) { try { if (_hqBlkContains(BL[b], x, z, 9.5 + HQ_BODY_R)) near.push(BL[b]); } catch (e) { near.push(BL[b]); } } H.blockers = near; }
+            var roomy = function (cx, cz) { var n = 0; for (var k = 0; k < 8; k++) { var t = k * Math.PI / 4; if (ok(cx + Math.sin(t) * 0.6, cz + Math.cos(t) * 0.6) !== null) n++; } return n >= 3; };
+            var half = ((typeof HQ_FIELD_RULES !== 'undefined' && +HQ_FIELD_RULES.cell) || 3.5) / 2 - 0.15;
+            for (var pass = 0; pass < 2 && !best; pass++)
+                for (var r = 0.25; r <= (pass ? 8.01 : half * 1.42) && !best; r += 0.25)
+                    for (var i = 0; i < 16; i++) {
+                        var a = i * Math.PI / 8, dx = Math.sin(a) * r, dz = Math.cos(a) * r;
+                        if (!pass && (Math.abs(dx) > half || Math.abs(dz) > half)) continue;
+                        var h = ok(x + dx, z + dz); if (h === null || !roomy(x + dx, z + dz)) continue;
+                        var sc = Math.abs(h - y); if (!best || sc < best.sc) best = { x: x + dx, z: z + dz, y: h, sc: sc };
+                    }
+        } catch (e) { best = null; }
+        finally { if (near && H.blockers === near) H.blockers = BL; }
+        if (best) console.log('[HQ] the spot at ' + x.toFixed(1) + ', ' + z.toFixed(1) + ' is blocked: stood at ' + best.x.toFixed(1) + ', ' + best.z.toFixed(1));
+        return best;
+    }
     function _hqGoTo(id, faceAway) {
         if (!_hq || !_hq.player) return false;
         var S = _hq.room.shell, U = _hqUnits(), pl = _hq.player;
@@ -132531,7 +132630,9 @@ const ThreeRenderer = (function () {
             var fy = null;
             try { fy = _hqSurface(+id.x, +id.z, (isFinite(+id.y) ? +id.y : null), true); } catch (e) { fy = null; }
             if (fy === null || fy === undefined || !isFinite(fy)) fy = isFinite(+id.y) ? +id.y : 0;
-            spot = new THREE.Vector3(+id.x * U, fy * U, +id.z * U);
+            var sx = +id.x, sz = +id.z, fs = _hqSpotFree(sx, sz, fy);   // THE SQUARE'S OWN FREE SPOT
+            if (fs) { sx = fs.x; sz = fs.z; fy = fs.y; }
+            spot = new THREE.Vector3(sx * U, fy * U, sz * U);
             face = isFinite(+id.face) ? +id.face : 0;
         }
         else for (var i = 0; i < _hq.doors.length; i++) if (_hq.doors[i].door.id === id) { d = _hq.doors[i]; break; }
@@ -132843,6 +132944,7 @@ const ThreeRenderer = (function () {
         focused: function () { return !!(_hq && _hq.focus && !_hq.focus.out); },
         refreshLamps: _hqRefreshLamps,
         goTo: _hqGoTo,
+        spotFree: function (x, z, y) { return _hq ? _hqSpotFree(+x, +z, +y || 0) : null; },
         /* THE HUSH (2026-10-01): map.js hushes the people prompts for `ms` (the load card's fade, the arrival card) */
         hush: function (ms) { if (!_hq) return false; _hq.hushUntil = performance.now() + Math.max(0, +ms || 0); return true; },
         hushed: function () { return !!(_hq && _hq.hushUntil && performance.now() < _hq.hushUntil); },
@@ -133007,6 +133109,9 @@ const ThreeRenderer = (function () {
         },
         /* THE FIELD stage A (Delivery 6): the slide onto the cells before the cut, the eye as it stands now */
         encounterSnap: _hqEncounterSnap,
+        encounterRelease: function () { if (_hq) _hq.snap = null; },
+        walkInOk: function () { return !!(_hq && !_hq.ghost && _hqFwGoOk(_hq, { handover: true })); },
+        walkInPrep: _hqWalkInPrep,
         encounterEye: function () { return _hq ? _hqEncounterEye() : null; },
         snapping: function () { return !!(_hq && _hq.snap); },
         /* SKATEBOARDING (HQ plan 9.8, 2026-09-15): B in code — on / off / toggle, the state, THE PARK RULE's registers */
@@ -135793,7 +135898,8 @@ ThreeRenderer.hookCamera();
 
 (function _autoActivateThreeOnBattle() {
     var _armed = true;
-    setInterval(function() {
+    var look = window._ewThreeAutoActivate = function() {   // (also called at once by THE WALK-IN's cut, map.js)
+        if (window._ewWalkIn) return;   // THE WALK-IN: the fight is being made, the walk still draws
         if (!_armed) {
 
             if (typeof state !== 'undefined' && state.phase !== 'battle') _armed = true;
@@ -135810,7 +135916,8 @@ ThreeRenderer.hookCamera();
         ThreeRenderer.activate();
         _armed = false;
         console.log('[ThreeRenderer] auto-activated for battle');
-    }, 250);
+    };
+    setInterval(look, 250);
 })();
 
 /* Battle-code facade for the splitscreen cinematic rig. show() returns

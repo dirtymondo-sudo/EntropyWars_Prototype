@@ -125582,7 +125582,7 @@ function hqEncounterField(ev) {
            member's feet (three-renderer.js _hqEncounterTargetOf), in the order state.js seats them (P2 seats 2..n) */
         const grp = (T && Array.isArray(T.group)) ? T.group.filter(x => x && x.race && x.id !== T.id) : [];   // hqEncounterGroup's own filter: the same order as encounter.members
         const gcells = grp.map(g => (g && isFinite(+g.x) && isFinite(+g.z)) ? cellOf({ x: +g.x, z: +g.z }) : null);
-        F.cells = { walker: cw, target: ct, group: gcells };
+        F.cells = { walker: cw, target: ct, group: gcells, groupY: grp.map(g => (g && g.y != null && isFinite(+g.y)) ? +g.y : null) };   // groupY (job 10): each member's own floor
         F.snap = { walker: TR.centre(cw), target: TR.centre(ct) };
     }
     return F;
@@ -125646,9 +125646,7 @@ function hqEncounterSeats(field, opts) {
     const fill = (lead, enemy, n, own) => {
         const out = [lead].concat(own || []);
         if (n <= out.length) return out.slice(0, Math.max(1, n));
-        const cands = [];
-        for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (ok(x, y)) cands.push({ x, y });
-        cands.sort((a, b) => {
+        const cmp = (a, b) => {
             const sa = (cheb(a, lead) >= cheb(a, enemy)) ? 1 : 0, sb = (cheb(b, lead) >= cheb(b, enemy)) ? 1 : 0;   // your own side first
             if (sa !== sb) return sa - sb;
             const da = cheb(a, lead), db = cheb(b, lead);
@@ -125656,8 +125654,19 @@ function hqEncounterSeats(field, opts) {
             const ea = cheb(a, enemy), eb = cheb(b, enemy);
             if (ea !== eb) return eb - ea;   // farther from the enemy's lead
             return euc(a, lead) - euc(b, lead);
-        });
-        for (const c of cands) { if (out.length >= n) break; taken.add(key(c.x, c.y)); out.push(c); }
+        };
+        /* ONLY THE SEATS ASKED FOR (job 10, 2026-12-29): the whole board's free squares used to be listed and sorted for four or
+           five seats (1,600 squares, twice, at the strike). The best `need` are kept as the squares are read, in the same order
+           a sort of them all gives (a tie keeps the square read first), so the seats are the very same. */
+        const need = n - out.length, best = [];
+        for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+            const c = { x, y };
+            if (best.length >= need && cmp(best[need - 1], c) <= 0) continue;
+            if (!ok(x, y)) continue;
+            let i = best.length; while (i > 0 && cmp(best[i - 1], c) > 0) i--;
+            best.splice(i, 0, c); if (best.length > need) best.length = need;
+        }
+        for (const c of best) { taken.add(key(c.x, c.y)); out.push(c); }
         return out;
     };
     const s1 = fill(l1, l2, n1, []), s2 = fill(l2, l1, n2, own2);
@@ -128949,6 +128958,12 @@ function hqFieldFrame(roomId, feet, _moved) {
    gallery's slab / flight (G), a counter (K). A prop whose whole footprint lies in ONE cell is 'S' — NOT fixed: the
    cell may be dug and the renderer SINKS the prop with the ground (a barrel in a crater). '.' is free. battle.js
    fieldCellFixed(x, y) reads it at applyTerrainDeform, the Build dig and the block placer. Never author it. */
+let _hqFieldReach = null;
+function hqFieldPropReach(cat) {
+    if (_hqFieldReach && _hqFieldReach.cat === cat) return _hqFieldReach.m;
+    let m = 0; for (const k in cat) { const c = cat[k]; if (c) m = Math.max(m, (+c.foot || 0) * 0.886, c.rect ? Math.max(+c.rect.hw || 0, +c.rect.hd || 0) : 0); }
+    _hqFieldReach = { cat, m }; return m;
+}
 function hqFieldFixedCells(R) {
     if (!R || !(R.box || R.terrain)) return null;
     const RW = R.W || R.S, RH = R.H || R.S, C = R.C, T = HQ_FIELD_RULES.strata || {}, ov = (T.fixedOverlap > 0) ? T.fixedOverlap : 0.08;
@@ -128987,8 +129002,13 @@ function hqFieldFixedCells(R) {
     const cat = DOOR_HQ.catalogue || {};
     let scatter = [];
     if (!R.box) { try { const ti = hqTerrainInfo(R.room); scatter = (ti && ti.scatter) || []; } catch (e) { scatter = []; } }
-    for (const p of (room.props || []).concat(scatter)) {
+    /* THE PROPS NEAR THE BOARD (job 10): a big room holds thousands of props and the board sees a few hundred. A prop farther off than
+       the widest thing in the catalogue reaches covers no square: it is passed by before its row is read. (A prop that carries its
+       own `foot` or `rect` is always read; so is every prop on a round world.) */
+    const reach = hqFieldPropReach(cat) + C * 2, rx0 = R.x0 - reach, rx1 = R.x0 + RW * C + reach, rz0 = R.z0 - reach, rz1 = R.z0 + RH * C + reach;
+    for (const list of [room.props || [], scatter]) for (const p of list) {
         if (!p || !p.key) continue;
+        if (!R.round && p.foot == null && !p.rect) { const px = +p.x || 0, pz = +p.z || 0; if (px < rx0 || px > rx1 || pz < rz0 || pz > rz1) continue; }
         const c = cat[p.key] || {};
         if (p.wall || p.ceil || c.ceil || p.flip) continue;
         const foot = (p.foot != null) ? +p.foot : (+c.foot || 0);
@@ -129039,7 +129059,12 @@ function hqFieldBuild(roomId, ox, oz, opts) {
     /* THE HOTEL (2026-11-23, mondo: "The walls do not block movement or respect vision/line of sight in battle"): a room whose walls stand on
        the squares' lines (`fieldSolid`) reads them as the engine's edge walls, as the custom battle maps do */
     const solidRoom = !!((DOOR_HQ.rooms || {})[roomId] && DOOR_HQ.rooms[roomId].fieldSolid);
-    const R = hqFieldRaster(roomId, ox, oz, opts.W, opts.H, { feet: !!opts.feet, cell: opts.cell, solid: !!opts.solid || solidRoom, basis: opts.basis || null }); if (!R) return null;
+    /* THE STRIKE'S OWN RASTER (job 10): the frame chosen at the strike read every one of these squares already (hqFieldFrame's `raster`);
+       it is used once, here, instead of being read again. Only the plain read (no walls between squares, no basis) is the same read. */
+    const RG = opts.raster, plain = !opts.solid && !solidRoom && !opts.basis && !!opts.feet;
+    const R = (plain && RG && !RG._spent && RG.room === roomId && RG.ox === ox && RG.oz === oz && RG.W === opts.W && RG.H === opts.H && RG.C === opts.cell) ? RG
+        : hqFieldRaster(roomId, ox, oz, opts.W, opts.H, { feet: !!opts.feet, cell: opts.cell, solid: !!opts.solid || solidRoom, basis: opts.basis || null }); if (!R) return null;
+    if (RG === R) R._spent = true;
     if (typeof _mfNew !== 'function') return null;
     hqFieldRoofsApply(R);   // THE ROOFS: a building's / a rock's top is a square (the existing Jump and Climb reach it)
     hqFieldSkyApply(R);     // THE OPEN SKY: an open room's rock square is as tall as what is drawn there

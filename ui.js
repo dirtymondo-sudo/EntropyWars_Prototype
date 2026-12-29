@@ -7131,6 +7131,7 @@
         var _postRenderHook = function() {};
 
         function render() {
+            if (window._ewWalkIn && !window._ewWalkIn.cut) { markDirty(); return; }   // THE WALK-IN (map.js): the fight's page is drawn once, at the cut
             if (state.phase === 'battle') {
                 updatePlayerLighting();
             }
