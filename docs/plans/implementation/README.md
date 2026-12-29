@@ -1,6 +1,6 @@
 # Entropy Wars · Master implementation plan
 
-**14 December 2026 · updated 29 December 2026 · Job 01 done (PR #2997) · Job 02 built and live 19 Dec · Job 03 built 21 Dec: the leak fixed, a unit's twin draws joined, the rain in one draw, flat effect cards drawn once; 22 Dec: the short sight list, the animals off the screen (PC: 10 to 17 FPS became 20 to 24), the empty recordings (PC: 17 to 28), the marks in one piece, the badge, the looks behind the card (23 Dec), the tree follows the ground: the 1 to 2 FPS stretches in spell shots (the PC's rows on that build are pending) · Job 04 live 28 Dec · Job 05 live 29 Dec · Job 06 live 29 Dec · Job 07 live 29 Dec**
+**14 December 2026 · updated 29 December 2026 · Job 01 done (PR #2997) · Job 02 built and live 19 Dec · Job 03 built 21 Dec: the leak fixed, a unit's twin draws joined, the rain in one draw, flat effect cards drawn once; 22 Dec: the short sight list, the animals off the screen (PC: 10 to 17 FPS became 20 to 24), the empty recordings (PC: 17 to 28), the marks in one piece, the badge, the looks behind the card (23 Dec), the tree follows the ground: the 1 to 2 FPS stretches in spell shots (the PC's rows on that build are pending) · Job 04 live 28 Dec · Job 05 live 29 Dec · Job 06 live 29 Dec · Job 07 live 29 Dec · Job 08 live 29 Dec**
 
 The first milestone is a match that feels steady while you think, move the camera, attack and wait for the other player. Keep the PvP demo small. Give the story a separate weekly session in the Story Planner. Finish Orientation and one trip to the Bayside Mall entrance before expanding the campaign.
 
@@ -21,7 +21,8 @@ Start one implementation conversation on the latest main branch. Point it to `do
 | 05 · Finish one PvP match | **Built and live 29 Dec 2026.** Two browsers go from the squad desk to a result and a rematch, through a dropped connection, and stay in agreement. Fixed: a drawn match locked the room, unfound Keys were in the guest's data, the host's zoom replaced the guest's. **Demo ready for an invited two-person test**, not yet for strangers. **Pending:** that match between two people. | [Job 05 record](#job-05-record) |
 | 06 · Prove the tactical camera | **Built and live 29 Dec 2026**, on mondo's OK of the plan. Each player's view has one owner: Back returns it exactly, picks keep the heading, the zoom sticks in and out, the round's end moves only for what is off screen. **Pending:** his look on the PC. | [Job 06 record](#job-06-record) |
 | 07 · One attack from start to finish | **Built and live 29 Dec 2026.** Ki Wave is one beam that follows the slope, stops at the wall and reaches the body when the damage lands; every hit of Double Pump flinches the body; the second player hears each blow once. **Pending:** his look on the PC. | [Job 07 record](#job-07-record) |
-| 08 to 12 | Not started. | |
+| 08 · Expand selectively | **Built and live 29 Dec 2026.** Dragon Slash's heavy cut and 29 other spells' blows land with their damage; SFX at 0 % is silent; the 21 combos checked on the hit. **Pending:** his look on the PC. | [Job 08 record](#job-08-record) |
+| 09 to 12 | Not started. | |
 
 ### Prompt for the first thread (job 01, done)
 
@@ -597,3 +598,31 @@ make 65 to 79 in play (Western Town, Looking-Glass, North Pole). **Followed up 2
 > `perf_beacons` rows and review slow frames before expanding. Carry the proven pattern (one path, one flinch a hit, the light at the body when the damage lands, one sound a blow) into Dragon Slash, Crusader's Charge and the other line, dash and
 > multi-hit spells in batches; time each with `playtest_attack.js` (any spell id is a case, `SEATS=2` for the guest). Fix the SFX mute on its own. Then verify the combos in batches. Keep the host's result, each player's own sight, camera options, every
 > spell's own look and the resource limits. Shot and VFX design changes need mondo's OK on a plan with a mock-up first. Do not start job 09.
+
+## Job 08 record
+
+- **Job 08, done. Next: job 09 (Orientation), on mondo's go.** Timing, one doubled look, one skipped combo look and the SFX mute; no look or shot was redesigned.
+- **Start** main `3597df2`. **Result** the PR "Expand selectively: every blow on its damage", page token `?v=20261229-strike-01-cors`. Notes: `docs/notes/spells-vfx.md` "THE STRIKE ON THE HIT", `docs/notes/ui-menus-audio.md` "THE SFX MUTE".
+- **His rows.** Nothing newer than row 895 (28 Dec 23:56 UTC, 54.5 FPS on Area 51 against the CPU). No `battle host` / `battle guest` row yet.
+- **The search.** `playtest_attack.js` (`CLOCK=1`) fired every mapped hit look alone (774 single-target, 513 area, 17 falling) and listed when each strikes. 43 struck 120 ms or more after their damage; the ones with their own bolt already land by it.
+- **Before and after** (cloud, the real game, Area 51; ms from the order):
+
+| What | Before | After |
+| --- | --- | --- |
+| Dragon Slash, the heavy cut | 2892, its damage at 2055, its number at 2261 | 2131, its damage at 2133, its number at 2366 |
+| Brave Charge, the last cut | 1616, its damage at 996 | 995, its damage at 997 |
+| Every cast spell of the 30: blow to damage | up to 1080 late | within about 60 |
+| Thousand Cuts, the first hit | its look drawn twice | once; 6 hits, 6 flinches |
+| Eightfold Lash | (already right) | 4 hits, 4 flinches, 4 numbers |
+| The 21 combos | already on the hit | within 10 of the damage; Hybrid Assault's five hits each flinch |
+| SFX at 0 % | Fireball, the burn, the AP tick still played | silent; a sound already playing goes silent at once |
+
+- **Interruption** (same probe): four times the speed, a kill, a death during the cast. The blow, the damage and the number keep their order each time, and a kill hands over to the death.
+- **Both seats** (two browsers in one online match, WebGPU, each seat casting): Dragon Slash's and Brave Charge's blows fall on both screens before the number, one swing and one hit sound each, one flinch each. The cloud draws two games at a few frames a second, so the guest's times lag the host's by up to 0.4 s there.
+- **Undo:** live in the console with `EW_NO_STRIKE_LEAD` or `EW_OLD_SFX_LEVEL` = true, or revert the PR.
+- **Left as it was, on purpose.** Looks with their own bolt (Mind Shatter, Shared Ego Death, Time Rewind, Absolute Zero), Black Hole's long pull, Feeding Frenzy, Air Mail, Trapdoor. A thrown body tumbles in place of a flinch. Ki Wave's look has its own thread.
+
+### Prompt for job 09
+
+> Work on **job 09 only** in `docs/plans/implementation/README.md` (Orientation). First `git fetch origin main && git merge origin/main`; read the job 08 record and the reports listed for 09. Follow the Lobby marker, Tape 1's target selection, both tapes, a lost
+> portal fight and its retry, then Rhonda and the office. Fix the first broken step, then go on. Keep the menu music out of the lesson transitions. A lost fight must show how to try again. Never invent rules or characters. Do not start job 10.

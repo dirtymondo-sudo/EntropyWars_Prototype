@@ -2049,6 +2049,20 @@
         //   2. Computing impactDelay (when damage should apply)
         //   3. Computing completionDelay (when finishAction should fire)
         // ═══════════════════════════════════════════════════════════════════
+        /* THE STRIKE ON THE HIT (perf plan job 08, 2026-12-29): a hit signature that winds up first (a sword combo, a jaw, a fist) starts
+           that much before its damage, `inMs` from now, so its own blow lands with the number; the flash and the shake stay on the
+           damage. With less time than it needs it starts at once and the combos quicken. ThreeVFXEffects.strikeLeadMs = the table. */
+        function _fireImpactOnHit(VFX, spellId, inMs, mk, maxLead, alive) {
+            const go = (part) => {
+                if (state.phase !== 'battle' || _skipVisuals() || (alive && !alive())) return;
+                VFX.fire('impact', spellId, part ? Object.assign(mk(), part) : mk());
+            };
+            const lead = Math.min(inMs, maxLead > 0 ? maxLead : Infinity, (typeof VFX.strikeLeadMs === 'function' && VFX.strikeLeadMs(spellId)) || 0);
+            if (!(lead > 0)) { window.setTimeout(() => go(null), inMs); return; }
+            window.setTimeout(() => go({ part: 'sig', strikeIn: lead }), inMs - lead);
+            window.setTimeout(() => go({ part: 'rest' }), inMs);
+        }
+
         const TRAVEL_HANDLERS = {
             strikeLeap(ctx) {
                 const { unit, spell, target, cam, projectileDelay } = ctx;
@@ -2067,10 +2081,7 @@
                     window.setTimeout(() => { playSfx(spellLaunchSfx(spell)); }, projectileDelay);
                     const _VFXc = window.ThreeVFXEffects;
                     if (_VFXc && _VFXc.hasMapping(spell.id, 'impact')) {
-                        window.setTimeout(() => {
-                            if (state.phase !== 'battle' || _skipVisuals()) return;
-                            _VFXc.fire('impact', spell.id, { tx: target.x, ty: target.y, fromX: unit.x, fromY: unit.y });
-                        }, _impact);
+                        _fireImpactOnHit(_VFXc, spell.id, _impact, () => ({ tx: target.x, ty: target.y, fromX: unit.x, fromY: unit.y }));
                     }
                     return { impactDelay: _impact, completionDelay: Math.max(_impact + actionMs(700),
                         (cam?.totalMs ?? (_impact + actionMs(360))) + actionMs(120)) };
@@ -2087,10 +2098,7 @@
                 // Strike leap impact VFX (if mapping exists)
                 const VFX = window.ThreeVFXEffects;
                 if (VFX && VFX.hasMapping(spell.id, 'impact')) {
-                    window.setTimeout(() => {
-                        if (state.phase !== 'battle' || _skipVisuals()) return;
-                        VFX.fire('impact', spell.id, { tx: target.x, ty: target.y, fromX: unit.x, fromY: unit.y });
-                    }, impactDelay);
+                    _fireImpactOnHit(VFX, spell.id, impactDelay, () => ({ tx: target.x, ty: target.y, fromX: unit.x, fromY: unit.y }));
                 }
 
                 return { impactDelay, completionDelay };
@@ -2915,16 +2923,19 @@
             window.setTimeout(() => { if (!target.dead) faceStrikeTarget(unit, target); },
                 _chargeDelay + Math.max(0, chargeMs - STRIKE_FACE_LEAD_MS));
 
+            /* THE STRIKE ON THE HIT: a strike that winds up (Brave Charge's cuts) starts inside the run, never before it */
+            const _chVFX = window.ThreeVFXEffects;
+            if (_chVFX && !_skipVisuals() && _chVFX.hasMapping(spell.id, 'impact')) {
+                _fireImpactOnHit(_chVFX, spell.id, _chargeDelay + chargeMs,
+                    () => ({ tx: target.x, ty: target.y, fromX: landTile.x, fromY: landTile.y }),
+                    /^(pzCornerOfYourEye|sigDestinyFulfilled)$/.test(spell.id) ? 0 : Math.max(260, chargeMs), () => !target.dead);   // those two gather round the victim first: all the time there is
+            }
             window.setTimeout(() => {
                 if (!target.dead) faceStrikeTarget(unit, target);
                 if (!_skipVisuals()) shakeBoard('normal');
                 /* THE NEW-RACE VFX PASS (2026-09-22): the strike on arrival plays the
                    row's `impact` recipe (Stage Dive, Sky Tackle — a tackle's mapping
-                   never fired; the caster stands on its landing tile by now). */
-                const _chVFX = window.ThreeVFXEffects;
-                if (_chVFX && state.phase === 'battle' && !_skipVisuals() && !target.dead && _chVFX.hasMapping(spell.id, 'impact')) {
-                    _chVFX.fire('impact', spell.id, { tx: target.x, ty: target.y, fromX: unit.x, fromY: unit.y });
-                }
+                   never fired; the caster stands on its landing tile by now): fired just above. */
                 _applyDamageSpellHit(unit, spell, target, spellPower, 'none');
                 delete unit._chargeHandledExternally;
             }, _chargeDelay + chargeMs);
@@ -7872,7 +7883,8 @@
                 // Apply hit damage
                 window.setTimeout(() => {
                     if (target.dead || _castOver()) return;
-                    if (_useStrikeLeap && _useVfx3dImpact
+                    /* the first hit's look is the strike leap's own (it fires on this frame): it was drawn twice (job 08) */
+                    if (_useStrikeLeap && _useVfx3dImpact && (idx > 0 || window.EW_NO_STRIKE_LEAD)
                         && state.phase === 'battle' && !_skipVisuals()) {
                         window.ThreeVFXEffects.fire('impact', spell.id, { tx: target.x, ty: target.y, fromX: unit.x, fromY: unit.y });
                     }
@@ -8317,6 +8329,8 @@
             const _landLeadRaw = (!_skipVisuals() && !hasDescent && VFX && typeof VFX.aoeLandMs === 'function'
                 && VFX.hasMapping(spell.id, 'aoe')) ? (VFX.aoeLandMs(spell.id) || 0) : 0;
             const _landLead = _landLeadRaw > 0 ? actionMs(_landLeadRaw) : 0;
+            const _areaLeadRaw = (!_skipVisuals() && !hasDescent && VFX && typeof VFX.areaStrikeMs === 'function') ? (VFX.areaStrikeMs(spell.id) || 0) : 0;
+            const _areaLead = _areaLeadRaw > 0 ? actionMs(_areaLeadRaw) : 0;
             /* …and an area whose burst signature strikes a while after it starts (VFX hitLeadMs: Underfoot's foot
                comes down 700 ms in): the burst starts on the old impact beat and the damage waits for the strike. */
             const _strikeLeadRaw = (!_landLeadRaw && !_skipVisuals() && !hasDescent && VFX && typeof VFX.hitLeadMs === 'function')
@@ -8328,7 +8342,7 @@
                    ...extraTargets.map(e => ({ x: e.x, y: e.y }))]
                 : undefined;
             const cam = playOffensiveActionCamera(unit, camTarget, {
-                sourceHold: 1100, targetHold: 900 + _landLeadRaw + _strikeLeadRaw,
+                sourceHold: 1100, targetHold: 900 + (_areaLeadRaw ? Math.max(0, _areaLeadRaw - 560) : _landLeadRaw) + _strikeLeadRaw,
                 extraTargets: extraTargets.length > 0 ? extraTargets : undefined,
                 frameTiles: _aoeFrameTiles,
                 attackName: spell.name,
@@ -8352,9 +8366,12 @@
             } else {
                 impactDelay = Math.max((cam?.sourceHold ?? actionMs(900)) + (cam?.travelMs ?? actionMs(480)) + actionMs(80), actionMs(620));
             }
-            const vfxDelay = impactDelay;   // the aoe intent (the look) — the damage waits _landLead more for the payload
-            impactDelay += _landLead;
-            if (_landLead > 0) _stageRetimeBurst(unit, spell, { x: tx, y: ty }, impactDelay);
+            /* THE STRIKE ON THE HIT (perf plan job 08): an area look that leads up to one blow starts early, up to the camera's
+               travel to the target; the damage waits only for what is left */
+            const _areaEarly = Math.min(_areaLead, (cam?.travelMs ?? actionMs(480)) + actionMs(80));
+            const vfxDelay = impactDelay - _areaEarly;   // the aoe intent (the look) — the damage waits _landLead more for the payload
+            impactDelay += Math.max(_landLead, _areaLead) - _areaEarly;
+            if (_landLead > 0 || _areaLead > 0) _stageRetimeBurst(unit, spell, { x: tx, y: ty }, impactDelay);
             if (_strikeLeadRaw > 0) {
                 _stageRetimeBurst(unit, spell, { x: tx, y: ty }, impactDelay);
                 impactDelay += actionMs(_strikeLeadRaw);
@@ -31253,10 +31270,7 @@
                 const _useVfx3dImpact = typeof window !== 'undefined' && window.ThreeVFXEffects
                     && window.ThreeVFXEffects.hasMapping(spellMeta?.id, 'impact');
                 if (_useVfx3dImpact) {
-                    window.setTimeout(() => {
-                        if (state.phase !== 'battle' || _skipVisuals()) return;
-                        window.ThreeVFXEffects.fire('impact', spellMeta.id, { tx: toX, ty: toY, fromX: fromX, fromY: fromY });
-                    }, flyMs);
+                    _fireImpactOnHit(window.ThreeVFXEffects, spellMeta.id, flyMs, () => ({ tx: toX, ty: toY, fromX: fromX, fromY: fromY }));
                 } else if (kind !== 'attack' && !(kind && kind.indexOf('proj-bane') === 0)) {
 
                     const _vfxFromU = unitAt(Math.round(fromX), Math.round(fromY));

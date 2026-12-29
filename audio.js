@@ -1230,6 +1230,23 @@
             return Math.max(0, Math.min(1, _mixLevel('sfx', key, SFX_BASE_VOLUMES[key] ?? 0.7) * (state.sfxVolume ?? 1)));
         }
 
+        /* THE SFX MUTE (perf plan job 08, 2026-12-29): a cue that names its own level (opts.volume: the AP tick, a spell's authored cue)
+           skipped the SFX slider and the mixer, so it still played at 0 %. Its level is where it starts now: the mixer's change to that
+           cue and the slider both multiply it, as the door kit always did. Off (the old way): window.EW_OLD_SFX_LEVEL = true. */
+        function _sfxCueVolume(key, opts) {
+            const own = opts && opts.volume != null && Number.isFinite(+opts.volume) ? +opts.volume : null;
+            if (own == null) return getSfxBaseVolume(key);
+            if (window.EW_OLD_SFX_LEVEL) return Math.max(0, Math.min(1, own));
+            const base = SFX_BASE_VOLUMES[key] ?? 0.7;
+            return Math.max(0, Math.min(1, own * (base > 0 ? _mixLevel('sfx', key, base) / base : 1) * (state.sfxVolume ?? 1)));
+        }
+        /* the slider moved: sounds already playing follow it (a mute is silent at once) */
+        function applySfxVolumeMix() {
+            for (const v of _sfxVoices) { try { v._ewGain.gain.value = _sfxCueVolume(v._ewKey, v._ewOpts); } catch (e) {} }
+            for (const [k, a] of sfxReusableAudio) { try { if (!a.paused) a.volume = _sfxCueVolume(k, null); } catch (e) {} }
+            try { if (_gunslingerDuelAudio) _gunslingerDuelAudio.volume = 0.6 * (state.sfxVolume ?? 1); } catch (e) {}
+        }
+
         function refreshVisibleVolumeValues() {
             if (musicVolumeSlider) musicVolumeSlider.value = String(Math.round((state.musicVolume ?? 0.68) * 100));
             if (sfxVolumeSlider) sfxVolumeSlider.value = String(Math.round((state.sfxVolume ?? 0.9) * 100));
@@ -1410,7 +1427,7 @@
                         audio.onerror = function() { if (!this._fellBack) { this._fellBack = true; this.src = _LOCAL_SFX[key]; } else { this.onerror = null; } };
                     }
                 }
-                audio.volume = Math.max(0, Math.min(1, opts.volume ?? getSfxBaseVolume(key)));
+                audio.volume = _sfxCueVolume(key, opts);
                 audio.play().catch(() => {});
                 return true;
             } catch (err) {
@@ -1512,14 +1529,16 @@
             try { ctx = _doorCtx(); } catch (_) { return false; }
             if (ctx.state !== 'running') { _unlockSfxContext(); return false; }
             const requested = performance.now();
-            const volume = Math.max(0, Math.min(1, opts.volume ?? getSfxBaseVolume(key)));
-            if (!volume) return false;
+            if (!_sfxCueVolume(key, opts)) return false;
             _getSfxBuffer(src).then(buffer => {
                 // A cold download should never replay old combat seconds later.
                 if (!buffer || ctx.state !== 'running' || document.hidden || performance.now() - requested > 1200) return;
                 if (_sfxVoices.size >= 12) return;
+                const volume = _sfxCueVolume(key, opts);   // read again: the slider may have moved while the file loaded
+                if (!volume) return;
                 const source = ctx.createBufferSource(), gain = ctx.createGain();
                 source.buffer = buffer; gain.gain.value = volume;
+                source._ewGain = gain; source._ewKey = key; source._ewOpts = opts;
                 source.connect(gain).connect(ctx.destination);
                 _sfxVoices.add(source);
                 source.onended = () => { _sfxVoices.delete(source); source.disconnect(); gain.disconnect(); };
