@@ -11455,16 +11455,7 @@
 
             const viewer = getViewerPlayer();
             let idx = 0;
-            /* THE VIEW OWNER: neighbours tick one after the other, so the camera visits a group once. Only when no tick can
-               decide anything (everybody well over a third of its HP): who falls first is never changed for a camera. */
-            if (_viewOwnerOn() && affected.length > 2 && affected.every(u => (u.hp || 0) > (u.maxHp || 1) * 0.35)) {
-                const left = affected.splice(0); let cx = camera._tx, cy = camera._ty;
-                while (left.length) {
-                    let bi = 0, bd = Infinity;
-                    left.forEach((u, i) => { const d = Math.hypot(u.x - cx, u.y - cy); if (d < bd - 1e-6) { bd = d; bi = i; } });
-                    const u = left.splice(bi, 1)[0]; affected.push(u); cx = u.x; cy = u.y;
-                }
-            }
+            /* the order is the rules' own (a tick can kill): never sort this queue for the camera */
 
             // End-of-round resolution is read like a map report, not an action:
             // dive from the tactical overview onto each afflicted unit in turn,

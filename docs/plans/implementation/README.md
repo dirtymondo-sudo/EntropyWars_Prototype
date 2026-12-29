@@ -539,7 +539,7 @@ make 65 to 79 in play (Western Town, Looking-Glass, North Pole). **Followed up 2
 ## Job 06 record
 
 - **Job 06, done. Next: job 07 (one attack from start to finish), on mondo's go.** mondo OK'd the plan and its pictures before anything was built ("Build it as planned", 29 Dec): https://claude.ai/artifact/S9JsCwzYxFQmKFBXgcSkbP
-- **Start** main `fdc43e7`. **Result** the PR "The tactical camera: one owner for the view", page token `?v=20261229-view-01-cors`. Notes: `docs/notes/champions-combat.md` "THE VIEW OWNER".
+- **Start** main `fdc43e7`. **Result** the PR "The tactical camera: one owner for the view", page token `?v=20261229-view-02-cors`. Notes: `docs/notes/champions-combat.md` "THE VIEW OWNER".
 - **His rows.** The newest `perf_beacons` row is still 895 (28 Dec 23:56 UTC), from before job 04: the last two numbers of `ai` stay unread, and there is no `battle host` / `battle guest` row.
 - **Before and after** (cloud, the real game, 1920 x 980, `playtest_viewowner.js`, Area 51; Stonehenge the same after):
 
@@ -551,7 +551,7 @@ make 65 to 79 in play (Western Town, Looking-Glass, North Pole). **Followed up 2
 | Next turn after a zoom out | x4 to x5 closer | his zoom stays |
 | A preview while the hand holds the camera | moved the camera | no move |
 | Looking through the target list | turned the unit (matters for back hits) | the unit stays |
-| Round end | 9 moves | 0 at a wide zoom; 4 to 6 at a close zoom with three groups far apart |
+| Round end | 9 moves | 0 at a wide zoom; 6 at a close zoom with three groups far apart |
 
 - **Both seats** (`playtest_match.js`, one whole match, 6 rounds, fog, opposite camera settings): host set zoom 0.45 and heading 85°, guest 1.6 and -25°; both still held theirs at the end. 0 automatic moves under a hand on either
   seat, 0 round-end beats sent twice, 0 orders lost, 0 of 458 state checks apart, no page errors.
