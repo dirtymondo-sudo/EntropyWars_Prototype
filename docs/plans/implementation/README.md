@@ -1,6 +1,6 @@
 # Entropy Wars · Master implementation plan
 
-**14 December 2026 · updated 29 December 2026 · Job 01 done (PR #2997) · Job 02 built and live 19 Dec · Job 03 built 21 Dec: the leak fixed, a unit's twin draws joined, the rain in one draw, flat effect cards drawn once; 22 Dec: the short sight list, the animals off the screen (PC: 10 to 17 FPS became 20 to 24), the empty recordings (PC: 17 to 28), the marks in one piece, the badge, the looks behind the card (23 Dec), the tree follows the ground: the 1 to 2 FPS stretches in spell shots (the PC's rows on that build are pending) · Job 04 live 28 Dec · Job 05 live 29 Dec · Job 06 live 29 Dec · Job 07 live 29 Dec · Job 08 live 29 Dec**
+**14 December 2026 · updated 29 December 2026 · Job 01 done (PR #2997) · Job 02 built and live 19 Dec · Job 03 built 21 Dec: the leak fixed, a unit's twin draws joined, the rain in one draw, flat effect cards drawn once; 22 Dec: the short sight list, the animals off the screen (PC: 10 to 17 FPS became 20 to 24), the empty recordings (PC: 17 to 28), the marks in one piece, the badge, the looks behind the card (23 Dec), the tree follows the ground: the 1 to 2 FPS stretches in spell shots (the PC's rows on that build are pending) · Job 04 live 28 Dec · Job 05 live 29 Dec · Job 06 live 29 Dec · Job 07 live 29 Dec · Job 08 live 29 Dec · Job 09 live 29 Dec**
 
 The first milestone is a match that feels steady while you think, move the camera, attack and wait for the other player. Keep the PvP demo small. Give the story a separate weekly session in the Story Planner. Finish Orientation and one trip to the Bayside Mall entrance before expanding the campaign.
 
@@ -22,7 +22,8 @@ Start one implementation conversation on the latest main branch. Point it to `do
 | 06 · Prove the tactical camera | **Built and live 29 Dec 2026**, on mondo's OK of the plan. Each player's view has one owner: Back returns it exactly, picks keep the heading, the zoom sticks in and out, the round's end moves only for what is off screen. **Pending:** his look on the PC. | [Job 06 record](#job-06-record) |
 | 07 · One attack from start to finish | **Built and live 29 Dec 2026.** Ki Wave is one beam that follows the slope, stops at the wall and reaches the body when the damage lands; every hit of Double Pump flinches the body; the second player hears each blow once. **Pending:** his look on the PC. | [Job 07 record](#job-07-record) |
 | 08 · Expand selectively | **Built and live 29 Dec 2026.** Dragon Slash's heavy cut and 29 other spells' blows land with their damage; SFX at 0 % is silent; the 21 combos checked on the hit. **Pending:** his look on the PC. | [Job 08 record](#job-08-record) |
-| 09 to 12 | Not started. | |
+| 09 · Orientation | **Built and live 29 Dec 2026.** Played from the front door to the finished quest: the gold marker leads through every door, Tape 1 aims at the dummy it names, no menu music between the tapes and the fight, a lost fight says where to try again, Rhonda answers with Kit beside you. **Pending:** his look on the PC. | [Job 09 record](#job-09-record) |
+| 10 to 12 | Not started. | |
 
 ### Prompt for the first thread (job 01, done)
 
@@ -626,3 +627,32 @@ make 65 to 79 in play (Western Town, Looking-Glass, North Pole). **Followed up 2
 
 > Work on **job 09 only** in `docs/plans/implementation/README.md` (Orientation). First `git fetch origin main && git merge origin/main`; read the job 08 record and the reports listed for 09. Follow the Lobby marker, Tape 1's target selection, both tapes, a lost
 > portal fight and its retry, then Rhonda and the office. Fix the first broken step, then go on. Keep the menu music out of the lesson transitions. A lost fight must show how to try again. Never invent rules or characters. Do not start job 10.
+
+## Job 09 record
+
+- **Job 09, done. Next: job 10 (walk into battle), on mondo's go.** No line of any scene, no rule and no character was changed.
+- **Start** main `1fe45c8`. **Result** the PR "Orientation, played through", page token `?v=20261229-orientation-01-cors`. Notes: `docs/notes/story-party-progression.md` "ORIENTATION, PLAYED THROUGH".
+- **How it was played.** `playtest_orientation.js`, the real game in a cloud browser on a fresh profile. The walks were steered by the gold marker alone. The tapes and the retry were played through the game's own actions; the two results of the portal fight (one loss, one win) were forced.
+- **Before and after:**
+
+| Step | Before | After |
+| --- | --- | --- |
+| Follow the marker out of the Foyer | behind you 21 times in 30 s, never got out | straight through, 0 times |
+| Lobby to Training Room | hung on the door behind you, pointed through the Ring's wall | through the north passage and in |
+| Rhonda to the office | the long way, by the north passage | the east passage, then round the Ring |
+| Tape 1, SCOPE's shot with DUMMY A wounded | the pick stood on DUMMY A under a list that showed DUMMY B | DUMMY B on the first pick and on Tab |
+| A swing or cast the game refuses | passed the lesson's step | passes nothing |
+| Tape 1 to Tape 2 to the fight | the menu's song in between | battle music only |
+| After a lost portal fight | no marker, no word | "TRY AGAIN AT THE RANGE CONSOLE", the marker from Medical to the console, its QUEST row |
+| A tape left half way | no marker | the marker and a QUEST row for that tape |
+| E at Rhonda's desk with Kit beside you | talks to Kit | talks to Rhonda; look at Kit and it is Kit |
+| Kit after the desk scene | in front of the counter until the next visit | at her own post at once |
+
+- **The handoff.** Kit joins once (speaking to Rhonda again adds nothing). Reloaded before the desk, after the desk and after the office: each time the quest stood where it was left, and the office completed it.
+- **Undo:** revert the PR. `EW_NO_QUEST_MARK` hides the marker.
+- **Left as it was, on purpose.** The marker goes straight across the Lobby, over the desk. While a room is still settling after a load the step into the next room waits; the marker now leads on meanwhile.
+
+### Prompt for job 10
+
+> Work on **job 10 only** in `docs/plans/implementation/README.md` (Walk into battle). First `git fetch origin main && git merge origin/main`; read the job 09 record and the reports listed for 10. Prove one encounter on the Disaster City bridge: the world root, the room,
+> the canvas and the drawing loop stay alive, the grid is prepared in slices, only the battle layer moves. Then loss, cancellation, a blocked return and ten entries in a row. Keep the direct CPU and PvP starts independent. Camera or look changes need mondo's OK on a plan first. Do not start job 11.

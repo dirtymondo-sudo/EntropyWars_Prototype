@@ -11521,7 +11521,10 @@
         };
         /* the RANGE console (Room 64): the tape + lesson 1, or one lesson, back to the console after */
         window._tutorialStartFromHq = function (id) {
-            const go = (lessonId) => { if (typeof window._tutorialLaunch === 'function') window._tutorialLaunch(lessonId, { from: 'hq' }); };
+            const go = (lessonId) => {
+                if (typeof window._tutorialLaunch === 'function' && window._tutorialLaunch(lessonId, { from: 'hq' })) return;
+                window._hqReturnOrMenu(); try { syncMusicToState().catch(() => {}); } catch (e) {}   // it could not start: back to the console, never an empty page
+            };
             if (id === 'tape') window._tutorialPlayTape().then(() => go('first_steps'));
             else go(id);
         };

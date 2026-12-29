@@ -1336,3 +1336,15 @@ questRecord), one-for-one with the model:
   no reward line. The REPLAY / EDIT buttons stay. Toasts: NEW LEAD · <title> (mentioned), BOTCHED · <title> (botched, only if the player
   knew it). CSS styles-base.css "THE QUEST LOG". ORIENTATION's step names shortened ("Finish Tape 1."). Proof built_quest_log.png.
 
+## ORIENTATION, PLAYED THROUGH (2026-12-29, perf plan job 09)
+Probe `playtest_orientation.js` (a fresh profile held open; `OP.follow` walks by the gold marker alone, `OP.draw(false)` for the walks: a room's load card only drops with the drawing ON).
+- **THE MARKER WALKS THROUGH THE DOOR**: data.js `hqRouteAim(from, to, x, z, mem)` says where the diamond stands. The Lobby's level is joined with no card and the feet change room at the FAR end of a passage,
+  so a diamond on the door fell behind the walker. Now: at the opening, past its far end once you are in it, a stretch ahead round the Ring; Lobby <-> Ring = the opening with the shortest walk (`hqRouteNext` knows the bay
+  openings too, `hqDoorLeadsTo`). A door it does not know keeps the diamond on the door. three-renderer.js `hq.questMark` takes `{ door, x, z, dist, room }` and `{ counter }`.
+- **A STAGE'S MARK MAY BE A COUNTER**: `mark: { counter: 'range', room: 'training' }` (tape1, tape2, portal). The Range Console shows QUEST ▸ TAPE n for a tape the quest waits on, QUEST ▸ THE PORTAL for the fight. The DEFEATED toast
+  names that counter (`_questRetryLine`) and waits for the load card to go (`_hqAfterCard`). A new quest fight wants a `mark` on its stage.
+- **TAPE 1**: battle.js `_tutPickList` holds the armed pick, Tab and CONFIRM to the dummy the step names, as the rows already were. The `attack` event is sent once nothing can refuse the swing; a `spell` goal wants the cast paid for (`_tutCastPaid`).
+- **NO MENU MUSIC**: battle.js `backToMainMenu` leaves the song alone while `_tutChainPending` / `_questFightPending` is up; a next match that cannot start gets the song of where it lands (ui.js).
+- **THE ONE YOU WERE SENT TO**: map.js `_hqDeskWanted`: while the step is to speak to a person across a desk, that person wins E over another person nearer, unless the camera aims nearer to the other.
+  `hq.castRepost` moves the bodies to today's posts at the cut out of the desk scene (Kit).
+
