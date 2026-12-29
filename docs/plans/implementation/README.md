@@ -1,6 +1,6 @@
 # Entropy Wars · Master implementation plan
 
-**14 December 2026 · updated 21 December 2026 · Job 01 done (PR #2997) · Job 02 built and live 19 Dec · Job 03 built 21 Dec: the leak fixed, a unit's twin draws joined, the rain in one draw, flat effect cards drawn once; 22 Dec: the short sight list, the animals off the screen (PC: 10 to 17 FPS became 20 to 24), the empty recordings (PC: 17 to 28), the marks in one piece, the badge, the looks behind the card (23 Dec), the tree follows the ground: the 1 to 2 FPS stretches in spell shots (the PC's rows on that build are pending)**
+**14 December 2026 · updated 29 December 2026 · Job 01 done (PR #2997) · Job 02 built and live 19 Dec · Job 03 built 21 Dec: the leak fixed, a unit's twin draws joined, the rain in one draw, flat effect cards drawn once; 22 Dec: the short sight list, the animals off the screen (PC: 10 to 17 FPS became 20 to 24), the empty recordings (PC: 17 to 28), the marks in one piece, the badge, the looks behind the card (23 Dec), the tree follows the ground: the 1 to 2 FPS stretches in spell shots (the PC's rows on that build are pending) · Job 04 live 28 Dec · Job 05 live 29 Dec**
 
 The first milestone is a match that feels steady while you think, move the camera, attack and wait for the other player. Keep the PvP demo small. Give the story a separate weekly session in the Story Planner. Finish Orientation and one trip to the Bayside Mall entrance before expanding the campaign.
 
@@ -18,7 +18,8 @@ Start one implementation conversation on the latest main branch. Point it to `do
 | 02 · Pace the frames | **Built and live 19 Dec 2026.** One timing rule for the fight and the walk; the walk obeys the cap. Proven on the clock and in the cloud browser. The PC's cap 30 fights (rows 300 to 307) ran under 30 by themselves, so the cap had nothing to skip there: no harm, no proof. **Pending:** a cap 30 walk row from the PC, and mondo's yes or no on cap 30 as his default. | [Job 02 record](#job-02-record) |
 | 03 · Remove the worst repeatable stall | **Built and live 21 Dec 2026.** The stall: a fight's frame costs too much on the PC (15 to 26 FPS), and it follows the draw count. Shipped: the counters, the self test, the effect-batch leak fixed (PR #3023), each unit's see-through and outline twins joined into one pair (THE ONE TWIN; read on the PC: 17 to 24 FPS), THE RAIN IN ONE DRAW + THE ONE SIDE (PR #3034). THE SHORT SIGHT LIST (22 Dec; a fight's busy minutes), THE ANIMALS OFF THE SCREEN (22 Dec; read on the PC in Atlantis: 10 to 17 FPS became 20 to 24), THE EMPTY RECORDINGS (22 Dec), THE TREE FOLLOWS THE GROUND (22 Dec; the drops in spell shots), THE MARKS IN ONE PIECE + THE DENT IN PLAIN NUMBERS (22 Dec; the zones' draws, and the stall when a spell dents the ground), THE BADGE, NOT THE PLATE (22 Dec; the name plates; read on the PC in Atlantis: 18 FPS became 23, not a clean comparison), THE LOOKS BEHIND THE CARD (23 Dec; known looks built behind the loading card, and the card counted as loading). **Pending:** the PC's fight rows on that build. "Steady 30" is NOT met yet; another pass of job 03 is recommended before job 04. | [Job 03 record](#job-03-record), [the first pass](#job-03-the-first-pass) |
 | 04 · Protect the turn | **Built and live 28 Dec 2026.** The CPU keeps a refunded action, a blow after a walk waits for the walk, the host refuses a second order while the first is unpaid. **Pending:** a real online match between two people. | [Job 04 record](#job-04-record) |
-| 05 to 12 | Not started. | |
+| 05 · Finish one PvP match | **Built and live 29 Dec 2026.** Two browsers go from the squad desk to a result and a rematch, through a dropped connection, and stay in agreement. Fixed: a drawn match locked the room, unfound Keys were in the guest's data, the host's zoom replaced the guest's. **Demo ready for an invited two-person test**, not yet for strangers. **Pending:** that match between two people. | [Job 05 record](#job-05-record) |
+| 06 to 12 | Not started. | |
 
 ### Prompt for the first thread (job 01, done)
 
@@ -509,3 +510,27 @@ make 65 to 79 in play (Western Town, Looking-Glass, North Pole). **Followed up 2
 > Work on **job 05 only** in `docs/plans/implementation/README.md` (finish one PvP match). First `git fetch origin main && git merge origin/main`; read the job 04 record and `docs/notes/champions-combat.md` "PROTECT THE TURN". Read the newest D1
 > `perf_beacons` rows and say whether the last two numbers of `ai` are 0. Then follow one matchup from selection to rematch with two browsers (`playtest_turn.js online` boots a pair): opposite camera settings, partial fog, one interruption.
 > Prioritize lost commands, repeated events and leaked information. Record frame gaps apart from command latency. Do not start job 06.
+
+## Job 05 record
+
+- **Job 05, done. Next: job 06 (tactical camera), on mondo's go.**
+- **Start** main `7443def`. **Result** the PR "Finish one PvP match", page token `?v=20261229-match-01-cors`. Notes: `docs/notes/champions-combat.md` "FINISH ONE PVP MATCH".
+- **His rows.** The newest `perf_beacons` row (895, 28 Dec 23:56 UTC) is still on a build from before job 04, so it has no [CPU turns cut, actions recovered] pair yet: not readable, neither good nor bad. No row on record is from an online
+  match (`battle host` / `battle guest`).
+- **The route** (cloud, `playtest_match.js`, two pages, real buttons): squad desk, room code, both READY, 5 v 5 on a 13 x 13 board, fog on, action camera on for the host and off for the guest, one dropped connection, result screens, rematch, a draw, rematch.
+- **Orders and beats.** Before the fixes, two matches: 104 guest orders, none lost without an answer (2 refused while an order was still being paid, 1 too late for its turn), 1,901 effects, the seats never apart in 789 looks. After the fixes, with the host's
+  effects numbered: 50 of 50 orders arrived over two Arena matches, 386 effects, none twice, none missing. The lost connection was back in 4 to 7 s with both seats in agreement. Rematch after a win and after a draw: yes, yes (before: yes, no).
+- **Picture gaps (apart from the above).** Cloud only, about 5 pictures a second for two games in one machine: middle gap 150 to 283 ms, worst 5 to 9 s. They say nothing about the PC. Order times in the cloud carry the same slowness:
+  to the host 151 to 197 ms (middle), the answer on the guest's screen 0.8 to 1.1 s (middle). On the PC the order time has never been measured with a second person.
+- **Found and fixed.** (1) A draw (winner 0) never closed the match on the server: both rematch votes were dropped and leaving counted as a forfeit. (2) In Clash and Gauntlet one blow taking the last unit of both sides left the match standing
+  still for good; it is a draw now. (3) The guest's data held the square of every Key nobody had found. (4) The host's zoom and camera drag replaced the guest's own at every update. (5) A forfeit crossing the last blow turned a win into a loss.
+  (6) The lamp guard could reload the page in the middle of a room. **Undo:** revert the PR.
+- **Demo readiness.** Ready for an invited test between two people who can report back. Not ready for strangers until one such match has been finished on real connections and its two rows (`battle host`, `battle guest`) read.
+- **Pending.** That match. The unit positions, words and beats the guest gets were scanned for squares of unseen enemies; what is left is on purpose (ground everyone sees change, and where a blow on a seen unit came from).
+
+### Prompt for job 06
+
+> Work on **job 06 only** in `docs/plans/implementation/README.md` (tactical camera). First `git fetch origin main && git merge origin/main`; read the job 05 record, `docs/notes/champions-combat.md` "FINISH ONE PVP MATCH" and the battle camera audit
+> in the reference map. Read the newest D1 `perf_beacons` rows (the last two numbers of `ai` should be 0; are there `battle host` / `battle guest` rows yet?). Then give each viewer ONE owner of the final view. Prove orbit, preview, cancel, recenter
+> and round handoff on one turn before moving other paths over: cancel restores the chosen view, manual input wins, and menu changes, reactions and end-of-round events cannot start a second unwanted move. Camera design changes need mondo's OK
+> on a plan first; keep his saved zoom and options. Check both seats with `playtest_match.js` (each seat keeps its own camera). Do not start job 07.

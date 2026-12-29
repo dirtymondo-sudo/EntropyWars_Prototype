@@ -61539,7 +61539,7 @@ const ThreeRenderer = (function () {
         try {
             localStorage.setItem('ew_lamps_fill', 'auto'); localStorage.setItem('ew_lamps_fill_why', String(em).replace(/\s+/g, ' ').slice(0, 200));
             console.warn('[ThreeRenderer] the lamp grid is off for this browser (the GPU refused its shaders): the room fill lights the rooms. ?lamps=grid tries it again. ' + String(em).slice(0, 200));
-            var inFight = false; try { inFight = !!(typeof GAME !== 'undefined' && GAME.state && GAME.state.phase === 'battle'); } catch (eF) {}
+            var inFight = false; try { inFight = !!(typeof GAME !== 'undefined' && GAME.state && GAME.state.phase === 'battle') || !!(window._NET && window._NET.roomCode); } catch (eF) {}   // nor in an online room: a reload there closes the room for both seats (12-29)
             if (!inFight && !sessionStorage.getItem('ew_lamps_reloaded')) { sessionStorage.setItem('ew_lamps_reloaded', '1'); setTimeout(function () { try { location.reload(); } catch (eR) {} }, 300); }
         } catch (e) {}
     }

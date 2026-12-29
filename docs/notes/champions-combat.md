@@ -8109,6 +8109,19 @@ had been put in the RACE_FAMILIES pool of four sword/spear units. Swapped in dat
 Barbarian -> Athleticism, Gladiator -> Athleticism, Shogun -> Martial Arts. Gun Training stays only on units that carry guns
 (Cowboy, Gangster, General, Marksman, Spy, Police Officer, Sheriff). Rule: a race gets a weapon family only for the weapon it holds.
 
+## FINISH ONE PVP MATCH (2026-12-29, performance plan job 05)
+- **A draw is a decided match.** A draw is `winner: 0`, which is falsy: every test on `winner` alone read a drawn match as still running (the room never ended, both rematch votes were dropped, leaving the result
+  screen was a forfeit). Online code asks `window._ewDecided(state)` (online.js) and the server `matchDecided(data)`; never test `state.winner` alone there. Ranked points still move only for winner 1 or 2.
+- **Nobody left.** In a mode without respawns (Clash, Gauntlet) one blow can take the last unit of both sides: `_nobodyLeft` (battle.js `checkWin` / `checkWinConditionOnly`) makes it a draw, the rule Free-For-All had.
+- **After the last blow** the host takes no more orders and no forfeit for that match (`_executeRemoteAction`); a forfeit that crossed the last blow on the wire used to overwrite the winner.
+- **Keys nobody found.** Each snapshot carried every Key's square with `visibleTo {2: false}` beside it. `_guestKeyFilter` (online.js, inside `_guestTrapFilter`) sends square -999 for a Key the guest has not found, and
+  empties the host's own `scannedByPlayer` / `foundByPlayer`. A new hidden thing on the board gets its mask there.
+- **Each seat's own camera.** The host's hand zoom, drag and hover flags rode every snapshot and replaced the guest's. They are in the `_serializeState` skip list AND `_guestUIKeys`; a new camera or pointer field on `state` goes in both.
+- **The lamp guard** (three-renderer.js) never reloads the page while a room is open: it closed the match for both players.
+- Probe: `node playtest_match.js` = squad desk, room, READY, fight with opposite action cameras and fog, an interruption, result, rematch, a draw, rematch. `MODE=tdm|arena SECS= DROP=guest|host|reload|hostreload|none DRAW=1`. It prints
+  lost / refused / late orders, the same beat twice, beats that never came, squares of unseen enemies in a packet, and picture gaps apart from order times. Known harmless LEAK lines: `spawnZones`, painted / timed / burning ground,
+  log words about the guest's own unit, and `camera-events srcX` (whoever hits a seen unit shows where the blow came from).
+
 ## PROTECT THE TURN (2026-12-28, performance plan job 04)
 - **The CPU's timers.** `maybeTriggerComputerTurn` arms a 3 s DECISION timer: it covers thinking only. Every CPU action calls `finishComputerActionAfter(ms)` (never `setTimeout(finishComputerAction)`): that drops the
   decision timer, ends the action at its own length and arms a recovery 4 s later that takes no AP. A ticket {seq, gen, unitId} makes old callbacks do nothing. Counters: `state._aiSafetyFires`, `state._aiRecoveries`.

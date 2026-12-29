@@ -794,6 +794,11 @@ function findRoomBySocket(socketId) {
 //    60s, then the final state) and an end record. Enough to reconstruct or
 //    scrub any ranked match after the fact.
 
+/* THE MATCH IS DECIDED (2026-12-29, performance plan job 05): a side won, or it is a draw. A draw is winner 0 (falsy), so every
+   test on `winner` alone read a drawn match as still running: the room never ended, both rematch votes were dropped, and a seat
+   leaving the result screen "forfeited". */
+function matchDecided(d) { return !!d && (d.winner === 1 || d.winner === 2 || d._winCondition === 'draw'); }
+
 const REPLAY_DIR = path.join(__dirname, 'replays');
 try { fs.mkdirSync(REPLAY_DIR, { recursive: true }); } catch (e) { console.error('[REPLAY] mkdir failed:', e.message); }
 
@@ -886,7 +891,7 @@ function maybeReplaySnapshot(room, data) {
     if (!r) return;
     const now = Date.now();
     const battleStart = data.phase === 'battle' && !r.hasBaseline;
-    const matchEnd = !!data.winner && !room._matchEnded;
+    const matchEnd = matchDecided(data) && !room._matchEnded;
     if (matchEnd) room._matchEnded = true;
     const periodic = r.hasBaseline && (now - r.lastSnapshotAt) > 60000;
     if (!battleStart && !matchEnd && !periodic) return;
@@ -2516,12 +2521,12 @@ io.on('connection', (socket) => {
         }
 
         if (!data || (room._matchId && data._matchId !== room._matchId)) return;
-        if (room._recovery && !data.winner) return;
+        if (room._recovery && !matchDecided(data)) return;
         if (data && typeof data === 'object') {
             // Rematch: the host clears the winner and restarts. Re-arm the
             // room — forfeits count again and the rematch may report its own
             // ranked result — and start a fresh replay segment.
-            if (room._matchEnded && !data.winner && data.phase) {
+            if (room._matchEnded && !matchDecided(data) && data.phase) {
                 // A snapshot alone is not rematch consent. Require requests
                 // from both current seats and two live sockets; a result may
                 // have retired the absent opponent's disconnect deadline.
@@ -2574,7 +2579,7 @@ io.on('connection', (socket) => {
             }
             // Turn timer bookkeeping: the mark refreshes whenever the active
             // player or round advances; a mark that never refreshes is a stall.
-            if (data.phase === 'battle' && !data.winner) {
+            if (data.phase === 'battle' && !matchDecided(data)) {
                 const tm = room._turnMark;
                 if (!tm || tm.activePlayer !== data.activePlayer || tm.round !== data.round) {
                     room._turnMark = { activePlayer: data.activePlayer, round: data.round, at: Date.now() };
@@ -2582,7 +2587,7 @@ io.on('connection', (socket) => {
             }
             maybeReplaySnapshot(room, data);
             // Result bookkeeping must work even when replay recording is off.
-            if (data.winner === 1 || data.winner === 2) {
+            if (matchDecided(data)) {
                 room._matchEnded = true;
                 room._terminalSnapshot = { ...data, _matchId: room._matchId };
                 delete room._terminalSnapshot._csum;

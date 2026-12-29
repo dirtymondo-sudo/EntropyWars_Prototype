@@ -94198,6 +94198,15 @@
             return alive[0];
         }
 
+        /* NOBODY LEFT (2026-12-29, performance plan job 05): one blow can take the last unit of BOTH sides. Where the fallen come
+           back that is only a pause; in a mode without respawns (Clash, Gauntlet) nobody won, nobody could move, and the match
+           stood still for good. It is a draw, the rule Free-For-All already had. */
+        function _nobodyLeft(mpMode) {
+            if (!mpMode || mpMode.respawns !== false || state.phase !== 'battle' || _isFFA()) return false;
+            const sides = battleSides().filter(p => p > 0);
+            return sides.length > 1 && sides.every(p => getTeamWipeoutCount(p) === 0);
+        }
+
         function checkWinConditionOnly() {
 
             /* Mystery Dungeon resolves its own outcome (_mdCheckWin) — killing
@@ -94219,7 +94228,7 @@
             if (wcs.includes('wipeout') || wcs.includes('most_kills')) {
                 if (_isFFA()) {
                     if (state.units.filter(u => !u.dead && !u._dying).length <= 1) return true;
-                } else if (_wipeoutWinner() != null) return true;   // THE ONE SIDE QUESTION: any number of sides
+                } else if (_wipeoutWinner() != null || _nobodyLeft(mpMode)) return true;   // THE ONE SIDE QUESTION: any number of sides
             }
 
             if (state.matchClock && !state.suddenDeathActive) {
@@ -94279,6 +94288,14 @@
                     // THE ONE SIDE QUESTION (step S): the same rule for any number of sides (_wipeoutWinner)
                     const _wipeW = _wipeoutWinner();
                     if (_wipeW != null) { state.winner = _wipeW; state._winCondition = 'wipeout'; }
+                    else if (_nobodyLeft(mpMode)) {
+                        state.winner = 0;
+                        state._winCondition = 'draw';
+                        state._winLogged = true;
+                        addLog('Nobody is left standing — the match ends in a draw.');
+                        setTimeout(() => finalizeMatch(), 0);
+                        return;
+                    }
                 }
             }
 
