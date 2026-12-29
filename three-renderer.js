@@ -16549,6 +16549,8 @@ const ThreeRenderer = (function () {
             var P = Z[z.type], pul = 1 - P.pulse * (0.5 + 0.5 * Math.sin(t * 2.6 * P.speed));
             m.color.setHex(_zoneColor(P, z.own)).multiplyScalar(P.bright);
             m.opacity = Math.max(0, Math.min(1, P.opacity * (z.layer === 'wall' ? P.wallOp : 1) * pul));
+            /* a fight in the walk's own, brighter light (perf plan job 11): the pale tint bleached the mat to the white of its grid lines; there it is a deeper colour with less glow */
+            if (_fieldWalkLit && !window.EW_FIELD_OWN_RIG) { if (z.layer === 'light') m.opacity *= 0.35; else m.color.multiplyScalar(0.4); }
         }
     }
     /* the layers a look draws (the light only when it has some) */
@@ -124198,6 +124200,7 @@ const ThreeRenderer = (function () {
        room's colour on the first frame (_envSnapPending; data.js hqFieldLayout paints a closed room's dome its fog colour and
        carries the room's look), and the crossfade runs on the battle's first drawn frame (2026-10-25: no wait for the party's
        rigs — mondo, "no freeze") with THE SWOOP seeded at the walker's eye (ThreeCamera.seedHold, released by the fade). _fieldGroundRelease hands everything back on deactivate. */
+    var _fieldWalkLit = false;   // this fight's closed room wears the walk's light (_fieldWalkedRoom)
     var _fieldGroundState = null;   // { s, prevFog, ceil: { y, mats, parts, op } | null }
     var _envSnapPending = false;
     /* THE FIGHT WEARS THE WALKED TWIN'S LIGHT (perf plan job 11, 2026-12-29): the walked room whose light a fight in this closed room
@@ -124258,6 +124261,7 @@ const ThreeRenderer = (function () {
                 field.sun = { color: 0xe8ecf5, intensity: ((rigB.intensity != null) ? +rigB.intensity : 0.22 * amb) * kwF, dir: [0.3, 1, 0.2] };
                 var bxf = new THREE.DirectionalLight(LR.fillColor, (LR.fill || 0) * amb);
                 var wRoom = _fieldWalkedRoom(room);   // THE FIGHT WEARS THE WALKED TWIN'S LIGHT: the hemisphere, the key (its side too) and the fill, all of the walk's
+                _fieldWalkLit = !!wRoom;
                 if (wRoom) {
                     var wV = _hqIndoorLightVals(wRoom), wK = _hqKeyRigOf(wRoom), wD = (wK.dir || new THREE.Vector3(0.3, 1, 0.2)).clone().transformDirection(M);
                     field.hemi = { sky: wV.hemiC.getHex(), ground: wV.hemiG.getHex(), intensity: wV.hemiI };
@@ -127316,7 +127320,7 @@ const ThreeRenderer = (function () {
     /* deactivate(): every dial back */
     function _fieldGroundRelease() {
         _fieldSeedRelease(); _envSnapPending = false; _fieldCycle = null;
-        var st = _fieldGroundState; _fieldGroundState = null;
+        _fieldWalkLit = false; var st = _fieldGroundState; _fieldGroundState = null;
         try { _cutDrop(); } catch (eCut) {}   // THE CUT
         try { _skinGeoDrop(); _liqDrape.key = null; _liqDrape.cells = null; _liqDrape.nat = null; _liqDrape.map = null; } catch (eSk) {}   // ONLY WHERE THE GROUND MOVED: the fight's kept sheets go
         try { if (st && st.keyLamp && st.keyLamp.parent) st.keyLamp.parent.remove(st.keyLamp); } catch (e) {}   // THE KEY LIGHT

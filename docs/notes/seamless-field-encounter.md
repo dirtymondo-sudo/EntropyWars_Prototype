@@ -1544,6 +1544,8 @@ Nothing here is a new look: the fight reads the numbers the walk already uses.
   light came from the other side (az 124, the walk 330), colder and weaker (hemisphere 0.485 against 0.78, key 0.34 against 0.42), so every
   shadow turned round at the switch. A board cut from a room that is walked under another id names it: data.js `room.walkedAs`. A story
   fight in any other closed room that is built again reads its own walk rig. A PvP board nobody walked keeps its own. Off: `EW_FIELD_OWN_RIG`.
+  In that brighter light the pale home-ground tint bleached the mat to the white of its grid lines (WebGPU; the squares carry a perk, so the
+  tint stays): `_zonePaint` draws it deeper (colour x0.4) with less glow (x0.35) while `_fieldWalkLit`. A Room 64 PvP match wears both too.
 - **THE HELD HOUR** (`_fieldCycle.held`, `_fieldCycleRigMake`). The round's half (day / night) is a 0 or 1; dusk is neither, so a fight struck
   at 19:30 was graded as full night and its sky lost the sun, the moon and the horizon glow. `dark` is now what the walk's own hour says,
   and the sky keeps the walk's sun, moon and dusk; the turned round eases to the battle's fixed pair and back. Off: `EW_FIELD_DUSK_OLD`.
