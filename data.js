@@ -34408,9 +34408,9 @@ const STORY_QUESTS = [
         stages: [
             { id: 'walk',   objective: 'Go to the Training Room.', done: { on: 'room', room: 'training' }, mark: { room: 'training' },
               scene: 'orientation_tv', then: { lesson: 'first_steps' } },   // B plays as the officer walks in; its end starts Tape 1
-            { id: 'tape1',  objective: 'Finish Tape 1.', done: { on: 'lesson', lesson: 'first_steps', filed: true } },
-            { id: 'tape2',  objective: 'Finish Tape 2.', done: { on: 'lesson', lesson: 'the_press' } },
-            { id: 'portal', objective: 'Defeat the Shadow Entities.', done: { on: 'fight', fight: 'orientation_portal' } },
+            { id: 'tape1',  objective: 'Finish Tape 1.', done: { on: 'lesson', lesson: 'first_steps', filed: true }, mark: { counter: 'range', room: 'training' } },
+            { id: 'tape2',  objective: 'Finish Tape 2.', done: { on: 'lesson', lesson: 'the_press' }, mark: { counter: 'range', room: 'training' } },
+            { id: 'portal', objective: 'Defeat the Shadow Entities.', done: { on: 'fight', fight: 'orientation_portal' }, mark: { counter: 'range', room: 'training' } },
             { id: 'desk',   objective: 'Escort the Catgirl to the front desk.', done: { on: 'talk', who: 'rhonda' }, mark: { cast: 'rhonda', room: 'central_egress' },
               scene: 'orientation_desk', sceneAt: { x: 1.1, z: 6.5, face: 0 } },   // E plays when the officer speaks to her; the stage ends with it
             { id: 'office', objective: 'Walk to your office.', done: { on: 'room', room: 'office' }, mark: { room: 'office' },
@@ -35269,16 +35269,92 @@ function questTracker(profile) {
     }
     return null;
 }
+/* the room a door leads to: its `action.room`, or the ring a bay opening (`action.sector`) stands on; null for any other door */
+function hqDoorLeadsTo(d) {
+    const a = d && d.action; if (!a) return null;
+    if (a.room) return a.room;
+    try { return a.sector ? hqBayId(a.sector) : null; } catch (e) { return null; }
+}
+/* THE MARKER WALKS THROUGH THE DOOR (2026-12-29, perf plan job 09). The rooms of the Lobby's level are joined with no card: the feet
+   change room only at the FAR end of a doorway or a corridor, so a diamond that hung on the door itself fell behind the walker's back in
+   the opening, and the way round the Ring was pointed straight through its wall. This is where the diamond stands for a walker at x, z
+   (the metres of room `from`) on the way to room `to`: at the opening; past its far end once the walker is in it; a little way ahead
+   along the Ring while the next door is round the bend. Between the Lobby and the Ring the opening with the shortest walk is taken.
+   `mem` = the caller's own object, kept between calls (the opening and the way round picked, so neither flips back and forth).
+   -> { door, x, z, dist (metres of walk left to the door) } | { door } (a door this rule does not know: the marker stands on it) | null */
+const HQ_MARK_WALK = { near: 4, past: 3, ahead: 20, keepM: 8 };
+function hqRouteAim(from, to, x, z, mem) {
+    const M = mem || {}, key = from + '>' + to;
+    if (M.key !== key) { M.key = key; M.hop = hqRouteNext(from, to); M.on = M.hop ? hqRouteNext(M.hop.room, to) : null; M.deg = null; M.dir = 0; }
+    const hop = M.hop; if (!hop) return null;
+    const W = HQ_MARK_WALK, R = DOOR_HQ.rooms, A = R[from], next = hop.room, rad = Math.PI / 180;
+    const doorOf = (id, did) => ((R[id] && R[id].doors) || []).find(d => d && d.id === did) || null;
+    const arc = (a, b) => { const d = ((b - a) % 360 + 540) % 360 - 180; return d; };
+    const at = (deg, r) => ({ x: r * Math.sin(deg * rad), z: -r * Math.cos(deg * rad) });
+    /* one straight way through: `deg` out of the hub's middle, from r0 (this side) to r1 (the far side); w = its width */
+    const through = (door, deg, r0, r1, w) => {
+        const a = deg * rad, along = x * Math.sin(a) - z * Math.cos(a), lat = Math.abs(x * Math.cos(a) + z * Math.sin(a)), s = r1 > r0 ? 1 : -1;
+        /* (past the far end and not across yet, the next room still coming up: it stays ahead of the feet) */
+        const deep = (along - r1) * s > 0, inIt = deep || (lat < Math.max(w / 2, 1) && (along - r0) * s > -W.near);
+        const p = at(deg, inIt ? (deep ? along : r1) + s * W.past : r0);
+        return { door, x: p.x, z: p.z, dist: Math.hypot(p.x - x, p.z - z) };
+    };
+    /* round the Ring to a door at `deg`: the next stretch of the corridor until the door is in view */
+    const round = (deg, res) => {
+        const S = A.shell, me = Math.atan2(x, -z) / rad, mid = (S.rIn + S.rOut) / 2; let d = arc(me, deg);
+        if (M.dir && Math.abs(d) > 150 && Math.sign(d) !== M.dir) d += 360 * M.dir;
+        M.dir = Math.sign(d) || 1;
+        const left = Math.abs(d) * rad * mid; if (left <= W.ahead) return res();
+        const p = at(me + M.dir * (W.ahead / mid) / rad, mid);
+        return { x: p.x, z: p.z, dist: left };
+    };
+    const C = (typeof hqStageConc === 'function') ? hqStageConc(from) : null;
+    if (C && C.other === next) {   // the Lobby <-> the Ring: more than one opening
+        const inner = from === C.inner, me = Math.atan2(x, -z) / rad, r = Math.hypot(x, z);
+        const goal = M.on ? doorOf(next, M.on.door) : null, S = R[C.outer].shell, mid = (S.rIn + S.rOut) / 2;
+        const cost = (p) => {
+            const a = at(p.deg, inner ? C.r0 : C.r1);
+            if (inner) return Math.hypot(a.x - x, a.z - z) + (goal && isFinite(+goal.deg) ? Math.abs(arc(p.deg, +goal.deg)) * rad * mid : 0);
+            const b = at(p.deg, C.r0), g = goal && isFinite(+goal.deg) ? at(+goal.deg, C.r0) : { x: 0, z: 0 };
+            return Math.abs(arc(me, p.deg)) * rad * mid + Math.hypot(g.x - b.x, g.z - b.z);
+        };
+        let best = null; C.pass.forEach(p => { if (!best || cost(p) < cost(best)) best = p; });
+        const kept = C.pass.find(p => p.deg === M.deg); if (kept && cost(kept) < cost(best) + W.keepM) best = kept;
+        if (!best) return { door: hop.door };
+        M.deg = best.deg;
+        /* out of the far end, but still in the old room's name (a room that is still settling holds the crossing back): the next room's own aim,
+           the two hubs share one frame */
+        const over = inner ? r > C.r1 : r < C.r0;
+        if (over && next !== to) { const n = hqRouteAim(next, to, x, z, M.sub || (M.sub = {})); if (n && n.x != null) return n; }
+        if (inner) return through(best.me, best.deg, C.r0, C.r1, best.w);
+        const res = () => through(best.me, best.deg, C.r1, C.r0, best.w);
+        return Object.assign({ door: best.me }, r < C.r1 ? res() : round(best.deg, res));
+    }
+    const j = (typeof hqStageRoundJoins === 'function' && typeof hqStageRoundGeom === 'function') ? hqStageRoundJoins(from, next)[0] : null, G = j ? hqStageRoundGeom(j) : null;
+    if (!G || G.level) return { door: hop.door };
+    if (from === j.a) {
+        const res = () => through(j.door.id, G.deg, G.R, G.R + G.gap, G.ow);
+        return Object.assign({ door: j.door.id }, (A.kind === 'bay' && Math.hypot(x, z) < G.R) ? round(G.deg, res) : res());
+    }
+    /* out of a box room: straight through its wall, into the hub */
+    const n = ({ n: [0, -1], s: [0, 1], e: [1, 0], w: [-1, 0] })[G.pb.wall], out = (x - G.pb.x) * n[0] + (z - G.pb.z) * n[1], lat = Math.abs((x - G.pb.x) * n[1]) + Math.abs((z - G.pb.z) * n[0]);
+    if (out > G.gap && next !== to) {   // as above, in the hub's frame and back
+        const h = hqStageFromRoom(G.back, x, z), n = hqRouteAim(next, to, h.x, h.z, M.sub || (M.sub = {}));
+        if (n && n.x != null) { const b = hqStageToRoom(G.back, n.x, n.z); return { door: n.door, x: b.x, z: b.z, dist: n.dist }; }
+    }
+    const far = (out > G.gap || (lat < Math.max(G.ow / 2, 1) && out > -W.near)) ? Math.max(G.gap, out) + W.past : 0, px = G.pb.x + n[0] * far, pz = G.pb.z + n[1] * far;
+    return { door: j.bDoor.id, x: px, z: pz, dist: Math.hypot(px - x, pz - z) };
+}
 /* THE QUEST MARKER: the first step of the walk from room `from` to room `to` over the building's doors (a door's
    `action.room`): { room, door } = the next room and the id of the door of `from` that leads to it, or null. A stage's
-   `mark` = { room } (a room to reach) | { cast, room } (a cast member at their post in that room). */
+   `mark` = { room } (a room to reach) | { cast, room } (a cast member at their post in that room) | { counter, room } (a counter of that room). */
 function hqRouteNext(from, to) {
     const R = (typeof DOOR_HQ !== 'undefined' && DOOR_HQ.rooms) || null;
     if (!R || !R[from] || !R[to] || from === to) return null;
     const prev = {}; prev[from] = null; const q = [from];
     while (q.length) {
         const c = q.shift(); if (c === to) break;
-        ((R[c] && R[c].doors) || []).forEach(d => { const n = d && d.action && d.action.room; if (n && R[n] && !(n in prev)) { prev[n] = { room: c, door: d.id }; q.push(n); } });
+        ((R[c] && R[c].doors) || []).forEach(d => { const n = hqDoorLeadsTo(d); if (n && R[n] && !(n in prev)) { prev[n] = { room: c, door: d.id }; q.push(n); } });
     }
     if (!(to in prev)) return null;
     let c = to, hop = null;

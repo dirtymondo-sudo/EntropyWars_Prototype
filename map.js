@@ -3012,6 +3012,23 @@
             try { syncMusicToState().catch(() => {}); } catch (e) {}
             return true;
         };
+        /* `fn`, `ms` from now, but never under the load card (a long load hid the DEFEATED line and where to try again) */
+        function _hqAfterCard(fn, ms) {
+            const t0 = performance.now(), gen = _hqLoadGeneration;
+            const go = () => {
+                if (state.gameState !== GS.HQ || gen !== _hqLoadGeneration) return;
+                const l = _hqEl('hqLoad');
+                if (l && l.style.display !== 'none' && !l.classList.contains('done') && performance.now() - t0 < 120000) { setTimeout(go, 200); return; }
+                fn();
+            };
+            setTimeout(go, ms);
+        }
+        /* a lost quest fight says where it is tried again: the Range Console's own QUEST row, under the gold marker */
+        function _questRetryLine() {
+            try { const F = window.questFightPending(_hqProfile()), t = F && window.questTracker(_hqProfile()), m = t && t.mark; if (!m || !m.counter) return '';
+                const c = (DOOR_HQ.rooms[m.room].counters || []).find(x => x.id === m.counter), r = DOOR_HQ.rooms[m.room];
+                return c ? ' · TRY AGAIN AT THE ' + _hqEsc(String(c.label).toUpperCase()) + (r.label || r.name ? ', ' + _hqEsc(String(r.label || r.name).toUpperCase()) : '') : ''; } catch (e) { return ''; }
+        }
         /* Plan D7: the way back from every screen. Returns true when the
            building took the player (resumed under a modal / settings, or
            rebuilt at the last door); false = the classic page was shown. */
@@ -3092,7 +3109,7 @@
                         if (m && m.mugDay === gd) return;
                         if (ThreeRenderer.hq && ThreeRenderer.hq.npcCome && ThreeRenderer.hq.npcCome(cm.id, 'mug') && typeof window.hqNpcMugTried === 'function') window.hqNpcMugTried({ room: rm, id: cm.id }, gd);
                     } catch (e) { console.warn('[CROWD] the mugger after the fight', e); } }, (cm.ms | 0) + 1400); }
-                    if (encRes && !encRes.sceneOnly) setTimeout(() => { try {   // a scene replay is not a fight: no toast
+                    if (encRes && !encRes.sceneOnly) _hqAfterCard(() => { try {   // a scene replay is not a fight: no toast
                         /* THE PARTY (2026-09-19): the second line reads what the fight did to the party — the down, the treatment */
                         const pr = encRes.party || null;
                         const lostLine = (pr && pr.lostGold > 0) ? ` · LOST ${pr.lostGold | 0} GOLD` : '';   // EVERY LOST FIGHT COSTS GOLD (NPC encounters step 4)
@@ -3109,7 +3126,7 @@
                             })();
                         if (encRes.retreat) { _hqToast(`<b>RETREATED</b><span>${partyLine.replace(/^ · /, '')}</span>`, 4200); return; }
                         if (encRes.escLoss) { _hqToast(`<b>THE PARTY IS DOWN</b><span>${_hqEsc((encRes.escaped || []).join(', ').toUpperCase())} GOT OUT${lostLine}</span>`, 4600); return; }
-                        _hqToast(encRes.won ? `<b>VICTORY</b><span>${partyLine.replace(/^ · /, '')}</span>` : `<b>DEFEATED</b><span>${(partyLine + lostLine).replace(/^ · /, '')}</span>`, 4200);
+                        _hqToast(encRes.won ? `<b>VICTORY</b><span>${partyLine.replace(/^ · /, '')}</span>` : `<b>DEFEATED</b><span>${(partyLine + lostLine + _questRetryLine()).replace(/^ · /, '')}</span>`, 4200 + (_questRetryLine() ? 2400 : 0));
                     } catch (e) {} }, 1400);
                     return true;
                 }
@@ -5565,7 +5582,8 @@
         function _questTalkScene(who, rp) {
             const t = _questSceneStage(rp);
             if (!t || t.done.on !== 'talk' || t.done.who !== who) return false;
-            return _questHqScene(t, rp, () => { try { window._questEvent({ type: 'talk', who }, { delay: 600 }); } catch (e) { console.warn('[QUEST] talk', e); } });
+            return _questHqScene(t, rp, () => { try { window._questEvent({ type: 'talk', who }, { delay: 600 }); } catch (e) { console.warn('[QUEST] talk', e); }
+                try { _hqDeskPosts = null; ThreeRenderer.hq.castRepost(_hqProfile()); } catch (e) { console.warn('[QUEST] posts', e); } });   // Kit steps off the counter at the cut out of the scene, not on the next visit
         }
         function _questHqScene(t, rp, file) {
             if (_questTalkBusy || window.EW_NO_CUTSCENES || !window.EWScene || !window.EWCine || typeof window.storyCutscene !== 'function') return false;
@@ -5676,13 +5694,13 @@
             if (!window._hqEnter({ room, at, quiet: true, from: 'walk', onReady: () => setTimeout(go, 400) })) { window._ewSceneReplayStage = null; _questReplayBusy = false; return false; }
             return true;
         }
-        let _questMarkRaf = 0, _questMarkAt = 0, _questMarkT = null;
+        let _questMarkRaf = 0, _questMarkAt = 0, _questMarkT = null, _questMarkRoom = null;
+        const _questMarkMem = {};   // data.js hqRouteAim's own memory (the opening picked, the way round the Ring)
         function _questMarkTarget() {
             let t = null; try { t = (typeof window.questTracker === 'function') ? window.questTracker(_hqProfile()) : null; } catch (e) { t = null; }
             const m = t && t.mark; if (!m || !m.room) return null;
-            if (_hqCurRoom === m.room) return m.cast ? { cast: m.cast } : null;
-            const hop = (typeof window.hqRouteNext === 'function') ? window.hqRouteNext(_hqCurRoom, m.room) : null;
-            return hop ? { door: hop.door } : null;
+            if (_hqCurRoom === m.room) return m.cast ? { cast: m.cast } : m.counter ? { counter: m.counter } : null;
+            return { to: m.room };
         }
         function _questMarkTick() {
             _questMarkRaf = requestAnimationFrame(_questMarkTick);
@@ -5691,8 +5709,12 @@
             const live = page && state.gameState === GS.HQ && !window.EW_NO_QUEST_MARK && TR && TR.hq && TR.hq.active() && typeof TR.hq.questMark === 'function'
                 && !_hqPanelTarget && !document.body.classList.contains('ew-scene') && !(window.EWCine && window.EWCine.on);
             const now = performance.now();
-            if (live && now - _questMarkAt > 400) { _questMarkAt = now; try { _questMarkT = _questMarkTarget(); } catch (e) { _questMarkT = null; } }
-            let M = null; if (live && _questMarkT) { try { M = TR.hq.questMark(_questMarkT); } catch (e) { M = null; } }
+            if (live && (now - _questMarkAt > 400 || _questMarkRoom !== _hqCurRoom)) { _questMarkAt = now; _questMarkRoom = _hqCurRoom; try { _questMarkT = _questMarkTarget(); } catch (e) { _questMarkT = null; } }
+            let M = null; if (live && _questMarkT) { try {
+                /* another room: where the diamond stands on the way there, from the walker's own feet (data.js hqRouteAim) */
+                const pp = _questMarkT.to ? TR.hq.pos() : null, T = _questMarkT.to ? (pp && window.hqRouteAim(_hqCurRoom, _questMarkT.to, pp.x, pp.z, _questMarkMem)) : _questMarkT;
+                M = T ? TR.hq.questMark(Object.assign({ room: _hqCurRoom }, T)) : null;
+            } catch (e) { M = null; } }
             if (!M) { if (el) el.style.display = 'none'; return; }
             if (!el) {
                 el = document.createElement('div'); el.id = 'hqQuestMark'; el.className = 'hq-qmark';
@@ -9357,6 +9379,9 @@
             if (_qf && _qf.room === _hqCurRoom) {
                 html += '<div class="hq-panel-actions"><button class="hq-btn hq-btn-primary" data-quest-fight="' + _hqEsc(_qf.id) + '" title="The quest\'s fight, with your party">QUEST ▸ ' + _hqEsc(String(_qf.label || 'THE FIGHT').toUpperCase()) + '</button></div>';
             }
+            /* a tape the quest waits on (left half way, or the lesson closed after TAPE 1): the same one press */
+            let _ql = null; try { const t = window.questTracker(_hqProfile()); _ql = (t && t.done && t.done.on === 'lesson' && t.mark && t.mark.room === _hqCurRoom && typeof tutorialLesson === 'function') ? tutorialLesson(t.done.lesson) : null; } catch (e) { _ql = null; }
+            if (_ql) html += '<div class="hq-panel-actions"><button class="hq-btn hq-btn-primary" data-tutorial="' + _hqEsc(_ql.id) + '" title="The tape the quest is waiting on">QUEST ▸ TAPE ' + _hqEsc(_ql.no) + ' · ' + _hqEsc(String(_ql.title).toUpperCase()) + '</button></div>';
             let _qHeld = false; try { _qHeld = typeof window.questHolds === 'function' && window.questHolds(_hqProfile(), 'range'); } catch (e) { _qHeld = false; }
             html += '<div class="hq-panel-actions">'
                 + '<button class="hq-btn hq-btn-primary" data-tutorial="tape" title="The orientation tape on the tube TV, then TAPE 1 · FIRST STEPS on this grid">ORIENTATION ▸ THE TAPE + LESSON 1</button>'
@@ -10385,9 +10410,16 @@
             } catch (e) { _hqDeskPosts = []; }
             return _hqDeskPosts;
         }
+        function _hqDeskWanted() {
+            try { if (!_hqDeskPostsHere().length) return null; const q = window.questTracker(_hqProfile()); if (!q || !q.done || q.done.on !== 'talk') return null; return _hqDeskPostsHere().find(x => x.t.cast === q.done.who) || null; } catch (e) { return null; }
+        }
         function _hqAcrossDesk(t) {
             try {
-                if (t && (t.kind === 'cast' || t.kind === 'npc' || t.kind === 'agent' || t.kind === 'door' || t.kind === 'vehicle' || t.aboard || t.sitting)) return t;
+                /* THE ONE YOU WERE SENT TO (2026-12-29): the escort stands Kit 1 m off the officer's elbow, so she was the prompt in front of
+                   Rhonda's desk and E never reached Rhonda. While the quest's step is to speak to a person across a desk, she wins over
+                   another person unless the camera aims nearer to that other one. */
+                const want = (t && t.kind === 'cast') ? _hqDeskWanted() : null;
+                if (t && !(want && t.cast !== want.t.cast) && (t.kind === 'cast' || t.kind === 'npc' || t.kind === 'agent' || t.kind === 'door' || t.kind === 'vehicle' || t.aboard || t.sitting)) return t;
                 const TR = (typeof ThreeRenderer !== 'undefined') ? ThreeRenderer : null;
                 if (!TR || !TR.hq || !TR.hq.active || !TR.hq.active()) return t;
                 const posts = _hqDeskPostsHere(); if (!posts.length) return t;
@@ -10395,6 +10427,11 @@
                 const p = TR.hq.pos(), w = (TR.hq.dev && TR.hq.dev.walk) ? TR.hq.dev.walk() : null;
                 if (!p || !w || w.paused) return t;
                 const fx = Math.sin(w.camYaw), fz = -Math.cos(w.camYaw), cosC = Math.cos(HQ_DESK_TALK.cone * Math.PI / 180);
+                if (want) {
+                    const cosTo = (x, z) => { const dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz) || 1; return (dx * fx + dz * fz) / d; };
+                    const d = Math.hypot(want.x - p.x, want.z - p.z), c = cosTo(want.x, want.z), o = TR.hq.castAt ? TR.hq.castAt(t.cast) : null;
+                    return (d <= want.reach && Math.abs((p.y || 0) - want.y) <= HQ_DESK_TALK.dy && c >= cosC && (!o || c >= cosTo(o.x, o.z))) ? want.t : t;
+                }
                 let best = null, bestCos = -2;
                 posts.forEach(q => {
                     const dx = q.x - p.x, dz = q.z - p.z, d = Math.hypot(dx, dz);

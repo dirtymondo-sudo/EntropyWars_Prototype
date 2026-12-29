@@ -132843,7 +132843,8 @@ const ThreeRenderer = (function () {
         portalDoors: function () { if (!_hq || !_hq.portal) return []; var o = []; for (var s in _hq.portal.placed) { var r = _hq.portal.placed[s]; o.push({ slot: s, x: r.px, y: r.py, z: r.pz, face: r.door.face, surf: r.portalSurf, leaf: r.leaf }); } return o; },
         finds: function () { return _hq ? _hq.finds.map(function (f) { return { id: f.id, kind: f.kind, x: f.x, y: f.y, z: f.z }; }) : []; },
         /* THE QUEST MARKER (2026-11-13, mondo's OK on the mock-up): where a quest's target is on screen. t = { cast } (a
-           DOOR_CAST id standing in the room) | { door } (the id of a door of the room stood in). Returns { x, y (0..1 of
+           DOOR_CAST id standing in the room) | { counter } (a counter's id) | { door } (the id of a door of the room stood in; with `x`, `z`,
+           `dist` = where data.js hqRouteAim stands the diamond on the way through it, the room's metres). `room` = the room it was worked out in. Returns { x, y (0..1 of
            the canvas, y down), front (in front of the eye), dist (metres from the walker), label } or null. */
         /* THE CUTSCENES: on = every body in the room is drawn whatever the eye does (no sphere cull, no skipped mixer); off puts the walk's cull back */
         /* THE CUTSCENES: a scene's hands on a body of the room. who = 'player' | a DOOR_CAST id; o = { x, z (the room's
@@ -133072,21 +133073,40 @@ const ThreeRenderer = (function () {
         },
         questMark: function (t) {
             if (!_hq || !_hq.player || !_hq.camera || !t) return null;
+            if (t.room && _hq.opts && _hq.opts.room && t.room !== _hq.opts.room) return null;   // worked out in the room just left: the caller asks again
             var U = _hqUnits(), obj = null, up = 0, label = '';
-            if (t.cast) { for (var i = 0; i < _hq.chars.length; i++) { var ch = _hq.chars[i]; if (ch && ch.cast === t.cast && !ch.away && ch.entry && ch.entry.group) { obj = ch.entry.group; up = (ch.heightM || 1.75) + 0.5; label = ch.label || ''; break; } } }
+            if (t.counter) { for (var c0 = 0; c0 < _hq.counters.length; c0++) { var cr = _hq.counters[c0]; if (cr && cr.counter && cr.counter.id === t.counter && cr.group) { obj = cr.group; up = 2.35; label = cr.counter.label || ''; break; } } }
+            else if (t.cast) { for (var i = 0; i < _hq.chars.length; i++) { var ch = _hq.chars[i]; if (ch && ch.cast === t.cast && !ch.away && ch.entry && ch.entry.group) { obj = ch.entry.group; up = (ch.heightM || 1.75) + 0.5; label = ch.label || ''; break; } } }
             else if (t.door) {
                 var ds = _hq.doors.slice(), st = _hq.stage; if (st && st.parts) for (var id in st.parts) { var P = st.parts[id].P; if (P && P.doors) ds = ds.concat(P.doors); }
                 for (var j = 0; j < ds.length; j++) { var d = ds[j]; if (d && d.door && d.door.id === t.door && d.group) { obj = d.group; up = (d.oh || 2.2) + 0.45; label = d.door.label || ''; break; } }
             }
             if (!obj) return null;
             var v = new THREE.Vector3(); obj.getWorldPosition(v);
+            if (t.x != null && t.z != null) { v.x = t.x * U; v.z = t.z * U; up = Math.min(up, 2.65); }   // THE MARKER WALKS THROUGH THE DOOR (data.js hqRouteAim)
             var pl = _hq.player, dist = Math.hypot(v.x / U - pl.x, v.z / U - pl.z);
             _hmm.quest = { x: v.x / U, z: v.z / U }; _hmm.questAt = performance.now();   // THE EXPLORATION MINIMAP: the diamond's metres
             v.y += up * U;
             var cam = _hq.camera, e = cam.matrixWorldInverse.elements;
             var front = (e[2] * v.x + e[6] * v.y + e[10] * v.z + e[14]) < 0;   // view-space z: negative = in front
             v.project(cam);
-            return { x: v.x * 0.5 + 0.5, y: 0.5 - v.y * 0.5, front: front, dist: dist, label: label };
+            return { x: v.x * 0.5 + 0.5, y: 0.5 - v.y * 0.5, front: front, dist: (t.dist != null) ? t.dist : dist, label: label };
+        },
+        /* THE POSTS READ AGAIN (2026-12-29): a quest stage filed in this room moves who stands where (data.js DOOR_CAST spots `during` /
+           `after`): the bodies already in the room go to today's post, at the cut out of the scene. Nobody is made or taken away here. */
+        castAt: function (id) { if (!_hq) return null; for (var i = 0; i < _hq.chars.length; i++) { var ch = _hq.chars[i]; if (ch && ch.cast === id && !ch.away) return { x: ch.x, z: ch.z }; } return null; },
+        castRepost: function (profile) {
+            if (!_hq || typeof hqCastInRoom !== 'function') return 0;
+            var here = [], n = 0; try { here = hqCastInRoom((_hq.opts && _hq.opts.room) || 'central_egress', profile) || []; } catch (e) { return 0; }
+            here.forEach(function (c) {
+                var s = c && c.spot; if (!s || s.rounds) return;
+                var ch = null; for (var i = 0; i < _hq.chars.length; i++) if (_hq.chars[i] && _hq.chars[i].cast === c.id) { ch = _hq.chars[i]; break; }
+                if (!ch) return;
+                var p = (s.deg != null && typeof hqPolar === 'function') ? hqPolar(s.deg, s.r || 0) : { x: +s.x || 0, z: +s.z || 0 };
+                if (Math.hypot(ch.x - p.x, ch.z - p.z) < 0.3) return;
+                if (ThreeRenderer.hq.scenePlace(c.id, { x: p.x, z: p.z, face: s.face || 0 })) { ch.doing = s.doing || null; if (s.reach != null) ch.reach = s.reach; n++; }
+            });
+            return n;
         },
         /* THE MAP'S PLOT GO (2026-11-23, mondo: "clicking on a square to travel to and its not taking me there, no go option
            shows up"): a plot of the room you stand in is travelled to inside the room. The landing = the nearest square to the plot's
