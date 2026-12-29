@@ -1549,11 +1549,22 @@ Nothing here is a new look: the fight reads the numbers the walk already uses.
   and the sky keeps the walk's sun, moon and dusk; the turned round eases to the battle's fixed pair and back. Off: `EW_FIELD_DUSK_OLD`.
 - **THE SCENE KEEPS THE ROOM WHOLE** (`_cutTick`). The cut (walls and ceiling 2 m over the feet) ran under the ambush scene too, so Kit's
   door opened under a blue sky. While `EWScene.on` in a closed room the cut rests; the fight's first picture has it back. Off: `EW_CUT_IN_SCENES`.
-  On WebGPU a copied room's recordings now follow the cut (`_cutRecord`: every recorded group once); only the walked room's did, so one
-  wall of Room 64 kept the old plane.
+  On WebGPU a copied room's cut is now ONE shared value (`_ewNodeClip`, `_ew_cutOne`), as the walked room's is; read per object, a held
+  recording kept the height it was made with, so some of Room 64's walls came back and some stayed cut (in the fight one stayed whole).
 - **THE PLANTED FEET** (`_hqStridePace`, `_hqStrideRate`). A scene walk was paced as a share of the walk clip's BATTLE rate (2.05), so a body
   moving at 1.25 m/s took steps for 2.8 (the player) or 2.0 (Locke, one fixed rate for everyone else). The pace is now measured once
   a body off its own planted feet (about 1.53 m/s at rate 1 for the shared walk) and the clip runs at speed / pace. Off: `EW_SCENE_FEET_FIXED`.
 - Not changed: the tactical view's cut and the blue backdrop round a cut room; contact discs under the copied room's desks (the matched views
   do not call for them); the walk's own rigs; PvP boards.
 - Probe: `playtest_orientation.js` with `EW_PROBE_GL=firefox` now opens the WebGPU renderer. One browser at a time (two + the server ran out of memory).
+
+## THE ROAD UNDER A ROAD (2026-12-29, mondo, on fights on the lower road "still seen through the bridge deck": "Yes fix that")
+- WHY: Disaster City's highway bridges are drawn by the highway's own model, so their `bridge` rows (`dc:hw:deck2`, `dc:hw:deck6`) are `hide`,
+  the mark a shop's roof slab wears; THE CUT UNDER A DECK passes hidden rows over, so the deck stayed and the fighters were holograms.
+- three-renderer.js `_cutUnderRoad`: in a walked-room fight, when one of the VIEWER'S OWN live fighters stands on the lower floor under a hidden
+  deck that is no building's roof, the cut arms over that deck's footprint + `CUT_ROAD_PAD` 1 m, upright (no lean: `_cut.road`), at the one CUT_M
+  height. The deck, what stands on it and its pillars' tops go; the buildings beside keep everything. Asked at the arm and, on a two-floor
+  board, a few times a second after (a fighter who walks under the deck later). A fight ON the deck is not cut.
+- THE COST: the board's leaning box dressed 1,323 looks for it (the first fight's long frame three times longer in the cloud); the footprint asks
+  only what reaches the deck's underside, a batch of copies by its copies' own places (`_cutRoadCopyIn`).
+- Never an enemy's place (fog), drawing only, nothing relayed. Off: `window.EW_NO_ROAD_CUT`.

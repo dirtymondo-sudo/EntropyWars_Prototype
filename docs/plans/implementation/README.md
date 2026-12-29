@@ -684,7 +684,7 @@ make 65 to 79 in play (Western Town, Looking-Glass, North Pole). **Followed up 2
 | A start that fails | back in the walk on the same spot, and it walks |
 | Retreat · loss | the room at the strike's spot · Medical |
 
-- **Remaining risks.** (1) Not measured on his PC. (2) The first fight after a load still has one long frame in the cloud (5.0 s, was 6.0 s), nearly all of it the software graphics card taking pictures for the first time; his card does this in far less, how much is not known. (3) The room is still laid into the board's frame under one holder. "Only the battle layer moves" is not literally true yet: turning it round touches fog, outlines, lamps, wall cuts and shadows, and is a job of its own. (4) A fight on the road UNDER the bridge is seen from above the deck, the units as coloured shapes through it; the old start shows the same picture from the same spot. A camera or cut change, so it waits for mondo's OK. (5) Ball worlds, ship voyages and quest fights that begin with no strike keep the old start.
+- **Remaining risks.** (1) Not measured on his PC. (2) The first fight after a load still has one long frame in the cloud (5.0 s, was 6.0 s), nearly all of it the software graphics card taking pictures for the first time; his card does this in far less, how much is not known. (3) The room is still laid into the board's frame under one holder. "Only the battle layer moves" is not literally true yet: turning it round touches fog, outlines, lamps, wall cuts and shadows, and is a job of its own. (4) FIXED the same day, on mondo's OK: a fight on the road UNDER the bridge was seen through the deck; the deck is now opened over the fighters (notes "THE ROAD UNDER A ROAD"). (5) Ball worlds, ship voyages and quest fights that begin with no strike keep the old start.
 
 ### Prompt for job 11
 
@@ -707,7 +707,7 @@ make 65 to 79 in play (Western Town, Looking-Glass, North Pole). **Followed up 2
 | The recruit's feet at 1.25 m/s | | steps for 2.8 m/s | 1.25 m/s |
 
 - **Checked** (cloud): Room 64 walk, scene and tactical view on both renderers; dusk on the Estate's road: strike, the round turned to day and back, a win, and the walk's light after it.
-- **Remaining risks.** (1) Not seen on his PC. (2) The tactical view still shows a blue backdrop round Room 64, where the cut takes the walls and ceiling; changing that is a look, so it waits for mondo. (3) A fight on the road under the bridge has a thread of its own.
+- **Remaining risks.** (1) Not seen on his PC. (2) The tactical view still shows a blue backdrop round Room 64, where the cut takes the walls and ceiling; changing that is a look, so it waits for mondo. (3) Fights on the road under the bridge were fixed the same day by their own thread (PR #3281).
 
 ### Prompt for job 12
 
