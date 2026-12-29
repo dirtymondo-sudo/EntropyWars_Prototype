@@ -547,7 +547,8 @@
         function _guestOwnsAction(unit) {
             return !_recoveryBlocked() && state.phase === 'battle' && !state.winner
                 && unit && !unit.dead && unit.player === _myPlayer()
-                && state.activePlayer === _myPlayer();
+                && state.activePlayer === _myPlayer()
+                && !(_isGuest() && state._remoteBusyId != null && state._remoteBusyId === unit.id);   // its last order is still being paid on the host
         }
 
         /* ── Latency-hiding cosmetic feedback (guest) ───────────────────────
@@ -585,16 +586,68 @@
             } catch (e) { /* cosmetics must never break the emit */ }
         }
 
+        /* THE ACTION UNDER WAY (2026-12-28, PROTECT THE TURN, performance plan job 04). An attack or a damaging spell pays
+           its AP at the IMPACT, 0.5-3 s after it was accepted. The host's own screen locks its menu meanwhile
+           (state._actionExecuting), but a second order from the guest was still accepted in that gap, since the unit had its
+           AP: two blows for one AP. The host now remembers the guest unit's order until it is paid (AP spent) or over, and
+           turns a second one away; nothing is spent and the guest is told (relay 'act-refused'). state._remoteBusyId rides
+           the snapshot, so the guest's menu stays shut exactly as long as the host's would. Simul plans are not touched. */
+        let _remoteBusy = null;   // host only: { unitId, spends, ap, act, until }
+        let _remoteBusyTimer = null;
+        function _remoteSpends(unit) {
+            return (typeof window._ewApSpends === 'function') ? window._ewApSpends(unit.id) : 0;
+        }
+        function _remoteBusyClear() {
+            _remoteBusy = null;
+            if (_remoteBusyTimer) { clearInterval(_remoteBusyTimer); _remoteBusyTimer = null; }
+            if (state._remoteBusyId != null) {
+                state._remoteBusyId = null;
+                if (window._broadcastState) window._broadcastState();
+            }
+        }
+        /* is an order of the guest's still unpaid? */
+        function _remoteBusyNow() {
+            const b = _remoteBusy;
+            if (!b) return false;
+            const u = state.units.find(q => q.id === b.unitId);
+            const act = state.shotClock ? state.shotClock.activationId : null;
+            if (!u || u.dead || state.phase !== 'battle' || state.winner || act !== b.act || Date.now() > b.until
+                || (u.ap || 0) !== b.ap || _remoteSpends(u) !== b.spends) {
+                _remoteBusyClear();
+                return false;
+            }
+            return true;
+        }
+        /* run a guest unit's order on the host and hold it as under way when its AP is still to be paid */
+        function _runRemoteOrder(orig, args) {
+            const unit = args[0];
+            const watch = _isHost() && state.phase === 'battle' && unit && unit.id != null && unit.player === 2
+                && !(typeof window._isSimulMode === 'function' && window._isSimulMode()) && !window.EW_NET_OLD_ORDERS;
+            if (!watch) return orig.apply(null, args);
+            const spends = _remoteSpends(unit), ap = unit.ap || 0;
+            const r = orig.apply(null, args);
+            if (typeof r === 'number' && r > 0 && !unit.dead && (unit.ap || 0) === ap && _remoteSpends(unit) === spends) {
+                _remoteBusy = { unitId: unit.id, spends: spends, ap: ap, act: state.shotClock ? state.shotClock.activationId : null, until: Date.now() + r + 600 };
+                state._remoteBusyId = unit.id;
+                if (!_remoteBusyTimer) _remoteBusyTimer = setInterval(_remoteBusyNow, 60);
+            }
+            return r;
+        }
+        function _refuseRemote(why, unitId) {
+            _emit('relay', { type: 'act-refused', why: why, unitId: unitId || null });
+        }
+
         function _hostRunAndSync(orig, args) {
             if (_recoveryBlocked()) return 0;
-            const r = orig.apply(null, args);
+            const r = _runRemoteOrder(orig, args);
             if (window._broadcastState) window._broadcastState();
             return r;
         }
 
         const _origDoAttack = doAttack;
         doAttack = function(unit, x, y, z) {
-            if (!_isOnline() || state._remoteAction) return _origDoAttack(unit, x, y, z);
+            if (state._remoteAction) return _runRemoteOrder(_origDoAttack, [unit, x, y, z]);   // (first: while a remote order runs, _isOnline() reads false)
+            if (!_isOnline()) return _origDoAttack(unit, x, y, z);
             if (_isHost()) return _hostRunAndSync(_origDoAttack, [unit, x, y, z]);
             if (!_guestOwnsAction(unit)) return 0;
             _guestActionFeedback('attack', unit, x, y);
@@ -605,7 +658,8 @@
 
         const _origDoSpell = doSpell;
         doSpell = function(unit, x, y, z) {
-            if (!_isOnline() || state._remoteAction) return _origDoSpell(unit, x, y, z);
+            if (state._remoteAction) return _runRemoteOrder(_origDoSpell, [unit, x, y, z]);   // (first: while a remote order runs, _isOnline() reads false)
+            if (!_isOnline()) return _origDoSpell(unit, x, y, z);
             if (_isHost()) return _hostRunAndSync(_origDoSpell, [unit, x, y, z]);
             if (!_guestOwnsAction(unit)) return 0;
             /* Two-click casts (CHAMP_REWORK Phase 5 wave B — link / transfer):
@@ -835,7 +889,8 @@
 
         const _origDoItem = doItem;
         doItem = function(unit, x, y, z) {
-            if (!_isOnline() || state._remoteAction) return _origDoItem(unit, x, y, z);
+            if (state._remoteAction) return _runRemoteOrder(_origDoItem, [unit, x, y, z]);   // (first: while a remote order runs, _isOnline() reads false)
+            if (!_isOnline()) return _origDoItem(unit, x, y, z);
             if (_isHost()) return _hostRunAndSync(_origDoItem, [unit, x, y, z]);
             if (!_guestOwnsAction(unit)) return;
             _guestActionFeedback('item', unit, x, y);
@@ -866,7 +921,8 @@
 
         const _origDoComboAttack = doComboAttack;
         doComboAttack = function(initiator, partner, targetX, targetY, targetZ) {
-            if (!_isOnline() || state._remoteAction) return _origDoComboAttack(initiator, partner, targetX, targetY, targetZ);
+            if (state._remoteAction) return _runRemoteOrder(_origDoComboAttack, [initiator, partner, targetX, targetY, targetZ]);   // (first: while a remote order runs, _isOnline() reads false)
+            if (!_isOnline()) return _origDoComboAttack(initiator, partner, targetX, targetY, targetZ);
             if (_isHost()) return _hostRunAndSync(_origDoComboAttack, [initiator, partner, targetX, targetY, targetZ]);
             if (!_guestOwnsAction(initiator)) return;
             _guestActionFeedback('attack', initiator, targetX, targetY);
@@ -892,7 +948,8 @@
                the guest chose (a missing type → the engine's best-matchup
                default, never a mismatch). */
             doEntropyStrike = function(unit, strikeType) {
-                if (!_isOnline() || state._remoteAction) return _origDoEntropyStrike(unit, strikeType);
+                if (state._remoteAction) return _runRemoteOrder(_origDoEntropyStrike, [unit, strikeType]);   // (first: while a remote order runs, _isOnline() reads false)
+                if (!_isOnline()) return _origDoEntropyStrike(unit, strikeType);
                 if (_isHost()) return _hostRunAndSync(_origDoEntropyStrike, [unit, strikeType]);
                 if (!_guestOwnsAction(unit)) return 0;
                 _emit('game-action', { type: 'engine', fn: 'doEntropyStrike', unitId: unit.id, strikeType: strikeType || null });
@@ -908,7 +965,8 @@
         const _origDoFinisher = (typeof doFinisher === 'function') ? doFinisher : null;
         if (_origDoFinisher) {
             doFinisher = function(unit, targetId) {
-                if (!_isOnline() || state._remoteAction) return _origDoFinisher(unit, targetId);
+                if (state._remoteAction) return _runRemoteOrder(_origDoFinisher, [unit, targetId]);   // (first: while a remote order runs, _isOnline() reads false)
+                if (!_isOnline()) return _origDoFinisher(unit, targetId);
                 if (_isHost()) return _hostRunAndSync(_origDoFinisher, [unit, targetId]);
                 if (!_guestOwnsAction(unit)) return 0;
                 _emit('game-action', { type: 'engine', fn: 'doFinisher', unitId: unit.id, targetId: targetId != null ? targetId : null });
@@ -2180,7 +2238,27 @@
             if (_recoveryBlocked()) return;
             if (!data || !data.type) return;
             if ({ clickTile: 1, engine: 1, triggerEndTurn: 1, useRosterItem: 1, recall: 1, quickMoveTowards: 1, armRepeat: 1 }[data.type] &&
-                state.shotClock && state.shotClock.activationId != null && data.activationId !== state.shotClock.activationId) return;
+                state.shotClock && state.shotClock.activationId != null && data.activationId !== state.shotClock.activationId) {
+                _refuseRemote('late', data.unitId);
+                return;
+            }
+            /* THE ACTION UNDER WAY: one order at a time, and only from the unit whose turn it is */
+            if (_isHost() && state.phase === 'battle' && !state.winner && !window.EW_NET_OLD_ORDERS
+                && !(typeof window._isSimulMode === 'function' && window._isSimulMode())
+                && { clickTile: 1, engine: 1, quickMoveTowards: 1, useRosterItem: 1, recall: 1, bench: 1, triggerEndTurn: 1 }[data.type]) {
+                if (_remoteBusyNow()) {
+                    if (data.type === 'triggerEndTurn') {   // END TURN under the swing: it comes after the blow is paid
+                        setTimeout(function() { window._executeRemoteAction(data); }, 80);
+                        return;
+                    }
+                    _refuseRemote('busy', data.unitId);
+                    return;
+                }
+                if (data.type === 'engine' && state._blitzActiveUnitId && data.unitId !== state._blitzActiveUnitId) {
+                    _refuseRemote('turn', data.unitId);
+                    return;
+                }
+            }
             state._remoteAction = true;
 
             var remoteP = _isHost() ? 2 : 1;
@@ -5466,6 +5544,15 @@
                        server forwards every relay verbatim, so drop them
                        here instead of falling through the dispatcher. */
                     if (data.type === 'state-checksum') return;
+                    /* THE ACTION UNDER WAY: the host turned an order of ours away; nothing was spent. Let go of the click. */
+                    if (data.type === 'act-refused') {
+                        if (NET.role !== 'guest' || !st) return;
+                        if (st._remoteBusyId == null) st._actionExecuting = false;
+                        try { if (typeof ThreeRenderer !== 'undefined' && ThreeRenderer.clearGhostUnit) ThreeRenderer.clearGhostUnit('netPending'); } catch (e) {}
+                        try { if (data.why !== 'late' && typeof playErrorSfx === 'function') playErrorSfx(); } catch (e) {}
+                        try { if (typeof markDirty === 'function') { markDirty('board', 'hud', 'selectedUnit'); renderIfDirty(); } } catch (e) {}
+                        return;
+                    }
                     /* THE GUEST'S VIEW: a beat the guest sees that involves a unit masked in its snapshot carries that
                        unit's tile — put the body there so the beat plays from where it really is (the renderer's fog
                        gate still hides it; the next snapshot that carries units masks it again) */
@@ -7695,7 +7782,8 @@
                        picture and camera follow in the same step (battle.js planetFieldApply, idempotent) */
                     try { if (st._planet && typeof window.planetFieldApply === 'function') window.planetFieldApply(); } catch (e) {}
 
-                    st._actionExecuting = false;
+                    /* THE ACTION UNDER WAY: the menu stays shut while the host still has this unit's order to pay */
+                    st._actionExecuting = !!(NET.myPlayer === 2 && st._remoteBusyId != null && st._remoteBusyId === st._blitzActiveUnitId && !st.winner);
                     st._walkAnimActive = false;
 
                     var _prevActivePlayer = st._guestPrevActivePlayer || 0;

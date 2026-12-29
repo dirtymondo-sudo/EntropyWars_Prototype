@@ -11110,7 +11110,7 @@
             case 'finisher': {
                 const delay = (typeof g.doFinisher === 'function') ? (g.doFinisher(unit, action.targetId != null ? action.targetId : null) || 0) : 0;
                 if (delay > 0) {
-                    window.setTimeout(() => g.finishComputerAction(), delay);
+                    g.finishComputerActionAfter(delay);
                 } else {
                     g.state.aiThinking = false;
                     g.maybeTriggerComputerTurn();
@@ -11121,7 +11121,7 @@
             case 'entropyStrike': {
                 const delay = (typeof g.doEntropyStrike === 'function') ? (g.doEntropyStrike(unit, action.strikeType || null) || 0) : 0;
                 if (delay > 0) {
-                    window.setTimeout(() => g.finishComputerAction(), delay);
+                    g.finishComputerActionAfter(delay);
                 } else {
                     g.state.aiThinking = false;
                     g.maybeTriggerComputerTurn();
@@ -11134,7 +11134,7 @@
                 g.queueComputerAction(() => {
                     const delay = g.doAttack(unit, action.target.x, action.target.y, action.target.z) || 0;
                     if (delay > 0) {
-                        window.setTimeout(() => g.finishComputerAction(), delay);
+                        g.finishComputerActionAfter(delay);
                     } else {
                         _skipAttack = true;
                         g.state.actionMode = null;
@@ -11149,7 +11149,7 @@
                 g.queueComputerAction(() => {
                     const delay = g.doAttack(unit, action.towerX, action.towerY) || 0;
                     if (delay > 0) {
-                        window.setTimeout(() => g.finishComputerAction(), delay);
+                        g.finishComputerActionAfter(delay);
                     } else {
                         _skipTowerAttack = true;
                         g.state.actionMode = null;
@@ -11223,7 +11223,7 @@
                                 } catch (e) {}
                                 const throwDelay = g.doSpell(unit, bestTX, bestTY) || 0;
                                 if (throwDelay > 0) {
-                                    window.setTimeout(() => g.finishComputerAction(), throwDelay);
+                                    g.finishComputerActionAfter(throwDelay);
                                 } else {
                                     unit._skyThrowGrab = null;
                                     g.state._skyThrowHighlight = null;
@@ -11320,7 +11320,7 @@
                     if (!(delay > 0) && action.spell.kind === 'teleport') g.state._teleportingUnitId = null;
                     g.state._spellPick1 = null;
                     if (delay > 0) {
-                        window.setTimeout(() => g.finishComputerAction(), delay);
+                        g.finishComputerActionAfter(delay);
                     } else {
                         _failedSpells.add(action.spell.name);
                         g.state.actionMode = null;
@@ -11353,7 +11353,7 @@
                     }
                     const delay = g.doComboAttack(unit, cp, tx, ty, tz) || 0;
                     if (delay > 0) {
-                        window.setTimeout(() => g.finishComputerAction(), Math.max(delay, g.actionMs(400)));
+                        g.finishComputerActionAfter(Math.max(delay, g.actionMs(400)));
                     } else {
                         _failedCombos.add(cp.id);
                         g.state.actionMode = null;
@@ -11368,7 +11368,7 @@
             case 'detonate':
                 g.queueComputerAction(() => {
                     const delay = g.doDetonate(unit) || 0;
-                    window.setTimeout(() => g.finishComputerAction(), Math.max(delay, g.actionMs(300)));
+                    g.finishComputerActionAfter(Math.max(delay, g.actionMs(300)));
                 });
                 break;
 
@@ -11393,7 +11393,7 @@
                     const st = g.state;
                     const quiet = st._mdQuietUpkeep || st._aiTurbo || st.animationsDisabled || (st.devAutoSim && !st._devSimShowAnims);
                     if (quiet) g.finishComputerAction();
-                    else window.setTimeout(() => g.finishComputerAction(), 560);
+                    else g.finishComputerActionAfter(560);
                     break;
                 }
                 g.state.actionMode = 'move';
@@ -11421,7 +11421,7 @@
                     }
                     const animDelay = (typeof moveResult === 'number' && moveResult > 1) ? moveResult : 0;
                     if (animDelay > 0) {
-                        window.setTimeout(() => g.finishComputerAction(), animDelay);
+                        g.finishComputerActionAfter(animDelay);
                     } else {
                         g.finishComputerAction();
                     }
@@ -11445,7 +11445,7 @@
                 }
                 const st = g.state;
                 const quiet = !!(st._mdQuietUpkeep || (st.devAutoSim && !st._devSimShowAnims) || st._aiTurbo || st.animationsDisabled);
-                window.setTimeout(() => g.finishComputerAction(), quiet ? 30 : 1250);   // the climb clip is 1100 ms
+                g.finishComputerActionAfter(quiet ? 30 : 1250);   // the climb clip is 1100 ms
                 break;
             }
 
@@ -11454,7 +11454,7 @@
                 {
                     const delay = g.doInspect(unit, action.x, action.y) || 0;
                     if (delay > 0) {
-                        window.setTimeout(() => g.finishComputerAction(), delay);
+                        g.finishComputerActionAfter(delay);
                     } else {
                         g.finishComputerAction();
                     }
@@ -11494,7 +11494,7 @@
                     unit._aiLoopCount = 0;
                     g.finishComputerAction();
                 } else if (delay > 0) {
-                    window.setTimeout(() => g.finishComputerAction(), delay);
+                    g.finishComputerActionAfter(delay);
                 } else {
                     g.finishComputerAction();
                 }
@@ -11513,7 +11513,7 @@
                     unit._aiLoopCount = 0;
                     g.finishComputerAction();
                 } else if (delay > 0) {
-                    window.setTimeout(() => g.finishComputerAction(), delay);
+                    g.finishComputerActionAfter(delay);
                 } else {
                     g.finishComputerAction();
                 }
@@ -11529,7 +11529,7 @@
                     unit._aiLoopCount = 0;
                     g.finishComputerAction();
                 } else if (delay > 0) {
-                    window.setTimeout(() => g.finishComputerAction(), delay);
+                    g.finishComputerActionAfter(delay);
                 } else {
                     g.finishComputerAction();
                 }

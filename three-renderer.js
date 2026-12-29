@@ -71574,7 +71574,8 @@ const ThreeRenderer = (function () {
             if (_gp.gx.length) { out.gx = _gp.gx; _gp.gx = []; }   // WHAT THE CARD PAYS FOR
             try { var gtO = _gtRead(); if (gtO) { out.gt = gtO.gt; out.gt0 = gtO.gt0; } if (_gt.why) out.gtOff = String(_gt.why).slice(0, 80); } catch (eGt) {}   // THE CARD'S OWN CLOCK
             try { var AP = window._ewAiPieces; if (AP && AP.turns > 0) {   // THE TURN IN PIECES (ai.js): [CPU steps, split ones, goes, longest go ms, longest whole think ms, mean think ms, mean wait between goes ms]
-                out.ai = [AP.turns, AP.split, AP.pieces, Math.round(AP.maxPiece), Math.round(AP.maxThink), Math.round(AP.thinkSum / AP.turns), Math.round(AP.waitSum / Math.max(1, AP.pieces - AP.turns))];
+                out.ai = [AP.turns, AP.split, AP.pieces, Math.round(AP.maxPiece), Math.round(AP.maxThink), Math.round(AP.thinkSum / AP.turns), Math.round(AP.waitSum / Math.max(1, AP.pieces - AP.turns)), (state._aiSafetyFires | 0), (state._aiRecoveries | 0)];   // + this match: CPU turns cut by the 3 s decision timer, actions finished by the recovery (PROTECT THE TURN)
+               
                 AP.turns = 0; AP.split = 0; AP.pieces = 0; AP.maxPiece = 0; AP.maxThink = 0; AP.thinkSum = 0; AP.waitSum = 0; } } catch (eAi) {}
             if (_dr.downs || _dr.lvl) out.dr = [_DR_STEPS[_dr.lvl], _dr.downs, _dr.ups, Math.round(_dr.lowMs / 1000)];   // THE DYNAMIC RESOLUTION
             if (B.gw0) { var gwN = _pbGpu.n - B.gw0[1]; if (gwN) out.gw = [Math.round((_pbGpu.sum - B.gw0[0]) / gwN * 10) / 10, gwN, Math.round(_pbGpu.worst)]; }   // THE GPU'S SIDE

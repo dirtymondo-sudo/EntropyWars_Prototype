@@ -17,7 +17,8 @@ Start one implementation conversation on the latest main branch. Point it to `do
 | 01 · Make the frame numbers trustworthy | **Done 15 Dec 2026**, PR #2997. **Checked again 18 Dec** against the PC's own report rows: two faults of the meter found and fixed (a hidden tab in Firefox, the screen's rate on a slow page). Nothing of job 01 is left to build. | [Job 01 record](#job-01-record), [the 18 Dec check](#job-01-the-18-december-check) |
 | 02 · Pace the frames | **Built and live 19 Dec 2026.** One timing rule for the fight and the walk; the walk obeys the cap. Proven on the clock and in the cloud browser. The PC's cap 30 fights (rows 300 to 307) ran under 30 by themselves, so the cap had nothing to skip there: no harm, no proof. **Pending:** a cap 30 walk row from the PC, and mondo's yes or no on cap 30 as his default. | [Job 02 record](#job-02-record) |
 | 03 · Remove the worst repeatable stall | **Built and live 21 Dec 2026.** The stall: a fight's frame costs too much on the PC (15 to 26 FPS), and it follows the draw count. Shipped: the counters, the self test, the effect-batch leak fixed (PR #3023), each unit's see-through and outline twins joined into one pair (THE ONE TWIN; read on the PC: 17 to 24 FPS), THE RAIN IN ONE DRAW + THE ONE SIDE (PR #3034). THE SHORT SIGHT LIST (22 Dec; a fight's busy minutes), THE ANIMALS OFF THE SCREEN (22 Dec; read on the PC in Atlantis: 10 to 17 FPS became 20 to 24), THE EMPTY RECORDINGS (22 Dec), THE TREE FOLLOWS THE GROUND (22 Dec; the drops in spell shots), THE MARKS IN ONE PIECE + THE DENT IN PLAIN NUMBERS (22 Dec; the zones' draws, and the stall when a spell dents the ground), THE BADGE, NOT THE PLATE (22 Dec; the name plates; read on the PC in Atlantis: 18 FPS became 23, not a clean comparison), THE LOOKS BEHIND THE CARD (23 Dec; known looks built behind the loading card, and the card counted as loading). **Pending:** the PC's fight rows on that build. "Steady 30" is NOT met yet; another pass of job 03 is recommended before job 04. | [Job 03 record](#job-03-record), [the first pass](#job-03-the-first-pass) |
-| 04 to 12 | Not started. | |
+| 04 · Protect the turn | **Built and live 28 Dec 2026.** The CPU keeps a refunded action, a blow after a walk waits for the walk, the host refuses a second order while the first is unpaid. **Pending:** a real online match between two people. | [Job 04 record](#job-04-record) |
+| 05 to 12 | Not started. | |
 
 ### Prompt for the first thread (job 01, done)
 
@@ -37,6 +38,80 @@ Start one implementation conversation on the latest main branch. Point it to `do
 4. **Finish when** equal windows agree on picture count and frame intervals with F3 on and off. For an isolated ten-second input containing exactly 300 admitted pictures and 900 skips, require 300 pictures, 1,200 callbacks and 900 skips. Show that a 3.5 second visible stall remains identifiable. Distinguish a hidden-tab pause. Check 30, 60 and uncapped. The walk currently ignores the cap, so record what it actually does. A live comparison on target hardware remains necessary before claiming smoother play. If the clock check passes but the hardware comparison is pending, report those outcomes separately.
 
 **Leave for later.** No limiter changes, new scheduler, batching, shader work, camera moves, visual redesign, room handover, balance or network changes in job 01. No performance gain is expected from fixing the measurement itself.
+
+<!-- the three sections below had dropped out of this file during job 01; put back 28 December from commit c58b9ff66, word for word -->
+
+## Implementation order
+
+Use the rows as priorities. Where a row has several changes, ship the smallest independently reversible piece, compare it to the preceding build and continue from that result. Fix a confirmed progression blocker, incorrect match outcome or hidden-information leak as soon as it appears.
+
+### A · Stabilize a repeatable match
+
+| Job | First change | Evidence to move on |
+| --- | --- | --- |
+| **02 · Pace the frames** | After 01, use a shared timing rule for walking and battle. Try clock-rounding tolerance and discard expired draw slots. Separate gameplay updates from skipped draws. | In the rounded 60 Hz clock example, the same 300 draws at a 30 cap should land 33–34 ms apart. Verify recovery after a hitch without catch-up bursts. Check walking speed, input, casts, audio and both seats. |
+| **03 · Remove the worst repeatable stall** | Compare standing still, moving and the first cast against a repeat. Choose one branch below. | Keep the change only if the same workload has fewer or shorter stalls, with identical settings and content. Record what remains unexplained. |
+| **04 · Protect the turn** | Check the 1× Blitz CPU Press refund against its recovery timer. Then check a move into a counter, and host versus guest acceptance. | A valid second action survives. A rejected action spends nothing. Both seats agree on HP, AP, turn and result. Keep Simul behavior separate. |
+| **05 · Finish one PvP match** | Follow one matchup from selection to rematch with opposite camera settings, partial fog and an interruption. Prioritize lost commands, repeated events and leaked information. | Both players can finish and rematch. Record frame gaps independently from command latency. Decide demo readiness here. The campaign can continue privately. |
+
+**How to choose job 03**
+
+- **Late models or cleanup coincide with the pause.** Start by giving ordinary battle model arrivals the same deadline discipline as walking. Then move optional animation preparation, texture uploads and cleanup under a shared allowance as needed. Split oversized callbacks, prioritize required actors, cancel stale jobs and dispose owned resources. Check that the first usable frame has the actors it needs.
+- **Only the first cast or entry stalls.** Identify the actual material and pipeline key first. Prepare the required variant early. Compare the proposed shared final shader calculation separately if the same pipeline remains costly. Measure first use and warm play separately.
+- **Every settled frame costs too much.** Time the work outside named sections and the cost of individual draws. Try compatible character or wall batching one at a time. If graphics work dominates, inspect grass and full-screen passes before changing geometry. Preserve appearances, visibility, settings and shared assets.
+- **A pause has no measured owner.** Capture a short browser profile around it and line it up with the game report. Distinguish memory collection, graphics queue delays, page layout, portrait work and online state handling. A long timer can include an interruption inside a cheap function. Check released render-group links over repeated transitions.
+
+Use **steady 30 FPS first** as a proposed milestone on compatible displays. During settled play aim for 99% of gaps at or below 35 ms, fewer than three gaps above 50 ms per minute and none above 100 ms. Report the worst transition and first cast separately. Preserve 60 and uncapped settings. Stop the performance pass when the current route meets the target. Reopen it for measured regressions.
+
+### B · Make tactics and dramatic attacks work together
+
+| Job | First change | Evidence to move on |
+| --- | --- | --- |
+| **06 · Tactical camera** | Give each viewer one owner of the final view. Prove orbit, preview, cancel, recenter and round handoff on one turn before migrating other paths. | Cancel restores the chosen view. Manual input wins. Menu changes, reactions and end-of-round events cannot start a second unwanted move. |
+| **07 · One attack from start to finish** | Use the existing action identity and resolved hit times for the camera, animation, VFX, damage text and sound. Pilot Ki Wave on a slope against a wall. Add Double Pump for multiple hits. | One path, one visible impact per hit and one return to the tactical view. No duplicate guest sounds, hidden targets, early numbers or stale callbacks. Check accelerated playback, skip, death and interruption. |
+| **08 · Expand selectively** | Carry the proven pattern into Dragon Slash, Crusader’s Charge and other effects. Fix SFX mute independently. Verify combos in batches. | Preserve the host result, player-specific visibility, camera options, original spell content and resource limits. Review slow frames before expanding. |
+
+### C · Finish the first story route
+
+Start writing and planning this route immediately. The small Orientation fixes can move up after job 05 while a shot design awaits approval. There is no need to polish every combo before making another quest.
+
+| Job | First change | Evidence to move on |
+| --- | --- | --- |
+| **09 · Orientation** | Follow the Lobby marker, Tape 1 target selection, both tapes, portal loss and retry, then Rhonda and your office. Fix the first broken step. Keep the menu music out of lesson transitions. | Confirm targets the visible dummy. A loss has a discoverable retry. The desk awards Kit once. The office completes the quest. Save and resume each side of that handoff. |
+| **10 · Walk into battle** | Prove one encounter on the Disaster City bridge. Keep the world root, room, canvas and drawing loop alive. Prepare the grid in slices. Move only the battle layer. | Continuous camera motion, intact bridge levels and correct targeting. A win returns to the leader’s valid end square. Verify loss, cancellation, blocked returns and ten repeated entries. Keep direct CPU and PvP arena startup independent. |
+| **11 · Match the room** | Compare Room 64 lighting before and after the switch. Check Locke’s TV-cart and office walks. Verify dusk outdoors. Improve one crossing only once geometry and visibility are reliable. | Floor, shadows, faces and feet remain readable and grounded. Check walking, tactical and return views. Preserve lights and materials. |
+| **12 · Bayside entrance** | Start the next assignment after Orientation reaches `completed`. Preserve the door stage IDs `encounter` and `pass`. The current exporter uses positional IDs such as `s1`. | A perimeter win opens four public entrances. Staff access remains separate while the quest is active. Check both directions, retry and reload from inside. Stop at this milestone before expanding the mission. |
+
+After that, continue the story with one rough playable route to credits. Keep optional districts, wider NPC schedules and large material or effect passes available for later. Use the existing Story Planner for continuity. Missing future quests are planned content.
+
+## Keep each handoff small
+
+**Every implementation thread** starts from current main. One thread owns the merge, cache token and applicable delivery steps. Follow current repository and owner instructions. Obtain the requested design approval before changing camera, UI, VFX or map appearance. The reports are proposals. Keep settings and content, preserve fog and multiplayer authority, release owned resources, and report repository and live status separately.
+
+Compare the same view, cap, resolution, roster and build conditions. Include a warm Shasta idle, a Disaster City walk, first and repeat spell, CPU and both PvP seats when relevant. Use M1 Firefox WebGPU and the weaker PC where available. Mark unperformed checks as pending. Keep story planning moving while a hardware check is pending.
+
+**End each job with this five-line record.**
+
+- Job number, status and next recommended job
+- Starting commit, resulting commit and live build if verified
+- Exact change and how to undo it independently
+- Same-scene before and after numbers or behavior, including cold versus warm
+- Remaining risks, approvals and checks still pending
+
+## Reference map
+
+These reports describe the review build. Check current code before treating a proposed change as outstanding.
+
+| Jobs | Reports to open as needed |
+| --- | --- |
+| 01–03 | [Frame stability](references/Entropy-Wars-frame-stability.pdf) · [Performance second pass](references/Entropy-Wars-performance-second-pass.md) · [Frame loop audit](references/Entropy-Wars-frame-audit.md) |
+| 04–05 | [Combat feel](references/Entropy-Wars-combat-feel-audit.md) · [Battle camera and PvP](references/Entropy-Wars-battle-camera-audit.md) · [Audio on both seats](references/Entropy-Wars-audio-audit.md) |
+| 06–08 | [Battle camera](references/Entropy-Wars-battle-camera-audit.md) · [Animation](references/Entropy-Wars-animation-audit.md) · [VFX](references/Entropy-Wars-VFX-audit.md) · [Audio](references/Entropy-Wars-audio-audit.md) · [Combat feel](references/Entropy-Wars-combat-feel-audit.md) · [Visual review, pages 5–6](references/Entropy-Wars-visual-review.pdf) |
+| 09 | [Navigation](references/Entropy-Wars-navigation-audit.md) · [NPCs](references/Entropy-Wars-NPC-audit.md) · [Audio](references/Entropy-Wars-audio-audit.md) · [Combat feel](references/Entropy-Wars-combat-feel-audit.md) · [Orientation checklist, page 2](references/Entropy-Wars-production-plan.pdf) |
+| 10–11 | [Walk to battle and back](references/Entropy-Wars-transition-audit.md) · [Lighting](references/Entropy-Wars-lighting-audit.md) · [World art](references/Entropy-Wars-world-art-audit.md) · [Animation](references/Entropy-Wars-animation-audit.md) · [Visual review, pages 1–4](references/Entropy-Wars-visual-review.pdf) |
+| 12 and beyond | [Production plan, pages 4–8](references/Entropy-Wars-production-plan.pdf) · [NPCs](references/Entropy-Wars-NPC-audit.md) · [Navigation](references/Entropy-Wars-navigation-audit.md) · [World art](references/Entropy-Wars-world-art-audit.md) |
+
+The reference set contains twelve Markdown audits, the frame stability diagnosis and two supporting PDFs. This plan resolves the differing “first fix” recommendations using the latest priority of stability over peak FPS. It does not authorize every recommendation for implementation.
 
 ## Job 01 record
 
@@ -407,3 +482,30 @@ slots in use] over a long match: it should stay level, and the silent gaps shoul
 list now carries the owner (`.b`), all 219 units recorded again with it. Replay of three recorded matches: 97 of 191 looks missed -> 31. NOT measured on his PC:
 read `bk`. Next in his rows (556-566): 'fight: name plates' 5-9 ms a picture in busy moments (`_pmPaint`, ~3 ms a plate; a time budget instead of
 a plate count is the idea). Notes: "WHOSE BODY".
+
+## Job 03, his rows of 25 to 28 December (read at the start of job 04)
+
+D1 rows 589 to 890. Fights 40 to 57 FPS, over 30 in every minute really played. `ro` level over 32 minutes and the silent gaps no longer grow with the match: batches 9
+and 10 held. Pipelines made in play: Giza 10, Stonehenge 24 in 32 minutes (was 72 to 93). **Still open, a small job 03 follow-up:** the new PvP maps
+make 65 to 79 in play (Western Town, Looking-Glass, North Pole). Likely, not proven: the pipeline book was gathered before those maps existed; gather again
+(`bake-pipe-book.js`). A few 100 to 480 ms pauses a minute remain.
+
+## Job 04 record
+
+- **Job 04, done. Next: job 05 (finish one PvP match), on mondo's go.**
+- **Start** main `4a0e139`. **Result** the PR "Protect the turn", page token `?v=20261229-turn-01-cors`.
+- **Change.** (1) `battle.js finishComputerActionAfter` + `ai.js`: once the CPU's action is under way its 3 s decision timer is replaced by a recovery 4 s past the action's own length; finish and
+  recovery share a ticket, so an action ends once. (2) `battle.js _afterStep`: the blow or cast after a walk or jump waits for the walk itself (was a fixed 450 ms; three squares take 675) and does not come
+  if the step killed the unit or passed the turn. (3) `online.js _runRemoteOrder` / `_remoteBusyNow`: the host remembers the guest unit's order until its AP is paid and refuses another (relay `act-refused`);
+  END TURN waits for it; an order from a unit whose turn it is not is refused; `state._remoteBusyId` keeps the guest's menu shut meanwhile. AI weights, Press rules and Simul untouched.
+  **Undo** by reverting the PR, or live: `EW_AI_OLD_GUARD = true` (1), `EW_NET_OLD_ORDERS = true` on the host (3).
+- **Before and after** (cloud, probe `playtest_turn.js cpu | walk | online`): CPU turns cut by the timer in 100 s 11 -> 0, a refunded action lost 1 of 8 -> 0 of 6; a CPU stuck on purpose while thinking or
+  in its action still goes on. Two attacks sent 150 ms apart by the guest: two blows for one payment -> one blow, one refusal, nothing spent. A counter: one hit, one riposte, AP 0. A dodge, a kill, a walker killed on the way: right.
+  Both browsers agreed on HP, AP, round and result state at the end of every case.
+- **Pending.** The walk fix is proven by the numbers and the code only: the cloud page is too slow to show the 225 ms overlap. No match between two real players yet. His rows: beacon `ai` now ends with [CPU turns cut, actions recovered]; both should be 0.
+
+### Prompt for job 05
+
+> Work on **job 05 only** in `docs/plans/implementation/README.md` (finish one PvP match). First `git fetch origin main && git merge origin/main`; read the job 04 record and `docs/notes/champions-combat.md` "PROTECT THE TURN". Read the newest D1
+> `perf_beacons` rows and say whether the last two numbers of `ai` are 0. Then follow one matchup from selection to rematch with two browsers (`playtest_turn.js online` boots a pair): opposite camera settings, partial fog, one interruption.
+> Prioritize lost commands, repeated events and leaked information. Record frame gaps apart from command latency. Do not start job 06.

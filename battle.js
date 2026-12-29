@@ -52028,7 +52028,14 @@
             return true;
         }
 
+        /* how often each unit has paid AP this session (ids only): online.js knows by it that an order under way is paid,
+           even when a Press hands the AP straight back */
+        const _apSpendCount = new Map();
+        function _apSpent(unit) { if (unit && unit.id != null) _apSpendCount.set(unit.id, (_apSpendCount.get(unit.id) || 0) + 1); }
+        window._ewApSpends = (id) => _apSpendCount.get(id) || 0;
+
         function spendAP(unit, cost) {
+            _apSpent(unit);
             /* THE VICTORY SHARE (2026-09-22): a unit that spends AP in a story-mode encounter FOUGHT — it takes the pool's
                full share at the commit; a body that only stood there (or sat the bench) takes the present share */
             if (unit && cost > 0 && _encRun()) unit._encFought = true;
@@ -52046,6 +52053,7 @@
         // ALL remaining AP, not a fixed cost. The only way the unit acts again
         // this turn is the press refund applied right after (applyPressTurn).
         function spendAllAP(unit) {
+            _apSpent(unit);
             unit.ap = 0;
         }
 
@@ -53849,7 +53857,7 @@
             state.actionMode = null;
             if (unit.x === prevX && unit.y === prevY) { done(); return true; }
             const delay = (typeof res === 'number' && res > 1) ? res : 0;
-            if (delay > 0) window.setTimeout(() => finishComputerAction(), delay); else finishComputerAction();
+            if (delay > 0) finishComputerActionAfter(delay); else finishComputerAction();
             return true;
         }
         /* ── TALK ── the units that gave up which `unit` can talk to now (nearest first) */
@@ -55112,6 +55120,20 @@
         }
         function _actWalkEnd() { camera._actWalk = null; }
 
+        /* AFTER THE STEP (2026-12-28, PROTECT THE TURN): the strike or cast that follows a walk starts when the walk is really
+           over. The old fixed 450 ms is two squares; three or more were still walking when the blow started. A step that
+           killed the unit, ended the fight or passed the turn (an Overwatch shot, a trap) is followed by nothing. */
+        function _afterStep(unit, ms, next, stop) {
+            const t0 = Date.now();
+            const go = () => {
+                const left = _walkTweenLeftMs(unit);
+                if (left > 0 && Date.now() - t0 < 4000) { setTimeout(go, left + 20); return; }
+                if (unit.dead || unit._dying || state.winner || state.phase !== 'battle'
+                    || (state._blitzActiveUnitId && state._blitzActiveUnitId !== unit.id)) { stop(true); return; }
+                next();
+            };
+            setTimeout(go, ms);
+        }
         function _moveThenCast(unit, approach, spellName, tx, ty, tz) {
             const _viewBefore = state.actionMenuView;
             const _tossPk0 = _tossHeld(unit) ? state._spellPick1 : null;   // THE ONE AIM: the step forgets the held pick, the throw needs it
@@ -55125,8 +55147,14 @@
             clearAttackRangePreview();
             scheduleBoardRender();
 
-            const _bail = () => {
+            const _bail = (gone) => {
                 _actWalkEnd();
+                if (gone === true) {   // the step ended the unit or its turn: whoever is up now keeps their own pick
+                    state._actionExecuting = false;
+                    markDirty('board', 'hud', 'selectedUnit');
+                    renderIfDirty();
+                    return;
+                }
                 if (typeof showFloatingTextForUnit === 'function') showFloatingTextForUnit(unit, 'Blocked!', 'status', { color: '#ff4444' });
                 state._actionExecuting = false;
                 state.actionMode = null;
@@ -55178,15 +55206,14 @@
             const _step = (mx, my, mz, next) => {
                 const r = doMove(unit, mx, my, mz);
                 if (r === false) { _bail(); return; }
-                const delay = typeof r === 'number' ? r : 450;
-                setTimeout(next, delay);
+                _afterStep(unit, typeof r === 'number' ? r : 450, next, _bail);
             };
             const _jumpStep = (jx, jy, jz, next) => {
                 const r = doJump(unit, jx, jy, jz);
                 if (r === false) { _bail(); return; }
                 // doJump returns true (not a duration); wait long enough for the jump
                 // arc (~650ms) to land before the cast fires.
-                setTimeout(next, 680);
+                _afterStep(unit, 680, next, _bail);
             };
             const _heightStep = (mode, next) => {
                 // Take off / land (flyers) or raise the ground underfoot (non-flyers)
@@ -55429,8 +55456,14 @@
             clearAttackRangePreview();
             scheduleBoardRender();
 
-            const _bail = () => {
+            const _bail = (gone) => {
                 _actWalkEnd();
+                if (gone === true) {   // the step ended the unit or its turn: whoever is up now keeps their own pick
+                    state._actionExecuting = false;
+                    markDirty('board', 'hud', 'selectedUnit');
+                    renderIfDirty();
+                    return;
+                }
                 if (typeof showFloatingTextForUnit === 'function') showFloatingTextForUnit(unit, 'Blocked!', 'status', { color: '#ff4444' });
                 state._actionExecuting = false;
                 state.actionMode = null;
@@ -55475,8 +55508,7 @@
             const _step = (mx, my, mz, next) => {
                 const r = doMove(unit, mx, my, mz);
                 if (r === false) { _bail(); return; }
-                const delay = typeof r === 'number' ? r : 450;
-                setTimeout(next, delay);
+                _afterStep(unit, typeof r === 'number' ? r : 450, next, _bail);
             };
             _actWalkHold(unit, approach, tx, ty, tz);   // THE ONE MOVE
             if (approach._viaSpell) {
@@ -55484,7 +55516,7 @@
             } else if (approach._jump) {
                 const r = doJump(unit, approach.x, approach.y, approach.z);
                 if (r === false) { _bail(); return; }
-                setTimeout(_strike, 680);   // the jump arc (~650 ms) lands first, as _moveThenCast's jump
+                _afterStep(unit, 680, _strike, _bail);   // the jump arc (~650 ms) lands first, as _moveThenCast's jump
             } else if (approach.via) {
                 _step(approach.via.x, approach.via.y, approach.via.z, () => {
                     _step(approach.x, approach.y, approach.z, _strike);
@@ -56032,8 +56064,7 @@
             const _step = (mx, my, mz, next) => {
                 const r = doMove(unit, mx, my, mz);
                 if (r === false) { _finish(); return; }
-                const delay = typeof r === 'number' ? r : 450;
-                setTimeout(next, delay);
+                _afterStep(unit, typeof r === 'number' ? r : 450, next, _finish);
             };
             if (approach.via) {
                 _step(approach.via.x, approach.via.y, approach.via.z, () => {
@@ -59892,7 +59923,7 @@
             const moveResult = doMove(unit, best.x, best.y, best.z);
             if (moveResult === false || moveResult === 0) { state.actionMode = null; return false; }
             const animDelay = (typeof moveResult === 'number' && moveResult > 1) ? moveResult : 0;
-            window.setTimeout(() => finishComputerAction(), Math.max(animDelay, 60));
+            finishComputerActionAfter(Math.max(animDelay, 60));
             return true;
         }
 
@@ -59970,7 +60001,7 @@
                 } else {
                     unit.ap = 0;   // one amble per turn — never chain roam moves
                     const animDelay = (typeof mv === 'number' && mv > 1) ? mv : 0;
-                    window.setTimeout(() => finishComputerAction(), Math.max(animDelay, 60));
+                    finishComputerActionAfter(Math.max(animDelay, 60));
                     return true;
                 }
             }
@@ -68758,10 +68789,20 @@
             state.aiThinking = true;
             clearAiSafetyTimer();
             const safetyGen = _blitzTurnGen;
-            _aiSafetyTimer = setTimeout(() => {
+            /* THE DECISION TIMER: it only covers the CPU making up its mind. Once the action is under way
+               finishComputerActionAfter() puts the recovery in its place (PROTECT THE TURN, 2026-12-28). */
+            let _safetyDue = Date.now() + 3000, _safetyAgain = false;
+            const _safetyFire = () => {
                 if (state.aiThinking && state.phase === 'battle' && !state.winner) {
 
                     if (_blitzTurnGen !== safetyGen) return;
+                    /* fired late = the page itself was held (a load, a build), so the CPU never had its 3 s: once more */
+                    if (!_safetyAgain && Date.now() - _safetyDue > 500 && !window.EW_AI_OLD_GUARD) {
+                        _safetyAgain = true;
+                        _safetyDue = Date.now() + 3000;
+                        _aiSafetyTimer = setTimeout(_safetyFire, 3000);
+                        return;
+                    }
                     // Diagnostic: how often the 3 s watchdog had to unstick an
                     // AI unit (labs read it via _ewTrainSnapshot; a non-zero
                     // count under the virtual sim clock means a real-time gap).
@@ -68783,7 +68824,8 @@
                         maybeTriggerComputerTurn();
                     }
                 }
-            }, 3000);
+            };
+            _aiSafetyTimer = setTimeout(_safetyFire, 3000);
 
             if (state._runComputerTurnTimer) clearTimeout(state._runComputerTurnTimer);
             const _rctGen = _blitzTurnGen;
@@ -72694,6 +72736,39 @@
             addLog('Exported balance stats to ew-balance-stats.csv');
         }
 
+        /* PROTECT THE TURN (2026-12-28, performance plan job 04). The 3 s decision timer used to keep running through the
+           action itself, so an attack or spell whose finish came later than 3 s had its unit's AP set to 0 in the middle:
+           a weakness hit's refunded AP (the Press) was thrown away. The CPU's action now takes a ticket when it starts:
+           the decision timer goes, the finish comes at the action's own length, and a recovery waits a bounded while
+           beyond it. Finish and recovery hold the same ticket, so an action finishes once and an old callback never
+           touches the next decision. The recovery takes no AP away. Old way: window.EW_AI_OLD_GUARD = true. */
+        const AI_RECOVERY_MS = 4000;
+        let _aiTicketSeq = 0;
+        let _aiTicket = null;   // { seq, gen, unitId } of the CPU action under way (plain ids, never on state)
+        function finishComputerActionAfter(delayMs) {
+            const wait = Math.max(0, Number(delayMs) || 0);
+            if (typeof window !== 'undefined' && window.EW_AI_OLD_GUARD) {
+                window.setTimeout(() => finishComputerAction(), wait);
+                return;
+            }
+            /* the action already ended this activation (the unit died, the turn passed): nothing left to finish */
+            if (_aiActionGen !== _blitzTurnGen) return;
+            const ticket = _aiTicket = { seq: ++_aiTicketSeq, gen: _blitzTurnGen, unitId: state._blitzActiveUnitId };
+            clearAiSafetyTimer();
+            window.setTimeout(() => {
+                if (_aiTicket !== ticket || ticket.gen !== _blitzTurnGen) return;
+                finishComputerAction();
+            }, wait);
+            _aiSafetyTimer = setTimeout(() => {
+                _aiSafetyTimer = null;
+                if (_aiTicket !== ticket || state.phase !== 'battle' || state.winner || !state.aiThinking) return;
+                if (state._blitzActiveUnitId !== ticket.unitId) return;
+                state._aiRecoveries = (state._aiRecoveries || 0) + 1;
+                _aiActionGen = _blitzTurnGen;   // same unit, still its turn: the count moved under the action
+                finishComputerAction();
+            }, wait + AI_RECOVERY_MS);
+        }
+
         function finishComputerAction() {
 
             if (_aiActionGen !== _blitzTurnGen) {
@@ -72704,6 +72779,7 @@
             // without reaching finishAction (never let round-end DoT ticks or
             // the next action leak into it).
             _balSpellCollector = null;
+            _aiTicket = null;
             state.aiThinking = false;
             state.actionMode = null;
             state.actionMenuView = 'root';
@@ -73017,7 +73093,7 @@
             isUnitHeatingUp, isUnitOnFire, getUnitBountyGold,
             get ENTROPY_GAUGE_MAX() { return ENTROPY_GAUGE_MAX; },
 
-            finishComputerAction, queueComputerAction,
+            finishComputerAction, finishComputerActionAfter, queueComputerAction,
             focusUnitPanel, get scheduleBoardRender() { return scheduleBoardRender; },
             focusBoardCameraOnTiles, actionMs, scaleDevSimDelay,
             markDirty, renderIfDirty,
