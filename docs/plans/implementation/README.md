@@ -1,6 +1,6 @@
 # Entropy Wars · Master implementation plan
 
-**14 December 2026 · updated 29 December 2026 · Job 01 done (PR #2997) · Job 02 built and live 19 Dec · Job 03 built 21 Dec: the leak fixed, a unit's twin draws joined, the rain in one draw, flat effect cards drawn once; 22 Dec: the short sight list, the animals off the screen (PC: 10 to 17 FPS became 20 to 24), the empty recordings (PC: 17 to 28), the marks in one piece, the badge, the looks behind the card (23 Dec), the tree follows the ground: the 1 to 2 FPS stretches in spell shots (the PC's rows on that build are pending) · Job 04 live 28 Dec · Job 05 live 29 Dec · Job 06 live 29 Dec**
+**14 December 2026 · updated 29 December 2026 · Job 01 done (PR #2997) · Job 02 built and live 19 Dec · Job 03 built 21 Dec: the leak fixed, a unit's twin draws joined, the rain in one draw, flat effect cards drawn once; 22 Dec: the short sight list, the animals off the screen (PC: 10 to 17 FPS became 20 to 24), the empty recordings (PC: 17 to 28), the marks in one piece, the badge, the looks behind the card (23 Dec), the tree follows the ground: the 1 to 2 FPS stretches in spell shots (the PC's rows on that build are pending) · Job 04 live 28 Dec · Job 05 live 29 Dec · Job 06 live 29 Dec · Job 07 live 29 Dec**
 
 The first milestone is a match that feels steady while you think, move the camera, attack and wait for the other player. Keep the PvP demo small. Give the story a separate weekly session in the Story Planner. Finish Orientation and one trip to the Bayside Mall entrance before expanding the campaign.
 
@@ -20,7 +20,8 @@ Start one implementation conversation on the latest main branch. Point it to `do
 | 04 · Protect the turn | **Built and live 28 Dec 2026.** The CPU keeps a refunded action, a blow after a walk waits for the walk, the host refuses a second order while the first is unpaid. **Pending:** a real online match between two people. | [Job 04 record](#job-04-record) |
 | 05 · Finish one PvP match | **Built and live 29 Dec 2026.** Two browsers go from the squad desk to a result and a rematch, through a dropped connection, and stay in agreement. Fixed: a drawn match locked the room, unfound Keys were in the guest's data, the host's zoom replaced the guest's. **Demo ready for an invited two-person test**, not yet for strangers. **Pending:** that match between two people. | [Job 05 record](#job-05-record) |
 | 06 · Prove the tactical camera | **Built and live 29 Dec 2026**, on mondo's OK of the plan. Each player's view has one owner: Back returns it exactly, picks keep the heading, the zoom sticks in and out, the round's end moves only for what is off screen. **Pending:** his look on the PC. | [Job 06 record](#job-06-record) |
-| 07 to 12 | Not started. | |
+| 07 · One attack from start to finish | **Built and live 29 Dec 2026.** Ki Wave is one beam that follows the slope, stops at the wall and reaches the body when the damage lands; every hit of Double Pump flinches the body; the second player hears each blow once. **Pending:** his look on the PC. | [Job 07 record](#job-07-record) |
+| 08 to 12 | Not started. | |
 
 ### Prompt for the first thread (job 01, done)
 
@@ -565,3 +566,34 @@ make 65 to 79 in play (Western Town, Looking-Glass, North Pole). **Followed up 2
 > animation, VFX, audio and combat feel audits in the reference map. Read the newest D1 `perf_beacons` rows. Then take ONE attack, Ki Wave on a slope against a wall, and drive its camera, animation, VFX, damage text and sound from the action's
 > own identity and resolved hit times; add Double Pump for multiple hits. Accept: one path, one visible impact per hit, one return to the player's own view; no duplicate guest sounds, hidden targets, early numbers or stale callbacks; check
 > accelerated playback, skip, death and interruption. Shot and VFX design changes need mondo's OK on a plan with a mock-up first. Do not start job 08.
+
+## Job 07 record
+
+- **Job 07, done. Next: job 08 (expand selectively), on mondo's go.** Timing, duplicates and one wrong path were fixed; no shot was redesigned.
+- **Start** main `2d9103d`. **Result** the PR "One attack from start to finish", page token `?v=20261229-attack-01-cors`. Notes: `docs/notes/champions-combat.md` "ONE ATTACK, START TO FINISH".
+- **His rows.** Nothing newer than row 895 (28 Dec 23:56 UTC). Still no `battle host` / `battle guest` row.
+- **Before and after** (cloud, the real game, `playtest_attack.js`, Area 51: the caster one level above the victim, a wall 3 squares out, a second foe behind it; ms from the order):
+
+| What | Before | After |
+| --- | --- | --- |
+| Ki Wave, beams drawn | 2 (one 5 squares long, level, through the wall and over the victim's head; one 3.35 squares on the slope) | 1, 3.35 squares, on the slope, ends at the wall |
+| The beam that meets the body starts | 1485, after the damage at 1466 | 1397, at the body when the damage lands at 1466; the number at 1616 |
+| Double Pump, flinches for two hits | 1 | 2 (each about 40 ms after its damage) |
+| Menu clicks inside a hit | 1 | 0 |
+| The second player's own cast | a hit sound and a cast pose at the order, then the real ones | the button's sound, then each sound and the cast once |
+| The second player's screen, HP after the flinch | about 0.8 s after the number, often no flinch | with the flinch, before the number (within about 0.1 s) |
+| Freeze Breath, Entropic Beam | the gold Ki Wave on top; a second level beam | their own single beam |
+
+- **Both seats** (two browsers in one online match, WebGPU, each seat casting both attacks): the same beam on the same two ends on both screens, one sound a blow, the flinch and HP on the second player's screen within 0.1 s of each other. The first run
+  found the recoil and HP waiting for the next board update; the hit now sends its own beat and the board. The cloud draws the two games at a few frames a second, so in one of four casts the guest's two flinches fell into one frame.
+- **Interruption** (same probe): four times the speed, both hits still flinch and count; a target killed between two hits takes no third number; a last hit that kills hands over to the death; leaving the match drops the rest of the cast.
+- **Undo:** live in the console with `EW_NO_ONE_BEAM`, `EW_NO_HIT_SEQ` or `EW_NET_OLD_SFX` = true, or revert the PR.
+- **Left as it was, on purpose.** The pause between the blow and its number (the hit freeze, 90 to 170 ms). The action camera's shots. Fractal Stitch still draws its needle line and its zigzag together (they follow the same bodies). A line cast on your
+  own turn frames an unseen enemy it is about to hit about half a second before the hit shows it.
+
+### Prompt for job 08
+
+> Work on **job 08 only** in `docs/plans/implementation/README.md` (expand selectively). First `git fetch origin main && git merge origin/main`; read the job 07 record and `docs/notes/champions-combat.md` "ONE ATTACK, START TO FINISH". Read the newest D1
+> `perf_beacons` rows and review slow frames before expanding. Carry the proven pattern (one path, one flinch a hit, the light at the body when the damage lands, one sound a blow) into Dragon Slash, Crusader's Charge and the other line, dash and
+> multi-hit spells in batches; time each with `playtest_attack.js` (any spell id is a case, `SEATS=2` for the guest). Fix the SFX mute on its own. Then verify the combos in batches. Keep the host's result, each player's own sight, camera options, every
+> spell's own look and the resource limits. Shot and VFX design changes need mondo's OK on a plan with a mock-up first. Do not start job 09.

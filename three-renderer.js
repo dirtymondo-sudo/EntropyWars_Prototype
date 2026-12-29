@@ -117,7 +117,7 @@ const ThreeRenderer = (function () {
             'EW_NO_LS_OUTLINE_AURA EW_NO_MAP_MOTION EW_NO_MARKS_DEFORM EW_NO_MEM_BUDGET EW_NO_MENU_FADE EW_NO_MENU_SCENE EW_NO_MENU_SWEEP EW_NO_MERGED_WINDOW ' +
             'EW_NO_METRO_PACK EW_NO_MODEL_PORTRAITS EW_NO_MODEL_QUEUE EW_NO_MONARCH_VFX EW_NO_MORPH_KEEP EW_NO_MOVING_SHEETS EW_NO_MTNC_VFX EW_NO_NATURAL_ROCK ' +
             'EW_NO_NEAREST_GRAD_FIX EW_NO_NEAR_FIRST EW_NO_NEON_HIT_VFX EW_NO_NEON_VFX EW_NO_NINJA_VFX EW_NO_NODE_POST EW_NO_NOISE_WASH EW_NO_NR5_VFX ' +
-            'EW_NO_NUMBER_WAIT EW_NO_OB_VFX EW_NO_OCEAN_PACK EW_NO_OCTO_VFX EW_NO_ONE_AIR EW_NO_ONE_MOVE EW_NO_ONE_WRITE EW_NO_OPEN_CUT EW_NO_OPEN_SKY ' +
+            'EW_NO_HIT_SEQ EW_NO_ONE_BEAM EW_NO_NUMBER_WAIT EW_NO_OB_VFX EW_NO_OCEAN_PACK EW_NO_OCTO_VFX EW_NO_ONE_AIR EW_NO_ONE_MOVE EW_NO_ONE_WRITE EW_NO_OPEN_CUT EW_NO_OPEN_SKY ' +
             'EW_NO_OPT_ASSETS EW_NO_ORIGAMI_FIGHT EW_NO_ORIGAMI_VFX EW_NO_OR_VFX EW_NO_OVERHEAD_FADE EW_NO_PACK_PIZZA EW_NO_PAINTED_SKY EW_NO_PANEL_CENTRE ' +
             'EW_NO_PANEL_LIFT EW_NO_PANEL_SUB_LOWER EW_NO_PARALLAX EW_NO_PARTY_WARM EW_NO_PB_PREVIEW EW_NO_PB_VFX EW_NO_PERF_BEACON EW_NO_PL_CULL EW_NO_PORTALS ' +
             'EW_NO_PRELOAD_BAKE EW_NO_QUARKS_NODE EW_NO_QUEST_MARK EW_NO_QUIET_COMPILE EW_NO_STILL_WARM EW_NO_RACE_LOOKS EW_NO_RAIL_CENTRE EW_NO_RAT_COURT EW_NO_RAT_VFX ' +
@@ -30629,6 +30629,12 @@ const ThreeRenderer = (function () {
        (time-scaled) duration, capped so long clips can't stall the action
        feel; the state machine then falls back to idle/walk. Returns false for
        sprite units so callers can chain to the sprite-sheet path. */
+    /* ONE HIT, ONE RECOIL: the last hit number each body answered, and the big reels a small second hit never cuts short */
+    var _hitSeqSeen = new Map();
+    function _recoilHeld(uid) {
+        var e = _getUnitEntry(uid), o = e && e._ew_oneShot;
+        return !!(o && _animNow() < o.until && (o.name === 'hitStagger' || o.name === 'fall' || o.name === 'block' || o.name.indexOf('death') === 0));
+    }
     function _maybeStartModelAnim(uid, name, maxMs, skipMs) {
         if (_ewAnimsOff()) return true;   // claim it: no clip AND no sprite/tween fallback
         var ue = _getUnitEntry(uid);
@@ -47191,7 +47197,13 @@ const ThreeRenderer = (function () {
 
         if (state.hitFlashIds) {
             for (var uid of state.hitFlashIds) {
-                if (!_prevHitFlashIds.has(uid) && !_flashTweens.has(uid)) {
+                var _hn = (!window.EW_NO_HIT_SEQ && state.hitFlashSeq && state.hitFlashSeq[uid]) || 0, _ho = _hitSeqSeen.get(uid) || 0;
+                /* ONE HIT, ONE RECOIL: a new hit number on a body still flashing is a new hit (Double Pump's second shell) */
+                var _again = _hn > 1 && _hn !== _ho && _prevHitFlashIds.has(uid);
+                if (_hn !== _ho) _hitSeqSeen.set(uid, _hn);
+                var _ft = _again ? _flashTweens.get(uid) : null;   /* a spray of hits (under 120 ms apart) is one shaking body, not a restart a frame */
+                if (_again && ((_ft && _animNow() - _ft.startTime < 120) || _recoilHeld(uid))) { _flashTweens.set(uid, { startTime: _animNow(), durationMs: FLASH_MS, kind: (state.hitFlashKindById && state.hitFlashKindById[uid]) || 'hit' }); continue; }
+                if (_again || (!_prevHitFlashIds.has(uid) && !_flashTweens.has(uid))) {
                     var _hk = (state.hitFlashKindById && state.hitFlashKindById[uid]) || 'hit';
                     _flashTweens.set(uid, { startTime: _animNow(), durationMs: FLASH_MS, kind: _hk });
                     // Rigged models flinch (hit-reaction clip) alongside the
@@ -48230,7 +48242,7 @@ const ThreeRenderer = (function () {
         _lungeTweens.clear();
         _dodgeTweens.clear();
         _castTweens.clear();
-        _flashTweens.clear();
+        _flashTweens.clear(); _hitSeqSeen.clear();
         _hitBlinks.forEach(function (b, uid) { _hitBlinkRestore(b); });
         _hitBlinks.clear();
         _hitSideClear();
@@ -134898,7 +134910,7 @@ const ThreeRenderer = (function () {
         /* 🛻 THE MONSTER TRUCK: a slot's motion for every truck built after this call (dur s, pose(u) -> { y rx rz hood spin lean });
            an existing slot is replaced. Models already built keep their clips. */
         mtPose: function (slot, dur, pose) { if (slot && typeof pose === 'function') _MT_POSES[slot] = [+dur || 1, pose]; return true; },
-        ifClipOf: function (uid) { var e = _getUnitEntry(uid), st = _strikeTweens.get(uid); return e ? [e._ew_curAnim, e._ew_oneShot ? e._ew_oneShot.name : null, st ? st._phase : null, e.actions ? Object.keys(e.actions).length : 0] : null; },   // the probe's read (playtest_interface.js TRACE)
+        ifClipOf: function (uid) { var e = _getUnitEntry(uid), st = _strikeTweens.get(uid); return e ? [e._ew_curAnim, e._ew_oneShot ? e._ew_oneShot.name : null, st ? st._phase : null, e.actions ? Object.keys(e.actions).length : 0, e._ew_oneShot ? Math.round(e._ew_oneShot.until) : 0] : null; },   // the probe's read (playtest_interface.js TRACE, playtest_attack.js)
         ifFx: function (uid, kind, ms) { try { return _ifFx(uid, kind, ms); } catch (e) { return false; } },   // 🔌 THE INTERFACE: a cast's moment on her wires / her face
         jfPose: function (slot, dur, pose) { if (slot && typeof pose === 'function') _JF_POSES[slot] = [+dur || 1, pose]; return true; },   // 🪼 THE JELLYFISH: a spell's own clip
         bbPose: function (slot, dur, pose) { if (slot && typeof pose === 'function') _BB_POSES[slot] = [+dur || 1, pose]; return true; },   // 🧠 THE FLOATING BRAIN: a spell's own clip

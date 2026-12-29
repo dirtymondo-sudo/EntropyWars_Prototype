@@ -7842,6 +7842,8 @@
             const _ownFx = !!spell.ownHitFx;
             const _lead = _ownFx ? actionMs(spell.hitLeadMs || 0) : 0;
             const _fx0 = unit.x, _fy0 = unit.y;
+            /* a later hit belongs to the match it was thrown in: after the end, a rematch or a loaded save it does nothing */
+            const _castOver = () => state.phase !== 'battle' || !state.units.includes(target);
             hits.forEach((base, idx) => {
                 const hitTime = idx * hitGap + _lead; // relative to impactDelay
 
@@ -7854,7 +7856,7 @@
                 // Subsequent hits: re-fire projectile/leap before each hit
                 if (idx > 0 && !_ownFx) {
                     window.setTimeout(() => {
-                        if (target.dead) return;
+                        if (target.dead || target._dying || _castOver()) return;
                         if (_useStrikeLeap) {
                             animateStrikeLeap(unit, target.x, target.y);
                             // Double Shot's launch sfx already covers both shots.
@@ -7869,7 +7871,7 @@
 
                 // Apply hit damage
                 window.setTimeout(() => {
-                    if (target.dead) return;
+                    if (target.dead || _castOver()) return;
                     if (_useStrikeLeap && _useVfx3dImpact
                         && state.phase === 'battle' && !_skipVisuals()) {
                         window.ThreeVFXEffects.fire('impact', spell.id, { tx: target.x, ty: target.y, fromX: unit.x, fromY: unit.y });
@@ -20224,7 +20226,7 @@
             const unitId = typeof unitOrId === 'string' ? unitOrId : unitOrId?.id;
             if (!unitId) return;
             const changed = state.focusedUnitId !== unitId;
-            if (source !== 'hover' && changed) playSfx('uiCursorMove');
+            if (source !== 'hover' && changed && flashKind == null) playSfx('uiCursorMove');   // a hit that brings its victim's card up is not a menu click (job 07)
             state.focusedUnitId = unitId;
 
             let floorChanged = false;
@@ -20271,14 +20273,19 @@
             }
             _realFlashUnit_impl(unitId, kind);
         }
-        function _realFlashUnit_impl(unitId, kind = 'hit') {
+        function _realFlashUnit_impl(unitId, kind = 'hit', keepPanel = false) {   // keepPanel: the guest's replay of a host's flash leaves its own unit card alone
             if (_skipVisuals()) {
-                focusUnitPanel(unitId, kind === 'heal' ? 'heal' : 'damage');
+                if (!keepPanel) focusUnitPanel(unitId, kind === 'heal' ? 'heal' : 'damage');
                 return;
             }
             const isHeal = kind === 'heal';
             const setRef = isHeal ? state.healFlashIds : state.hitFlashIds;
             setRef.add(unitId);
+            /* ONE HIT, ONE RECOIL (performance plan job 07): every hit gets a number of its own. The renderer flinches the body
+               again when the number moves (Double Pump's second shell landed inside the first one's flash and moved nobody),
+               the guest reads the same number off the snapshot, and the first hit's timer can no longer end the second's flash. */
+            const _hits = isHeal ? null : (state.hitFlashSeq = state.hitFlashSeq || {});
+            const _hitNo = _hits ? (_hits[unitId] = (_hits[unitId] || 0) + 1) : 0;
             // Remember WHICH kind of damage flash this is so the renderer can pick
             // the right colour (white=hit, red=burn, blue=drowning, purple=poison,
             // yellow=paralysis). Heal keeps its own dedicated set/colour.
@@ -20286,13 +20293,15 @@
                 state.hitFlashKindById = state.hitFlashKindById || {};
                 state.hitFlashKindById[unitId] = kind;
             }
-            focusUnitPanel(unitId, kind === 'heal' ? 'heal' : 'damage');
+            if (!keepPanel) focusUnitPanel(unitId, kind === 'heal' ? 'heal' : 'damage');
             const _flashUnit = state.units.find(u => u.id === unitId);
             const _v2 = window._v2UnitSystemActive?.();
             if (_flashUnit && window.RenderBus) window.RenderBus.emit('unit:animChanged', { unit: _flashUnit });
             if (!_v2) scheduleBoardRender();
             window.setTimeout(() => {
+                if (_hits && _hits[unitId] !== _hitNo && !window.EW_NO_HIT_SEQ) return;   // a newer hit is showing: its own timer ends it
                 setRef.delete(unitId);
+                if (_hits) delete _hits[unitId];
                 if (!isHeal && state.hitFlashKindById) delete state.hitFlashKindById[unitId];
                 if (_flashUnit && window.RenderBus) window.RenderBus.emit('unit:animChanged', { unit: _flashUnit });
                 if (!_v2) scheduleBoardRender();
@@ -32976,7 +32985,7 @@
             if (!bits.length && note) bits.push(`<span class="acam-ap-v none">${note}</span>`);
             return bits.join('');
         }
-        const _acApSfx = (k, o) => { try { if (typeof playSfx === 'function') playSfx(k, Object.assign({ cooldownMs: 0 }, o || {})); } catch (_e) {} };
+        const _acApSfx = (k, o) => { try { if (typeof playSfx === 'function') playSfx(k, Object.assign({ cooldownMs: 0, ownSeat: true }, o || {})); } catch (_e) {} };
         function _acApRowHtml(r) {
             return `<span class="acam-ap-l">${r.label || ''}${r.mult ? ` <i>${r.mult}</i>` : ''}</span>`;
         }
@@ -89550,7 +89559,8 @@
                         const _beamFx = {
                             fromX: unit.x, fromY: unit.y, fromZ: _beamPlan.line.z0,
                             dx, dy, range: lineRange,
-                            hitTiles: _beamTiles
+                            hitTiles: _beamTiles,
+                            arriveMs: Math.max(0, impactDelay - _beamLaunchMs)   // when the damage lands: the front is at the body then (job 07)
                         };
                         if (_beamPlan.line.aimStep >= 1) {
                             _beamFx.tx = unit.x + dx * _beamPlan.line.aimStep;
@@ -89583,6 +89593,7 @@
 
                     // Damage resolution
                     window.setTimeout(() => {
+                        if (state.phase !== 'battle' || !state.units.includes(unit)) return;   // the match this was cast in is over (job 07)
                         const hitTargets = _applyLineDamage(unit, spell, dx, dy, (spell.dmg || 0), spellPower, _beamAim);
                         addLog(`${_ctSp(spell.name)} hits ${hitTargets.length} target${hitTargets.length !== 1 ? 's' : ''} in a line.`);
                         if (hitTargets._pushMark) _logHoist(hitTargets._pushMark);   // the summary before the pushes it caused
