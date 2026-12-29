@@ -2,6 +2,12 @@
 'use strict';
 
 const h = React.createElement;
+/* a key cap, or the controller's button while one is plugged in (state.js EWInput, 2026-12-28) */
+function PbKey({ act, k, kbd }) {
+  const [, tick] = React.useState(0);
+  React.useEffect(() => { const f = () => tick(n => n + 1); window.addEventListener('ew-input-device', f); return () => window.removeEventListener('ew-input-device', f); }, []);
+  return window.EWInput && window.EWInput.device === 'pad' && window.EWPad ? h('span', { className: 'ew-padico', dangerouslySetInnerHTML: { __html: window.EWPad.icon(act) } }) : kbd ? h('kbd', null, k) : k;
+}
 
 /* THE FIT (2026-11-06, playtest F2/F3, mondo: text cut-off is high priority, redesign panels to fit). The menus wear the
    theme's font (the default is Press Start 2P, about twice as wide as the Cormorant SC the boxes were drawn for), so a
@@ -3271,7 +3277,7 @@ function TechniquePanel({ info, clsName, raceLabel, fc, onVerb, onPreview, previ
           h('li', null, 'The number on each spell is its cost. You have ', h('b', null, spMax + ' SP'), ' and ', h('b', null, slotCap + ' slots'), ' to spend.'),
           h('li', null, h('b', null, 'Passives'), ' (Training and Gear) have no cap: a slot and their SP each.'),
           h('li', null, 'Equipped spells and passives with ', h('b', null, '⚙'), ' can be upgraded here once selected (a passive takes +1, then +2).')),
-        h('div', { className: 'pb-technique-keys' }, h('kbd', null, '↑↓←→'), ' walk ', h('kbd', null, 'ENTER'), ' equip / remove ', h('kbd', null, '⌫'), ' remove ', h('kbd', null, 'SPACE'), ' preview')));
+        h('div', { className: 'pb-technique-keys' }, h(PbKey, { act: '✚', k: '↑↓←→', kbd: true }), ' walk ', h(PbKey, { act: 'confirm', k: 'ENTER', kbd: true }), ' equip / remove ', h('span', { className: 'kbm-only' }, h('kbd', null, '⌫'), ' remove ', h('kbd', null, 'SPACE'), ' preview'))));
   }
   const { st8, key } = info;
   const sp = info.spD || info.sp;   // THE UPGRADES (Phase 5): an upgraded spell's numbers are its derived def's
@@ -5014,12 +5020,12 @@ function PartyBuilder(props) {
 
   /* ── HEAD: one row — the seal + FORGE-1, the tabs (L1 / R1 caps), the mode · slots, ESC ── */
   const tabbar = h('div', { className: 'pb-tabbar' },
-    h('button', { className: 'pb-tabcap', onClick: () => cycleTab(-1), title: 'Previous tab · Q or [' }, '◂ L1'),
+    h('button', { className: 'pb-tabcap', onClick: () => cycleTab(-1), title: 'Previous tab · Q or [' }, '◂ ', h(PbKey, { act: 'targetPrev', k: 'L1' })),
     h('div', { className: 'pb-tabs', role: 'tablist' },
       ...PB_TABS.map((t, i) => h('button', { key: t.id, role: 'tab', 'aria-selected': t.id === pbTab,
         className: 'pb-tab' + (t.id === pbTab ? ' on' : ''), onClick: () => setTab(t.id), title: (t.hint || '') + ' · key ' + (i + 1) },
         h('i', null, String(i + 1)), t.label))),
-    h('button', { className: 'pb-tabcap', onClick: () => cycleTab(1), title: 'Next tab · E or ]' }, 'R1 ▸'));
+    h('button', { className: 'pb-tabcap', onClick: () => cycleTab(1), title: 'Next tab · E or ]' }, h(PbKey, { act: 'targetNext', k: 'R1' }), ' ▸'));
   const head = h('div', { className: 'ms-tty-head pb-head' },
     h(DoorSeal, { size: 20 }),
     h('b', null, 'ENTROPY WARS'),

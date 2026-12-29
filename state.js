@@ -6920,24 +6920,66 @@
              globals clickTile / handleBackAction / triggerEndTurn.
            - Bindings are remappable (Controls tab / main-menu Settings) and
              persisted in ew_padBindings; stick options in ew_padOpts.
-           - window.EWInput.device ('kbm' | 'pad') tracks the LAST device the
-             player touched; the HUD swaps its button hints off it (event
+           - window.EWInput.device ('kbm' | 'pad') says whose buttons to name; the HUD swaps its button hints off it (event
              'ew-input-device', plus body[data-input-device]).                */
 
+        /* THE CONTROLLER IS PLUGGED IN (2026-12-28, mondo: "still shows q and e and my mouse pointer even though i have a controller
+           connected, everything needs to be made for controler when conrtoller is plugged in"):
+           · `device` = whose buttons the game names. A connected pad keeps it on 'pad' whatever else is touched (Settings > Controls
+             "Button Prompts" can make it follow the last device instead).
+           · `lead` = what was really touched last: the menu ring + the pad's pointer stand down while the mouse / keyboard lead.
+           · THE MOUSE POINTER is hidden while the pad leads; a real move of the mouse (12 px) brings it back until the next pad press, or
+             2.5 s of rest. A pointer at rest also gets no events: the browser re-sends "the mouse is here" whenever a list opens under it,
+             and that hover used to take the pick away from the pad. */
         const EWInput = {
-            device: 'kbm',
+            device: 'kbm', lead: 'kbm', plugged: false, mouseHidden: false,
             setDevice(d) {
+                this.lead = d;
+                if (d === 'kbm' && this.plugged && !(window.EWPad && window.EWPad.followsLast())) d = 'pad';
                 if (this.device === d) return;
                 this.device = d;
                 try { document.body && document.body.setAttribute('data-input-device', d); } catch (e) {}
                 try { window.dispatchEvent(new CustomEvent('ew-input-device', { detail: d })); } catch (e) {}
+            },
+            hideMouse(on) {
+                if (this.mouseHidden === on) return;
+                this.mouseHidden = on; _mTrav = 0;
+                document.documentElement.classList.toggle('ew-nocur', on);
+                if (on) {   // what the pointer was hovering lets go: the board's hover and its previews
+                    document.querySelectorAll('canvas:hover').forEach(c => c.dispatchEvent(new MouseEvent('mouseleave', { relatedTarget: document.body })));
+                } else {
+                    const t = _mX == null ? null : document.elementFromPoint(_mX, _mY), o = { bubbles: true, cancelable: true, view: window, clientX: _mX, clientY: _mY };
+                    if (t) { t.dispatchEvent(new PointerEvent('pointerover', o)); t.dispatchEvent(new MouseEvent('mouseover', o)); }
+                }
             }
         };
         window.EWInput = EWInput;
-        // Real (trusted) kb/mouse activity flips the hints back to kb+mouse.
-        // The pad layer dispatches SYNTHETIC key events — isTrusted filters those.
+        let _mX = null, _mY = null, _mSX = null, _mSY = null, _mTrav = 0, _mAt = 0, _mRest = null;
+        const _mouseSeen = (e) => {
+            if (!e.isTrusted || e.pointerType === 'touch') return;
+            const moved = !!(e.movementX || e.movementY) || (_mSX != null && (e.screenX !== _mSX || e.screenY !== _mSY));
+            const step = Math.abs(e.movementX || 0) + Math.abs(e.movementY || 0) || (moved && _mSX != null ? Math.abs(e.screenX - _mSX) + Math.abs(e.screenY - _mSY) : 0);
+            _mX = e.clientX; _mY = e.clientY; _mSX = e.screenX; _mSY = e.screenY;
+            if (!moved) { if (EWInput.mouseHidden) e.stopImmediatePropagation(); return; }
+            if (e.type !== 'pointermove' || !EWInput.plugged) return;
+            const now = performance.now();
+            if (now - _mAt > 400) _mTrav = 0;
+            _mAt = now; _mTrav += step;
+            if (_mTrav >= 12) { EWInput.setDevice('kbm'); EWInput.hideMouse(false); }
+            if (_mRest == null && !EWInput.mouseHidden) {
+                const rest = () => {
+                    const left = 2500 - (performance.now() - _mAt);
+                    if (left > 0) { _mRest = setTimeout(rest, left + 20); return; }
+                    _mRest = null;
+                    if (EWInput.plugged && !document.pointerLockElement) EWInput.hideMouse(true);
+                };
+                _mRest = setTimeout(rest, 2500);
+            }
+        };
+        ['pointermove', 'mousemove', 'pointerover', 'mouseover', 'pointerenter', 'mouseenter'].forEach(t => window.addEventListener(t, _mouseSeen, { capture: true, passive: true }));
+        // Real (trusted) kb/mouse activity takes the lead back. The pad layer dispatches SYNTHETIC events — isTrusted filters those.
         window.addEventListener('keydown', (e) => { if (e.isTrusted) EWInput.setDevice('kbm'); }, { capture: true, passive: true });
-        window.addEventListener('pointerdown', (e) => { if (e.isTrusted) EWInput.setDevice('kbm'); }, { capture: true, passive: true });
+        window.addEventListener('pointerdown', (e) => { if (e.isTrusted) { EWInput.setDevice('kbm'); _mAt = performance.now(); if (e.pointerType !== 'touch') EWInput.hideMouse(false); } }, { capture: true, passive: true });
         window.addEventListener('wheel', (e) => { if (e.isTrusted) EWInput.setDevice('kbm'); }, { capture: true, passive: true });
 
         /* ── small announcement toast (also used by camera-mode switches) ── */
@@ -7053,7 +7095,7 @@
             let padId = '';
             let vendor = 'generic';           // 'nintendo' | 'xbox' | 'playstation' | 'generic'
             let bindings = null;              // action id → button index
-            let opts = { invertY: false, invertX: false, sensitivity: 1, deadzone: 0.18, vibration: true, icons: 'auto' };
+            let opts = { invertY: false, invertX: false, sensitivity: 1, deadzone: 0.18, vibration: true, icons: 'auto', prompts: 'plugged' };
             let prevPressed = [];
             let rebind = null;                // { id, cb, until }
             let lastLoopT = 0;
@@ -7102,6 +7144,7 @@
                             if (typeof saved.sensitivity === 'number') opts.sensitivity = Math.max(0.3, Math.min(2.5, saved.sensitivity));
                             if (typeof saved.deadzone === 'number') opts.deadzone = Math.max(0.05, Math.min(0.45, saved.deadzone));
                             if (/^(auto|xbox|playstation|nintendo)$/.test(saved.icons)) opts.icons = saved.icons;
+                            if (/^(plugged|last)$/.test(saved.prompts)) opts.prompts = saved.prompts;
                             if (typeof saved.vibration === 'boolean') opts.vibration = saved.vibration;
                         }
                     }
@@ -7236,6 +7279,88 @@
                 return glyphForButton(idx);
             }
 
+            /* THE WORDS (2026-12-28): one table turns every key and mouse word the game writes into the pad's own. Strict on purpose: "ENTER THE
+               BAY", "OUTER SPACE" and a unit's lore stay as written, so a key only counts in the company it keeps in our prompts. */
+            const SAY_LOOK = /\b(ESC|ENTER|SPACE|WASD|SHIFT|BACKSPACE|TAB|WHEEL|DRAG|SCROLL|R-CLICK|CLICK|[Cc]lick|HOVER|[Hh]over(?:ing)?)\b|[Rr]ight-click|\b[Dd]rag a |\bSpace (?:twice|pauses)\b|\bM CLOSES\b|\b[FBCEWS] [A-Zdho]|A \/ D|\b(HOLD|PRESS|press|Hold) [A-Z]\b|\[E\]|[↑←]/;
+            function _say(t, plain) {
+                if (!SAY_LOOK.test(t)) return t;
+                const g = id => plain ? glyphForAction(id).text : icon(id), pic = (n, w) => plain ? w : icon(n);
+                const ok = g('confirm'), no = g('cancel'), st = g('pause'), ls = pic('LS', 'LEFT STICK'), rs = pic('RS', 'RIGHT STICK'), zi = g('zoomIn'), zo = g('zoomOut'), use = g('walkJump');
+                const R = [
+                    [/\bR FLIPS A \/ B · RIGHT CLICK AIMS\b/g, g('walkFire') + ' SHOOTS A · ' + g('walkAlt') + ' SHOOTS B'],
+                    [/(?:E · )?ESC · RIGHT CLICK · CLOSE/g, no + ' CLOSE'], [/ESC \/ P RESUME/g, st + ' RESUME'], [/BACKSPACE (BACK|ROSTER)/g, no + ' $1'],
+                    [/↑ ↓ COMMAND/g, pic('✚', 'D-PAD') + ' COMMAND'], [/← → PAGE/g, g('targetPrev') + ' ' + g('targetNext') + ' PAGE'], [/← → MEMBER/g, pic('◀▶', '◀ ▶') + ' MEMBER'],
+                    [/\bESC (?=opens\b)|\bESC · (?=PARTY\b|ITEMS\b)/g, st + ' '], [/\bESC\b( or right-click\b)?/g, no],
+                    [/\bENTER (?=SELECT\b|CONFIRM\b|confirm\b|equip\b|EQUIP\b|OPENS?\b)/g, ok + ' '],
+                    [/\bSPACE (?=ends turn\b|pressed twice\b)/g, g('endTurn') + ' '], [/\bSPACE · NEXT\b/g, ok + ' · NEXT'],
+                    [/\b(HOLD |hold )?SPACE (?=UP\b|OLLIES\b|LETS GO\b|to (?:crouch|hop)\b|hops\b|jumps\b)/g, '$1' + g('walkJump') + ' '],
+                    [/HOLD A MOUSE BUTTON \+ FLICK/g, rs + ' IN THE AIR'],
+                    [/\bWASD \/ arrow keys\b|\bWASD \/ arrows\b/g, 'the left stick'], [/\bWASD (?=SWIM\b|TO\b|to\b)/g, ls + ' '],
+                    [/\bA \/ D(?= CARVE\b| carve\b| balance\b|$)/g, ls], [/\bW (?=PUSHES\b|CLIMBS\b)/g, plain ? 'STICK UP ' : ls + ' UP '], [/\bS CLIMBS DOWN\b/g, 'DOWN CLIMBS DOWN'],
+                    [/\bSHIFT (?=FASTER\b|to run\b)/g, g('walkRun') + ' '],
+                    [/\bC OR W TWICE\b/g, g('walkDash')], [/\bC (?=DOWN\b|DIVES\b)/g, g('walkDash') + ' '],
+                    [/\b(HOLD|Hold|hold) F\b/g, '$1 ' + g('walkGun')], [/\bF (?=DRAWS\b|HOLSTERS\b|draws\b|holsters\b)/g, g('walkGun') + ' '],
+                    [/\bB (?=DROPS\b|drops\b|again\b)/g, g('walkBoard') + ' '], [/\bPRESS B\b/g, 'PRESS ' + g('walkBoard')],
+                    [/\[E\]|\b(PRESS|press) E\b/g, (m, p) => (p ? p + ' ' : '') + use], [/\bE (?=TO |to talk\b)/g, use + ' '],
+                    [/\bLEFT CLICK\b/g, g('walkFire')], [/\bRIGHT CLICK\b/g, g('walkAlt')], [/\b(or )?right-click\b/gi, '$1' + no],
+                    [/⟲ DRAG(\s*·\s*)⌕ SCROLL(\s*·\s*)✕2 RESET/g, rs + ' + ' + ok + ' TURN$1' + zo + ' ' + zi + ' ZOOM'],
+                    [/\bDRAG TO (PAN|TURN)\b/g, rs + ' + ' + ok + ' TO $1'], [/\bWHEEL TO ZOOM\b/g, zo + ' ' + zi + ' TO ZOOM'], [/\bWHEEL IN\b/g, zi + ' IN'], [/\bWHEEL OUT\b/g, zo + ' OUT'],
+                    [/\bDRAG A CARD\b/g, 'HOLD ' + ok + ' AND MOVE A CARD'], [/\bDrag a card\b/g, 'Hold ' + ok + ' and move a card'],
+                    [/\bM CLOSES\b/g, g('walkMap') + ' CLOSES'], [/\bR-CLICK\b/g, g('walkAlt')], [/\bCLICK WITH THE GUN HOLSTERED\b/g, g('walkAttack') + ' WITH THE GUN HOLSTERED'], [/\bclick places a door, the second click\b/g, g('walkFire') + ' places a door, the second'],
+                    [/\bCLICK OR ZOOM IN ON\b/g, 'PICK OR ZOOM IN ON'], [/\bClick anywhere to\b/g, ok + ' to'], [/\bclick (?=Confirm\b|Start Match\b)/g, 'pick '], [/\b(click|Click|CLICK) (?=units\b|\$|[A-Z][a-z’' ]+ itself\b)/g, (m, c) => c === 'click' ? 'pick ' : 'Pick '],
+                    [/\bSpace twice\b/g, g('endTurn') + ' twice'], [/\bSpace pauses, Esc exits\b/g, st + ' pauses, ' + no + ' exits'], [/\bHovering (?=an?\b|your\b)/g, 'Aiming at '],
+                    [/\bCLICK THE BOARD\b/g, 'AIM ON THE BOARD'], [/\bCLICK (?=TO\b)|\b[Cc]lick (?=(?:again )?to\b)/g, ok + ' '],
+                    [/\bCLICK (?=AN?\b|THE\b|DUMMY\b|ONE\b)/g, 'PICK '], [/\bclick (?=an?\b|the\b|any\b|on\b|one\b|DUMMY\b)/g, 'pick '], [/\bClick (?=an?\b|the\b|any\b|one\b|it\b|arrows\b)/g, 'Pick '], [/\bclicking or tapping\b/g, 'picking'],
+                    [/\bHOVER (?=AN?\b|THE\b)/g, 'PICK '], [/\bhover (?=an?\b|the\b|over\b)/g, 'pick '], [/\bHover (?=an?\b|the\b|any\b)/g, 'Pick '],
+                ];
+                for (const [a, b] of R) t = t.replace(a, b);
+                return t;
+            }
+
+            /* THE SWEEP (2026-12-28): the same table over whatever text the page writes while a pad is plugged in, so a screen nobody thought of is
+               covered too. It reads only what was just added or changed, never the page. Where the page's own text stands alone the words become an
+               <ew-ps> with the button pictures; where React holds the text node it keeps the node and gets letters. Unplugged = put back. */
+            const SAY_SKIP = '[data-pad-raw], script, style, textarea, input, select, [contenteditable="true"], #uimRoot, #edRoot, #ewPadKeys, ew-ps, svg, [class^="slb2"], [class^="me-"], .rce-modal';
+            let sayObs = null, sayText = new Map(), sayTimes = new WeakMap();
+            function _sayNode(n) {
+                const v = n.nodeValue, p = n.parentElement;
+                if (!v || v.length < 3 || v.length > 1600 || !p || !SAY_LOOK.test(v) || p.closest(SAY_SKIP)) return;
+                const was = sayText.get(n); if (was && was.now === v) return;
+                if (_say(v, true) === v) return;
+                const c = sayTimes.get(p) || { n: 0, t: 0 }, now = performance.now();   // text rewritten every frame by its owner stays the owner's
+                if (now - c.t > 4000) { c.n = 0; c.t = now; } if (++c.n > 30) return; sayTimes.set(p, c);
+                let react = false, leaf = false;
+                for (const k in p) if (k.charCodeAt(0) === 95 && k.lastIndexOf('__reactProps$', 0) === 0) { react = true; const ch = p[k] && p[k].children; leaf = p.childNodes.length === 1 && (typeof ch === 'string' || typeof ch === 'number'); break; }
+                if (react && !leaf) { const w = _say(v, true); if (sayText.size > 400) sayText.forEach((r, q) => { if (!q.isConnected) sayText.delete(q); }); sayText.set(n, { was: v, now: w }); n.nodeValue = w; return; }
+                const s = document.createElement('ew-ps'); s._was = v;
+                s.innerHTML = _say(v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'), false);
+                n.replaceWith(s);
+            }
+            function _sayIn(root) {
+                if (root.nodeType === 3) { _sayNode(root); return; }
+                if (root.nodeType !== 1 || !root.firstChild || root.closest(SAY_SKIP)) return;
+                const w = document.createTreeWalker(root, 4), hit = [];
+                while (w.nextNode()) if (SAY_LOOK.test(w.currentNode.nodeValue)) hit.push(w.currentNode);
+                hit.forEach(_sayNode);
+            }
+            function _sayOn(on) {
+                if (on === !!sayObs) return;
+                if (on) {
+                    sayObs = new MutationObserver(ms => { for (const m of ms) { if (m.type === 'characterData') { if (m.target.isConnected) _sayNode(m.target); } else m.addedNodes.forEach(n => { if (n.isConnected) _sayIn(n); }); } });
+                    _sayIn(document.body);
+                    sayObs.observe(document.body, { childList: true, characterData: true, subtree: true });
+                } else {
+                    sayObs.disconnect(); sayObs = null;
+                    document.querySelectorAll('ew-ps').forEach(s => s.replaceWith(document.createTextNode(s._was)));
+                    sayText.forEach((r, n) => { if (n.isConnected && n.nodeValue === r.now) n.nodeValue = r.was; });
+                    sayText.clear();
+                }
+            }
+            window.addEventListener('ew-input-device', () => {
+                if (sayObs) _sayOn(false);
+                if (EWInput.device === 'pad') _sayOn(true);
+            });
+
             function setBinding(actionId, btnIdx) {
                 if (!bindings) _loadBindings();
                 if (!PAD_ACTIONS.some(a => a.id === actionId)) return;
@@ -7256,7 +7381,7 @@
             function beginRebind(actionId, cb) {
                 if (!PAD_ACTIONS.some(a => a.id === actionId)) return;
                 rebind = { id: actionId, cb: cb || null, until: performance.now() + 8000 };
-                window._ewToast('PRESS A CONTROLLER BUTTON…  (ESC CANCELS)', 8000);
+                window._ewToast('PRESS THE NEW CONTROLLER BUTTON…', 8000);
             }
             function cancelRebind() {
                 if (!rebind) return;
@@ -7326,7 +7451,9 @@
             }
             function _context() {
                 if (rebind) return 'rebind';
+                if (oskFor) return 'domnav';
                 if (_pauseOpen()) return 'domnav';
+                if (_modalRoot()) return 'domnav';
                 if (state.uiDialog) return 'dialog';
                 if (document.body.classList.contains('ew-scene')) return 'scene';
                 if (window.EWCine && window.EWCine.on) return 'cine';
@@ -7338,7 +7465,10 @@
                 if (state.phase === 'battle' && !state.winner) {
                     const hook = window._hrlgPad;
                     const wasd = typeof window._isWasdActive === 'function' && window._isWasdActive();
-                    if (hook && hook.view && hook.view !== 'aim' && hook.blades > 0 && !wasd) return 'menu';
+                    const menu = hook && hook.view && hook.view !== 'aim' && hook.blades > 0 && !wasd;
+                    if (hudNav && menu) return 'domnav';
+                    hudNav = false;
+                    if (menu) return 'menu';
                     if (hook) return 'aim';       // aim view, WASD walk, or empty drum
                     return 'free';                 // not our turn / spectating
                 }
@@ -7353,6 +7483,7 @@
                   sees: on the screen and on TOP (elementFromPoint), so a dialog over a page owns the ring by itself.
                2. THE POINTER: the right stick moves a cursor; A clicks, A held drags. For maps, sliders and anything with no rows.
                L / R step the page's tabs, the triggers scroll, B is ESC (map.js THE BACK). Nothing runs unless a pad is in use. */
+            let hudNav = false;   // THE REST OF THE BATTLE SCREEN: ← at the command list puts the ring on it (BUILD and the other tools, the turn order, the log); B or a press goes back
             let navMoved = false, navT0 = 0, navLooks = 0;   // the player has stepped the ring since this menu opened + when it opened
             let navEl = null, navAt = null;   // the thing under the ring + where it last stood (a redraw replaces the element)
             let ringEl = null, ptrEl = null, ptrOn = false, ptrX = 0, ptrY = 0, ptrOver = null, ptrDown = null, navScanT = 0, navTopT = 0;
@@ -7372,7 +7503,26 @@
                 }
                 return null;
             }
+            /* a window that owns the pad by itself, in a battle too: the on-screen keys, a question, the tutorial's card, a banner that asks */
+            const _elsOf = {};
+            function _shown(cls, more) {
+                const all = _elsOf[cls] || (_elsOf[cls] = document.getElementsByClassName(cls));
+                for (let i = all.length - 1; i >= 0; i--) { const n = all[i]; if ((!more || n.classList.contains(more)) && n.getClientRects().length && getComputedStyle(n).visibility === 'visible') return n; }
+                return null;
+            }
+            function _modalRoot() {
+                if (oskFor) return oskEl;
+                if (state.uiDialog) { const d = document.getElementById('uiDialogOverlay'); if (d && !d.classList.contains('hidden')) return d; }
+                const b = _shown('ew-banner-overlay'); if (b && b.querySelector('button')) return b;
+                return _shown('tut-coach', 'center');
+            }
             function _navList() {
+                /* the hidden mouse pointer (html.ew-nocur) says cursor: none of what it lies on, and the hand cursor is how a row is known */
+                const nocur = document.documentElement.classList.contains('ew-nocur');
+                if (nocur) document.documentElement.classList.remove('ew-nocur');
+                try { return _navScan(_modalRoot() || document.body); } finally { if (nocur) document.documentElement.classList.add('ew-nocur'); }
+            }
+            function _navScan(host) {
                 const out = [], seen = new Set();
                 const add = el => {
                     if (seen.has(el) || el.disabled || el.type === 'hidden') return;
@@ -7383,9 +7533,9 @@
                     const p = _navPoint(el, r);
                     if (p) out.push({ el: el, r: r, x: p.x, y: p.y });
                 };
-                document.body.querySelectorAll(NAV_NATIVE).forEach(add);
+                host.querySelectorAll(NAV_NATIVE).forEach(add);
                 /* rows, cards and map nodes that are plain boxes: the hand cursor starts on them */
-                document.body.querySelectorAll('div, li, label, img, tr, td, span, g, article, section').forEach(el => {
+                host.querySelectorAll('div, li, label, img, tr, td, span, g, article, section').forEach(el => {
                     if (seen.has(el) || !el.getClientRects().length) return;
                     if (getComputedStyle(el).cursor.indexOf('pointer') < 0) return;
                     const par = el.parentElement;
@@ -7458,7 +7608,7 @@
                 const all = list;
                 list = list.filter(c => !/^(INPUT|TEXTAREA)$/.test(c.el.tagName) || /^(range|checkbox|radio)$/.test(c.el.type));   // a search box is no place to start
                 if (!list.length) return all[0];
-                for (const q of ['[data-pad-first]', '.hq-pause-cmd.cur', '.hq-pause-cmd.sel', '.hq-btn-primary, [autofocus]']) { const c = list.find(c => c.el.matches(q)); if (c) return c; }
+                for (const q of ['[data-pad-first]', '.hq-pause-cmd.cur', '.hq-pause-cmd.sel', '.hq-btn-primary, .tut-btn-primary, .trade-confirm-ready, .pickup-btn-take, [autofocus]']) { const c = list.find(c => c.el.matches(q)); if (c) return c; }
                 const inner = c => !c.el.hasAttribute('data-close') && !/^\s*(✕|×|[←‹◂◀<]?\s*back)\s*$/i.test(c.el.textContent || '');   // never on the way out
                 const a = list.find(c => c.el === document.activeElement && inner(c));
                 if (a) return a;
@@ -7535,7 +7685,7 @@
                 if (!navEl || !navEl.isConnected) return;
                 if (navEl.tagName === 'SELECT') { _navAdjust(1, true); return; }
                 if (navEl.tagName === 'INPUT' && navEl.type === 'range') return;
-                if (navEl.tagName === 'TEXTAREA' || (navEl.tagName === 'INPUT' && !/^(button|checkbox|radio|submit|color|file)$/.test(navEl.type))) { navEl.focus(); return; }
+                if (navEl.tagName === 'TEXTAREA' || (navEl.tagName === 'INPUT' && !/^(button|checkbox|radio|submit|color|file)$/.test(navEl.type))) { _oskOpen(navEl); return; }
                 const p = _navPoint(navEl, navEl.getBoundingClientRect());
                 if (p) _click(navEl, p.x, p.y);
                 navTopT = 0;
@@ -7626,7 +7776,7 @@
                 if (!t || !(t === d || d.contains(t) || t.contains(d))) return;
                 const f = t.closest('button, a, label, input, summary, select, textarea');
                 if (f && f.tagName === 'SELECT') { _ptrHide(); navEl = f; navAt = f.getBoundingClientRect(); _navAdjust(1, true); return; }
-                if (f && /^(INPUT|TEXTAREA)$/.test(f.tagName) && typeof f.focus === 'function') f.focus();
+                if (f && (f.tagName === 'TEXTAREA' || (f.tagName === 'INPUT' && !/^(button|checkbox|radio|submit|color|file|range)$/.test(f.type)))) { _ptrHide(); navEl = f; navAt = f.getBoundingClientRect(); _oskOpen(f); return; }
                 if (f) f.click(); else _mouse(t, 'click', ptrX, ptrY);
             }
             function _ptrHide() { ptrOn = false; if (ptrDown) { const d = ptrDown; ptrDown = null; _mouse(d, 'mouseup', ptrX, ptrY); } if (ptrEl) ptrEl.style.display = 'none'; }
@@ -7634,6 +7784,57 @@
                 navEl = null; navAt = null; navMoved = false; navT0 = 0; navLooks = 0; _ptrHide();
                 if (ptrOver) _hoverTo(null, 0, 0);
                 if (ringEl) ringEl.style.display = 'none';
+            }
+            /* THE KEYS ON THE SCREEN (2026-12-28): A on a name / a search box opens them. The box keeps the focus and gets the letters as if typed,
+               so whatever it does with a real key it does with these. A types, X deletes, Y is a space, START or DONE is ENTER, B closes. */
+            let oskEl = null, oskFor = null, oskUp = true;
+            function _oskOpen(el) {
+                if (el.readOnly || el.disabled) return;
+                if (!oskEl) {
+                    oskEl = document.createElement('div'); oskEl.id = 'ewPadKeys';
+                    ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click'].forEach(t => oskEl.addEventListener(t, e => { e.stopPropagation(); if (t === 'mousedown') e.preventDefault(); }));
+                    oskEl.addEventListener('click', e => { const k = e.target.closest('[data-k]'); if (k) _oskKey(k.getAttribute('data-k')); });
+                    document.body.appendChild(oskEl);
+                }
+                oskFor = el; oskUp = !el.value;
+                try { el.focus({ preventScroll: true }); const n = (el.value || '').length; el.setSelectionRange(n, n); } catch (e) {}
+                _oskDraw(); oskEl.style.display = 'block';
+                const k = oskEl.querySelector('[data-k="g"]'); if (k) { navMoved = true; navEl = k; navAt = k.getBoundingClientRect(); }
+            }
+            function _oskDraw() {
+                const key = (k, w, t) => '<b role="button" data-k="' + k + '"' + (w ? ' style="grid-column:span ' + w + '"' : '') + '>' + (t || (oskUp ? k.toUpperCase() : k)) + '</b>';
+                const at = navEl && oskEl.contains(navEl) ? navEl.getAttribute('data-k') : null;
+                const lab = oskFor.getAttribute('aria-label') || oskFor.placeholder || '';
+                oskEl.innerHTML = '<div class="pk-line"><small></small><span></span><i></i></div><div class="pk-keys">'
+                    + ['1234567890', 'qwertyuiop', "asdfghjkl'", 'zxcvbnm.-!'].map(r => r.split('').map(c => key(c === "'" ? '&#39;' : c)).join('')).join('')
+                    + key('shift', 2, 'SHIFT') + key('space', 3, icon('endTurn') + 'SPACE') + key('del', 2, icon('cameraMode') + 'DELETE') + key('done', 3, icon('pause') + 'DONE') + '</div>';
+                oskEl.querySelector('small').textContent = lab; oskEl.querySelector('.pk-line span').textContent = oskFor.value || '';
+                if (at) { const k = [...oskEl.querySelectorAll('[data-k]')].find(k => k.getAttribute('data-k') === at); if (k) { navEl = k; navAt = k.getBoundingClientRect(); } }
+            }
+            function _oskKey(k) {
+                const el = oskFor; if (!el || !el.isConnected) { _oskClose(false); return; }
+                if (k === 'shift') { oskUp = !oskUp; _oskDraw(); return; }
+                if (k === 'done') { _oskClose(true); return; }
+                const v = el.value || '', max = el.maxLength > 0 ? el.maxLength : 1e9;
+                let a = v.length, b = a; try { if (el.selectionStart != null) { a = el.selectionStart; b = el.selectionEnd; } } catch (e) {}
+                let nv, at;
+                if (k === 'del') { if (a === b) { if (!a) return; a--; } nv = v.slice(0, a) + v.slice(b); at = a; }
+                else { const c = k === 'space' ? ' ' : oskUp ? k.toUpperCase() : k; if (v.length - (b - a) + c.length > max) { if (typeof playErrorSfx === 'function') playErrorSfx(); return; } nv = v.slice(0, a) + c + v.slice(b); at = a + c.length; }
+                Object.getOwnPropertyDescriptor(el.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype, 'value').set.call(el, nv);
+                try { el.setSelectionRange(at, at); } catch (e) {}
+                el.dispatchEvent(new Event('input', { bubbles: true }));
+                if (typeof playSfx === 'function') playSfx('uiCursorMove');
+                if (oskUp && /[a-z]/i.test(k) && k.length === 1) oskUp = false;
+                if (!el.isConnected) { _oskClose(false); return; }
+                _oskDraw();
+            }
+            function _oskClose(done) {
+                const el = oskFor; oskFor = null; if (oskEl) oskEl.style.display = 'none';
+                navEl = el && el.isConnected ? el : null; if (navEl) navAt = navEl.getBoundingClientRect();
+                if (!el || !el.isConnected) return;
+                el.dispatchEvent(new Event('change', { bubbles: true }));
+                if (done) { _key(el, 'keydown', 'Enter'); _key(el, 'keyup', 'Enter'); }
+                if (el.isConnected) el.blur();
             }
             function _navDraw() {
                 if (!ringEl) {
@@ -7643,10 +7844,10 @@
                     ptrEl.innerHTML = '<svg width="26" height="30" viewBox="0 0 13 15" shape-rendering="crispEdges"><path d="M1 1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1H7v1h1v2H6v-2H5v-1H4v1H3v1H1z" fill="#0b0d14"/><path d="M2 3h1v1h1v1h1v1h1v1h1v1h1v1H6v1H4v1H3v1H2z" fill="#f2ead2"/></svg>';
                     document.body.appendChild(ringEl); document.body.appendChild(ptrEl);
                 }
-                const ring = !ptrOn && navEl && navAt && EWInput.device === 'pad';
+                const ring = !ptrOn && navEl && navAt && EWInput.lead === 'pad';
                 ringEl.style.display = ring ? 'block' : 'none';
                 if (ring) { const r = navAt, st = ringEl.style; st.left = (r.left - 4) + 'px'; st.top = (r.top - 4) + 'px'; st.width = (r.width + 8) + 'px'; st.height = (r.height + 8) + 'px'; }
-                ptrEl.style.display = ptrOn && EWInput.device === 'pad' ? 'block' : 'none';
+                ptrEl.style.display = ptrOn && EWInput.lead === 'pad' ? 'block' : 'none';
                 if (ptrOn) { ptrEl.style.left = (ptrX - 2) + 'px'; ptrEl.style.top = (ptrY - 2) + 'px'; }
             }
 
@@ -7873,6 +8074,22 @@
                 if (typeof window._hqBackHasTarget === 'function' && window._hqBackHasTarget() && window._hqBack({ step: !start, open: false })) return;
                 _tapKey('Escape');
             }
+            /* from the picked command to the nearest thing on its left (the tools stand there), else the nearest thing at all */
+            function _hudEnter() {
+                const row = document.querySelector('.hrlg-blade.sel') || document.querySelector('.hrlg-blade'); if (!row) return;
+                navEl = row; navAt = row.getBoundingClientRect();
+                const list = _navList().filter(c => !c.el.closest('.hrlg-blade'));
+                const c = _navPick(list.filter(q => q.el.closest('.hrlg-push')), navAt, -1, 0) || _navPick(list, navAt, -1, 0) || _navPick(list, navAt, 0, -1);
+                if (!c) { navEl = null; navAt = null; return; }
+                hudNav = true; navMoved = true; _navSet(c);
+            }
+            /* a picture that waits for a click: the studio card, the training tape, the walk-on, a loading screen that is ready, a big moment */
+            function _skipEl() {
+                if (window._doorTapeActive) return document.getElementById('doorTape');
+                if (window._doorIdentActive) return document.getElementById('doorIdent');
+                for (const c of ['ewi-overlay', 'ls-overlay', 'vs-splash-overlay', 'cs-overlay', 'cin-overlay']) { const el = _shown(c); if (el && !el.id && +getComputedStyle(el).opacity > 0.05) return el; }
+                return null;
+            }
             /* ── per-frame router ─────────────────────────────────────────── */
             function _frame(gp, dt, now) {
                 const pressed = [];
@@ -7885,7 +8102,7 @@
                 for (let i = 0; i < Math.min(gp.axes.length, 4); i++) {
                     if (Math.abs(gp.axes[i]) > opts.deadzone) { anyAxis = true; break; }
                 }
-                if (anyPressed || anyAxis) EWInput.setDevice('pad');
+                if (anyPressed || anyAxis) { EWInput.setDevice('pad'); EWInput.hideMouse(true); }
 
                 // rebind capture swallows EVERYTHING until a button lands
                 if (rebind) {
@@ -7906,6 +8123,23 @@
                     return;
                 }
 
+                if (_just(pressed, 'confirm') || _just(pressed, 'cancel') || _just(pressed, 'pause')) {
+                    const el = _pauseOpen() || _modalRoot() ? null : _skipEl();
+                    if (el) {
+                        if (window._doorTapeActive && !_just(pressed, 'confirm')) { if (typeof window.doorTapeSkip === 'function') window.doorTapeSkip(); }
+                        else _mouse(el, 'click', window.innerWidth / 2, window.innerHeight / 2);
+                        prevPressed = pressed; return;
+                    }
+                }
+                /* THE REPLAY PLAYER (online.js): START / A pause it, B leaves, L / R change the speed */
+                const rx = !_pauseOpen() && !_modalRoot() && document.getElementById('ewrExit');
+                if (rx && rx.getClientRects().length) {
+                    if (_just(pressed, 'cancel')) rx.click();
+                    else if (_just(pressed, 'confirm') || _just(pressed, 'pause')) document.getElementById('ewrPause')?.click();
+                    else if (_just(pressed, 'targetPrev')) _tapKey('ArrowLeft');
+                    else if (_just(pressed, 'targetNext')) _tapKey('ArrowRight');
+                    prevPressed = pressed; return;
+                }
                 const ctx = _context();
                 if (ctx !== lastCtx) {
                     if (lastCtx === 'walk') _walkRelease();
@@ -7930,8 +8164,14 @@
                         && typeof getCameraMode === 'function') setCameraMode(getCameraMode());
                     if (_just(pressed, 'endTurn')) window._ewRequestEndTurn();
                     // L/R cycle spell targets whenever the engine has a cycle list
-                    if (state.actionMode === 'spell' && state._spellCycleTargets?.length > 1
-                        && typeof cycleSpellTarget === 'function') {
+                    const cyc = state.actionMode === 'spell' && state._spellCycleTargets?.length > 1 && typeof cycleSpellTarget === 'function';
+                    /* THE FACE-OFF names L / R beside the action (its Q / E): they switch it, and ← → on the D-pad take the targets */
+                    const acts = !!(hook && hook.acts);
+                    if (cyc && acts && ctx === 'aim') {
+                        if (_just(pressed, 'menuLeft')) cycleSpellTarget(-1);
+                        if (_just(pressed, 'menuRight')) cycleSpellTarget(1);
+                    }
+                    if (cyc && !acts) {
                         if (_just(pressed, 'targetPrev')) cycleSpellTarget(-1);
                         if (_just(pressed, 'targetNext')) cycleSpellTarget(1);
                     } else if (hook && hook.blades > 0) {
@@ -7950,7 +8190,10 @@
                     /* B at the bare command list has nothing to back out of: it must never end the turn (Y twice does) */
                     if (_just(pressed, 'cancel') && hook.backable !== false) hook.crown();
                     /* ← / →: the face-off's target, else THE TILE INFO PANEL's tabs (hud.js) */
-                    if (dir && dir.x && !(hook.side && hook.side(dir.x)) && hook.tabs > 1 && typeof hook.tab === 'function') hook.tab(dir.x);
+                    if (dir && dir.x && !(hook.side && hook.side(dir.x))) {
+                        if (dir.x < 0 && hook.view === 'root') _hudEnter();
+                        else if (hook.tabs > 1 && typeof hook.tab === 'function') hook.tab(dir.x);
+                    }
                 } else if (ctx === 'aim') {
                     // board aiming: left stick / D-pad drive the SAME WASD +
                     // kb-cursor pipeline the keyboard uses; A = ENTER, B = back
@@ -7960,6 +8203,7 @@
                     if (!dirName) {
                         if (_action(gp, 'menuUp')) dirName = 'up';
                         else if (_action(gp, 'menuDown')) dirName = 'down';
+                        else if (hook && hook.acts && state._spellCycleTargets?.length > 1 && state.actionMode === 'spell') dirName = null;
                         else if (_action(gp, 'menuLeft')) dirName = 'left';
                         else if (_action(gp, 'menuRight')) dirName = 'right';
                     }
@@ -8012,16 +8256,28 @@
                     if (_just(pressed, 'cancel')) _tapKey('Escape');
                 } else if (ctx === 'domnav') {
                     const rx = _curve(gp.axes[2] ?? 0), ry = _curve(gp.axes[3] ?? 0);
-                    if (rx || ry) _ptrMove(rx, ry, dt);
+                    if ((rx || ry) && !oskFor && !hudNav) _ptrMove(rx, ry, dt);
                     const dir = _navDir(gp, now);
                     if (dir && !(dir.x && _navAdjust(dir.x))) _navStep(dir.x, dir.y);
-                    else if (!ptrOn && EWInput.device === 'pad') _navKeep(now);
+                    else if (!ptrOn && EWInput.lead === 'pad') _navKeep(now);
                     if (ptrOn) {
                         if (_just(pressed, 'confirm')) _ptrPress(true);
                         else if (ptrDown && !pressed[bindings.confirm]) _ptrPress(false);
                     } else if (_just(pressed, 'confirm')) _navFire();
                     const sc = _btnVal(gp, bindings.zoomIn) - _btnVal(gp, bindings.zoomOut);
                     if (Math.abs(sc) > 0.08) _navScroll(sc, dt);
+                    if (oskFor) {
+                        if (_just(pressed, 'cameraMode')) _oskKey('del');
+                        else if (_just(pressed, 'endTurn')) _oskKey('space');
+                        else if (_just(pressed, 'pause')) _oskClose(true);
+                        else if (_just(pressed, 'cancel')) _oskClose(false);
+                        _navDraw(); prevPressed = pressed; return;
+                    }
+                    if (hudNav) {
+                        if (_just(pressed, 'cancel') || _just(pressed, 'confirm') || (navEl && navEl.closest && navEl.closest('.hrlg-blade'))) { hudNav = false; _navOff(); }
+                        else { if (_just(pressed, 'endTurn')) window._ewRequestEndTurn(); _navDraw(); }
+                        prevPressed = pressed; return;
+                    }
                     if (_just(pressed, 'targetPrev')) _navTab(-1);
                     if (_just(pressed, 'targetNext')) _navTab(1);
                     if (_just(pressed, 'cancel')) _back();
@@ -8039,13 +8295,16 @@
                 if (padIndex == null && !everConnected && now - idleCheckT < 500) return;
                 idleCheckT = now;
                 const gp = getPad();
+                if (!gp && EWInput.plugged) _unplugged();
                 if (!gp) { if (lastCtx) { if (lastCtx === 'walk') _walkRelease(); _navOff(); lastCtx = ''; } prevPressed = []; if (stickPanning) { stickPanning = false; state._userPanning = false; } return; }
                 everConnected = true;
+                if (!EWInput.plugged) { EWInput.plugged = true; EWInput.setDevice('pad'); EWInput.hideMouse(true); }
                 const dt = lastLoopT ? Math.min((now - lastLoopT) / 1000, 0.05) : 0.016;
                 lastLoopT = now;
                 try { _frame(gp, dt, now); } catch (e) { /* never wedge input on a UI error */ if (!warned) { warned = true; console.warn('[PAD]', e); } }
             }
 
+            function _unplugged() { EWInput.plugged = false; EWInput.setDevice('kbm'); EWInput.hideMouse(false); if (oskFor) _oskClose(false); }
             window.addEventListener('gamepadconnected', (e) => {
                 const gp = e.gamepad;
                 padIndex = gp.index;
@@ -8053,7 +8312,7 @@
                 vendor = _detectVendor(gp.id);
                 _loadBindings();
                 everConnected = true;
-                EWInput.setDevice('pad');
+                EWInput.plugged = true; EWInput.setDevice('pad'); EWInput.hideMouse(true);
                 const shortId = String(gp.id).replace(/\s*\(.*$/, '').slice(0, 40);
                 window._ewToast('🎮 ' + (shortId || 'CONTROLLER') + ' CONNECTED', 2200);
                 if (gp.mapping !== 'standard') {
@@ -8064,7 +8323,7 @@
             window.addEventListener('gamepaddisconnected', (e) => {
                 if (padIndex === e.gamepad.index) padIndex = null;
                 window._ewToast('🎮 CONTROLLER DISCONNECTED', 1800);
-                EWInput.setDevice('kbm');
+                if (!getPad()) _unplugged();
                 if (typeof window._ewControlsRerender === 'function') window._ewControlsRerender();
             });
 
@@ -8085,15 +8344,13 @@
                 /* the button that uses what is in front: on foot the one that also jumps, on a ride / in the water its own */
                 /* the battle's key + mouse words, said for the pad while the pad is the device in use (battle.js _promptBarHtml, hud.js the mode line) */
                 words(t, plain) {   // `plain` = letters, for a line that is text and not HTML
-                    if (!t || !window.EWInput || window.EWInput.device !== 'pad') return t;
-                    const g = id => plain ? glyphForAction(id).text : icon(id), ok = g('confirm'), no = g('cancel'), end = g('endTurn');
-                    const pause = g('pause'), pic = (n, s) => plain ? s : icon(n);
-                    return String(t).replace('ESC / P RESUME', pause + ' RESUME').replace('BACKSPACE BACK', no + ' BACK').replace('↑ ↓ COMMAND', pic('✚', 'D-PAD') + ' COMMAND').replace('← → PAGE', g('targetPrev') + ' ' + g('targetNext') + ' PAGE').replace('← → MEMBER', pic('◀▶', '◀ ▶') + ' MEMBER')   // the two pause menus' footers
-                        .replace(/\bENTER\b/g, ok).replace(/\bright-click\b/g, no).replace(/\bESC\b/g, no).replace(/\bSPACE ends turn\b/g, end + ' ends turn')
-                        .replace(/\bWASD \/ arrow keys\b/g, 'the left stick').replace(/\bpress CONFIRM\b/g, 'press ' + ok)
-                        .replace(/\bCLICK (THE BOARD)\b/g, 'AIM ON $1').replace(/\bCLICK (AN? )/g, 'PICK $1').replace(/\bclick (an? )/g, 'pick $1')
-                        .replace(/\bclick to\b/g, ok + ' to').replace(/\bclick the target to\b/g, ok + ' to');
+                    if (!t || EWInput.device !== 'pad') return t;
+                    const g = id => plain ? glyphForAction(id).text : icon(id);
+                    return _say(String(t).replace(/\bpress CONFIRM\b/g, 'press ' + g('confirm')).replace(/\bclick the target to\b/g, g('confirm') + ' to').replace(/\bright-click to\b/g, g('cancel') + ' to')
+                        .replace(/\bENTER\b/g, g('confirm')), plain);
                 },
+                say(t, plain) { return t && EWInput.device === 'pad' ? _say(String(t), plain) : t; },
+                followsLast() { return opts.prompts === 'last'; },
                 useIcon() { const st = walkSt; return icon(st && _walkBusy(st) ? 'walkUse' : 'walkJump'); },
                 getOpts() { return { ...opts }; },
                 setOpt(k, v) {
@@ -8101,6 +8358,7 @@
                     opts[k] = v;
                     _saveOpts();
                     if (k === 'icons') _lookChanged();
+                    if (k === 'prompts') EWInput.setDevice(EWInput.lead);
                 },
                 rumble,
             };

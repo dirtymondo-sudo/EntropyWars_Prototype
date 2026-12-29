@@ -3546,5 +3546,15 @@ rebind, domnav (any menu), dialog, scene, cine, talk, walk, title, menu (the bat
   returns an inline `<svg class="ew-pi">`; every prompt uses it (React: `PadBtn`). Art = Kenney's Input Prompts (CC0, the copy on opengameart.org/content/input-prompts), in state.js
   `PAD_ART`; that copy has no PlayStation, so its symbols and L1-R2 are ours (`PAD_PS`). The set follows the pad's maker (`_look()`); Settings > Controls "Button Icons" overrides it,
   for a PlayStation pad that reaches the PC as an Xbox one. `words(t, true)` = plain letters for a line that is not HTML.
-- Not covered: typing (names, search boxes), the cinematic camera, the editor, the dev screens.
-- Probe: `node playtest_pad.js menu|walk|battle` (needs `npm start`; a simulated Xbox pad, pictures in `shots/pad/`).
+- Not covered: the cinematic camera, the editor, the dev screens.
+- Probe: `node playtest_pad.js menu|walk|panels|battle`, `FO=1 … battle` = the face-off, the pointer, the tools (needs `npm start`; a simulated Xbox pad, pictures in `shots/pad/`).
+
+### THE CONTROLLER FIRST (2026-12-28, mondo: "still shows q and e and my mouse pointer even though i have a controller connected, everything needs to be made for controler when conrtoller is plugged in")
+- **Plugged in = the pad.** `EWInput.device` (whose buttons are named) stays `'pad'` while a pad is connected; a stray key or mouse nudge no longer flips it. `EWInput.lead` = what
+  was touched last (the ring and the pointer follow it). Settings > Controls "Controller Prompts: LAST USED" brings the old flip back (`opts.prompts`).
+- **The mouse pointer** hides (`html.ew-nocur`) while a pad is plugged in; 12 px of real mouse movement shows it, 2.5 s of rest hides it. The browser's own at-rest hover events are swallowed meanwhile.
+- **THE SWEEP**: one strict word table (`_say`, state.js) turns key and mouse words into pad buttons in ANY text the page writes (a MutationObserver, only what was added). New copy: write it for the
+  keyboard as always; if its wording is new, add a row to the table (a key counts only in its company, so "ENTER THE BAY" stays). Text a script draws itself (canvas, 3D signs) calls
+  `EWPad.say(text, true)`. `data-pad-raw` = leave alone; `.kbm-only` / `.pad-only` = two wordings. A React key cap uses `FoKey` (hud.js) / `PbKey` (party-builder.js).
+- **Reached now:** typing (`#ewPadKeys`: A on a text box; Y space, X delete, START done, B closes), dialogs with several buttons (`_modalRoot`), BUILD + the turn order + the log (D-pad left at the
+  command list), skip screens (A / B / START), the replay player (A pause, B exit, LB / RB speed). In the face-off LB / RB switch the action, D-pad left / right the target.

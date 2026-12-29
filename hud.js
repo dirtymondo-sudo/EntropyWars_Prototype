@@ -5078,6 +5078,8 @@ function FoMid({ quiet, atk, caster, spell, blade, title, main, more, word, foe,
     h(FoSlip, { atk, caster, spell, blade, title, step, note: say.note ? say.html : null }),
     children);
 }
+/* a key on the face-off: the keyboard's letter, or the controller's button while one is plugged in (2026-12-28) */
+function FoKey({ act, k }) { return useInputDevice() === 'pad' ? h(PadBtn, { action: act }) : k; }
 /* THE SLIP: the action's name, type, cost and words, on paper; its words step down in size before they would ever be cut */
 function FoSlip({ caster, spell, blade, title, step, note, atk }) {
   const ref = useRef(null);
@@ -5097,10 +5099,10 @@ function FoSlip({ caster, spell, blade, title, step, note, atk }) {
   const words = !note && !spell ? (atk ? [akind === 'magic' ? 'Magic' : 'Physical', arng > 0 ? 'Range ' + arng : null].filter(Boolean).join(', ') : (blade && (blade.sub || blade.note)) || '') : '';
   return h('div', { className: 'fo-slip' + (!note && !spell ? ' short' : '') },
     h('div', { className: 'fo-shead' },
-      step ? h('span', { className: 'fo-k btn', title: 'The action before', onClick: () => step(-1) }, 'Q') : null,
+      step ? h('span', { className: 'fo-k btn', title: 'The action before', onClick: () => step(-1) }, h(FoKey, { act: 'targetPrev', k: 'Q' })) : null,
       h('b', { className: 'fo-sname' }, title),
       look && look.badges.length ? h('span', { className: 'hrlg-badges' }, look.badges.slice(0, 1).map(_hrlgBadgeEl)) : null,
-      step ? h('span', { className: 'fo-k btn', title: 'The next action', onClick: () => step(1) }, 'E') : null,
+      step ? h('span', { className: 'fo-k btn', title: 'The next action', onClick: () => step(1) }, h(FoKey, { act: 'targetNext', k: 'E' })) : null,
       h('span', { className: 'fo-cost' }, mp > 0 ? h('span', { className: 'fo-mp' }, mp + ' MP') : null, ends ? h('span', { className: 'hrlg-endsturn' }, 'ENDS TURN') : null)),
     h('div', { className: 'fo-desc', ref },
       note ? h('span', { dangerouslySetInnerHTML: { __html: note } })
@@ -5530,6 +5532,7 @@ function HorologeMenu({ view, panels, fc, roman, unitName, subLine, unitTypes, p
     /* THE FACE-OFF on a pad (2026-12-27): ↑ ↓ and ← → step the target, L / R the action, as the arrows and Q / E do */
     step: (d) => { if (foSideRef.current && !/^(enemy|ally)\|/.test(viewKeyRef.current)) foSideRef.current(d); else cycleRef.current(d); },
     side: (d) => { if (!foSideRef.current) return false; foSideRef.current(d); return true; },
+    acts: !!foActStep,
     act: (d) => { if (!foActRef.current) return false; foActRef.current(d); return true; },
   };
   useEffect(() => () => { window._hrlgPad = null; }, []);
@@ -5562,7 +5565,7 @@ function HorologeMenu({ view, panels, fc, roman, unitName, subLine, unitTypes, p
     },
       h('span', { className: 'hrlg-push-glyph' }, '⚒'),
       h('span', { className: 'hrlg-push-lbl' }, 'BUILD'),
-      h('span', { className: 'hrlg-push-sub' }, build.available ? (build.hint || 'B') : (build.sub || '')),
+      h('span', { className: 'hrlg-push-sub' }, build.available ? (inputDev === 'pad' ? '' : (build.hint || 'B')) : (build.sub || '')),
     ));
   }
   if (view === 'root' || deckCfg.on) {
@@ -5756,7 +5759,7 @@ function HorologeMenu({ view, panels, fc, roman, unitName, subLine, unitTypes, p
               className: 'ewd-info' + (infoOpen ? ' on' : ''),
               title: infoOpen ? 'Your own card again (I)' : ('Info — ' + unitName + '’s card on the right (I)'),
               onClick: (e) => { e.stopPropagation(); onInfo(); },
-            }, 'ⓘ', isPad ? null : kbd('I', true))),
+            }, 'ⓘ', isPad ? padB('spellExtra') : kbd('I', true))),
           h('div', { className: 'ewd-badges' },
             (subLine && !heroHide.sub) ? h('span', { className: 'ewd-lv' }, subLine) : null,
             (unitTypes || []).map(t => h(TypeChip, { key: t, name: t })), h(ElemTypeChip, { key: 'el', race: apUnit && apUnit.race }), _mlChipEl(apUnit),
@@ -5875,6 +5878,7 @@ function HorologeMenu({ view, panels, fc, roman, unitName, subLine, unitTypes, p
         if (tabsLive) key(h(PadBtn, { text: '◀▶', kind: 'dpad' }), 'TABS');
         if (backable) key(padB('cancel'), 'BACK');
       }
+      if (view === 'root' && !backable && toolRows.length) key(padB('menuLeft'), 'TOOLS');
       key(padB('endTurn'), 'END TURN');
     } else {
       if (view === 'aim') {
@@ -5957,14 +5961,14 @@ function HorologeMenu({ view, panels, fc, roman, unitName, subLine, unitTypes, p
         h(FoMid, { key: 'mid', atk: isAtk, quiet: !!go || _foQuick, caster: apUnit, spell, blade: _foQuick ? selBlade : itRule ? { sub: itRule.desc || '' } : tb, title, main, more, word: main ? null : pv, foe, step: foActStep,
           none: (blades.find(b => b && b.id === 'none') || {}).label || null, others: _foQuick && !(spell && main) ? [] : R.others.filter(o => o.unit.id !== apUnit.id) },
           _foTgts.length > 1 && _foFig ? h('div', { key: 'tg', className: 'fo-tgts words' },
-            h('span', { className: 'fo-k btn', title: 'The target before', onClick: () => foTgtStep(-1) }, '←'), h('span', { className: 'fo-k btn', title: 'The next target', onClick: () => foTgtStep(1) }, '→'),
+            h('span', { className: 'fo-k btn', title: 'The target before', onClick: () => foTgtStep(-1) }, isPad ? h(PadBtn, { action: 'menuLeft' }) : '←'), h('span', { className: 'fo-k btn', title: 'The next target', onClick: () => foTgtStep(1) }, isPad ? h(PadBtn, { action: 'menuRight' }) : '→'),
             h('span', null, 'Next target, ' + (Math.max(0, _foTgts.findIndex(t => T && String(t.b.camTarget.uid) === String(T.id))) + 1) + ' of ' + _foTgts.length))
           : _foTgts.length > 1 ? h('div', { key: 'tg', className: 'fo-tgts' },
-            _arrowsOwned && !isPad ? h('span', { className: 'fo-k btn', onClick: () => foTgtStep(-1) }, '←') : null,
+            isPad ? h('span', { className: 'fo-k btn' }, h(PadBtn, { action: 'menuLeft' })) : _arrowsOwned ? h('span', { className: 'fo-k btn', onClick: () => foTgtStep(-1) }, '←') : null,
             _foTgts.map(t => h('span', { key: t.b.id, 'data-bid': t.b.id, className: 'fo-t' + (t.b.check ? ' on' : '') + (t.i === selIdx ? ' sel' : ''), title: t.b.label + (t.b.note ? ', ' + t.b.note : ''),
               style: t.b.portrait ? { backgroundImage: 'url("' + t.b.portrait.url + '")' } : undefined,
               onClick: () => fireBlade(t.b), onMouseEnter: (e) => hoverBlade(t.b, true, e), onMouseLeave: (e) => hoverBlade(t.b, false, e) }, t.b.portrait ? null : t.b.label)),
-            _arrowsOwned && !isPad ? h('span', { className: 'fo-k btn', onClick: () => foTgtStep(1) }, '→') : null) : null,
+            isPad ? h('span', { className: 'fo-k btn' }, h(PadBtn, { action: 'menuRight' })) : _arrowsOwned ? h('span', { className: 'fo-k btn', onClick: () => foTgtStep(1) }, '→') : null) : null,
           h('div', { key: 'bt', className: 'fo-btns' },
             h('div', { className: 'fo-back' + (placing ? ' place' : ''), onClick: (e) => { e.stopPropagation(); pressBack(); } }, placing ? 'Move it' : 'Back', isPad ? padB('cancel') : h('span', { className: 'fo-k' }, 'Esc')),
             go ? h('div', { className: 'fo-go', onClick: () => { if (typeof playSfx === 'function') playSfx('uiConfirm'); if (_foQuick) fireBlade(selBlade); else if (aimRow) fireBlade(aimRow); else confirm.fire(); } }, h('span', null, go), isPad ? padB('confirm') : h('span', { className: 'fo-k' }, 'Enter')) : null),
@@ -8052,7 +8056,7 @@ function ActionMenu({ st, hidden }) {
     available: !buildProblem,
     active: am === 'build',
     sub: buildProblem,
-    hint: _hintKey('build', 'B'),
+    hint: 'B',
     fire: () => {
       // Toggle like Move: hitting BUILD while already building backs out.
       if (am === 'build') { if (typeof handleBackAction === 'function') handleBackAction(); }

@@ -8618,7 +8618,7 @@
             return `
                 <div class="pm-set-group">
                     <div class="pm-set-group-title">Camera</div>
-                    <div style="font-size:10px;color:var(--muted);line-height:1.5">The camera is automatic: picking Move/tiles switches to the overhead view of the range, and actions play out with the action camera. With Target Camera on, picking a target (clicking or tapping a unit, a target row, ENTER / the confirm button) frames your unit and that target; stepping the target list with ↑/↓, the wheel or the D-pad follows each row, and a mouse frames a row it rests on. Backing out returns to the tactical view. Press C to cycle the Standard / Close / Far view presets. Left-drag to pan or right-drag to orbit any time (a plain left click still selects, a plain right click backs out).</div>
+                    <div style="font-size:10px;color:var(--muted);line-height:1.5"><span class="pad-only">The camera is automatic: picking Move or a tile switches to the overhead view of the range, and actions play out with the action camera. With Target Camera on, stepping through targets frames your unit and each target. Backing out returns to the tactical view. The Camera Mode button cycles the Standard / Close / Far view presets; the right stick turns the view any time.</span><span class="kbm-only">The camera is automatic: picking Move/tiles switches to the overhead view of the range, and actions play out with the action camera. With Target Camera on, picking a target (clicking or tapping a unit, a target row, ENTER / the confirm button) frames your unit and that target; stepping the target list with ↑/↓, the wheel or the D-pad follows each row, and a mouse frames a row it rests on. Backing out returns to the tactical view. Press C to cycle the Standard / Close / Far view presets. Left-drag to pan or right-drag to orbit any time (a plain left click still selects, a plain right click backs out).</span></div>
                     <div class="pm-set-row" style="margin-top:8px;gap:6px;flex-wrap:wrap">
                         <button class="pm-set-btn${menuCamOn ? ' active' : ''}" onclick="try{localStorage.setItem('ew_menu_cam','${menuCamOn ? 'off' : 'on'}')}catch(e){};if(window._ewMenuCamHome)window._ewMenuCamHome(true);window._ewControlsRerender();">Target Camera: ${menuCamOn ? 'ON' : 'OFF'}</button>
                     </div>
@@ -8632,12 +8632,13 @@
                     </div>
                     <div style="font-size:10px;color:var(--muted);margin:2px 0 6px;line-height:1.5"><b>Exploring</b>: left stick walks (push it all the way to run), right stick looks. On the skateboard, flick the right stick in the air for tricks.</div>
                     <div class="pm-keybinds-grid">${walkRows}</div>
-                    <div style="font-size:10px;color:var(--muted);margin:12px 0 6px;line-height:1.5"><b>Battle and menus</b>: in a menu the right stick moves a pointer, the shoulder buttons change tabs and the triggers scroll. In battle the right stick turns the camera.</div>
+                    <div style="font-size:10px;color:var(--muted);margin:12px 0 6px;line-height:1.5"><b>Battle and menus</b>: in a menu the right stick moves a pointer, the shoulder buttons change tabs and the triggers scroll. On a name or a search box, confirm opens the on-screen keys. In battle the right stick turns the camera, and left at the command list reaches Build and the other tools.</div>
                     <div class="pm-keybinds-grid">${bindRows}</div>
                     <div class="pm-set-row" style="margin-top:8px;gap:6px;flex-wrap:wrap">
                         <button class="pm-set-btn${opts.invertY ? ' active' : ''}" onclick="window.EWPad&&window.EWPad.setOpt('invertY',${opts.invertY ? 'false' : 'true'});window._ewControlsRerender();">Invert Camera Y: ${opts.invertY ? 'ON' : 'OFF'}</button>
                         <button class="pm-set-btn${opts.vibration ? ' active' : ''}" onclick="window.EWPad&&window.EWPad.setOpt('vibration',${opts.vibration ? 'false' : 'true'});window._ewControlsRerender();">Rumble: ${opts.vibration ? 'ON' : 'OFF'}</button>
                         <button class="pm-set-btn" title="Auto follows the controller. Pick one if a PlayStation controller shows Xbox buttons." onclick="window.EWPad&&window.EWPad.setOpt('icons','${iconNext}');window._ewControlsRerender();">Button Icons: ${iconNames[iconNow]}</button>
+                        <button class="pm-set-btn" title="While plugged in: the game names the controller's buttons for as long as one is connected. Last used: it follows whatever you touched last." onclick="window.EWPad&&window.EWPad.setOpt('prompts','${opts.prompts === 'last' ? 'plugged' : 'last'}');window._ewControlsRerender();">Controller Prompts: ${opts.prompts === 'last' ? 'LAST USED' : 'WHILE PLUGGED IN'}</button>
                         <button class="pm-set-btn" onclick="window.EWPad&&window.EWPad.resetBindings();window._ewControlsRerender();">Reset Bindings</button>
                     </div>
                     <div class="pm-set-row" style="margin-top:8px;align-items:center;gap:8px">
@@ -8649,7 +8650,7 @@
                 </div>
                 <div class="pm-set-group">
                     <div class="pm-set-group-title">Keyboard &amp; Mouse</div>
-                    <div class="pm-keybinds-grid">
+                    <div class="pm-keybinds-grid" data-pad-raw="1">
                         <div class="pm-keybind"><span class="pm-keybind-action">Confirm</span><kbd class="pm-kbd">ENTER</kbd></div>
                         <div class="pm-keybind"><span class="pm-keybind-action">Menu Drum</span><kbd class="pm-kbd">↑ ↓ · WHEEL</kbd></div>
                         <div class="pm-keybind"><span class="pm-keybind-action">Cancel / Back</span><kbd class="pm-kbd">ESC · R-CLICK</kbd></div>
