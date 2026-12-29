@@ -53,6 +53,9 @@
             });
             return true;
         };
+        /* THE MATCH IS DECIDED (job 05): a side won, or it is a draw. A draw is winner 0, which reads as "still playing"
+           wherever only `winner` is asked: ask this instead. */
+        window._ewDecided = function(s) { return !!(s && (s.winner || s._winCondition === 'draw')); };
         window._ewReleaseRecoveryWork = function(run) {
             var jobs = Array.from(_recoveryWork.values());
             _recoveryWork.clear();
@@ -545,7 +548,7 @@
            INTERNAL calls also resolve to the wrappers — the state._remoteAction
            pass-through keeps host replays running the originals. */
         function _guestOwnsAction(unit) {
-            return !_recoveryBlocked() && state.phase === 'battle' && !state.winner
+            return !_recoveryBlocked() && state.phase === 'battle' && !window._ewDecided(state)
                 && unit && !unit.dead && unit.player === _myPlayer()
                 && state.activePlayer === _myPlayer()
                 && !(_isGuest() && state._remoteBusyId != null && state._remoteBusyId === unit.id);   // its last order is still being paid on the host
@@ -2195,6 +2198,7 @@
 
                 transitionTo(GS.PARTY_BUILDER);
                 state.winner = null;
+                state._winCondition = null; state._winCause = null; state._forfeit = null;   // a draw's marker is its result: left on, the setup board still read as the finished match
                 state.teamLockedIn = false;
                 hideResultOverlay();
 
@@ -2237,6 +2241,8 @@
         window._executeRemoteAction = function(data) {
             if (_recoveryBlocked()) return;
             if (!data || !data.type) return;
+            /* a decided match takes no more orders: a forfeit that crossed the last blow on the wire turned the guest's own win into a loss */
+            if (_isHost() && window._ewDecided(state) && { clickTile: 1, engine: 1, triggerEndTurn: 1, useRosterItem: 1, recall: 1, quickMoveTowards: 1, armRepeat: 1, bench: 1, forfeit: 1 }[data.type]) return;
             if ({ clickTile: 1, engine: 1, triggerEndTurn: 1, useRosterItem: 1, recall: 1, quickMoveTowards: 1, armRepeat: 1 }[data.type] &&
                 state.shotClock && state.shotClock.activationId != null && data.activationId !== state.shotClock.activationId) {
                 _refuseRemote('late', data.unitId);
@@ -4933,7 +4939,7 @@
                     if (!NET.online || NET._recoveryId !== id || NET._recoveryFailed) return;
                     var st = window._gameState;
                     if (NET.role === 'host' && !sent) {
-                        if (st && st.winner) { window._broadcastState(); return; }
+                        if (window._ewDecided(st)) { window._broadcastState(); return; }
                         /* THE HOST'S RELOAD (two-seat check 2026-11-10): the match lives on the host's page, so a host that
                            RELOADED has none to restore. Its fresh page sits in 'setup' with the title screen's default
                            units, which passed the test below: it sent that as the "restored match", the guest laid it over
@@ -5267,7 +5273,7 @@
                        player off their victory screen with a reload — just
                        note it and retire the rematch button. */
                     var st = window._gameState;
-                    if (data.postMatch || (st && st.winner)) {
+                    if (data.postMatch || window._ewDecided(st)) {
                         NET.connected = false;
                         NET._rematchState = null;
                         if (data.postMatch && data.reconnectable) {
@@ -5402,7 +5408,7 @@
                 });
                 NET.socket.on('result-rejoined', function(data) {
                     var st = window._gameState;
-                    if (NET.online && !NET._recoveryFailed && data && data.matchId === NET.matchId && st && st.winner) {
+                    if (NET.online && !NET._recoveryFailed && data && data.matchId === NET.matchId && window._ewDecided(st)) {
                         NET.connected = true;
                         /* both seats are back on the result: votes cast before the drop are void on the server too */
                         NET._rematchState = null;
@@ -5426,7 +5432,7 @@
                        post-result disconnect must not reload us off the result
                        screen or flip the recorded winner. */
                     var stF = window._gameState;
-                    if (stF && stF.winner) return;
+                    if (window._ewDecided(stF)) return;
                     var forfeitPlayer = data.forfeitPlayer;
                     var myP = NET.myPlayer;
                     if (forfeitPlayer === myP) {
@@ -5508,8 +5514,8 @@
 
                 NET.socket.on('state-sync', function(data) {
                     if (NET.role !== 'guest' || !data || (NET.matchId && data._matchId !== NET.matchId)) return;
-                    if (NET._recovering && !data.winner) return;
-                    if (_applyRemoteState(data) && data.winner) {
+                    if (NET._recovering && !window._ewDecided(data)) return;
+                    if (_applyRemoteState(data) && window._ewDecided(data)) {
                         _hideReconnectOverlay();
                         if (window._ewReleaseRecoveryWork) window._ewReleaseRecoveryWork(false);
                     }
@@ -6727,6 +6733,13 @@
                     nametagMode: 1,
                     particleSettings: 1,
 
+                    /* EACH SEAT'S OWN CAMERA + POINTER (12-29, job 05): the host's hand zoom, drag and hover rode every
+                       snapshot, so a guest's own zoom was thrown away at each one and a host holding a drag stopped the
+                       guest's camera. Nothing here is a rule; the guest keeps its own (same keys in _guestUIKeys). */
+                    _userPanning: 1, _userOrbiting: 1, userZoomScale: 1, _fullMapOverview: 1, _deferredTurnPanUnitId: 1,
+                    cameraMode: 1, dioramaCamZ: 1, cameraDisabled: 1, _effectiveCamZ: 1, _camFocalPxX: 1,
+                    _camFocalPxY: 1, _moveHoverActive: 1, _moveHoverKey: 1, _hoverZ: 1, _suppressHoverPreviewUntil: 1,
+                    selectedPanelFlash: 1, paintPreview: 1, builderSelectedPlayer: 1, builderSelectedSlot: 1, copiedUnitBuild: 1,
                     selectedUnitId: 1,
                     focusedUnitId: 1,
                     hoverUnitId: 1,
@@ -7036,6 +7049,30 @@
                The full state goes out again on a new phase, round, match or result, every LEAN_FULL_MS (a lost packet heals
                itself), and after a match generation / recovery (NET._leanSent = null). Nothing changes on the guest side. */
             var LEAN_MIN = 1024, LEAN_FULL_MS = 3000;
+            /* THE HIDDEN KEYS STAY ON THE HOST (2026-12-29, performance plan job 05: a whole match watched packet by packet). Every
+               snapshot carried the tile of every Key nobody had found, with visibleTo {2:false} beside it: the guest's board
+               hid it, one console line showed it, and Keys win an Arena. A Key the guest has not seen goes out with no tile,
+               like a fogged enemy; so does a carried one of the other side's (its old tile is where it was dug up). Which tiles
+               the host's side scanned or found Keys on stays home too, like THE SEARCH MAP. A decided match sends it all. */
+            function _guestKeyFilter(s) {
+                if (!s || window._ewDecided(window._gameState)) return;
+                var gp = NET.myPlayer === 1 ? 2 : 1, mine = NET.myPlayer;
+                ['scannedByPlayer', 'foundByPlayer'].forEach(function(k) {
+                    if (!s[k] || typeof s[k] !== 'object') return;
+                    var b = {};
+                    b[gp] = s[k][gp] || { _t: 'S', v: [] };
+                    b[mine] = { _t: 'S', v: [] };
+                    s[k] = b;
+                });
+                if (!Array.isArray(s.hourglasses) || !s.hourglasses.length) return;
+                var us = (window._gameState && window._gameState.units) || [];
+                s.hourglasses = s.hourglasses.map(function(h) {
+                    if (!h) return h;
+                    if (h.carriedBy == null ? (h.visibleTo && h.visibleTo[gp])
+                        : us.some(function(u) { return u && u.id === h.carriedBy && u.player === gp; })) return h;
+                    return Object.assign({}, h, { x: GV_HIDDEN_XY, y: GV_HIDDEN_XY });
+                });
+            }
             function _guestTrapFilter(s) {
                 /* THE SEARCH MAP (battle.js syncSearchMap): where the host's team searched stays on the host */
                 if (s && s.searchedByPlayer && typeof s.searchedByPlayer === 'object') {
@@ -7044,6 +7081,7 @@
                     _sb[NET.myPlayer] = { _t: 'S', v: [] };
                     s.searchedByPlayer = _sb;
                 }
+                _guestKeyFilter(s);
                 if (!s || !Array.isArray(s.traps) || !s.traps.length) return;
                 var gp = NET.myPlayer === 1 ? 2 : 1;
                 s.traps = s.traps.filter(function(t) {
@@ -7128,7 +7166,7 @@
             /* null = mask nothing (not the host, no fog, no fight, a result) */
             function _guestView() {
                 var st = window._gameState;
-                if (!NET.online || NET.role !== 'host' || !st || st.phase !== 'battle' || st.winner || !st.fogOfWar
+                if (!NET.online || NET.role !== 'host' || !st || st.phase !== 'battle' || window._ewDecided(st) || !st.fogOfWar
                     || !Array.isArray(st.units) || typeof computeVisibleTiles !== 'function') return null;
                 var gp = NET.myPlayer === 1 ? 2 : 1;
                 var key = _gvKey(st, gp);
@@ -7518,7 +7556,7 @@
                 var st = window._gameState;
                 var gen = [NET.matchId, st && st.phase, st && st.matchNumber, st && st.round, st && st.winner].join('|');
                 var now = Date.now(), L = NET._leanSent;
-                if (!L || L.gen !== gen || now - L.at > LEAN_FULL_MS || (st && st.winner)) L = NET._leanSent = { gen: gen, at: now, j: {} };
+                if (!L || L.gen !== gen || now - L.at > LEAN_FULL_MS || window._ewDecided(st)) L = NET._leanSent = { gen: gen, at: now, j: {} };
                 for (var k in s) {
                     if (!s.hasOwnProperty(k)) continue;
                     var v = s[k];
@@ -7534,7 +7572,7 @@
             /* battle.js _stageVictoryPodium calls this before it lines up the cast: the final snapshot (the winner and
                the real board) is sent at once, past the 50 ms throttle, because nothing is sent while the podium is up */
             window._ewFlushFinalSync = function() {
-                if (!NET.online || NET.role !== 'host' || !state.winner) return;
+                if (!NET.online || NET.role !== 'host' || !window._ewDecided(state)) return;
                 if (NET.syncThrottle) { clearTimeout(NET.syncThrottle); NET.syncThrottle = null; }
                 NET._syncPending = false;
                 window._broadcastState();
@@ -7548,8 +7586,8 @@
                     try { window._ewRecTick(); } catch (e) {}
                 }
                 if (!NET.online || NET.role !== 'host' || !NET.socket || !NET.socket.connected) return;
-                if (NET._recovering && !state.winner) return;
-                if (state.winner && NET._recovering) { _hideReconnectOverlay(); if (window._ewReleaseRecoveryWork) window._ewReleaseRecoveryWork(false); }
+                if (NET._recovering && !window._ewDecided(state)) return;
+                if (window._ewDecided(state) && NET._recovering) { _hideReconnectOverlay(); if (window._ewReleaseRecoveryWork) window._ewReleaseRecoveryWork(false); }
 
                 if (state.winner && state.isRankedMatch && !NET._rankedResultEmitted) {
                     NET._rankedResultEmitted = true;
@@ -7565,7 +7603,7 @@
                 }
                 /* the result podium is viewer-local (battle.js _stageVictoryPodium revives + lines up OUR cast): the guest
                    already has the final board, so nothing staged for it is sent */
-                if (state.winner && typeof window._ewPodiumStaged === 'function' && window._ewPodiumStaged()) return;
+                if (window._ewDecided(state) && typeof window._ewPodiumStaged === 'function' && window._ewPodiumStaged()) return;
 
                 // Throttle to ~50ms, but with a TRAILING-edge flush: if more
                 // state changes arrive during the window, remember to send the
@@ -7681,7 +7719,12 @@
                 // replays) still carry these; never let them stomp the sliders
                 'musicVolume', 'sfxVolume', 'ambienceVolume',
                 // the saved display settings (see the skip list): each viewer keeps their own
-                'cinematicActionCam', 'cinematicMode', 'animationsDisabled', 'nametagMode', 'particleSettings'
+                'cinematicActionCam', 'cinematicMode', 'animationsDisabled', 'nametagMode', 'particleSettings',
+                // each seat's own camera + pointer (see the skip list)
+                '_userPanning', '_userOrbiting', 'userZoomScale', '_fullMapOverview', '_deferredTurnPanUnitId',
+                'cameraMode', 'dioramaCamZ', 'cameraDisabled', '_effectiveCamZ', '_camFocalPxX',
+                '_camFocalPxY', '_moveHoverActive', '_moveHoverKey', '_hoverZ', '_suppressHoverPreviewUntil',
+                'selectedPanelFlash', 'paintPreview', 'builderSelectedPlayer', 'builderSelectedSlot', 'copiedUnitBuild'
             ];
 
             var _grsRaf = 0, _grsTo = 0;
@@ -7775,6 +7818,9 @@
                             return u.id === st.comboPartner.id && !u.dead;
                         }) || null;
                     }
+
+                    /* a new match opens on the automatic zoom here too (the host does it in its battle start) */
+                    if (prevPhase !== 'battle' && st.phase === 'battle') { st.userZoomScale = 0; st._userPanning = false; st._userOrbiting = false; }
 
                     if (st.autoPlayers) st.autoPlayers[2] = savedGuestAuto;
 
@@ -8072,7 +8118,7 @@
             function _hostSaveWrite(force) {
                 try {
                     var st = window._gameState;
-                    if (!NET.online || NET.role !== 'host' || !NET.matchId || !st || st.phase !== 'battle' || st.winner) return;
+                    if (!NET.online || NET.role !== 'host' || !NET.matchId || !st || st.phase !== 'battle' || window._ewDecided(st)) return;
                     if (NET._recovering || NET._recoveryFailed || NET._hostRestoring || NET._bootRejoin) return;
                     if (st._actionExecuting || st._walkAnimActive || st.aiThinking) return;
                     var _simul = typeof window._isSimulMode === 'function' && window._isSimulMode();

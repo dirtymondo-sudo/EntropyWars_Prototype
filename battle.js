@@ -58659,7 +58659,7 @@
             vicSky.className = 'vic-sky ' + wonClass;
             vicGround.className = 'vic-ground ' + wonClass;
             const _encEsc = window._hqEncounterResult || null;   // ESCAPE (EXPLORATION_BATTLES §6): THE RETREAT has its own title
-            const _titleText = isNoContest ? 'No Contest' : (playerWon ? 'Victory' : ((_encEsc && _encEsc.retreat) ? 'Retreat' : 'Defeat'));
+            const _titleText = isNoContest ? (state._winCondition === 'draw' ? 'Draw' : 'No Contest') : (playerWon ? 'Victory' : ((_encEsc && _encEsc.retreat) ? 'Retreat' : 'Defeat'));
             vicTitle.textContent = _titleText;
             /* data-text feeds the chromatic-aberration ghost layers (CSS). */
             vicTitle.setAttribute('data-text', _titleText);
@@ -58696,7 +58696,9 @@
                 ? ({ disconnect: 'You were disconnected too long. The match is forfeit.', timer: 'You held the turn too long. The match is forfeit.' }[_ff.how] || 'You forfeited the match.')
                 : ({ disconnect: 'Your opponent did not reconnect in time. They forfeit the match.', timer: 'Your opponent held the turn too long. They forfeit the match.' }[_ff.how] || 'Your opponent forfeited the match.');
             resultOverlay.classList.toggle('vic-online', !!ONLINE_RULES.active);
-            vicSubtitle.innerHTML = isNoContest
+            vicSubtitle.innerHTML = isNoContest && state._winCondition === 'draw'
+                ? 'Nobody won. The match is a draw.'   // a draw was fought to the end: it is not a voided match
+                : isNoContest
                 ? `Match ${state.matchNumber} voided — the units could not engage.`
                 : (_encEsc && _encEsc.retreat) ? (namePrefix + 'slipped out of the fight. Nothing won, nothing lost · ' + escapeHtml(String((_encEsc.label || _encEsc.race || 'the native')).toUpperCase()) + ' STILL HAS THE ROOM')
                 : _ffLine ? (escapeHtml(_ffLine) + ' ' + streakHtml)
@@ -94198,6 +94200,15 @@
             return alive[0];
         }
 
+        /* NOBODY LEFT (2026-12-29, performance plan job 05): one blow can take the last unit of BOTH sides. Where the fallen come
+           back that is only a pause; in a mode without respawns (Clash, Gauntlet) nobody won, nobody could move, and the match
+           stood still for good. It is a draw, the rule Free-For-All already had. */
+        function _nobodyLeft(mpMode) {
+            if (!mpMode || mpMode.respawns !== false || state.phase !== 'battle' || _isFFA()) return false;
+            const sides = battleSides().filter(p => p > 0);
+            return sides.length > 1 && sides.every(p => getTeamWipeoutCount(p) === 0);
+        }
+
         function checkWinConditionOnly() {
 
             /* Mystery Dungeon resolves its own outcome (_mdCheckWin) — killing
@@ -94219,7 +94230,7 @@
             if (wcs.includes('wipeout') || wcs.includes('most_kills')) {
                 if (_isFFA()) {
                     if (state.units.filter(u => !u.dead && !u._dying).length <= 1) return true;
-                } else if (_wipeoutWinner() != null) return true;   // THE ONE SIDE QUESTION: any number of sides
+                } else if (_wipeoutWinner() != null || _nobodyLeft(mpMode)) return true;   // THE ONE SIDE QUESTION: any number of sides
             }
 
             if (state.matchClock && !state.suddenDeathActive) {
@@ -94279,6 +94290,14 @@
                     // THE ONE SIDE QUESTION (step S): the same rule for any number of sides (_wipeoutWinner)
                     const _wipeW = _wipeoutWinner();
                     if (_wipeW != null) { state.winner = _wipeW; state._winCondition = 'wipeout'; }
+                    else if (_nobodyLeft(mpMode)) {
+                        state.winner = 0;
+                        state._winCondition = 'draw';
+                        state._winLogged = true;
+                        addLog('Nobody is left standing — the match ends in a draw.');
+                        setTimeout(() => finalizeMatch(), 0);
+                        return;
+                    }
                 }
             }
 
