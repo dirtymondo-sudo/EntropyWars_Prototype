@@ -5411,7 +5411,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
                     if (_sig) (function (q, at) { _fxDelay(function () { if (!_suppressed()) _spawnEffect(EFFECTS[impactTileId], { tx: q.x, ty: q.y }); }, at); })(t, _travel * (i + 1) / hitTiles.length);   /* each square lights as the front passes it */
                     else _spawnEffect(EFFECTS[impactTileId], { tx: t.x, ty: t.y });
                 }
-                if (leaveScorch) {
+                if (leaveScorch) (function (t, at) { var burn = function () {
                     var c = tilePx(t.x, t.y);
                     var zFloor = tileZ(t.x, t.y);
                     _spawn({
@@ -5421,7 +5421,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
                         size0: ts * 0.85, size1: ts * 0.95,
                         opacity0: 0.85, opacity1: 0,
                     });
-                }
+                }; if (_sig) _fxDelay(function () { if (!_suppressed()) burn(); }, at); else burn(); })(t, _travel * (i + 1) / hitTiles.length);   /* burnt as the front passes, not before */
             }
 
             if (beamHeadSprite && hitTiles.length > 0) {
@@ -6750,6 +6750,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     function _beamKitCharge(tx, ty, ms, spellId) {
         var K = _beamKitFor(spellId); if (!K) return;
         var scene = _getVFXScene(); if (!scene || _suppressed()) return;
+        if (spellId === 'raceKiWave' && !_kiOff()) { _kiCharge(tx, ty, Math.max(250, Math.min(2600, ms || 450))); return; }
         var C = _beamKitCols(_beamKitGlow(spellId), K);
         var w = _worldTorso(tx, ty), ts = w.ts || (_cfg().tileSize || 128);
         ms = Math.max(250, Math.min(2600, ms || 450));   /* the whole windup: it charges until it fires */
@@ -10521,6 +10522,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     /* one signature group, after its tick: the step back on a hit square, a fire spell's shells at their tame strength
        and fading near the lens */
     function _hsTame(entry) {
+        if (entry.clean) return;   /* it keeps the bodies clear by itself (Ki Wave) */
         var back = _hsHits.length > 0, fire = !!entry.hsFire, shot = _clrFrame();
         if (!back && !fire && !shot && !entry.hsDirty) return;
         var g = entry.group;
@@ -23524,6 +23526,10 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         else _stageInfoCache = {};
     }
     function stageInfo(spellId) {
+        var I = _stageInfo0(spellId);
+        return spellId === 'raceKiWave' ? Object.assign({}, I, { palette: _kiStagePal(spellId, I.palette) }) : I;   /* Ki Wave's stage wears its caster's side */
+    }
+    function _stageInfo0(spellId) {
         var _vcNow = _vcOn();   /* THE VFX CLEANUP: the switch flips live, so the cache is per state */
         if (_stageInfoCache.__vc !== _vcNow) { _stageInfoCache = { __vc: _vcNow }; _vcOwnC = {}; }
         if (_stageInfoCache[spellId]) return _stageInfoCache[spellId];
@@ -23614,6 +23620,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         var tx = params.sx != null ? params.sx : params.tx;
         var ty = params.sy != null ? params.sy : params.ty;
         if (tx == null || ty == null) return;
+        if (spellId === 'raceKiWave') _kiSide0 = _kiPal({ fromX: tx, fromY: ty });
         var info = stageInfo(spellId);
         var T = info.tier, P = info.palette;
         var cfg2 = _cfg(), ts = cfg2.tileSize || 128;
@@ -73611,6 +73618,207 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         SPELL_MAP['raceFreezeBreath'].beam = 'raceFreezeBreath_beam';
     }
     _f4WithSig('raceKiWave_beam', 'f4KiWave');
+    /* ════ KI WAVE, THE ANIME BLAST (2026-12-29, mondo: "that doesnt look like an anime fighter blast at all, just a flat boring
+       cylinder of light"). Drawn, not glowing: hard-edged ink shapes in three flat tones (deep, bright, white-hot) on strips that
+       always face the lens, their flames redrawn every 60 ms while the motion stays smooth. THE CHARGE packs a ball between the
+       hands (the cast's windup); THE WAVE has a nose fatter than its body, flames torn back along it, threads wound round it,
+       lightning, and tears the floor up as it passes; THE HIT is a drawn star behind the struck body. Colour = whose it is, from
+       the viewer's seat (_rfSides): own blue-cyan, enemy pink-orange. Path, travel and landing are THE HIT ON THE BEAM's
+       (_ends, _travel). Notes: spells-vfx.md "KI WAVE, THE ANIME BLAST". Off (the old gold line): window.EW_NO_KI_ANIME = true. ════ */
+    var _KI_PAL = {
+        own:   { deep: 0x1436ff, mid: 0x16b4ff, hot: 0xe2fbff, glow: 0x1d8cff },
+        enemy: { deep: 0xd8064e, mid: 0xff5a1e, hot: 0xfff0d2, glow: 0xff3a50 }
+    };
+    function _kiOff() { return !!window.EW_NO_KI_ANIME; }
+    var _kiSide0 = null;   /* whose Ki Wave is being cast (set at the windup): the stage's rings, motes and flash wear it */
+    function _kiStagePal(id, pal) { if (id !== 'raceKiWave' || !_kiSide0 || _kiOff()) return pal; var P = _kiSide0; return Object.assign({}, pal, { orb: P.mid, ring: P.glow, flash: _sigCss(P.mid), moteTint: P.mid, lineColor: _sigCss(P.mid) }); }
+    function _kiPal(p) { return _rfSides(p).mine ? _KI_PAL.own : _KI_PAL.enemy; }
+    /* a brush lick: a tongue of flame, fat at (x, y) and pulled back to a point */
+    function _kiLick(g, x, y, len, w, bend) {
+        g.beginPath(); g.moveTo(x, y - w);
+        g.quadraticCurveTo(x - len * 0.45, y - w * 0.9 + bend * 0.3, x - len, y + bend);
+        g.quadraticCurveTo(x - len * 0.4, y + w * 1.1 + bend * 0.2, x, y + w); g.closePath(); g.fill();
+    }
+    /* the beam's ink: three drawn sheets that tile along the beam. aura = the ragged flame edge, body = the solid band with cuts, streak = speed lines */
+    function _kiSheet(kind) {
+        var W = 512, H = 128;
+        return _pzTexWrap('ki-' + kind, W, H, function (g) {
+            var rnd = _sigRand(kind === 'aura' ? 0x31 : kind === 'body' ? 0x77 : 0x913), i, x, k;
+            g.clearRect(0, 0, W, H); g.fillStyle = '#ffffff';
+            if (kind === 'aura') {
+                g.fillRect(0, H * 0.3, W, H * 0.4);
+                for (i = 0; i < 26; i++) { x = i / 26 * W + rnd() * 14; var up = i % 2 ? -1 : 1, ln = 70 + rnd() * 110, w = 7 + rnd() * 9, b = up * (12 + rnd() * 20);
+                    for (k = -1; k <= 1; k++) _kiLick(g, x + k * W, H / 2 + up * H * 0.21, ln, w, b); }
+            } else if (kind === 'body') {
+                g.beginPath(); g.moveTo(0, H * 0.22);
+                for (x = 0; x <= W; x += 8) g.lineTo(x, H * (0.17 + 0.06 * Math.sin(x / W * Math.PI * 10) * Math.sin(x / W * Math.PI * 4)));
+                for (x = W; x >= 0; x -= 8) g.lineTo(x, H * (0.83 + 0.06 * Math.sin(x / W * Math.PI * 8 + 1.1) * Math.sin(x / W * Math.PI * 6)));
+                g.closePath(); g.fill();
+                g.globalCompositeOperation = 'destination-out';
+                for (i = 0; i < 9; i++) { x = rnd() * W; var y = H * (i % 2 ? 0.27 : 0.73) + (rnd() - 0.5) * 8, l2 = 50 + rnd() * 90;
+                    for (k = -1; k <= 1; k++) _kiLick(g, x + k * W, y, l2, 2 + rnd() * 1.5, (rnd() - 0.5) * 6); }
+                g.globalCompositeOperation = 'source-over';
+            } else {
+                for (i = 0; i < 20; i++) { x = rnd() * W; var y3 = H * (0.08 + 0.84 * rnd()), l3 = 60 + rnd() * 130, w3 = 0.8 + rnd() * 1.5; for (k = -1; k <= 1; k++) _kiLick(g, x + k * W, y3, l3, w3, 0); }
+            }
+        });
+    }
+    /* the nose of the wave: a round fist of light with the flames torn back off it (nose at the right edge) */
+    function _kiHeadTex(part) {
+        return _pzTex('ki-head-' + part, 256, 256, function (g, W, H) {
+            var rnd = _sigRand(0x5a1), c = H / 2, cx = W * 0.66, R = part === 'aura' ? H * 0.31 : part === 'body' ? H * 0.245 : H * 0.16, i;
+            g.fillStyle = '#ffffff'; g.beginPath(); g.arc(cx, c, R, 0, Math.PI * 2); g.fill();
+            g.beginPath(); g.moveTo(cx, c - R); g.quadraticCurveTo(W * 0.3, c - R * 0.95, 0, c - R * 0.5); g.lineTo(0, c + R * 0.5); g.quadraticCurveTo(W * 0.3, c + R * 0.95, cx, c + R); g.fill();
+            if (part === 'aura') for (i = 0; i < 16; i++) { var a = (0.32 + 0.68 * (i >> 1) / 7) * Math.PI * (i % 2 ? 1 : -1) , px = cx + Math.cos(a) * R * 0.9, py = c + Math.sin(a) * R * 0.9; _kiLick(g, px + 10, py, 60 + rnd() * 70, 9 + rnd() * 7, Math.sign(py - c) * (10 + rnd() * 16)); }
+        });
+    }
+    /* the drawn star: long uneven points (the muzzle and the hit) */
+    function _kiStarTex(n, seed) {
+        return _pzTex('ki-star-' + n + '-' + seed, 256, 256, function (g, W) {
+            var rnd = _sigRand(seed), c = W / 2; g.fillStyle = '#ffffff'; g.beginPath();
+            for (var i = 0; i < n * 2; i++) { var a = (i + (rnd() - 0.5) * 0.5) / (n * 2) * Math.PI * 2, r = i % 2 ? c * (0.24 + 0.07 * rnd()) : c * (0.55 + 0.44 * rnd()); g.lineTo(c + Math.cos(a) * r, c + Math.sin(a) * r); }
+            g.closePath(); g.fill();
+        });
+    }
+    function _kiBoltTex() {   /* four jagged arcs, one a row */
+        return _pzTex('ki-bolt', 256, 128, function (g, W, H) {
+            var rnd = _sigRand(0x44); g.strokeStyle = '#ffffff'; g.lineJoin = 'miter';
+            for (var r = 0; r < 4; r++) { g.lineWidth = 3; g.beginPath(); g.moveTo(0, (r + 0.5) * H / 4); for (var x = 18; x < W; x += 14 + rnd() * 16) g.lineTo(x, (r + 0.5 + (rnd() - 0.5) * 0.8) * H / 4); g.lineTo(W, (r + 0.5) * H / 4); g.stroke(); }
+        });
+    }
+    function _pzTexWrap(key, w, h, draw) { var t = _pzTex(key, w, h, draw); if (t.wrapS !== THREE.RepeatWrapping) { t.wrapS = THREE.RepeatWrapping; t.needsUpdate = true; } return t; }
+    /* one strip that always faces the lens, bent and swollen point by point */
+    function _kiRibbon(parent, n, mat, order) {
+        var pos = new Float32Array((n + 1) * 6), uv = new Float32Array((n + 1) * 4), idx = [];
+        for (var i = 0; i <= n; i++) { uv[i * 4 + 1] = 0; uv[i * 4 + 3] = 1; if (i < n) { var q = i * 2; idx.push(q, q + 1, q + 2, q + 2, q + 1, q + 3); } }
+        var geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); geo.setIndex(idx);
+        var m = _pzMesh(geo, mat, parent); m.frustumCulled = false; m.renderOrder = order;
+        return { m: m, n: n, pos: pos, uv: uv, geo: geo, put: function (i, p, side, w, u) {
+            var j = i * 6; pos[j] = p.x - side.x * w; pos[j + 1] = p.y - side.y * w; pos[j + 2] = p.z - side.z * w; pos[j + 3] = p.x + side.x * w; pos[j + 4] = p.y + side.y * w; pos[j + 5] = p.z + side.z * w; uv[i * 4] = uv[i * 4 + 2] = u;
+        }, done: function () { geo.attributes.position.needsUpdate = true; geo.attributes.uv.needsUpdate = true; } };
+    }
+    function _kiInk(color, map, add) { return _finBasic(color, { opacity: 0, map: map, side: THREE.DoubleSide, depthWrite: false, additive: !!add }); }
+    function _kiSprite(parent, color, map, size, add, order, depth) {
+        var s = _pzSpr(color, size, parent, map); if (!add) s.material.blending = THREE.NormalBlending; s.material.depthTest = depth !== false; s.renderOrder = order; return s;
+    }
+    /* the two hands that throw it, else null (world) */
+    function _kiHands(tx, ty) {
+        if (!_pzSeen(tx, ty)) return null; var id = _sigUnitIdAt(tx, ty); if (id == null) return null;
+        try { var r = ThreeRenderer.unitBoneWorld(id, _BOW_RH.concat(_SIG_HAND_BONES), true), l = ThreeRenderer.unitBoneWorld(id, _BOW_LH, true); return r && l ? r.add(l).multiplyScalar(0.5) : (r || l); } catch (e) { return null; }
+    }
+    function _kiStep(el, ms) { return Math.floor(el / (ms || 70)); }   /* drawn on twos: the shapes jump, the motion does not */
+
+    /* 1. THE CHARGE: a ball of ki packed between the hands, its flames and the light it pulls in; the dust runs away from the feet */
+    /* it keeps the bodies clear by itself (it runs behind the struck one), so THE CLEAN READ does not thin it to glass */
+    function _kiRun(g, ms, tick) { var e = _sigRunOwned(g, ms, tick); if (e) e.clean = true; return e; }
+    var _kiHeld = {};
+    function _kiCharge(tx, ty, ms) {
+        if (!_pzSeen(tx, ty)) return;
+        var F = _nrvFrame(tx, ty), ts = F.ts, P = _kiPal({ fromX: tx, fromY: ty }), T = _worldTorso(tx, ty), at = new THREE.Vector3();
+        var S = [_kiSprite(F.g, P.deep, _kiStarTex(11, 5), 1, false, 210), _kiSprite(F.g, P.mid, _kiStarTex(9, 8), 1, false, 211), _kiSprite(F.g, P.hot, _sigDiscTexKi(), 1, false, 212)];
+        var halo = _kiSprite(F.g, P.glow, _sigGlowTex(), 1, true, 209), lines = [], rnd = _sigRand(tx * 31 + ty * 7 + 3), i;
+        for (i = 0; i < 14; i++) { var L = _kiRibbon(F.g, 1, _kiInk(i % 3 ? P.mid : P.hot, null, false), 208); L.a = rnd() * 6.283; L.e = (rnd() - 0.4) * 1.3; L.ph = rnd(); L.r = 0.55 + rnd() * 0.5; lines.push(L); }
+        var ring = _pzMesh(_f4Floor(1), _pzGlow(P.glow, _sigRingTex()), F.g, 0, ts * 0.04, 0), lastD = -999, cam = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3(), sd = new THREE.Vector3();
+        return _kiHeld[tx + ',' + ty] = _kiRun(F.g, ms + 900, function (el) {   /* it waits in the hands until the wave takes it */
+            var t = _sigClamp01(el / ms), h = _kiHands(tx, ty) || T, q = _kiStep(el), k = ts * (0.05 + 0.2 * _sigEaseOutCubic(t)) * (1 + 0.12 * (q % 2)), i;
+            at.set(h.x - F.wp.x, h.y - F.wp.y, h.z - F.wp.z); _kiEye(F, cam);
+            for (i = 0; i < 3; i++) { S[i].position.copy(at); S[i].material.opacity = i === 0 ? 0.9 : 1; S[i].material.rotation = (q * (i ? -0.9 : 0.7)) % 6.283; }
+            S[0].scale.set(k * 2.7, k * 2.7, 1); S[1].scale.set(k * 1.9, k * 1.9, 1); S[2].scale.set(k * 0.86, k * 0.86, 1);
+            halo.position.copy(at); halo.scale.set(k * 5, k * 5, 1); halo.material.opacity = 0.5 * t;
+            for (i = 0; i < lines.length; i++) { var l = lines[i], u = (el / 380 + l.ph) % 1, r0 = ts * l.r * (1 - u * u), r1 = Math.max(k * 0.5, r0 - ts * 0.26 * (0.3 + u));
+                sd.set(Math.cos(l.a) * Math.cos(l.e), Math.sin(l.e), Math.sin(l.a) * Math.cos(l.e)); a.copy(at).addScaledVector(sd, r0 + k * 0.5); b.copy(at).addScaledVector(sd, r1);
+                _kiSide(a, b, cam, sd); l.put(0, a, sd, 0.1, 0); l.put(1, b, sd, ts * 0.014 * (0.4 + u), 1); l.done(); l.m.material.opacity = u < 0.15 ? u / 0.15 : 1; }
+            ring.scale.setScalar(ts * (0.6 + 0.9 * ((el / 430) % 1))); ring.material.opacity = 0.5 * t * (1 - (el / 430) % 1);
+            if (el - lastD > 90 && _canSpawn()) { lastD = el; for (i = 0; i < 2; i++) { var an = rn(0, 6.283); _spawn({ x: F.c.x + Math.cos(an) * ts * 0.25, y: F.c.y + Math.sin(an) * ts * 0.25, z: F.bz + 3, vx: Math.cos(an) * 130, vy: Math.sin(an) * 130, vz: rn(10, 40), mode: 'billboard', sprite: 'dust-puff', ml: rn(300, 520), size0: 9, size1: 26, opacity0: 0.5, opacity1: 0, drag: 1.4 }); } }
+        });
+    }
+    function _sigDiscTexKi() { return _pzTex('ki-disc', 64, 64, function (g, W) { g.fillStyle = '#ffffff'; g.beginPath(); g.arc(W / 2, W / 2, W / 2 - 2, 0, 6.2832); g.fill(); }); }
+    function _kiEye(F, out) { var c = _camObj(); if (c) { c.getWorldPosition(out); out.x -= F.wp.x; out.y -= F.wp.y; out.z -= F.wp.z; } else out.set(0, 900, 900); return out; }
+    var _kiT1 = new THREE.Vector3(), _kiT2 = new THREE.Vector3();
+    function _kiSide(a, b, cam, out) { _kiT1.subVectors(b, a); _kiT2.subVectors(cam, a); out.crossVectors(_kiT1, _kiT2); if (out.lengthSq() < 1e-6) out.set(0, 1, 0); return out.normalize(); }
+
+    /* 2 + 3. THE WAVE: a fist of light on the nose, a flaming body behind it, two threads wound round it, lightning, the floor torn up beside it */
+    var _kiOldLine = _PZ_SIGS.f4KiWave;
+    _PZ_SIGS.f4KiWave = function (p) {
+        if (_kiOff()) { _F4_LINES.f4KiWave.glow = 0xffd24d; return _kiOldLine(p); }
+        if (_f4Off() || p.fromX == null) return;
+        var hk = p.fromX + ',' + p.fromY; var held = _kiHeld[hk]; delete _kiHeld[hk];
+        var F = _nrvFrame(p.fromX, p.fromY), ts = F.ts, pts = _f4LinePts(F, p, ts), A = pts[0], B = pts[pts.length - 1], P = _kiPal(p), i, A0 = A.clone();
+        _F4_LINES.f4KiWave.glow = P.glow;
+        var grip = function () { var h = _kiHands(p.fromX, p.fromY); if (h) { h.x -= F.wp.x; h.y -= F.wp.y; h.z -= F.wp.z; if (h.distanceTo(A0) < ts * 0.9) return h; } return null; };
+        A = grip() || A;
+        var dir = new THREE.Vector3().subVectors(B, A), L = dir.length() || 1; dir.multiplyScalar(1 / L);
+        var travel = p._travel || 220, hold = 620, fade = 300, end = travel + hold + fade, N = 26, R = ts * 0.2;
+        var aura = _kiRibbon(F.g, N, _kiInk(P.deep, _kiSheet('aura')), 206), body = _kiRibbon(F.g, N, _kiInk(P.mid, _kiSheet('body')), 207), core = _kiRibbon(F.g, N, _kiInk(P.hot, _kiSheet('body')), 208), streak = _kiRibbon(F.g, N, _kiInk(P.hot, _kiSheet('streak')), 215);
+        var glow = _kiRibbon(F.g, 1, _kiInk(P.glow, _kiSoftTex(), true), 205);
+        var coil = [0, 1].map(function (c) { return _kiRibbon(F.g, 44, _kiInk(c ? P.hot : P.mid, null), 215); }), bolts = [0, 1, 2].map(function () { return _kiRibbon(F.g, 1, _kiInk(P.hot, _kiBoltTex()), 215); });
+        var head = ['aura', 'body', 'core'].map(function (k, j) { return _kiRibbon(F.g, 1, _kiInk([P.deep, P.mid, P.hot][j], _kiHeadTex(k)), 212 + j); });
+        var muz = [_kiSprite(F.g, P.deep, _kiStarTex(10, 21), 1, false, 215), _kiSprite(F.g, P.mid, _kiStarTex(8, 33), 1, false, 216), _kiSprite(F.g, P.mid, _sigDiscTexKi(), 1, false, 216), _kiSprite(F.g, P.hot, _sigDiscTexKi(), 1, false, 217)];
+        muz.forEach(function (m) { m.position.copy(A); });
+        /* the light on the floor under it, square by square */
+        var tiles = (p.hitTiles || []).map(function (q, n) { var w = _worldPos(q.x, q.y), m = _pzMesh(_f4Floor(ts * 1.5), _pzGlow(P.glow, _sigGlowTex()), F.g, w.x - F.wp.x, tileZ(q.x, q.y) - F.bz + ts * 0.03, w.z - F.wp.z); m.renderOrder = 157; return { m: m, q: q, at: (n + 0.6) / p.hitTiles.length, hit: false }; });
+        var hitAt = null; if (p.tx != null) { var bw = _worldTorso(p.tx, p.ty), d0 = new THREE.Vector3(bw.x - F.wp.x, bw.y - F.wp.y, bw.z - F.wp.z).sub(A).dot(dir); if (d0 > 0 && d0 < L + ts) hitAt = Math.min(L, d0); }
+        var burst = null, cam = new THREE.Vector3(), side = new THREE.Vector3(), up = new THREE.Vector3(), c = new THREE.Vector3(), e = new THREE.Vector3(), rnd = _sigRand(9);
+        try { var LS = _worldToSpawn({ x: A.x + F.wp.x, y: A.y + F.wp.y, z: A.z + F.wp.z }); _crLight(LS.x, LS.y, LS.z, P.glow, { ms: travel + hold, hold: hold, radius: 4 }); } catch (er) {}
+        var seeThru = 1;
+        return _kiRun(F.g, end, function (el) {
+            if (held) { try { held.finish(); } catch (e0) {} held = null; }   /* the ball becomes the wave: no empty frame between them */
+            var reach = L * _sigClamp01(el / travel), die = _sigClamp01((el - travel - hold) / fade), k = die < 1 ? seeThru : 0, q = _kiStep(el, 60);
+            var fat = (1 - die) * (1 - die) * (0.93 + 0.1 * (q % 2)) * (el < travel ? 1 : 1 + 0.35 * Math.exp(-(el - travel) / 110)), tail = 0;
+            var hn = grip(); if (hn) { A.lerp(hn, 0.5); dir.subVectors(B, A); L = dir.length() || 1; dir.multiplyScalar(1 / L); reach = L * _sigClamp01(el / travel); }   /* it stays in the hands while they push */
+            muz.forEach(function (m) { m.position.copy(A).addScaledVector(dir, ts * 0.1); });
+            _kiEye(F, cam); _kiSide(A, B, cam, side); up.crossVectors(side, dir).normalize(); var along = Math.abs(_kiT1.subVectors(B, cam).normalize().dot(dir)); seeThru = 1 - 0.5 * _sigClamp01((along - 0.8) / 0.15);   /* a lens looking down the beam: it thins, the target stays readable */
+            if (up.dot(_kiT1.subVectors(cam, A)) < 0) up.negate();
+            var i, u, w, d;
+            var back = function (v, d) { var n = 1 - Math.abs(d - hitAt) / (ts * 0.95); if (n > 0) v.addScaledVector(_kiT1.subVectors(v, cam).normalize(), ts * 0.42 * Math.min(1, n * 2)); };   /* past the struck body the wave runs BEHIND it: the body and its number stay in front */
+            var put = function (r, wide, sp, len, throat) { for (i = 0; i <= r.n; i++) { u = i / r.n; d = reach * u; c.copy(A).addScaledVector(dir, d); if (hitAt != null) back(c, d);
+                    w = wide * fat * (throat + (1 - throat) * _sigClamp01(d / (ts * 0.7))) * (1 + 0.13 * Math.sin(d / ts * 5.2 - el * 0.028));   /* swells run down it */
+                    r.put(i, c, side, w, d / (ts * len) - el * sp); } r.done(); r.m.material.opacity = k; };
+            put(aura, R * 2.15, 0.0042, 2.6, 0.55); put(body, R * 1.45, 0.0036, 2.2, 0.6); put(core, R * 0.62, 0.0052, 1.8, 0.7); put(streak, R * 1.9, 0.0065, 2.4, 0.5);
+            aura.m.material.opacity = 0.88 * k; streak.m.material.opacity = 0.85 * k * (die > 0 ? 1 - die : 1);
+            glow.put(0, c.copy(A).addScaledVector(dir, -ts * 0.5), side, R * 3.6 * fat, 0); glow.put(1, c.copy(A).addScaledVector(dir, reach + ts * 0.5), side, R * 3.6 * fat, 1); glow.done(); glow.m.material.opacity = 0.5 * k;
+            for (var j = 0; j < 2; j++) { var C = coil[j]; for (i = 0; i <= C.n; i++) { u = i / C.n; d = reach * u; var an = d / ts * 6.6 - el * 0.03 + j * Math.PI, rr = R * 1.2 * fat * _sigClamp01(d / (ts * 0.5));
+                    c.copy(A).addScaledVector(dir, d).addScaledVector(side, Math.cos(an) * rr).addScaledVector(up, Math.sin(an) * rr); if (hitAt != null) back(c, d);
+                    C.put(i, c, side, ts * 0.026 * Math.min(1, u * 6, (1 - u) * 6) * Math.max(0, Math.sin(an) + 0.15), 0); } C.done(); C.m.material.opacity = k * (1 - die); }
+            for (j = 0; j < 3; j++) { var bq = _sigRand(q * 7 + j * 131 + 1), b0 = reach * bq() * 0.8, b1 = Math.min(reach, b0 + ts * (0.5 + 0.6 * bq())), row = Math.floor(bq() * 4), sg = bq() < 0.5 ? -1 : 1; var Z = bolts[j];
+                Z.put(0, c.copy(A).addScaledVector(dir, b0).addScaledVector(side, sg * R * 1.1 * fat), side, ts * 0.12, 0); Z.put(1, c.copy(A).addScaledVector(dir, b1).addScaledVector(side, sg * R * (1.6 + bq()) * fat), side, ts * 0.12, 1);
+                Z.uv[1] = Z.uv[5] = row / 4; Z.uv[3] = Z.uv[7] = (row + 1) / 4; Z.done(); Z.m.material.opacity = (bq() < 0.7 && die === 0) ? 1 : 0; }
+            /* the nose: bigger than the beam, and it shoves for the whole hold */
+            var hs = ts * (el < travel ? 0.54 : 0.46 + 0.05 * (q % 2)) * (1 - die), stretch = el < travel ? 1.5 : 1.05;
+            for (j = 0; j < 3; j++) { e.copy(A).addScaledVector(dir, Math.max(0, reach - hs * stretch)); if (hitAt != null) back(e, reach - hs); head[j].put(0, e, side, hs, 0); head[j].put(1, (c.copy(A).addScaledVector(dir, reach + hs * 0.55), hitAt != null && back(c, reach), c), side, hs, 1); head[j].done(); head[j].m.material.opacity = k; }
+            var ms = ts * (0.5 + 0.45 * Math.exp(-el / 120) + 0.05 * (q % 2)) * (1 - die);
+            for (j = 0; j < 4; j++) { muz[j].material.opacity = k; muz[j].material.rotation = (q * (j ? 1.1 : -0.8)) % 6.283; var mm = ms * [1.5, 1.05, 0.62, 0.44][j]; muz[j].scale.set(mm, mm, 1); }
+            for (i = 0; i < tiles.length; i++) { var T = tiles[i], on = el - travel * T.at; T.m.material.opacity = on > 0 ? 0.42 * (1 - die) * _sigClamp01(on / 60) : 0; if (on > 0 && !T.hit) { T.hit = true; _kiTorn(T.q, dir, ts); } }
+            if (!burst && hitAt != null && reach >= hitAt - 1) burst = _kiHit(F, A.clone().addScaledVector(dir, hitAt), dir.clone(), P, ts);
+        });
+    };
+    function _kiSoftTex() { return _pzTex('ki-soft', 128, 64, function (g, W, H) { var im = g.createImageData(W, H); for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) { var v = Math.sin(Math.PI * (y + 0.5) / H), u = Math.min(1, x / 28, (W - 1 - x) / 28), i = (y * W + x) * 4; im.data[i] = im.data[i + 1] = im.data[i + 2] = 255; im.data[i + 3] = 200 * v * v * u * u * (3 - 2 * u); } g.putImageData(im, 0, 0); }); }
+    /* the floor beside the beam: dust thrown out to both sides, chips of ground up */
+    function _kiTorn(q, dir, ts) {
+        if (!_canSpawn() || !_pzSeen(q.x, q.y)) return; var c = tilePx(q.x, q.y), z = tileZ(q.x, q.y), nx = -dir.z, ny = dir.x;
+        for (var i = 0; i < 8; i++) { var s = i % 2 ? 1 : -1, al = rn(-0.5, 0.5) * ts;
+            _spawn({ x: c.x + dir.x * al + nx * s * ts * 0.16, y: c.y + dir.z * al + ny * s * ts * 0.16, z: z + 4, vx: nx * s * rn(90, 210) + dir.x * 60, vy: ny * s * rn(90, 210) + dir.z * 60, vz: rn(30, 110), mode: 'billboard', sprite: 'dust-puff', ml: rn(420, 760), size0: rn(12, 18), size1: rn(36, 56), opacity0: 0.6, opacity1: 0, drag: 1.6 });
+            if (i < 5) _spawn({ x: c.x + dir.x * al, y: c.y + dir.z * al, z: z + 4, vx: nx * s * rn(60, 180), vy: ny * s * rn(60, 180), vz: rn(160, 320), mode: 'billboard', sprite: 'debris', ml: rn(420, 700), size0: rn(6, 12), size1: 3, opacity0: 1, opacity1: 0.6, gravity: 620 }); }
+    }
+    /* the hit: a drawn star BEHIND the body, a ring squeezed out round the beam, spokes thrown on past it. The body and its number stay in front */
+    function _kiHit(F, at, dir, P, ts) {
+        var g = new THREE.Group(); g.position.set(F.wp.x, F.wp.y, F.wp.z); var cam = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3(), sd = new THREE.Vector3(), i, rnd = _sigRand(77);
+        var star = [_kiSprite(g, P.deep, _kiStarTex(12, 41), 1, false, 218), _kiSprite(g, P.mid, _kiStarTex(10, 52), 1, false, 219), _kiSprite(g, P.hot, _kiStarTex(8, 63), 1, false, 220)];
+        var ring = _pzMesh(new THREE.RingGeometry(0.93, 1, 48), _kiInk(P.hot, null), g, at.x, at.y, at.z); ring.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), dir); ring.renderOrder = 221;
+        var ring2 = _pzMesh(new THREE.RingGeometry(0.95, 1, 48), _kiInk(P.mid, null), g, at.x, at.y, at.z); ring2.quaternion.copy(ring.quaternion); ring2.renderOrder = 221;
+        var up = new THREE.Vector3(0, 1, 0), nx = new THREE.Vector3().crossVectors(dir, up).normalize(), spokes = [];
+        for (i = 0; i < 16; i++) { var r = _kiRibbon(g, 1, _kiInk(i % 3 ? P.mid : P.hot, null), 222), an = i / 16 * 6.283 + rnd() * 0.3; r.d = new THREE.Vector3().addScaledVector(nx, Math.cos(an)).addScaledVector(up, Math.sin(an)).addScaledVector(dir, 0.35 + rnd() * 0.9).normalize(); r.v = 0.8 + rnd() * 0.8; spokes.push(r); }
+        return _kiRun(g, 520, function (el) {
+            var t = el / 520, q = _kiStep(el, 55), o = _sigEaseOutCubic(_sigClamp01(el / 260)), i; _kiEye(F, cam);
+            a.subVectors(cam, at).normalize();
+            for (i = 0; i < 3; i++) { var sz = ts * [2.0, 1.45, 0.85][i] * (0.55 + 0.45 * o) * (1 - _sigEaseInCubic(t)); star[i].position.copy(at).addScaledVector(a, -ts * 0.35); star[i].scale.set(sz, sz, 1); star[i].material.rotation = (q * 1.3 + i) % 6.283; star[i].material.opacity = t < 1 ? 1 : 0; }
+            ring.scale.setScalar(ts * (0.2 + 1.0 * o)); ring.material.opacity = 1 - t; ring2.scale.setScalar(ts * (0.15 + 0.65 * o)); ring2.material.opacity = 1 - t;
+            for (i = 0; i < spokes.length; i++) { var s = spokes[i], d1 = ts * s.v * o * 1.25, d0 = d1 * (0.35 + 0.6 * t); a.copy(at).addScaledVector(s.d, d0); b.copy(at).addScaledVector(s.d, d1 + 1); _kiSide(a, b, cam, sd); s.put(0, a, sd, 0.2, 0); s.put(1, b, sd, ts * 0.03 * (1 - t), 1); s.done(); s.m.material.opacity = 1; }
+        });
+    }
+
+    if (EFFECTS['raceKiWave_beam']) { EFFECTS['raceKiWave_beam'] = Object.assign({}, EFFECTS['raceKiWave_beam']); delete EFFECTS['raceKiWave_beam'].beamHeadSprite; }   /* its gold star on the last square */
+    EFFECTS['raceKiWave_impact_tile'] = { layers: [] };   /* the gold rings a square: the wave tears the floor itself (_kiTorn) */
     _f4WithSig('sigLastLight_beam', 'f4LastLight');
     _f4WithSig('raceEntropicBeam_beam', 'f4Entropic');
     _f4WithSig('sentaiBlueWave_beam', 'f4BlueWave');
