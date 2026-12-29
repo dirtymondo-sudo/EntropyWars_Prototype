@@ -6734,3 +6734,14 @@ existing VHS Tape layer made a real tape.
   adds a little snow and the head-switch strip at the bottom (`sTape`).
 - The party builder's stage has no mood (its own clone of the shader, amount 0). Off: the slider at 0 or `window.EW_NO_MOOD = true`.
   Look at it: `ThreeRenderer.hq.mood()`, `ThreePost.setMoodAmount(0..1)`.
+
+## THE STILL PAGE (2026-12-29, THE PIPELINE BOOK, master plan job 03 follow-up)
+**What it was NOT.** The new PvP maps made 65-79 looks in play (his rows 621-880), and the list was gathered before those maps existed. Gathered again on two boards (`prebuilt_shasta_delta` and `prebuilt_lodge_delta`):
+185 looks used, 180 already in the shipped list. No new gather needed.
+**What it was: time.** The title had stood a while (warmed 1,052-1,454): 2-24 made in play. Straight into a match (warmed 82-308): the card wants 128-169, makes 51-67 in its 20 s on his PC, the rest comes in play. Once the menu was
+entered nothing was made until the card.
+**The fix** (three-renderer.js `_pbStillPage`, `_pbNext`, `_pbPump`): also made (1) on a page where nothing moves: no fight, walk, menu scene or team room live, no `queue.submit` on any device for .7 s, no pointer / key / wheel / pad for 1 s;
+one at a time, 120 ms apart; (2) while the tab is hidden. The match being set up goes first (the map picked in the list, both parties as they stand), also from the card's first moment (it finished the title's list first).
+The team room is left alone: its bodies move, a held picture would show. Off: `EW_NO_STILL_WARM`.
+**Cloud, Firefox WebGPU:** 25 s on the map list: 0 -> 112 made. With every pipeline slowed to 310 ms (his PC's pace), 40 s on the list, 90 s of play by the AI: made in play 51 -> 33 (one match each, not the same moves). NOT measured on his PC.
+**Read:** beacon `bk` has a 10th number = made on a still page; the 6th (made in play) should fall. Next if it does not: a longer card (his call) or the team room.

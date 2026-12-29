@@ -120,7 +120,7 @@ const ThreeRenderer = (function () {
             'EW_NO_NUMBER_WAIT EW_NO_OB_VFX EW_NO_OCEAN_PACK EW_NO_OCTO_VFX EW_NO_ONE_AIR EW_NO_ONE_MOVE EW_NO_ONE_WRITE EW_NO_OPEN_CUT EW_NO_OPEN_SKY ' +
             'EW_NO_OPT_ASSETS EW_NO_ORIGAMI_FIGHT EW_NO_ORIGAMI_VFX EW_NO_OR_VFX EW_NO_OVERHEAD_FADE EW_NO_PACK_PIZZA EW_NO_PAINTED_SKY EW_NO_PANEL_CENTRE ' +
             'EW_NO_PANEL_LIFT EW_NO_PANEL_SUB_LOWER EW_NO_PARALLAX EW_NO_PARTY_WARM EW_NO_PB_PREVIEW EW_NO_PB_VFX EW_NO_PERF_BEACON EW_NO_PL_CULL EW_NO_PORTALS ' +
-            'EW_NO_PRELOAD_BAKE EW_NO_QUARKS_NODE EW_NO_QUEST_MARK EW_NO_QUIET_COMPILE EW_NO_RACE_LOOKS EW_NO_RAIL_CENTRE EW_NO_RAT_COURT EW_NO_RAT_VFX ' +
+            'EW_NO_PRELOAD_BAKE EW_NO_QUARKS_NODE EW_NO_QUEST_MARK EW_NO_QUIET_COMPILE EW_NO_STILL_WARM EW_NO_RACE_LOOKS EW_NO_RAIL_CENTRE EW_NO_RAT_COURT EW_NO_RAT_VFX ' +
             'EW_NO_REAL_WATER EW_NO_REFIT_WIDEN_ONLY EW_NO_REWARM EW_NO_RIDE_ALONG EW_NO_RIG_CARRY EW_NO_RIG_LANE EW_NO_RIOT_VFX EW_NO_RIOT_VFX_B EW_NO_RIOT_VFX_C ' +
             'EW_NO_RIOT_VFX_D EW_NO_ROUND EW_NO_ROUND_FRAME EW_NO_ROUND_PAINT_WARP EW_NO_ROUND_PATCH EW_NO_SAFE_TEXTURES EW_NO_SATURN_VFX EW_NO_SCENE_LOOKS ' +
             'EW_NO_SCORE_POP EW_NO_SEDAN_IDLE EW_NO_SHADER_CACHE EW_NO_SHADER_KEEP EW_NO_SHADOW_HEAL EW_NO_SHAPE_KEYS EW_NO_SHARED_REFS EW_NO_SHARED_SHEETS ' +
@@ -66286,6 +66286,8 @@ const ThreeRenderer = (function () {
          ships the same list, gathered by `bake-pipe-book.js` (_PB_URL), so a first visit has it too;
        · they are made ONLY where nobody is playing: while the title stands over the menu, behind the walk's card and behind the
          match's card, which waits for the ones this map and these units use (at most _PB_CARD_MS). Never in play.
+       · THE STILL PAGE (2026-12-29): also on a flat menu page (the map list, the desk) while nothing is drawn in 3D and no input came for a second, one at
+         a time, and while the tab is hidden; the match that is being set up first. Off: window.EW_NO_STILL_WARM.
        The picture cannot change: a pipeline from the book is byte for byte the one three asked for, or it is not used.
        Each seat online has its own; nothing relayed. Off: window.EW_NO_PIPE_BOOK or ?pipebook=0. ThreeRenderer.pipeBook() counts. */
     var _PB_URL = 'https://cdn.entropywars.net/Assets/data/pipe_book.json', _PB_CAP = 1600, _PB_CARD_MS = 20000, _PB_WAIT = .15;
@@ -66384,11 +66386,39 @@ const ThreeRenderer = (function () {
     }
     /* the names of the pipelines made in play between two times (the dip log's worst gap) */
     function _pbNewIn(a, b) { var L = _pBook.playLog, out = []; for (var i = L.length - 1; i >= 0 && L[i][0] >= a - 1 && out.length < 4; i--) if (L[i][0] <= b) out.push(L[i][1]); return out; }
+    /* THE STILL PAGE. A straight walk from the title into a match left 90-120 of its ~160 looks to the card, which makes ~60 in its 20 s; the
+       rest were built in play (his rows 621-895: 21-79 a match, against 2-24 when the title had stood a while). A page where nothing moves can
+       make them unseen: no 3D picture for .7 s on any device, no pointer, key or pad for 1 s. */
+    var _pbStill = { drew: 0, input: 0, on: false };
+    function _pbStillSetup() {
+        if (_pbStill.on || typeof window === 'undefined' || !window.addEventListener) return; _pbStill.on = true;
+        var f = function () { _pbStill.input = performance.now(); };
+        ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(function (n) { window.addEventListener(n, f, { capture: true, passive: true }); });
+    }
+    function _pbStillPage() {
+        if (window.EW_NO_STILL_WARM || !_pBook.entered || active || _hq || _trLive || (_menu && _menuLive)) return false;
+        var now = performance.now();
+        try { var P = navigator.getGamepads ? navigator.getGamepads() : []; for (var i = 0; i < P.length; i++) if (P[i] && (P[i].buttons.some(function (b) { return b.pressed; }) || P[i].axes.some(function (a) { return Math.abs(a) > .4; }))) _pbStill.input = now; } catch (e) {}
+        return now - _pbStill.drew > 700 && now - _pbStill.input > 1000;
+    }
+    /* the match being set up: the map picked in the list (or the last one), both parties as they stand; null = nothing to go by */
+    function _pbNext() {
+        try {
+            var bc = window._ewBattleCard; if (active || bc) return _pbWhere();
+            if (!_pBook.entered || _hq) return null;
+            var L = (typeof MS_MAP_LIST !== 'undefined') ? MS_MAP_LIST : null, c = L && L[_msSelectedMap], m = (c && c.modeId) || ((typeof activeGameMode !== 'undefined' && activeGameMode) || '');
+            var pm = (typeof state !== 'undefined' && state && state.partyMeta) || {}, u = [];
+            [1, 2].forEach(function (p) { (pm[p] || []).forEach(function (x) { if (x && x.race && u.indexOf(x.race) < 0) u.push(x.race); }); });
+            return m ? { m: 'b:' + m, u: u } : null;
+        } catch (e) { return null; }
+    }
     /* nobody is playing: the title is up, or a loading card is */
     function _pbQuiet() {
+        if (document.hidden && !window.EW_NO_STILL_WARM) return true;   // nobody sees a held picture
         try {
             if (active || window._ewBattleCard) { var bc = window._ewBattleCard; return !!(bc && bc.isConnected && !bc.classList.contains('ls-fade-out')); }
             if (_hq) return !_hq.ready;
+            if (_pbStillPage()) return true;
             if (_menu && _menuLive) { if (!_menu.behind) _pBook.entered = true; return !!(_menu.behind && _menu.warm); }   // the title is up and the menu under it is finished (its last pictures are timed)
             return !_pBook.entered && !_trLive && !document.hidden;   // before the menu stands; once the player is in, only behind the cards
         } catch (e) { return false; }
@@ -66396,6 +66426,8 @@ const ThreeRenderer = (function () {
     function _pbDevice(dev) {
         if (!dev || dev._ewPB || _pbOff()) return;
         dev._ewPB = true;
+        _pbStillSetup();
+        try { var qs = dev.queue.submit; dev.queue.submit = function () { _pbStill.drew = performance.now(); return qs.apply(dev.queue, arguments); }; } catch (e) {}   // any device that draws: the page moves
         var B = _pBook, own = !B.on || B.lost; if (!own) return;   // one device at a time (the board's)
         B.on = true; B.lost = false; B.dev = dev; B.mods = {}; B.bgl = {}; B.pl = {}; B.pipes = {}; B.fly = {};
         var csm = dev.createShaderModule, cbl = dev.createBindGroupLayout, cpl = dev.createPipelineLayout, crp = dev.createRenderPipeline, cra = dev.createRenderPipelineAsync;
@@ -66542,16 +66574,20 @@ const ThreeRenderer = (function () {
         }
         var t = function (k) { var o = B.book[k].o; return o ? o.t : 0; };
         L.sort(function (a, b) { return F[b] - F[a] || t(b) - t(a); });
-        B.q = L; _pbPump();
+        B.q = L; B.for = w ? w.m + '|' + w.u : ''; _pbPump();
         return L.filter(function (k) { return F[k] >= _PB_WAIT; });
     }
     function _pbPump() {
         var B = _pBook;
         if (!B.dev || !B.q.length) return;
-        if (!_pbQuiet()) { if (!B.wait) B.wait = setTimeout(function () { B.wait = 0; _pbPump(); }, 700); return; }
-        while (B.busy < 2 && B.q.length) (function (k) {
+        var later = function (ms) { if (!B.wait) B.wait = setTimeout(function () { B.wait = 0; _pbPump(); }, ms); };
+        if (!_pbQuiet()) { later(700); return; }
+        if (!window.EW_NO_STILL_WARM) { var nx = _pbNext(); if (nx && nx.u && B.for !== nx.m + '|' + nx.u) { _pbQueue(nx); return; } }   // the match being set up goes first, from the menu on and from the card's first moment
+        var one = _pbStillPage() && !document.hidden;
+        if (one && B.busy) return;
+        while (B.busy < (one ? 1 : 2) && B.q.length) (function (k) {
             var e = B.book[k]; if (!e || B.pipes[k]) return;
-            var t0 = performance.now(), fin = function () { B.busy--; B.warmMs += performance.now() - t0; _pbPump(); };
+            var t0 = performance.now(), fin = function () { B.busy--; B.warmMs += performance.now() - t0; if (one) { B.still = (B.still | 0) + 1; later(120); } else _pbPump(); };
             B.busy++;
             try { B.make(k, B.real(e.d)).then(function () { B.warmed++; fin(); }, function () { e.bad = 1; B.bad++; fin(); }); }
             catch (er) { e.bad = 1; B.bad++; B.busy--; }
@@ -66579,7 +66615,7 @@ const ThreeRenderer = (function () {
             for (var k in B.used) { var e = B.book[k], o = e.o || {}; J.pipes[k] = { d: e.d, m: o.m, u: o.u, s: o.s, b: o.b, n: 1 }; J.codes[e.d.v.module] = B.codes[e.d.v.module]; if (e.d.f) J.codes[e.d.f.module] = B.codes[e.d.f.module]; }
             return J;
         }
-        return { on: B.on, book: Object.keys(B.book).length, shipped: B.shipped, learned: B.learned, made: Object.keys(B.pipes).length, asked: B.asked, handedOver: B.hit, warmed: B.warmed, failed: B.bad,
+        return { on: B.on, book: Object.keys(B.book).length, shipped: B.shipped, learned: B.learned, made: Object.keys(B.pipes).length, asked: B.asked, handedOver: B.hit, warmed: B.warmed, still: B.still | 0, failed: B.bad,
                  left: B.q.length, warmMs: Math.round(B.warmMs), card: B.card || null, newInPlay: B.playNew, playLog: B.playLog.slice(-40) };
     }
     function _ewGpuCoreShim() {
@@ -71582,7 +71618,7 @@ const ThreeRenderer = (function () {
             /* THE LAMP'S REASONS (piece 19): over the window, the hero lamp's frames, held, drawn, and why it drew (moving / changed / drift), its sides drawn, the last reason */
             if (B.hs0) { var HS = _heroStat, h0 = B.hs0; if (HS.frames - h0[0] > 0) out.hero = [HS.frames - h0[0], HS.held - h0[1], HS.drawn - h0[2], HS.moving - h0[3], HS.changed - h0[4], HS.drift - h0[5], HS.sidesDrawn - h0[6], String(HS.why || '').slice(0, 80)]; }
             if (_ewRo.set) out.ro = [_ewRo.set.size, _ewRo.gone, _ewRo.laps, _ewUbo ? _ewUbo.live : 0];   // WHAT LEFT THE SCENE: draw records now, let go, laps, value slots in use
-            if (_pBook.on) out.bk = [_pBook.shipped, _pBook.learned, Object.keys(_pBook.pipes).length, _pBook.warmed, _pBook.hit, _pBook.playNew, _pBook.bad, _pBook.card, Math.round(_pBook.warmMs)];   // THE PIPELINE BOOK: [6th] = made in play, unknown to the book
+            if (_pBook.on) out.bk = [_pBook.shipped, _pBook.learned, Object.keys(_pBook.pipes).length, _pBook.warmed, _pBook.hit, _pBook.playNew, _pBook.bad, _pBook.card, Math.round(_pBook.warmMs), _pBook.still | 0];   // THE PIPELINE BOOK: [6th] = made in play, unknown to the book
             if (B.g0) { var g1 = _perfBeaconGq(), gF = B.frames, gd = function (gi) { return Math.round((g1[gi] - B.g0[gi]) / gF * 10) / 10; }; out.gq = { wb: gd(0), kb: gd(1), sub: gd(2), cb: gd(3), runs: gd(4), upd: gd(5), made: gd(6), slab: _ewUbo ? _ewUbo.slabs.length : 0, dc: gd(7), bn: gd(8), shS: gd(9), shL: gd(10), tw: gd(11), ub: gd(12), sk: gd(13), os: gd(14), db: gd(15) };   /* os / db: two-sided see-through pieces drawn once (THE ONE SIDE) / still twice */ }
             /* THE FIGHT'S BOARD AND PARTY (job 03): which arena room the fight stands in and which races fight, so a heavy row names its fight */
             if (_ewTwinsOff) out.two = 1;
