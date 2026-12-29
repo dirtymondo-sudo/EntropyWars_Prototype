@@ -92120,6 +92120,7 @@ const ThreeRenderer = (function () {
         if (iron.length) add(hull, _hqHullMerge(iron), ironMat);
         if (portLit.length) add(hull, _hqHullMerge(portLit), glowMat(0xffb060, 0.8, 0.12, 0.9));
         if (win.length) add(hull, _hqHullMerge(win), glowMat(0xffc070, 0.85, 0.08, 0.6));
+        hull.children.forEach(function (c) { if (c.isMesh && c.geometry.index && !c._ew_occSkip) c._ew_hqLaid = true; });   // THE LAID FLOOR GOES WITH THE GROUND: her own gratings and planks
         G.add(hull);
         } finally { _hzKitTs = kitTs0; }
     }
@@ -125576,6 +125577,7 @@ const ThreeRenderer = (function () {
                 n++;
             } catch (e) { m._ew_fd = null; m._ew_fmCut = null; }
         });
+        if (!_ldOff()) { var GL = _fieldGround(); _ldMeshes().forEach(function (m) { try { m.updateWorldMatrix(true, false); if (!m._ew_ld) { _ldPrep(m, ts, GL); n++; } } catch (e) {} }); }   // the laid floors read too
         if (n) _dentStat.warm += Math.round(performance.now() - t0);
         return n;
     }
@@ -125683,8 +125685,193 @@ const ThreeRenderer = (function () {
             try { if (m._ew_hqMarks ? _fieldDeformMarks(m, ts, plan) : _fieldDeformMesh(m, ts, plan)) hit++; } catch (e) { console.warn('[HQ→battle] the deform failed', e); }
         });
         try { _fieldSinkProps(on ? plan : null, ts); } catch (e) { console.warn('[HQ→battle] the sink failed', e); }   // THE SINK: the small props on the dug cells
+        try { _ldApply(on ? plan : null, ts); } catch (e) { console.warn('[HQ→battle] the laid floor failed', e); }   // THE LAID FLOOR GOES WITH THE GROUND
         if (hit) _shadowsDirty = true;
         return hit;
+    }
+    /* ══ THE LAID FLOOR GOES WITH THE GROUND (2026-12-29, mondo on the Flying Dutchman: "some spells that lower the ground were cast, but
+       the top floor of the pirate ship still coveres me and the other units that are lower than it") ══ A dig bent the room's FIELD and
+       its paint, but many rooms draw their floor on top of the field as ARCHITECTURE (`arch` rows: a ship's planks, a grating, paving, a dais): those
+       pieces stayed flat over the hole, and a unit three blocks down stood under them. Now, for every dug square, what an arch row (or a
+       mesh flagged `_ew_hqLaid`) draws there is taken by its connected face (a floor plank, a box's side):
+         a floor piece (its top within LAID_TOL m of the square's old ground)      → gone on the dug square, bent down the bowl's lip on the squares beside it
+         a deck's edge (a wall under a higher square's lip, on the square below)   → cut down to that square's new top
+         a small thing standing on the square (a post, a lamp on it, a baluster)   → sinks with the ground under it
+         anything else (a house wall, a long rail, a roof)                         → stays
+       The pieces are cut on the squares' own lines. The mesh keeps its geometry: the taken triangles fold to a point in its index, and what is left
+       of them is one small mesh a look in `_ldGroup`, made again on every height change. Put back with the field (_ldRestore).
+       Drawn from the board's heights, so the guest sees the same. Off: window.EW_NO_LAID_DEFORM. */
+    var LAID_TOL = 0.4, LAID_EDGE = 0.16, LAID_BEND = 6, _ldGroup = null, _ldTouched = [], _ldList = { key: null, grp: null, n: -1, list: [] };
+    function _ldOff() { return typeof window !== 'undefined' && !!(window.EW_NO_LAID_DEFORM || window.EW_HQ_NO_FIELD_DEFORM); }
+    function _ldIs(o) { return !!((o._ew_hqArch || o._ew_hqLaid) && !o._ew_hqRoof && o.isMesh && o.geometry && o.geometry.index && o.geometry.attributes.position); }
+    function _ldMeshes() {
+        var L = _ldList, g = _facilityNearGroup, key = _fieldGroundCache.key;
+        if (L.grp !== g || L.key !== key || L.n !== (g ? g.children.length : 0)) {   // (read once a room, again when a piece joined)
+            L.grp = g; L.key = key; L.n = g ? g.children.length : 0; L.list = [];
+            if (g) g.traverse(function (o) { if (o._ew_hqBatch || !_ldIs(o)) return; L.list.push(o); });
+        }
+        return (_fw && _fw.laid && _fw.laid.length) ? L.list.concat(_fw.laid.filter(function (o) { return !!o.parent; })) : L.list;
+    }
+    /* one mesh read for the board: its triangles by square, its connected faces (their heights and plan), all in battle px. Kept on the mesh. */
+    function _ldPrep(m, ts, G) {
+        var geo = m.geometry, pos = geo.attributes.position, P = m._ew_ld;
+        if (P && P.src === (geo._ew_ldSrc || geo) && P.key === _fieldGroundCache.key && _fdMwSame(P.mw, m.matrixWorld.elements)) return P;
+        if (P && P.on) _ldBack(m);
+        if (!geo.boundingBox) geo.computeBoundingBox();
+        var W = G.W, H = G.H, out = { src: geo._ew_ldSrc || geo, key: _fieldGroundCache.key, mw: Float64Array.from(m.matrixWorld.elements), cells: null, on: false }; m._ew_ld = out;
+        var bb = geo.boundingBox.clone().applyMatrix4(m.matrixWorld), e = ts * 0.3;
+        if (bb.max.x < -e || bb.max.z < -e || bb.min.x > W * ts + e || bb.min.z > H * ts + e) return out;
+        var n = pos.count, V = new Float32Array(n * 3), v = new THREE.Vector3(), i, t, I = Uint32Array.from(geo.index.array), nI = geo.index.count - geo.index.count % 3;
+        for (i = 0; i < n; i++) { v.fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld); V[i * 3] = v.x; V[i * 3 + 1] = v.y; V[i * 3 + 2] = v.z; }
+        var up = new Int32Array(n), find = function (a) { while (up[a] !== a) a = up[a] = up[up[a]]; return a; };
+        for (i = 0; i < n; i++) up[i] = i;
+        for (t = 0; t < nI; t += 3) { var ra = find(I[t]), rb = find(I[t + 1]); if (ra !== rb) up[rb] = ra; rb = find(I[t + 2]); if (ra !== rb) up[rb] = ra; }
+        var comp = new Map(), cells = new Map(), T = [];
+        for (i = 0; i < n; i++) { var r = find(i), c = comp.get(r), x = V[i * 3], y = V[i * 3 + 1], z = V[i * 3 + 2];
+            if (!c) comp.set(r, c = { x0: x, x1: x, y0: y, y1: y, z0: z, z1: z }); else { if (x < c.x0) c.x0 = x; if (x > c.x1) c.x1 = x; if (y < c.y0) c.y0 = y; if (y > c.y1) c.y1 = y; if (z < c.z0) c.z0 = z; if (z > c.z1) c.z1 = z; } }
+        for (t = 0; t < nI; t += 3) {
+            var a = I[t] * 3, b = I[t + 1] * 3, d = I[t + 2] * 3;
+            var tx0 = Math.floor(Math.min(V[a], V[b], V[d]) / ts), tx1 = Math.floor(Math.max(V[a], V[b], V[d]) / ts), tz0 = Math.floor(Math.min(V[a + 2], V[b + 2], V[d + 2]) / ts), tz1 = Math.floor(Math.max(V[a + 2], V[b + 2], V[d + 2]) / ts);
+            if (tx1 < 0 || tz1 < 0 || tx0 >= W || tz0 >= H) continue;
+            var k = T.length; T.push({ t: t, c: comp.get(find(I[t])), x0: tx0, x1: tx1, z0: tz0, z1: tz1 });
+            for (var cz = Math.max(0, tz0); cz <= Math.min(H - 1, tz1); cz++) for (var cx = Math.max(0, tx0); cx <= Math.min(W - 1, tx1); cx++) { var q = cz * W + cx, l = cells.get(q); if (!l) cells.set(q, l = []); l.push(k); }
+        }
+        if (!T.length) return out;
+        out.V = V; out.I = I; out.T = T; out.cells = cells;
+        return out;
+    }
+    /* its triangles back in its index */
+    function _ldBack(m) {
+        var P = m._ew_ld; if (!P || !P.on) return; P.on = false;
+        var ix = m.geometry && m.geometry.index; if (ix && P.I && ix.count === P.I.length) { ix.array.set(P.I); _ldIxDone(m, P); }
+        m._ew_noBatch = P.nb;
+    }
+    function _ldIxDone(m, P) {
+        var g = m.geometry, follow = g.boundsTree && g.boundsTree === P.tree && g._ew_bvhTopo === _bvhTopo(g);
+        g.index.needsUpdate = true;
+        if (follow) g._ew_bvhTopo = _bvhTopo(g);   // (the sight lines' tree was built from the whole list: a folded triangle is never hit)
+        for (var q = m.parent; q; q = q.parent) { if (q._ew_bun || q._ew_fz) q._ew_bunDirty = true; if (q._ew_fwRoot) break; }
+    }
+    function _ldDrop() { var g = _ldGroup; _ldGroup = null; if (!g) return; if (g.parent) g.parent.remove(g); g.children.forEach(function (c) { c.geometry.dispose(); }); }   // (the looks are the room's own)
+    function _ldRestore() { _ldDrop(); var L = _ldTouched; _ldTouched = []; L.forEach(function (m) { try { _ldBack(m); } catch (e) {} }); _ldList.grp = null; _ldList.list = []; }
+    function _ldApply(plan, ts) {
+        if (_ldOff() || !plan || !plan.dug.length || typeof THREE === 'undefined') { if (_ldTouched.length || _ldGroup) { _ldRestore(); _shadowsDirty = true; } return 0; }
+        var G = _fieldGround(); if (!G || !terrainGroup || !terrainGroup.parent) return 0;
+        _ldDrop();
+        var W = G.W, H = G.H, S = G.s, tol = LAID_TOL * S, near = LAID_EDGE * ts, N = W * H, T0 = new Float64Array(N), T1 = new Float64Array(N), act = new Uint8Array(N), x, y, i, q;
+        for (y = 0; y < H; y++) for (x = 0; x < W; x++) { i = y * W + x; var top = G.yAt(x, y); if (top === null || top === undefined) { T0[i] = T1[i] = NaN; continue; } T1[i] = top; T0[i] = top - G.deltaAt(x, y) * G.elev; }
+        plan.dug.forEach(function (c) { for (var b = -1; b <= 1; b++) for (var a = -1; a <= 1; a++) { var u = c.x + a, w = c.y + b; if (u >= 0 && w >= 0 && u < W && w < H) act[w * W + u] = 1; } });
+        var meshes = _ldMeshes(), work = [], stack = new Map();
+        meshes.forEach(function (m) {
+            m.updateWorldMatrix(true, false);
+            var P = _ldPrep(m, ts, G); if (!P.cells) return;
+            var ks = new Set(); P.cells.forEach(function (l, c) { if (act[c]) for (var j = 0; j < l.length; j++) ks.add(l[j]); });
+            if (!ks.size) { if (P.on) _ldBack(m); return; }
+            work.push({ m: m, P: P, ks: ks });
+            /* what is small enough to stand on one square, by the square its middle is on */
+            ks.forEach(function (k) { var c = P.T[k].c; if (c._st === plan) return; c._st = plan; c.dy = 0;
+                if (c.x1 - c.x0 > ts || c.z1 - c.z0 > ts) return;
+                var cx = (c.x0 + c.x1) / 2, cz = (c.z0 + c.z1) / 2, u = Math.floor(cx / ts), w = Math.floor(cz / ts); if (u < 0 || w < 0 || u >= W || w >= H) return;
+                var g = w * W + u; if (!act[g] || !(T0[g] === T0[g])) return;
+                if (c.y1 <= T0[g] + tol) return;   // (a floor piece)
+                var l = stack.get(g); if (!l) stack.set(g, l = []); l.push(c); });
+        });
+        /* the things on a square from the ground up: what stands on nothing is overhead and stays */
+        stack.forEach(function (l, g) { l.sort(function (a, b) { return a.y0 - b.y0; });
+            var got = []; l.forEach(function (c) {
+                if (c.y0 < T0[g] - tol * 2) return;
+                var ok = c.y0 <= T0[g] + tol; for (var j = 0; j < got.length && !ok; j++) { var o = got[j]; if (c.y0 <= o.y1 + 0.12 * S && c.x0 <= o.x1 + 0.05 * S && c.x1 >= o.x0 - 0.05 * S && c.z0 <= o.z1 + 0.05 * S && c.z1 >= o.z0 - 0.05 * S) ok = true; }
+                if (!ok) return;
+                /* a deck's edge is the higher square's, not a thing standing here */
+                if (_ldFace(c, g % W, Math.floor(g / W), W, H, T0, T1, tol, near, ts) !== null) return;
+                got.push(c); c.dy = plan.dyAt((c.x0 + c.x1) / 2 / ts, (c.z0 + c.z1) / 2 / ts); });
+        });
+        var made = 0, grp = new THREE.Group(), was = new Set(_ldTouched); grp.name = 'field_laid';
+        _ldTouched = [];
+        work.forEach(function (w) { try { was.delete(w.m); if (_ldCut(w, grp, plan, ts, act, T0, T1, W, H, tol, near)) made++; } catch (e) { console.warn('[HQ→battle] a laid floor could not follow the ground', e); } });
+        was.forEach(function (m) { _ldBack(m); });
+        if (made) { _ldGroup = grp; terrainGroup.parent.add(grp); grp.updateMatrixWorld(true); }
+        _shadowsDirty = true;
+        return made;
+    }
+    /* the face of a higher square's edge, standing on square (x, y): how high it may still reach (battle px), or null = it is no such face / the square it holds has not moved */
+    function _ldFace(c, x, y, W, H, T0, T1, tol, near, ts) {
+        var own = T0[y * W + x], best = null;
+        for (var b = -1; b <= 1; b++) for (var a = -1; a <= 1; a++) {
+            if ((a === 0) === (b === 0)) continue;   // the four sides
+            var u = x + a, w = y + b; if (u < 0 || w < 0 || u >= W || w >= H) continue;
+            var n = w * W + u; if (!(T0[n] > own + tol) || T0[n] < c.y1 - tol * 0.5 || c.y0 >= T0[n]) continue;
+            /* it must lie along that side: every point of its thin way within `near` of the line */
+            var far = a > 0 ? (x + 1) * ts - c.x0 : a < 0 ? c.x1 - x * ts : b > 0 ? (y + 1) * ts - c.z0 : c.z1 - y * ts;
+            if (far > near) continue;
+            best = best === null ? T1[n] : Math.max(best, T1[n]);
+        }
+        return best;
+    }
+    function _ldCut(w, grp, plan, ts, act, T0, T1, W, H, tol, near) {
+        var m = w.m, P = w.P, T = P.T, V = P.V, I = P.I, kill = [], oP = [], oN = [], oU = [], oC = [];
+        var geo0 = m.geometry, nor = geo0.attributes.normal, uv = geo0.attributes.uv, col = geo0.attributes.color, N3 = new THREE.Matrix3().getNormalMatrix(m.matrixWorld), nv = new THREE.Vector3(), cs = col ? col.itemSize : 0;
+        var clip = function (poly, ax, at, sg) {   // keep sg * (p[ax] - at) >= 0
+            var out = [], n = poly.length;
+            for (var i = 0; i < n; i++) { var A = poly[i], B = poly[(i + 1) % n], fa = sg * (A[ax] - at), fb = sg * (B[ax] - at);
+                if (fa >= 0) out.push(A);
+                if ((fa > 0 && fb < 0) || (fa < 0 && fb > 0)) { var t = fa / (fa - fb), X = []; for (var e = 0; e < A.length; e++) X.push(A[e] + (B[e] - A[e]) * t); out.push(X); } }
+            return out;
+        };
+        var put = function (poly, dyOf) {
+            for (var i = 1; i + 1 < poly.length; i++) [poly[0], poly[i], poly[i + 1]].forEach(function (p) {
+                oP.push(p[0], p[1] + (dyOf ? dyOf(p) : 0), p[2]); oN.push(p[3], p[4], p[5]); oU.push(p[6], p[7]); for (var e = 0; e < cs; e++) oC.push(p[8 + e]); });
+        };
+        var bend = function (p) { return plan.dyAt(p[0] / ts, p[2] / ts); };
+        w.ks.forEach(function (k) {
+            var R = T[k], c = R.c, tri = null, parts = [], change = false;
+            var mk = function () { if (!tri) { tri = []; for (var j = 0; j < 3; j++) { var vi = I[R.t + j]; if (nor) nv.fromBufferAttribute(nor, vi).applyMatrix3(N3).normalize(); else nv.set(0, 1, 0);
+                var p = [V[vi * 3], V[vi * 3 + 1], V[vi * 3 + 2], nv.x, nv.y, nv.z, uv ? uv.getX(vi) : 0, uv ? uv.getY(vi) : 0]; for (var e = 0; e < cs; e++) p.push(col.getComponent(vi, e)); tri.push(p); } } return tri; };
+            if (c.dy) { kill.push(R.t); put(mk(), function () { return c.dy; }); return; }   // a thing standing here sinks whole
+            /* square by square; the rest of the triangle (off the board, squares that did not move) stays as it was */
+            for (var z = R.z0; z <= R.z1; z++) for (var x = R.x0; x <= R.x1; x++) {
+                var g = (x >= 0 && z >= 0 && x < W && z < H) ? z * W + x : -1, what = 0, lim = null;
+                if (g >= 0 && act[g] && T0[g] === T0[g]) {
+                    var dug = T1[g] < T0[g] - 1e-6;
+                    if (c.y1 <= T0[g] + tol) { if (dug) { if (c.y1 > T1[g]) what = 1; } else if (c.y1 >= T0[g] - tol) what = 2; }
+                    else { lim = _ldFace(c, x, z, W, H, T0, T1, tol, near, ts); if (lim !== null && lim < c.y1 - tol) what = 3; }
+                }
+                if (what) change = true;
+                parts.push([x, z, what, lim]);
+            }
+            if (!change) return;
+            kill.push(R.t); mk();
+            var rowZ = null, row = null;
+            parts.forEach(function (q) {
+                if (rowZ !== q[1]) { rowZ = q[1]; row = R.z0 === R.z1 ? tri : clip(clip(tri, 2, rowZ * ts, 1), 2, (rowZ + 1) * ts, -1); }
+                if (q[2] === 1 || row.length < 3) return;
+                var f = R.x0 === R.x1 ? row : clip(clip(row, 0, q[0] * ts, 1), 0, (q[0] + 1) * ts, -1); if (f.length < 3) return;
+                if (q[2] === 3) { f = clip(f, 1, q[3], -1); if (f.length >= 3) put(f); return; }
+                if (q[2] !== 2) { put(f); return; }
+                /* beside a hole: laid down its lip, cut fine only where the lip bends */
+                var st = ts / LAID_BEND;
+                for (var a = 0; a < LAID_BEND; a++) { var fx = clip(clip(f, 0, q[0] * ts + a * st, 1), 0, q[0] * ts + (a + 1) * st, -1); if (fx.length < 3) continue;
+                    for (var b = 0; b < LAID_BEND; b++) { var fz = clip(clip(fx, 2, q[1] * ts + b * st, 1), 2, q[1] * ts + (b + 1) * st, -1); if (fz.length >= 3) put(fz, bend); } }
+            });
+        });
+        if (!kill.length) { if (P.on) _ldBack(m); return false; }
+        if (!P.on) {   // the first cut of this mesh: out of its merged square, on an index of its own
+            P.nb = m._ew_noBatch;
+            if (m._ew_parkClone && !m._ew_parkOwnGeo) { var gs = m.geometry; m.geometry = gs.clone(); m.geometry._ew_ldSrc = gs; m._ew_parkOwnGeo = true; _bvhCopyTo(gs, m.geometry); }
+            var gw = m.geometry; _fwOwnGeo(m); if (m.geometry !== gw) m.geometry._ew_ldSrc = gw._ew_ldSrc || gw;
+            if (m._ew_bRec) { if (_fw) _fwCut(m); if (m._ew_bRec) _hqBatchBreak(m._ew_bRec, 'dug'); }
+            m._ew_noBatch = true; P.on = true; P.tree = m.geometry.boundsTree || null;
+        }
+        var A = m.geometry.index.array; A.set(P.I);
+        for (var j = 0; j < kill.length; j++) { A[kill[j] + 1] = A[kill[j]]; A[kill[j] + 2] = A[kill[j]]; }
+        _ldIxDone(m, P); _ldTouched.push(m);
+        if (!oP.length) return false;
+        var g2 = new THREE.BufferGeometry();
+        g2.setAttribute('position', new THREE.Float32BufferAttribute(oP, 3)); g2.setAttribute('normal', new THREE.Float32BufferAttribute(oN, 3)); g2.setAttribute('uv', new THREE.Float32BufferAttribute(oU, 2));
+        if (cs) g2.setAttribute('color', new THREE.Float32BufferAttribute(oC, cs));
+        var o = new THREE.Mesh(g2, m.material); o.name = 'field_laid'; o._ew_fieldStrata = true; o._ew_occSkip = true; o._ew_shadowFlagged = true; o.castShadow = m.castShadow; o.receiveShadow = m.receiveShadow; o.renderOrder = m.renderOrder;
+        grp.add(o);
+        return true;
     }
     /* THE SINK (delivery 9, 2026-09-23): a floor prop standing on a dug cell goes down with the ground — its holder's frame
        is the room's, so the battle-px drop is re-based by the parent's scale; the base is kept and put back. A cell under a
@@ -125711,6 +125898,7 @@ const ThreeRenderer = (function () {
         return n;
     }
     function _fieldDeformRestore() {
+        try { _ldRestore(); } catch (e) {}
         try { _fieldFloorMeshes().forEach(_fieldDeformRestoreMesh); } catch (e) {}
         try { if (_facilityNearGroup) _facilityNearGroup.traverse(function (o) { if (o._ew_hqProp && o._ew_sinkBase != null) o.position.y = o._ew_sinkBase; }); } catch (e) {}
         _fbFreezeStale();
@@ -127213,6 +127401,7 @@ const ThreeRenderer = (function () {
             if (o.isCSS2DObject || (o.name === 'hq_plate' && o._ew_text)) { (plates || (plates = [])).push(o); return; }
             if (!o.isMesh) return;
             if (o.geometry && o.geometry.attributes && o.geometry.attributes.position && !o._ew_fieldStrata && !o._ew_hqOuter && !o._ew_hqGround && !o._ew_hqBackdrop && (o._ew_hqTerrain || o._ew_hqPart === 'floor' || o._ew_hqMarks)) F.floors.push(o);
+            if (_ldIs(o)) (F.laid || (F.laid = [])).push(o);   // THE LAID FLOOR GOES WITH THE GROUND
             if (big) return;
             if (o._ew_hqInst || o._ew_hqTerrain || o._ew_hqOuter || o._ew_hqGround || o._ew_hqTexBuilding || o._ew_hqRoadMark || o._ew_hqRoad || o._ew_hqBackdrop) { big = true; return; }
             var ge = o.geometry, n = ge ? (ge.index ? ge.index.count : (ge.attributes && ge.attributes.position ? ge.attributes.position.count : 0)) : 0;

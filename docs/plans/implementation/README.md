@@ -661,7 +661,7 @@ make 65 to 79 in play (Western Town, Looking-Glass, North Pole). **Followed up 2
 ## Job 10 record
 
 - **Job 10, done. Next: job 11 (match the room), on mondo's go.** No camera shot, no look and no battle rule was changed.
-- **Start** main `4d38548`. **Result** the PR "Walk into battle", page token `?v=20261229-walkin-01-cors`. Notes: `docs/notes/seamless-field-encounter.md` "THE WALK-IN".
+- **Start** main `4d38548`. **Result** the PR "Walk into battle", page token `?v=20261229-walkin-02-cors`. Notes: `docs/notes/seamless-field-encounter.md` "THE WALK-IN".
 - **What changed.** The strike used to stop the walk, hide the canvas, make the whole fight in one go and wait for a 250 ms timer to start drawing it. Now the walk draws on while the fight is made in steps, and one step at the end hands over the canvas and the room. **Undo:** revert the PR, or live `EW_NO_WALK_IN` (the old start), `EW_FW_CARRY_ALL` (every far square moved at once), `EW_NO_SPOT_FREE` (the return stands in the square's exact centre).
 - **Before and after**, the North highway bridge, cloud browser, WebGPU, the same probe (`playtest_perf.js ... --nodraw --fight`). Cloud milliseconds: read them against each other, not as his PC's.
 

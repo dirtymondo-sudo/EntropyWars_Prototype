@@ -1082,6 +1082,21 @@ The first pass kept the room's last picture up over the fight's build (cap raise
     every first use, so this is far worse than real GPUs.
 
 
+## THE LAID FLOOR GOES WITH THE GROUND (2026-12-29, three-renderer.js)
+mondo, on the Flying Dutchman: "some spells that lower the ground were cast, but the top floor of the pirate ship still coveres me and
+the other units that are lower than it".
+- Cause: a dig bends the room's field and its paint, but a floor laid as `arch` rows (ship planks, hatch gratings, plaza paving, deck edges) is
+  its own mesh (`_ew_hqArch`, also inside the merge batches) and never moved, so it hung flat over the hole. Every room, not only the ship.
+- Fix (the `_ld*` block, called by `_fieldDeformApply` / `_fieldDeformRestore`): a floor piece on a DUG square goes; on the square beside it, it is
+  cut fine and bends down the lip with the field; a deck's edge wall is cut down to its square's new top; small things standing there sink;
+  anything else (walls, masts, the hull) stays. Always worked out from the board's heights, so an online guest draws the same and a
+  raise puts the floor back. In story fights the pieces are the walked room's own (`_fwPiece` pushes `F.laid`) and are whole again after.
+- How: a taken triangle is collapsed in its mesh's index, and what is left of it is drawn by small `field_laid` meshes.
+  `_fieldDentWarm` prepares the meshes behind the loading card. A hull drawn in code flags its floor meshes `_ew_hqLaid = true` (`_hqBuildGalleon`).
+- Checked in the cloud: Dutchman main + raised decks (WebGL, Firefox WebGPU), the story ship's fight, Disaster City's plaza. Dig cost about
+  28 -> 37 ms in the cloud's Chromium. Not checked: his PC, two-browser online. Known: a thin beam trim can still cross the hole at a raised
+  deck's edge. Kill switch `window.EW_NO_LAID_DEFORM`. Shots: /mnt/project-files/ship-deck-dig/.
+
 ## THE CRATER UNDER THE PAINT (2026-11-05, three-renderer.js)
 mondo: "in the training room, i used meteor but the floor does not deform and the units are underneath the floor now".
 - Cause: a room's PAINT (`_hqBuildMarks`: `terrain.marks`, the `board` feature's squares, a kit's `marksX`) is its own flat mesh
