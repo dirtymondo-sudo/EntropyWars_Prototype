@@ -67698,6 +67698,10 @@ const ThreeRenderer = (function () {
         _viewW = -1; _viewH = -1;
         _envLookKey = '';   // THE SCENE LOOK: the battle re-applies its map's on the first environment update
         /* THE SEAMLESS FIELD (2026-09-22): a true-ground field keeps the BUILDING'S auto-exposure through the fight (THE ONE BRIGHTNESS: the slider's value is shared) */
+        /* THE SAME SQUARE TWICE (2026-12-29): the scenery group outlives a fight and is built again only when its key moves (the room +
+           the window's corner). The walked room goes HOME after a fight, so a second fight on the same window kept an empty group: the
+           fighters stood in the bare sky. A walk is parked and its room is not hung here = that group is stale, whatever its key says. */
+        if (_horizonGroup && _hqParked && !_fw) _horizonKey = '';
         _arenaLatch();   // THE ARENAS (E8): the room round a PvP arena, read once per fight
         _bodyScaleLatch();   // THE BIG SQUARES: the bodies at their real size on a board of bigger squares
         _fieldGroundArmed = !!_fieldGround();

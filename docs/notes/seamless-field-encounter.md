@@ -1517,6 +1517,13 @@ The strike used to leave the walk first (its loop stopped, its canvas hidden), t
   the city, and again on the way home. A chunk farther from the board than the fight reads keeps the walk's matrices and is placed the
   frame the fight's camera first looks at it (`_fwFarIn`); one never looked at goes home as it stood. Lamps are placed at once wherever
   they hang. The way home logs "N of M far chunks never touched". Off: `window.EW_FW_CARRY_ALL`.
+  Rule for new code: a mesh in a far square carries the WALK's `matrixWorld` in a fight until the camera looks at it, so never read its place
+  without checking `_ew_fwFar`. The fight's own read of the room (`_fwJob`) skips those squares whole (same reach:
+  875 floors, 254 props, 1,112 big pieces with and without them).
+- **THE SAME SQUARE TWICE** (three-renderer.js `_activateBody`): the fight's scenery is built again only when its key moves (room + the
+  window's corner), and the walked room goes home after a fight, so a second fight on the same window stood in the bare sky (a green
+  screen in the city). A fight that starts with a walk parked and no room hung now always builds it. PROBE LESSON: ten fights with the
+  drawing switched off all "passed" with this bug in; look at `ThreeRenderer.hq.dev.fw().on` and at the picture of EVERY fight.
 - **The grid costs less** (data.js; the boards are the same, seven spots hashed before and after): `hqFieldFixedCells` skips the props
   that cannot reach the window, `hqEncounterSeats` picks without sorting every free square, the register uses the strike's own raster.
 - **The seats keep their own floor** (`_encounterPlaceSeats` `ownY`): each side's lead, and each of the native's group, takes the floor

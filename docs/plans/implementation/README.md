@@ -678,7 +678,7 @@ make 65 to 79 in play (Western Town, Looking-Glass, North Pole). **Followed up 2
 | --- | --- |
 | Upper road and the road under it | each fight stands on its own level; the win returns to the leader's square on that level |
 | Picking squares on the upper road | every square asked for was the square picked |
-| Ten fights in a row, levels mixed | all ten started and came home; one grid record kept (it was one more each fight); memory level |
+| Ten fights in a row, levels mixed, five of them on one square | the city stands round all ten (each picture looked at) and all came home. The first try found a real bug: a second fight on the SAME square showed no city, only its sky; fixed; one grid record kept (it was one more each fight); memory level |
 | A blocked return | nine squares under the highway have a pillar on their centre: each now lands in the same square, about 1.3 m aside |
 | A start that fails | back in the walk on the same spot, and it walks |
 | Retreat · loss | the room at the strike's spot · Medical |
