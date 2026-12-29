@@ -1551,6 +1551,7 @@ Nothing here is a new look: the fight reads the numbers the walk already uses.
   and the sky keeps the walk's sun, moon and dusk; the turned round eases to the battle's fixed pair and back. Off: `EW_FIELD_DUSK_OLD`.
 - **THE SCENE KEEPS THE ROOM WHOLE** (`_cutTick`). The cut (walls and ceiling 2 m over the feet) ran under the ambush scene too, so Kit's
   door opened under a blue sky. While `EWScene.on` in a closed room the cut rests; the fight's first picture has it back. Off: `EW_CUT_IN_SCENES`.
+  The ceiling (`_fieldGroundTick`) stays whole in a scene too: its fade by eye height read the battle's own parked camera, high over the roof, not the scene's, and so did the sight-line fade; both rest while a scene plays (follow-up PR, token 20261229-matchroom-02-cors).
   On WebGPU a copied room's cut is now ONE shared value (`_ewNodeClip`, `_ew_cutOne`), as the walked room's is; read per object, a held
   recording kept the height it was made with, so some of Room 64's walls came back and some stayed cut (in the fight one stayed whole).
 - **THE PLANTED FEET** (`_hqStridePace`, `_hqStrideRate`). A scene walk was paced as a share of the walk clip's BATTLE rate (2.05), so a body

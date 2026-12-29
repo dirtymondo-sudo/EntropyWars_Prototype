@@ -124653,11 +124653,18 @@ const ThreeRenderer = (function () {
         var cam = (typeof ThreeCamera !== 'undefined' && ThreeCamera.getCamera) ? ThreeCamera.getCamera() : null; if (!cam) return;
         var s = st.s || 1, y = st.ceil.y;
         var k = Math.max(0, Math.min(1, (cam.position.y - (y - 0.6 * s)) / (2.4 * s)));
-        var op = (1 - k * 0.97) * (1 - _skyOpen.k);   // THE OPEN SKY SHOT: the zodiac / celestial crane fades it all the way out
+        /* THE SCENE KEEPS THE ROOM WHOLE: `cam` is the battle's own parked camera, high over the roof, while a story scene draws from its
+           own inside the room; so in a scene the ceiling stays, and the sight lines (read from the same parked camera) pass it by */
+        var scW = false; try { scW = !!window.EWScene && EWScene.on && !window.EW_CUT_IN_SCENES; } catch (eS) {}
+        if (scW !== !!st.ceil.scene) { st.ceil.scene = scW; for (var sp = 0; sp < st.ceil.parts.length; sp++) st.ceil.parts[sp]._ew_occSkip = scW; }
+        var op = scW ? 1 : (1 - k * 0.97) * (1 - _skyOpen.k);   // THE OPEN SKY SHOT: the zodiac / celestial crane fades it all the way out
         if (Math.abs(op - st.ceil.op) < 0.003) return;
         st.ceil.op = op;
         for (var i = 0; i < st.ceil.mats.length; i++) { st.ceil.mats[i].opacity = op; st.ceil.mats[i].depthWrite = op > 0.5; }
-        for (var j = 0; j < st.ceil.parts.length; j++) st.ceil.parts[j].visible = op > 0.04;
+        for (var j = 0; j < st.ceil.parts.length; j++) {
+            st.ceil.parts[j].visible = op > 0.04;
+            for (var cq = st.ceil.parts[j].parent; cq; cq = cq.parent) if (cq._ew_bun || cq._ew_fz) { cq._ew_bunFree = true; cq._ew_bunDirty = true; }   // WebGPU: its held recording was made with the old fade (a scene that cut from above to inside the room played with no ceiling)
+        }
     }
     /* ══ THE CUT (2026-11-27, mondo in the Sewers: "i can't see the battle at all because the ceiling is covering everything up,
        i thought we already made it to where roofs would disappear" · "roof ceiling whatever, anything that is covering the
