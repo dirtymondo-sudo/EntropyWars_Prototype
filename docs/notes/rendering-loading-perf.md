@@ -6744,4 +6744,6 @@ entered nothing was made until the card.
 one at a time, 120 ms apart; (2) while the tab is hidden. The match being set up goes first (the map picked in the list, both parties as they stand), also from the card's first moment (it finished the title's list first).
 The team room is left alone: its bodies move, a held picture would show. Off: `EW_NO_STILL_WARM`.
 **Cloud, Firefox WebGPU:** 25 s on the map list: 0 -> 112 made. With every pipeline slowed to 310 ms (his PC's pace), 40 s on the list, 90 s of play by the AI: made in play 51 -> 33 (one match each, not the same moves). NOT measured on his PC.
-**Read:** beacon `bk` has a 10th number = made on a still page; the 6th (made in play) should fall. Next if it does not: a longer card (his call) or the team room.
+**Read:** beacon `bk` has a 10th number = made on a still page; the 6th (made in play) should fall. Next if it does not: the team room.
+**The card finishes its work (2026-12-28, mondo: "thats the whole point of the ... loading screen").** The match's card waits until ALL its effects are made (was cut at 20 s). Guards for a hang only: 12 s with none finished, 120 s in all; the card's
+own guard 180 s (battle.js LS_MAX_WAIT_MS), the wait for the other player 150 s. At his PC's pace a quick start is about 50 s of effects the first time; `bk`'s 8th = [wanted, made, ms] should read wanted = made. Cloud at his pace, quickest start: made in play 51 -> 6 (one match each).
