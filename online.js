@@ -563,20 +563,24 @@
            Purely visual — no state mutation, damage numbers still arrive
            only with the authoritative result, and the move ghost is cleared
            by the next state-sync. */
+        /* ONE SOUND A BLOW (performance plan job 07): the host relays the swing, the launch and the hit as they happen. The guest
+           also played one of its own at the order, so it heard its cast twice, and a spell's HIT sound before anything had flown.
+           The order now answers with the button's sound; the blow is heard once, with the blow. */
+        function _orderSfx(old) { return window.EW_NET_OLD_SFX ? old : 'uiConfirm'; }
         function _guestActionFeedback(kind, unit, x, y) {
             try {
                 if (!unit || unit.dead) return;
                 if (kind === 'attack') {
                     if (typeof triggerAttackAnim === 'function') triggerAttackAnim(unit, x, y);
-                    playSfx('basicAttack');
+                    playSfx(_orderSfx('basicAttack'));
                 } else if (kind === 'spell') {
                     var sp = null;
                     if (state.selectedTool && unit.spells) {
                         sp = unit.spells.find(function(s) { return s && s.name === state.selectedTool; }) || null;
                     }
-                    if (typeof triggerCastAnim === 'function') triggerCastAnim(unit, sp);
+                    if (window.EW_NET_OLD_SFX && typeof triggerCastAnim === 'function') triggerCastAnim(unit, sp);   // the body cast at the order and again with the spell
                     var _support = sp && /heal|buff|cleanse|shield|protect/i.test(String(sp.kind || sp.type || ''));
-                    playSfx(_support ? 'buff' : 'spellDamage');
+                    playSfx(_orderSfx(_support ? 'buff' : 'spellDamage'));
                 } else if (kind === 'move' || kind === 'jump') {
                     playSfx('moveStep');
                     if (typeof ThreeRenderer !== 'undefined' && ThreeRenderer.showGhostUnit) {
@@ -584,7 +588,7 @@
                         ThreeRenderer.showGhostUnit(unit, x, y, undefined, { tag: 'netPending', color: tint, opacity: 0.75 });
                     }
                 } else if (kind === 'item') {
-                    playSfx('itemThrow');
+                    playSfx(_orderSfx('itemThrow'));
                 }
             } catch (e) { /* cosmetics must never break the emit */ }
         }
@@ -3193,11 +3197,31 @@
             window.showOppStrikeBanner = showOppStrikeBanner;
         }
 
+        /* ONE HIT, ONE RECOIL, ON BOTH SCREENS (performance plan job 07). The recoil rode the snapshot, and nothing sent one at the
+           hit: the guest got it whenever the next one left, so a body often never moved and its HP fell up to a second after the
+           number. The flash is its own beat now (fog gate: _guestRelayFilter 'unit-flash'), and the hit sends the board at once. */
+        if (typeof _realFlashUnit_impl === 'function') {
+            const _origFlashImpl = _realFlashUnit_impl;
+            let _flashSync = 0;
+            _realFlashUnit_impl = function(unitId, kind, keepPanel, played) {   // played: a round-end tick shown from its buffer, the board is already past it
+                var _netOn = window._NET && window._NET.online;
+                if (!window.EW_NO_HIT_SEQ && (_netOn && _isHost() || _ewRecOn()) && state.phase === 'battle') {
+                    _emit('relay', { type: 'unit-flash', unitId: unitId, kind: kind || 'hit' });
+                    if (!played && !_flashSync) _flashSync = setTimeout(function() { _flashSync = 0; if (state.phase === 'battle' && window._broadcastState) window._broadcastState(); }, 0);
+                }
+                return _origFlashImpl(unitId, kind, keepPanel);
+            };
+            window._ewFlashFromHost = function(unitId, kind) { _origFlashImpl(unitId, kind, true); };
+        }
+
         const _origPlaySfx = playSfx;
         playSfx = function(key, opts) {
             _origPlaySfx(key, opts);
             var _netOn = window._NET && window._NET.online;
-            if ((_netOn && _isHost() || _ewRecOn()) && state.phase === 'battle' && key) {
+            /* the host's own clicks and hovers over its menus are not the other player's to hear */
+            var _ownClick = /^ui/.test(key || '') && window.event && window.event.isTrusted && !window.EW_NET_OLD_SFX;
+            if (opts && opts.ownSeat && !window.EW_NET_OLD_SFX) _ownClick = true;   // the AP tally plays on both screens by itself, sounds and all
+            if ((_netOn && _isHost() || _ewRecOn()) && state.phase === 'battle' && key && !_ownClick) {
                 _emit('relay', { type: 'sfx', key: key });
             }
         };
@@ -3298,7 +3322,7 @@
                          'hideGunRig',
                          /* the aimed body's tile (a wide beam's side lane) */
                          'ax', 'ay',
-                         'staggerMs', 'includePrimary',
+                         'staggerMs', 'includePrimary', 'arriveMs',
                          /* staging (cinematic grammar) beat params */
                          'weight', 'archetype', 'dimMs', 'holdMs',
                          /* timeline cue params (Spell Lab 'cue' intent) —
@@ -6337,6 +6361,11 @@
                         }
                     }
 
+                    if (data.type === 'unit-flash' && _ewMirrorView()) {
+                        var _ufU = st && st.units ? st.units.find(function(u) { return u.id === data.unitId; }) : null;
+                        if (_ufU && !_ufU.dead && window._ewFlashFromHost) window._ewFlashFromHost(_ufU.id, data.kind);
+                    }
+
                     if (data.type === 'sfx' && _ewMirrorView()) {
                         if (data.key && typeof window.playSfx === 'function') {
                             window.playSfx(data.key);
@@ -6846,6 +6875,7 @@
                 };
                 for (var key in st) {
                     if (!st.hasOwnProperty(key) || skip[key]) continue;
+                    if ((key === 'hitFlashIds' || key === 'healFlashIds' || key === 'hitFlashKindById' || key === 'hitFlashSeq') && !window.EW_NO_HIT_SEQ) continue;   // the 'unit-flash' relay carries these
                     var val = st[key];
                     if (val instanceof Set) {
                         s[key] = {
@@ -7404,6 +7434,10 @@
                             }
                             break;
                         }
+                        case 'unit-flash':
+                            u = _gvUnit(data.unitId);
+                            if (enemy(u) && !uv(u)) return null;
+                            break;
                         case 'forced-fall-anim':
                             u = _gvUnit(data.unitId);
                             if (enemy(u) && !tv(data.x, data.y)) return null;

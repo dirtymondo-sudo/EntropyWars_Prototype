@@ -3987,7 +3987,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         /* THE METAL PASS: each impact of a metal spell spits steel sparks off the body it hit */
         if (intent === 'impact') { try { _mtlSpit(spellId, params); } catch (e) {} }
         /* THE P-Z SIGNATURES (2026-10-23): a def naming `pzSig` runs its race signature; `pzOwn` = it owns the intent */
-        if (effectDef.pzSig && _PZ_SIGS[effectDef.pzSig] && !_catOff('spells')) {
+        if (effectDef.pzSig && _PZ_SIGS[effectDef.pzSig] && !_catOff('spells') && !(intent === 'beam' && _oneBeamSig(spellId, effectDef, true))) {
             try { _PZ_SIGS[effectDef.pzSig](params || {}, spellId, intent, effectDef); } catch (e) { console.warn('[VFX] pz signature failed', spellId, e); }
             if (effectDef.pzOwn) return;
         }
@@ -5168,10 +5168,13 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         }
 
         var hitTiles = params.hitTiles;
+        /* ONE ATTACK, ONE BEAM (performance plan job 07): a caller that hands over an EMPTY path means the line is stopped at once.
+           It was drawn at its full range, through the wall. Now it reaches the face of the first square and no further. */
+        var _shut = Array.isArray(hitTiles) && !hitTiles.length && !window.EW_NO_ONE_BEAM;
         if (!hitTiles || !hitTiles.length) {
             hitTiles = [];
             var cx = fromX + dx, cy = fromY + dy;
-            for (var i = 0; i < range; i++) {
+            for (var i = 0; i < (_shut ? Math.min(1, range) : range); i++) {
                 hitTiles.push({ x: cx, y: cy });
                 cx += dx; cy += dy;
             }
@@ -5283,6 +5286,33 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
 
         var chargeMs        = beamDef.chargeMs != null ? beamDef.chargeMs : 80;
         var beamMs          = beamDef.beamMs != null ? beamDef.beamMs : 280;
+        /* ONE ATTACK, ONE BEAM: a beam that has its own painted line (_PZ_SIGS.f4*) was drawn twice, once by the kit on the real
+           squares and once by its signature at full range and one height. The signature is the body now, on the kit's own two
+           ends; the kit keeps the clash, the ring and the splash, in the same colour. */
+        var _sig = _oneBeamSig(spellId, beamDef), _wallEnd = null, _ends = null;
+        if (_sig) {
+            _ends = [_startW || _worldTorso(fromX, fromY), _endW || _worldTorso(hitTiles[hitTiles.length - 1].x, hitTiles[hitTiles.length - 1].y)];
+            _wallEnd = _shut ? { edge: false } : _beamKitClashAt(fromX, fromY, dx, dy, range, hitTiles);
+            var _exS = _shut ? -0.55 : (_wallEnd && _wallEnd.kind === 'wall') ? 0.45 : 0;   /* to the wall's face, no further */
+            if (_exS) {
+                var _nS = Math.max(1, hitTiles.length), _A = _ends[0], _B = _ends[1], _f = 1 + _exS / _nS;
+                _ends[1] = { x: _A.x + (_B.x - _A.x) * _f, y: _A.y + (_B.y - _A.y) * _f, z: _A.z + (_B.z - _A.z) * _f, ts: _A.ts };
+            }
+        }
+        /* THE HIT ON THE BEAM: battle.js says when the damage lands (arriveMs from the launch). The beam leaves so that its front
+           reaches the aimed body at that moment: never a number before the light. */
+        var _share = 1, _travel = _sig ? _sig.travel : 0;
+        if (params.tx != null && (dx || dy)) {
+            var _dd2 = dx * dx + dy * dy, _lt2 = hitTiles[hitTiles.length - 1];
+            var _a2 = ((params.tx - fromX) * dx + (params.ty - fromY) * dy) / _dd2, _e2 = ((_lt2.x - fromX) * dx + (_lt2.y - fromY) * dy) / _dd2;
+            if (_a2 > 0 && _e2 > 0) _share = Math.min(1, _a2 / _e2);
+        }
+        var _kitB = !window.EW_NO_ONE_BEAM && _beamKitFor(spellId);
+        if (params.arriveMs > 0 && (_sig || (_kitB && !_kitB.blast))) {
+            var _lance = _sig ? _sig.travel : Math.min(_kitB.style === 'ki' ? 150 : 110, beamMs * 0.24);
+            chargeMs = Math.max(0, params.arriveMs - _lance * (_sig ? _share : 1 - Math.pow(1 - _share, 1 / 3)));
+            if (_sig && _lance * _share > params.arriveMs) _travel = Math.max(30, params.arriveMs / _share);   /* a fast playback: the front keeps up */
+        }
         var beamSprite      = beamDef.beamSprite || 'plasma';
         var beamThickness   = beamDef.beamThickness || 14;
         var beamHeadSprite  = beamDef.beamHeadSprite || null;
@@ -5325,11 +5355,13 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
                beam def's configured pixel thickness so wide "wave" beams stay
                chunky. Falls back to flat sprite quads only without a 3D scene. */
             var _laserThick = Math.max(0.6, (beamThickness / 14));
+            if (_sig) { try { _PZ_SIGS[beamDef.pzSig](Object.assign({}, params, { _ends: _ends, _travel: _travel, hitTiles: hitTiles }), spellId, 'beam', beamDef); } catch (e) { console.warn('[VFX] line signature failed', spellId, e); } }
             var _laserOk = _vcSB ? true : _vcKit ? _beamKit3D(fromX, fromY, _lastTile.x, _lastTile.y, {
-                kit: _vcKit, glow: _bc.glow, beamMs: beamMs, thickness: _laserThick,
+                kit: _sig ? Object.assign({}, _vcKit, { col: _sig.glow }) : _vcKit, glow: _bc.glow, beamMs: _sig ? _travel + _sig.hold : beamMs, thickness: _laserThick,
+                frontMs: _travel, shut: _shut,
                 clash: _beamKitClashAt(fromX, fromY, dx, dy, range, hitTiles),
                 startW: _startW || undefined, endW: _endW || undefined,
-            }) : _spawnLaserBeam3D(fromX, fromY, _lastTile.x, _lastTile.y, {
+            }) : _sig ? true : _spawnLaserBeam3D(fromX, fromY, _lastTile.x, _lastTile.y, {
                 core: _bc.core, glow: _bc.glow, beamMs: beamMs, thickness: _laserThick,
                 shake: shake || false,
                 startW: _startW || undefined, endW: _endW || undefined,
@@ -5373,10 +5405,11 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
                 });
             }
 
-            for (var i = 0; i < hitTiles.length; i++) {
+            for (var i = 0; i < hitTiles.length && !_shut; i++) {
                 var t = hitTiles[i];
                 if (impactTileId && EFFECTS[impactTileId]) {
-                    _spawnEffect(EFFECTS[impactTileId], { tx: t.x, ty: t.y });
+                    if (_sig) (function (q, at) { _fxDelay(function () { if (!_suppressed()) _spawnEffect(EFFECTS[impactTileId], { tx: q.x, ty: q.y }); }, at); })(t, _travel * (i + 1) / hitTiles.length);   /* each square lights as the front passes it */
+                    else _spawnEffect(EFFECTS[impactTileId], { tx: t.x, ty: t.y });
                 }
                 if (leaveScorch) {
                     var c = tilePx(t.x, t.y);
@@ -6818,6 +6851,8 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         var C = _beamKitCols(o.glow, K), st = K.style || 'blaster';
         var thick = (o.thickness != null ? o.thickness : 1) * (K.thick || 1), beamMs = o.beamMs != null ? o.beamMs : 440;
         thick = Math.min(st === 'ki' ? 1.9 : 1.4, thick);   /* a wide beam def made a band a square wide that washed out to cream */
+        var lanceMs = o.frontMs || Math.min(st === 'ki' ? 150 : 110, beamMs * 0.24);
+        if (!o.frontMs) {   /* ONE ATTACK, ONE BEAM: frontMs = the spell's own painted line is the body, and this is its travel */
         function cyl(radius, color, opacity, order, add) {
             var m = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 16, 1, true), new THREE.MeshBasicMaterial({ color: new THREE.Color(color),
                 transparent: true, opacity: 0, side: THREE.DoubleSide, blending: add ? THREE.AdditiveBlending : THREE.NormalBlending, depthWrite: false }));
@@ -6844,7 +6879,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         var spr = function (col, order) { var sp = new THREE.Sprite(_sigMagicOrbMat(col, _sigGlowTex())); sp.geometry._ew_shared = true; sp.position.copy(start); sp.renderOrder = order; _vfxAdd(scene, sp); return sp; };
         var head = spr(C.glow, 215), muzzle = spr(C.glow, 215);
         var headK = (K.head != null ? K.head : (st === 'ki' ? 0.95 : st === 'wand' ? 0.42 : 0.36)) * thick;
-        var lanceMs = Math.min(st === 'ki' ? 150 : 110, beamMs * 0.24), fadeMs = Math.max(120, beamMs * 0.32), holdEnd = beamMs - fadeMs;
+        var fadeMs = Math.max(120, beamMs * 0.32), holdEnd = beamMs - fadeMs;
         var entry = { meshes: [glow.mesh, sh.mesh, edge.mesh, core.mesh, head, muzzle], done: false };
         for (var rM = 0; rM < rings.length; rM++) entry.meshes.push(rings[rM].mesh);
         _animate3D(entry, beamMs, function (el) {
@@ -6872,6 +6907,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             var mz = ts * 0.42 * thick * (1 + 0.5 * Math.max(0, 1 - el / 160)) * thin;
             muzzle.scale.set(mz, mz, 1); muzzle.material.opacity = 0.7 * op;
         });
+        }
         /* THE CLASH: where the line meets what stands against it, for the hold */
         if (o.clash) {
             var cw = _worldTorso(o.clash.x, o.clash.y), cpt = new THREE.Vector3(cw.x, cw.y, cw.z);
@@ -6883,7 +6919,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         }
         /* beat 3: the impact, as the front arrives. The splash goes BACK and to the sides, so the body and its number stay clear */
         _fxDelay(function () {
-            if (_suppressed() || !_canSpawn()) return;
+            if (_suppressed() || !_canSpawn() || o.shut) return;
             try { _sigShockRing3D(toTx, toTy, { color: C.glow, r0: ts * 0.12, r1: ts * (st === 'ki' ? 1.25 : 0.85), ms: 320, height: 3 }); } catch (e) {}
             var sS = _worldToSpawn(a), eS = _worldToSpawn(b), dx = sS.x - eS.x, dy = sS.y - eS.y, dl = Math.sqrt(dx * dx + dy * dy) || 1; dx /= dl; dy /= dl;
             var nS = st === 'ki' ? 22 : 12;
@@ -73494,29 +73530,50 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     };
     SPELL_MAP['raceShatterLattice'] = { impact: 'f4Shatter_impact' };
 
+    var _F4_LINES = {};
     /* ════ THE BEAMS YOU CAN SEE — Ki Wave (the gold wave, wide), Last Light (white starlight), Fractal Stitch (a violet
        needle that zigzags through each body on the line, its thread left behind), Entropic Beam (grey-violet, brighter),
        Blue Wave (blue). They ride the beam intent's own params: from the caster, along (dx, dy) for `range` tiles,
        or along beamPath (a zigzag's bodies in order) ════ */
     function _f4LinePts(F, p, ts) {
         var pts = [], from = { x: p.fromX, y: p.fromY };
+        if (p._ends) {   /* ONE ATTACK, ONE BEAM: the beam's own two ends, on its real squares and heights */
+            for (var e0 = 0; e0 < 2; e0++) pts.push(new THREE.Vector3(p._ends[e0].x - F.wp.x, p._ends[e0].y - F.wp.y, p._ends[e0].z - F.wp.z));
+            if (!_pzSeen(from.x, from.y)) pts[0].lerp(pts[1], 0.3);
+            return pts;
+        }
         var see = _pzSeen(from.x, from.y), o = _nvOff(F, from.x, from.y);
         pts.push(new THREE.Vector3(o.x, o.y + ts * 0.62, o.z));
         if (Array.isArray(p.beamPath) && p.beamPath.length) {
             for (var i = 0; i < p.beamPath.length; i++) { var q = _nvOff(F, p.beamPath[i].x, p.beamPath[i].y); pts.push(new THREE.Vector3(q.x, q.y + ts * 0.62, q.z)); }
         } else {
-            var rg = p.range || 4, ex = from.x + (p.dx || 0) * rg, ey = from.y + (p.dy || 0) * rg, e = _nvOff(F, ex, ey);
-            pts.push(new THREE.Vector3(e.x, o.y + ts * 0.62, e.z));
+            var rg = p.range || 4, ey2 = o.y + ts * 0.62;
+            if (!window.EW_NO_ONE_BEAM && Array.isArray(p.hitTiles)) {   /* the squares the cast really crosses (a wall ends it), and the slope up or down to the aimed body */
+                rg = Math.max(0.45, Math.min(rg, p.hitTiles.length));
+                if (p.fromZ != null && p.tz != null && p.tx != null) {
+                    var st2 = ((p.tx - from.x) * (p.dx || 0) + (p.ty - from.y) * (p.dy || 0)) / (((p.dx || 0) * (p.dx || 0) + (p.dy || 0) * (p.dy || 0)) || 1);
+                    if (st2 >= 1) { var ya = _worldTorsoAtLevel(from.x, from.y, p.fromZ).y, yb = _worldTorsoAtLevel(p.tx, p.ty, p.tz).y; ey2 += (yb - ya) * rg / st2; }
+                }
+            }
+            var wA = _worldPos(from.x, from.y), wB = _worldPos(from.x + (p.dx || 0), from.y + (p.dy || 0));
+            pts.push(new THREE.Vector3(o.x + (wB.x - wA.x) * rg, ey2, o.z + (wB.z - wA.z) * rg));
         }
         if (!see) pts[0].lerp(pts[1], 0.3);   /* a fogged caster: the beam comes out of the fog, not out of the caster's tile */
         return pts;
+    }
+    /* ONE ATTACK, ONE BEAM: which painted line is this beam's body (null = the beam draws as before). A line along bodies
+       (beamPath, Fractal Stitch) and a thrown thing (Bone Lance) keep their own way. Off: window.EW_NO_ONE_BEAM = true. */
+    function _oneBeamSig(spellId, def, any) {
+        if (window.EW_NO_ONE_BEAM || !def || !def.pzSig || def.pzOwn || _f4Off()) return null;
+        var K = _beamKitFor(spellId); if (!K || K.blast) return null;   /* only where the kit would draw a second body */
+        var L = _F4_LINES[def.pzSig]; return (L && !L.needle && (any || !L.kitBody)) ? L : null;   /* kitBody: the kit's beam is the body and the painted line is not drawn (Entropic Beam: the line washed its violet out to white) */
     }
     function _f4LineSig(o) {
         return function (p) {
             if (_f4Off() || p.fromX == null) return;
             var F = _nrvFrame(p.fromX, p.fromY), ts = F.ts, pts = _f4LinePts(F, p, ts), segs = [], total = 0;
             for (var i = 0; i < pts.length - 1; i++) { var L = pts[i].distanceTo(pts[i + 1]); segs.push({ b: _f4Beam(F.g, pts[i], pts[i + 1], { ts: ts, r: o.r, glow: o.glow, core: o.core, haze: o.haze, map: o.map ? o.map() : null }), at: total, L: L }); total += L; }
-            var travel = o.travel || 260, hold = o.hold || 520, end = travel + hold + 360, rings = [];
+            var travel = p._travel || o.travel || 260, hold = o.hold || 520, end = travel + hold + 360, rings = [];
             if (o.rings) for (var r = 0; r < 4; r++) { var rm = _pzMesh(new THREE.TorusGeometry(ts * 0.2, ts * 0.012, 6, 28), _pzGlow(o.glow), F.g); rm.visible = false; rings.push(rm); }
             var head = o.needle ? _pzMesh(new THREE.ConeGeometry(ts * 0.035, ts * 0.42, 6), _pzGlow(0xffffff), F.g) : null;
             var dir = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
@@ -73541,13 +73598,18 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             });
         };
     }
-    _PZ_SIGS.f4KiWave = _f4LineSig({ r: 0.16, glow: 0xffd24d, core: 0xfffbe8, haze: 0xffa020, rings: true, travel: 220, hold: 620, flicker: true });
-    _PZ_SIGS.f4LastLight = _f4LineSig({ r: 0.07, glow: 0xd8e4ff, core: 0xffffff, haze: 0x8a7aff, travel: 240, hold: 520 });
-    _PZ_SIGS.f4Stitch = _f4LineSig({ r: 0.022, glow: 0xc9a8ff, core: 0xffffff, haze: 0x7a4adf, needle: true, travel: 420, hold: 520 });
-    _PZ_SIGS.f4Entropic = _f4LineSig({ r: 0.06, glow: 0xb8a8d8, core: 0xffffff, haze: 0x5a4a8a, travel: 200, hold: 480, op: 0.95 });
-    _PZ_SIGS.f4BlueWave = _f4LineSig({ r: 0.13, glow: 0x3a8aff, core: 0xd8ecff, haze: 0x1a4aff, rings: true, travel: 280, hold: 520 });
+    _PZ_SIGS.f4KiWave = _f4LineSig(_F4_LINES.f4KiWave = { r: 0.16, glow: 0xffd24d, core: 0xfffbe8, haze: 0xffa020, rings: true, travel: 220, hold: 620, flicker: true });
+    _PZ_SIGS.f4LastLight = _f4LineSig(_F4_LINES.f4LastLight = { r: 0.07, glow: 0xd8e4ff, core: 0xffffff, haze: 0x8a7aff, travel: 240, hold: 520 });
+    _PZ_SIGS.f4Stitch = _f4LineSig(_F4_LINES.f4Stitch = { r: 0.022, glow: 0xc9a8ff, core: 0xffffff, haze: 0x7a4adf, needle: true, travel: 420, hold: 520 });
+    _PZ_SIGS.f4Entropic = _f4LineSig(_F4_LINES.f4Entropic = { r: 0.06, glow: 0xb8a8d8, core: 0xffffff, haze: 0x5a4a8a, travel: 200, hold: 480, op: 0.95, kitBody: true });
+    _PZ_SIGS.f4BlueWave = _f4LineSig(_F4_LINES.f4BlueWave = { r: 0.13, glow: 0x3a8aff, core: 0xd8ecff, haze: 0x1a4aff, rings: true, travel: 280, hold: 520 });
     _PZ_SIGS.f4BoneLanceTrail = _f4LineSig({ r: 0.012, glow: 0xe8e2d0, core: 0xffffff, haze: 0x6a5a4a, travel: 260, hold: 140, op: 0.6 });
     function _f4WithSig(effectId, sig) { if (EFFECTS[effectId]) EFFECTS[effectId] = Object.assign({}, EFFECTS[effectId], { pzSig: sig }); }
+    /* Freeze Breath copied Ki Wave's beam row, and with it the gold wave: it breathes its own cold beam (job 07) */
+    if (!window.EW_NO_ONE_BEAM && EFFECTS['raceKiWave_beam'] && SPELL_MAP['raceFreezeBreath'] && SPELL_MAP['raceFreezeBreath'].beam === 'raceKiWave_beam') {
+        EFFECTS['raceFreezeBreath_beam'] = Object.assign({}, EFFECTS['raceKiWave_beam'], { impactTileEffect: '_ice_impact_tile' });
+        SPELL_MAP['raceFreezeBreath'].beam = 'raceFreezeBreath_beam';
+    }
     _f4WithSig('raceKiWave_beam', 'f4KiWave');
     _f4WithSig('sigLastLight_beam', 'f4LastLight');
     _f4WithSig('raceEntropicBeam_beam', 'f4Entropic');
@@ -73569,7 +73631,9 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     ] };
     _PZ_SIGS.f4BoneLance = function (p) {
         if (_f4Off() || p.fromX == null) return;
-        var ts = _cfg().tileSize || 128, rg = p.range || 4, ex = p.fromX + (p.dx || 0) * rg, ey = p.fromY + (p.dy || 0) * rg;
+        var ts = _cfg().tileSize || 128, rg = p.range || 4;
+        if (!window.EW_NO_ONE_BEAM && Array.isArray(p.hitTiles)) rg = Math.max(1, Math.min(rg, p.hitTiles.length));   /* it stops where the cast's line stops */
+        var ex = p.fromX + (p.dx || 0) * rg, ey = p.fromY + (p.dy || 0) * rg;
         try { _PZ_SIGS.f4BoneLanceTrail(p); } catch (e) {}
         if (!_wpnReady('femur')) return;
         var inst = _wpnInstance('femur', ts * 0.85); if (!inst) return;

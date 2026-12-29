@@ -8148,3 +8148,19 @@ home, `camera._ownView`, and one thing at a time may borrow it. Each viewer's ow
   stay, the other seat may have to travel. Burning / poisoned units tick in the rules' own order: never sort them for the camera (a stacked or growing tick can kill, and who falls first can decide a match). The shot focus was relayed twice (its inner dive too): once now (`_inner`).
 - **One thing kept on purpose:** a turn's or a return's travel to a unit still finishes under a wheel or an orbit (THE GLIDE SURVIVES THE HAND, 11-09: stopping it left the camera halfway). A pick's glide does stop.
 - Probe: `playtest_viewowner.js` (`CASES=more` = wheel / orbit in a shot, Move, a spell, an attack, a round end); `playtest_match.js` prints OWN VIEW per seat.
+
+## ONE ATTACK, START TO FINISH (2026-12-29, performance plan job 07)
+Ki Wave (down a slope, against a wall) and Double Pump, timed part by part on the page's clock with `playtest_attack.js`. Looks and timing only: no damage, cost or rule changed.
+- **One beam** (three-vfx-effects.js `_oneBeamSig`, `_F4_LINES`). Ki Wave and Entropic Beam were drawn twice: the beam kit on the real squares, and the painted line (`_PZ_SIGS.f4*`) at full range and one height,
+  so it went through the wall. Ki Wave's painted line is now the body, on the kit's two ends (slope included, up to the wall's face); the kit keeps the clash, the ring and the splash, in the same colour. Entropic Beam keeps the kit's violet body and drops its line, which washed out to white (`kitBody`). Last Light, Blue Wave and Bone Lance's
+  line end where the cast ends too. An EMPTY `hitTiles` array means the line is shut at once: the beam reaches the first square's face, never the full range (no array at all = the old rebuild from `range`). Freeze Breath had copied
+  Ki Wave's beam row and wore the gold wave; it has its own row. Kill switch: `window.EW_NO_ONE_BEAM = true`.
+- **The hit on the beam.** battle.js passes `arriveMs` (launch to damage) with the line cast; any kit beam now leaves so that its front is at the aimed body when the damage lands. Ki Wave's kit beam used to start after the damage.
+- **One hit, one recoil** (battle.js `_realFlashUnit_impl`, `state.hitFlashSeq`; three-renderer.js `_hitSeqSeen`, `_recoilHeld`). A flash lasts 420 ms and Double Pump's second hit lands at 340, so it moved nobody, and the first hit's timer
+  ended the second's flash. Each hit has a number: the body answers when it moves, and only the newest hit's timer ends the flash. A guard break, a fall, a block or a death is never cut short by a small second hit. Online the flash is its own relay (`unit-flash`, fog-gated;
+  the guest replays it without touching its unit card) and the hit sends the board at once: both used to wait for the next snapshot, so the guest's body often never moved and its HP fell up to a second after the number.
+  Kill switch: `window.EW_NO_HIT_SEQ = true`.
+- **One sound a blow** (online.js `_orderSfx`). The guest played a swing or a HIT sound at its own order, then the host's relayed ones. The order now answers with the button's sound, and the caster no longer casts once at the order and again with the spell. The AP tally's ticks play on each screen by themselves (`ownSeat`), not relayed as well. The host's own menu clicks are no longer relayed, and a
+  hit that brings its victim's card up makes no menu click (`focusUnitPanel`). Kill switch for the first two: `window.EW_NET_OLD_SFX = true`.
+- **Stale callbacks.** A later hit and a line's damage do nothing once the match is over or the body has left it; no second shell flies at a body already falling.
+- Probe: `node playtest_attack.js` (`CASES=ki,pump,killki,fastki,fastpump,death,leaveki`, any spell id, `ki:EW_NO_ONE_BEAM` = the old way in the same match; `LIVE=1` keeps the match open; `SEATS=2` online; `CLOCK=1` + `pics_ki` = pictures).
