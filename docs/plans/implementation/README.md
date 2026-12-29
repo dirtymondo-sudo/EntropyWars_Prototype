@@ -693,7 +693,7 @@ make 65 to 79 in play (Western Town, Looking-Glass, North Pole). **Followed up 2
 ## Job 11 record
 
 - **Job 11, done. Next: job 12 (the Bayside entrance), on mondo's go.** Nothing is a new look: every number is one the walk already used.
-- **Start** main `47a3aa8`. **Result** PR #3282, page token `?v=20261229-matchroom-01-cors`. Notes: `docs/notes/seamless-field-encounter.md` "MATCH THE ROOM".
+- **Start** main `47a3aa8`. **Result** PR #3282, page token `?v=20261229-matchroom-02-cors`. Notes: `docs/notes/seamless-field-encounter.md` "MATCH THE ROOM". A follow-up PR (token `20261229-matchroom-02-cors`) keeps the ceiling whole in the ambush scene: its fade read the parked battle camera, not the scene's.
 - **Undo:** revert the PR, or live `EW_FIELD_OWN_RIG` (the fight's old light), `EW_FIELD_DUSK_OLD`, `EW_CUT_IN_SCENES`, `EW_SCENE_FEET_FIXED`.
 
 | | Walk | Fight before | Fight now |
