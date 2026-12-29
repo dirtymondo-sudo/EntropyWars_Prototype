@@ -541,7 +541,21 @@ make 65 to 79 in play (Western Town, Looking-Glass, North Pole). **Followed up 2
 - **Job 06, done. Next: job 07 (one attack from start to finish), on mondo's go.** mondo OK'd the plan and its pictures before anything was built ("Build it as planned", 29 Dec): https://claude.ai/artifact/S9JsCwzYxFQmKFBXgcSkbP
 - **Start** main `fdc43e7`. **Result** the PR "The tactical camera: one owner for the view", page token `?v=20261229-view-01-cors`. Notes: `docs/notes/champions-combat.md` "THE VIEW OWNER".
 - **His rows.** The newest `perf_beacons` row is still 895 (28 Dec 23:56 UTC), from before job 04: the last two numbers of `ai` stay unread, and there is no `battle host` / `battle guest` row.
-@@RESULTS@@
+- **Before and after** (cloud, the real game, 1920 x 980, `playtest_viewowner.js`, Area 51; Stonehenge the same after):
+
+| What | Before | After |
+| --- | --- | --- |
+| Picking a target turns the field | 39° to 111° | 0°; 15° to 30° only where a stone or a body hides one of the two |
+| Stepping between two opposite targets | flips 180° | 0° |
+| Back / Escape out of a pick, Move or a ground spell | 1.0 to 1.4 squares off | the exact view (0 squares, 0°, x1.00) |
+| Next turn after a zoom out | x4 to x5 closer | his zoom stays |
+| A preview while the hand holds the camera | moved the camera | no move |
+| Looking through the target list | turned the unit (matters for back hits) | the unit stays |
+| Round end | 9 moves | 0 at a wide zoom; 4 to 6 at a close zoom with three groups far apart |
+
+- **Both seats** (`playtest_match.js`, one whole match, 6 rounds, fog, opposite camera settings): host set zoom 0.45 and heading 85°, guest 1.6 and -25°; both still held theirs at the end. 0 automatic moves under a hand on either
+  seat, 0 round-end beats sent twice, 0 orders lost, 0 of 458 state checks apart, no page errors.
+- **Seen on the way, not job 06:** a guest's snapshot still carries `units[]._aiRecentTiles`, squares an unseen enemy lately stood on (59 packets in that match). No screen shows it; it belongs with the next anti-cheat pass.
 - **Undo:** live with `EW_NO_VIEW_OWNER = true` in the console, or revert the PR.
 - **Left as it was, on purpose.** The action camera and every spell shot (job 07). A glide to a unit at a turn start or after an action still finishes under a wheel or an orbit (stopping it left the camera halfway, mondo 9 Nov).
 
