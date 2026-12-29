@@ -75,7 +75,7 @@ const OP = () => {
   page.on('pageerror', e => { logs.write('PAGEERROR ' + (e && e.stack || e) + '\n'); say('PAGEERROR', String(e && e.message || e).slice(0, 200)); });
   page.on('crash', () => say('PAGE CRASHED'));
   await page.addInitScript((fl) => fl.forEach(k => { window[k] = true; }), FLAGS);
-  await page.goto('http://localhost:3000/?nomenu3d', { waitUntil: 'commit', timeout: 60000 });
+  await page.goto('http://localhost:3000/?nomenu3d' + (/webgpu|firefox/i.test(process.env.EW_PROBE_GL || '') ? '&ew_gpu=webgpu' : ''), { waitUntil: 'commit', timeout: 60000 });
   for (let i = 0; i < 240; i++) { try { if (await page.evaluate(() => typeof window._hqEnter === 'function' && typeof ThreeRenderer !== 'undefined' && !!ThreeRenderer.hq)) break; } catch (e) {} await sleep(500); }
   await page.evaluate(OP); await page.mouse.move(640, 360);
   say('READY', await page.evaluate(() => JSON.stringify(window.EW_BUILD || null)).catch(() => ''));
