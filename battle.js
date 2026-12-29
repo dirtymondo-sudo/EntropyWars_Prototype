@@ -63689,7 +63689,8 @@
             prog.spell = [0, 0];
             try {
                 if (window.ThreeVFXEffects && typeof window.ThreeVFXEffects.warmSpellLibrary === 'function') {
-                    warmers.push(window.ThreeVFXEffects.warmSpellLibrary((d, t) => { prog.spell = [d, t]; }));
+                    const warmSp = () => { warmers.push(window.ThreeVFXEffects.warmSpellLibrary((d, t) => { prog.spell = [d, t]; })); };
+                    if (_encMatch && window._ewWalkIn) window._ewWalkIn.push('spells', warmSp); else warmSp();   // THE WALK-IN: a step of its own
                 }
             } catch (e) {}
             // THE BLACK PYRAMID (2026-11-07): the spell-made monuments' sheets for THIS board (a beach's own sand), requested
@@ -63862,6 +63863,7 @@
                models in as they land; a cold GLB is a stand-in for a moment, never a card. VS-CPU only, so no
                start barrier is skipped. */
             if (_encMatch) {
+                if (window._ewWalkIn) { window._ewWalkIn.push('fight', finish, true); return; }   // THE WALK-IN (map.js): the last step, once the slide is over
                 Promise.resolve().then(finish);
                 return;
             }
@@ -66341,6 +66343,7 @@
             /* THE SCENE REPLAY (2026-11-13): the journal asked for the fight's `after` scene alone (the run's `sceneOnly`) */
             const _qOnly = !!(_encRun() && _encRun().sceneOnly === 'after' && _encRun().quest && _encRun().quest.after && !state.devAutoSim);
             const _qScene = !_qOnly && !!(_encRun() && _questSceneRow() && _questSceneHide());
+            if (window._ewWalkIn && window._hqWalkInCut) window._hqWalkInCut();   // THE WALK-IN's cut: from here the fight draws, so the leaps below play
             if (_encRun() && !_qScene && !_qOnly) _encPartyDashIn();   // THE DASH-IN: the party leaps in behind the lead as the crane lifts off
             if (_encRun() && _encRun().quest && !_qScene && !_qOnly) _questFightArrive();   // THE QUESTS: the guest and the enemies come out of the portal
 

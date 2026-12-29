@@ -1480,3 +1480,37 @@ Drawing only, each viewer's own: nothing relayed (RULE #2).
   map.js passes the walker's `y` in `hqFieldFrame`'s first feet row; without a `y` the rule is off.
 - THE SEATS (map.js `_encounterPlaceSeats`, every room): on a two-floor square whose columns do not stand yet, the unit keeps the floor it asked for (was: level 0, so a fight
   begun on a deck started on the ground under it).
+
+## THE WALK-IN (perf plan job 10, 2026-12-29: "walk into a battle without the world reloading")
+The strike used to leave the walk first (its loop stopped, its canvas hidden), then make the whole fight in one task, then wait for a
+250 ms timer to notice that a fight existed and start its loop. Now the walk goes on drawing until the fight is ready.
+- **The order** (map.js `_hqEncounterFire` -> `_hqWalkInGo`): the walker and the native slide onto their squares and are HELD there
+  (`encounterSnap({ hold: true })`; no input, the room and the camera still run) while the fight is made in steps between drawn frames:
+  party, field, match, enemy, units, start, spells, music. A frame gives the launch a third of its own length, 6 ms at least, so a slow
+  machine takes more steps a frame and the fight comes no later. Free time goes to `_hqWalkInPrep` (the mask files of the room's big groups).
+- **The steps**: `_hqEncounterSteps` is `_hqEncounterStart` as a generator; `_msConfirm`'s encounter branch and battle.js'
+  `showBattleLoadingScreen` push theirs on `window._ewWalkIn` (`W.push(name, fn, last)`; `last` waits for the slide). With no walk-in
+  open every piece runs at once, as before. While it is open `render()` only marks the page dirty: the fight's page is drawn once.
+- **The cut** (`_hqWalkInCut`, called in battle.js `_afterVSSplash` before the leap-in): title layer off, walk parked, fight's loop on, in
+  ONE task: `window._ewThreeAutoActivate()` is the old timer's own body. The fight's camera starts from the walk's camera read at the cut.
+- **The party's leap-in plays every time.** It needs a drawn fight, which used to arrive up to 250 ms too late. (A quest fight that starts
+  with no strike takes the old way, its portal's leaps are as they were.)
+- **Who takes it**: a strike whose fight is drawn in the walked room (`ThreeRenderer.hq.walkInOk`). A ball world, a voyage, an area board,
+  a scene replay, a quest start with no strike: the old way. A CPU or PvP match never opens a walk-in. Off: `window.EW_NO_WALK_IN`.
+- **A launch that fails** before the match exists goes back to the walk where it stood (`_hqWalkInAbort`); after, the old way out.
+- **THE FAR SQUARES STAY PUT** (three-renderer.js `_fwFarChunks`): laying the room on the board wrote a world matrix on every piece of
+  the city, and again on the way home. A chunk farther from the board than the fight reads keeps the walk's matrices and is placed the
+  frame the fight's camera first looks at it (`_fwFarIn`); one never looked at goes home as it stood. Lamps are placed at once wherever
+  they hang. The way home logs "N of M far chunks never touched". Off: `window.EW_FW_CARRY_ALL`.
+- **The grid costs less** (data.js; the boards are the same, seven spots hashed before and after): `hqFieldFixedCells` skips the props
+  that cannot reach the window, `hqEncounterSeats` picks without sorting every free square, the register uses the strike's own raster.
+- **The seats keep their own floor** (`_encounterPlaceSeats` `ownY`): each side's lead, and each of the native's group, takes the floor
+  nearest its OWN feet; before, everybody asked for the walker's.
+- **THE SQUARE'S OWN FREE SPOT** (`_hqSpotFree`, in `_hqGoTo`): a square the board allows can have its centre inside a pillar (nine under
+  the highway). The feet get the nearest point that can be walked from: same square first, then to 8 m, same floor. Off: `window.EW_NO_SPOT_FREE`.
+- **The field before is let go** (`_hqFieldRelease`): every strike left its window's record in four registries for the session.
+- **Not done, on purpose**: the room is still laid under a holder in the board's own frame (`_fw.M`). Turning that round (room in its own
+  metres, battle layer moved) touches every world-space look the fight has: fog, outlines, lamps, wall cuts, shadows.
+- **Probe**: `playtest_handover.js <room> --replwalk --repl=<dir>` runs scripts in the page from the walk (`in-N.js` -> `out-N.json` + picture);
+  `EW_PORT` picks the server. `window._ewWalkInLast.log` = [step, ms after the strike, ms it took].
+Story fights only, against the CPU: nothing relayed (RULE #2).

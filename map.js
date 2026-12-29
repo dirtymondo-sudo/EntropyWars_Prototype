@@ -6822,7 +6822,7 @@
             if (e.key === 'e' || e.key === 'E') { e.preventDefault(); e.stopPropagation(); window._hqClosePanel(); _hqInteractHold(); }
         }, true);
         function _hqEncounterFire(ev) {
-            if (!ev || !ev.target) return false;
+            if (!ev || !ev.target || window._ewWalkIn) return false;
             if (_hqSuspended || state.gameState !== GS.HQ || _hqTerm || _hqPause || _hqPanelTarget) return false;
             if (!_hqEncounterEnabled() || !_hqEncounterRoomOkNow()) return false;
             if (typeof window.isOnlineMatch === 'function' && window.isOnlineMatch()) return false;   // RULE #2: never from an online seat
@@ -6907,6 +6907,16 @@
                cells; the eye is read again after the slide so the first battle frame is the camera as it stands */
             const field = (typeof window.hqEncounterField === 'function') ? window.hqEncounterField(ev) : null;
             const snapMs = (typeof HQ_ENCOUNTER_RULES !== 'undefined' && HQ_ENCOUNTER_RULES.snapMs) || 260;
+            /* THE WALK-IN: the fight is made during the slide, the walk still drawing */
+            if (field && field.snap && L.field && !window.EW_NO_WALK_IN && ThreeRenderer.hq && ThreeRenderer.hq.walkInOk && ThreeRenderer.hq.walkInOk()) {
+                const snap = { walker: field.snap.walker, target: field.snap.target, targetId: ev.target.id, hold: true };
+                let W = null;
+                if (ThreeRenderer.hq.encounterSnap(snap, snapMs, () => { if (W) W.slid = true; })) {
+                    const evW = Object.assign({}, ev, { x: field.snap.walker.x, z: field.snap.walker.z });
+                    _hqWalkInGo(L, evW, window.hqEncounterField(evW) || field); W = window._ewWalkIn;
+                    return true;
+                }
+            }
             if (field && field.snap && ThreeRenderer.hq && typeof ThreeRenderer.hq.encounterSnap === 'function') {
                 const started = ThreeRenderer.hq.encounterSnap({ walker: field.snap.walker, target: field.snap.target, targetId: ev.target.id }, snapMs, () => {
                     let eye2 = null;
@@ -6972,6 +6982,70 @@
             try { const p = _hqProfile(); if (p && typeof window.hqPartyRecord === 'function' && !window.hqPartyRecord(p)) _hqPartySeed(); return (typeof window.hqPartyLevel === 'function') ? window.hqPartyLevel(_hqProfile()) : null; } catch (e) { return null; }
         }
         function _hqEncounterStart(L, ev, field) {
+            const g = _hqEncounterSteps(L, ev, field, null);
+            for (;;) { const r = g.next(); if (r.done) return r.value; }
+        }
+        /* ══ THE WALK-IN (perf plan job 10, 2026-12-29: "walk into a battle without the world reloading") ══
+           The strike used to leave the walk first (its loop stopped, its canvas hidden) and then make the whole fight in one go; the
+           fight's own loop started when a 250 ms timer noticed it. Now the walk goes on drawing: the walker and the native slide onto
+           their squares, held there (three-renderer.js H.snap `hold`), while the fight is made ONE STEP A DRAWN FRAME (the generator
+           below, then _msConfirm's and battle.js's own steps, `W.push`). When the slide is over and every step is done, the cut is one
+           task: the walk is parked, the fight's loop starts on the same canvas and the same room (_hqWalkInCut, called from battle.js
+           before the party's leap-in, so the leaps have a drawn fight to play in). Only a fight that is drawn in the walked room takes
+           it (ThreeRenderer.hq.walkInOk); the others, and the quest starts with no strike, keep the old way.
+           Off: window.EW_NO_WALK_IN = true. */
+        function _hqWalkInGo(L, ev, field) {
+            const W = window._ewWalkIn = { at: performance.now(), steps: [], slid: false, prep: false, cut: false, field, log: [] };
+            W.push = (name, fn, last) => { const i = last ? -1 : W.steps.findIndex(q => q.last); W.steps.splice(i < 0 ? W.steps.length : i, 0, { name, fn, last: !!last }); };   // `last`: the cut, after everything
+            const g = _hqEncounterSteps(L, ev, field, W);
+            const launch = () => { const r = g.next(); if (!r.done) W.steps.unshift({ name: r.value || 'launch', fn: launch }); else if (!r.value) throw new Error('the encounter did not start'); };
+            W.steps.push({ name: 'party', fn: launch });
+            let last = performance.now();
+            const tick = () => {
+                if (window._ewWalkIn !== W) return;
+                const t0 = performance.now(), late = t0 - W.at > 2500;   // `late`: a slide that never ends (its room was replaced) does not hold the fight
+                const budget = Math.max(6, Math.min(400, 0.35 * (t0 - last))); last = t0;   // ms of launch this frame: a third of a frame, so a slow machine takes more a frame and the fight comes no later
+                let name = 'prep';
+                try {
+                    do {
+                        const s = W.steps[0];
+                        if (s && (!s.last || late || (W.slid && W.prep))) {
+                            W.steps.shift(); name = s.name;
+                            const t1 = performance.now();
+                            if (s.last) {   // the fight's camera starts from the walk's camera as it stands NOW
+                                const run = window._hqEncounterRun, eye = ThreeRenderer.hq.encounterEye();
+                                if (run && eye && W.field) { const e2 = window.hqEncounterEye(Object.assign({}, W.field, { eye })); if (e2) run.eye = e2; }
+                            }
+                            s.fn();
+                            W.log.push([name, Math.round(t1 - W.at), Math.round((performance.now() - t1) * 10) / 10]);
+                        } else if (!W.prep) W.prep = !ThreeRenderer.hq.walkInPrep(4);
+                        else break;
+                    } while (window._ewWalkIn === W && performance.now() - t0 < budget);
+                } catch (e) { console.error('[HQ] the walk-in failed at ' + name, e); _hqWalkInAbort(); return; }
+                if (window._ewWalkIn === W) requestAnimationFrame(tick);
+            };
+            requestAnimationFrame(tick);
+            return true;
+        }
+        /* a launch that failed: before the match exists the walk simply goes on; after, the old way out */
+        function _hqWalkInAbort() {
+            window._ewWalkIn = null; window._hqEncounterParty = null; window._hqEncounterRun = null;
+            try { ThreeRenderer.hq.encounterRelease(); } catch (e) {}
+            if (state.gameState === GS.HQ) { try { ThreeRenderer.hq.setPaused(false); } catch (e) {} return; }
+            window._hqLeave(); dismissTitleScreen();
+        }
+        /* the cut: the title layer off, the walk parked, the fight's loop on, all in one task (battle.js _afterVSSplash) */
+        window._hqWalkInCut = function () {
+            const W = window._ewWalkIn; if (!W) return false;
+            W.cut = true; window._ewWalkIn = null; window._ewWalkInLast = W;
+            if (startOverlay) { startOverlay.classList.add('hidden'); startOverlay.style.display = 'none'; startOverlay.style.pointerEvents = 'none'; startOverlay.setAttribute('aria-hidden', 'true'); }
+            window._hqLeave({ dissolve: { onFrame: true, hold: 3000, ms: 220 }, handover: true });
+            try { renderScreenMode(); invalidateLayoutCache(); } catch (e) { console.warn('[HQ] the battle page', e); }
+            try { window._ewThreeAutoActivate(); } catch (e) { console.warn('[HQ] the fight did not take the canvas at once', e); }
+            W.cutAt = Math.round(performance.now() - W.at);
+            return true;
+        };
+        function* _hqEncounterSteps(L, ev, field, W) {
             let party = _hqPartyLaunch() || _hqLastParty();
             if (party && party.party) {
                 /* 5v5 THE DEFAULT (mondo 2026-12-16): a party fight fields THE FIRST SHIFT, whatever size the terminal last filed
@@ -7032,6 +7106,7 @@
             } catch (e) { console.warn('[HQ] the door carry failed', e); }
             window._hqEncounterResult = null;
             try { if (typeof playDoorSfx === 'function') playDoorSfx('doorBuzz', { volume: 0.6 }); } catch (e) {}
+            if (W) yield 'field';
             /* no roster on file (Delivery 6): the fight still starts on the spot — the mode's default squad stands in
                (randomised like the CPU's); the terminal is never the answer to a swing */
             if (!party) {
@@ -7056,6 +7131,7 @@
             if (L.launchId && MS_MAP_LIST[idx].modeId !== L.launchId) console.warn('[HQ] the area Δ is not on the map list — the site\'s stands in', L.launchId);
             let gi = MS_GAME_MODES.findIndex(g => g.id === L.gm && !g.locked);
             if (gi < 0) gi = 0;
+            if (W) yield 'match';
             /* a Code Red site: the encounter IS the response — the run marker the commit reads to clear it and pay the bonus */
             window._hqCodeRedRun = L.codeRedRun || null;
             window._hqPreselect = { mapId: L.site, launchId: MS_MAP_LIST[idx].modeId, delta: true, teamSize: L.teamSize, gm: L.gm, roster: L.roster,
@@ -7077,9 +7153,9 @@
             /* NO HELD FRAME (2026-10-25, mondo: "should be zero seconds, no freeze"): the room's last picture covers only the one
                frame where the fight does not exist yet, and fades on the fight's FIRST drawn frame — nothing is waited for (a shader
                still building leaves its piece out for a few frames: THE QUIET COMPILE). `hold` is only the safety net for a fight that never draws. */
-            window._hqLeave({ dissolve: { onFrame: true, hold: 3000, ms: 220 }, handover: true });   // THE HAND-OVER (SEAMLESS_FIELD_PLAN §4 step 3): the room's groups go to the battle, never rebuilt   // THE DISSOLVE (seam 3): the room's last frame HOLDS over the build and fades over the battle's first (Phase 9 polish: a short fade — the seam is THE SWOOP)
+            if (!W) window._hqLeave({ dissolve: { onFrame: true, hold: 3000, ms: 220 }, handover: true });   // (THE WALK-IN leaves at its cut)   // THE HAND-OVER (SEAMLESS_FIELD_PLAN §4 step 3): the room's groups go to the battle, never rebuilt   // THE DISSOLVE (seam 3): the room's last frame HOLDS over the build and fades over the battle's first (Phase 9 polish: a short fade — the seam is THE SWOOP)
             try { window._msConfirm(); }
-            catch (e) { console.error('[HQ] the encounter failed to start', e); window._hqEncounterParty = null; window._hqEncounterRun = null; return false; }
+            catch (e) { if (W) throw e; console.error('[HQ] the encounter failed to start', e); window._hqEncounterParty = null; window._hqEncounterRun = null; return false; }
             return true;
         }
         /* THE FIELD stage B: the window's map entry into the three registries the launch reads — data.js hqFieldRegister
@@ -7089,7 +7165,7 @@
         function _hqFieldRegister(win, field) {
             if (!win || typeof window.hqFieldRegister !== 'function' || typeof GAME_MODES === 'undefined') return null;
             let reg = null;
-            try { reg = window.hqFieldRegister(win.room, win.ox, win.oz, { cells: (field && field.cells) || win.cells || null, W: win.W || null, H: win.H || null, feet: !!win.frame, cell: (win.board && win.board.C) || null }); } catch (e) { console.warn('[HQ] the field failed to register', e); reg = null; }   // cell: 2× EVERYWHERE (data.js hqFieldSquareFor — the frame's own square)
+            try { reg = window.hqFieldRegister(win.room, win.ox, win.oz, { cells: (field && field.cells) || win.cells || null, W: win.W || null, H: win.H || null, feet: !!win.frame, cell: (win.board && win.board.C) || null, raster: win.raster || null }); } catch (e) { console.warn('[HQ] the field failed to register', e); reg = null; }   // cell: 2× EVERYWHERE (data.js hqFieldSquareFor — the frame's own square)
             if (!reg || !reg.entry || !reg.entry.spawns) return null;
             const FW = reg.meta.w, FH = reg.meta.h, S = Math.max(FW, FH), n = reg.meta.teamSize;   // THE FIELD IS THE ROOM: W × H
             const builds = []; for (let i = 0; i < n; i++) builds.push(UNIT_CLASS);   // (the jobs removal 2026-09-27)
@@ -7108,6 +7184,16 @@
             return reg;
         }
         window._hqFieldRegister = _hqFieldRegister;
+        /* THE FIELD BEFORE THIS ONE IS LET GO (perf plan job 10, 2026-12-29): every strike cut a new window of the room and its record (the
+           board's cells, heights and roofs) stayed in the four registries for the rest of the session. Once a match has started, only the
+           record it is played on is kept. */
+        function _hqFieldRelease() {
+            const keep = (typeof activeGameMode !== 'undefined') ? activeGameMode : null, sel = MS_MAP_LIST[_msSelectedMap];
+            const old = id => typeof id === 'string' && id.indexOf('field:') === 0 && id !== keep && !(sel && sel.modeId === id);
+            for (let i = MS_MAP_LIST.length - 1; i >= 0; i--) if (old(MS_MAP_LIST[i].modeId)) MS_MAP_LIST.splice(i, 1);
+            [GAME_MODES, typeof PREBUILT_MAPS !== 'undefined' ? PREBUILT_MAPS : null, typeof MAP_LAYOUT_PRESETS !== 'undefined' ? MAP_LAYOUT_PRESETS : null].forEach(R => { if (R) Object.keys(R).forEach(k => { if (old(k)) delete R[k]; }); });
+            const at = sel ? MS_MAP_LIST.indexOf(sel) : -1; if (at >= 0) _msSelectedMap = at;
+        }
         /* THE ARENAS (EDITOR_PLAN E8, 2026-09-30): a PvP arena is a 12×12 cut of its site's room (data.js hqArenaUpgrade) — the room's
            floor plan is surveyed off the main thread (the worker above), then the arena's full field is attached so the battle draws
            the room round the board. A promise, or null when nothing is needed (not an arena, already full, no worker — the caller
@@ -13598,6 +13684,8 @@
             const _encParty = window._hqEncounterParty || null;
             window._hqEncounterParty = null;
             if (_encParty && typeof _hqApplyLastParty === 'function' && _hqApplyLastParty(_encParty, 1, CONFIG.teamSize)) {
+                const _w = window._ewWalkIn || null;   // THE WALK-IN: these pieces run one a drawn frame; else all at once, here
+                const _seat = () => {
                 if (typeof optimizeRandomizeParty === 'function') optimizeRandomizeParty(2);
                 window._hqEncounterLead = null;   // D2: the pin is spent on this draw — a rematch's reroll never re-seats it
                 /* THE PARTY: the enemy is the native's group at the encounter's own team size (no bench for them — the
@@ -13627,15 +13715,25 @@
                         }
                     } catch (e) { console.warn('[HQ] the stand-in squad could not be randomised', e); }
                 }
-                if (startOverlay) { startOverlay.classList.add('hidden'); startOverlay.style.display = 'none'; startOverlay.style.pointerEvents = 'none'; startOverlay.setAttribute('aria-hidden', 'true'); }
-                state.teamLockedIn = true;
+                };
                 let okStart = false;
-                try { okStart = applyPartyBuild(false) !== false; if (okStart) startMatch(); } catch (e) { console.error('[HQ] the encounter could not start', e); okStart = false; }
+                const _build = () => {
+                if (startOverlay && !_w) { startOverlay.classList.add('hidden'); startOverlay.style.display = 'none'; startOverlay.style.pointerEvents = 'none'; startOverlay.setAttribute('aria-hidden', 'true'); }
+                state.teamLockedIn = true;
+                try { okStart = applyPartyBuild(false) !== false; } catch (e) { console.error('[HQ] the encounter could not start', e); okStart = false; window._ewPartySlots = null; }
+                };
+                const _start = () => {
+                try { if (okStart) { startMatch(); _hqFieldRelease(); } } catch (e) { console.error('[HQ] the encounter could not start', e); okStart = false; }
                 finally { window._ewPartySlots = null; }   // THE PARTY: the exact-seat cap is for this launch's build only
+                if (_w && !okStart) throw new Error('the match did not start');
                 if (!okStart) { window._hqEncounterRun = null; dismissTitleScreen(); }
                 render();
                 state.audioUnlocked = true;
-                syncMusicToState().catch(() => {});
+                if (_w) _w.push('music', () => { syncMusicToState().catch(() => {}); });
+                else syncMusicToState().catch(() => {});
+                };
+                if (_w) { _w.push('enemy', _seat); _w.push('units', _build); _w.push('start', _start); }
+                else { _seat(); _build(); _start(); }
                 return;
             }
 
@@ -19510,6 +19608,10 @@
             const FE = (() => { try { const rr = (typeof window._ewEncounterRoom === 'function') ? window._ewEncounterRoom() : null; const fe = (rr && rr.fieldId && typeof PREBUILT_MAPS !== 'undefined' && PREBUILT_MAPS) ? PREBUILT_MAPS[rr.fieldId] : null; return (fe && fe.field && Array.isArray(fe.field.lowLevels)) ? fe.field : null; } catch (e) { return null; } })();
             const lowAt = (x, y) => { const r = FE && FE.lowLevels[y]; const l = r ? r[x] : null; return (l === null || l === undefined) ? null : l; };
             const wY = (() => { try { const w = window._hqEncounterRun && window._hqEncounterRun.walker; return (w && isFinite(+w.y)) ? +w.y : null; } catch (e) { return null; } })();
+            /* EACH SIDE ON ITS OWN FLOOR (job 10, 2026-12-29): the native's lead was seated by the WALKER's feet, so one struck from the deck
+               while it stood on the road under it came up onto the deck. Each lead, and each member of the native's group the room knew,
+               takes the floor nearest its OWN feet; the fill keeps its lead's floor. */
+            const ownY = { 1: [wY], 2: [(F.target && isFinite(+F.target.y)) ? +F.target.y : wY].concat((F.cells && Array.isArray(F.cells.groupY)) ? F.cells.groupY : []) };
             const leadZ = {};
             [[1, u1], [2, u2]].forEach(([p, us]) => {
                 us.forEach((unit, i) => {
@@ -19520,9 +19622,10 @@
                         let want = null;
                         if (low !== null) {
                             want = low;
-                            if (i === 0 && wY !== null) {   // the lead: the floor nearer the walker's feet
+                            const fY = (ownY[p] && ownY[p][i] !== undefined) ? ownY[p][i] : null;
+                            if (fY !== null) {   // the floor nearer this body's own feet
                                 const lr = FE.lows[c.y], tr = FE.tops[c.y], lm = lr ? lr[c.x] : null, tm = tr ? tr[c.x] : null;
-                                if (lm !== null && tm !== null && Math.abs(wY - tm) < Math.abs(wY - lm)) want = null;
+                                if (lm !== null && tm !== null && Math.abs(fY - tm) < Math.abs(fY - lm)) want = null;
                             }
                             else if (i > 0 && leadZ[p] !== undefined) want = leadZ[p];
                         }

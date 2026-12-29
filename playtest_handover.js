@@ -59,7 +59,7 @@ const run = async () => {
   if (flag('flags', '')) await page.addInitScript((fl) => { fl.split(',').forEach(k => { if (k) window[k] = true; }); }, String(flag('flags', '')));
   page.on('pageerror', e => errs.push(String(e && e.message || e).slice(0, 240)));
   page.on('console', m => { const t = m.text(); if (process.env.EW_LIVE_LOG && /\[HQ\]/.test(t)) console.log('LIVE', t.slice(0, 200)); if (/\[HQ\]|failed|error|diner|warn/i.test(t) && !/tabletop .* has nothing under it/.test(t)) logs.push(t.slice(0, Number(flag('loglen', 240)))); });
-  await page.goto('http://localhost:3000/?hq&nomenu3d' + (flag('gpu', false) ? '&ew_gpu=webgpu' : ''),   // --gpu (with EW_PROBE_GL=webgpu): the node renderer, counts only (the picture is black in the cloud)
+  await page.goto('http://localhost:' + (process.env.EW_PORT || 3000) + '/?hq&nomenu3d' + (flag('gpu', false) ? '&ew_gpu=webgpu' : ''),   // --gpu (with EW_PROBE_GL=webgpu): the node renderer, counts only (the picture is black in the cloud)
      { waitUntil: 'commit', timeout: 60000 });
   const t0 = Date.now(); let ok = false;
   while (Date.now() - t0 < 120000) { try { const st = await page.evaluate(() => [document.readyState, typeof window._hqEnter, typeof ThreeRenderer !== 'undefined' && !!ThreeRenderer.hq]); if (st[1] === 'function' && st[2]) { ok = true; break; } } catch (e) {} await sleep(800); }
@@ -117,6 +117,18 @@ const run = async () => {
     console.log(label + ' total ' + (tot / 1000).toFixed(0) + ' ms\nSELF\n' + fmt(self, 30).join('\n') + '\nINCLUSIVE\n' + fmt(inc, 50).join('\n') + (all ? '\nOWN CODE, INCLUSIVE\n' + [...inc.entries()].filter(([k]) => !/three\.(core|webgpu|module|min)\.js| :-1$/.test(k)).sort((a, b) => b[1] - a[1]).slice(0, 90).map(([k, v]) => (v / 1000).toFixed(0) + ' ms  ' + k).join('\n') : ''));
   };
   let fcdp = null; if (flag('fprofile', false)) { try { fcdp = await context.newCDPSession(page); await fcdp.send('Profiler.enable'); await fcdp.send('Profiler.setSamplingInterval', { interval: 500 }); await fcdp.send('Profiler.start'); } catch (e) { fcdp = null; } }
+  const replLoop = async () => {
+    const R = String(flag('repl', false) || '/tmp/repl'); fs.mkdirSync(R, { recursive: true }); const tR = Date.now(); let nR = 0;
+    console.log('REPL ready ' + R);
+    while (Date.now() - tR < 2400000 && !fs.existsSync(path.join(R, 'stop'))) {
+      const f = path.join(R, 'in-' + nR + '.js');
+      if (fs.existsSync(f)) { await sleep(300); const out = await ev(fs.readFileSync(f, 'utf8')); fs.writeFileSync(path.join(R, 'out-' + nR + '.json'), JSON.stringify(out, null, 0)); try { await sleep(1500); await page.screenshot({ path: path.join(R, 'shot-' + nR + '.png') }); } catch (e) {} fs.writeFileSync(path.join(R, 'done-' + nR), '1'); nR++; }
+      else await sleep(700);
+    }
+    await browser.close(); return;
+  };
+  /* --replwalk (2026-12-29, perf plan job 10): the same loop, from the walk, before any strike (the scripts strike themselves) */
+  if (flag('replwalk', false)) { await replLoop(); return; }
   // the strike
   console.log('STRIKE', JSON.stringify(await ev(`(function(){ var g = ThreeRenderer.hq.dev.playerGroup().position; var x = g.x / 73, z = g.z / 73 + 3.5, y = g.y / 73; return window._hqEncounterFire({ target: { kind: 'npc', id: 'probe-1', race: '${RACE}', x: x, z: z, y: y }, x: x, z: z, y: y, gesture: 'attack' }); })()`)));
   let t1 = Date.now(), told = false;   // the strike's own answer (false = the game refused it: a panel, the pause menu, a party that is down); 20 s with no fight = a picture and the state once
@@ -135,16 +147,7 @@ const run = async () => {
   }
   /* --repl=<dir> (2026-12-05): hold the fight open; each <dir>/in-N.js is run in the page (its result to out-N.json) and a
      picture shot-N.png taken, until <dir>/stop exists or 40 minutes pass */
-  if (flag('repl', false)) {
-    const R = String(flag('repl', '/tmp/repl')); fs.mkdirSync(R, { recursive: true }); const tR = Date.now(); let nR = 0;
-    console.log('REPL ready ' + R);
-    while (Date.now() - tR < 2400000 && !fs.existsSync(path.join(R, 'stop'))) {
-      const f = path.join(R, 'in-' + nR + '.js');
-      if (fs.existsSync(f)) { await sleep(300); const out = await ev(fs.readFileSync(f, 'utf8')); fs.writeFileSync(path.join(R, 'out-' + nR + '.json'), JSON.stringify(out, null, 0)); try { await sleep(1500); await page.screenshot({ path: path.join(R, 'shot-' + nR + '.png') }); } catch (e) {} fs.writeFileSync(path.join(R, 'done-' + nR), '1'); nR++; }
-      else await sleep(700);
-    }
-    await browser.close(); return;
-  }
+  if (flag('repl', false)) { await replLoop(); return; }
   await sleep(Number(flag('fight', 12000)));
   if (fcdp) { try { const { profile } = await fcdp.send('Profiler.stop'); profPrint(profile, 'FIGHT PROFILE', true); await fcdp.detach(); } catch (e) { console.log('fight profile failed', String(e.message).slice(0, 200)); } }
   /* the fight's camera onto P1's unit (the encounter's seed pose can leave a slow probe's camera short of the board) */
