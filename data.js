@@ -41202,6 +41202,7 @@ const DOOR_HQ = {
             label: 'TRAINING ROOM',
             kind: 'box',
             site: 'prebuilt_training',
+            walkedAs: 'training',   // the walked Room 64: a fight here wears that room's light (three-renderer.js _fieldWalkedRoom)
             shell: {
                 w: 42, d: 49, h: 10.5,
                 wallH: 10.5, dadoH: 1.05,
@@ -105651,6 +105652,7 @@ DOOR_HQ.rooms.training = Object.assign({}, DOOR_HQ.rooms.training_hall, {
     spawn: { x: 0, z: 21.0, face: 0 },
 });
 delete DOOR_HQ.rooms.training.site;
+delete DOOR_HQ.rooms.training.walkedAs;
 
 /* ── pure helpers (also on window.*) ────────────────────────────────── */
 /* polar → metres (x east, z south; north = −z) */

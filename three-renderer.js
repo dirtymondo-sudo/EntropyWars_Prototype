@@ -48,7 +48,7 @@ const ThreeRenderer = (function () {
             'EW_BUN_OUT_RETURN_ALWAYS EW_BUN_QUIET_LOOP EW_BUN_REST_5S EW_BUN_REST_AT_5 EW_BUN_TARGETS_EVERY EW_BUN_TURN_20 EW_BUN_WAKE_ALL EW_BU_WARM EW_BVH_LIB ' +
             'EW_CALM EW_CALM_LIQUIDS EW_CAM_STEP_CAP EW_CANOPY_CUT_BAND EW_CANOPY_CUT_RADIUS EW_CAPE_STYLES EW_CC_DEBUG_CUTS EW_CC_DEBUG_UNLIT EW_CC_NO_DETAILS ' +
             'EW_CC_NO_HEMS EW_CHAIN_LEG EW_CHARGE_CHASE_HOLD EW_CINE_SKY_TILT EW_CK_SLOW EW_CLASSIC_PANEL EW_CLOTH_COLLIDE EW_COVER_LOOSE EW_CREATOR_HIDDEN ' +
-            'EW_CREATOR_LOOK_RACES EW_CREATOR_NAMES EW_CREDITS EW_CSS2D_ALWAYS EW_CSS2D_WALK EW_CSS_PLATES EW_CUBE_MAX_HP EW_CUBE_NO_ANIM EW_CUT_BOX_UNREAD ' +
+            'EW_CREATOR_LOOK_RACES EW_CREATOR_NAMES EW_CREDITS EW_CSS2D_ALWAYS EW_CSS2D_WALK EW_CSS_PLATES EW_CUBE_MAX_HP EW_CUBE_NO_ANIM EW_CUT_BOX_UNREAD EW_CUT_IN_SCENES ' +
             'EW_CUT_M EW_CUT_NO_WEAR EW_CUT_SLANT EW_CUT_WEAR_ONLY_COVERED EW_CV_EVERY_FRAME EW_CV_LIT_BAKES EW_DARK_LAMPS_PAY EW_DEATH_CAM_ALL_UNITS ' +
             'EW_DEATH_CAM_CUT EW_DECK_DECALS_ON_ROOF EW_DESK_OFF EW_DIP_FIGHT_SKIP EW_DIP_OFF EW_DISABLE_3D_UNITS EW_DISABLE_AMBIENCE EW_DISABLE_ANIM_LIB ' +
             'EW_DISABLE_BOOT_FIT EW_DISABLE_CANOPY_CUTAWAY EW_DISABLE_CAPSTONE_DIRECTOR EW_DISABLE_CAPSTONE_SIGS EW_DISABLE_CAST EW_DISABLE_CAST_LOOKS ' +
@@ -59,7 +59,7 @@ const ThreeRenderer = (function () {
             'EW_DISABLE_SHADOW_GATING EW_DISABLE_SKY_MOON_3D EW_DISABLE_SPELL_DIRECTOR EW_DISABLE_SPELL_GRADE EW_DISABLE_SPELL_STAGING EW_DISABLE_STATUS_FX ' +
             'EW_DISABLE_SWAY EW_DISABLE_TERRAIN_MERGE EW_DISABLE_TILE_GLOW EW_DISABLE_VOID_STAGE EW_DISABLE_WEAPON_GLB EW_DISABLE_WINDUP_DRIFT EW_EDITOR_URL ' +
             'EW_ELEM_KNOW_ALL EW_ENABLE_DOOR_ROOM_TONE EW_ENC_NO_DASH_IN EW_EXACT_NO_INDEX EW_FABRICS EW_FACE_RESET_KEYS EW_FADE_OWN_SHADOW EW_FC_PILE ' +
-            'EW_FEET_STYLES EW_FIELD_DISPOSE_ALL EW_FIELD_KEY_HIGH EW_FIELD_LAMPS_ALL EW_FIELD_NO_BATCH EW_FIELD_NO_INSTANCE EW_FIELD_TREES_SCAN EW_FIGHT_COPIES ' +
+            'EW_FEET_STYLES EW_FIELD_DISPOSE_ALL EW_FIELD_DUSK_OLD EW_FIELD_KEY_HIGH EW_FIELD_LAMPS_ALL EW_FIELD_NO_BATCH EW_FIELD_NO_INSTANCE EW_FIELD_OWN_RIG EW_FIELD_TREES_SCAN EW_FIGHT_COPIES ' +
             'EW_FIGHT_ROOM_WALKED EW_FIN_TEXT EW_FIT_MODE EW_FIT_SCALE EW_FREEZE_ALL EW_FREE_ALL_AT_ONCE EW_FREE_WHO EW_FT_WARM EW_FW_DISSOLVE EW_FW_FADE_IN_REC ' +
             'EW_FW_HOLDER_LAST EW_FW_LAMP_PULSE EW_FW_LATE_WAIT EW_FW_OWN_SCENE EW_FW_SUN_CHUNK_ALL EW_FZ_COUNT_WHOLE EW_FZ_LATE EW_FZ_MOVERS_ALWAYS ' +
             'EW_FZ_MOVE_RECOMPOSE EW_FZ_ONE_STRIKE EW_GEO_KEY_FULL EW_GG3 EW_GGRASS EW_GG_ONE_ORDER EW_GHOST_OLD EW_GLASSES_STYLES EW_GLOVE_STYLES EW_GO_NO_WAYOUT ' +
@@ -137,7 +137,7 @@ const ThreeRenderer = (function () {
             'EW_PLATE_EXACT_SIZE EW_PLATE_GPU_CANVAS EW_PLATE_PAINT_ALL EW_PLATE_PAINT_ALWAYS EW_PLATE_PILE EW_PL_HOLD EW_PL_LOG EW_POP EW_PP_LIB ' +
             'EW_PRESS_TURN_HOLD_LOCAL EW_PREVIEW EW_PROBE_NO_DRAW EW_PROC_EYES EW_PROC_ONE_MODEL EW_PT_LIVE_COPY EW_PT_LIVE_STEADY EW_QUARKS EW_RACE_BIOMES ' +
             'EW_RACE_LOOKS_ARE_DEFAULT EW_RAIL_NO_FOLLOW EW_RAYS_ANY_LIGHT EW_REFLECT_ALWAYS EW_REF_TRACE EW_RETIRED_CLOTHES EW_RIG_LIST_EVERY_ADD ' +
-            'EW_RIG_NO_PREGROW EW_RIG_PREGROW_BIG_ONLY EW_RIG_SLOTS_IN_ORDER EW_RIG_WALK_EVERY EW_RIM EW_RISE_MS EW_ROAD_STYLE EW_SAVE_SETUP EW_SCENERY_FLOOR ' +
+            'EW_RIG_NO_PREGROW EW_RIG_PREGROW_BIG_ONLY EW_RIG_SLOTS_IN_ORDER EW_RIG_WALK_EVERY EW_RIM EW_RISE_MS EW_ROAD_STYLE EW_SAVE_SETUP EW_SCENERY_FLOOR EW_SCENE_FEET_FIXED ' +
             'EW_SC_NO_FW EW_SC_PROOF_NOW EW_SC_WARM_IN_PLAY EW_SEAT_NO_DECK EW_SEDAN_IDLE EW_SEDAN_IDLE_AT EW_SHADOW_CHUNK_ALL EW_SHADOW_KEY_EVERY ' +
             'EW_SHADOW_REACH_LOOSE EW_SHADOW_REACH_OFF EW_SHAPE_EARS EW_SHAPE_HEADS EW_SHEET_ANY_DENSITY EW_SHEET_REAL_SIZE EW_SHOW_DIAG EW_SH_SHOW EW_SH_WARM ' +
             'EW_SIL_LEVEL EW_SIM_CLOCK_BUDGET_MS EW_SIM_DOM_RENDER_MS EW_SIM_NO_RENDER EW_SIM_VIRTUAL_CLOCK EW_SLASH_TEX_NEW EW_SOFT_CANVAS EW_SPELL_WEAPON ' +
@@ -16549,6 +16549,8 @@ const ThreeRenderer = (function () {
             var P = Z[z.type], pul = 1 - P.pulse * (0.5 + 0.5 * Math.sin(t * 2.6 * P.speed));
             m.color.setHex(_zoneColor(P, z.own)).multiplyScalar(P.bright);
             m.opacity = Math.max(0, Math.min(1, P.opacity * (z.layer === 'wall' ? P.wallOp : 1) * pul));
+            /* a fight in the walk's own, brighter light (perf plan job 11): the pale tint bleached the mat to the white of its grid lines; there it is a deeper colour with less glow */
+            if (_fieldWalkLit && !window.EW_FIELD_OWN_RIG) { if (z.layer === 'light') m.opacity *= 0.35; else m.color.multiplyScalar(0.4); }
         }
     }
     /* the layers a look draws (the light only when it has some) */
@@ -49145,13 +49147,13 @@ const ThreeRenderer = (function () {
         var FCe = (_fieldCycle && _fieldGroundArmed) ? _fieldCycle : null;
         if (FCe) {
             var rc = _fieldCycleRigAt(FCe), tc = rc.t;
-            S.mapDay = rc.day; S.mapClouds = rc.clouds; S.night = 1 - tc;
+            S.mapDay = rc.day; S.mapClouds = rc.clouds; S.night = rc.dark;
             var fHex = (_mapEnvFog && _mapEnvFog.color != null) ? _mapEnvFog.color : null, tHex = (me && me.tint != null) ? me.tint : null;
             if (!FCe.dome || FCe.dome.tHex !== tHex || FCe.dome.fHex !== fHex) {   // (the rig's rebuild clears it: built once per eased step)
-                var own = (tHex != null) ? new THREE.Color(tHex) : null, fo = (fHex != null) ? new THREE.Color(fHex) : null;
+                var own = (tHex != null && !FCe.held) ? new THREE.Color(tHex) : null, fo = (fHex != null && !FCe.held) ? new THREE.Color(fHex) : null;   // (THE HELD HOUR: a story fight's rows are the walk's own numbers)
                 FCe.dome = { tHex: tHex, fHex: fHex,
                              tw: FCe.authNight ? (own || FCe.night.tint).clone().lerp(FCe.day.tint, tc) : FCe.night.tint.clone().lerp(own || FCe.day.tint, tc),
-                             fw: fo ? (FCe.authNight ? fo.lerp(FCe.day.fogC, tc) : FCe.night.fogC.clone().lerp(fo, tc)) : null };
+                             fw: FCe.held ? ((fHex != null) ? rc.fogC.clone() : null) : fo ? (FCe.authNight ? fo.lerp(FCe.day.fogC, tc) : FCe.night.fogC.clone().lerp(fo, tc)) : null };
             }
             _envUni.uMapTint.value.set(FCe.dome.tw.r, FCe.dome.tw.g, FCe.dome.tw.b);
             if (FCe.dome.fw && !_retroFogHorizon && _ewSceneFogOn()) _envUni.uFogColor.value.set(FCe.dome.fw.r, FCe.dome.fw.g, FCe.dome.fw.b);
@@ -49161,6 +49163,7 @@ const ThreeRenderer = (function () {
         _envUni.uMapNebula.value = S.mapNebula;
         _envUni.uSkyDay.value = S.mapDay; _envUni.uSkyClouds.value = S.mapClouds;
         _envUni.uSunClock.value = 0; _envUni.uDusk.value = 0;   // THE WORLD CLOCK (Phase 3) is the building's: the battle keeps its fixed sun
+        if (FCe && rc.clock > 0) { _envUni.uSunDir.value.copy(rc.sunDir); _envUni.uMoonDir.value.copy(rc.moonDir); _envUni.uSunClock.value = rc.clock; _envUni.uDusk.value = rc.dusk; }   // THE HELD HOUR: a story fight's own half keeps the walk's sun, moon and dusk
         _paintSkyTick((typeof activeGameMode !== 'undefined' && activeGameMode) ? String(activeGameMode) : null, envSnap,
             _ewAirPaintFight());   // THE FAR FOG: the fight's own fog (Scene Fog / Fog Density already in it); THE PAINTED SKIES: the board's place
         // map fog feeds the same uFog* pipeline as the retro-fog filter (which
@@ -63871,6 +63874,13 @@ const ThreeRenderer = (function () {
             P = UC.cutP;
         }
         else for (var i = 0; i < n; i++) (function (i) {
+            /* a copied room's cut (Room 64) is one shared value too (perf plan job 11): read per object, a held recording kept the height it was
+               made with, so when the cut rested for a scene some walls came back and some stayed cut */
+            if (m.clippingPlanes[i] && m.clippingPlanes[i]._ew_cutOne) {
+                var U1 = _ewNodeU;
+                if (!U1.cutOne) { var v1 = new THREE.Vector4(0, 0, 0, 1); U1.cutOne = T.uniform(v1).setGroup(T.renderGroup).onRenderUpdate(function () { var p1 = _cut && _cut.plane && _cut.plane._ew_cutOne ? _cut.plane : null; return p1 ? v1.set(p1.normal.x, p1.normal.y, p1.normal.z, p1.constant) : v1.set(0, 0, 0, 1); }); }
+                P.push(U1.cutOne); return;
+            }
             var v = new THREE.Vector4(0, 0, 0, 1);
             P.push(T.uniform(v).onObjectUpdate(function () {
                 var p = m.clippingPlanes && m.clippingPlanes[i];
@@ -110327,7 +110337,39 @@ const ThreeRenderer = (function () {
         if (n) H.dirty = true;
         return n;
     }
-    var HQ_SCENE_WALK_MPS = 1.4;   // THE STRIDE: the library's walk clip at its own pace covers about 1.4 m a second
+    var HQ_SCENE_WALK_MPS = 1.4;   // THE STRIDE: the library's walk clip at rate 1 covers about 1.4 m a second (a body whose feet cannot be measured)
+    /* THE PLANTED FEET (perf plan job 11, 2026-12-29): how many metres this body's walk clip covers in a second at rate 1, measured off its
+       own planted feet, once (kept on the action). The clip is stood on the body by a mixer of its own, which hands the pose back as it
+       was. The old line paced the feet as a share of the clip's BATTLE rate (`_ew_ts0`, 2.05 for the shared walk), so a scene walk at
+       1.25 m/s took steps for 2.8; everyone but the player played one fixed rate. */
+    function _hqStridePace(e) {
+        var act = e.actions && e.actions.walk; if (!act) return HQ_SCENE_WALK_MPS;
+        if (act._ew_stride) return act._ew_stride;
+        var out = HQ_SCENE_WALK_MPS, mx = null, root = null;
+        try {
+            var clip = act.getClip(), feet = [], U = _hqUnits(); root = e.mixer.getRoot();
+            root.traverse(function (b) { if (b.isBone && /foot(_?[lr])?$/i.test(b.name) && feet.length < 2) feet.push(b); });
+            if (feet.length === 2 && clip.duration > 0.2) {
+                mx = new THREE.AnimationMixer(root); mx.clipAction(clip).play();
+                var N = 32, dt = clip.duration / N, P = [[], []], v = new THREE.Vector3(), o = new THREE.Vector3(), sp = [];
+                for (var i = 0; i < N; i++) {
+                    mx.setTime(dt * i); e.group.updateMatrixWorld(true); o.setFromMatrixPosition(e.group.matrixWorld);
+                    for (var k = 0; k < 2; k++) P[k].push(v.setFromMatrixPosition(feet[k].matrixWorld).sub(o).divideScalar(U).clone());
+                }
+                P.forEach(function (R) {
+                    var lo = Infinity, hi = -Infinity; R.forEach(function (q) { lo = Math.min(lo, q.y); hi = Math.max(hi, q.y); });
+                    var on = lo + (hi - lo) * 0.2;   // the foot is on the floor in the lowest fifth of its lift
+                    for (var j = 1; j < N; j++) if (R[j].y < on && R[j - 1].y < on) sp.push(Math.hypot(R[j].x - R[j - 1].x, R[j].z - R[j - 1].z) / dt);
+                });
+                sp.sort(function (x, y) { return x - y; });
+                var md = sp.length > 3 ? sp[sp.length >> 1] : 0; if (md > 0.3 && md < 6) out = md;
+            }
+        } catch (err) {}
+        try { if (mx) { mx.stopAllAction(); mx.uncacheRoot(root); e.group.updateMatrixWorld(true); } } catch (err2) {}
+        act._ew_stride = out;
+        return out;
+    }
+    function _hqStrideRate(e, mps) { return Math.max(0.25, Math.min(3, mps / _hqStridePace(e))); }
     function _hqTickSceneMoves() {
         if (!_hqSceneMoves.length) return;
         var H = _hq, now = performance.now(), U = _hqUnits(), keep = [];
@@ -118356,7 +118398,7 @@ const ThreeRenderer = (function () {
             if ((ch.rounds || ch.resident) && ch.kind !== 'player') { want = ch.moving ? 'walk' : 'idle'; if (e.actions && e.actions.walk) { var wts = e.actions.walk._ew_ts0 || 1; e.actions.walk.timeScale = wts * 0.62; } }
             if (ch._run && ch.kind !== 'player') { want = ch.moving ? ((ch._runFast && e.actions && e.actions.run) ? 'run' : 'walk') : 'idle'; if (want === 'walk' && e.actions && e.actions.walk) { var lts = e.actions.walk._ew_ts0 || 1; e.actions.walk.timeScale = lts * (ch._runFast ? 1.25 : 0.62); } }   // THE STRIKE LADDER: the run, the Guard coming, the walk back
             if (ch._resSleep && e.actions && e.actions.hqSleep) want = 'hqSleep';   // THE RESIDENTS' BEDS (2026-11-14)
-            if (ch._sceneWalk && ch.kind !== 'player' && e.actions && e.actions.walk) { want = 'walk'; var swt = e.actions.walk._ew_ts0 || 1; e.actions.walk.timeScale = swt * 0.62; }   // THE CUTSCENES: a cast member a scene walks (hq.sceneWalk)
+            if (ch._sceneWalk && ch.kind !== 'player' && e.actions && e.actions.walk) { want = 'walk'; var swt = e.actions.walk._ew_ts0 || 1; e.actions.walk.timeScale = swt * 0.62; if (ch._sceneMps > 0 && !window.EW_SCENE_FEET_FIXED) e.actions.walk.timeScale = _hqStrideRate(e, ch._sceneMps); }   // THE CUTSCENES: a cast member a scene walks (hq.sceneWalk), THE PLANTED FEET for everyone (Locke's played one fixed speed and slid). Old: window.EW_SCENE_FEET_FIXED
             if (ch.kind === 'player') {
                 want = (ch.jumpT >= 0) ? 'jump' : (ch.moving ? (ch.running ? 'run' : 'walk') : 'idle');
                 if (ch.sit) want = (ch.sit.lie && e.actions && e.actions.hqSleep) ? 'hqSleep' : (e.actions && e.actions.hqSit) ? 'hqSit' : 'idle';   // THE PROP PASS 5.2: seated (the library's Sitting_Idle, the skiff's clip)
@@ -118392,7 +118434,7 @@ const ThreeRenderer = (function () {
                 if (e.actions && e.actions.walk) {
                     var ts0 = e.actions.walk._ew_ts0 || 1;
                     e.actions.walk.timeScale = ts0 * (ch.running ? 1.6 : 0.92);
-                    if (ch._sceneWalk && ch._sceneMps > 0) e.actions.walk.timeScale = ts0 * Math.max(0.3, Math.min(1.7, ch._sceneMps / HQ_SCENE_WALK_MPS));   // THE STRIDE: a scene walk's feet keep up with its body
+                    if (ch._sceneWalk && ch._sceneMps > 0) e.actions.walk.timeScale = window.EW_SCENE_FEET_FIXED ? ts0 * Math.max(0.3, Math.min(1.7, ch._sceneMps / HQ_SCENE_WALK_MPS)) : _hqStrideRate(e, ch._sceneMps);   // THE STRIDE: a scene walk's feet keep up with its body
                 }
                 if (H.ride) _hqRidePose(ch, e, dt);   // SKATEBOARDING (9.8): the deck, the lean, the flips / rolls / spins, the tumble
                 if (e._ew_hqLandAt) {
@@ -119161,17 +119203,23 @@ const ThreeRenderer = (function () {
     }
     /* 2.5 THE RIG: the key light's direction from HQ_LIGHT_RULES.key[kind] (az 0 = from the north, clockwise; el above the
        floor), a room's `shell.rig = { az, el, color, intensity }` over it. Each _hqEnter branch named its key (_hq.keyLight). */
-    function _hqLightArm(room) {
-        var H = _hq, L = H && H.keyLight; if (!L) return;
+    /* the room's key as the walk hangs it → { kind, rig, dir (null = the row names none) }; the walk and a fight in the room both read it */
+    function _hqKeyRigOf(room) {
         var LR = _hqLightRules(), S = room.shell || {};
         var kind = (room.kind === 'box') ? (S.open ? 'open' : 'box') : (room.kind === 'bay' ? 'bay' : 'hall');
         if (kind === 'box' && _hqJoinedHall(room)) kind = 'hall';   // ONE DOORWAY, ONE LIGHT: the hall's key, its direction too
         if (kind === 'bay' && _hqRingHub(room)) kind = 'hall';   // THE RING AS A HUB: the ring and its rooms wear one rig
-        var rig = Object.assign({}, (LR.key && LR.key[kind]) || {}, S.rig || {});
+        var rig = Object.assign({}, (LR.key && LR.key[kind]) || {}, S.rig || {}), dir = null;
         if (isFinite(+rig.az) && isFinite(+rig.el)) {
             var az = _hqRad(+rig.az), el = _hqRad(+rig.el);
-            H.keyDir = new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)).normalize();
-        } else H.keyDir = L.position.clone().normalize();
+            dir = new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)).normalize();
+        }
+        return { kind: kind, rig: rig, dir: dir };
+    }
+    function _hqLightArm(room) {
+        var H = _hq, L = H && H.keyLight; if (!L) return;
+        var KR = _hqKeyRigOf(room), rig = KR.rig, kind = KR.kind;
+        H.keyDir = KR.dir || L.position.clone().normalize();
         if (rig.color != null) L.color.setHex(rig.color);
         if (rig.intensity != null) L.intensity = +rig.intensity * (kind === 'box' ? _hqWhiteIn(room) : 1);   // THE WHITE ROOMS
         L.position.copy(H.keyDir).multiplyScalar(1000);
@@ -124152,8 +124200,19 @@ const ThreeRenderer = (function () {
        room's colour on the first frame (_envSnapPending; data.js hqFieldLayout paints a closed room's dome its fog colour and
        carries the room's look), and the crossfade runs on the battle's first drawn frame (2026-10-25: no wait for the party's
        rigs — mondo, "no freeze") with THE SWOOP seeded at the walker's eye (ThreeCamera.seedHold, released by the fade). _fieldGroundRelease hands everything back on deactivate. */
+    var _fieldWalkLit = false;   // this fight's closed room wears the walk's light (_fieldWalkedRoom)
     var _fieldGroundState = null;   // { s, prevFog, ceil: { y, mats, parts, op } | null }
     var _envSnapPending = false;
+    /* THE FIGHT WEARS THE WALKED TWIN'S LIGHT (perf plan job 11, 2026-12-29): the walked room whose light a fight in this closed room
+       wears, or null. A board cut from a room that is walked under another id names it (data.js `room.walkedAs`: Room 64 is walked as
+       `training`, joined to the ring, and fought as `training_hall`, joined to nothing, so the two read different rigs: the fight's
+       main light came from the other side of the room, colder and weaker). A story fight in any other closed room reads the room
+       itself. A PvP board nobody walked keeps its own rig. Off: window.EW_FIELD_OWN_RIG. */
+    function _fieldWalkedRoom(room) {
+        var W = (typeof window !== 'undefined') ? window : {}; if (W.EW_FIELD_OWN_RIG || !room) return null;
+        var D = _hqData(), tw = room.walkedAs && D && D.rooms && D.rooms[room.walkedAs];
+        return tw || (W._hqEncounterRun ? room : null);
+    }
     function _fieldGroundDress(R, room, M, ts) {
         var S = room.shell || {}, s = ts / R.T.C, U = _hqUnits(), LR = _hqLightRules();
         if (!_facilityNearGroup) return;
@@ -124186,7 +124245,7 @@ const ThreeRenderer = (function () {
                 /* THE BATTLE'S DAY AND NIGHT (2026-10-17): the round's half of the cycle — the rig starts on round 1's half */
                 var FCy = null; try { FCy = _fieldCycleArm(room, R.roomId, M); } catch (e) { FCy = null; }
                 if (FCy) { var r0 = _fieldCycleRigAt(FCy); field.hemi = r0.hemi; field.sun = r0.sun; nightO = FCy.k < 0.5 ? 1 : 0; }
-                field.night = FCy ? 1 - _fieldCycleRigAt(FCy).t : nightO;   // THE ROOM SETTINGS: Night Mood grades from the room's own night
+                field.night = FCy ? _fieldCycleRigAt(FCy).dark : nightO;   // THE ROOM SETTINGS: Night Mood grades from the room's own night
                 var ofill = new THREE.DirectionalLight(LR.fillColor, LR.fill); ofill.position.set(-0.55, 0.45, -0.4).multiplyScalar(1000); lg.add(ofill);
                 var mplC = (S.mood && S.mood.light != null) ? S.mood.light : 0xfff0d0;
                 (S.lights || []).slice(0, lampMax).forEach(function (Lt) {
@@ -124200,7 +124259,15 @@ const ThreeRenderer = (function () {
                    keep the pre-rig 0.22 × mood, so the same room read darker in a fight than on the walk */
                 var rigB = Object.assign({}, (LR.key && LR.key.box) || {}, S.rig || {});
                 field.sun = { color: 0xe8ecf5, intensity: ((rigB.intensity != null) ? +rigB.intensity : 0.22 * amb) * kwF, dir: [0.3, 1, 0.2] };
-                var bxf = new THREE.DirectionalLight(LR.fillColor, (LR.fill || 0) * amb); bxf.position.set(-0.55, 0.45, -0.4).multiplyScalar(1000); lg.add(bxf);
+                var bxf = new THREE.DirectionalLight(LR.fillColor, (LR.fill || 0) * amb);
+                var wRoom = _fieldWalkedRoom(room);   // THE FIGHT WEARS THE WALKED TWIN'S LIGHT: the hemisphere, the key (its side too) and the fill, all of the walk's
+                _fieldWalkLit = !!wRoom;
+                if (wRoom) {
+                    var wV = _hqIndoorLightVals(wRoom), wK = _hqKeyRigOf(wRoom), wD = (wK.dir || new THREE.Vector3(0.3, 1, 0.2)).clone().transformDirection(M);
+                    field.hemi = { sky: wV.hemiC.getHex(), ground: wV.hemiG.getHex(), intensity: wV.hemiI };
+                    field.sun = { color: wV.keyC.getHex(), intensity: wV.keyI, dir: [wD.x, wD.y, wD.z] };
+                    bxf.color.copy(wV.fillC); bxf.intensity = wV.fillI;
+                } bxf.position.set(-0.55, 0.45, -0.4).multiplyScalar(1000); lg.add(bxf);
                 var lightsAt = (S.lights && S.lights.length) ? S.lights : [S.light || { x: 0, z: 0 }];
                 var plC = (S.mood && S.mood.light != null) ? S.mood.light : 0xe6eeff;
                 var lmKf = _hqLampK(room);   // THE FIGHT IS AS BRIGHT AS THE WALK (2026-11-15): the room's own lamp share (shell.lampK), as _hqBoxRoomLamps hangs them
@@ -124435,13 +124502,13 @@ const ThreeRenderer = (function () {
        night row (_hqClockVals at a day hour and a night hour — a story fight's own half is the held hour's) over FIELD_CYCLE_SEC. An
        indoor room, a HQ_WORLD_CLOCK.still sky and a locked room keep the one rig (the half still counts for every rule). Everything
        is read from state.round, which every seat has, so the online guest sees the host's half; nothing is relayed. */
-    var _fieldCycle = null;   // { id, authNight, day: rig, night: rig, k (1 = day), at, shAt, lamps: [{ l, d, n }] }
+    var _fieldCycle = null;   // { id, authNight, day: rig, night: rig, held (day | night | null), k (1 = day), at, shAt, lamps: [{ l, d, n }] }
     var FIELD_CYCLE_SEC = 2.5;
     function _fieldCycleEase(k) { return k * k * (3 - 2 * k); }
     function _fieldCycleRig(room, id, hour, M) {
         var V = _hqClockVals(room, id, hour); if (!V || V.locked || !V.keyDir) return null;
         return { hemiC: V.hemiC.clone(), hemiI: V.hemiI, keyC: V.keyC.clone(), keyI: V.keyI, kd: V.keyDir.clone().transformDirection(M).normalize(),
-                 fogC: V.fogC.clone(), tint: V.tint.clone(), day: (V.env && V.env.day) || 0, clouds: (V.env && V.env.clouds) || 0 };
+                 fogC: V.fogC.clone(), tint: V.tint.clone(), night: V.night, sun: V.sunDome.clone(), moon: V.moonDome.clone(), dusk: V.dusk || 0, hemiG: _hqOpenHemiG(room), day: (V.env && V.env.day) || 0, clouds: (V.env && V.env.clouds) || 0 };
     }
     /* the fight's two rows, and the half it starts on (null = the room keeps one rig) */
     function _fieldCycleArm(room, id, M) {
@@ -124460,7 +124527,8 @@ const ThreeRenderer = (function () {
         var k = er ? (er.night ? 0 : 1) : 1;   // round 1's half (getCurrentCyclePhase: round 1 is day unless the story fight starts at night)
         if (_fieldCycle && _fieldCycle.id === id) k = _fieldCycle.k;   // a rebuild mid-fight keeps the half on screen
         else { try { if (typeof state !== 'undefined' && state && state.phase === 'battle' && state.round && typeof getCurrentCyclePhase === 'function') k = getCurrentCyclePhase() === 'night' ? 0 : 1; } catch (e) {} }
-        _fieldCycle = { id: id, authNight: !!(room.shell.sky && room.shell.sky.night), day: D, night: N, k: k, at: 0, shAt: 0, lamps: [] };
+        _fieldCycle = { id: id, authNight: !!(room.shell.sky && room.shell.sky.night), day: D, night: N, k: k, at: 0, shAt: 0, lamps: [],
+                        held: (er && !W.EW_FIELD_DUSK_OLD) ? (heldDay ? D : N) : null };   // THE HELD HOUR: the half that is the walk's own hour (a story fight's round 1)
         return _fieldCycle;
     }
     /* the rig at the cycle's k: ThreePost's field light rows + the fog / tint / dome values */
@@ -124472,8 +124540,13 @@ const ThreeRenderer = (function () {
     function _fieldCycleRigMake(FC) {
         var t = _fieldCycleEase(FC.k), D = FC.day, N = FC.night;
         var kd = N.kd.clone().lerp(D.kd, t); if (kd.lengthSq() < 1e-6) kd.copy(t >= 0.5 ? D.kd : N.kd); kd.normalize();
-        return { t: t,
-                 hemi: { sky: N.hemiC.clone().lerp(D.hemiC, t).getHex(), ground: 0x2a2620, intensity: N.hemiI + (D.hemiI - N.hemiI) * t },
+        /* THE HELD HOUR (perf plan job 11, 2026-12-29): dusk and dawn are neither day nor night. `t` is the ROUND's half (0 or 1) and mixes the
+           two rows; how dark it is (`dark`: Night Mood, the Night Fill, the dome) is what the rows themselves say, so a fight struck at
+           19:15 is as dark as the walk was (a half), not a full night. `clock` = how much of the sky is the walk's own hour: its sun and
+           moon where they stood, its horizon glow; the turned round eases to the battle's fixed pair. Old: window.EW_FIELD_DUSK_OLD. */
+        var HD = FC.held, ck = HD ? (HD === D ? t : 1 - t) : 0;
+        return { t: t, dark: HD ? N.night + (D.night - N.night) * t : 1 - t, clock: ck, sunDir: HD && HD.sun, moonDir: HD && HD.moon, dusk: HD ? HD.dusk * ck : 0,
+                 hemi: { sky: N.hemiC.clone().lerp(D.hemiC, t).getHex(), ground: N.hemiG, intensity: N.hemiI + (D.hemiI - N.hemiI) * t },
                  sun: { color: N.keyC.clone().lerp(D.keyC, t).getHex(), intensity: N.keyI + (D.keyI - N.keyI) * t, dir: [kd.x, kd.y, kd.z] },
                  fogC: N.fogC.clone().lerp(D.fogC, t), tint: N.tint.clone().lerp(D.tint, t), day: N.day + (D.day - N.day) * t, clouds: N.clouds + (D.clouds - N.clouds) * t };
     }
@@ -124489,7 +124562,7 @@ const ThreeRenderer = (function () {
         var r = _fieldCycleRigAt(FC);
         try {
             var F = (typeof ThreePost !== 'undefined' && ThreePost.getFieldLight) ? ThreePost.getFieldLight() : null;
-            if (F) { F.hemi = r.hemi; F.sun = r.sun; F.night = 1 - r.t; ThreePost.setFieldLight(F); }
+            if (F) { F.hemi = r.hemi; F.sun = r.sun; F.night = r.dark; ThreePost.setFieldLight(F); }
         } catch (e) {}
         for (var i = 0; i < FC.lamps.length; i++) { var Lm = FC.lamps[i]; if (Lm.l) Lm.l.intensity = Lm.n + (Lm.d - Lm.n) * r.t; }
         try { if (typeof scene !== 'undefined' && scene && scene.fog && scene.fog.color) scene.fog.color.copy(r.fogC); } catch (e) {}
@@ -124570,7 +124643,7 @@ const ThreeRenderer = (function () {
         var want = kI * _keyLampGain();
         if (!st.keyOpen && st.keyWhite > 0) want *= st.keyWhite;   // THE WHITE ROOMS: a white-floored closed room's Key Light × whiteDay
         if (!st.keyOpen && st.keyRoomK != null) want *= st.keyRoomK;   // THE ROOM'S OWN KEY LIGHT
-        if (st.keyOpen) { var nk = _fieldCycle ? 1 - _fieldCycleRigAt(_fieldCycle).t : st.keyNight; want *= Math.max(0, Math.min(1, nk)) * ((_hqLightRules().nightFill || {}).keyLight || 0); }   // THE NIGHT FILL
+        if (st.keyOpen) { var nk = _fieldCycle ? _fieldCycleRigAt(_fieldCycle).dark : st.keyNight; want *= Math.max(0, Math.min(1, nk)) * ((_hqLightRules().nightFill || {}).keyLight || 0); }   // THE NIGHT FILL
         if (L.intensity !== want) L.intensity = want;
         L.distance = kReach * s;
     }
@@ -124929,7 +125002,7 @@ const ThreeRenderer = (function () {
                 _cut = { roots: [], mats: new Map(), plane: _EW_CUT_PL[0], y: null, want: null, at: 0, scanAt: 0, s: ts / R.T.C, box: box, planes: _EW_CUT_PL, wear: true, prog: true, H: _fw.H, q: _ewDeskQueue() };
             }
             else if (wear) { _cutWearSet(box); _cut = { roots: [], mats: new Map(), plane: _EW_CUT_PL[0], y: null, want: null, at: 0, scanAt: 0, s: ts / R.T.C, box: box, planes: _EW_CUT_PL, wear: true, H: _fw.H }; }
-            else { _cut = { roots: [], mats: new Map(), plane: new THREE.Plane(new THREE.Vector3(0, -1, 0), 1e9), y: null, want: null, at: 0, scanAt: 0, s: ts / R.T.C, box: box, planes: null };
+            else { _cut = { roots: [], mats: new Map(), plane: new THREE.Plane(new THREE.Vector3(0, -1, 0), 1e9), y: null, want: null, at: 0, scanAt: 0, s: ts / R.T.C, box: box, planes: null }; _cut.plane._ew_cutOne = true;
             if (box) _cut.planes = [_cut.plane, new THREE.Plane(new THREE.Vector3(-1, 0, 0), box[0]), new THREE.Plane(new THREE.Vector3(1, 0, 0), -box[1]), new THREE.Plane(new THREE.Vector3(0, 0, -1), box[2]), new THREE.Plane(new THREE.Vector3(0, 0, 1), -box[3])]; }
         }
         else if (!_cut.wear && _fw && _fw.holder === root && _fw.H && ((_fw.H.cutWear === true && _EW_CUT_PL !== null) || _cutProgOk(root, _cut.box || box))) {
@@ -125056,6 +125129,11 @@ const ThreeRenderer = (function () {
                on the lower deck takes away squares a fighter can climb to. Still one height, read once. */
             try { var cR = _fw && _fw.H && _fw.H.room, cA = cR && cR.shell && +cR.shell.cutAt; if (cA > 0 && _fw.holder) { v.set(0, cA * _hqUnits(), 0).applyMatrix4(_fw.holder.matrixWorld); if (v.y > C.fixed) C.fixed = v.y; } } catch (eA) {}
         }
+        /* THE SCENE KEEPS THE ROOM WHOLE (perf plan job 11, 2026-12-29): a story scene on the board is shot from inside the room, at eye height;
+           with the cut on, Room 64's ambush played under a blue sky, its walls 2 m high. In a room with no sky the cut rests while the
+           scene's own camera runs and stands at its one height again with the first picture of the fight. Old: window.EW_CUT_IN_SCENES. */
+        var scn = false; try { scn = !C.box && !!window.EWScene && EWScene.on && !window.EW_CUT_IN_SCENES; } catch (eSc) {}
+        if (scn) { C.y = null; C.plane.constant = 1e9; return; }
         C.y = C.fixed;
         C.plane.constant = C.y;
         if (C.box && C.road == null && C.planes && C.planes.length >= 5 && C.planes[1]._ew_slantY !== C.y) {   // THE SLANTED CUT (once; again only if the planes were rest)
@@ -127242,7 +127320,7 @@ const ThreeRenderer = (function () {
     /* deactivate(): every dial back */
     function _fieldGroundRelease() {
         _fieldSeedRelease(); _envSnapPending = false; _fieldCycle = null;
-        var st = _fieldGroundState; _fieldGroundState = null;
+        _fieldWalkLit = false; var st = _fieldGroundState; _fieldGroundState = null;
         try { _cutDrop(); } catch (eCut) {}   // THE CUT
         try { _skinGeoDrop(); _liqDrape.key = null; _liqDrape.cells = null; _liqDrape.nat = null; _liqDrape.map = null; } catch (eSk) {}   // ONLY WHERE THE GROUND MOVED: the fight's kept sheets go
         try { if (st && st.keyLamp && st.keyLamp.parent) st.keyLamp.parent.remove(st.keyLamp); } catch (e) {}   // THE KEY LIGHT

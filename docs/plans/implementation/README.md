@@ -1,6 +1,6 @@
 # Entropy Wars · Master implementation plan
 
-**14 December 2026 · updated 29 December 2026 · Job 01 done (PR #2997) · Job 02 built and live 19 Dec · Job 03 built 21 Dec: the leak fixed, a unit's twin draws joined, the rain in one draw, flat effect cards drawn once; 22 Dec: the short sight list, the animals off the screen (PC: 10 to 17 FPS became 20 to 24), the empty recordings (PC: 17 to 28), the marks in one piece, the badge, the looks behind the card (23 Dec), the tree follows the ground: the 1 to 2 FPS stretches in spell shots (the PC's rows on that build are pending) · Job 04 live 28 Dec · Job 05 live 29 Dec · Job 06 live 29 Dec · Job 07 live 29 Dec · Job 08 live 29 Dec · Job 09 live 29 Dec · Job 10 live 29 Dec**
+**14 December 2026 · updated 29 December 2026 · Job 01 done (PR #2997) · Job 02 built and live 19 Dec · Job 03 built 21 Dec: the leak fixed, a unit's twin draws joined, the rain in one draw, flat effect cards drawn once; 22 Dec: the short sight list, the animals off the screen (PC: 10 to 17 FPS became 20 to 24), the empty recordings (PC: 17 to 28), the marks in one piece, the badge, the looks behind the card (23 Dec), the tree follows the ground: the 1 to 2 FPS stretches in spell shots (the PC's rows on that build are pending) · Job 04 live 28 Dec · Job 05 live 29 Dec · Job 06 live 29 Dec · Job 07 live 29 Dec · Job 08 live 29 Dec · Job 09 live 29 Dec · Job 10 live 29 Dec · Job 11 live 29 Dec**
 
 The first milestone is a match that feels steady while you think, move the camera, attack and wait for the other player. Keep the PvP demo small. Give the story a separate weekly session in the Story Planner. Finish Orientation and one trip to the Bayside Mall entrance before expanding the campaign.
 
@@ -24,7 +24,8 @@ Start one implementation conversation on the latest main branch. Point it to `do
 | 08 · Expand selectively | **Built and live 29 Dec 2026.** Dragon Slash's heavy cut and 29 other spells' blows land with their damage; SFX at 0 % is silent; the 21 combos checked on the hit. **Pending:** his look on the PC. | [Job 08 record](#job-08-record) |
 | 09 · Orientation | **Built and live 29 Dec 2026.** Played from the front door to the finished quest: the gold marker leads through every door, Tape 1 aims at the dummy it names, no menu music between the tapes and the fight, a lost fight says where to try again, Rhonda answers with Kit beside you. **Pending:** his look on the PC. | [Job 09 record](#job-09-record) |
 | 10 · Walk into battle | **Built and live 29 Dec 2026.** A strike no longer stops the picture: the walk draws on while the fight is made in steps, then one step hands the same canvas and the same room to the fight. The party's leap-in plays every time. A win comes back to a spot you can stand on. **Pending:** his look on the PC. | [Job 10 record](#job-10-record) |
-| 11 to 12 | Not started. | |
+| 11 · Match the room | **Built and live 29 Dec 2026.** A fight keeps the light of the room it began in: Room 64's main light no longer jumps to the other side, dusk stays dusk, the ambush scene plays under the ceiling instead of a blue sky, and feet in scenes keep pace with the ground. **Pending:** his look on the PC. | [Job 11 record](#job-11-record) |
+| 12 | Not started. | |
 
 ### Prompt for the first thread (job 01, done)
 
@@ -688,3 +689,26 @@ make 65 to 79 in play (Western Town, Looking-Glass, North Pole). **Followed up 2
 ### Prompt for job 11
 
 > Work on **job 11 only** in `docs/plans/implementation/README.md` (Match the room). First `git fetch origin main && git merge origin/main`; read the job 10 record and the reports listed for 11. Compare Room 64's lighting before and after the switch into its fight. Check Locke's walks round the TV cart and in the office. Verify dusk outdoors. Improve one crossing only once geometry and visibility are reliable. Floors, shadows, faces and feet stay readable and grounded in the walk, the tactical view and on the way back; lights and materials are preserved. A change of look needs mondo's OK on a plan first. Do not start job 12.
+
+## Job 11 record
+
+- **Job 11, done. Next: job 12 (the Bayside entrance), on mondo's go.** Nothing is a new look: every number is one the walk already used.
+- **Start** main `47a3aa8`. **Result** PR #3282, page token `?v=20261229-matchroom-01-cors`. Notes: `docs/notes/seamless-field-encounter.md` "MATCH THE ROOM".
+- **Undo:** revert the PR, or live `EW_FIELD_OWN_RIG` (the fight's old light), `EW_FIELD_DUSK_OLD`, `EW_CUT_IN_SCENES`, `EW_SCENE_FEET_FIXED`.
+
+| | Walk | Fight before | Fight now |
+| --- | --- | --- | --- |
+| Room 64, soft light | 0.78, warm | 0.485, grey | 0.78, warm |
+| Room 64, main light: strength · side | 0.42 · 330° | 0.34 · 124° | 0.42 · 330° |
+| Dusk 19:30, how dark (0 day, 1 night) | about 0.8 | 1 | 0.82 |
+| Dusk, the walk's sun and horizon glow in the sky | yes | no | yes |
+| The ambush scene in Room 64 | | walls 2 m high under a blue sky | walls and ceiling whole |
+| Locke's feet at 1.25 m/s (the cart) | | steps for 2.0 m/s | 1.25 m/s |
+| The recruit's feet at 1.25 m/s | | steps for 2.8 m/s | 1.25 m/s |
+
+- **Checked** (cloud): Room 64 walk, scene and tactical view on both renderers; dusk on the Estate's road: strike, the round turned to day and back, a win, and the walk's light after it.
+- **Remaining risks.** (1) Not seen on his PC. (2) The tactical view still shows a blue backdrop round Room 64, where the cut takes the walls and ceiling; changing that is a look, so it waits for mondo. (3) Fights on the road under the bridge were fixed the same day by their own thread (PR #3281).
+
+### Prompt for job 12
+
+> Work on **job 12 only** in `docs/plans/implementation/README.md` (Bayside entrance). First `git fetch origin main && git merge origin/main`; read the job 11 record and the reports listed for 12. Start the next assignment after Orientation reaches `completed`. Preserve the door stage IDs `encounter` and `pass` (the exporter writes positional IDs such as `s1`). A perimeter win opens the four public entrances; staff access stays separate while the quest is active. Check both directions, a retry and a reload from inside. Story facts come from the Story Planner and the Relationship Web only; never invent rules or characters. Stop at this milestone.

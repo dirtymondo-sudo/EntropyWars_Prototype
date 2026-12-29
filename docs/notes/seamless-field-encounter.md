@@ -1537,6 +1537,29 @@ The strike used to leave the walk first (its loop stopped, its canvas hidden), t
   `EW_PORT` picks the server. `window._ewWalkInLast.log` = [step, ms after the strike, ms it took].
 Story fights only, against the CPU: nothing relayed (RULE #2).
 
+## MATCH THE ROOM (perf plan job 11, 2026-12-29: a fight keeps the light, the hour and the walls of the room it began in)
+Nothing here is a new look: the fight reads the numbers the walk already uses.
+- **THE FIGHT WEARS THE WALKED TWIN'S LIGHT** (three-renderer.js `_fieldWalkedRoom`, `_hqKeyRigOf`; in `_fieldGroundDress`). Room 64 is
+  walked as `training` (joined to the ring, so it wears the hall's rig) and fought as `training_hall` (joined to nothing). The fight's main
+  light came from the other side (az 124, the walk 330), colder and weaker (hemisphere 0.485 against 0.78, key 0.34 against 0.42), so every
+  shadow turned round at the switch. A board cut from a room that is walked under another id names it: data.js `room.walkedAs`. A story
+  fight in any other closed room that is built again reads its own walk rig. A PvP board nobody walked keeps its own. Off: `EW_FIELD_OWN_RIG`.
+  In that brighter light the pale home-ground tint bleached the mat to the white of its grid lines (WebGPU; the squares carry a perk, so the
+  tint stays): `_zonePaint` draws it deeper (colour x0.4) with less glow (x0.35) while `_fieldWalkLit`. A Room 64 PvP match wears both too.
+- **THE HELD HOUR** (`_fieldCycle.held`, `_fieldCycleRigMake`). The round's half (day / night) is a 0 or 1; dusk is neither, so a fight struck
+  at 19:30 was graded as full night and its sky lost the sun, the moon and the horizon glow. `dark` is now what the walk's own hour says,
+  and the sky keeps the walk's sun, moon and dusk; the turned round eases to the battle's fixed pair and back. Off: `EW_FIELD_DUSK_OLD`.
+- **THE SCENE KEEPS THE ROOM WHOLE** (`_cutTick`). The cut (walls and ceiling 2 m over the feet) ran under the ambush scene too, so Kit's
+  door opened under a blue sky. While `EWScene.on` in a closed room the cut rests; the fight's first picture has it back. Off: `EW_CUT_IN_SCENES`.
+  On WebGPU a copied room's cut is now ONE shared value (`_ewNodeClip`, `_ew_cutOne`), as the walked room's is; read per object, a held
+  recording kept the height it was made with, so some of Room 64's walls came back and some stayed cut (in the fight one stayed whole).
+- **THE PLANTED FEET** (`_hqStridePace`, `_hqStrideRate`). A scene walk was paced as a share of the walk clip's BATTLE rate (2.05), so a body
+  moving at 1.25 m/s took steps for 2.8 (the player) or 2.0 (Locke, one fixed rate for everyone else). The pace is now measured once
+  a body off its own planted feet (about 1.53 m/s at rate 1 for the shared walk) and the clip runs at speed / pace. Off: `EW_SCENE_FEET_FIXED`.
+- Not changed: the tactical view's cut and the blue backdrop round a cut room; contact discs under the copied room's desks (the matched views
+  do not call for them); the walk's own rigs; PvP boards.
+- Probe: `playtest_orientation.js` with `EW_PROBE_GL=firefox` now opens the WebGPU renderer. One browser at a time (two + the server ran out of memory).
+
 ## THE ROAD UNDER A ROAD (2026-12-29, mondo, on fights on the lower road "still seen through the bridge deck": "Yes fix that")
 - WHY: Disaster City's highway bridges are drawn by the highway's own model, so their `bridge` rows (`dc:hw:deck2`, `dc:hw:deck6`) are `hide`,
   the mark a shop's roof slab wears; THE CUT UNDER A DECK passes hidden rows over, so the deck stayed and the fighters were holograms.
