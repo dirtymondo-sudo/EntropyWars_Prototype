@@ -3322,7 +3322,7 @@
                          'hideGunRig',
                          /* the aimed body's tile (a wide beam's side lane) */
                          'ax', 'ay',
-                         'staggerMs', 'includePrimary', 'arriveMs',
+                         'staggerMs', 'includePrimary', 'arriveMs', 'part', 'strikeIn',
                          /* staging (cinematic grammar) beat params */
                          'weight', 'archetype', 'dimMs', 'holdMs',
                          /* timeline cue params (Spell Lab 'cue' intent) —

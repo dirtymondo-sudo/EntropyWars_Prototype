@@ -6786,3 +6786,15 @@ spread over a third of the screen; a hit's swell came after the Biggest number l
 - Measured at 1280x720, WebGL: Hybrid Assault's numbers 9 % of the screen height each -> newest 5.8 %, earlier 3.4 %; four foes in a file 7 overlaps -> 0;
   the counter on a unit just behind the zone covered 74 % of the body -> 0. NOT checked: WebGPU, an online guest, the UI Maker preview.
   Left: with the lens very close on four in a file one overlap can remain.
+
+## THE STRIKE ON THE HIT (2026-12-29, performance plan job 08)
+Many attacks wind up inside their own hit look: Dragon Slash's heavy cut fell about 0.8 s after its damage and its number. Timing only: no look, damage, cost or rule changed.
+- **One table** (three-vfx-effects.js `_STRIKE_MS`): how long each hit look takes from its start to its own blow, for the 24 single-target attacks where that is 190 ms or more. battle.js `_fireImpactOnHit` starts the look that much early
+  (`part: 'sig'`, `strikeIn` = the time left) and leaves the flash, the shake and the sparks on the damage (`part: 'rest'`). Used by the strike leap, the flying shot's arrival and a charge (a charge's look starts inside the run, never before it).
+  A look with less time than it needs is quickened (`_sigSlashCombo3D`, `_sigClawCombo3D`).
+- **Area spells** (`_AREA_STRIKE_MS`, read by battle.js `_setupAoeCameraAndTiming`): Call the Ancestors, Paparazzi Flash, Host Fetter, Morning Star, Tempest, Nebula. The look starts early, up to the camera's travel to the target, and the damage waits only for what is left.
+- **A new spell whose hit look winds up** adds its row. Find the time with `playtest_attack.js` (`CLOCK=1`, word `sweep_impact` or `sweep_aoe`): it fires every mapped look alone and lists when each shakes the board.
+- The first hit of a multi-hit strike leap drew its look twice; once now. Both parts ride the usual relay, so the second player sees the same timing.
+- **Combos** were already on the hit's clock (THE DUAL TECH SET PIECES). One gap closed: with the effect pool full, a set piece was refused and nothing at all was drawn; the plain streams fly now.
+- Left alone on purpose: looks with their own bolt (Mind Shatter, Shared Ego Death, Time Rewind, Absolute Zero), Black Hole's long pull, Feeding Frenzy, Air Mail, Trapdoor.
+- Kill switch: `window.EW_NO_STRIKE_LEAD = true`. Probe: `playtest_attack.js` (any spell id; `dragonSlash:EW_NO_STRIKE_LEAD` = the old way in the same match; `combo_all`).

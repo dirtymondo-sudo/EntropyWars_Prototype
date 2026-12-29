@@ -3558,3 +3558,8 @@ rebind, domnav (any menu), dialog, scene, cine, talk, walk, title, menu (the bat
   `EWPad.say(text, true)`. `data-pad-raw` = leave alone; `.kbm-only` / `.pad-only` = two wordings. A React key cap uses `FoKey` (hud.js) / `PbKey` (party-builder.js).
 - **Reached now:** typing (`#ewPadKeys`: A on a text box; Y space, X delete, START done, B closes), dialogs with several buttons (`_modalRoot`), BUILD + the turn order + the log (D-pad left at the
   command list), skip screens (A / B / START), the replay player (A pause, B exit, LB / RB speed). In the face-off LB / RB switch the action, D-pad left / right the target.
+
+## THE SFX MUTE (2026-12-29, performance plan job 08)
+At SFX 0 % some sounds still played: a cue that names its own level (`playSfx(key, { volume })`: the AP tick, Fireball, the burn, many spell cues) skipped the slider and the mixer. audio.js `_sfxCueVolume(key, opts)` is the one
+level rule now: the cue's own level, times the mixer's change to that cue, times the slider. The level is read again once a file has loaded, and `applySfxVolumeMix()` (the slider's input) moves sounds already playing, so a mute is silent at once.
+At 100 % nothing is louder or quieter than before. Kill switch: `window.EW_OLD_SFX_LEVEL = true`.

@@ -17528,6 +17528,7 @@
         if (sfxVolumeSlider) {
             sfxVolumeSlider.addEventListener('input', (event) => {
                 state.sfxVolume = Math.max(0, Math.min(1, Number(event.target.value) / 100));
+                applySfxVolumeMix();
                 refreshVisibleVolumeValues();
                 renderAudioControls();
                 _ewSaveAudioVolumes();
