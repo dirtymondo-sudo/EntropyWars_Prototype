@@ -18017,6 +18017,10 @@
             }
             return null;
         }
+        function _tutCastPaid(e) {
+            const c = (state.units || []).find(u => u && u.id === e.uid); if (!c || c.dead || e.mp == null) return true;
+            return (c.mp || 0) < e.mp || (c.ap || 0) < (e.ap || 0) || state._blitzActiveUnitId !== c.id || !!_tutSince('press', p => p.uid === e.uid && p.t >= e.t);
+        }
         function _tutGoalMet(g) {
             if (!g) return false;
             const u = g.unit ? _tutUnit(g.unit) : null;
@@ -18042,7 +18046,8 @@
                     return !!ev && !busy;
                 }
                 case 'press': return !!_tutSince('press', e => (!uid || e.uid === uid) && (!g.outcome || e.outcome === g.outcome || (g.outcome === 'weak' && (e.outcome === 'weakCrit' || e.outcome === 'half')))) && !busy;
-                case 'spell': return !!_tutSince('spell', e => (!uid || e.uid === uid) && (!g.spellId || e.spellId === g.spellId)) && !busy;
+                /* a cast the engine refused after it was reported (range, sight, MP) spent nothing and passes nothing */
+                case 'spell': return !!_tutSince('spell', e => (!uid || e.uid === uid) && (!g.spellId || e.spellId === g.spellId) && _tutCastPaid(e)) && !busy;
                 case 'item': return !!_tutSince('item', e => !uid || e.uid === uid) && !busy;
                 case 'inspect': return !!_tutSince('inspect', e => !uid || e.uid === uid) && !busy;
                 case 'guard': return !!_tutSince('guard', e => !uid || e.uid === uid);
@@ -18296,7 +18301,7 @@
                     if (hq) state.gameState = GS.MAIN_MENU;   // as the Range Console starts a tape (map.js data-tutorial)
                     ok = !!window._tutorialLaunch(lessonId, { from: from });
                 } catch (e) { console.error('[Tutorial] the next tape did not start', e); ok = false; }
-                if (!ok && hq && typeof window._hqReturnOrMenu === 'function') window._hqReturnOrMenu();
+                if (!ok && hq && typeof window._hqReturnOrMenu === 'function') { window._hqReturnOrMenu(); try { syncMusicToState().catch(() => {}); } catch (e) {} }
             });
         }
         function _tutNextLesson() {
@@ -18407,7 +18412,7 @@
                     window._questFightPending = null;
                     let ok = false;
                     try { ok = !!window._questFightGo(fightId); } catch (e) { console.error('[QUEST] the fight did not start', e); ok = false; }
-                    if (!ok) { lift(true); if (typeof window._hqReturnOrMenu === 'function') window._hqReturnOrMenu(); return; }
+                    if (!ok) { lift(true); if (typeof window._hqReturnOrMenu === 'function') window._hqReturnOrMenu(); try { syncMusicToState().catch(() => {}); } catch (e) {} return; }
                     coverPoll = setInterval(() => { if ((state.phase === 'battle' && state.round >= 1 && state._blitzActiveUnitId) || (window.EWScene && window.EWScene.on)) lift(false); }, 120);
                 });
             }, here ? 3600 : 1200);
@@ -19133,7 +19138,7 @@
         }
 
         const titleAudioSafetyUnlock = () => {
-            if (!state.titleScreenVisible) return;
+            if (!state.titleScreenVisible || state.gameState === GS.HQ) return;   // the building has its own music
 
             if (_enterGameAudioHandled) return;
             const titleTrack = audioTracks.titleTheme;

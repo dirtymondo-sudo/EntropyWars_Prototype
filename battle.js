@@ -63007,9 +63007,12 @@
             }
             /* D.O.O.R. HQ (plan D7): a match launched from the building
                returns to the building, at the door it left through. */
+            /* ONE TAPE STRAIGHT INTO THE NEXT, or into the quest's fight: no menu is ever shown, so the menu's song does not start either. The next
+               match starts its own; one that cannot start comes back through _hqReturnOrMenu and gets the song of where it lands (ui.js) */
+            const _straightOn = !!(window._tutChainPending || window._questFightPending);
             if (typeof window._hqReturnOrMenu === 'function') window._hqReturnOrMenu();
             else if (typeof _showTitlePage === 'function') _showTitlePage('mainMenuPage');
-            await syncMusicToState();
+            if (!_straightOn) await syncMusicToState();
             render();
         }
         window.backToMainMenu = backToMainMenu;
@@ -74130,6 +74133,7 @@
                         targets = targets.concat(_getSpellApproachTargets(unit, spell, _have));
                     }
 
+                    targets = _tutPickList(targets);
                     /* THE SELF-CAST CONFIRM: a spell whose only target is the caster no longer fires on the pick —
                        it lists the caster pre-marked (✓) with the green CONFIRM, like any other target. */
                     {
@@ -74188,6 +74192,7 @@
                             const _have = new Set(targets.map(t => t.unit && t.unit.id).filter(v => v != null));
                             targets = targets.concat(_getSpellApproachTargets(unit, spell, _have));
                         }
+                        targets = _tutPickList(targets);
                         state._spellCycleTargets = targets;
                         state._spellCycleIndex = 0;
                         /* a dash / teleport aims at the tile it goes TO — pre-picking a body there armed "CONFIRM —
@@ -75325,8 +75330,13 @@
         /* THE ATTACK PICK: the attack list opens with its first row picked (✓ + CONFIRM + the strike arrow) — opened from
            the ATTACK verb AND re-armed after a press refund (playtest 2 2026-10-22: the second swing after a crit refund
            opened with nothing picked and no CONFIRM). Returns the picked target or null. */
+        /* THE TUTORIAL's one target (2026-12-29): the rows list only the dummy the step names, and so does the pick: the first one armed, Tab and
+           CONFIRM (Tape 1: SCOPE's pick stood on DUMMY A, the weaker one, under a list that showed DUMMY B) */
+        function _tutPickList(list) {
+            return (window._tutActive && typeof window._tutTargetIs === 'function') ? list.filter(t => window._tutTargetIs(t.x, t.y)) : list;
+        }
         function _armAttackPick(unit) {
-            const targets = _getAttackValidTargets(unit);
+            const targets = _tutPickList(_getAttackValidTargets(unit));
             state._attackCycleTargets = targets;
             state._attackCycleIndex = 0;
             if (!targets.length) return null;
@@ -81759,10 +81769,6 @@
             }
             if (typeof window !== 'undefined' && window._tutActive && typeof window._tutActionAllowed === 'function' && (!window._tutActionAllowed('attack', unit) || (typeof window._tutTargetOk === 'function' && !window._tutTargetOk(x, y)))) return 0;
             _imitObserve(unit, { type: 'attack', x, y });
-            if (typeof window !== 'undefined' && window._tutActive && typeof window._tutEvent === 'function') {
-                const _tutTgt = unitAt(x, y);
-                window._tutEvent('attack', { uid: unit.id, x, y, tid: _tutTgt ? _tutTgt.id : null, arc: (_tutTgt && typeof getAttackArc === 'function') ? getAttackArc(unit, _tutTgt) : null });
-            }
             // Balance Lab: a basic attack must never be attributed to a spell
             // whose cast fizzled earlier without reaching finishAction.
             _balSpellCollector = null;
@@ -81935,6 +81941,13 @@
                     playErrorSfx();
                     return 0;
                 }
+            }
+
+            /* THE TUTORIAL: the swing is reported once nothing can refuse it any more (it was reported before the range, sight and terrain checks,
+               so a refused swing passed the step). A miss still counts. */
+            if (typeof window !== 'undefined' && window._tutActive && typeof window._tutEvent === 'function') {
+                const _tutTgt = target || unitAt(x, y);
+                window._tutEvent('attack', { uid: unit.id, x, y, tid: _tutTgt ? _tutTgt.id : null, arc: (_tutTgt && typeof getAttackArc === 'function') ? getAttackArc(unit, _tutTgt) : null });
             }
 
             const tw = towerAt(x, y);
@@ -86781,7 +86794,7 @@
 
             if (typeof window !== 'undefined' && window._tutActive && typeof window._tutActionAllowed === 'function' && (!window._tutActionAllowed('spell', unit, spell.id) || (typeof window._tutTargetOk === 'function' && !window._tutTargetOk(x, y)))) return 0;
             _imitObserve(unit, { type: 'spell', x, y, spellId: spell.id, spellName: spell.name });
-            if (typeof window !== 'undefined' && window._tutActive && typeof window._tutEvent === 'function') window._tutEvent('spell', { uid: unit.id, x, y, spellId: spell.id });
+            if (typeof window !== 'undefined' && window._tutActive && typeof window._tutEvent === 'function') window._tutEvent('spell', { uid: unit.id, x, y, spellId: spell.id, mp: unit.mp, ap: unit.ap });
 
             if (spell.kind !== 'teleport') state._teleportingUnitId = null;
 
