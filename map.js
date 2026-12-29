@@ -4347,7 +4347,7 @@
                 if (lo) { const k2 = body.querySelector('.hq-lo-kit'); if (k2 && keepKit) k2.scrollTop = keepKit; const r2 = body.querySelector('.rk-list'); if (r2 && keepRk && P.rkListTop !== 0) r2.scrollTop = keepRk; P.rkListTop = null; if (body.querySelector('.rk')) _hqRkFit(body); _hqLoMount(); }
                 else _hqLoUnmount();
             }
-            if (foot && P.cmd === 'party' && P.member != null) foot.innerHTML = `<span>← → MEMBER</span><span>DRAG TO TURN</span><span>BACKSPACE ROSTER</span><span>ESC BACK</span>`;
+            if (foot && P.cmd === 'party' && P.member != null) foot.innerHTML = `<span>← → MEMBER</span><span>DRAG TO TURN</span><span>BACKSPACE ROSTER</span><span>ESC BACK</span>`, foot.innerHTML = _hqPadLine(foot.innerHTML);
             else if (foot) foot.innerHTML = _hqPadLine(`<span>↑ ↓ COMMAND</span><span>ENTER SELECT</span>${P.cmd === 'settings' ? '<span>← → PAGE</span>' : '<span>← → MEMBER</span>'}<span>BACKSPACE BACK</span><span>ESC / P RESUME</span>`);
         }
         function _hqPauseSelect(id) {
@@ -5340,11 +5340,7 @@
         /* the keys a toast or a foot line names, said as the pad's buttons while a pad is in use */
         function _hqPadWords(s) {
             if (!_hqPadOn()) return s;
-            const g = id => window.EWPad.icon(id);
-            return String(s).replace('HOLD A MOUSE BUTTON + FLICK = TRICKS', 'RIGHT STICK IN THE AIR = TRICKS')
-                .replace(/\bSPACE (?=UP\b)/g, g('walkJump') + ' ').replace(/\bC (?=DOWN\b|DIVES\b)/g, g('walkDash') + ' ')
-                .replace(/\bC OR W TWICE(?= = )/g, g('walkDash')).replace(/\bHOLD F\b/g, 'HOLD ' + g('walkGun')).replace(/\bF (?=DRAWS\b|HOLSTERS\b)/g, g('walkGun') + ' ')
-                .replace(/\bLEFT CLICK\b/g, g('walkFire')).replace(/\bRIGHT CLICK\b/g, g('walkAlt'));
+            return window.EWPad.say(s);
         }
         /* ══ THE QUESTS (2026-11-12, mondo: "implement a quest system in the story mode") ══════════════════════════════════
            data.js STORY_QUESTS / QUEST_FIGHTS + questEvent (the one writer) are the system; this is the building's side:
@@ -6467,7 +6463,7 @@
             const k = Math.max(-1, Math.min(1, +ev.k || 0));
             const n = el.querySelector('i'); if (n) n.style.left = (50 + k * 50).toFixed(1) + '%';
             el.classList.toggle('warn', Math.abs(k) > 0.65);
-            const lab = el.querySelector('b'), word = String(ev.label || 'GRIND') + ' · A / D'; if (lab && lab.textContent !== word) lab.textContent = word;
+            const lab = el.querySelector('b'), word = String(ev.label || 'GRIND') + (_hqPadOn() ? ' · LEFT STICK' : ' · A / D'); if (lab && lab.textContent !== word) lab.textContent = word;
             _hqBalT = setTimeout(() => _hqBalMeter(null), 600);
         }
         function _hqSkateEvent(ev) {

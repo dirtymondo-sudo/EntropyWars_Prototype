@@ -100157,7 +100157,8 @@ const ThreeRenderer = (function () {
             }
             var board = _hqBox(W, H, D, steel); board.position.set(0, (y0 + H / 2) * U, (D / 2) * U); g.add(board);
             var lines = [String(L.title || '').toUpperCase()].concat((L.lines || []).slice(0, 3).map(function (t) { return String(t).toUpperCase(); }));
-            var tex = (typeof _hzTextTex === 'function') ? _hzTextTex('hq_lesson_plaque_' + id, lines, { w: 1024, h: 640, bg: '#2b2f36', color: '#e8e2cc', border: '#6b7280', pad: 0.1, sizes: [64, 44, 44, 44], font: '"Courier New", Courier, monospace', weight: 'bold' }) : null;
+            var _pdL = !!(window.EWInput && EWInput.device === 'pad' && window.EWPad && EWPad.say); if (_pdL) lines = lines.map(function (t) { return EWPad.say(t, true); });   // the pad's buttons, read when the room is built (12-28)
+            var tex = (typeof _hzTextTex === 'function') ? _hzTextTex('hq_lesson_plaque_' + id + (_pdL ? '_' + lines.join('|') : ''), lines, { w: 1024, h: 640, bg: '#2b2f36', color: '#e8e2cc', border: '#6b7280', pad: 0.1, sizes: [64, 44, 44, 44], font: '"Courier New", Courier, monospace', weight: 'bold' }) : null;
             var plate = new THREE.Mesh(new THREE.PlaneGeometry((W - 0.12) * U, (H - 0.24) * U), tex ? new THREE.MeshLambertMaterial({ map: tex, emissive: 0x1a1d22, emissiveIntensity: 0.35 }) : steel);
             plate.position.set(0, (y0 + H / 2 + 0.05) * U, (D + 0.004) * U); g.add(plate);
             /* the glyph strip along the foot of the plate: A ● cyan, B ■ amber — the shapes the placed frames wear */
@@ -107182,6 +107183,7 @@ const ThreeRenderer = (function () {
             g.userData.mat.color.setHex(hex); g.userData.mat.opacity = 0.3 + 0.1 * Math.sin(performance.now() * 0.006);
             var word = aim.ok ? String((def && def.name) || key).toUpperCase() + ' · R-CLICK TURNS' : (HQ_GUN_REASONS[aim.reason] || 'NOT HERE');
             if (key === 'capture' && aim.ok) { var cpk = _hqGunCaptureChoice(); word = cpk ? String(cpk.name).toUpperCase() + ' ×' + (cpk.n | 0) + ' · R-CLICK: THE KIND' : 'NO ONE-WAY DOOR IN THE BAG'; }   // Phase 4
+            if (window.EWInput && EWInput.device === 'pad' && window.EWPad && EWPad.say) word = EWPad.say(word, true);   // the pad's button while one is plugged in (12-28)
             var lk = (aim.ok ? 'ok:' : 'no:') + word;
             if (lk !== g.userData.lblKey) {
                 g.userData.lblKey = lk;

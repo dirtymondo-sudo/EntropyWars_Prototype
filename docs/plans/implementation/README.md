@@ -493,7 +493,7 @@ make 65 to 79 in play (Western Town, Looking-Glass, North Pole). Likely, not pro
 ## Job 04 record
 
 - **Job 04, done. Next: job 05 (finish one PvP match), on mondo's go.**
-- **Start** main `4a0e139`. **Result** the PR "Protect the turn", page token `?v=20261228-turn-01-cors`.
+- **Start** main `4a0e139`. **Result** the PR "Protect the turn", page token `?v=20261229-turn-01-cors`.
 - **Change.** (1) `battle.js finishComputerActionAfter` + `ai.js`: once the CPU's action is under way its 3 s decision timer is replaced by a recovery 4 s past the action's own length; finish and
   recovery share a ticket, so an action ends once. (2) `battle.js _afterStep`: the blow or cast after a walk or jump waits for the walk itself (was a fixed 450 ms; three squares take 675) and does not come
   if the step killed the unit or passed the turn. (3) `online.js _runRemoteOrder` / `_remoteBusyNow`: the host remembers the guest unit's order until its AP is paid and refuses another (relay `act-refused`);
