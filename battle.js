@@ -58659,7 +58659,7 @@
             vicSky.className = 'vic-sky ' + wonClass;
             vicGround.className = 'vic-ground ' + wonClass;
             const _encEsc = window._hqEncounterResult || null;   // ESCAPE (EXPLORATION_BATTLES §6): THE RETREAT has its own title
-            const _titleText = isNoContest ? 'No Contest' : (playerWon ? 'Victory' : ((_encEsc && _encEsc.retreat) ? 'Retreat' : 'Defeat'));
+            const _titleText = isNoContest ? (state._winCondition === 'draw' ? 'Draw' : 'No Contest') : (playerWon ? 'Victory' : ((_encEsc && _encEsc.retreat) ? 'Retreat' : 'Defeat'));
             vicTitle.textContent = _titleText;
             /* data-text feeds the chromatic-aberration ghost layers (CSS). */
             vicTitle.setAttribute('data-text', _titleText);
@@ -58696,7 +58696,9 @@
                 ? ({ disconnect: 'You were disconnected too long. The match is forfeit.', timer: 'You held the turn too long. The match is forfeit.' }[_ff.how] || 'You forfeited the match.')
                 : ({ disconnect: 'Your opponent did not reconnect in time. They forfeit the match.', timer: 'Your opponent held the turn too long. They forfeit the match.' }[_ff.how] || 'Your opponent forfeited the match.');
             resultOverlay.classList.toggle('vic-online', !!ONLINE_RULES.active);
-            vicSubtitle.innerHTML = isNoContest
+            vicSubtitle.innerHTML = isNoContest && state._winCondition === 'draw'
+                ? 'Nobody won. The match is a draw.'   // a draw was fought to the end: it is not a voided match
+                : isNoContest
                 ? `Match ${state.matchNumber} voided — the units could not engage.`
                 : (_encEsc && _encEsc.retreat) ? (namePrefix + 'slipped out of the fight. Nothing won, nothing lost · ' + escapeHtml(String((_encEsc.label || _encEsc.race || 'the native')).toUpperCase()) + ' STILL HAS THE ROOM')
                 : _ffLine ? (escapeHtml(_ffLine) + ' ' + streakHtml)
@@ -63185,12 +63187,12 @@
         // while models were still streaming in and the first seconds of the
         // match stuttered. The screen still dismisses the moment every warmer
         // settles, so fast connections never see the difference.
-        const LS_MAX_WAIT_MS = 90000;   // the hang guard only (a hung file settles in the ledger at 60 s); the first-ever load pulls the spell library
+        const LS_MAX_WAIT_MS = 180000;   // the hang guard only (a hung file settles in the ledger at 60 s); the first-ever load pulls the spell library
         const LS_HINT_CYCLE_MS = 9500;   // slow enough to actually read the lore
         /* Online: after OUR assets settle, how long to hold the loading screen
            for the opponent's 'match-ready' before proceeding anyway. Generous
            (their GLBs stream on their connection), but never a hostage. */
-        const LS_REMOTE_WAIT_MS = 60000;
+        const LS_REMOTE_WAIT_MS = 150000;   // (was 60 s: the card now makes every effect, and a slow card may need a minute more than ours)
 
         /* ── Online start barrier ──
            Both clients hold the loading screen until BOTH have their assets
@@ -68197,7 +68199,7 @@
                    always settles within LS_MAX_WAIT_MS; 60s is catastrophe
                    insurance only. */
                 if (_matchBootPendingSince) {
-                    /* past the loading gate's own cap (LS_MAX_WAIT_MS, 90 s since it grew from 45 s) plus the VS splash:
+                    /* past the loading gate's own cap (LS_MAX_WAIT_MS) plus the VS splash:
                        a 60 s line fired INSIDE a slow first load and started the half-booted match described above
                        (seen on the 2026-10-21 software-renderer playtest) */
                     const _bootCap = (typeof LS_MAX_WAIT_MS === 'number' ? LS_MAX_WAIT_MS : 90000) + 45000;

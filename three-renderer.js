@@ -66285,12 +66285,12 @@ const ThreeRenderer = (function () {
        · each one used is kept in the browser (IndexedDB 'ew_pipebook') with the maps and the units it was used with; the game
          ships the same list, gathered by `bake-pipe-book.js` (_PB_URL), so a first visit has it too;
        · they are made ONLY where nobody is playing: while the title stands over the menu, behind the walk's card and behind the
-         match's card, which waits for the ones this map and these units use (at most _PB_CARD_MS). Never in play.
+         match's card, which waits for the ones this map and these units use, all of them (mondo 2026-12-28: "thats the whole point of the ... loading screen"; it was cut at 20 s). _PB_CARD_MS / _PB_STUCK_MS (none finished for that long) only guard a hang. Never in play.
        · THE STILL PAGE (2026-12-29): also on a flat menu page (the map list, the desk) while nothing is drawn in 3D and no input came for a second, one at
          a time, and while the tab is hidden; the match that is being set up first. Off: window.EW_NO_STILL_WARM.
        The picture cannot change: a pipeline from the book is byte for byte the one three asked for, or it is not used.
        Each seat online has its own; nothing relayed. Off: window.EW_NO_PIPE_BOOK or ?pipebook=0. ThreeRenderer.pipeBook() counts. */
-    var _PB_URL = 'https://cdn.entropywars.net/Assets/data/pipe_book.json', _PB_CAP = 1600, _PB_CARD_MS = 20000, _PB_WAIT = .15;
+    var _PB_URL = 'https://cdn.entropywars.net/Assets/data/pipe_book.json', _PB_CAP = 1600, _PB_CARD_MS = 120000, _PB_STUCK_MS = 12000, _PB_WAIT = .15;
     var _pBook = { on: false, dev: null, mods: {}, bgl: {}, pl: {}, pipes: {}, fly: {}, codes: {}, book: {}, used: {}, dirty: {}, codeKept: {},
                 q: [], busy: 0, need: null, asked: 0, hit: 0, warmed: 0, bad: 0, playNew: 0, playLog: [], shipped: 0, learned: 0, warmMs: 0, loaded: null, db: null, timer: 0, sceneTag: '' };
     function _pbOff() { try { return !!window.EW_NO_PIPE_BOOK || /[?&]pipebook=0\b/.test(location.search); } catch (e) { return true; } }
@@ -66597,11 +66597,12 @@ const ThreeRenderer = (function () {
     function _pbMatchWarm(onStep) {
         var B = _pBook; if (!B.dev || _pbOff()) return Promise.resolve();
         return _pbLoad().then(function () {
-            var L = _pbQueue(_pbWhere()), t0 = performance.now(), left = function () { return L.filter(function (k) { return !B.pipes[k] && !B.book[k].bad; }).length; };
+            var L = _pbQueue(_pbWhere()), t0 = performance.now(), low = L.length, lowAt = t0, left = function () { return L.filter(function (k) { return !B.pipes[k] && !B.book[k].bad; }).length; };
             return new Promise(function (done) {
                 var step = function () {
                     var n = left(); try { if (onStep) onStep(L.length - n, L.length); } catch (e) {}
-                    if (!n || !B.dev || performance.now() - t0 > _PB_CARD_MS) { B.card = [L.length, L.length - n, Math.round(performance.now() - t0)]; done(); return; }
+                    if (n < low) { low = n; lowAt = performance.now(); }
+                    if (!n || !B.dev || performance.now() - t0 > _PB_CARD_MS || performance.now() - lowAt > _PB_STUCK_MS) { B.card = [L.length, L.length - n, Math.round(performance.now() - t0)]; done(); return; }
                     setTimeout(step, 120);
                 };
                 step();

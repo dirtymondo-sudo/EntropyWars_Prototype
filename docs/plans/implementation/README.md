@@ -514,7 +514,7 @@ make 65 to 79 in play (Western Town, Looking-Glass, North Pole). **Followed up 2
 ## Job 05 record
 
 - **Job 05, done. Next: job 06 (tactical camera), on mondo's go.**
-- **Start** main `7443def`. **Result** the PR "Finish one PvP match", page token `?v=20261229-match-01-cors`. Notes: `docs/notes/champions-combat.md` "FINISH ONE PVP MATCH".
+- **Start** main `7443def`. **Result** the PR "Finish one PvP match", page token `?v=20261229-match-02-cors`. Notes: `docs/notes/champions-combat.md` "FINISH ONE PVP MATCH".
 - **His rows.** The newest `perf_beacons` row (895, 28 Dec 23:56 UTC) is still on a build from before job 04, so it has no [CPU turns cut, actions recovered] pair yet: not readable, neither good nor bad. No row on record is from an online
   match (`battle host` / `battle guest`).
 - **The route** (cloud, `playtest_match.js`, two pages, real buttons): squad desk, room code, both READY, 5 v 5 on a 13 x 13 board, fog on, action camera on for the host and off for the guest, one dropped connection, result screens, rematch, a draw, rematch.

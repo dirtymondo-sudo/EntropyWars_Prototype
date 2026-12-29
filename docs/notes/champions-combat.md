@@ -8112,6 +8112,7 @@ Barbarian -> Athleticism, Gladiator -> Athleticism, Shogun -> Martial Arts. Gun 
 ## FINISH ONE PVP MATCH (2026-12-29, performance plan job 05)
 - **A draw is a decided match.** A draw is `winner: 0`, which is falsy: every test on `winner` alone read a drawn match as still running (the room never ended, both rematch votes were dropped, leaving the result
   screen was a forfeit). Online code asks `window._ewDecided(state)` (online.js) and the server `matchDecided(data)`; never test `state.winner` alone there. Ranked points still move only for winner 1 or 2.
+- The result screen says DRAW for a draw; NO CONTEST is only for a match voided because nobody fought.
 - **Nobody left.** In a mode without respawns (Clash, Gauntlet) one blow can take the last unit of both sides: `_nobodyLeft` (battle.js `checkWin` / `checkWinConditionOnly`) makes it a draw, the rule Free-For-All had.
 - **After the last blow** the host takes no more orders and no forfeit for that match (`_executeRemoteAction`); a forfeit that crossed the last blow on the wire used to overwrite the winner.
 - **Keys nobody found.** Each snapshot carried every Key's square with `visibleTo {2: false}` beside it. `_guestKeyFilter` (online.js, inside `_guestTrapFilter`) sends square -999 for a Key the guest has not found, and
