@@ -8108,3 +8108,12 @@ The Gun Training family (`weaponstraining`: Double Pump, Crossfire, Dead Eye, In
 had been put in the RACE_FAMILIES pool of four sword/spear units. Swapped in data.js RACE_FAMILIES: Amazon -> Hunting Skills,
 Barbarian -> Athleticism, Gladiator -> Athleticism, Shogun -> Martial Arts. Gun Training stays only on units that carry guns
 (Cowboy, Gangster, General, Marksman, Spy, Police Officer, Sheriff). Rule: a race gets a weapon family only for the weapon it holds.
+
+## PROTECT THE TURN (2026-12-28, performance plan job 04)
+- **The CPU's timers.** `maybeTriggerComputerTurn` arms a 3 s DECISION timer: it covers thinking only. Every CPU action calls `finishComputerActionAfter(ms)` (never `setTimeout(finishComputerAction)`): that drops the
+  decision timer, ends the action at its own length and arms a recovery 4 s later that takes no AP. A ticket {seq, gen, unitId} makes old callbacks do nothing. Counters: `state._aiSafetyFires`, `state._aiRecoveries`.
+- **After a step.** `_afterStep(unit, ms, next, stop)` for anything that follows a walk or jump in one order: it waits for the walk tween, then checks the unit still lives and still has the turn.
+- **Online, one order at a time.** An attack pays AP at the impact, so the host holds the guest unit's order (`_remoteBusy`) until `spendAP` / `spendAllAP` ran for it (`_ewApSpends`), and refuses others (relay `act-refused`).
+  A new engine action the guest can send that pays late must return its length in ms and go through `_runRemoteOrder`. TRAP: while a remote order runs the guest's seat is set to LOCAL, so `_isOnline()` reads false on the
+  host; test `state._remoteAction` first.
+- Probe: `node playtest_turn.js cpu | walk | online` (`CASES=01` picks cases).
